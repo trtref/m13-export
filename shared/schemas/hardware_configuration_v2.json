@@ -1,0 +1,523 @@
+{
+  "$defs": {
+    "ComponentCategory": {
+      "enum": [
+        "fc",
+        "imu",
+        "gps",
+        "baro",
+        "mag",
+        "pitot",
+        "seeker",
+        "battery",
+        "bms",
+        "power-monitor",
+        "radio",
+        "storage",
+        "fin-actuator",
+        "tvc",
+        "rcs",
+        "pyro",
+        "propulsion-interface",
+        "motor"
+      ],
+      "title": "ComponentCategory",
+      "type": "string"
+    },
+    "HardwareActuatorChannelBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "actuator_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actuator Id"
+        },
+        "logical_index": {
+          "maximum": 31,
+          "minimum": 0,
+          "title": "Logical Index",
+          "type": "integer"
+        },
+        "physical_channel": {
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Physical Channel",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "logical_index",
+        "physical_channel"
+      ],
+      "title": "HardwareActuatorChannelBinding",
+      "type": "object"
+    },
+    "HardwareApplicability": {
+      "additionalProperties": false,
+      "properties": {
+        "stabilization_mode": {
+          "enum": [
+            "fin",
+            "tvc",
+            "rcs",
+            "spin"
+          ],
+          "title": "Stabilization Mode",
+          "type": "string"
+        },
+        "target_profile": {
+          "enum": [
+            "mcu",
+            "linux",
+            "accelerated"
+          ],
+          "title": "Target Profile",
+          "type": "string"
+        },
+        "vehicle_family": {
+          "enum": [
+            "air_to_air_short_range",
+            "air_to_air_medium_range",
+            "surface_to_air_atbm",
+            "surface_to_air_long_range",
+            "surface_to_air_multirole",
+            "manpads",
+            "anti_tank_atgm",
+            "air_to_ground_atgm",
+            "anti_ship_missile",
+            "anti_radiation_missile",
+            "artillery_rocket",
+            "loitering_munition",
+            "tactical_ballistic_missile",
+            "cruise_missile",
+            "single_stage_tactical",
+            "hypersonic_glide_vehicle"
+          ],
+          "title": "Vehicle Family",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vehicle_family",
+        "stabilization_mode",
+        "target_profile"
+      ],
+      "title": "HardwareApplicability",
+      "type": "object"
+    },
+    "HardwareAssignment": {
+      "additionalProperties": false,
+      "properties": {
+        "actuator_channels": {
+          "items": {
+            "$ref": "#/$defs/HardwareActuatorChannelBinding"
+          },
+          "maxItems": 32,
+          "title": "Actuator Channels",
+          "type": "array"
+        },
+        "address_or_node": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Address Or Node"
+        },
+        "application_protocol_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Application Protocol Id"
+        },
+        "board_endpoint_id": {
+          "title": "Board Endpoint Id",
+          "type": "string"
+        },
+        "bus_instance": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Bus Instance",
+          "type": "string"
+        },
+        "component_instance_id": {
+          "title": "Component Instance Id",
+          "type": "string"
+        },
+        "connector_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Connector Id"
+        },
+        "driver_id": {
+          "title": "Driver Id",
+          "type": "string"
+        },
+        "pin_aliases": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Pin Aliases",
+          "type": "array"
+        },
+        "power_rail_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Power Rail Id"
+        },
+        "transport": {
+          "enum": [
+            "spi",
+            "i2c",
+            "smbus",
+            "uart",
+            "can",
+            "fdcan",
+            "ethernet",
+            "pwm",
+            "dshot",
+            "adc",
+            "gpio"
+          ],
+          "title": "Transport",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component_instance_id",
+        "board_endpoint_id",
+        "transport",
+        "bus_instance",
+        "driver_id"
+      ],
+      "title": "HardwareAssignment",
+      "type": "object"
+    },
+    "HardwareBoardSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "board_profile": {
+          "enum": [
+            "mcu",
+            "linux",
+            "accelerated"
+          ],
+          "title": "Board Profile",
+          "type": "string"
+        },
+        "component_id": {
+          "title": "Component Id",
+          "type": "string"
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant Id"
+        }
+      },
+      "required": [
+        "component_id",
+        "board_profile"
+      ],
+      "title": "HardwareBoardSelection",
+      "type": "object"
+    },
+    "HardwareComponentInstance": {
+      "additionalProperties": false,
+      "properties": {
+        "catalog_id": {
+          "title": "Catalog Id",
+          "type": "string"
+        },
+        "instance_id": {
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "redundancy_group": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redundancy Group"
+        },
+        "role": {
+          "$ref": "#/$defs/ComponentCategory"
+        }
+      },
+      "required": [
+        "instance_id",
+        "catalog_id",
+        "role"
+      ],
+      "title": "HardwareComponentInstance",
+      "type": "object"
+    },
+    "HardwareIdentityBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "vehicle_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Vehicle Id",
+          "type": "string"
+        },
+        "vehicle_signed_hash": {
+          "title": "Vehicle Signed Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vehicle_id",
+        "vehicle_signed_hash"
+      ],
+      "title": "HardwareIdentityBinding",
+      "type": "object"
+    },
+    "HardwareKnownLoad": {
+      "additionalProperties": false,
+      "properties": {
+        "component_instance_id": {
+          "title": "Component Instance Id",
+          "type": "string"
+        },
+        "current_max_a": {
+          "minimum": 0.0,
+          "title": "Current Max A",
+          "type": "number"
+        },
+        "evidence_basis": {
+          "default": "engineering_limit",
+          "enum": [
+            "engineering_limit",
+            "manufacturer_maximum",
+            "manufacturer_peak",
+            "manufacturer_typical"
+          ],
+          "title": "Evidence Basis",
+          "type": "string"
+        },
+        "rail_id": {
+          "title": "Rail Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component_instance_id",
+        "rail_id",
+        "current_max_a"
+      ],
+      "title": "HardwareKnownLoad",
+      "type": "object"
+    },
+    "HardwarePowerConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "battery_instance_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Battery Instance Id"
+        },
+        "known_loads": {
+          "items": {
+            "$ref": "#/$defs/HardwareKnownLoad"
+          },
+          "title": "Known Loads",
+          "type": "array"
+        },
+        "rails": {
+          "items": {
+            "$ref": "#/$defs/HardwarePowerRail"
+          },
+          "title": "Rails",
+          "type": "array"
+        }
+      },
+      "title": "HardwarePowerConfiguration",
+      "type": "object"
+    },
+    "HardwarePowerRail": {
+      "additionalProperties": false,
+      "properties": {
+        "current_limit_a": {
+          "exclusiveMinimum": 0.0,
+          "title": "Current Limit A",
+          "type": "number"
+        },
+        "nominal_voltage_v": {
+          "exclusiveMinimum": 0.0,
+          "title": "Nominal Voltage V",
+          "type": "number"
+        },
+        "rail_id": {
+          "title": "Rail Id",
+          "type": "string"
+        },
+        "source_instance_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Instance Id"
+        }
+      },
+      "required": [
+        "rail_id",
+        "nominal_voltage_v",
+        "current_limit_a"
+      ],
+      "title": "HardwarePowerRail",
+      "type": "object"
+    },
+    "HardwareValidationIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "catalog_snapshot_sha256": {
+          "title": "Catalog Snapshot Sha256",
+          "type": "string"
+        },
+        "topology_fingerprint": {
+          "title": "Topology Fingerprint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog_snapshot_sha256",
+        "topology_fingerprint"
+      ],
+      "title": "HardwareValidationIdentity",
+      "type": "object"
+    }
+  },
+  "$id": "https://jihad.local/schemas/hardware-configuration-v2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "applicability": {
+      "$ref": "#/$defs/HardwareApplicability"
+    },
+    "assignments": {
+      "items": {
+        "$ref": "#/$defs/HardwareAssignment"
+      },
+      "maxItems": 512,
+      "title": "Assignments",
+      "type": "array"
+    },
+    "board": {
+      "$ref": "#/$defs/HardwareBoardSelection"
+    },
+    "components": {
+      "items": {
+        "$ref": "#/$defs/HardwareComponentInstance"
+      },
+      "maxItems": 256,
+      "title": "Components",
+      "type": "array"
+    },
+    "configuration_purpose": {
+      "default": "flight",
+      "enum": [
+        "flight",
+        "hardware_preflight"
+      ],
+      "title": "Configuration Purpose",
+      "type": "string"
+    },
+    "identity": {
+      "$ref": "#/$defs/HardwareIdentityBinding"
+    },
+    "power": {
+      "$ref": "#/$defs/HardwarePowerConfiguration"
+    },
+    "schema_version": {
+      "const": 2,
+      "default": 2,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "validation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HardwareValidationIdentity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "identity",
+    "board",
+    "applicability"
+  ],
+  "title": "HardwareConfigurationV2",
+  "type": "object",
+  "x-generated-by": "tools/codegen_hardware_configuration.py",
+  "x-hash-algorithm": "sha256-canonical-json-v1"
+}

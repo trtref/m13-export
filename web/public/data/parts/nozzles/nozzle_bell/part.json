@@ -1,0 +1,28 @@
+{
+  "detailScale": 1.0,
+  "mountPoints": [
+    {
+      "name": "throat",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "exit",
+      "position": [
+        0,
+        0.15,
+        0
+      ]
+    }
+  ],
+  "nativeAxial": 0.15,
+  "nativeRadius": 0.09,
+  "partClass": "pure-scale",
+  "scaleAxes": {
+    "xz": "diameter",
+    "y": "length"
+  }
+}

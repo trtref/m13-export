@@ -1,0 +1,230 @@
+# MISSION_ARCHETYPES.yaml — per-rocket mission templates for the Mission campaign
+#
+# Source: J-MIS.1.1 (historical context: PENDING_PLAN.md::J-MIS umbrella row). Maps every rocket to a
+# mission archetype keyed on its `meta.family` + its DERIVED `mission_envelope`
+# (from tools/compute_rocket_mission_envelope.py — the empirical 6-DOF reach,
+# Rule #38). Each archetype carries a *recommended* mission TEMPLATE (regime +
+# where to place the target RELATIVE to the rocket's own max_range + the success
+# metric) that the campaign harness (tools/mission_design_campaign.py) uses to
+# build a mission INSIDE the rocket's envelope (never beyond it — the whole point
+# of "mission matched to the rocket") and verify it wire-level (M1-M6).
+#
+# The target is placed at `target_range_frac × mission_envelope.max_range_m`, so
+# the SAME template scales to each rocket's own reach: a 4 km ATGM and a 500 km
+# SRBM both get a target at 60% of THEIR range. This is the derive-don't-declare
+# discipline (Rule #37) applied to the mission.
+
+schema_version: 1
+generated_by: "J-MIS.1.1 (see PENDING_PLAN.md::J-MIS umbrella row)"
+
+# Operator-requested geographic origin for the single-stage catalog-reference
+# missions completed in 2026-07-22.  The alias keeps one coordinate source;
+# each selected rocket still receives an explicit site inside its generated
+# recommended_mission block.  This is a simulation reference origin, not a
+# claim about an operational deployment location.
+reference_launch_sites:
+  sanaa: &sanaa_reference_origin
+    siteName: Sanaa reference origin
+    country: YE
+    lat_deg: 15.3694
+    lon_deg: 44.1910
+    alt_m: 2250
+  vandenberg_slc8: &vandenberg_slc8_reference_origin
+    siteName: Vandenberg SLC-8 reference origin
+    country: US
+    lat_deg: 34.57611
+    lon_deg: -120.63222
+    alt_m: 100
+
+# ── Mission archetype templates ──────────────────────────────────────────────
+# success_metric:
+#   intercept → miss.hit within success_radius_m (homing onto a target)
+#   cep       → impact/closest-approach within cep_radius_m (ballistic/cruise)
+archetypes:
+  M-A:
+    name: "Homing intercept / strike (AAM · SAM · ATGM · ARM)"
+    primary_regime: intercept
+    target_range_frac: 0.5        # well inside reach so the seeker/PN can close
+    target_altitude_frac: 0.3     # of max_altitude (a lofted/elevated target)
+    launch: {mode: ground, attitude_from: collision_triangle}
+    success_metric: intercept
+    success_radius_m: 10.0
+    requires: {seeker_or_homing: true}
+
+  M-B:
+    name: "Ballistic strike (SRBM · artillery)"
+    primary_regime: ballistic
+    target_range_frac: 0.7        # near max range (artillery/SRBM fly far)
+    target_altitude_frac: 0.0     # ground impact
+    launch: {mode: ground, attitude_from: optimal_range_loft}
+    success_metric: cep
+    cep_radius_m_per_km: 1.5      # CEP scales ~0.15% of range (artillery-grade)
+    cep_radius_floor_m: 100.0
+
+  M-C:
+    name: "Cruise / standoff strike (land-attack · anti-ship)"
+    primary_regime: cruise
+    target_range_frac: 0.6
+    target_altitude_frac: 0.02    # low-altitude / sea-skimming target
+    launch: {mode: air, attitude_from: level_cruise}   # most are T/W>1 boosted, but cruise reach needs air-launch model
+    success_metric: cep
+    cep_radius_m: 50.0
+    note: "ballistic envelope UNDER-estimates cruise reach (the cruise model is the air-launch gap); harness records the honest ballistic limit"
+
+  M-D:
+    name: "Glide (HGV · glide bomb)"
+    primary_regime: glide
+    target_range_frac: 0.6
+    target_altitude_frac: 0.1
+    launch: {mode: air, attitude_from: release_glide}
+    success_metric: cep
+    cep_radius_m: 50.0
+    note: "air-launched / unpowered — blocked until the air-launch+glide sim model (gnc-campaign-air-launch-model-gap)"
+
+  M-E:
+    name: "Loitering / top-attack"
+    primary_regime: strike
+    target_range_frac: 0.5
+    target_altitude_frac: 0.02
+    launch: {mode: air, attitude_from: level_cruise}
+    success_metric: cep
+    cep_radius_m: 15.0
+    requires: {terminal_dive: true}
+    note: "T/W<1 loiterers are air-launch-required (ground-launch sim gap)"
+
+# ── Per-rocket archetype assignment ──────────────────────────────────────────
+# Optional per-rocket `override:` may pin a different regime/target when a
+# sibling does not fit the family default (added by the campaign).
+rockets:
+  # M-A — homing intercept / strike
+  # J-OPERATOR-QABTHAH1-BALLISTIC (2026-06-05) — operator-requested override:
+  # «الوازرت نقطة صفراء على البالستي مع انني اريده هو الافتراضي في البيانات
+  # وفي النظام». Qabthah1 originally archetyped M-A (anti-tank ATGM homing
+  # intercept), but the operator elects to treat it as a short-range ballistic
+  # artillery rocket (boost-coast-terminal at optimal-loft).
+  #
+  # J-OPERATOR-QABTHAH1-SANAA (2026-06-05) — operator-pinned launch site:
+  # «اريد الافتراضي اطلاق من الارض من صنعاء». The campaign tool runs the
+  # acceptance sim at the canonical (0, 0) origin (geographic location does
+  # not affect the 6-DOF physics in flat-Earth mode), but the operator wants
+  # Qabthah1's WIZARD baseline to land on Sanaa, Yemen so Page 2.2 opens
+  # without yellow-dot diff badges on launchSite. The `launch_site_override`
+  # block is consumed by `tools/write_recommended_mission.py`, injected into
+  # the catalog YAML's `recommended_mission.launch.site` block, propagated
+  # through the Pydantic `RecommendedMissionLaunchSite` model + the TS
+  # `RecommendedMissionLaunchSite` interface, and applied to the wizard
+  # baseline by `missionSpecToDraft.ts`. Catalog rockets WITHOUT this
+  # override fall back to the wizard's legacy `freshMissionDraft().launchSite
+  # = null` path (operator picks site from Page 2.2 presets manually).
+  Qabthah1:
+    archetype: M-B   # operator override: short-range ballistic (was M-A ATGM)
+    launch_site_override:
+      siteName: Sanaa
+      country: YE
+      lat_deg: 15.3694
+      lon_deg: 44.1910
+      alt_m: 2250
+  aim9_lite:                       {archetype: M-A, launch_site_override: *sanaa_reference_origin}
+  aim120_amraam_lite:              {archetype: M-A, launch_site_override: *sanaa_reference_origin}
+  meteor_lite:                     {archetype: M-A}
+  sm2_lite:                        {archetype: M-A, launch_site_override: *sanaa_reference_origin}
+  sm6_lite:                        {archetype: M-A}
+  patriot_lite:                    {archetype: M-A, launch_site_override: *sanaa_reference_origin}
+  patriot_pac3_lite:               {archetype: M-A, launch_site_override: *sanaa_reference_origin}
+  brimstone_lite:                  {archetype: M-A, launch_site_override: *sanaa_reference_origin}
+  hellfire_lite:                   {archetype: M-A, launch_site_override: *sanaa_reference_origin}
+  tow_lite:                        {archetype: M-A, launch_site_override: *sanaa_reference_origin}
+  agm88_lite:
+    archetype: M-A
+    launch_site_override:
+      siteName: Sanaa reference origin
+      country: YE
+      lat_deg: 15.3694
+      lon_deg: 44.1910
+      alt_m: 2255
+    # Reference replay derived by controlled 6-DOF launch-geometry and
+    # deterministic wind/airframe-dispersion sweeps (2026-07-25).  A level
+    # release at 8 km cannot hit the catalog mission's 12.178 km ground target:
+    # it overflies it near 6 km altitude.  Keep the exact carrier attitude,
+    # controller and phase program in the campaign SSOT so Mission, GNC and
+    # Fleet rebuild the same physically reachable engagement.
+    air_launch_reference:
+      target_range_frac: 0.5
+      carrier_pitch_deg: -26.4
+      carrier_heading_deg: -0.06
+      success_radius_m: 100
+      control_backend: sliding-mode-control
+      # The moment limits come from controls_design.extract_airframe(agm88_lite)
+      # and the SMC gains were selected against the declared wind robustness
+      # bank below.  These are runtime inputs, not display-only metadata.
+      control_params:
+        smc_k_roll: 3
+        smc_k_pitch: 10
+        # The catalog sensor-in-the-loop robustness bank showed that 10 leaves
+        # 5/20 wind/dispersion cases outside the 100 m gate. 30 closes all
+        # 20/20 while retaining the airframe-derived physical moment limit.
+        smc_k_yaw: 30
+        smc_phi_roll: 1
+        smc_phi_pitch: 1
+        smc_phi_yaw: 1
+        smc_eta: 2
+        smc_moment_max_roll: 87.73013204
+        smc_moment_max_pitch: 292.43377348
+        smc_moment_max_yaw: 292.43377348
+      guidance_program:
+      - {law_id: ballistic, guard: burnout}
+      # Use measured range handoffs rather than a flight-phase guard: the
+      # air-drop trajectory remains in CoastAscent until impact. At burnout
+      # the former 8 km threshold was already satisfied, so the glide segment
+      # lasted only one tick. A 4 km handoff gives the vehicle a real
+      # lift-managed glide before terminal CLOS; the fixed 20-run sensor +
+      # wind/aero/release bank passes 20/20 (worst miss 88.43 m).
+      - {law_id: glide, guard: range_to_go_below, guard_value: 4000}
+      - {law_id: clos, guard: manual}
+      wind_robustness:
+        n_runs: 20
+        base_seed: 1195935400
+        max_miss_m: 100
+        dispersions:
+          wind_sigma_mps: 5
+          aero_drag_pct: 15
+          launch_pitch_sigma_deg: 0.5
+          launch_heading_sigma_deg: 0.5
+
+  # M-B — ballistic strike
+  bm21_lite:                       {archetype: M-B, launch_site_override: *sanaa_reference_origin}
+  iskander_lite:                   {archetype: M-B}
+  rocket_canard_warhead_ZO_n:      {archetype: M-B}
+  rocket_canard_warhead_ph2_n:     {archetype: M-B}
+  rocket_canard_warhead_raj:       {archetype: M-B}
+  rocket_canard_single_Sa_r:       {archetype: M-B, launch_site_override: *sanaa_reference_origin}
+  rocket_canard_single_ba_s:       {archetype: M-B, launch_site_override: *sanaa_reference_origin}
+  rocket_canard_single_ba_siker_n: {archetype: M-B, launch_site_override: *sanaa_reference_origin}
+  rocket_tail_single_s:            {archetype: M-B, launch_site_override: *sanaa_reference_origin}
+  m180_is_01_v2:                   {archetype: M-B, launch_site_override: *sanaa_reference_origin}
+
+  # M-C — cruise / standoff
+  tomahawk_lite:                   {archetype: M-C, launch_site_override: *sanaa_reference_origin}
+  storm_shadow_lite:               {archetype: M-C, launch_site_override: *sanaa_reference_origin}
+  exocet_mm40_lite:                {archetype: M-C}
+  lrasm_lite:                      {archetype: M-C, launch_site_override: *sanaa_reference_origin}   # air launch
+  asmp_lite:                       {archetype: M-C}
+
+  # M-D — glide
+  x43_lite:                        {archetype: M-D}   # air-launch-required
+  dart_lite:
+    archetype: M-D
+    launch_site_override: *vandenberg_slc8_reference_origin
+    # The powered boost-glide stack has a verified guided engagement. Reuse it
+    # for the mission campaign so recommended_mission and recommended_gnc form
+    # one replayable scenario instead of mixing passive CEP with homing GNC.
+    override:
+      primary_regime: glide
+      success_metric: intercept
+      success_radius_m: 30.0
+  spice_lite:                      {archetype: M-D, launch_site_override: *sanaa_reference_origin}
+
+  # M-E — loitering / top-attack
+  switchblade_lite:                {archetype: M-E, launch_site_override: *sanaa_reference_origin}
+  lancet_lite:                     {archetype: M-E, launch_site_override: *sanaa_reference_origin}
+  javelin_lite:                    {archetype: M-E}   # top-attack (NaN bug at long range — see MOCK_DEBT)

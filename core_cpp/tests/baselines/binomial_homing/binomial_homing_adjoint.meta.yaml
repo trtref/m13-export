@@ -1,0 +1,57 @@
+algorithm: core_cpp/include/jihad/design/binomial_homing_adjoint.hpp
+scenario: binomial_homing_adjoint
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: "Chapter 6 (Proportional Navigation and Miss Distance): the fifth-order binomial guidance adjoint (Listing 6.1) → normalized step/ramp/parabolic miss design curves (Figs 6.6/6.7/6.8); the optimal target evasive-maneuver analysis (Figs 6.9/6.10/6.11): induced miss = 2·Σ|lobe extrema| of the step miss-sensitivity curve → 82.8/97.8/124.6·T²·n_T for N'=3/4/5; worked examples at t_F/T = 5 (step 12, ramp 120/40, parabolic 300/150/75)."
+  url: null
+
+scenario_description: |
+  Fifth-order binomial proportional-navigation homing loop, transfer function
+  n_L/n_c = 1/(1+sT/5)^5 (one lag for the seeker, one for the noise filter, three
+  for the flight-control system). Where the Chapter 3 single-lag adjoint
+  single-lag approximation under-estimates the maneuver-induced miss when the
+  flight time is not an order of magnitude larger than the guidance time constant,
+  this MULTI-lag model is the realistic preliminary-design tool (Ch.6 SYSTEM
+  ORDER thesis). One backward-time adjoint run yields the miss for ALL flight
+  times.
+
+  The frozen values are Zarchan's published Chapter 6 figure-reads + worked
+  examples (normalized, dimensionless — the closing velocity cancels in the
+  loop): the step/ramp/parabolic normalized miss at the recurring worked-example
+  point t_F/T = 5, the step-sensitivity peak (≈41.4 at t_F/T = 2.5), the optimal
+  evasive-maneuver induced-miss coefficients (82.8/97.8/124.6), and the
+  individual |lobe extrema| of the step curve whose doubled sum yields those
+  coefficients (N'=3 one lobe ≈41.4; N'=4 two lobes ≈19.1+29.8; N'=5 three lobes
+  ≈8.4+24.0+29.9).
+
+  The anchor is genuine (Rule #19 / F15): the executable adjoint
+  (run_binomial_adjoint / optimal_evasive_miss) reproduces Zarchan's PUBLISHED
+  curves — not a self-generated fixture. design_only (Rule #6 — never flies), so
+  this entry carries no `category`.
+
+tolerance:
+  optimal_evasive_coeff_pct:
+    tol: "≤ 3%"
+    justification: "The bang-bang induced-miss coefficient (2·Σ|lobe|) is a sharp published number (82.8/97.8/124.6); the RK2 adjoint reproduces it to ~0.2% (82.66/97.70/124.36 observed) — 3% headroom for step-size variation."
+  step_peak_norm_pct:
+    tol: "≤ 5%"
+    justification: "Step-sensitivity peak ≈41.4 at t_F/T≈2.5 (Fig 6.9); observed 41.33."
+  figure_read_pct:
+    tol: "≤ 15%"
+    justification: "The step@5 (12), ramp@5 (120/40), and parabolic@5 (300/150/75) values are READ off plotted curves (Figs 6.6/6.7/6.8). 15% matches the binomial_homing_adjoint declared_error_budget_pct; observed step@5=11.3, ramp@5=122.7/37.9, parabolic@5=277/163/78 (all within 10%)."
+  optimal_lobe_pct:
+    tol: "≤ 8%"
+    justification: "Individual |lobe extrema| of the step curve (Figs 6.9/6.10/6.11). Observed (ascending): N'=3 [41.3]; N'=4 [19.0, 29.8]; N'=5 [8.4, 24.0, 29.9] — all within ~0.5% of the figure reads; 8% headroom for the coarse 0.1 sampling cadence."
+
+notes: |
+  Closes the Rule #19 / F15 Chapter 6 baseline gap: before this entry the
+  fifth-order binomial adjoint design curves + the optimal evasive-maneuver
+  analysis (the chapter's central preliminary-design tool) had NO frozen anchor —
+  only inline EXPECT_NEAR in the unit tests. The Chapter 6 analogue of
+  the Chapter 3 single-lag model + pn_engagement_2d (Ch.2). The lobe rows make the
+  optimal-evasive decomposition explicit (previously only the doubled aggregate
+  was checked). Sampling cadence 0.1 s (sample_interval_s) + RK2 step 0.01 s.

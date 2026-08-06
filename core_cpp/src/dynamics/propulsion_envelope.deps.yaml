@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Propulsion Operating Envelope Checker.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: propulsion_envelope
+display_name: "Propulsion Operating Envelope Checker"
+kind: dynamics
+category: design_only
+
+sources:
+  - core_cpp/src/dynamics/propulsion_envelope.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-ENVELOPE-001
+  - SR-DSN-ENVELOPE-002
+  - SR-DSN-ENVELOPE-003
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Operating-box decomposition for air-breathing/rocket propulsion. Validates Mach/altitude/AoA/throttle against envelope limits.

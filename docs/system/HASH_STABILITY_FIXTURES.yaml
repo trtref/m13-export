@@ -1,0 +1,155 @@
+# HASH_STABILITY_FIXTURES.yaml — Rule #78 (Hash Stability Under Schema Evolution)
+#
+# WHAT THIS FILE IS
+# -----------------
+# Frozen exemplar drafts + their expected SHA-256 hashes for every
+# (kind, hash_algorithm_version) pair the server supports. The fixtures
+# are *immutable* — the whole point of Rule #78 is that an accidental
+# schema change that would silently move these hashes is caught at PR
+# time by `tools/check_hash_stability.py` instead of at production
+# audit time (when an inspector reads "signature mismatch" for a
+# record the operator never touched).
+#
+# WHY IT EXISTS (D-MIS-8 founding scenario)
+# ----------------------------------------
+# Today  — `SimulationScenarioDraft` has N fields. Operator signs → signed_hash = X.
+# Tomorrow — Developer adds `mission_priority: Optional[str] = None`.
+#            Pydantic default None ⇒ `exclude_none=True` drops it ⇒ X unchanged. ✅
+# Day-after — Developer flips default to `Field("normal", ...)` for UX.
+#            Stored records loaded back fill the new field with "normal".
+#            `_draft_hash(rec.draft)` no longer matches X.
+#            `verify-provenance` fails silently for every legacy record.
+#
+# Rule #78 catches step 3 BEFORE deploy: the fixture below pins one
+# `mission-with-target` exemplar at hash X. A schema change that
+# silently moves X will fail the CI gate, forcing the developer to
+# either (a) keep the v1 recipe stable + bump only what's safe, or
+# (b) ship a migration script + bump CURRENT_DRAFT_HASH_VERSION to 2.
+#
+# WHEN TO MODIFY THIS FILE
+# ------------------------
+# * NEVER modify an existing entry's `expected_hash`. That's the whole
+#   contract — if the hash for an exemplar changes, every stored
+#   record signed under that algorithm version is broken, and the
+#   only legitimate response is a `tools/migrate_hash_schema.py` run.
+# * To ADD a new (kind, version) pair (e.g. when bumping to v2):
+#     1. Add new `compute_*_hash_v2` implementation in `_hash_stability.py`.
+#     2. Bump `CURRENT_*_HASH_VERSION` constant.
+#     3. Run `python3 tools/regenerate_hash_stability_fixtures.py --new-version 2`
+#        to seed the new exemplar hashes (one-shot — never re-run).
+#     4. Commit the augmented file. v1 entries stay frozen forever.
+# * To regenerate from scratch after a v1 contract bug (RARE — requires
+#   migration of every stored record):
+#     1. Run `python3 tools/migrate_hash_schema.py --to-version 1.1`.
+#     2. Then `python3 tools/regenerate_hash_stability_fixtures.py --replace 1`.
+#
+# FIELDS
+# ------
+# * id              — kebab-case identifier, never reused (even after migration).
+# * kind            — "mission_draft" | "vehicle_draft" | future variants.
+# * algorithm_version — int, the hash recipe version this fixture pins.
+# * payload         — the EXACT JSON dump (camelCase, sort_keys, exclude_none=True,
+#                     authoring-metadata excluded) that hash v1 computes over.
+#                     This is the post-`exclude_keys` dict.
+# * expected_hash   — hex SHA-256 of the canonical-JSON of `payload`.
+# * notes           — optional; explains why this exemplar was chosen.
+#
+# @req Rule #78 (Hash Stability Under Schema Evolution Discipline)
+#      + Rule #20 (Determinism — bit-identical hashes across runs)
+#      + Rule #13 (Fail-Loud — gate raises on any drift)
+#      + Rule #62 (Registry Taxonomy — canonical `kind` enum)
+
+schema_version: 1
+
+taxonomy:
+  kind:
+    - mission_draft
+    - vehicle_draft
+  # algorithm_version is open-ended (ints ≥ 1) — checked by the gate
+  # against `_hash_stability.supported_draft_hash_versions()`.
+
+fixtures:
+  # ===== Mission drafts =====
+
+  - id: mission-minimal-v1
+    kind: mission_draft
+    algorithm_version: 1
+    expected_hash: 9ff7093706f1ae3db7a60f74bcd860923e369a883dfa800574c3d7cf48ddf1b6
+    payload:
+      launchSite:
+        altM: 0.0
+        latDeg: 30.0
+        lonDeg: 30.0
+        siteName: TestSite
+      missionType: ballistic
+      targetType: stationary
+      visitedPages: []
+    notes: |
+      Smallest possible SimulationScenarioDraft — the 3 required fields
+      (mission_type + launch_site + target_type) only, no optional
+      sections, no visited pages. Catches any change that silently
+      drops/adds a required field.
+
+  - id: mission-with-target-v1
+    kind: mission_draft
+    algorithm_version: 1
+    expected_hash: 0e53313868e80f00fbfd2b665d77d9c1854e3f01938ca64ae8654396a38ed79d
+    payload:
+      launchSetup:
+        attitudeDeg: 10.0
+        azimuthDeg: 60.0
+      launchSite:
+        altM: 612.0
+        latDeg: 24.5
+        lonDeg: 39.5
+        siteName: Apex
+      missionType: ballistic
+      target:
+        alt_m: 0.0
+        lat_deg: 33.0
+        lon_deg: 44.5
+        targetType: stationary
+      targetType: stationary
+      visitedPages: []
+    notes: |
+      SimulationScenarioDraft with optional `target` + `launchSetup` sections
+      populated. Catches schema drift in either nested model. The
+      mixed snake_case (target.alt_m) + camelCase (launchSite.altM)
+      reflects the actual wire format and pins it in place — flipping
+      either to the other convention would silently move the hash.
+
+  # ===== Vehicle drafts =====
+
+  - id: vehicle-minimal-v1
+    kind: vehicle_draft
+    algorithm_version: 1
+    expected_hash: fed6bfa32176097411a103d6d39e33f771194142ce89b7e03d94747f2f86d7cc
+    payload:
+      name: TestRocket
+      source: new
+      stages: []
+    notes: |
+      Smallest possible VehicleDraft — `source='new'` + empty stages,
+      no frame, no cloneSource. Catches changes to the from-scratch
+      authoring contract (Stage 1 first-page state).
+
+  - id: vehicle-with-frame-v1
+    kind: vehicle_draft
+    algorithm_version: 1
+    expected_hash: 592a496dce88249d6cf899e0fbff75b3273d294332598819489eaeeb88370113
+    payload:
+      cloneSource: Qabthah1
+      frame:
+        diameterM: 0.15
+        finenessRatio: 16.667
+        lengthM: 2.5
+        wallThicknessMm: 4.0
+      name: Qabthah-test
+      source: clone
+      stages: []
+    notes: |
+      Clone-source vehicle with frame populated. Pins the FrameSpec
+      schema (lengthM + diameterM + wallThicknessMm + finenessRatio)
+      + the cloneSource string. The Stage 1.2 wizard wires every
+      operator-edited frame field through this exact shape (Rule #14
+      schema parity test backs this with TS-side coverage).

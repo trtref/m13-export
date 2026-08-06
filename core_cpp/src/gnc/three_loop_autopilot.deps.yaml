@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Three-Loop Autopilot.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: three_loop_autopilot
+display_name: "Three-Loop Autopilot (rate + attitude + position)"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/three_loop_autopilot.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/three_loop_scheduler.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/q_normalised_three_loop_scheduler.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/scheduler_deprecation.cpp
+    category: flight_essential
+
+# No offline tuning artifact — gains are header constants tuned per
+# airframe family in core_cpp/include/jihad/gnc/three_loop_autopilot.hpp.
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+# Three cascaded PID loops, scalar arithmetic. Trivially fast.
+tick_time_us_estimate: 5
+
+requirements:
+  - SR-CTL-TLP-001
+  - SR-CTL-TLP-002
+  - SR-CTL-TLP-003
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# limited gain margin — not for unstable
+applicable_classifications: [stable, marginal]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Classical tactical autopilot stack — no Riccati solve, no MPC, no
+  µ-synthesis. The robust-but-simple default when LQR's gain-scheduling
+  envelope doesn't cover the mission. Activated when
+  FlightGncPackage.control_id == "three_loop".

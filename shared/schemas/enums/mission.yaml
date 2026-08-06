@@ -1,0 +1,88 @@
+# =============================================================================
+# Mission Domain Enums (SR-DSN-ENUMS-001, DAL B)
+# =============================================================================
+# DAL: B (mission file integrity — wrong type → wrong dynamics → mission failure)
+#
+# NOTE on the relationship to vehicle.family (SR-DSN-TAXONOMY-001..003):
+#   `MissionType` describes the *trajectory profile* the operator selects in
+#   Stage 2.1, INDEPENDENT of the vehicle. A `cruise_missile` (family) can fly
+#   a `ballistic` mission (e.g. for range testing), and a `tactical_ballistic_missile`
+#   (family) can fly a `data-collection` mission. The two enumerations are
+#   orthogonal by design.
+# =============================================================================
+
+schema_version: 1
+domain: mission
+
+enums:
+  - name: MissionType
+    description: "Trajectory profile selected on Stage 2.1 — orthogonal to vehicle.family."
+    dal: B
+    values:
+      - id: ballistic
+        description: "Boost + coast + ballistic descent (no terminal homing)."
+      - id: glide
+        description: "Boost + extended unpowered glide phase."
+      - id: cruise
+        description: "Sustained-thrust cruise at constant altitude/speed."
+      - id: intercept
+        description: "Closed-loop intercept against a moving target (terminal homing)."
+      - id: data-collection
+        description: "Atmospheric science / instrumented free-flight test."
+
+  - name: TargetType
+    description: "Target classification on Stage 2.4 — drives downstream pages."
+    dal: B
+    values:
+      - id: stationary
+        description: "Fixed point on the ground (city, building, structure)."
+      - id: moving
+        description: "Moving platform (aircraft, vehicle, ship)."
+      - id: area
+        description: "Spatial region (circle / polygon / no-fly zone)."
+      - id: none
+        description: "No target — test flight or environmental sortie."
+
+  - name: IntegrationFrame
+    description: >-
+      Earth model for trajectory integration, selected by the operator on
+      Stage 2.5 (GEODETIC_TARGET_ECEF_MASTER_PLAN §5.1). A PURE operator
+      choice — there is no `auto` member, no range threshold, and no
+      curvature warning (DECISION 2026-06-19, §5.2). `ecef` is the
+      system-owned default; `flat_ned` remains an explicit legacy-
+      compatibility choice. Rocket catalogs do not author this policy.
+    dal: B
+    values:
+      - id: flat_ned
+        description: "Flat local tangent (NED) frame — the legacy bit-exact integrator."
+      - id: ecef
+        description: "Round-earth ECEF frame with Earth rotation + J2 (Phase 3)."
+
+# =============================================================================
+# Couplings (enum→enum relation tables, DAL B)
+# =============================================================================
+# Generated alongside the enums so the wizard UI (web/src/types/simulationScenario.ts) and
+# the backend sign gate (py_glue/m13_py/server/missions.py) consume ONE source
+# of truth — no hand-mirrored copy that drifts (Rule #14/#15/#23). The existing
+# `enum_codegen.py --check` CI gate enforces parity by construction.
+couplings:
+  # Stage 2.1 mission regime → admissible Stage 2.4 target types.
+  #   * data-collection → none        (science / test sortie — backend HARD rule)
+  #   * intercept       → moving|stationary (PN homes on a track OR a fixed point)
+  #   * ballistic/glide → stationary|area   (no terminal homing ⇒ point or region)
+  #   * cruise          → stationary|moving|area (land-attack OR anti-ship)
+  # `default` is the preferred auto-fill applied when the current pick is missing
+  # or incompatible; it MUST be a member of the same `allowed` set.
+  - name: MissionTypeAllowedTargets
+    description: "Stage 2.1 regime → admissible Stage 2.4 target types (+ preferred default)."
+    dal: B
+    from: MissionType
+    to: TargetType
+    allowed_const: MISSION_TYPE_ALLOWED_TARGETS
+    default_const: MISSION_TYPE_DEFAULT_TARGET
+    map:
+      ballistic:       { allowed: [stationary, area],         default: stationary }
+      glide:           { allowed: [stationary, area],         default: stationary }
+      cruise:          { allowed: [stationary, moving, area], default: stationary }
+      intercept:       { allowed: [moving, stationary],       default: moving }
+      data-collection: { allowed: [none],                     default: none }

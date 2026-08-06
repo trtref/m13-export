@@ -1,0 +1,70 @@
+# J-LPL Phase 5 VISUAL HALF — launcher envelope coverage baseline.
+#
+# Pins the floor on (clamp_hi − clamp_lo) / (schema_le − schema_ge)
+# per parametric field in web/src/composers/buildLauncher.ts. The
+# field-coverage gate (tools/check_launcher_envelope_coverage.py)
+# enforces MONOTONIC NON-DECREASE — a PR widening a clamp toward the
+# schema envelope must bump the matching `coverage_baseline` value in
+# the same commit; a PR narrowing one fails the gate.
+#
+# The full Phase 5 plan calls for clamp DELETION. We took the
+# halfway-honest path of per-field measurement first because some
+# clamps encode real physical limits (see whitelist_physical) and
+# can't honestly be removed. The visual-truncation clamps (rail beam
+# length, tube length, bore diameter) read here as low coverage and
+# are the targets for follow-on widening.
+#
+# Pattern mirrors:
+#   * VISUAL_CLAMP_BASELINE.yaml — clamp COUNT monotonic-decrease
+#     (Phase 5 STATIC half, 2026-06-20)
+#   * UI_ORPHAN_BASELINE.yaml — orphan COUNT monotonic-decrease
+#     (J-SRH Phase 4 precedent)
+#   * MOCK_DEBT_BASELINE.yaml — mock COUNT monotonic-decrease
+#
+# Refresh procedure when a clamp is widened in a PR:
+#   1) edit the clamp in buildLauncher.ts,
+#   2) run `tools/check_launcher_envelope_coverage.py` to read the new
+#      coverage figure,
+#   3) bump that field's entry in `coverage_baseline:` to the new value,
+#   4) append a one-line `history:` entry with date + J-XXX closure id.
+
+# Per-field coverage floor — (clamp_hi - clamp_lo) / (schema_le - schema_ge).
+# Live numbers measured 2026-06-21 against
+#   - composer: 27 `clamp(cfg.*)` call sites in buildLauncher.ts
+#   - schema:   Pydantic Field(ge,le) in missions_launcher_inner_types.py
+# When the same field is clamped at different ranges in different
+# archetypes (e.g. rail_length_m is clamped tighter in aircraft_rail),
+# the WIDEST clamp range drives the entry — that is the "best" visual
+# fidelity achieved across all archetypes today.
+coverage_baseline:
+  bore_diameter_m: 0.147
+  rail_length_m: 0.094
+  silo_depth_m: 1.000
+  target_erection_angle_deg: 1.000
+  tower_height_m: 0.603
+  tube_length_m: 0.150
+
+# Whitelist — clamps that encode REAL physical / engineering limits,
+# NOT silent visual truncation. These never enter coverage_baseline;
+# the gate ignores them.
+#
+# Each entry MUST carry a rationale in a comment above the line.
+whitelist_physical:
+  # Hinge angle limit — rail elevation cannot exceed ±90°
+  # (geometric reality, not visual narrowing).
+  - rail_elevation_deg
+  # Manufacturing reality — VLS modules ship in 1..8 columns / rows.
+  - cells_per_row
+  - rows
+  # Falcon-class engine count — schema le=33 (Super Heavy); the
+  # ge=1 floor is physical (single-engine vehicle).
+  - num_engines
+  # Hydraulic erector hinge limit — TEL erector cannot exceed
+  # ±90° from horizontal.
+  # (target_erection_angle_deg is INCLUDED in coverage_baseline at
+  # 1.000 because the clamp exactly matches the schema envelope;
+  # the entry stays in baseline rather than whitelist so a future
+  # narrowing would be caught.)
+
+history:
+  - "2026-06-21 — bootstrap: 6 fields measured, 21 clamps not in baseline (most are pose/sub-archetype duplicates with the same envelope), whitelist_physical pins 4 real-constraint fields. Pattern from VISUAL_CLAMP_BASELINE.yaml. J-LPL.PHASE5.VISUAL-COVERAGE bootstrap."

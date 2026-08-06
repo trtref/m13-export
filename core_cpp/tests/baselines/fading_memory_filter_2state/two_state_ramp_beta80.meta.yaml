@@ -1,0 +1,63 @@
+algorithm: core_cpp/include/jihad/gnc/fading_memory_filter.hpp
+scenario: two_state_fading_memory_ramp_beta80
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: |
+    Chapter 7 (Digital Fading Memory Noise Filters in the Homing Loop),
+    Table 7.1 — second-order (two-state) row. Gains G = 1 - beta^2,
+    H = (1 - beta)^2 for the recursive estimate of a quantity AND its rate
+    from a noisy sampled measurement:
+      x_hat_n  = (x_hat_{n-1} + Ts*xd_hat_{n-1}) + G*res
+      xd_hat_n = xd_hat_{n-1} + (H/Ts)*res
+      res      = z_n - (x_hat_{n-1} + Ts*xd_hat_{n-1})
+  url: null
+  page: 138
+  figure: "Table 7.1; Figs 7.2-7.3 (beta noise/lag tradeoff)"
+
+scenario_description: |
+  Two-state fading-memory filter driven by a constant-rate ramp
+  z_n = 1.0 * n * 0.1 (a constant line-of-sight rate of 1.0 rad/s sampled
+  at Ts = 0.1 s), with the Zarchan-nominal memory factor beta = 0.8
+  (G = 0.36, H = 0.04). The CSV holds (value_n, rate_n) for n = 0..20.
+
+  This is the Rule #19 anchor that distinguishes the Chapter 7 two-state
+  filter from a first-order IIR on a finite difference. Two properties are
+  locked:
+
+    1. EXACT recursion — the filter reproduces value_n / rate_n to 1e-12
+       (the gains are not dyadic, so 1e-12 absorbs FP reassociation only).
+    2. ZERO-LAG tracking — for a constant-rate ramp the rate estimate
+       converges to the true slope (1.0) with no steady-state error; at
+       n = 20 it is still climbing (0.9424) because beta = 0.8 is sluggish
+       (Zarchan Fig 7.2 "filter is sluggish and lags signal when beta=0.8").
+       The convergence is verified over 200+ samples in the test.
+
+  A first-order IIR on a differentiated signal cannot reproduce this: it
+  always lags a ramp by a fixed offset. That is exactly the structural
+  difference the J-R7.CH7 fix corrects in the seeker LOS-rate chain.
+
+tolerance:
+  per_sample_value_n: { tol: "<= 1e-12 absolute", justification: "FP reassociation only" }
+  per_sample_rate_n:  { tol: "<= 1e-12 absolute", justification: "FP reassociation only" }
+  steady_state_rate_error:
+    tol: "<= 1e-6 of slope after 200 samples"
+    justification: |
+      The two-state filter has zero steady-state lag for a ramp by
+      construction; 200 samples at beta=0.8 converge to <1e-6 of the slope.
+
+decision_class: parity_anchor
+
+notes: |
+  Rule #34 / approximation contract: this filter is NOT an approximation —
+  it is the exact discrete two-state fading-memory recursion. No convergence
+  (dt-halving) test is required: it is not an integrator. The "convergence"
+  asserted here is the filter's steady-state tracking of a ramp, a property
+  of the recursion itself, independent of dt.
+
+  beta = 0 reduces the recursion EXACTLY to a finite difference
+  (rate_n = (z_n - z_{n-1})/Ts); beta -> 1 freezes the estimate. Both
+  corners are locked by the unit tests (not this CSV).

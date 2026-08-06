@@ -1,0 +1,1028 @@
+schema: jihad.standards.milstd882e
+schema_version: 1.0.0
+standard: MIL-STD-882E
+standard_title: Department of Defense Standard Practice — System Safety
+evidence_purpose: MIL-STD-882E §4.3 hazard log + mitigation evidence for the JIHAD
+  GNC software.  Harvested from FAILURE_MATRIX.yaml.  Severity categories per §4.3.3
+  Table III.  Probability ratings deferred to an independent system-safety-officer
+  review (§4.3.4 Table IV needs flight-history data not yet available).  Mitigations
+  are verified via the FDIR test suite cross-referenced per hazard.
+generated_utc: '2026-05-18T15:28:03.405764+00:00'
+git_sha: unknown
+hazard_count_total: 44
+severity_rows:
+- severity: I
+  name: Catastrophic
+  description: Could result in death, total loss of vehicle, severe environmental
+    damage, irreversible mission abort
+  hazard_count: 8
+  mitigated_count: 8
+  unmitigated_count: 0
+  categories:
+    safety_critical: 3
+    sensor: 2
+    power: 2
+    actuator: 1
+  status: partial
+  closed_claims:
+  - mitigation_verified_via_fdir_test
+  deferred_claims:
+  - probability_rating_deferred_to_safety_officer
+- severity: II
+  name: Critical
+  description: Could result in major damage, partial mission loss, reversion to degraded
+    mode
+  hazard_count: 23
+  mitigated_count: 23
+  unmitigated_count: 0
+  categories:
+    sensor: 9
+    actuator: 3
+    rt_scheduling: 3
+    propulsion_dynamics: 3
+    safety_critical: 2
+    power: 1
+    comms: 1
+    ota: 1
+  status: partial
+  closed_claims:
+  - mitigation_verified_via_fdir_test
+  deferred_claims:
+  - probability_rating_deferred_to_safety_officer
+- severity: III
+  name: Marginal
+  description: Could result in minor damage, degraded capability, mission continues
+  hazard_count: 11
+  mitigated_count: 11
+  unmitigated_count: 0
+  categories:
+    sensor: 4
+    rt_scheduling: 3
+    comms: 2
+    actuator: 1
+    propulsion_dynamics: 1
+  status: partial
+  closed_claims:
+  - mitigation_verified_via_fdir_test
+  deferred_claims:
+  - probability_rating_deferred_to_safety_officer
+- severity: IV
+  name: Negligible
+  description: Less than minor injury, no damage, no operational degradation
+  hazard_count: 2
+  mitigated_count: 2
+  unmitigated_count: 0
+  categories:
+    comms: 1
+    ota: 1
+  status: partial
+  closed_claims:
+  - mitigation_verified_via_fdir_test
+  deferred_claims:
+  - probability_rating_deferred_to_safety_officer
+risk_rollup:
+  high: 31
+  serious: 11
+  medium: 2
+  low: 0
+inherited_test_inventory:
+  cpp_test_files: 134
+  cpp_test_cases: 2080
+  py_test_files: 199
+  py_test_cases: 2702
+  vitest_spec_files: 90
+  vitest_test_cases: 1203
+  playwright_e2e_files: 18
+dependencies:
+  failure_matrix: docs/system/FAILURE_MATRIX.yaml
+  aiaa_g077_vv_evidence: docs/system/standards/aiaa_g077_vv_evidence.yaml
+  srs_yaml: docs/system/SRS.yaml
+hazard_records:
+- hazard_id: HZ-001
+  fm_id: FM-001
+  fault: imu_gyro_stuck_output
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `switch to backup IMU via voting`; verified by
+    `test_fdir_imu_gyro_stuck`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.imu.set_stuck(channel=0, value=last)
+  recovery_action: switch to backup IMU via voting
+  detection_target_ms: 50
+  recovery_target_ms: 200
+  test_id: test_fdir_imu_gyro_stuck
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  - SR-FDI-003
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-002
+  fm_id: FM-002
+  fault: imu_accel_bias_jump
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `EKF detects innovation spike, downweight accel`;
+    verified by `test_fdir_imu_accel_bias`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.imu.inject_bias(axis=x, offset=2.0)
+  recovery_action: EKF detects innovation spike, downweight accel
+  detection_target_ms: 100
+  recovery_target_ms: 500
+  test_id: test_fdir_imu_accel_bias
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-003
+  fm_id: FM-003
+  fault: imu_nan_output
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `mark channel invalid, use remaining`; verified
+    by `test_fdir_imu_nan`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.imu.set_nan(channel=0)
+  recovery_action: mark channel invalid, use remaining
+  detection_target_ms: 10
+  recovery_target_ms: 50
+  test_id: test_fdir_imu_nan
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-004
+  fm_id: FM-004
+  fault: imu_crc_error
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `discard frame, use previous valid`; verified by
+    `test_fdir_imu_crc`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.imu.corrupt_crc()
+  recovery_action: discard frame, use previous valid
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  test_id: test_fdir_imu_crc
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-005
+  fm_id: FM-005
+  fault: imu_all_three_stuck
+  category: sensor
+  severity: I
+  severity_name: Catastrophic
+  severity_rationale: All-IMU failure invalidates nav state; only recovery is abort
+    — irreversible mission loss.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.imu.set_stuck(channel=all)
+  recovery_action: declare nav failure, trigger abort
+  detection_target_ms: 50
+  recovery_target_ms: 100
+  test_id: test_fdir_imu_total_failure
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  - SR-FDI-004
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-006
+  fm_id: FM-006
+  fault: gps_dropout
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `switch to INS-only mode`; verified by `test_fdir_gps_dropout`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.gps.set_dropout(duration_s=10)
+  recovery_action: switch to INS-only mode
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  test_id: test_fdir_gps_dropout
+  test_id_present: true
+  req_ids:
+  - SR-FDI-002
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-007
+  fm_id: FM-007
+  fault: gps_dropout_extended
+  category: sensor
+  severity: I
+  severity_name: Catastrophic
+  severity_rationale: GPS dropout >60 s with INS-only mode may escape geofence margin
+    — potential range safety event.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.gps.set_dropout(duration_s=60)
+  recovery_action: INS-only, abort if CEP exceeds geofence margin
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  test_id: test_fdir_gps_dropout_long
+  test_id_present: true
+  req_ids:
+  - SR-FDI-002
+  - SR-FDI-004
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-008
+  fm_id: FM-008
+  fault: gps_spoof
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `RAIM + IMU cross-check rejects spoofed fix`; verified
+    by `test_fdir_gps_spoof`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.gps.inject_position_offset(lat=0.01, lon=0.01)
+  recovery_action: RAIM + IMU cross-check rejects spoofed fix
+  detection_target_ms: 500
+  recovery_target_ms: 1000
+  test_id: test_fdir_gps_spoof
+  test_id_present: true
+  req_ids:
+  - SR-SEC-003
+  - SR-FDI-002
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-009
+  fm_id: FM-009
+  fault: gps_nan_fix
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `mark GPS invalid, INS-only`; verified by `test_fdir_gps_nan`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.gps.set_nan()
+  recovery_action: mark GPS invalid, INS-only
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  test_id: test_fdir_gps_nan
+  test_id_present: true
+  req_ids:
+  - SR-FDI-002
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-010
+  fm_id: FM-010
+  fault: baro_stuck
+  category: sensor
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `exclude baro from EKF altitude`; verified by `test_fdir_baro_stuck`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: hal_mock.baro.set_stuck(value=101325)
+  recovery_action: exclude baro from EKF altitude
+  detection_target_ms: 100
+  recovery_target_ms: 200
+  test_id: test_fdir_baro_stuck
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-011
+  fm_id: FM-011
+  fault: baro_nan
+  category: sensor
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `discard, use GPS altitude`; verified by `test_fdir_baro_nan`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: hal_mock.baro.set_nan()
+  recovery_action: discard, use GPS altitude
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  test_id: test_fdir_baro_nan
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-012
+  fm_id: FM-012
+  fault: mag_hard_iron_bias
+  category: sensor
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `online recalibration or mag exclusion`; verified
+    by `test_fdir_mag_bias`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: hal_mock.mag.inject_bias(x=50, y=30, z=0)
+  recovery_action: online recalibration or mag exclusion
+  detection_target_ms: 1000
+  recovery_target_ms: 5000
+  test_id: test_fdir_mag_bias
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-013
+  fm_id: FM-013
+  fault: mag_total_failure
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `heading from gyro integration only`; verified
+    by `test_fdir_mag_fail`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.mag.set_nan()
+  recovery_action: heading from gyro integration only
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  test_id: test_fdir_mag_fail
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-014
+  fm_id: FM-014
+  fault: pitot_zero_stuck
+  category: sensor
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `use GPS-derived airspeed`; verified by `test_fdir_pitot_stuck`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: hal_mock.pitot.set_stuck(value=0)
+  recovery_action: use GPS-derived airspeed
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  test_id: test_fdir_pitot_stuck
+  test_id_present: true
+  req_ids:
+  - SR-FDI-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-015
+  fm_id: FM-015
+  fault: servo_jam_fin1
+  category: actuator
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `control reallocation using remaining 3 fins`;
+    verified by `test_fdir_servo_jam`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.servo[0].set_jam(position_deg=5)
+  recovery_action: control reallocation using remaining 3 fins
+  detection_target_ms: 50
+  recovery_target_ms: 200
+  test_id: test_fdir_servo_jam
+  test_id_present: true
+  req_ids:
+  - SR-FDI-006
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-016
+  fm_id: FM-016
+  fault: servo_lag_all
+  category: actuator
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `reduce bandwidth, increase gain margin`; verified
+    by `test_fdir_servo_lag`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: hal_mock.servo.set_lag(delay_ms=20)
+  recovery_action: reduce bandwidth, increase gain margin
+  detection_target_ms: 100
+  recovery_target_ms: 500
+  test_id: test_fdir_servo_lag
+  test_id_present: true
+  req_ids:
+  - SR-FDI-006
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-017
+  fm_id: FM-017
+  fault: servo_reversed_polarity
+  category: actuator
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `detect via response monitor, disable channel`;
+    verified by `test_fdir_servo_reversed`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.servo[0].set_reversed()
+  recovery_action: detect via response monitor, disable channel
+  detection_target_ms: 50
+  recovery_target_ms: 100
+  test_id: test_fdir_servo_reversed
+  test_id_present: true
+  req_ids:
+  - SR-FDI-006
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-018
+  fm_id: FM-018
+  fault: tvc_actuator_stuck
+  category: actuator
+  severity: I
+  severity_name: Catastrophic
+  severity_rationale: TVC is primary attitude authority below 0.5 Mach; stuck actuator
+    = uncontrolled attitude.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.tvc.set_stuck(axis=pitch, deg=0)
+  recovery_action: switch to fin-only control
+  detection_target_ms: 50
+  recovery_target_ms: 100
+  test_id: test_fdir_tvc_stuck
+  test_id_present: true
+  req_ids:
+  - SR-FDI-006
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-019
+  fm_id: FM-019
+  fault: servo_current_spike
+  category: actuator
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `power-cycle servo, reallocation if unresponsive`;
+    verified by `test_fdir_servo_overcurrent`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.servo[0].inject_current(amps=5.0)
+  recovery_action: power-cycle servo, reallocation if unresponsive
+  detection_target_ms: 10
+  recovery_target_ms: 50
+  test_id: test_fdir_servo_overcurrent
+  test_id_present: true
+  req_ids:
+  - SR-FDI-006
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-020
+  fm_id: FM-020
+  fault: power_brownout
+  category: power
+  severity: I
+  severity_name: Catastrophic
+  severity_rationale: Brownout during burn = uncontrolled actuator state until safe-state
+    entry; potential loss of vehicle.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.power.set_voltage(v=2.8)
+  recovery_action: enter safe-state, wait for recovery or abort
+  detection_target_ms: 5
+  recovery_target_ms: 50
+  test_id: test_fdir_power_brownout
+  test_id_present: true
+  req_ids:
+  - SR-AVL-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-021
+  fm_id: FM-021
+  fault: battery_low
+  category: power
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `alert GCS, reduce non-essential loads`; verified
+    by `test_fdir_battery_low`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.power.set_voltage(v=3.1)
+  recovery_action: alert GCS, reduce non-essential loads
+  detection_target_ms: 1000
+  recovery_target_ms: N/A
+  test_id: test_fdir_battery_low
+  test_id_present: true
+  req_ids:
+  - SR-AVL-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-022
+  fm_id: FM-022
+  fault: regulator_failure
+  category: power
+  severity: I
+  severity_name: Catastrophic
+  severity_rationale: Backup-rail switch only protects if backup is healthy; dual
+    failure = abort with no recovery.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.power.kill_regulator(rail=servo)
+  recovery_action: switch to backup rail, abort if unavailable
+  detection_target_ms: 10
+  recovery_target_ms: 100
+  test_id: test_fdir_regulator_fail
+  test_id_present: true
+  req_ids:
+  - SR-AVL-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-023
+  fm_id: FM-023
+  fault: telemetry_link_loss
+  category: comms
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `autonomous mission continue, abort if > 60 s`;
+    verified by `test_fdir_link_loss`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: hal_mock.comm.set_dropout(duration_s=30)
+  recovery_action: autonomous mission continue, abort if > 60 s
+  detection_target_ms: 5000
+  recovery_target_ms: N/A
+  test_id: test_fdir_link_loss
+  test_id_present: true
+  req_ids:
+  - SR-COM-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-024
+  fm_id: FM-024
+  fault: telemetry_corruption
+  category: comms
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `discard corrupted frames, request retransmit`;
+    verified by `test_fdir_tlm_corruption`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: hal_mock.comm.corrupt_crc(rate=0.1)
+  recovery_action: discard corrupted frames, request retransmit
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  test_id: test_fdir_tlm_corruption
+  test_id_present: true
+  req_ids:
+  - SR-COM-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-025
+  fm_id: FM-025
+  fault: command_replay_attack
+  category: comms
+  severity: IV
+  severity_name: Negligible
+  severity_rationale: Mitigated by `reject (nonce expired outside 5 s window)`; verified
+    by `test_sec_replay`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: medium
+  injection: hal_mock.comm.replay_message(msg=arm_cmd, delay_s=10)
+  recovery_action: reject (nonce expired outside 5 s window)
+  detection_target_ms: 100
+  recovery_target_ms: 100
+  test_id: test_sec_replay
+  test_id_present: true
+  req_ids:
+  - SR-SEC-003
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-026
+  fm_id: FM-026
+  fault: can_bus_stuck
+  category: comms
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `CAN error counter trips, switch to backup bus`;
+    verified by `test_fdir_can_stuck`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.can.set_stuck()
+  recovery_action: CAN error counter trips, switch to backup bus
+  detection_target_ms: 50
+  recovery_target_ms: 200
+  test_id: test_fdir_can_stuck
+  test_id_present: true
+  req_ids:
+  - SR-COM-001
+  verification_level: HIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-027
+  fm_id: FM-027
+  fault: control_task_overrun
+  category: rt_scheduling
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `watchdog restart of control task`; verified by
+    `test_fdir_task_overrun`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: scheduler_mock.inject_delay(task=control, ms=5)
+  recovery_action: watchdog restart of control task
+  detection_target_ms: 2
+  recovery_target_ms: 10
+  test_id: test_fdir_task_overrun
+  test_id_present: true
+  req_ids:
+  - SR-AVL-003
+  - SR-TIM-002
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-028
+  fm_id: FM-028
+  fault: nav_task_overrun
+  category: rt_scheduling
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `watchdog restart of nav task`; verified by `test_fdir_nav_overrun`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: scheduler_mock.inject_delay(task=nav, ms=15)
+  recovery_action: watchdog restart of nav task
+  detection_target_ms: 5
+  recovery_target_ms: 10
+  test_id: test_fdir_nav_overrun
+  test_id_present: true
+  req_ids:
+  - SR-AVL-003
+  - SR-TIM-003
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-029
+  fm_id: FM-029
+  fault: priority_inversion
+  category: rt_scheduling
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `priority inheritance protocol resolves`; verified
+    by `test_fdir_priority_inversion`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: scheduler_mock.inject_inversion(low=tlm, high=control)
+  recovery_action: priority inheritance protocol resolves
+  detection_target_ms: 2
+  recovery_target_ms: 10
+  test_id: test_fdir_priority_inversion
+  test_id_present: true
+  req_ids:
+  - SR-TIM-002
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-030
+  fm_id: FM-030
+  fault: stack_overflow_control
+  category: rt_scheduling
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `MPU trap + watchdog reset`; verified by `test_fdir_stack_overflow`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: scheduler_mock.inject_stack_usage(task=control, extra_kb=8)
+  recovery_action: MPU trap + watchdog reset
+  detection_target_ms: 0
+  recovery_target_ms: 10
+  test_id: test_fdir_stack_overflow
+  test_id_present: true
+  req_ids:
+  - SR-RES-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-031
+  fm_id: FM-031
+  fault: heap_alloc_in_hot_path
+  category: rt_scheduling
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `assert fails in debug; heap_check catches in release`;
+    verified by `test_fdir_heap_check`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: code_mock.inject_malloc(location=control_loop)
+  recovery_action: assert fails in debug; heap_check catches in release
+  detection_target_ms: 0
+  recovery_target_ms: 0
+  test_id: test_fdir_heap_check
+  test_id_present: true
+  req_ids:
+  - SR-RES-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-032
+  fm_id: FM-032
+  fault: clock_drift
+  category: rt_scheduling
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `GPS PPS resync`; verified by `test_fdir_clock_drift`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: hal_mock.timer.set_drift(ppm=500)
+  recovery_action: GPS PPS resync
+  detection_target_ms: 10000
+  recovery_target_ms: N/A
+  test_id: test_fdir_clock_drift
+  test_id_present: true
+  req_ids:
+  - SR-TIM-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-033
+  fm_id: FM-033
+  fault: pyro_premature_fire
+  category: safety_critical
+  severity: I
+  severity_name: Catastrophic
+  severity_rationale: Premature pyro fire = unintended stage separation, may collide
+    with payload or downrange asset.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.pyro.inject_fire_cmd(stage=1, phase=boost)
+  recovery_action: phase-gate blocks (cmd rejected if not in separation phase)
+  detection_target_ms: 0
+  recovery_target_ms: N/A
+  test_id: test_safety_pyro_premature
+  test_id_present: true
+  req_ids:
+  - SR-SAF-003
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-034
+  fm_id: FM-034
+  fault: pyro_squib_open_circuit
+  category: safety_critical
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `POST detects open circuit, switch to backup squib`;
+    verified by `test_safety_pyro_open`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.pyro.set_open_circuit(squib=primary)
+  recovery_action: POST detects open circuit, switch to backup squib
+  detection_target_ms: 0
+  recovery_target_ms: 0
+  test_id: test_safety_pyro_open
+  test_id_present: true
+  req_ids:
+  - SR-SAF-002
+  verification_level: HIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-035
+  fm_id: FM-035
+  fault: staging_accel_false_trigger
+  category: sensor
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `multi-condition AND gate (timer + accel + altitude)
+    prevents false trigger`; verified by `test_safety_staging_false`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.imu.inject_vibration(g=15, duration_ms=100)
+  recovery_action: multi-condition AND gate (timer + accel + altitude) prevents false
+    trigger
+  detection_target_ms: 50
+  recovery_target_ms: 50
+  test_id: test_safety_staging_false
+  test_id_present: true
+  req_ids:
+  - SR-SAF-003
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-036
+  fm_id: FM-036
+  fault: parachute_mortar_failure
+  category: safety_critical
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `timer backup fires main chute directly`; verified
+    by `test_safety_chute_fail`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.pyro.set_fail(channel=drogue_mortar)
+  recovery_action: timer backup fires main chute directly
+  detection_target_ms: 500
+  recovery_target_ms: 1000
+  test_id: test_safety_chute_fail
+  test_id_present: true
+  req_ids:
+  - SR-SAF-005
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-037
+  fm_id: FM-037
+  fault: geofence_breach
+  category: safety_critical
+  severity: I
+  severity_name: Catastrophic
+  severity_rationale: 'Geofence breach is the trigger condition for immediate autonomous
+    flight-termination abort (jihad::fdir::FlightTerminationLogic) — by definition
+    catastrophic without abort. Note: RF FTS receiver REMOVED 2026-05-12 (v1.15);
+    autonomous termination remains as the sole abort path (fire-and-forget tactical
+    scope).'
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: sim.inject_trajectory_offset(cross_track_m=500)
+  recovery_action: immediate abort sequence
+  detection_target_ms: 100
+  recovery_target_ms: 100
+  test_id: test_fdir_geofence
+  test_id_present: true
+  req_ids:
+  - SR-FDI-004
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-038
+  fm_id: FM-038
+  fault: pip_outside_safe_zone
+  category: safety_critical
+  severity: I
+  severity_name: Catastrophic
+  severity_rationale: PIP outside safe zone = predicted impact in populated area —
+    must abort.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: sim.inject_guidance_error(heading_deg=15)
+  recovery_action: PIP predictor triggers abort
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  test_id: test_fdir_pip_abort
+  test_id_present: true
+  req_ids:
+  - SR-FDI-004
+  - SR-SAF-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-039
+  fm_id: FM-039
+  fault: ota_corrupted_image
+  category: ota
+  severity: IV
+  severity_name: Negligible
+  severity_rationale: Mitigated by `signature verify fails, reject image, keep bank
+    A`; verified by `test_sec_ota_corrupt`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: medium
+  injection: ota_mock.corrupt_firmware(byte_offset=1024)
+  recovery_action: signature verify fails, reject image, keep bank A
+  detection_target_ms: 500
+  recovery_target_ms: 500
+  test_id: test_sec_ota_corrupt
+  test_id_present: true
+  req_ids:
+  - SR-SEC-002
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-040
+  fm_id: FM-040
+  fault: ota_power_loss_during_flash
+  category: ota
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `dual-bank rollback to known-good image`; verified
+    by `test_sec_ota_powerloss`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.power.kill_during(operation=flash_write)
+  recovery_action: dual-bank rollback to known-good image
+  detection_target_ms: 0
+  recovery_target_ms: 5000
+  test_id: test_sec_ota_powerloss
+  test_id_present: true
+  req_ids:
+  - SR-SEC-002
+  verification_level: HIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-041
+  fm_id: FM-041
+  fault: motor_thrust_high
+  category: propulsion_dynamics
+  severity: III
+  severity_name: Marginal
+  severity_rationale: Mitigated by `guidance compensates, MC validates CEP`; verified
+    by `test_mc_thrust_dispersion`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: serious
+  injection: sim.scale_thrust(factor=1.08)
+  recovery_action: guidance compensates, MC validates CEP
+  detection_target_ms: N/A
+  recovery_target_ms: N/A
+  test_id: test_mc_thrust_dispersion
+  test_id_present: true
+  req_ids:
+  - SR-PER-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-042
+  fm_id: FM-042
+  fault: motor_premature_burnout
+  category: propulsion_dynamics
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `PIP recalculation, abort if footprint escapes`;
+    verified by `test_mc_early_burnout`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: sim.set_burn_time(factor=0.85)
+  recovery_action: PIP recalculation, abort if footprint escapes
+  detection_target_ms: 100
+  recovery_target_ms: N/A
+  test_id: test_mc_early_burnout
+  test_id_present: true
+  req_ids:
+  - SR-PER-001
+  - SR-SAF-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-043
+  fm_id: FM-043
+  fault: motor_cutoff_delay
+  category: propulsion_dynamics
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `log over-burn, guidance adjusts for extra impulse`;
+    verified by `test_safety_cutoff_delay`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: hal_mock.motor.set_cutoff_delay(ms=50)
+  recovery_action: log over-burn, guidance adjusts for extra impulse
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  test_id: test_safety_cutoff_delay
+  test_id_present: true
+  req_ids:
+  - SR-SAF-004
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test
+- hazard_id: HZ-044
+  fm_id: FM-044
+  fault: cg_offset
+  category: propulsion_dynamics
+  severity: II
+  severity_name: Critical
+  severity_rationale: Mitigated by `control loop trims, MC validates stability`; verified
+    by `test_mc_cg_offset`.
+  probability: null
+  probability_status: deferred_milstd_safety_officer
+  risk_level: high
+  injection: sim.set_cg_offset(x_cm=2, y_cm=1)
+  recovery_action: control loop trims, MC validates stability
+  detection_target_ms: N/A
+  recovery_target_ms: N/A
+  test_id: test_mc_cg_offset
+  test_id_present: true
+  req_ids:
+  - SR-PER-001
+  verification_level: SIL
+  mitigation_status: verified_via_fdir_test

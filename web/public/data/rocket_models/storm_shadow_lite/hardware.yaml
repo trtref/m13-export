@@ -1,0 +1,45 @@
+# Hardware definition for storm_shadow_lite (family='cruise_missile').
+#
+# τ_servo refresh: 2026-06-02 J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR.
+# Replaces the original `tools/migrate_fleet_to_rockets.py` family
+# placeholder with the EPOS4-class cruise datasheet value.
+# Per-archetype rationale + Zarchan Ch.1 compliance posture
+# documented inline above the `tau_servo_s` field below.
+
+fleet_id: storm_shadow_lite
+family: cruise_missile
+actuators:
+  kind: fin_servo
+  count: 4
+  torque_nm: 22.0
+  deflection_max_deg: 20.0
+  rate_max_dps: 250.0
+  # τ raised to 50 ms (EPOS4 + cruise-fin load actuator class).
+  # Reference: Maxon EPOS4 controller + brushless DC motor driving
+  # a cruise fin under significant inertia loading; effective
+  # closed-loop τ ≈ 40-60 ms in the field. 50 ms is the catalog-
+  # floor archetype median for every subsonic / supersonic cruise
+  # preset (tomahawk / storm-shadow / asmp / spice / lrasm). At
+  # sim_dt=10 ms this gives ratio=0.20 (exactly the Zarchan Ch.1
+  # k=5 ceiling) → the preset PASSES the gate WITHOUT a waiver.
+  # Previous family-default τ was the
+  # `tools/migrate_fleet_to_rockets.py` heuristic (0.040 s for
+  # most cruise; 0.030 s for lrasm).
+  tau_servo_s: 0.05
+sensors:
+  imu_kind: tactical_mems
+  accel_bias_mg: 3.0
+  gyro_bias_dps: 0.03
+navigation:
+  gps_kind: military-gps
+  barometer_present: true
+  magnetometer_present: true
+  terrain_correlator_present: true
+  scene_matcher_present: true
+notes: |
+  Storm Shadow / SCALP-EG cruise lite preset. τ_servo refreshed in J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR
+    (2026-06-02) from the `tools/migrate_fleet_to_rockets.py` family-default placeholder
+    to the EPOS4-class cruise datasheet value; full rationale lives in the
+    comment above the `tau_servo_s` field. Sensor + navigation blocks
+    are still the family-default SITL starting point and remain a
+    refine-for-HIL candidate (separate session).

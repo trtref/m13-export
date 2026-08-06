@@ -1,0 +1,345 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "enable_high_mach_corrections": true,
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "roll_aero_csv": "roll_aero_coeffs.csv"
+  },
+  "capabilities": {
+    "allocation": [
+      "fins"
+    ],
+    "control": [
+      "pid-cascade",
+      "three-loop"
+    ],
+    "guidance": [
+      "pn",
+      "apn",
+      "optimal-pn"
+    ],
+    "navigation": [
+      "ekf15"
+    ]
+  },
+  "envelope": {
+    "apogee_max_km": 25.0,
+    "apogee_typical_km": 18.0,
+    "burn_time_s": 6.0,
+    "cep_m": 8.0,
+    "range_max_km": 105.0,
+    "range_min_km": 1.0,
+    "range_typical_km": 70.0,
+    "reference_source": "Janes Air-Launched Weapons 2024 + Raytheon AIM-120C-7 public datasheet + CSIS Missile Threat",
+    "speed_max_mach": 4.0,
+    "typical_engagement_km": 50.0,
+    "typical_target_g": 9.0
+  },
+  "geometry": {
+    "diameter_m": 0.178,
+    "fin_config_type": "X",
+    "fin_count": 4,
+    "fin_location_kind": "tail",
+    "length_m": 3.66,
+    "ref_area_m2": 0.02488
+  },
+  "launch": {
+    "altitude_m": 9000,
+    "carrier_speed_mps": 280,
+    "launcher_type": "aircraft_rail",
+    "mode": "air"
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      1.65,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      2.2,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 0.486,
+      "Iyy": 137.2,
+      "Izz": 137.2
+    },
+    "inertia_full": {
+      "Ixx": 0.602,
+      "Iyy": 170.0,
+      "Izz": 170.0
+    },
+    "mass_dry_kg": 122.7,
+    "mass_propellant_kg": 29.3
+  },
+  "meta": {
+    "applicable_launcher_types": [
+      "aircraft_rail",
+      "aircraft_pylon"
+    ],
+    "display_name": "AIM-120C AMRAAM (lite)",
+    "family": "air_to_air_medium_range",
+    "id": "aim120_amraam_lite",
+    "nation": "USA",
+    "notes": "BVR active-radar air-to-air missile. 4 tail fins + 4 mid-body strakes (modelled as 4 tail fins for SITL). WDU-33/B blast-fragmentation warhead 22.7 kg.",
+    "operator_class": "fighter_jets"
+  },
+  "mission_envelope": {
+    "air_launch": true,
+    "air_launch_guidance": "glide",
+    "air_launch_regime": "glide",
+    "algorithm_version": 3,
+    "allowed_regimes": [
+      "intercept"
+    ],
+    "atmosphere_profile_id": "midlat_avg_solaravg",
+    "ballistic_tof_s": 58.3,
+    "derived": true,
+    "derived_at": "2026-08-03T06:43:44Z",
+    "derived_by": "tools/compute_rocket_mission_envelope.py",
+    "family": "air_to_air_medium_range",
+    "launch_modes": [
+      "air"
+    ],
+    "max_altitude_m": 9000.0,
+    "max_range_m": 18849.9,
+    "note": "air-launch glide reach 18.8 km from 9 km release (T/W=7.39; honest achieved reach — see MOCK_DEBT::air-launch-glide-cruise-autopilot-realization)",
+    "optimal_range_loft_deg": 0.0,
+    "range_basis": "air_launch_guided_flight_sweep",
+    "range_limit_kind": "empirical_sweep_benchmark",
+    "release_altitude_m": 9000.0,
+    "release_speed_mps": 280.0,
+    "status": "derived",
+    "thrust_to_weight": 7.387
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-05-19",
+    "notes": "Lite model — geometry+mass from Janes ALW (length 3.66m, diameter 178mm, weight 152 kg, warhead 22.7 kg WDU-33/B). Aero coefficients synthetic (Hoerner + Anderson family profile). Thrust profile: F = m_p*Isp*g0 / t_burn (Isp=230s, burn=6.0s). Mid-body strakes modelled as tail fin authority. NOT CFD; engineering approximation for SITL only.",
+    "source": "Hand-authored lite model from open-literature sources (Janes, CSIS Missile Threat, FAS, Raytheon public datasheets).",
+    "thrust_curve_provided": true
+  },
+  "recommended_gnc": {
+    "acceptance": {
+      "gain_margin_db": null,
+      "intercept": "partial",
+      "miss_m": 6651.41972153271,
+      "phase_margin_deg": null
+    },
+    "allocation": "fins",
+    "control": "pid-cascade",
+    "control_tuning": {
+      "alpha_ff_limit_rad": 0.349,
+      "alpha_trim_ff_gain": 0.0,
+      "att_integrator_clamp_pitch": 1.0,
+      "att_integrator_clamp_roll": 1.0,
+      "att_integrator_clamp_yaw": 1.0,
+      "att_integrator_leak_hz": 0.0,
+      "integral_authority_qbar_coeff": 0.0,
+      "integrator_clamp_pitch": 5.0,
+      "integrator_clamp_roll": 1.0,
+      "integrator_clamp_yaw": 5.0,
+      "k_att_i_pitch": 0.0,
+      "k_att_i_roll": 0.0,
+      "k_att_i_yaw": 0.0,
+      "k_att_pitch": 4.0,
+      "k_att_roll": 0.0,
+      "k_att_yaw": 4.0,
+      "kaw_att_back_calc_pitch": 0.0,
+      "kaw_att_back_calc_roll": 0.0,
+      "kaw_att_back_calc_yaw": 0.0,
+      "kaw_back_calc_pitch": 0.0,
+      "kaw_back_calc_roll": 0.0,
+      "kaw_back_calc_yaw": 0.0,
+      "kd_pitch": 0.005,
+      "kd_roll": 0.0,
+      "kd_yaw": 0.005,
+      "ki_pitch": 0.05,
+      "ki_roll": 0.0,
+      "ki_yaw": 0.05,
+      "kp_pitch": 0.3,
+      "kp_roll": 0.0,
+      "kp_yaw": 0.3,
+      "moment_max_pitch": 5.0,
+      "moment_max_qbar_coeff": 0.0,
+      "moment_max_roll": 0.5,
+      "moment_max_yaw": 5.0,
+      "omega_cmd_max": 5.0,
+      "omega_lpf_alpha": 0.7,
+      "omega_lpf_cutoff_hz": 0.0
+    },
+    "control_tuning_contract": {
+      "campaign_authored": [
+        "k_att_roll",
+        "kd_roll",
+        "ki_roll",
+        "kp_roll"
+      ],
+      "completeness": "full",
+      "controller": "pid-cascade",
+      "expert_policy": {
+        "alpha_auth_aero": {
+          "policy": "expert_excluded",
+          "reason": "catalog-derived at runtime from the airframe aero tables (controls_design.resolve_alpha_auth_aero, Rule #37); operator override via control_params API"
+        },
+        "kaw_att_back_calc": "pinned_zero",
+        "kaw_back_calc": "pinned_zero"
+      },
+      "inherits_cpp_default": [],
+      "materialized_from": {
+        "backend": "PIDCascadeParams",
+        "generated_by": "tools/write_recommended_gnc.py",
+        "source": "campaign_control_params + cpp_defaults_parity_table"
+      }
+    },
+    "derived": true,
+    "derived_at": "2026-07-22T16:35:43Z",
+    "derived_by": "tools/gnc_design_campaign.py",
+    "engagement": {
+      "launch_pitch_deg": 0.0,
+      "success_radius_m": 50.0,
+      "target_ned": [
+        11677.9,
+        0.0,
+        -0.0
+      ]
+    },
+    "guidance": {
+      "program": [
+        {
+          "guard": "flight_phase_reached",
+          "guard_value": 11,
+          "law_id": "glide"
+        },
+        {
+          "guard": "manual",
+          "guard_value": null,
+          "law_id": "pn"
+        }
+      ]
+    },
+    "navigation": "ekf15",
+    "status": "partial"
+  },
+  "recommended_mission": {
+    "acceptance": {
+      "metric": "cep",
+      "miss_m": 7314.232251049279,
+      "success_radius_m": 100.0,
+      "within_envelope": true
+    },
+    "archetype": "M-A",
+    "derived": true,
+    "derived_at": "2026-07-22T17:47:36Z",
+    "derived_by": "tools/mission_design_campaign.py",
+    "launch": {
+      "azimuth_deg": 0.0,
+      "carrier_altitude_m": 9000.0,
+      "carrier_bank_deg": 0.0,
+      "carrier_heading_deg": 0.0,
+      "carrier_pitch_deg": 0.0,
+      "carrier_speed_mps": 280.0,
+      "drop_delay_s": 0.0,
+      "elevation_deg": 0.0,
+      "launcher_type": "aircraft_rail",
+      "mode": "air",
+      "release_heading_offset_deg": 0.0,
+      "release_pitch_offset_deg": 0.0,
+      "release_separation_mps": 0.0,
+      "site": {
+        "alt_m": 2250,
+        "country": "YE",
+        "lat_deg": 15.3694,
+        "lon_deg": 44.191,
+        "siteName": "Sanaa reference origin"
+      }
+    },
+    "regime": "glide",
+    "simulation": {
+      "dt_s": 0.02,
+      "duration_s": 113.6,
+      "history_min_dt_s": 0.5
+    },
+    "status": "partial",
+    "target": {
+      "altitude_m": 0.0,
+      "cross_m": 0.0,
+      "range_m": 9731.5
+    }
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 1
+  },
+  "seekers": [
+    {
+      "bearing_noise_rad": 0.003,
+      "fov_half_angle_deg": 70,
+      "kind": "rf_active",
+      "lock_range_m": 20000,
+      "notes": "Active radar seeker (mid-course inertial + datalink, terminal ARH). Lock-on-after-launch capability."
+    }
+  ],
+  "stability": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "algorithm_version": 3,
+    "classification": "marginal",
+    "cm_alpha_reference_per_rad": -4.239888,
+    "cn_alpha_per_rad": 5.877757,
+    "critical_loading": "full",
+    "critical_mach": 0.4,
+    "derived": true,
+    "derived_at": "2026-07-31T01:50:10Z",
+    "derived_by": "tools/compute_rocket_stability.py",
+    "derived_from": [
+      "aero.aero_coeffs.csv (Mach, alpha, CN, CM)",
+      "aero.moment_reference_semantics",
+      "aero.moment_reference_point_m (or runtime wet-CG fallback)",
+      "geometry.diameter_m",
+      "mass.cg_dry_body_m",
+      "mass.cg_full_body_m (when authored)",
+      "mass.cg_propellant_body_m (wet-CG fallback only)"
+    ],
+    "mach_max": 4.0,
+    "mach_min": 0.4,
+    "method": "aero_coefficient_slopes",
+    "moment_reference_point_m": 1.75602,
+    "moment_reference_semantics": "fixed_reference_station",
+    "notes": "CP is derived from the authored CN-alpha and CM-alpha slopes at\nevery Mach using the catalog moment-reference station. The cached\nresult is the worst Mach and wet/dry loading state. No draft\ngeometry heuristic participates. >= 1 cal = stable, [0,1) =\nmarginal, < 0 = unstable.\n",
+    "response_type": "non_minimum_phase",
+    "source": "catalog_aero",
+    "static_margin_calibers": 0.721345,
+    "static_margin_dry_calibers": 1.316961,
+    "static_margin_full_calibers": 0.721345,
+    "x_cg_dry_m_from_nose": 1.65,
+    "x_cg_full_m_from_nose": 1.75602,
+    "x_cp_m_from_nose": 1.884419
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 122.7,
+        "mass_propellant_kg": 29.3
+      },
+      "notes": "Hercules/ATK WPU-6/B solid-propellant boost-sustain motor. Thrust profile simplified to constant thrust with 10% tail-off ramp.",
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "burn_time_s": 6.0,
+        "isp_vacuum_s": 230,
+        "nozzle_exit_area_m2": 0.008,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ],
+  "validation": {
+    "reference_cep_m": 8.0,
+    "reference_cep_range_km": 70.0,
+    "reference_confidence": "open_literature",
+    "reference_source": "Janes Air-Launched Weapons 2024 + Raytheon public materials"
+  }
+}

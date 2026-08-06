@@ -1,0 +1,17 @@
+# WGS84 Gravity — NIMA TR8350.2 Canonical Test Points
+# Source: NIMA TR8350.2, 4th ed., Amendment 1 (2014). Department of
+#         Defense World Geodetic System 1984.
+# Reference: https://earth-info.nga.mil/php/download.php?file=coord-wgs84
+#
+# Somigliana formula (ellipsoidal normal gravity) + J2 altitude
+# correction. Magnitudes at three latitudes (equator, 45°, north pole)
+# and surface vs. 10 km altitude.
+#
+# DO NOT modify — these are the NIMA-published reference values.
+location_name,latitude_deg,altitude_m,g_magnitude_m_s2
+equator_surface,0.0,0.0,9.7803267715
+mid_latitude_45_surface,45.0,0.0,9.8061993
+north_pole_surface,90.0,0.0,9.8321863685
+equator_10km,0.0,10000.0,9.7494
+mid_latitude_45_10km,45.0,10000.0,9.7754
+north_pole_10km,90.0,10000.0,9.8013

@@ -1,0 +1,31 @@
+# LQR — Bryson & Ho 1975 Example 5.1.1 (double integrator regulator)
+# Source: Bryson, A. E. and Ho, Y.-C. (1975). Applied Optimal Control:
+#         Optimization, Estimation and Control. Hemisphere Publishing.
+#         ISBN 0-89116-228-3, Ch. 5.1.
+#
+# System: double integrator
+#   x_dot = A x + B u,  A = [[0,1],[0,0]],  B = [[0],[1]]
+# Weights:
+#   Q = diag(1, 1),  R = 1
+# Steady-state CARE:
+#   A^T P + P A - P B R^-1 B^T P + Q = 0
+# Solution:
+#   K = R^-1 B^T P = [1.0, sqrt(3)]   (Bryson-Ho Example 5.1.1)
+# Closed-loop poles:
+#   A - B K → eigenvalues at s = -sqrt(3)/2 ± (1/2)i
+#
+# DO NOT modify — these are textbook values.
+metric,value,units
+A_00,0.0,dimensionless
+A_01,1.0,dimensionless
+A_10,0.0,dimensionless
+A_11,0.0,dimensionless
+B_0,0.0,dimensionless
+B_1,1.0,dimensionless
+Q_00,1.0,dimensionless
+Q_11,1.0,dimensionless
+R,1.0,dimensionless
+K_0,1.0,dimensionless
+K_1,1.7320508075688772,dimensionless
+closed_loop_pole_real,-0.8660254037844386,dimensionless
+closed_loop_pole_imag_abs,0.5,dimensionless

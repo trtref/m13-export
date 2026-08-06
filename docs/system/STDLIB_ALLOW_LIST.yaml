@@ -1,0 +1,343 @@
+# JIHAD — Forbidden Standard Library Allow-List (Rule #42)
+#
+# Authority: AGENTS.md §1 Rule #42 (Forbidden Standard Library in DAL ≥ B —
+# JSF-AV §4.5.1 AV 16-25). Founded 2026-06-02 (J-R7.43.x).
+#
+# Purpose: every use of one of the 10 forbidden APIs in DAL ≥ B scope MUST
+# have an entry below justifying (a) why the API is needed, (b) why no
+# alternative works, (c) DAL impact, and (d) whether the waiver is
+# permanent (POSIX layer, MCU init, etc.) or temporary
+# (`remove_by_session: J-RX.Y.Z` — closed by Rule #11).
+#
+# The 10 forbidden APIs (JSF-AV §4.5.1):
+#   errno          — global mutable across threads (Rule #20 hidden state)
+#   offsetof       — implementation-defined struct layout (Rule #21)
+#   setlocale      — changes printf/scanf/strcmp behavior per environment
+#   setjmp/longjmp — jumps over RAII, unbounded stack unwinding (Rule #26)
+#   signal/raise   — async control flow at any time (Rule #20 + #26)
+#   <stdio.h>      — free-text, unbuffered, no event_type (Rule #33)
+#   atoi/atof/atol — silent fail returns 0 (Rule #13 silent fallback)
+#   abort/exit/getenv/system — silent termination, runtime config drift
+#   <time.h>       — wall clock affected by NTP/DST (Rule #20 determinism)
+#   unsafe stdio   — gets/sprintf without bounds (Rule #28 type safety)
+#
+# Schema (per entry):
+#   id                              — kebab-case unique identifier
+#   file       (or files: [...])    — single file or list of files
+#   pattern    (or function)        — the forbidden symbol(s) used here
+#   dal                             — A | B | C | D (DAL ≥ B required to be tracked)
+#   justification                   — 1-3 sentence rationale
+#   thread_safety  (optional)       — for errno / signal — how is it safe?
+#   permanent: true                 — fundamental dependency (POSIX, MCU init)
+#   remove_by_session: J-RX.Y.Z     — closing session (mutually exclusive with permanent)
+#   lines      (optional)           — specific line numbers if narrow waiver
+#
+# Drift detection: tools/check_forbidden_stdlib.py --check
+#   - Scans DAL ≥ B scope for the 10 forbidden APIs
+#   - Any hit NOT covered by an entry here = FAIL
+#   - Any entry past remove_by_session = FAIL (Rule #11 cross-reference)
+
+schema_version: 1
+
+allow_list:
+  # ─── POSIX layer: errno mandatory for system calls (permanent) ────────
+  - id: posix-scheduler-errno
+    file: core_cpp/src/rt/posix_scheduler.cpp
+    pattern: errno
+    dal: B
+    thread_safety: errno is thread-local on POSIX (IEEE Std 1003.1-2017 §2.3)
+    justification: |
+      POSIX system calls (pthread_setschedparam, mlockall, prctl,
+      sched_setscheduler) report errors exclusively via errno. The scheduler
+      must inspect errno immediately after each call to fall back gracefully
+      (graceful_degradation pattern). No alternative POSIX API exists.
+    permanent: true
+
+  - id: linux-can-errno
+    file: embedded/linux/linux_can.cpp
+    pattern: errno
+    dal: B
+    thread_safety: errno is thread-local
+    justification: |
+      SocketCAN read()/write() error reporting via errno (Linux kernel ABI).
+      No alternative.
+    permanent: true
+
+  - id: linux-serial-errno
+    file: embedded/linux/linux_serial.cpp
+    pattern: errno
+    dal: B
+    thread_safety: errno is thread-local
+    justification: |
+      termios + read()/write() error reporting via errno (Linux ABI).
+    permanent: true
+
+  - id: linux-spi-errno
+    file: embedded/linux/linux_spi.cpp
+    pattern: errno
+    dal: B
+    thread_safety: errno is thread-local
+    justification: |
+      spidev ioctl error reporting via errno (Linux ABI).
+    permanent: true
+
+  - id: linux-i2c-errno
+    file: embedded/linux/linux_i2c.cpp
+    pattern: errno
+    dal: B
+    thread_safety: errno is thread-local
+    justification: |
+      i2c-dev ioctl error reporting via errno (Linux ABI).
+    permanent: true
+
+  - id: linux-gpio-errno
+    file: embedded/linux/linux_gpio_sysfs.cpp
+    pattern: errno
+    dal: B
+    thread_safety: errno is thread-local
+    justification: |
+      sysfs GPIO read/write error reporting via errno (Linux ABI).
+    permanent: true
+
+  - id: linux-timer-errno
+    file: embedded/linux/linux_timer.cpp
+    pattern: errno
+    dal: B
+    thread_safety: errno is thread-local
+    justification: |
+      timerfd / clock_gettime error reporting via errno (Linux ABI).
+    permanent: true
+
+  - id: linux-watchdog-errno
+    file: embedded/linux/linux_watchdog.cpp
+    pattern: errno
+    dal: B
+    thread_safety: errno is thread-local
+    justification: |
+      /dev/watchdog ioctl error reporting via errno (Linux ABI).
+    permanent: true
+
+  # ─── Heap guard: abort() in JIHAD_HEAP_CHECK_STRICT debug mode only ───
+  - id: heap-guard-strict-abort
+    file: core_cpp/src/rt/heap_guard.cpp
+    pattern: std::abort
+    dal: B
+    justification: |
+      Heap violation in strict debug mode is a programming error that must
+      terminate immediately to preserve the violation context for the
+      debugger. Guarded by `#if defined(JIHAD_HEAP_CHECK_STRICT)` — never
+      compiled into production flight binary. Mirror of Rule #12
+      JIHAD_ASSERT pattern.
+    permanent: true
+
+  # ─── Bridge daemon: signal() for graceful shutdown (ground-side DAL C) ──
+  - id: bridge-daemon-signal
+    file: apps/bridge_daemon/main.cpp
+    pattern: signal
+    dal: C
+    justification: |
+      SIGINT/SIGTERM handler for graceful WS shutdown. apps/bridge_daemon is
+      a ground-side daemon (DAL C), NOT in the flight binary. Pattern: set
+      atomic flag, main loop polls and drains.
+    permanent: true
+
+  # ─── Bounded snprintf for embedded diagnostic strings ────────────────
+  - id: bit-snprintf-bounded
+    file: embedded/runtime/bit.cpp
+    pattern: std::snprintf
+    dal: B
+    justification: |
+      Built-in test result messages are written into fixed-size buffers
+      (sizeof(result.detail) = 64 bytes). snprintf with explicit buffer
+      size is the only bounded-output formatter in the standard. The
+      unbounded `sprintf` variant remains forbidden.
+    permanent: true
+
+  - id: wcet-monitor-snprintf-bounded
+    file: embedded/runtime/wcet_monitor.cpp
+    pattern: std::snprintf
+    dal: B
+    justification: |
+      WCET violation reason strings into a fixed `reason` buffer (kReasonCap).
+    permanent: true
+
+  # ─── Boot-init fprintf (temporary; migrating to structured_logger) ────
+  - id: flight-tasks-fprintf-boot
+    file: embedded/runtime/flight_tasks.cpp
+    pattern: std::fprintf
+    dal: B
+    justification: |
+      Boot-init error reporting before the structured_logger is ready.
+      Migrating to logger when J-R7.33.4 lands (Rule #33 sweep).
+    remove_by_session: J-R7.33.4
+
+  - id: freertos-scheduler-fprintf-boot
+    file: embedded/rt/freertos/freertos_scheduler.cpp
+    pattern: std::fprintf
+    dal: B
+    justification: |
+      Scheduler add_task/start error reporting before the logger is ready.
+      Migrating to logger when J-R7.33.4 lands.
+    remove_by_session: J-R7.33.4
+
+  # ─── Audit timestamps: wall clock required for compliance log ─────────
+  - id: burn-audit-timestamps
+    file: py_glue/m13_py/server/burn.py
+    pattern: time.time
+    dal: A
+    justification: |
+      Audit timestamps (started_at, finished_at, signed_at) record real-world
+      wall-clock for the compliance log — these are externally observable
+      events, NOT control flow. Determinism (Rule #20) protects sim_time_us;
+      audit timestamps are explicitly real-time by spec.
+    permanent: true
+
+  - id: audit-row-timestamp
+    file: py_glue/m13_py/server/audit.py
+    pattern: datetime.now
+    dal: A
+    lines: [353, 452]
+    justification: |
+      Audit row `ts` field for compliance log. Same rationale as
+      burn-audit-timestamps — external timestamps, not control flow.
+    permanent: true
+
+  # ─── Server endpoint audit + REST timestamp helpers ────────────────────
+  # All entries below: time.time() / datetime.now() used for REST API
+  # `created_at` / `updated_at` / `started_at` / `finished_at` / `signed_at`
+  # response fields and audit log timestamps. These record real-world wall
+  # clock for compliance / display, NOT control flow. Rule #20 protects
+  # sim_time_us; REST timestamps are explicitly external by spec.
+  - id: server-endpoints-audit-timestamps
+    pattern: "time.time|datetime.now"
+    dal: A-B
+    files:
+      - py_glue/m13_py/server/approvals.py
+      - py_glue/m13_py/server/auth.py
+      - py_glue/m13_py/server/batch_runs.py
+      - py_glue/m13_py/server/bench/bench_common.py
+      - py_glue/m13_py/server/bench/preflight_gate.py
+      - py_glue/m13_py/server/burn.py
+      - py_glue/m13_py/server/compliance.py
+      - py_glue/m13_py/server/controls_design.py
+      - py_glue/m13_py/server/flight_history.py
+      - py_glue/m13_py/server/flight_state.py
+      - py_glue/m13_py/server/gain_table_endpoints.py
+      - py_glue/m13_py/server/hw_build.py
+      - py_glue/m13_py/server/manufacturing_traveler.py
+      - py_glue/m13_py/server/mcap_archive.py
+      - py_glue/m13_py/server/missions.py
+      - py_glue/m13_py/server/partition_builder.py
+      - py_glue/m13_py/server/recommendation_dismiss.py
+      - py_glue/m13_py/server/scenarios.py
+      # smart_design.py removed 2026-06-08 (J-SMART-DESIGN-REMOVAL).
+      - py_glue/m13_py/server/validate.py
+      - py_glue/m13_py/server/vehicles.py
+      - py_glue/m13_py/server/verify.py
+    justification: |
+      Server endpoints record REST response timestamps (created_at,
+      updated_at, started_at, finished_at, signed_at) and audit log
+      timestamps using real wall clock by design. These are externally
+      observable events for compliance + UX, NOT flight control flow.
+      Determinism (Rule #20) protects sim_time_us; these timestamps are
+      explicitly real-time by spec. The CI gate stays vigilant: if any
+      NEW file appears with the same pattern OUTSIDE this allow-list, it
+      will fail — forcing the author to either justify (extend this entry)
+      or migrate to sim_clock.
+    permanent: true
+
+  - id: operational-authority-utc-deadlines
+    pattern: datetime.now
+    dal: A
+    files:
+      - py_glue/m13_py/server/flight_packages.py
+      - py_glue/m13_py/server/operational_missions.py
+    justification: |
+      Historical FlightRelease and OperationalMission records preserve their
+      real-world UTC audit timestamps and revocation metadata. Phase 0B exposes
+      no forward compile/GCS/transfer mutation through these contained paths;
+      sim_clock would still be incorrect for durable authority history.
+    permanent: true
+
+  # ─── ws_relay (DAL D design_only WebSocket relay) ─────────────────────
+  - id: ws-relay-posix-socket
+    file: core_cpp/src/bridge/ws_relay.cpp
+    pattern: "errno|signal|<signal.h>"
+    dal: D
+    thread_safety: "errno is thread-local; signal handler sets atomic flag"
+    justification: |
+      ws_relay is DAL D (design_only WebSocket relay for telemetry to
+      Foxglove Studio). It uses POSIX socket APIs (recv/send/select)
+      whose error reporting is via errno, and a SIGPIPE handler to
+      prevent broken-pipe death. Not in the flight binary. Same pattern
+      as bridge_daemon/main.cpp.
+    permanent: true
+
+  # ─── RT layer fprintf (boot diagnostics; planned migration) ────────────
+  - id: rt-fprintf-boot-diagnostics
+    pattern: std::fprintf
+    dal: B
+    files:
+      - core_cpp/src/rt/heap_guard.cpp
+      - core_cpp/src/rt/posix_scheduler.cpp
+      - core_cpp/src/rt/rt_logger.cpp
+      - embedded/runtime/flight_tasks.cpp
+      - embedded/rt/freertos/freertos_scheduler.cpp
+      - embedded/stm32/stm32_hal_factory.cpp
+    justification: |
+      Boot-init / scheduler error reporting before the structured_logger
+      is ready. These run in init paths before the verified scheduler/task activation boundary
+      or in degraded-mode fallback paths where the logger may itself be
+      down. Migrating to structured_logger in J-R7.33.4 (Rule #33 sweep).
+    remove_by_session: J-R7.33.4
+
+  # ─── Embedded fc_stub CLI (host-side stub tool, DAL C) ────────────────
+  - id: fc-stub-cli-stdio
+    file: embedded/fc_stub/cli/fc_stub_cli.cpp
+    pattern: std::fprintf
+    dal: C
+    justification: |
+      Host-side command-line stub tool for testing the FC interface.
+      Not in flight binary. CLI tools may use stdio per AGENTS.md
+      §scope-exception for apps/ (this is structurally an app though
+      lives under embedded/).
+    permanent: true
+
+  # ─── calibration_orchestrator abort (programming-error trap) ──────────
+  - id: calibration-orchestrator-abort
+    files:
+      - embedded/runtime/calibration_orchestrator.cpp
+      - embedded/runtime/include/jihad/runtime/calibration_orchestrator.hpp
+    pattern: std::abort
+    dal: B
+    justification: |
+      Programming-error trap when calibration state machine reaches an
+      impossible state (enum value out of declared set). Mirrors
+      heap_guard strict-mode pattern. The pre-condition is validated
+      at construction; abort is a last-resort fail-stop for compiler /
+      memory-corruption escapes. Same as JIHAD_ASSERT_FAIL on host.
+    permanent: true
+
+  # ─── JIHAD_* env vars: explicit operator-configurable knobs ───────────
+  - id: jihad-env-prefix
+    pattern: os.environ.get
+    dal: A-B
+    files:
+      - py_glue/m13_py/server/audit.py
+      - py_glue/m13_py/server/hw_build.py
+      - py_glue/m13_py/server/verify.py
+      - py_glue/m13_py/server/parameters.py
+      - py_glue/m13_py/server/cert_pack.py
+      - py_glue/m13_py/server/mcap_archive.py
+      - py_glue/m13_py/server/firmware_upload.py
+      - py_glue/m13_py/server/foxglove_mdb.py
+      - py_glue/m13_py/server/flight_state.py
+      - py_glue/m13_py/server/bench/bench_common.py
+    justification: |
+      Configuration via JIHAD_* env vars is the explicit interface to
+      operator knobs that vary per deployment (signing key, mock mode opt-in,
+      sanitizer command, etc.). Naming convention `JIHAD_*` is enforced by
+      the gate — any other prefix is rejected. Equivalent to the C++ board
+      config wiring.
+    prefix_pattern: "JIHAD_*"
+    permanent: true

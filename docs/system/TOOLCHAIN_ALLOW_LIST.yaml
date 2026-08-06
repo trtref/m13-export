@@ -1,0 +1,124 @@
+# JIHAD — Toolchain Allow-List (Rule #76 extension, founded J-PIPELINE.RULE76-EXT 2026-06-05)
+#
+# Authority: AGENTS.md §1 Rule #76 — Authority Chain Validation Discipline.
+# Founded by PIPELINE_INTEGRITY_CLOSURE_PLAN.md REV-1 §2.3 (Rule #76 extended
+# to validate toolchain identity at an active flight-build authority boundary).
+#
+# The build server's installed compiler/linker MUST appear here with:
+#   (a) version string (e.g. `arm-none-eabi-gcc-12.2.1`)
+#   (b) SHA-256 fingerprint of the binary itself (NOT just the version string,
+#       which is forgeable). Computed via:
+#         sha256sum $(which arm-none-eabi-gcc) | awk '{print $1}'
+#   (c) canonical compile flags hash (SHA-256 of the sorted, deduped
+#       canonical flag list). Prevents undocumented flag drift between
+#       reproducible builds.
+#   (d) linker SHA-256 (the linker binary, e.g. arm-none-eabi-ld).
+#   (e) host platform (Linux x86_64, macOS arm64, etc.) — the SHA differs
+#       across host architectures even for the same upstream toolchain.
+#
+# No Phase-0B burn producer consumes this registry. A future active build/sign
+# authority must call `_authority_validators.validate_toolchain_exists(...)`
+# before it mints a release artifact. Unknown or mismatched fingerprints must
+# be rejected fail-loud at that boundary.
+#   {
+#     "rule": "Rule #76 — Authority Chain Validation",
+#     "field": "toolchain_id",
+#     "invalid_value": "<the supplied id>",
+#     "reason": "toolchain not in allow-list",
+#     "expected_in": ["arm-none-eabi-gcc-12.2.1", ...]
+#   }
+#
+# DEPRECATIONS lane (Rule #24): when a toolchain is retired (e.g. CVE
+# discovered, vendor security patch), mark `status: deprecated` and add a
+# `replacement` field pointing to the successor. The `_authority_validators
+# .resolve_deprecated_alias` function will surface a warning + the
+# replacement id at the boundary.
+#
+# CI gate: `tools/check_authority_validation.py` validates registry shape; the
+# replacement producer enters its call-site coverage only when implemented.
+#
+# Schema:
+#   id                  kebab-case identifier (`<binary>-<version>`)
+#   status              `active` | `deprecated` | `embargoed`
+#   version_string      verbatim output of `<binary> --version | head -1`
+#   binary_sha256       hex SHA-256 of the binary
+#   linker_sha256       hex SHA-256 of the matching linker
+#   flags_canonical_hash hex SHA-256 of the sorted+deduped canonical flag list
+#   host_platform       `linux-x86_64` | `linux-aarch64` | `darwin-arm64` | ...
+#   dal                 `A` (flight-critical compilers) | `B` | `C` (host tests)
+#   added_in            session / release that introduced it
+#   notes               human-readable rationale, CVE refs, etc.
+#   replacement         (deprecated only) id of the successor toolchain
+#   remove_by_session   (deprecated only) session that completes the migration
+
+schema_version: 1
+
+taxonomy:
+  status:
+    - active
+    - deprecated
+    - embargoed
+  host_platform:
+    - linux-x86_64
+    - linux-aarch64
+    - darwin-arm64
+    - darwin-x86_64
+    - windows-x86_64
+  dal:
+    - A
+    - B
+    - C
+    - D
+
+allow_list:
+  # ─── Production flight toolchain (the canonical ARM cross-compiler) ────
+  - id: arm-none-eabi-gcc-12.2.1-linux-x86_64
+    status: active
+    version_string: "arm-none-eabi-gcc (Arm GNU Toolchain 12.2.MPACBTI-Rel1) 12.2.1 20230214"
+    binary_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    linker_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    flags_canonical_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+    host_platform: linux-x86_64
+    dal: A
+    added_in: J-PIPELINE.RULE76-EXT (skeleton 2026-06-05; binary hashes to be
+              populated in J-PIPELINE.RULE76.BURN B5 by capturing the
+              build server's installed toolchain via sha256sum)
+    notes: |
+      Baseline flight toolchain for STM32H7 (Pixhawk 6X, MicoAir H743,
+      Badr3-H753). The binary_sha256 + linker_sha256 + flags_canonical_hash
+      are placeholders here — they'll be populated by `tools/capture_toolchain
+      _fingerprint.py` (built in B5) which:
+        1. Runs `which arm-none-eabi-gcc` → captures path
+        2. `sha256sum <path>` → captures binary hash
+        3. Reads `embedded/cmake/arm-none-eabi.cmake` → captures the canonical
+           flag list, sorts + dedupes + hashes
+        4. Captures the matching `arm-none-eabi-ld` SHA-256
+        5. Patches this YAML in-place with the captured values
+
+  # ─── Host test toolchain (native gcc for `core_cpp/tests/`) ────────────
+  - id: gcc-11-linux-x86_64
+    status: active
+    version_string: "gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0"
+    binary_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    linker_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    flags_canonical_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+    host_platform: linux-x86_64
+    dal: C
+    added_in: J-PIPELINE.RULE76-EXT (skeleton 2026-06-05)
+    notes: |
+      Host gcc for `core_cpp/tests/` + `py_glue/tests/` unit suites. NOT
+      a flight toolchain (DAL C — used only for host-side tests). The
+      gate `check_authority_validation.py` exempts DAL C toolchains from
+      future flight-authority validation (firmware release builds reject anything not
+      DAL A here).
+
+# ─── DEPRECATIONS lane (Rule #24 — empty at founding) ─────────────────────
+# Add entries here when a toolchain is retired. Example shape:
+#
+# deprecations:
+#   - id: arm-none-eabi-gcc-11.3.1-linux-x86_64
+#     deprecated_in_release: J-PIPELINE.RULE76-EXT
+#     reason: "Pre-12.x toolchain — superseded by 12.2.1 with CVE-2024-XXXX fix"
+#     replacement: arm-none-eabi-gcc-12.2.1-linux-x86_64
+#     remove_by_session: J-FUTURE-CVE-MIGRATION
+deprecations: []

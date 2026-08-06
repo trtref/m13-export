@@ -1,0 +1,32 @@
+# J-R12.1.1 — Product-card marketing copy for x43_lite (NASA X-43 Hyper-X).
+# Sources: NASA X-43 program reports, AIAA-2005-3370. Open-literature
+# research demonstrator. English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Unmanned hypersonic research vehicle that demonstrated the first
+  airframe-integrated supersonic-combustion ramjet (scramjet) in
+  free-flight, reaching Mach 9.6 in the 2004 X-43A campaign and
+  validating the propulsion physics for future hypersonic systems.
+
+mission_capabilities:
+  - "Air-launched from a B-52 carrier aircraft"
+  - "Solid rocket boost to scramjet ignition envelope"
+  - "Hydrogen-fueled supersonic-combustion ramjet sustainer"
+  - "Airframe-integrated inlet and nozzle geometry"
+  - "Closed-loop flight controls in the hypersonic regime"
+  - "Telemetry-only payload (no warhead, research only)"
+
+potential_targets:
+  - "Atmospheric flight regime exploration (Mach 7 to Mach 10)"
+  - "Scramjet inlet-to-combustor coupling validation"
+  - "Hypersonic aerothermal data collection"
+  - "Reference vehicle for future hypersonic cruise missiles"
+
+notes: |
+  Research demonstrator — no operational role. Used in the JIHAD
+  fleet to validate the R10.2 ScramjetEngine physics block and
+  hypersonic aero corrections.

@@ -1,0 +1,20 @@
+{
+  "detailScale": 0.012,
+  "mountPoints": [
+    {
+      "name": "root",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "nativeAxial": 0.25,
+  "nativeRadius": 0.15,
+  "partClass": "shape-parametric",
+  "scaleAxes": {
+    "xz": "span",
+    "y": "chord"
+  }
+}

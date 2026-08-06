@@ -1,0 +1,9 @@
+# Lancet-3 — electric pusher prop, ~40 min endurance. Encoded as long-burn
+# 'solid' placeholder (v2 propellant enum has no 'electric' option). Constant
+# low-thrust profile sized to ~110 km/h cruise for a 12 kg airframe.
+t_s,thrust_n,mdot_kg_s
+0.0,40.0,0.0
+120.0,40.0,0.0
+1800.0,40.0,0.0
+2400.0,0.0,0.0
+2401.0,0.0,0.0

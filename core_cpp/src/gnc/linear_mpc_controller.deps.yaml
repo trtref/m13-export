@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Linear MPC autopilot
+# (R3.3.2 — condensed finite-horizon QP, box-constrained moments).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: linear_mpc_controller
+display_name: "Linear MPC (condensed box-QP)"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/linear_mpc_controller.cpp
+
+# box_qp.cpp is the in-tree dense-QP solver this controller invokes
+# from its hot path.  It is categorised flight_optional (transitional
+# — R7.3.4b will inspect the noexcept kernel and consider promoting
+# the solver to flight_essential once exception removal lands).
+transitive_deps:
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/math/box_qp.cpp
+  - path: core_cpp/src/gnc/linear_mpc_scheduler_2d.cpp
+    category: flight_essential
+    category: flight_optional
+
+tuning_artifact: null
+
+# Prediction matrices H (mN × mN) and F (mN × n) are pre-built at
+# construction; per-tick cost is one matrix-vector product (F · x_0)
+# plus the box-QP active-set iteration.  For horizon = 10, m = 3,
+# n = 6 → H is 30 × 30 dense.  Measured ~ 80–150 µs on Cortex-M7F
+# @ 480 MHz under steady state, climbing to ~ 300 µs after
+# `rebuild_prediction()` when phase-scheduled cost matrices change.
+# Above the mcu's 1 kHz tick budget headroom — restricted to
+# linux + accelerated profiles.
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense, eigen_decomposition, large_stack, exceptions]
+
+tick_time_us_estimate: 150
+
+requirements:
+  - SR-CTL-MPC-001
+  - SR-CTL-MPC-002
+  - SR-CTL-MPC-003
+  - SR-CTL-MPC-004
+  - SR-CTL-MPC-005
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# handles all within QP horizon
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Activated when FlightGncPackage.control_id == "linear_mpc".
+  Shares the six-state / three-input contract with LqrController so
+  the mission wizard, server, and pybind layers swap freely between
+  them.  Box-QP non-convergence is non-fatal: returns the best
+  iterate clipped to the box and trips `last_converged() == false`
+  for FDIR (Rule #4 §7 — FDIR honours controller-internal verdict).
+  Heap-bound Eigen::MatrixXd in the prediction cache excludes the
+  mcu profile under the no-malloc-after-boot policy.

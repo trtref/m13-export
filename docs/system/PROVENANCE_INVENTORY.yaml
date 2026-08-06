@@ -1,0 +1,174 @@
+# PROVENANCE_INVENTORY.yaml — Rule #67 (Artifact Provenance Discipline) registry
+#
+# Mandated by Rule #67 (founded 2026-06-04 J-R7.RULE67.1 — vehicles instance;
+# wider sweep J-R7.RULE67.MISSIONS 2026-06-04 — missions sign + lock; burn
+# extension J-PIPELINE.RULE67.BURN 2026-06-05; cert_pack still scheduled).
+#
+# Every signed artifact in DAL >= B MUST bind a hash over its canonical payload
+# or manifest and every reproducibility input it cites. FlightRelease remains
+# explicitly pending both because no active board-event authority exists in
+# Phase 0B and because real Verify/Validate/HIL evidence authorities are absent.
+# captures every reproducibility input: the user draft + the external catalog /
+# board / toolchain snapshot + the build environment. Otherwise a re-clone after
+# a catalog edit produces the SAME signed hash but a DIFFERENT trajectory —
+# DO-178C §11.14 (reproducible build) broken structurally, and the tamper is
+# invisible because the Ed25519 signature still verifies against the draft that
+# never changed.
+#
+# This file is the canonical inventory the CI gate reads:
+#   • Lists every signed artifact surface
+#   • Names the record class + the field that carries the signed hash
+#   • Names the manifest builder + manifest-hash function + verify endpoint
+#     (the gate greps each named symbol in the named module to prove the
+#     wiring actually exists — a missing symbol OR a missing entry here both
+#     fail the gate)
+#   • Names the drift test that proves the verify endpoint catches tampering
+#   • Marks each surface honestly as `wired` (the contract is implemented) or
+#     `pending` (tracked in MOCK_DEBT with a remove_by_session)
+#
+# Honesty discipline (Rule #38 — consistency != completeness): only `wired`
+# claims what the code actually implements. Each `wired` status below was
+# verified by grepping the named module for the named symbols; each `pending`
+# status was verified against MOCK_DEBT.yaml (the gap is genuinely open there).
+#
+# CI gate: tools/check_artifact_provenance.py reads this file.
+#   • For each `wired` entry: verifies the record_class, signed_hash_field,
+#     manifest_builder, manifest_hash_fn, verify_endpoint, snapshot_helper all
+#     exist in the named module + the drift_test file exists on disk.
+#   • For each `pending` entry: verifies it carries `mock_debt_id` +
+#     `remove_by_session` (so the gap stays tracked, never silently forgotten).
+#   • Completeness scan: any server module that defines a `_build*manifest`
+#     function but has NO entry here fails the gate — a new signed artifact
+#     added without registering it is exactly the Rule #67 gap this prevents.
+#
+# When you add a new signed artifact (or close cert_pack):
+#   1. Build the manifest the vehicles.py / missions.py way (snapshot the
+#      external resources via _provenance.build_*_snapshot, fold them + the
+#      build environment into the SignManifest, hash with manifest_hash,
+#      add a verify-provenance endpoint that enumerates file drift).
+#   2. Add a test_<surface>_provenance.py drift test.
+#   3. Add (or flip pending -> wired) the entry below. The CI gate will tell
+#      you if you missed a symbol or a test file.
+#
+# Phase 0B containment (2026-08-05): FlightExecutionPackage v2 is not a
+# current signing surface and therefore has no active inventory entry below.
+# Its records remain read/list/integrity-verify/revoke only. A future
+# FlightEventPlan and board-event binding must be registered as new artifacts;
+# neither is implemented by this inventory.
+
+schema_version: 1
+
+# Canonical enums for Rule #62 (Registry Taxonomy Governance). Every
+# categorical field on an entry MUST be one of these declared values.
+taxonomy:
+  kind:
+    - sign                # a sign-off that seals a draft (vehicle, mission, burn)
+    - lock                # a selection-lock that pins downstream dependencies (mission lock)
+    - release             # an aggregator that ropes the per-surface signatures together (cert_pack)
+  status:
+    - wired               # Rule #67 manifest + hash + verify endpoint all implemented
+    - pending             # tracked in MOCK_DEBT.yaml, not yet implemented (has remove_by_session)
+
+
+entries:
+  # ---------------------------------------------------------------------------
+  # vehicle sign — Rule #67 founding instance (J-R7.RULE67.1, 2026-06-04 noon)
+  # ---------------------------------------------------------------------------
+  - id: vehicle-sign
+    module: py_glue/m13_py/server/vehicles.py
+    kind: sign
+    record_class: VehicleRecord
+    signed_hash_field: signed_hash
+    external_resources:
+      - "catalog rocket folder web/public/data/rocket_models/<cloneSource>/ (aero CSVs + thrust curve + rocket_properties + hardware.yaml)"
+      - "build environment (JIHAD_SERVER_VERSION + JIHAD_CPP_BINARY_SHA + JIHAD_WASM_BLOB_SHA + python version)"
+    snapshot_helper: _provenance.build_catalog_snapshot
+    manifest_builder: _build_sign_manifest
+    manifest_hash_fn: _manifest_hash
+    verify_endpoint: verify_provenance
+    drift_test: py_glue/tests/test_vehicles_provenance.py
+    status: wired
+    founded_in_session: J-R7.RULE67.1
+    rationale: |
+      The founding instance — Rule #67 was authored after auditing this
+      module's pre-fix `_draft_hash`, which covered the user's draft only.
+      A `cloneSource: "Qabthah1"` string entered the hash but the catalog
+      bytes it referenced did not, so re-cloning after an aero edit produced
+      the same signed_hash + a different trajectory. Post-fix `SignManifest`
+      folds the CatalogSnapshot + BuildEnvironment into the hash, and
+      `verify_provenance` enumerates per-file drift against the live catalog.
+
+  # ---------------------------------------------------------------------------
+  # simulation-scenario design sign-off
+  # ---------------------------------------------------------------------------
+  - id: mission-sign
+    module: py_glue/m13_py/server/missions.py
+    kind: sign
+    record_class: SimulationScenarioRecord
+    signed_hash_field: signed_hash
+    external_resources:
+      - "the referenced VehicleRecord.signed_hash (vehicle_pin — Rule #75 cross-stage pin)"
+      - "build environment"
+    # SimulationScenarioDraft is design evidence. Its sign manifest captures
+    # the build environment and upstream signed VehicleDesign pin; it never
+    # becomes a board or release authority.
+    snapshot_helper: _provenance.build_environment
+    manifest_builder: _build_simulation_scenario_sign_manifest
+    manifest_hash_fn: _manifest_hash
+    verify_endpoint: verify_simulation_scenario_sign_provenance
+    drift_test: py_glue/tests/test_missions_provenance.py
+    status: wired
+    founded_in_session: J-R7.RULE67.MISSIONS
+    rationale: |
+      The scenario sign manifest pins the upstream vehicle's signed_hash so a
+      post-sign re-sign of the vehicle surfaces as drift on the verify
+      endpoint (Rule #75 cross-stage chain). The provenance primitives were
+      promoted to _provenance.py (Rule #23) in this session so missions reuse
+      the vehicle building blocks verbatim.
+
+  # ---------------------------------------------------------------------------
+  # authority-separated signed flight packages
+  # MOCK_DEBT::mission-burn-provenance-pending CLOSED 2026-06-05.
+  # ---------------------------------------------------------------------------
+  - id: flight-gnc-package-sign
+    module: py_glue/m13_py/server/flight_packages.py
+    kind: sign
+    record_class: FlightGncPackageRecord
+    signed_hash_field: payload_sha256
+    external_resources:
+      - "signed GNC design evidence hash"
+      - "signed vehicle design hash"
+      - "qualified envelope, board profiles, firmware compatibility, and compiler version"
+    snapshot_helper: design_evidence_hash
+    manifest_builder: compile_flight_gnc
+    manifest_hash_fn: _hash_package_payload
+    verify_endpoint: verify_flight_gnc_record
+    drift_test: py_glue/tests/test_flight_packages.py
+    status: wired
+    founded_in_session: J-MISSION-AUTHORITY-SEPARATION
+    rationale: |
+      The package itself is the canonical signed payload. Its SHA-256 and
+      Ed25519 signature cover every runtime field and the upstream design
+      evidence hashes; raw design drafts are not imported into this boundary.
+
+  # ---------------------------------------------------------------------------
+  # FlightRelease — deliberately pending until evidence authorities exist.
+  # ---------------------------------------------------------------------------
+  - id: flight-release
+    module: py_glue/m13_py/server/flight_packages.py
+    kind: release
+    record_class: FlightReleaseRecord
+    signed_hash_field: payload_sha256
+    external_resources:
+      - "firmware + FlightGncPackage + active board-event authority section hashes"
+      - "signed Verify, Validate, and actual-board HIL receipts"
+    status: pending
+    mock_debt_id: flight-release-evidence-authority-not-wired
+    remove_by_session: J-FLIGHT-RELEASE-EVIDENCE-AUTHORITY
+    rationale: |
+      FlightExecution v2 is contained and no replacement board-event schema is
+      active, so candidate creation and every later release action fail closed
+      in Phase 0B. After a replacement is implemented, approval, signing, and
+      verification remain blocked until durable external evidence authorities
+      are wired. cert_pack may consume a verified FlightRelease later; it is
+      not itself a substitute release authority.

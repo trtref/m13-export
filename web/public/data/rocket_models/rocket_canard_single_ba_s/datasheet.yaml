@@ -1,0 +1,30 @@
+# J-R12.1.1 — Product-card marketing copy for rocket_canard_single_ba_s.
+# Internal JIHAD research vehicle — single-stage canard-controlled
+# test article.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Internal single-stage research vehicle with a canard control surface
+  arrangement. Used to exercise canard-allocation guidance laws and
+  aerodynamic coefficient pipelines.
+
+mission_capabilities:
+  - "Single-stage solid-propellant flight profile"
+  - "Canard-forward aerodynamic control"
+  - "Reference vehicle for canard allocator tests"
+  - "Reference vehicle for fin-deflection coefficient tables"
+  - "Compatible with the closed-loop runner test harness"
+  - "Bench reference for fin-actuator characterization"
+
+potential_targets:
+  - "Internal canard-controller regression testing"
+  - "Aerodynamic coefficient pipeline validation"
+  - "Fin-deflection lookup parity verification"
+  - "Hardware-in-the-loop fin-bench reference"
+
+notes: |
+  Internal test article — no operational role. Single-stage canard
+  configuration used to exercise the canard aerodynamic stack.

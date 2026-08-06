@@ -1,0 +1,423 @@
+# JIHAD — Hardware Catalog: Protocols (v1.2 COTS scope)
+# ─────────────────────────────────────────────────────────────────────
+# This file is the authoritative L2 catalog of on-the-wire protocols
+# consumed by:
+#   * Hardware Configurator UI (Sprint 4 — `ProtocolStackEditor.vue`)
+#   * Backend `/api/hw/catalog/protocols` (Sprint 3)
+#
+# Each entry validates against `data/hw_catalog/_schema/protocol_v1.yaml`
+# (per SR-HW-CAT-001) and pins `schema_version: "1.0.1"` (per
+# SR-HW-CAT-002).
+#
+# Sprint 2a seeds this file with the 5 protocols the Pixhawk 6X
+# software-closed stack requires:
+#   MAVLink v2 (telemetry), Cyphal v1 (CAN), UBX (GPS), DShot (servo),
+#   SBUS (RC input).
+#
+# The authoritative byte-level wire spec lives in PROTOCOLS.md per
+# User Rule P3. Entries here are catalog-level summaries only.
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §5.3
+#   PROTOCOLS.md (authoritative wire spec)
+#   docs/system/SRS.yaml         SR-PROT-001, SR-HW-CAT-*
+#
+# No post-launch termination protocol or command is part of this catalog.
+# ─────────────────────────────────────────────────────────────────────
+
+# ── Telemetry / Mission ──────────────────────────────────────────
+
+- schema_version: "1.0.1"
+  catalog_id: "mavlink-v2"
+  display_name: "MAVLink v2 (signed)"
+  kind: "telemetry"
+  transport: ["uart", "ethernet", "rf_serial"]
+  driver_tokens: ["drivers_uart_telemetry_pending"]
+  dal_target: "B"
+  status: "deferred"
+  protocols_md_section: "§3 MAVLink v2"
+  implementation:
+    cpp_path: "embedded/comms/mavlink/mavlink_dispatcher.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "stx-len-payload-crc"
+    crc: "crc16-ccitt"
+    authentication: "mavlink-v2-signing"
+    encryption: "none"
+  performance:
+    max_rate_hz: 200
+    max_payload_bytes: 280
+    latency_typ_ms: 5
+  bus_requirements:
+    min_baud: 57600
+    max_baud: 921600
+    half_duplex: false
+    requires_dedicated_bus: false
+  conformance:
+    test_file: "py_glue/tests/test_mavlink_conformance.py"
+
+# ── CAN bus ─────────────────────────────────────────────────────
+
+- schema_version: "1.0.1"
+  catalog_id: "l431-fuze-presence-v1"
+  display_name: "L431 non-actuating presence check"
+  kind: "safety"
+  transport: ["can", "fdcan"]
+  driver_tokens: ["drivers_fuze_l431_fdcan"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "Reference FUZE protocol: presence check only"
+  implementation:
+    cpp_path: "embedded/drivers/pyro/l431_fuze_presence/l431_fuze_presence_driver.cpp"
+    provenance_ref: "goz/‏‏GNC_STM - نسخة/DOCS/HARDWARE/FUZE protocol.md"
+  wire_summary:
+    framing: "fixed-length"
+    crc: "none"
+    authentication: "none"
+    encryption: "none"
+  performance:
+    max_rate_hz: 1
+    max_payload_bytes: 1
+    latency_typ_ms: 200
+  bus_requirements:
+    min_baud: 250000
+    max_baud: 250000
+    half_duplex: false
+    requires_dedicated_bus: false
+  conformance:
+    test_file: "embedded/drivers/pyro/l431_fuze_presence/tests/test_l431_fuze_presence_driver.cpp"
+  notes: "Presence telemetry only; this protocol grants no arming or actuation authority."
+
+- schema_version: "1.0.1"
+  catalog_id: "l431-ignition-command-v1"
+  display_name: "L431 command-only ignition interface"
+  kind: "safety"
+  transport: ["can", "fdcan"]
+  driver_tokens: ["drivers_ignition_l431_fdcan_pending"]
+  dal_target: "A"
+  status: "deferred"
+  protocols_md_section: "Reference ignition protocol: command-only"
+  implementation: {}
+  wire_summary:
+    framing: "fixed-length"
+    crc: "crc16-ccitt"
+    authentication: "none"
+    encryption: "none"
+  performance:
+    max_rate_hz: 1
+    max_payload_bytes: 5
+    latency_typ_ms: 1
+  bus_requirements:
+    min_baud: 250000
+    max_baud: 250000
+    half_duplex: false
+    requires_dedicated_bus: false
+  notes: "Physical route and wire shape are catalogued, but no acknowledgement, continuity feedback, or independent arm interlock is evidenced; runtime actuation is unavailable."
+
+- schema_version: "1.0.1"
+  catalog_id: "cyphal-v1"
+  display_name: "Cyphal v1 (UAVCAN successor)"
+  kind: "can_bus"
+  transport: ["can", "fdcan"]
+  driver_tokens: ["drivers_fdcan1_pending", "drivers_fdcan_pending"]
+  dal_target: "B"
+  status: "deferred"
+  protocols_md_section: "§5 Cyphal v1"
+  implementation:
+    cpp_path: "embedded/comms/cyphal/cyphal_node.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "fixed-length"
+    crc: "crc16-ccitt"
+    authentication: "none"
+    encryption: "none"
+  performance:
+    max_rate_hz: 1000
+    max_payload_bytes: 64
+    latency_typ_ms: 1
+  bus_requirements:
+    min_baud: 1000000
+    max_baud: 8000000
+    half_duplex: false
+    requires_dedicated_bus: false
+
+# ── GPS native ──────────────────────────────────────────────────
+
+- schema_version: "1.0.1"
+  catalog_id: "dronecan-fix2-v0"
+  display_name: "DroneCAN v0 GNSS Fix2"
+  kind: "sensor_native"
+  transport: ["can", "fdcan"]
+  driver_tokens: ["drivers_gps_dronecan_fix2"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§3A DroneCAN v0 GNSS Fix2"
+  implementation:
+    cpp_path: "embedded/drivers/gps/dronecan/dronecan_gps_driver.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "dronecan-v0-multiframe-tail-byte"
+    crc: "crc16-ccitt-signature-seeded"
+    authentication: "none"
+    encoding: "uavcan.equipment.gnss.Fix2 DTID 1063"
+  performance:
+    max_rate_hz: 9
+    max_payload_bytes: 128
+    latency_typ_ms: 112
+  bus_requirements:
+    min_baud: 1000000
+    max_baud: 1000000
+    half_duplex: false
+    requires_dedicated_bus: false
+  conformance:
+    test_file: "embedded/drivers/gps/dronecan/tests/test_dronecan_gps_driver.cpp"
+
+- schema_version: "1.0.1"
+  catalog_id: "ubx"
+  display_name: "u-blox UBX binary protocol"
+  kind: "sensor_native"
+  transport: ["uart", "i2c", "spi"]
+  driver_tokens: ["drivers_gps_ublox", "drivers_gps_ublox_pending"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§7 UBX (u-blox)"
+  implementation:
+    cpp_path: "embedded/drivers/gps/ubx/ubx_driver.cpp"
+    px4_ref: "src/drivers/gps/devices/ubx.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "stx-len-payload-crc"
+    crc: "crc8"
+    authentication: "none"
+  performance:
+    max_rate_hz: 25
+    max_payload_bytes: 1024
+    latency_typ_ms: 40
+  bus_requirements:
+    min_baud: 9600
+    max_baud: 921600
+  conformance:
+    test_file: "embedded/drivers/gps/ubx/tests/test_ubx_driver.cpp"
+
+- schema_version: "1.0.1"
+  catalog_id: "navdata160"
+  display_name: "mPilot NavData160 GPS protocol"
+  kind: "sensor_native"
+  transport: ["uart"]
+  driver_tokens: ["drivers_gps_navdata160"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§3B mPilot UART5 NavData160 GPS"
+  implementation:
+    cpp_path: "embedded/drivers/gps/navdata160/navdata160_driver.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "0x81-0x7e-160-byte-payload-crc16"
+    crc: "crc16-ccitt-xmodem"
+    authentication: "none"
+  performance:
+    max_rate_hz: 5
+    max_payload_bytes: 160
+    latency_typ_ms: 200
+  bus_requirements:
+    min_baud: 115200
+    max_baud: 115200
+    half_duplex: false
+    requires_dedicated_bus: true
+  conformance:
+    test_file: "embedded/drivers/gps/navdata160/tests/test_navdata160_driver.cpp"
+
+# ── Servo output ────────────────────────────────────────────────
+
+- schema_version: "1.0.1"
+  catalog_id: "framed-servo-can-v1"
+  display_name: "Configurable 7-bit framed Classic-CAN servo"
+  kind: "actuator_output"
+  transport: ["can", "fdcan"]
+  driver_tokens: ["drivers_actuator_framed_servo_can"]
+  driver_component_ids:
+    drivers_actuator_framed_servo_can: ["fin-actuator-framed-servo-can"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§1B Framed servo over Classic CAN"
+  implementation:
+    cpp_path: "embedded/drivers/actuator/framed_servo_can/framed_servo_can_driver.cpp"
+    provenance_ref: "docs/validation/actuators/framed_servo_can_protocol_2026-08-04.md"
+  wire_summary:
+    framing: "custom"
+    crc: "xor7"
+    authentication: "none"
+  performance:
+    max_rate_hz: 100
+    max_payload_bytes: 5
+    latency_typ_ms: 1
+  bus_requirements:
+    half_duplex: false
+    requires_dedicated_bus: false
+  conformance:
+    test_file: "embedded/drivers/actuator/framed_servo_can/tests/test_framed_servo_can_driver.cpp"
+
+- schema_version: "1.0.1"
+  catalog_id: "ac160-rs232-v1"
+  display_name: "AC160 rotary actuator RS-232"
+  kind: "actuator_output"
+  transport: ["uart"]
+  driver_tokens: ["drivers_actuator_ac160_uart"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§1.3 AC160 rotary actuator RS-232"
+  implementation:
+    cpp_path: "embedded/drivers/actuator/ac160_uart/ac160_uart_driver.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "5-byte-request-7-byte-response"
+    crc: "xor7-response-bit6"
+    authentication: "none"
+    encoding: "7-bit payload with header restart marker"
+  performance:
+    max_rate_hz: 100
+    max_payload_bytes: 7
+    latency_typ_ms: 1
+  bus_requirements:
+    min_baud: 115200
+    max_baud: 115200
+    half_duplex: false
+    requires_dedicated_bus: true
+  conformance:
+    test_file: "embedded/drivers/actuator/ac160_uart/tests/test_ac160_uart_driver.cpp"
+
+- schema_version: "1.0.1"
+  catalog_id: "dshot"
+  display_name: "DShot (digital servo / ESC protocol)"
+  kind: "actuator_output"
+  transport: ["pwm", "dshot"]
+  driver_tokens: ["drivers_servo_pwm_dshot"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§8 DShot"
+  implementation:
+    cpp_path: "embedded/drivers/actuator/pwm_dshot/pwm_dshot_driver.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "fixed-length"
+    crc: "crc8"
+    authentication: "none"
+  performance:
+    max_rate_hz: 600                   # DShot600
+  bus_requirements:
+    requires_dedicated_bus: true       # PWM/DShot pin cannot be shared
+  conformance:
+    test_file: "embedded/drivers/actuator/pwm_dshot/tests/test_pwm_dshot_driver.cpp"
+
+- schema_version: "1.0.1"
+  catalog_id: "xqpower-canopen"
+  display_name: "XQPOWER CANopen servo protocol"
+  kind: "actuator_output"
+  transport: ["can", "fdcan"]
+  driver_tokens: ["drivers_servo_xqpower_can"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§1 XQPOWER CANopen servo"
+  implementation:
+    cpp_path: "embedded/drivers/actuator/xqpower_can/xqpower_can_driver.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "CANopen SDO and PDO"
+    crc: "CAN data-link CRC"
+    authentication: "none"
+  performance:
+    max_rate_hz: 100
+    max_payload_bytes: 8
+    latency_typ_ms: 10
+  bus_requirements:
+    min_baud: 500000
+    max_baud: 500000
+    half_duplex: false
+    requires_dedicated_bus: false
+  conformance:
+    test_file: "embedded/drivers/actuator/xqpower_can/tests/test_xqpower_can_driver.cpp"
+
+- schema_version: "1.0.1"
+  catalog_id: "gimbal-ir-framed-serial"
+  display_name: "Framed serial IR seeker"
+  kind: "sensor_native"
+  transport: ["uart"]
+  driver_tokens: ["drivers_seeker_serial"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§6 Serial seeker"
+  implementation:
+    cpp_path: "embedded/drivers/seeker/gimbal_ir_serial/gimbal_ir_serial_driver.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "fixed framed serial"
+    crc: "protocol CRC"
+    authentication: "none"
+  performance:
+    max_rate_hz: 50
+    max_payload_bytes: 64
+    latency_typ_ms: 20
+  bus_requirements:
+    min_baud: 115200
+    max_baud: 115200
+    half_duplex: false
+    requires_dedicated_bus: true
+  conformance:
+    test_file: "embedded/drivers/seeker/gimbal_ir_serial/tests/test_gimbal_ir_serial_driver.cpp"
+
+- schema_version: "1.0.1"
+  catalog_id: "rfd900x-transparent-uart"
+  display_name: "RFD900x transparent UART"
+  kind: "telemetry"
+  transport: ["uart", "rf_serial"]
+  driver_tokens: ["drivers_uart_telemetry"]
+  dal_target: "B"
+  status: "software-closed"
+  protocols_md_section: "§3 transparent telemetry UART"
+  implementation:
+    cpp_path: "embedded/drivers/radio/rfd900x/rfd900x_driver.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "transparent byte stream"
+    crc: "upper-layer framing"
+    authentication: "upper-layer policy"
+  performance:
+    max_rate_hz: 1000000
+    max_payload_bytes: 1024
+    latency_typ_ms: 20
+  bus_requirements:
+    min_baud: 57600
+    max_baud: 1000000
+    half_duplex: false
+    requires_dedicated_bus: true
+  conformance:
+    test_file: "embedded/drivers/radio/rfd900x/tests/test_rfd900x_driver.cpp"
+
+# ── RC input ────────────────────────────────────────────────────
+
+- schema_version: "1.0.1"
+  catalog_id: "sbus"
+  display_name: "SBUS (Futaba serial RC)"
+  kind: "rc_input"
+  transport: ["uart"]
+  driver_tokens: []
+  dal_target: "C"                      # Failsafe RC link, supplementary to MAVLink
+  status: "deferred"
+  protocols_md_section: "§9 SBUS"
+  implementation:
+    cpp_path: "embedded/drivers/rc/sbus/sbus_driver.cpp"
+    px4_ref: "src/drivers/rc_input"
+    provenance_ref: "docs/system/PROVENANCE.md"
+  wire_summary:
+    framing: "fixed-length"
+    crc: "none"
+    authentication: "none"
+  performance:
+    max_rate_hz: 100
+    max_payload_bytes: 25
+    latency_typ_ms: 10
+  bus_requirements:
+    min_baud: 100000
+    max_baud: 100000
+    half_duplex: false
+    requires_dedicated_bus: true       # SBUS is inverted UART; pin is dedicated

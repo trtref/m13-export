@@ -1,0 +1,13 @@
+# Hand-authored 2026-05-19 — synthetic boost-only thrust profile for hellfire_lite.
+# M120E1 solid-fuel rocket motor reconstruction:
+#   * Average thrust 7570 N over 1.08 s steady phase + 0.12 s linear tail-off
+#   * Total impulse approx 8629 N s (consistent with mp 4 kg @ Isp 220 s)
+#   * mdot 3.51 kg/s steady, integrates to ~4.0 kg propellant burned
+# Pattern mirrors aim9_lite/thrust_curve.csv: 90% steady, 10% linear tail-off,
+# cutoff at burn_time, one safety sample after. NOT a measured test-stand
+# trace; engineering reconstruction from public M120E1 specs.
+t_s,thrust_n,mdot_kg_s
+0.0,7570.0,3.51
+1.08,7570.0,3.51
+1.2,0.0,0.0
+1.25,0.0,0.0

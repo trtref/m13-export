@@ -1,0 +1,7 @@
+# Stage-specific synthetic curve for iskander_lite/stages/booster.
+# Authored contract: propellant=1800 kg, burn=20 s, Isp=265 s.
+# The 10% linear tail-off is normalized so trapezoidal integral(mdot)=1800 kg.
+t_s,thrust_n,mdot_kg_s
+0.0,246198.528947368,94.736842105263165
+18.0,246198.528947368,94.736842105263165
+20.0,0.0,0.0

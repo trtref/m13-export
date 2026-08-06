@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Algorithm self-registrations.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: algorithm_registrations
+display_name: "Algorithm self-registration wiring (JIHAD_REGISTER_* calls)"
+kind: infrastructure
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/algorithm_registrations.cpp
+
+transitive_deps:
+  - path: core_cpp/src/gnc/registry.cpp
+    category: flight_optional
+  # Concrete algorithms referenced by the JIHAD_REGISTER_* macros + manual
+  # factory lambdas below — the linker needs every registered class definition
+  # when this TU is pulled in. Keep in sync with the #include block + macros in
+  # algorithm_registrations.cpp (enforced by tools/audit_transitive_deps.py).
+  - path: core_cpp/src/gnc/optimal_pn_guidance.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/pure_pursuit_guidance.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/bang_bang_guidance.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/sliding_mode_guidance.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/impact_angle_guidance.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/clos_guidance.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/igc_guidance.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/lqr_controller.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/linear_mpc_controller.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/sliding_mode_controller.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/h_infinity_controller.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/three_loop_autopilot.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/indi_autopilot.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/l1_adaptive_controller.cpp
+    category: flight_optional
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Central file that wires all JIHAD_REGISTER_CONTROL/GUIDANCE/NAVIGATION/ALLOCATION
+  macros. Pulled in transitively by any package-sliced build that uses the registry.

@@ -1,0 +1,90 @@
+schema: jih-m13-raj-roll-numeric-source-contract.v1
+contract_id: raj_v4_stage2_roll_numeric_source_v1
+semantic_role: design_only_external_comparison_provenance
+runtime_eligible: false
+
+raw_source:
+  file: simulator_rajeh_v4/RAJEH_CO_ROLL_S2.dat
+  sha256: 5ad492c62b4803d9fff81c013b65fd3f4bb2987dce2bae763d9d3f7562f0e4d6
+  u066b_decimal_tokens: 210
+  archived_reader: C_fscanf_percent_f_in_C_locale
+  archived_execution_effect: >-
+    The first U+066B token terminates the numeric conversion. The remaining
+    global stage-2 roll table is therefore zero/effectively unpopulated in the
+    adopted raw archived execution.
+
+explicit_normalization:
+  replacement: U+066B -> U+002E
+  normalized_source_sha256: 1372c5e99adfffeb6abd07bb7180c8be7f301394f02f8963a7fd24f986271ce6
+  permitted_scope: isolated_temporary_comparison_copy
+  requires_explicit_opt_in: true
+  tool_flag: tools/run_frg_legacy_closed_loop_trace.py --normalize-stage2-roll-numeric-tokens
+  changes_archived_consumed_physics: true
+
+modern_canonical_table:
+  file: web/public/data/rocket_models/rocket_canard_warhead_raj/stages/warhead/roll_aero_coeffs.csv
+  sha256: f00b2dc5cc4b7fa50acf393dc3d6e0f0c25e871f198550107fc49036cb1a41c4
+  coefficient_semantics: Cll_body=-cllda
+  operational_minimum_mach: 0.8
+  minimum_mach_source: AERO.CPP::interpol3rw
+  operational_catalog_remains_enabled: true
+
+measured_isolated_runs_2026_07_31:
+  raw_archived_execution:
+    impact_time_s: 429.577859512
+    terminal_error_m: 2.639720054542523
+  explicitly_normalized_source_execution:
+    impact_time_s: 430.622737545
+    terminal_error_m: 14.921887564220677
+  modern_rk4_request_with_recovered_gill_continuation_dt_0_01:
+    impact_time_s: 430.74999999975324
+    terminal_error_m: 2.2990316519322165
+    run_request_sha256: 0fba8da3a6e1fc00070d1a2adbb9d298b7187be3f9a03d994e209d3abe7f7773
+    deterministic_repeat:
+      result_exactly_equal: true
+      comparison_report_exactly_equal: true
+      same_state_aero_diagnostics_exactly_equal: true
+      excluded_nondeterministic_metadata: [wall_time_s]
+  raw_old_vs_modern:
+    time_delta_s: 1.1721404877532677
+    terminal_axis_absolute_delta_m:
+      downrange: 2.256340262130834
+      crossrange: 0.6789709277036309
+      vertical: 1.8499354176358802
+    terminal_error_absolute_delta_m: 0.34068840261030653
+    formal_status: fail
+    passing_checks: [terminal_position_axes, terminal_error_3d]
+    failing_checks: [simulated_impact_time]
+    meaning: >-
+      This is a raw archived execution comparison. Its stage-2 roll table is
+      unpopulated because the archived C-locale parser rejects U+066B, so the
+      passing terminal geometry is evidence about that executable behavior,
+      not authority to disable the intended modern roll physics.
+  normalized_old_vs_modern:
+    time_delta_s: 0.12726245475323594
+    terminal_axis_absolute_delta_m:
+      downrange: 0.04919787205290049
+      crossrange: 0.4800544127028843
+      vertical: 12.625745668364122
+    terminal_error_absolute_delta_m: 12.622855912288461
+    formal_status: fail
+    passing_checks: [simulated_impact_time]
+    failing_checks: [terminal_position_axes, terminal_error_3d]
+  same_state_roll_moment_delta_nm:
+    from_separation_through_400_s: 0.0
+    maximum_full_trace: 0.0006793670390071588
+    maximum_full_trace_time_s: 0.7000000000000004
+    formal_channel_status: pass
+    meaning: >-
+      With identical old state, rates, atmosphere, and physical fin positions,
+      the modern canonical table closes the normalized old roll-moment channel
+      inside the declared 0.02 N*m limit. The separated-stage samples are
+      exact through 400 s; the maximum full-trace residual is a pre-separation
+      0.000679 N*m arithmetic residual. The remaining free-flight terminal
+      delta is not a table conversion, lower-Mach extrapolation, or sign error.
+
+comparison_policy:
+  raw_execution_and_normalized_intended_source_are_distinct_oracles: true
+  automatic_runtime_comparison: false
+  do_not_disable_modern_stage2_roll_aero_to_match_raw_parser_failure: true
+  do_not_replace_operational_catalog_with_this_oracle: true

@@ -1,0 +1,444 @@
+schema_version:
+  major: 2
+  minor: 1
+stage_mass_semantics: component_stack
+meta:
+  id: meteor_lite
+  display_name: MBDA Meteor (lite)
+  family: air_to_air_medium_range
+  nation: EUR
+  operator_class: fighter_jets
+  applicable_launcher_types:
+  - aircraft_rail
+  - aircraft_pylon
+geometry:
+  length_m: 3.65
+  diameter_m: 0.178
+  ref_area_m2: 0.024884555409084748
+  fin_count: 4
+  fin_config_type: +
+  fin_location_kind: tail
+mass:
+  mass_dry_kg: 120.0
+  mass_propellant_kg: 70.0
+  cg_dry_body_m:
+  - 1.8
+  - 0.0
+  - 0.0
+  cg_propellant_body_m:
+  - 2.1
+  - 0.0
+  - 0.0
+  inertia_dry:
+    Ixx: 0.04
+    Iyy: 12.0
+    Izz: 12.0
+  inertia_full:
+    Ixx: 0.06
+    Iyy: 18.0
+    Izz: 18.0
+stages:
+- stage_id: booster
+  propellant: solid
+  mass:
+    mass_dry_kg: 40.0
+    mass_propellant_kg: 20.0
+    cg_dry_body_m:
+    - 1.8
+    - 0.0
+    - 0.0
+    cg_propellant_body_m:
+    - 2.1
+    - 0.0
+    - 0.0
+    inertia_dry:
+      Ixx: 0.04
+      Iyy: 12.0
+      Izz: 12.0
+    inertia_full:
+      Ixx: 0.06
+      Iyy: 18.0
+      Izz: 18.0
+  solid:
+    thrust_curve_csv: stages/booster/thrust_curve.csv
+    burn_time_s: 2.0
+    isp_vacuum_s: 230
+    nozzle_exit_area_m2: 0.008
+  role: boost
+  separation_mode: cold
+- stage_id: sustainer
+  propellant: ramjet
+  mass:
+    mass_dry_kg: 80.0
+    mass_propellant_kg: 50.0
+    cg_dry_body_m:
+    - 1.8
+    - 0.0
+    - 0.0
+    cg_propellant_body_m:
+    - 2.1
+    - 0.0
+    - 0.0
+    inertia_dry:
+      Ixx: 0.04
+      Iyy: 12.0
+      Izz: 12.0
+    inertia_full:
+      Ixx: 0.06
+      Iyy: 18.0
+      Izz: 18.0
+  ramjet:
+    inlet_kind: TwoShockCone
+    capture_area_m2: 0.015
+    inlet_efficiency: 0.85
+    combustor_efficiency_eta_c: 0.94
+    fuel: kerosene
+    fuel_heating_value_mj_per_kg: 43.0
+    nozzle_exit_area_m2: 0.018
+    design_mach: 3.5
+    minimum_operating_mach: 2.0
+    maximum_operating_mach: 4.5
+    mass_propellant_kg: 50.0
+    isp_vacuum_s: 1200
+  role: cruise
+  separation_mode: cold
+aero:
+  enable_high_mach_corrections: true
+  aero_coeffs_csv: stages/booster/aero_coeffs.csv
+  ca_3d_motor_on_csv: stages/booster/ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: stages/booster/ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: stages/booster/damping_coeffs.csv
+  fin_deflection_csv: stages/booster/fin_deflection_coeffs.csv
+  roll_aero_csv: stages/booster/roll_aero_coeffs.csv
+launch:
+  mode: air
+  altitude_m: 10000
+  carrier_speed_mps: 300
+  launcher_type: aircraft_rail
+seekers:
+- kind: rf_active
+  fov_half_angle_deg: 3
+  lock_range_m: 60000
+  bearing_noise_rad: 0.002
+capabilities:
+  guidance:
+  - pn
+  - apn
+  - optimal-pn
+  control:
+  - pid-cascade
+  - three-loop
+  navigation:
+  - ekf15
+  allocation:
+  - fins
+envelope:
+  range_min_km: 1
+  range_max_km: 200
+  speed_max_mach: 4.5
+  typical_engagement_km: 80.0
+  typical_target_g: 9.0
+  apogee_max_km: 20
+  apogee_typical_km: 18.0
+  range_typical_km: 150.0
+  burn_time_s: 60.0
+  cep_m: 3.0
+  reference_source: MBDA Meteor public brochure + Janes Air-Launched Weapons
+validation:
+  reference_cep_m: 3.0
+  reference_cep_range_km: 150.0
+  reference_source: MBDA Meteor public brochure + Janes Air-Launched Weapons
+  reference_confidence: spec_sheet
+provenance:
+  source: MBDA Meteor public brochure + Janes Air-Launched Weapons (open literature).
+  aero_data_provided: true
+  thrust_curve_provided: true
+  last_modified_iso: '2026-05-19'
+  notes: Ramjet sustainer (true physics, R10.1) — MBDA Meteor reference, open literature.
+    Solid booster → ramjet sustainer 2-shock cone inlet (12° + 20°), kerosene fuel
+    (43 MJ/kg), operating envelope Mach 2.0-4.5, altitude 5-25 km. Aero grid synthesised
+    from family='beyond_visual_range' via Hoerner §6.13 + Anderson ch.11 family-specific
+    profile. NOT CFD; engineering approximation for SITL only — refine with vehicle-specific
+    aero data before any flight-cert claim.
+recommended_mission:
+  derived: true
+  derived_at: '2026-06-02T02:05:02Z'
+  derived_by: tools/mission_design_campaign.py
+  status: partial
+  archetype: M-A
+  regime: intercept
+  target:
+    range_m: 300.0
+    cross_m: 0.0
+    altitude_m: 173.20508075688772
+  launch:
+    mode: ground
+    elevation_deg: 60.0
+    azimuth_deg: 0.0
+    launcher_type: aircraft_rail
+  acceptance:
+    metric: intercept
+    miss_m: 33.04029192811191
+    success_radius_m: 10.0
+    within_envelope: true
+mission_envelope:
+  derived: true
+  derived_at: '2026-06-01T09:23:49Z'
+  derived_by: tools/compute_rocket_mission_envelope.py
+  algorithm_version: 1
+  status: derived
+  family: air_to_air_medium_range
+  allowed_regimes:
+  - intercept
+  launch_modes:
+  - ground
+  thrust_to_weight: 38.333
+  max_range_m: 23209.3
+  optimal_range_loft_deg: 50.0
+  max_altitude_m: 13925.2
+  ballistic_tof_s: 78.1
+recommended_gnc:
+  derived: true
+  derived_at: '2026-06-11T01:12:34Z'
+  derived_by: tools/gnc_design_campaign.py
+  status: partial
+  navigation: ekf15
+  control: dynamic-inversion
+  allocation: fins
+  guidance:
+    program:
+    - law_id: pn
+      guard: burnout
+      guard_value: null
+    - law_id: pn
+      guard: flight_phase_reached
+      guard_value: 11
+    - law_id: pn
+      guard: manual
+      guard_value: null
+  engagement:
+    launch_pitch_deg: 30.0
+    target_ned:
+    - 300.0
+    - 0.0
+    - -173.20508075688772
+    success_radius_m: 10.0
+  acceptance:
+    intercept: partial
+    miss_m: 30.72008773772708
+    gain_margin_db: 40.0
+    phase_margin_deg: 146.4071044750312
+  # === J-GS.5.1 pilot gain schedule (auto-generated by tools/build_gain_schedule.py — DO NOT EDIT) ===
+  control_gain_table:
+    schema_version: 1
+    controller_kind: lqr
+    path: gain_table.bin
+    json_sidecar_path: gain_table.json
+    mach_axis: [0.5, 1.0, 1.5, 2.0, 3.0]
+    altitude_axis_m: [0.0, 5000.0, 10000.0, 20000.0]
+    mach_count: 5
+    altitude_count: 4
+    anchor_count: 20
+    success_count: 20
+    failure_count: 0
+    design_params:
+      q_attitude: 2.0
+      q_rate: 0.1
+      r_scale: 0.1
+      dt: 0.004
+      delta_max_deg: 20.0
+      include_aero_stiffness: false
+    sha256: 19755c9164a8eca4ecaa9019c3555ff3226d5eea60967e91a01d7b2f0516b31c
+    derived: true
+    derived_at: '2026-08-04T08:50:50.779507+00:00'
+    derived_by: tools/build_gain_schedule.py
+    derived_from:
+      - stages/booster/aero_coeffs.csv
+      - stages/booster/fin_deflection_coeffs.csv
+      - stages/booster/damping_coeffs.csv
+# === Mission envelope (auto-generated by tools/compute_rocket_mission_envelope.py — DO NOT EDIT) ===
+mission_envelope:
+  derived: true
+  derived_at: '2026-08-03T06:43:44Z'
+  derived_by: tools/compute_rocket_mission_envelope.py
+  algorithm_version: 3
+  status: derived
+  family: air_to_air_medium_range
+  allowed_regimes:
+  - intercept
+  launch_modes:
+  - air
+  thrust_to_weight: 12.105
+  max_range_m: 10423.3
+  optimal_range_loft_deg: 0.0
+  max_altitude_m: 10000.0
+  ballistic_tof_s: 45.6
+  range_limit_kind: empirical_sweep_benchmark
+  range_basis: air_launch_guided_flight_sweep
+  atmosphere_profile_id: midlat_avg_solaravg
+  air_launch: true
+  air_launch_regime: glide
+  air_launch_guidance: glide
+  release_altitude_m: 10000.0
+  release_speed_mps: 300.0
+  note: air-launch glide reach 10.4 km from 10 km release (T/W=12.11; honest achieved
+    reach — see MOCK_DEBT::air-launch-glide-cruise-autopilot-realization)
+
+# === GNC design campaign recommended stack (auto-generated by tools/write_recommended_gnc.py — DO NOT EDIT) ===
+recommended_gnc:
+  derived: true
+  derived_at: '2026-07-02T19:19:12Z'
+  derived_by: tools/gnc_design_campaign.py
+  status: partial
+  navigation: ekf15
+  control: pid-cascade
+  allocation: fins
+  guidance:
+    program:
+    - law_id: pn
+      guard: burnout
+      guard_value: null
+    - law_id: pn
+      guard: flight_phase_reached
+      guard_value: 11
+    - law_id: pn
+      guard: manual
+      guard_value: null
+  engagement:
+    launch_pitch_deg: 30.0
+    target_ned:
+    - 300.0
+    - 0.0
+    - -173.20508075688772
+    success_radius_m: 10.0
+  acceptance:
+    intercept: partial
+    miss_m: 35.0289721477512
+    gain_margin_db: 40.0
+    phase_margin_deg: 51.94368316072649
+  control_tuning:
+    kp_pitch: 0.3
+    ki_pitch: 0.05
+    kd_pitch: 0.005
+    kp_yaw: 0.3
+    ki_yaw: 0.05
+    kd_yaw: 0.005
+    kp_roll: 0.0
+    ki_roll: 0.0
+    kd_roll: 0.0
+    k_att_pitch: 4.0
+    k_att_yaw: 4.0
+    k_att_roll: 0.0
+    k_att_i_pitch: 0.0
+    k_att_i_yaw: 0.0
+    k_att_i_roll: 0.0
+    att_integrator_clamp_roll: 1.0
+    att_integrator_clamp_pitch: 1.0
+    att_integrator_clamp_yaw: 1.0
+    att_integrator_leak_hz: 0.0
+    omega_cmd_max: 5.0
+    omega_lpf_alpha: 0.7
+    omega_lpf_cutoff_hz: 0.0
+    moment_max_roll: 0.5
+    moment_max_pitch: 5.0
+    moment_max_yaw: 5.0
+    integrator_clamp_roll: 1.0
+    integrator_clamp_pitch: 5.0
+    integrator_clamp_yaw: 5.0
+    alpha_trim_ff_gain: 0.0
+    integral_authority_qbar_coeff: 0.0
+    moment_max_qbar_coeff: 0.0
+    alpha_ff_limit_rad: 0.349
+    kaw_att_back_calc_roll: 0.0
+    kaw_att_back_calc_pitch: 0.0
+    kaw_att_back_calc_yaw: 0.0
+    kaw_back_calc_roll: 0.0
+    kaw_back_calc_pitch: 0.0
+    kaw_back_calc_yaw: 0.0
+  control_tuning_contract:
+    controller: pid-cascade
+    completeness: full
+    materialized_from:
+      backend: PIDCascadeParams
+      source: campaign_control_params + cpp_defaults_parity_table
+      generated_by: tools/write_recommended_gnc.py
+    inherits_cpp_default: []
+    expert_policy:
+      kaw_att_back_calc: pinned_zero
+      kaw_back_calc: pinned_zero
+      alpha_auth_aero:
+        policy: expert_excluded
+        reason: 'catalog-derived at runtime from the airframe aero tables (controls_design.resolve_alpha_auth_aero,
+          Rule #37); operator override via control_params API'
+    campaign_authored:
+    - k_att_roll
+    - kd_roll
+    - ki_roll
+    - kp_roll
+  # === J-GS.5.1 pilot gain schedule (auto-generated by tools/build_gain_schedule.py — DO NOT EDIT) ===
+  control_gain_table:
+    schema_version: 1
+    controller_kind: lqr
+    path: gain_table.bin
+    json_sidecar_path: gain_table.json
+    mach_axis: [0.5, 1.0, 1.5, 2.0, 3.0]
+    altitude_axis_m: [0.0, 5000.0, 10000.0, 20000.0]
+    mach_count: 5
+    altitude_count: 4
+    anchor_count: 20
+    success_count: 20
+    failure_count: 0
+    design_params:
+      q_attitude: 2.0
+      q_rate: 0.1
+      r_scale: 0.1
+      dt: 0.004
+      delta_max_deg: 20.0
+      include_aero_stiffness: false
+    sha256: 19755c9164a8eca4ecaa9019c3555ff3226d5eea60967e91a01d7b2f0516b31c
+    derived: true
+    derived_at: '2026-08-04T08:50:50.779507+00:00'
+    derived_by: tools/build_gain_schedule.py
+    derived_from:
+      - stages/booster/aero_coeffs.csv
+      - stages/booster/fin_deflection_coeffs.csv
+      - stages/booster/damping_coeffs.csv
+# === Rule #18 derived stability (auto-generated by tools/compute_rocket_stability.py — DO NOT EDIT) ===
+stability:
+  derived: true
+  derived_at: '2026-07-31T01:50:11Z'
+  derived_by: tools/compute_rocket_stability.py
+  derived_from:
+    - 'aero.stages/booster/aero_coeffs.csv (Mach, alpha, CN, CM)'
+    - 'aero.moment_reference_semantics'
+    - 'aero.moment_reference_point_m (or runtime wet-CG fallback)'
+    - 'geometry.diameter_m'
+    - 'mass.cg_dry_body_m'
+    - 'mass.cg_full_body_m (when authored)'
+    - 'mass.cg_propellant_body_m (wet-CG fallback only)'
+  method: aero_coefficient_slopes
+  source: catalog_aero
+  aero_coeffs_csv: stages/booster/aero_coeffs.csv
+  moment_reference_semantics: fixed_reference_station
+  moment_reference_point_m: 1.910526
+  mach_min: 0.1
+  mach_max: 5.0
+  critical_mach: 0.1
+  critical_loading: full
+  cn_alpha_per_rad: 5.122243
+  cm_alpha_reference_per_rad: -3.426288
+  x_cp_m_from_nose: 2.029591
+  x_cg_full_m_from_nose: 1.910526
+  x_cg_dry_m_from_nose: 1.8
+  static_margin_full_calibers: 0.668904
+  static_margin_dry_calibers: 1.289838
+  static_margin_calibers: 0.668904
+  classification: marginal
+  response_type: non_minimum_phase
+  algorithm_version: 3
+  notes: |
+    CP is derived from the authored CN-alpha and CM-alpha slopes at
+    every Mach using the catalog moment-reference station. The cached
+    result is the worst Mach and wet/dry loading state. No draft
+    geometry heuristic participates. >= 1 cal = stable, [0,1) =
+    marginal, < 0 = unstable.

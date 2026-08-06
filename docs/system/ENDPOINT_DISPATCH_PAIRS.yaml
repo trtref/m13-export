@@ -1,0 +1,378 @@
+# JIHAD — Endpoint Dispatch Pair Registry (Rule #84)
+#
+# Authority: AGENTS.md §1 Rule #84 — Endpoint Dispatch Consistency
+#            (founding instance D4, 2026-06-05).
+#
+# Each entry describes a PAIR of HTTP endpoints (or RPC surfaces) that
+# share an input field and must agree on which enum values they accept.
+# Rule #84 exists because two endpoints can each pass their own contract
+# tests (each in isolation, each ACCEPTS its own catalog) while disagreeing
+# on the runnable subset — producing the catastrophic gap where a draft
+# validates cleanly on the pre-flight endpoint but rejects with HTTP 422
+# at the runtime endpoint long after the operator has signed it.
+#
+# The founding instance D4: ``navigation.backend = 'chain'`` passes
+# ``POST /api/gnc-config/validate`` (the Pydantic ``NavigationBackend``
+# Literal accepts it — the catalog enum) but ``POST /api/runs`` rejects
+# it ("WIP: composer recorded server-side; C++ runner wrapper pending").
+# Same shape: ``control.backend = 'adaptive'`` passes /validate but
+# ``build_autopilot_backend`` raises ValueError ("L1AdaptiveController is
+# a SISO design-time tool, not an AutopilotBackend").
+#
+# Rule #84 forces the two endpoints to import the SAME SSOT
+# (``RUNNABLE_NAVIGATION_BACKENDS`` for nav, ``_RUNNABLE_CONTROL_BACKENDS``
+# + ``_CONTROL_NON_RUNNABLE_REASON`` for control) so a refactor that drops
+# an id from the runnable set automatically tightens both endpoints —
+# impossible to drift again (Rule #23 single source).
+#
+# The gate ``tools/check_endpoint_dispatch_consistency.py`` enforces:
+#   1. Schema completeness (every required key present).
+#   2. Pre-flight endpoint file + function exist (grep-checked).
+#   3. Runtime endpoint file + function exist (grep-checked).
+#   4. The pre-flight import block references the same SSOT the runtime
+#      uses (no copy-paste of the runnable set in the pre-flight).
+#   5. For every non-runnable id (in the pre-flight enum but not in the
+#      runnable set), the reason map MUST contain an entry — otherwise
+#      the operator sees the generic "unknown" message at /api/runs
+#      instead of the specific Rule #84 diagnostic at /validate.
+#   6. status: enforced ⇒ requires `pre_flight.dispatch_check` (the helper
+#      that runs the cross-endpoint check) to exist + reference the runtime
+#      SSOT.
+#   7. status: deferred ⇒ requires `tracker` (MOCK_DEBT id) +
+#      `remove_by_session` (Rule #11 closure discipline).
+#
+# Schema (per entry):
+#   id                 kebab-case unique identifier
+#   status             enforced | deferred
+#   field              the input field carrying the catalog value
+#   pre_flight:        who FIRST sees the value (typically /validate)
+#     endpoint         HTTP method + path
+#     file             Python file path (existence-checked)
+#     function         the handler function name
+#     dispatch_check   helper function that runs the Rule #84 check
+#                      (required when status == enforced)
+#     accepted_via     human description of the pre-flight enum
+#   runtime:           who FINALLY consumes the value (typically /runs)
+#     endpoint         HTTP method + path
+#     file             Python file path (existence-checked)
+#     function         the build_* factory function name
+#     accepted_via     the runnable SSOT identifier (e.g.
+#                      RUNNABLE_NAVIGATION_BACKENDS)
+#     non_runnable_reason_map  the dict mapping catalogued-but-not-runnable
+#                              ids to human-readable reasons (the same dict
+#                              the runtime raises from + the pre-flight
+#                              quotes; Rule #23 single source)
+#   founding_session   J-RX.Y.Z that established the entry
+#   founding_fault     F-class the entry guards against (F84 for new ones)
+#   tracker            MOCK_DEBT id; required when status == deferred
+#   remove_by_session  J-RX.Y.Z; required when status == deferred
+#   notes              free text (why / how the operator hits the gap)
+
+schema_version: 1
+
+taxonomy:
+  status:
+    - enforced     # The pre-flight helper runs + the gate verifies SSOT sharing
+    - deferred     # Known gap, tracked in MOCK_DEBT with remove_by_session
+
+pairs:
+  # ─── Founding instance (F84) — D4 catastrophic scenario ──────────────────
+  # ``navigation.backend = 'chain'`` validates cleanly on /validate but
+  # build_navigation_backend raises HTTP 422 at /api/runs. Engineers who
+  # hand-write drafts via curl (bypassing the wizard's grey-out) hit this
+  # path; operators who approve at sign-off time get the error far from the
+  # wizard. Rule #84 closure ships a helper that imports the SAME
+  # ``RUNNABLE_NAVIGATION_BACKENDS`` frozenset the runner uses and surfaces
+  # the same ``NAV_NON_RUNNABLE_REASON`` text on /validate.
+  - id: gnc-validate-vs-runs-navigation-backend
+    status: enforced
+    field: navigation.backend
+    pre_flight:
+      endpoint: POST /api/gnc-config/validate
+      file: py_glue/m13_py/server/gnc.py
+      function: validate_config
+      dispatch_check: _check_dispatch_consistency
+      accepted_via: |
+        Pydantic NavigationBackend Literal — 9 ids (the catalog enum):
+        truth, noisy, ekf15, ekf22, ukf15, ckf15, factor-graph, mht, chain.
+    runtime:
+      endpoint: POST /api/runs
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_navigation_backend
+      accepted_via: RUNNABLE_NAVIGATION_BACKENDS
+      non_runnable_reason_map: NAV_NON_RUNNABLE_REASON
+    founding_session: J-D4.RULE84.1
+    founding_fault: F84
+    notes: |
+      Pre-fix: ``navigation.backend = 'chain'`` returned
+      ``valid: true, isReady: true`` from /validate, was signed by an
+      operator after team review, then 422'd at /api/runs in production
+      with the message "WIP: composer recorded server-side; C++ runner
+      wrapper pending". The two endpoints carried independent contracts
+      that happened to disagree on the runnable subset. Post-fix: the
+      pre-flight imports ``RUNNABLE_NAVIGATION_BACKENDS`` from the same
+      module the runtime dispatches against, and surfaces the same
+      non-runnable reason on /validate. Same SSOT ⇒ impossible to drift.
+
+  # ─── Sibling instance — control-backend dispatch drift ──────────────────
+  # Same shape on the control side: the Pydantic ControlBackend Literal
+  # accepts ``adaptive`` (because the C++ L1AdaptiveController class exists
+  # — the catalog is honest) but the AutopilotBackend factory raises
+  # ValueError because it's a SISO design-time tool, not a closed-loop
+  # autopilot. The pre-flight check surfaces this with the same MOCK_DEBT
+  # entry the runner's error message points at.
+  - id: gnc-validate-vs-runs-control-backend
+    status: enforced
+    field: control.backend
+    pre_flight:
+      endpoint: POST /api/gnc-config/validate
+      file: py_glue/m13_py/server/gnc.py
+      function: validate_config
+      dispatch_check: _check_dispatch_consistency
+      accepted_via: |
+        Pydantic ControlBackend Literal — 8 ids (the catalog enum):
+        pid-cascade, three-loop, lqr, dynamic-inversion, adaptive,
+        linear-mpc, sliding-mode-control, h-infinity.
+    runtime:
+      endpoint: POST /api/runs
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_autopilot_backend
+      accepted_via: RUNNABLE_CONTROL_BACKENDS
+      non_runnable_reason_map: CONTROL_NON_RUNNABLE_REASON
+    founding_session: J-D4.RULE84.1
+    founding_fault: F84
+    notes: |
+      The L1AdaptiveController C++ class exists (it ships, the catalog
+      doesn't lie) but it's a SISO design-time tuning helper, not an
+      AutopilotBackend the closed-loop runner can consume. Pre-fix:
+      ``control.backend = 'adaptive'`` returned valid=true at /validate.
+      Post-fix: surfaces the same MOCK_DEBT::adaptive-mimo-wrapper-pending
+      reason at /validate that /api/runs would have raised later.
+
+  # ─── Committed path mirror — /compile-to-sim ────────────────────────────
+  # The /compile-to-sim endpoint is the COMMITTED compile path (FastAPI
+  # body validation, hard 422 on Pydantic failure). Rule #84 mirrors the
+  # /validate policy here with a hard raise (vs the soft errors at
+  # /validate) so an engineer who skips /validate and goes straight to
+  # /compile-to-sim hits the same Rule #84 envelope, not the generic 422.
+  - id: gnc-compile-to-sim-vs-runs-navigation-backend
+    status: enforced
+    field: navigation.backend
+    pre_flight:
+      endpoint: POST /api/gnc-config/compile-to-sim
+      file: py_glue/m13_py/server/gnc.py
+      function: compile_to_sim
+      dispatch_check: _check_dispatch_consistency
+      accepted_via: |
+        Pydantic NavigationBackend Literal — 9 ids (the catalog enum).
+        compile_to_sim raises HTTP 422 with detail={rule, message, issues}
+        when _check_dispatch_consistency returns non-empty.
+    runtime:
+      endpoint: POST /api/runs
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_navigation_backend
+      accepted_via: RUNNABLE_NAVIGATION_BACKENDS
+      non_runnable_reason_map: NAV_NON_RUNNABLE_REASON
+    founding_session: J-D4.RULE84.1
+    founding_fault: F84
+    notes: |
+      Same SSOT as the /validate entry above. The detail envelope at /
+      compile-to-sim mirrors the Rule #76 / Rule #70 detail shape so the
+      caller can render per-field hints. This is the COMMITTED path — no
+      soft errors, just 422 with the Rule #84 marker.
+
+  - id: gnc-compile-to-sim-vs-runs-control-backend
+    status: enforced
+    field: control.backend
+    pre_flight:
+      endpoint: POST /api/gnc-config/compile-to-sim
+      file: py_glue/m13_py/server/gnc.py
+      function: compile_to_sim
+      dispatch_check: _check_dispatch_consistency
+      accepted_via: |
+        Pydantic ControlBackend Literal — 8 ids (the catalog enum).
+    runtime:
+      endpoint: POST /api/runs
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_autopilot_backend
+      accepted_via: RUNNABLE_CONTROL_BACKENDS
+      non_runnable_reason_map: CONTROL_NON_RUNNABLE_REASON
+    founding_session: J-D4.RULE84.1
+    founding_fault: F84
+    notes: |
+      Same SSOT as the /validate entry above.
+
+  # ─── J-NCS.D1 (2026-06-05) — MDB ↔ Runnable parity (Rule #84 sub-clause) ─
+  #
+  # The founding Rule #84 pairs above check Python ↔ Python endpoint
+  # agreement (the two routes both import the SAME `RUNNABLE_*_BACKENDS`
+  # frozenset). The J-NCS.D1 sub-clause adds a third axis: the wizard's
+  # catalog source (`MDB.yaml::algorithms`) MUST agree with the same
+  # frozensets. Otherwise an operator can pick a backend in the wizard
+  # (because it's catalog-visible) that the runner can't execute (because
+  # it's not in the runnable set) — silent drift.
+  #
+  # Conversely, when the runtime grows a new backend without an MDB
+  # entry, the wizard silently ignores it. The `hidden_debug_backends:`
+  # block in MDB.yaml is the explicit opt-out: list a runnable id there
+  # with a justification when it should NOT appear in the wizard
+  # (the adaptive controller is the canonical example — J-NCS.A5).
+  #
+  # The gate uses a YAML-shaped pre-flight (file: docs/system/MDB.yaml)
+  # which triggers the `_check_mdb_subclause` branch in
+  # `tools/check_endpoint_dispatch_consistency.py`. The dispatch_check
+  # is the parity helper itself; we use the sentinel "(static manifest)"
+  # because MDB has no callable dispatch helper (the manifest IS the
+  # dispatch).
+  - id: mdb-visible-runnable-parity-control
+    status: enforced
+    field: algorithm-id
+    pre_flight:
+      endpoint: "MDB.yaml::algorithms (kind=control)"
+      file: docs/system/MDB.yaml
+      function: "(static manifest)"
+      dispatch_check: _check_mdb_subclause
+      accepted_via: control
+    runtime:
+      endpoint: build_autopilot_backend
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_autopilot_backend
+      accepted_via: RUNNABLE_CONTROL_BACKENDS
+      non_runnable_reason_map: CONTROL_NON_RUNNABLE_REASON
+    founding_session: J-NCS.D1
+    founding_fault: F84-extension
+    notes: |
+      Closes the J-NCS.A1 silent-drift shape: passthrough_control was
+      added to the runnable set (the C++ class works) but missing from
+      MDB until J-NCS.A1 wired it. The gate now ensures every new entry
+      in either set is reflected in the other, or explicitly listed
+      under `hidden_debug_backends.control` with a justification.
+
+  - id: mdb-visible-runnable-parity-guidance
+    status: enforced
+    field: algorithm-id
+    pre_flight:
+      endpoint: "MDB.yaml::algorithms (kind=guidance)"
+      file: docs/system/MDB.yaml
+      function: "(static manifest)"
+      dispatch_check: _check_mdb_subclause
+      accepted_via: guidance
+    runtime:
+      endpoint: build_guidance_backend
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_guidance_backend
+      accepted_via: RUNNABLE_GUIDANCE_BACKENDS
+      non_runnable_reason_map: GUIDANCE_NON_RUNNABLE_REASON
+    founding_session: J-NCS.D1
+    founding_fault: F84-extension
+
+  - id: mdb-visible-runnable-parity-navigation
+    status: enforced
+    field: algorithm-id
+    pre_flight:
+      endpoint: "MDB.yaml::algorithms (kind=navigation)"
+      file: docs/system/MDB.yaml
+      function: "(static manifest)"
+      dispatch_check: _check_mdb_subclause
+      accepted_via: navigation
+    runtime:
+      endpoint: build_navigation_backend
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_navigation_backend
+      accepted_via: RUNNABLE_NAVIGATION_BACKENDS
+      non_runnable_reason_map: NAV_NON_RUNNABLE_REASON
+    founding_session: J-NCS.D1
+    founding_fault: F84-extension
+
+  - id: mdb-visible-runnable-parity-allocation
+    status: enforced
+    field: algorithm-id
+    pre_flight:
+      endpoint: "MDB.yaml::algorithms (kind=allocation)"
+      file: docs/system/MDB.yaml
+      function: "(static manifest)"
+      dispatch_check: _check_mdb_subclause
+      accepted_via: allocation
+    runtime:
+      endpoint: build_allocator_backend
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_allocator_backend
+      accepted_via: RUNNABLE_ALLOCATION_BACKENDS
+      non_runnable_reason_map: ALLOCATION_NON_RUNNABLE_REASON
+    founding_session: J-NCS.D1
+    founding_fault: F84-extension
+
+  # ─── F-BE-5 (J-GNC-STRUCT.1, 2026-06-29) — /validate dispatch now covers
+  # ALL FOUR dispatched legs, not just nav + control. Guidance + allocation
+  # have no drift TODAY (every GuidanceBackend value is runnable or planning-
+  # aliased via _GUIDANCE_PLANNING_TO_RUNTIME; AllocationBackend Literal ==
+  # RUNNABLE_ALLOCATION_BACKENDS), so GUIDANCE/ALLOCATION_NON_RUNNABLE_REASON
+  # are empty. These enforced entries make the pre-flight symmetric (Rule #71
+  # universal scope) so a FUTURE offline-only catalog law / allocator is
+  # caught at /validate, not /runs.
+  - id: gnc-validate-vs-runs-guidance-law
+    status: enforced
+    field: guidance.program
+    pre_flight:
+      endpoint: POST /api/gnc-config/validate
+      file: py_glue/m13_py/server/gnc.py
+      function: validate_config
+      dispatch_check: _check_dispatch_consistency
+      accepted_via: |
+        Each guidance program segment's law_id (or legacy per_phase value),
+        a typed GuidanceBackend Literal id, is checked against the runnable
+        guidance set (RUNNABLE_GUIDANCE_BACKENDS + planning aliases).
+    runtime:
+      endpoint: POST /api/runs
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_guidance_backend
+      accepted_via: RUNNABLE_GUIDANCE_BACKENDS
+      non_runnable_reason_map: GUIDANCE_NON_RUNNABLE_REASON
+    founding_session: J-GNC-STRUCT.1
+    founding_fault: F84-extension
+    notes: |
+      No drift today (GUIDANCE_NON_RUNNABLE_REASON is empty; `lambert` is a
+      planning alias that remaps to passthrough in _GUIDANCE_PLANNING_TO_RUNTIME).
+      Enforced for symmetry + future-drift coverage: a new catalog guidance law
+      that ships but isn't a runtime GuidanceLaw is caught at /validate.
+
+  - id: gnc-validate-vs-runs-allocation-backend
+    status: enforced
+    field: allocation.backend
+    pre_flight:
+      endpoint: POST /api/gnc-config/validate
+      file: py_glue/m13_py/server/gnc.py
+      function: validate_config
+      dispatch_check: _check_dispatch_consistency
+      accepted_via: |
+        Pydantic AllocationBackend Literal — 5 ids (ballistic-passthrough,
+        fins, tvc, rcs, blended) checked against the runnable allocator set.
+    runtime:
+      endpoint: POST /api/runs
+      file: py_glue/m13_py/server/gnc_factories.py
+      function: build_allocator_backend
+      accepted_via: RUNNABLE_ALLOCATION_BACKENDS
+      non_runnable_reason_map: ALLOCATION_NON_RUNNABLE_REASON
+    founding_session: J-GNC-STRUCT.1
+    founding_fault: F84-extension
+    notes: |
+      No drift today (AllocationBackend Literal == RUNNABLE_ALLOCATION_BACKENDS;
+      ALLOCATION_NON_RUNNABLE_REASON is empty). Enforced for symmetry + future-
+      drift coverage.
+
+# ─── Future (deferred) pairs — to be migrated by J-R7.RULE84.WIDER-SWEEP ──
+#
+# The wider sweep (`J-R7.RULE84.WIDER-SWEEP` in PENDING_PLAN.md) will scan
+# the remaining endpoint pairs where a catalog enum could disagree with a
+# runtime runnable set:
+#
+#   * mission.gnc.* ↔ run pipeline (Rule #76 already validates EXISTENCE
+#     but not RUNNABILITY for nav/control — bridge to Rule #84)
+#   * burn.target_board ↔ firmware build pipeline (target enum vs
+#     buildable boards from the catalog snapshot)
+#
+# (guidance.program + allocation.backend graduated to enforced entries above
+# in J-GNC-STRUCT.1 — F-BE-5.)
+#
+# Each candidate gets an `enforced` entry once the helper + tests are in
+# place, OR a `deferred` entry with a MOCK_DEBT tracker + remove_by_session.

@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "phase_id": "J-GNC-UI-00",
+  "captured_at": "2026-07-26T13:42:36.052Z",
+  "base_url": "http://127.0.0.1:5173",
+  "route": "/stage/gnc/live-lab",
+  "browser": {
+    "engine": "chromium",
+    "version": "146.0.7680.177",
+    "headless": true,
+    "device_scale_factor": 1
+  },
+  "methodology": {
+    "route_access": "frontend dependency harness marks Vehicle and Mission approved only to traverse the router guard; no wizard draft, backend record, telemetry, metric, signature, or catalog scenario is seeded",
+    "screenshot_state": "real application after operator login and simulation-settings confirmation",
+    "run_mode": "Manual is selected immediately after confirmation to cancel the route-access-only harness's incomplete auto-run; no simulation request is dispatched",
+    "fps": "requestAnimationFrame callbacks divided by measured wall-clock seconds over a nominal 2 s settled window",
+    "lcp": "PerformanceObserver largest-contentful-paint from initial page navigation",
+    "long_tasks": "PerformanceObserver longtask entries from initial page navigation",
+    "accessibility": "visible interactive accessible-name scan, visible form-label scan, duplicate-id scan and landmark count; not an axe substitute",
+    "overflow": "scrollWidth minus clientWidth for document and cockpit; command actions use an explicit horizontal scroller, and the chart stack is verified to reach its bottom through its explicit vertical scroller"
+  },
+  "settings_gate": {
+    "screenshot": "docs/audits/evidence/gnc-operator-interface/2026-07-26/settings-gate-1920x1080.png",
+    "screenshot_sha256": "79974ab4c25a84600d0bfc7fb83ac9f27ec75fa5242b5d2ed32d8df4a04710c2"
+  },
+  "viewports": [
+    {
+      "id": "operator-primary",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "docs/audits/evidence/gnc-operator-interface/2026-07-26/cockpit-1920x1080.png",
+      "screenshot_sha256": "5a9b65de6fb198dd0660343a052b7b3d189264b1aefc48e58107bbfcbf5880d5",
+      "fps": {
+        "window_ms": 2015.6000000044705,
+        "frame_callbacks": 122,
+        "fps": 60.527882516238044
+      },
+      "audit": {
+        "url": "http://127.0.0.1:5173/stage/gnc/live-lab",
+        "title": "GNC · Live Lab — JIHAD",
+        "dom_nodes": 941,
+        "plotly_hosts": 4,
+        "canvas_elements": 0,
+        "visible_buttons": 52,
+        "visible_form_controls": 0,
+        "visible_main_count": 1,
+        "document_overflow_px": 0,
+        "cockpit_overflow_px": 0,
+        "action_scroller": {
+          "client_width_px": 1904,
+          "scroll_width_px": 1904,
+          "overflow_x": "auto"
+        },
+        "chart_workspace_scroll": {
+          "client_height_px": 738,
+          "scroll_height_px": 2072,
+          "overflow_y": "auto",
+          "bottom_reachable": true
+        },
+        "nameless_interactive": [],
+        "unlabeled_form_controls": [],
+        "duplicate_ids": [],
+        "navigation": {
+          "dom_content_loaded_ms": 1078.5999999940395,
+          "load_event_ms": 1081,
+          "response_end_ms": 408.09999999403954
+        },
+        "paints_ms": {
+          "first-paint": 1100,
+          "first-contentful-paint": 1100
+        },
+        "lcp_ms": 1464,
+        "long_tasks": {
+          "count": 3,
+          "total_duration_ms": 1112
+        },
+        "run_resources": [],
+        "run_state": "idle"
+      }
+    },
+    {
+      "id": "operator-minimum",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "docs/audits/evidence/gnc-operator-interface/2026-07-26/cockpit-1366x768.png",
+      "screenshot_sha256": "405ad8c5525a991d057b8b2ad2cfea8f17a875b38d3f78922952cdaeaab7a1db",
+      "fps": {
+        "window_ms": 2000.70000000447,
+        "frame_callbacks": 122,
+        "fps": 60.9786574697493
+      },
+      "audit": {
+        "url": "http://127.0.0.1:5173/stage/gnc/live-lab",
+        "title": "GNC · Live Lab — JIHAD",
+        "dom_nodes": 942,
+        "plotly_hosts": 4,
+        "canvas_elements": 0,
+        "visible_buttons": 52,
+        "visible_form_controls": 0,
+        "visible_main_count": 1,
+        "document_overflow_px": 0,
+        "cockpit_overflow_px": 0,
+        "action_scroller": {
+          "client_width_px": 1350,
+          "scroll_width_px": 1350,
+          "overflow_x": "auto"
+        },
+        "chart_workspace_scroll": {
+          "client_height_px": 426,
+          "scroll_height_px": 2072,
+          "overflow_y": "auto",
+          "bottom_reachable": true
+        },
+        "nameless_interactive": [],
+        "unlabeled_form_controls": [],
+        "duplicate_ids": [],
+        "navigation": {
+          "dom_content_loaded_ms": 1078.5999999940395,
+          "load_event_ms": 1081,
+          "response_end_ms": 408.09999999403954
+        },
+        "paints_ms": {
+          "first-paint": 1100,
+          "first-contentful-paint": 1100
+        },
+        "lcp_ms": 1464,
+        "long_tasks": {
+          "count": 3,
+          "total_duration_ms": 1112
+        },
+        "run_resources": [],
+        "run_state": "idle"
+      }
+    },
+    {
+      "id": "compact-landscape",
+      "width": 1024,
+      "height": 768,
+      "screenshot": "docs/audits/evidence/gnc-operator-interface/2026-07-26/cockpit-1024x768.png",
+      "screenshot_sha256": "4b8b2f448c095cc69deef05077dbc3967c4a82fd2ed95d08a4b4030f3218ec69",
+      "fps": {
+        "window_ms": 2010.30000000596,
+        "frame_callbacks": 122,
+        "fps": 60.687459582966866
+      },
+      "audit": {
+        "url": "http://127.0.0.1:5173/stage/gnc/live-lab",
+        "title": "GNC · Live Lab — JIHAD",
+        "dom_nodes": 944,
+        "plotly_hosts": 4,
+        "canvas_elements": 0,
+        "visible_buttons": 52,
+        "visible_form_controls": 0,
+        "visible_main_count": 1,
+        "document_overflow_px": 0,
+        "cockpit_overflow_px": 0,
+        "action_scroller": {
+          "client_width_px": 1008,
+          "scroll_width_px": 1014,
+          "overflow_x": "auto"
+        },
+        "chart_workspace_scroll": {
+          "client_height_px": 392,
+          "scroll_height_px": 2183,
+          "overflow_y": "auto",
+          "bottom_reachable": true
+        },
+        "nameless_interactive": [],
+        "unlabeled_form_controls": [],
+        "duplicate_ids": [],
+        "navigation": {
+          "dom_content_loaded_ms": 1078.5999999940395,
+          "load_event_ms": 1081,
+          "response_end_ms": 408.09999999403954
+        },
+        "paints_ms": {
+          "first-paint": 1100,
+          "first-contentful-paint": 1100
+        },
+        "lcp_ms": 1464,
+        "long_tasks": {
+          "count": 3,
+          "total_duration_ms": 1112
+        },
+        "run_resources": [],
+        "run_state": "idle"
+      }
+    }
+  ],
+  "console_errors": [],
+  "console_error_details": [],
+  "page_errors": [],
+  "http_failures": []
+}

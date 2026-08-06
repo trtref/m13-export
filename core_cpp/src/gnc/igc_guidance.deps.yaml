@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Integrated Guidance & Control (Shtessel ch. 5).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: igc_guidance
+display_name: "Integrated Guidance & Control (Shtessel ch. 5)"
+kind: guidance
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/igc_guidance.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 8
+
+requirements:
+  - SR-GUI-IGC-001
+  - SR-GUI-IGC-002
+  - SR-GUI-IGC-003
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Integrated guidance-control loop that bypasses the traditional separation. Activated when FlightGncPackage.guidance_program[].law_id == "igc".

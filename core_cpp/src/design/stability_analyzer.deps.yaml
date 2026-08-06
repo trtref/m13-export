@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Stability Margin Analyzer (GM / PM / DM).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: stability_analyzer
+display_name: "Stability Margin Analyzer (GM / PM / DM)"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/design/stability_analyzer.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, eigen_dense, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-STAB-001
+  - SR-DSN-STAB-002
+  - SR-DSN-STAB-003
+
+owner: GNC team
+dal: B
+status: design_only
+notes: >
+  Closed-loop gain margin, phase margin, delay margin computation. Offline tuning validation tool.

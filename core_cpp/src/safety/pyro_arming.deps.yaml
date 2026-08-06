@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the DAL-A Pyro Arming subsystem.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+#
+# Unlike the controller / estimator / guidance manifests, this entry
+# is `flight_essential` — every mission profile (ballistic, intercept,
+# sounding, glide) ships the same pyro arming + controller pair. The
+# `applicable_profiles` and `excluded_from_profiles` keys are still
+# emitted for schema uniformity but they cover every supported profile.
+
+algorithm: pyro_arming
+display_name: "DAL-A Pyro Arming + Fire Controller"
+kind: safety
+category: flight_essential
+
+sources:
+  - core_cpp/src/safety/pyro_arming.cpp
+  - core_cpp/src/safety/pyro_controller.cpp
+
+transitive_deps:
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [timer_1khz]
+
+# Pure-logic state machine — sub-microsecond per evaluation.
+tick_time_us_estimate: 1
+
+requirements:
+  - SR-PYR-ARM-001
+  - SR-PYR-ARM-002
+  - SR-PYR-ARM-003
+  - SR-PYR-ARM-004
+  - SR-HW-IGNITER-001
+  - SR-PYR-MCDC-001
+
+owner: Safety + GNC teams
+dal: A
+status: production
+notes: >
+  DAL-A pair (arming + controller). Ships on every flight binary —
+  the operator cannot opt out of pyro safety. MCDC coverage gate
+  (J-R2.5.5 / SR-PYR-MCDC-001) is enforced by the CI on every push:
+  `tools/check_pyro_mcdc.py` asserts 100% line + 100% branch coverage
+  across these two TUs.

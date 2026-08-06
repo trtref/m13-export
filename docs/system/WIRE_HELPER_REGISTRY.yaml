@@ -1,0 +1,496 @@
+# JIHAD — Wire-Helper Field Completeness Registry (Rule #55)
+#
+# Authority: AGENTS.md §1 Rule #55 — Wire-Helper Field Completeness.
+# Helper functions that translate a typed interface into a wire
+# payload (e.g. `buildRunRequestPayload(req: RunRequest)`) must
+# enumerate EVERY field in the source interface — missing fields are
+# silently dropped on the wire.
+#
+# Founded 2026-06-04 (J-RULE-AUDIT-2026-06-04). Stage 4 deep
+# inspection (Finding M1) found `autothrottle` declared in TS
+# RunRequest + populated by useSimStore but NEVER copied by
+# buildRunRequestPayload → autothrottle silently no-op end-to-end.
+#
+# Wider-scope expansion 2026-06-04 (J-R7.RULE55.2, D3). Same pattern
+# resurfaced one day after the founding closure: `lift_drag_ratio`
+# silently dropped inside `useSimStore.runSim`'s INLINE
+# guidance_params IIFE. The founding gate only inspected
+# `export function`-style helpers (`buildRunRequestPayload`); the
+# inline params builders inside store methods were invisible to it.
+# The expansion adds a second `helper_kind: inline_iife` that
+# extracts forwarded keys from the canonical `const X = (() => {...})()`
+# pattern used by the 4 params builders.
+#
+# Schema (per entry):
+#   helper_path        the helper function (file::function-or-const)
+#   helper_kind        "function" (default — `export function NAME(...)`)
+#                      OR "inline_iife" (the `const NAME = (() => {...})()`
+#                      pattern used by Vue store params builders)
+#   source_interface   TypeScript interface or Pydantic model fed into helper
+#   missing_fields     list of fields intentionally NOT forwarded
+#   rationale          why each missing field is excluded
+#   remove_by_session  when the gap closes (when missing_fields has entries)
+#   test               wire-level test that pins the contract
+
+schema_version: 2
+entries:
+  - helper_path: web/src/api/sim.ts::buildRunRequestPayload
+    helper_kind: function
+    source_interface: RunRequest
+    # ✅ F55 founding defect (`autothrottle`) CLOSED in J-R7.RULE55.1
+    # (2026-06-04) — see `historical_missing_fields` for the audit
+    # trail. The helper now enumerates every declared field; the
+    # bidirectional test pins the contract; the Pydantic →  C++ chain
+    # was always healthy (the drop was strictly in the TS helper).
+    missing_fields: []
+    historical_missing_fields:
+      - field: autothrottle
+        founded_in: J-RULE-AUDIT-2026-06-04
+        closed_in: J-R7.RULE55.1 (2026-06-04)
+        rationale: |
+          ❌ FOUNDING DEFECT — typed as `RunRequest.autothrottle?:
+          AutothrottleRequest | null` since J-ATH, populated by
+          useSimStore at line 2313, but the explicit enumeration
+          inside buildRunRequestPayload never added the key. The
+          POST body therefore arrived at Pydantic with the field
+          absent → Pydantic defaulted to None → the C++
+          ClosedLoopRunner never received an AutothrottleConfig →
+          the wizard's Stage 3.3 toggle and Page 4.5 cruise-hold
+          readout worked UI-side but the throttle never modulated.
+
+          FIX delivered: added `autothrottle: req.autothrottle ??
+          null,` to the return object (sim.ts ~line 2227, right
+          after `propulsion_override` to mirror the store
+          population order) + bidirectional `wireKeys` test in
+          sim.spec.ts (`forwards every declared key + invents no
+          extras`) + wire-level round-trip test (`forwards
+          autothrottle when set`) + bit-exact-default test
+          (`defaults autothrottle to null when unspecified`).
+    test: web/src/api/__tests__/sim.spec.ts (3 tests — bidirectional + round-trip + null default)
+    mock_debt_ref: wire_helper_completeness_debt::autothrottle-wire-drop (CLOSED 2026-06-04)
+
+  # ── J-R7.RULE55.2 (D3) — `lift_drag_ratio` silent drop closure +
+  # founding instance of the `inline_iife` helper kind. ───────────
+  - helper_path: web/src/stores/useSimStore.ts::guidanceParams
+    helper_kind: inline_iife
+    source_interface: GuidanceParamsRequest
+    # The IIFE is embedded inside `runSim` on the store but forwards a
+    # wire shape declared in the api/sim module — point the gate at
+    # the right file for interface extraction.
+    interface_source_file: web/src/api/sim.ts
+    # ✅ F55 sibling defect (`lift_drag_ratio`) CLOSED in J-R7.RULE55.2
+    # (2026-06-04) — same pattern as the founding `autothrottle` drop,
+    # but inside the INLINE `(() => {...})()` IIFE rather than an
+    # exported function. The fix added `gp.lift_drag_ratio = ...` to
+    # the guidance_params builder + extended the gate to recognise the
+    # inline-IIFE shape so future drops in the same builder family are
+    # machine-checked.
+    missing_fields: []
+    historical_missing_fields:
+      - field: lift_drag_ratio
+        founded_in: D3 deep inspection (2026-06-04)
+        closed_in: J-R7.RULE55.2 (2026-06-04)
+        rationale: |
+          ❌ SIBLING DEFECT — typed as `GuidanceSpec.liftDragRatio?:
+          number` (web/src/types/gnc.ts:412) since J-AIR.2/3; mirrored
+          on the persist side (`gnc_config.py::GuidanceConfig.
+          lift_drag_ratio`, gnc_config.py:906), on the run-wire side
+          (`schemas.py::GuidanceParams.lift_drag_ratio`,
+          schemas.py:1052), and on the factory side
+          (`_make_glide_config`, gnc_factories.py:1008-1010). But the
+          inline guidance_params IIFE inside useSimStore.runSim
+          (around line 1685) never copied `liftDragRatio` onto the
+          payload → every glide run pinned to the C++ MVP default
+          (`GlideConfig::lift_drag_ratio = 3.0`) regardless of
+          operator intent.
+
+          The Rule #55 founding gate (J-R7.RULE55.1) inspected only
+          `buildRunRequestPayload` — the OUTER payload helper — so
+          the inline IIFE was invisible to it. The autothrottle and
+          lift_drag_ratio defects are the SAME structural pattern
+          (typed + populated + consumed end-to-end EXCEPT one
+          single wire helper drops the key) at two scopes (outer
+          payload helper vs. inline params IIFE).
+
+          FIX delivered: added `gp.lift_drag_ratio = ...` to
+          useSimStore.runSim's guidance_params IIFE (~line 1786,
+          right after `sea_skim_altitude_m` to mirror the schemas
+          ordering) + added the `lift_drag_ratio?: number` to
+          `GuidanceParamsRequest` in sim.ts + UI input in
+          Page33Guidance.vue (operator-tunable slider in the new
+          "Equilibrium-glide L/D" section, glide-only gating) +
+          mount test in page33_glide_ld.spec.ts + wire-up test in
+          the same file (`forwards liftDragRatio as guidance_params
+          .lift_drag_ratio`) + Rule #55 gate expansion in
+          tools/check_wire_helper_completeness.py to recognise the
+          `helper_kind: inline_iife` shape so future drops in the
+          same builder family are machine-checked.
+    test: web/src/views/stage3/__tests__/page33_glide_ld.spec.ts (mount + wire-up tests)
+    mock_debt_ref: wire_helper_completeness_debt::lift-drag-ratio-iife-drop (CLOSED 2026-06-04)
+
+  # ── J-NAV-SENSITIVITY-FIX (2026-07-16) — one canonical builder for
+  # Live Lab + Stage 4 + mission lock. The former three projections drifted:
+  # Live Lab omitted sensor_noise_multipliers while Stage 4/lock carried it.
+  - helper_path: web/src/composers/navigationParams.ts::navigationParams
+    helper_kind: inline_iife
+    source_interface: NavigationParamsRequest
+    interface_source_file: web/src/api/sim.ts
+    missing_fields: []
+    historical_missing_fields:
+      - field: '(none yet — gate enforcement starts here)'
+        founded_in: D3 deep inspection (2026-06-04 — D3 was the lift_drag_ratio sibling)
+        closed_in: J-R7.RULE55.4 (2026-06-05)
+        rationale: |
+          ✅ FOUNDING STATE — no missing fields at the time of
+          registration. The pre-fix builder was a bare ternary
+          (`const navigationParams = cond ? {...} : null`) which the
+          Rule #55 IIFE extractor could not parse. J-R7.RULE55.4
+          wrapped it in the canonical `const NAME = (() => {...})()`
+          form (byte-identical behaviour), so the existing extractor
+          can now machine-check every forwarded key against
+          `NavigationParamsRequest`. Any future drop of
+          `sensor_noise_multipliers` / `ekf_q_diag` / `ekf_r_diag`
+          (or any new field added to the interface) is now caught
+          by the gate.
+    test: web/src/views/stage3/__tests__/GncFlowView.spec.ts + web/src/stores/__tests__/gnc_param_wireup.spec.ts
+    mock_debt_ref: wire_helper_completeness_debt::navigation-params-inline-builder-pending (CLOSED 2026-06-05)
+
+  # ── J-R7.RULE55.6 (2026-06-05) — `controlParams` `??` composition
+  # over 6 sub-builders + founding instance of the `composition`
+  # helper_kind. The pre-fix composition site was invisible to BOTH
+  # the `function` and `inline_iife` extractors because it is a bare
+  # nullish-coalesce chain (`A ?? B ?? C ?? D ?? E ?? F`) where each
+  # operand is itself a sub-builder of the SAME interface (mutually
+  # exclusive — exactly one operand is non-null per request). The
+  # third helper kind extends the gate with a sub-builder discovery
+  # walk + per-sub-builder extraction (IIFE-style for `lqrParams`,
+  # ternary-with-object-literal for the other 5), unioning the
+  # forwarded keys. Closes XZ-206 / MOCK_DEBT::wire_helper_
+  # completeness_debt::control-params-inline-builder-pending.
+  # ──────────────────────────────────────────────────────────────────
+  - helper_path: web/src/stores/useSimStore.ts::controlParams
+    helper_kind: composition
+    source_interface: ControlParamsRequest
+    interface_source_file: web/src/api/sim.ts
+    # ✅ All 6 sub-builders register their keys; the union covers 61
+    # of the 65 ControlParamsRequest fields. The 4 missing fields
+    # (`lmpc_qp_max_iters` / `lmpc_qp_eps_pri` / `lmpc_qp_eps_dual`
+    # / `lmpc_qp_rho`) are PERMANENT `audience: expert` fields per
+    # Rule #47 — researcher use only via the API; Page 3.4 hides
+    # them by design (LMPC QP numerics are not operator-tunable
+    # control policy, they govern solver convergence on degraded
+    # plants). See docs/system/EXPERT_PARAMS.yaml for the full
+    # rationale + consumer pinning.
+    missing_fields:
+      - field: lmpc_qp_max_iters
+        rationale: |
+          Rule #47 `audience: expert` — LMPC ADMM QP solver max
+          iterations before declaring non-convergence. C++ default
+          200 is canonical-airframe-validated. Operator never tunes
+          (solver numerics, not control policy). Researcher use only.
+          Hidden on Page 3.4 by design.
+        remove_by_session: permanent
+      - field: lmpc_qp_eps_pri
+        rationale: |
+          Rule #47 `audience: expert` — LMPC ADMM QP primal-residual
+          tolerance. C++ default 1e-6 is canonical-airframe-validated.
+          Operator never tunes (solver numerics). Researcher use only.
+          Hidden on Page 3.4 by design.
+        remove_by_session: permanent
+      - field: lmpc_qp_eps_dual
+        rationale: |
+          Rule #47 `audience: expert` — LMPC ADMM QP dual-residual
+          tolerance. C++ default 1e-6 is canonical-airframe-validated.
+          Operator never tunes (solver numerics). Researcher use only.
+          Hidden on Page 3.4 by design.
+        remove_by_session: permanent
+      - field: lmpc_qp_rho
+        rationale: |
+          Rule #47 `audience: expert` — LMPC ADMM QP penalty ρ. C++
+          default 1.0 is canonical-airframe-validated. Operator never
+          tunes (solver numerics). Researcher use only. Hidden on
+          Page 3.4 by design.
+        remove_by_session: permanent
+      - field: cm_alpha_per_rad
+        rationale: |
+          J-ALPHA-AUTH — Rule #37 catalog-derived. Pitch static-stability
+          derivative Cm_α is extracted from the airframe aero tables at
+          runtime (gnc_factories._apply_alpha_auth_aero →
+          controls_design.resolve_alpha_auth_aero), NOT authored by the
+          operator. Typed on ControlParamsRequest for schema parity
+          (Rule #14) + expert API override, but the wizard never emits it.
+        remove_by_session: permanent
+      - field: cn_beta_per_rad
+        rationale: |
+          J-ALPHA-AUTH — Rule #37 catalog-derived. Yaw static-stability
+          derivative Cn_β (axisymmetric mirror of Cm_α). Runtime-derived
+          from the airframe aero tables; never wizard-authored. Typed for
+          schema parity + expert API override only.
+        remove_by_session: permanent
+      - field: ref_area_m2
+        rationale: |
+          J-ALPHA-AUTH — Rule #37 catalog-derived. Aerodynamic reference
+          area S_ref sourced from the airframe geometry at runtime; never
+          wizard-authored. Typed for schema parity + expert API override.
+        remove_by_session: permanent
+      - field: ref_length_m
+        rationale: |
+          J-ALPHA-AUTH — Rule #37 catalog-derived. Aerodynamic reference
+          length d_ref sourced from the airframe geometry at runtime;
+          never wizard-authored. Typed for schema parity + expert override.
+        remove_by_session: permanent
+    historical_missing_fields:
+      - field: '(none — gate enforcement starts here; the 4 expert LMPC QP fields are PERMANENT exclusions, not silent drops)'
+        founded_in: D3 deep inspection (2026-06-04 — same blind-spot family as `lift_drag_ratio`)
+        closed_in: J-R7.RULE55.6 (2026-06-05)
+        rationale: |
+          ✅ FOUNDING STATE — no silently-dropped fields at the time
+          of registration. The pre-fix composition site
+          (`const controlParams = threeLoopParams ?? pidParams ?? lqrParams
+          ?? indiParams ?? smcParams ?? lmpcParams`) was structurally
+          invisible to BOTH the `function` extractor (no
+          `export function` wrapping) AND the `inline_iife` extractor
+          (no `(() => {...})()` immediately after the `=`). The Rule
+          #55 founding gate (J-R7.RULE55.1) and its J-R7.RULE55.2 IIFE
+          expansion both bailed on this shape — there was no machine
+          check that the 6 sub-builders + their `??` chain collectively
+          covered the `ControlParamsRequest` interface.
+
+          J-R7.RULE55.6 (closes XZ-206 / MOCK_DEBT::wire_helper_
+          completeness_debt::control-params-inline-builder-pending)
+          adds a third `helper_kind: composition` to the gate that:
+            1. Walks the `const NAME = A ?? B ?? C ?? ...;` chain to
+               discover sub-builder names by parsing the RHS as a
+               nullish-coalesce list of bare identifiers.
+            2. For each sub-builder, routes through whichever existing
+               extractor matches its shape: `extract_inline_iife_keys`
+               for the `lqrParams` `(() => {...})()` shape, falling
+               back to a new `extract_inline_conditional_keys` for the
+               5 ternary-with-object-literal shapes (threeLoopParams,
+               pidParams, indiParams, smcParams, lmpcParams).
+            3. Unions all sub-builder keys into the composition's
+               effective field set + applies the standard
+               missing-fields contract.
+
+          Mutual-exclusivity rationale (why the union semantics is
+          correct under Rule #55): the composition is mutually
+          exclusive at runtime — exactly one operand is non-null per
+          request because each sub-builder gates on `controlBackend
+          === "<its-id>"`. So the only way for the operator to set,
+          e.g., `lqr_q_diag` is via `lqrParams`; if `lqrParams`
+          forgets that key, no other sub-builder will set it. The
+          missing-field detection on the union therefore catches
+          every silent drop, exactly like the per-builder contract
+          does for single helpers.
+
+          Side-fix landed in the same session: the founding Pattern A
+          regex matched `simApi.X = {};` type annotations as
+          `simApi.X = ...` assignments, adding the type name as a
+          spurious "forwarded key". Benign (gate only fails on
+          missing, not extras) but masked the real count. The fix
+          looks at the immediately-preceding non-space char and
+          skips the assignment if it is `:` (TS type annotation
+          syntax). This drops the spurious extras from all 4
+          existing entries (`GuidanceParamsRequest`,
+          `NavigationParamsRequest`, `AllocationParamsRequest`,
+          `ControlParamsRequest`) and from the new composition.
+
+          The 4 `lmpc_qp_*` fields above are PERMANENT exclusions
+          (Rule #47 `audience: expert`), not silent drops — they
+          are researcher-only API-side knobs with no wizard panel
+          by design.
+    test: web/src/stores/__tests__/sim_control_params_composition.spec.ts (per-backend wire-up tests, J-R7.RULE55.6)
+    mock_debt_ref: wire_helper_completeness_debt::control-params-inline-builder-pending (CLOSED 2026-06-05)
+
+  # ── J-R7.RULE55.5 (2026-06-05) — `allocationParams` named-const
+  # extraction + registration. The pre-fix builder was an anonymous
+  # IIFE inlined into the RunRequest object literal
+  # (`allocation_params: ((): ... => {...})()`), which the gate's
+  # extractor could not parse because it requires
+  # `const NAME = (() => {...})()`. J-R7.RULE55.5 extracts to a
+  # named const so the gate enforces field completeness on every
+  # AllocationParamsRequest field. ──────────────────────────────────
+  - helper_path: web/src/stores/useSimStore.ts::allocationParams
+    helper_kind: inline_iife
+    source_interface: AllocationParamsRequest
+    interface_source_file: web/src/api/sim.ts
+    missing_fields: []
+    historical_missing_fields:
+      - field: '(none yet — gate enforcement starts here)'
+        founded_in: D3 deep inspection (2026-06-04 — D3 was the lift_drag_ratio sibling)
+        closed_in: J-R7.RULE55.5 (2026-06-05)
+        rationale: |
+          ✅ FOUNDING STATE — no missing fields at the time of
+          registration. The pre-fix builder was an anonymous IIFE
+          inlined into `runReq.allocation_params: ((): ... => {...})()`
+          which the gate's extractor could not parse (it requires a
+          named const opener). J-R7.RULE55.5 extracts the builder to
+          `const allocationParams: ... = (() => {...})()` (byte-
+          identical behaviour) so the existing extractor enforces
+          completeness on every forwarded key. Any future drop of
+          `blender_q_low_pa` / `blender_q_high_pa` or any new field
+          added to `AllocationParamsRequest` is now caught.
+    test: web/src/stores/__tests__/sim_allocation_params_iife.spec.ts (mount + wire-up tests, J-R7.RULE55.5)
+    mock_debt_ref: wire_helper_completeness_debt::allocation-params-inline-builder-pending (CLOSED 2026-06-05)
+
+  # ── J-GNC-LIVELAB-WIRE-GUARD (2026-06-29) — `buildCurrentRequest` (the
+  # Live-Lab cyan run builder) + founding instance of the `vue_function`
+  # helper kind. The largest (~1086-line) + most-patched wire helper in the
+  # project: every historical J-GNC-LIVELAB-PARITY silent drop (perAxisGains,
+  # gainScheduleEnabled, accel-path gains, success criteria, faults, scheduler
+  # rates) lived here and was caught ONLY when an operator noticed a dead knob.
+  # It was invisible to all three prior extractors because it is a plain
+  # (non-exported) Vue `<script setup>` function building a MUTABLE
+  # `const req: RunRequest = {...}; req.x = ...; return req;` accumulator — not
+  # a return literal, IIFE, or `??` composition. Registration closes the root
+  # cause: the packer is now machine-checked against the full RunRequest
+  # interface on every commit.
+  #
+  # On registration the gate surfaced 3 real drops vs Stage 4
+  # (`useSimStore.startMockRun`, which forwards all 90 RunRequest fields):
+  #   - launch_longitude_deg + preset_source → FIXED in the same session
+  #     (forwarded via the shared composer SSOT in BOTH cyan + reference).
+  #   - initial_speed_m_s → declared below (coupled to a broader gap, tracked).
+  # ──────────────────────────────────────────────────────────────────
+  - helper_path: web/src/views/stage3/GncFlowView.vue::buildCurrentRequest
+    helper_kind: vue_function
+    source_interface: RunRequest
+    interface_source_file: web/src/api/sim.ts
+    missing_fields:
+      - field: launch_altitude_hae_m
+        rationale: |
+          LEGITIMATE SERVER-DERIVED FIELD — the browser sends launch_altitude_m
+          (EGM96/MSL) plus latitude/longitude. RunRequest resolves HAE from the
+          installed geoid grid and rejects any disagreeing precomputed value.
+          The Live Lab must omit this field so stale/client geoid data cannot
+          override the backend vertical-datum authority.
+        remove_by_session: permanent
+      - field: initial_speed_m_s
+        rationale: |
+          TRACKED DROP — Stage 4 (`useSimStore.startMockRun`) forwards
+          `initial_speed_m_s` from the Page 2.6 trajectory-shape launch state
+          (`trajLaunch.initial_speed_mps`). The shared composer
+          (`buildSharedRunContext`) currently derives launch pitch/heading from
+          the Page 2.3 setup ONLY, NOT the Page 2.6 selected solution — so
+          forwarding ONLY the initial speed (without the shape's pitch/heading)
+          would produce a MISMATCHED launch state (speed from the shape,
+          attitude from Page 2.3). Half-fixing is worse than tracking. The
+          complete fix adds the full trajectory-shape launch state
+          (pitch + heading + speed) to the shared composer so all three
+          builders converge (Rule #23). Until then this stays a declared
+          omission so the gate stays green + honest (Rule #38).
+        remove_by_session: J-LIVELAB-TRAJ-LAUNCH-STATE
+      - field: guidance_backend
+        rationale: |
+          LEGITIMATE — the cyan run uses the richer `guidance_program`
+          sequencing wire (forwarded), NOT the legacy single `guidance_backend`.
+          The naked reference uses `guidance_backend: "passthrough"`; the cyan
+          run never sends the single-backend field. Mutually exclusive with
+          guidance_program.
+        remove_by_session: permanent
+      - field: guidance_per_phase
+        rationale: |
+          LEGITIMATE — the server REJECTS this field with 422 after
+          GNC_FLIGHT_PHASE_GUIDANCE_PROGRAM Session 1 (the legacy
+          boost/coast/terminal buckets are converted to `guidance_program` via
+          the shared `perPhaseToProgram` SSOT). Forwarding it would break the
+          run.
+        remove_by_session: permanent
+      - field: wind_ned
+        rationale: |
+          LEGITIMATE — superseded by the layered `wind_profile` (forwarded via
+          the shared composer). `wind_ned` is the single uniform-wind vector;
+          the cyan run sends the richer altitude-layered profile. Mutually
+          exclusive.
+        remove_by_session: permanent
+      - field: strict_physics_check
+        rationale: |
+          LEGITIMATE — R7.34 Sandbox Philosophy: defaults false. The Live Lab
+          is a sandbox surface; omitting ⇒ server default false ⇒ warnings
+          surface without 422. The reference builder makes the same choice.
+          Bit-exact (both end up false).
+        remove_by_session: permanent
+      - field: mission_draft_version
+        rationale: |
+          LEGITIMATE — Rule #73 run-result staleness identity, consumed by the
+          Stage 4 `<RunStalenessBanner>` sign-off surface. The Live Lab re-runs
+          continuously on every edit (its whole purpose is live comparison), so
+          staleness detection is N/A. The reference omits it too.
+        remove_by_session: permanent
+      - field: vehicle_draft_version
+        rationale: |
+          LEGITIMATE — Rule #73 staleness companion to `mission_draft_version`;
+          same reasoning (Stage-4-sign-off-only, N/A for a continuously
+          re-running live-comparison surface).
+        remove_by_session: permanent
+      - field: history_min_dt
+        rationale: |
+          LEGITIMATE — telemetry downsampling cadence (display concern, not
+          trajectory). The Live Lab uses its own dt/duration/integrator
+          (`lab.simSettings`) but the server-default history cadence is fine for
+          the comparison curves. Not an operator knob in the sim-settings card.
+          The reference omits it too.
+        remove_by_session: permanent
+      - field: calibration_override
+        rationale: |
+          LEGITIMATE — Stage 4 (`useSimStore.startMockRun`) ALSO leaves this
+          undefined (Stage 9 Phase 4 is the only writer;
+          `calibration_override=undefined` ⇒ the C++ runner ran without a cal
+          record in BOTH surfaces). Consistent omission, not a drop.
+        remove_by_session: permanent
+      - field: cn_multiplier
+        rationale: &mc-aero-dispersion-rationale |
+          LEGITIMATE (J-AUDIT-GREEN 2026-07-04) — Monte-Carlo aero-dispersion
+          knob (J-MC.15-PHASE16-K / J-MC.AERO.TIER2). Set per-sample by the
+          MC studio dispersal path, NOT authored by any wizard/Live-Lab
+          surface — Stage 4 (`useSimStore.startMockRun`) omits it from the
+          draft wire too (grep: zero producers in web/src outside the
+          `buildRunRequestPayload` serializer + its spec). Identity default
+          (1.0 multiplier / 0.0 shift) ⇒ bit-exact omission (Rule #20).
+          Consistent omission across cyan + reference + Stage 4.
+        remove_by_session: permanent
+      - field: cm_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: cy_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: clp_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: cnr_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: cn_delta_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: cm_delta_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: cp_shift_m
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: magnus_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: base_drag_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: compressibility_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+      - field: fin_effectiveness_multiplier
+        rationale: *mc-aero-dispersion-rationale
+        remove_by_session: permanent
+    test: web/src/views/stage3/__tests__/GncFlowView.spec.ts (cyan wire-up + missing-field guard) + tools/tests/test_check_wire_helper_completeness.py (vue_function extractor units)
+    mock_debt_ref: wire_helper_completeness_debt::livelab-initial-speed-trajectory-launch-state
+
+# ── J-R7.RULE55.6 (2026-06-05) — `pending_inline_builders` is now
+# EMPTY. All 4 sibling wire helpers in `useSimStore.runSim`
+# (guidanceParams + navigationParams + allocationParams +
+# controlParams) are registered + machine-checked. The wider sweep
+# (J-R7.RULE55.EXPAND in `RULE_ADVISORY_DEADLINES.yaml`) tracks
+# expansion to mission/gnc/burn/verify helpers AS each new wire
+# helper lands — the gate stays blocking + green because every
+# registered helper already passes. ─────────────────────────────────
+pending_inline_builders: []

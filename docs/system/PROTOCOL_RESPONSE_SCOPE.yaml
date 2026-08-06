@@ -1,0 +1,697 @@
+# JIHAD — Cross-Protocol Response Scope Registry (Rule #53)
+#
+# Authority: AGENTS.md §1 Rule #53 — Cross-Protocol Response Parity.
+# Any data structure published over more than one protocol (REST + WS,
+# REST + SSE, REST + gRPC) must have an equivalent response shape.
+# Intentional subsets are declared here.
+#
+# Founded 2026-06-04 (J-RULE-AUDIT-2026-06-04). Stage 4 deep
+# inspection (Finding D4-A) found the WS `streamTelemetry` `done`
+# event dropped 11 sidecar reports the REST `runSim` includes:
+# ablation, spin, wind, gLoad, envelope, aero, propulsion, seeker,
+# rcs, launcher, acceptance. Cinema Live mode could thus show a
+# vehicle "succeeding" while the REST response reported a violation.
+#
+# Schema (per entry):
+#   endpoint            logical endpoint name (e.g. simulate.run)
+#   rest_path           REST URL pattern
+#   ws_path             WS URL pattern
+#   response_model      Pydantic class name shared/expected
+#   field               specific field (or "*" for "all fields")
+#   scope               'shared' | 'rest_only' | 'ws_only' | 'frame_subset'
+#   rationale           why the field is restricted (when not 'shared')
+#   parity_target_session J-RX.Y.Z when the gap closes (when not 'shared')
+
+schema_version: 1
+entries:
+  # ─── Simulate run: REST /api/runs vs WS /ws/telemetry ───────────────
+  - endpoint: simulate.run
+    rest_path: POST /api/runs
+    ws_path: /ws/telemetry
+    response_model: RunResponse
+    field: history
+    scope: frame_subset
+    rationale: |
+      WS streams `history` as live snapshot frames (one per
+      `history_min_dt` tick); REST returns the full array post-run.
+      This is intentional — the WS is a live stream, not a batch
+      delivery. The semantic content matches; only the delivery
+      cadence differs.
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: final_time
+    scope: shared
+    rationale: "Both REST + WS publish (REST in body, WS in 'done' event)."
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: max_altitude
+    scope: shared
+    rationale: "Both REST + WS publish (REST in body, WS in 'done' event)."
+
+  # ── J-R7.RULE51.{1,2,3} — backend full-rate truth fields ──────────
+  # CLOSED 2026-06-04 (J-R7.RULE53.1) — WS `done` event now carries
+  # `data: RunResponse` with the same 3 truth peaks the REST endpoint
+  # returns. Tested in `py_glue/tests/test_ws_done_parity.py`.
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: peak_q_pa
+    scope: shared
+    rationale: |
+      Rule #51 KPI truth-source. Peak dynamic pressure on the WS
+      `done.data` since J-R7.RULE53.1.
+    closed_in_session: J-R7.RULE53.1
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: peak_lateral_g
+    scope: shared
+    rationale: |
+      Rule #51 KPI truth-source. Peak g-load on the WS `done.data`
+      since J-R7.RULE53.1.
+    closed_in_session: J-R7.RULE53.1
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: impact_event
+    scope: shared
+    rationale: |
+      Rule #51 + Rule #56. Honest end-of-run discriminator on the
+      WS `done.data` since J-R7.RULE53.1. The Cesium pin in Live
+      mode now renders the correct icon + label instead of a default
+      "IMPACT" marker.
+    closed_in_session: J-R7.RULE53.1
+
+  # ── 11 sidecar reports — PARTIAL CLOSURE 2026-06-04 (J-R7.RULE53.1) ─
+  # The WS `done` event now carries the full RunResponse under `data`.
+  # Sidecars split into TWO classes:
+  #   * always-on (wind, g_load, envelope) — populated from Simulator
+  #     accumulators that run open-loop too ⇒ `scope: shared`
+  #   * closed-loop-gated (ablation, spin, aero, propulsion, seeker,
+  #     rcs, launcher, acceptance, miss, success) — currently `null`
+  #     on the WS path because Live mode does NOT instantiate the
+  #     ClosedLoopRunner (it runs the open-loop simulator only) ⇒
+  #     `scope: shared_partial` with the closed-loop limitation
+  #     documented + the follow-up tracked at
+  #     `MOCK_DEBT::ws-done-closed-loop-sidecars`.
+  #
+  # `shared_partial` is honest: the field IS on the WS wire (under
+  # `data.*` with `null` value) which is BETTER than the pre-fix
+  # silent drop, but the population behaviour differs between REST
+  # (closed-loop) and WS (open-loop). The Page46 Compare banner +
+  # the Cinema "Live mode reads open-loop" disclosure surface this
+  # to the operator.
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: ablation
+    scope: shared_partial
+    rationale: |
+      Open-loop simulator does not run the ablation post-processing
+      pipeline yet — REST endpoint runs it after `sim.run()` in
+      `_ablation_report`. WS path ships `null` for now; closed-loop
+      wiring tracked at `MOCK_DEBT::ws-done-closed-loop-sidecars`.
+    closed_in_session: J-R7.RULE53.1
+    follow_up_mock_debt: ws-done-closed-loop-sidecars
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: spin
+    scope: shared_partial
+    rationale: "Closed-loop sidecar; see ablation rationale."
+    closed_in_session: J-R7.RULE53.1
+    follow_up_mock_debt: ws-done-closed-loop-sidecars
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: wind
+    scope: shared
+    rationale: |
+      Always-on Simulator accumulator (last_wind_ned_total +
+      wind_profile_seen). Populated identically on the REST + WS path.
+    closed_in_session: J-R7.RULE53.1
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: g_load
+    scope: shared
+    rationale: |
+      Always-on Simulator accumulator (peak_g_load + peak_g_load_time +
+      g_load_envelope_violated). Populated identically on REST + WS.
+    closed_in_session: J-R7.RULE53.1
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: envelope
+    scope: shared
+    rationale: |
+      EnvelopeReport drives the violation_reason KPI
+      (Stage 2.8 max-Q + geofence). Pre-J-R7.RULE53 it was DROPPED on
+      the WS path so Cinema Live mode showed a "successful" flight even
+      when REST would have reported a violation (sign-off backdoor —
+      Rule #50 cross-ref). Now populated identically on REST + WS via
+      `_envelope_report(sim, req)` — the SAME helper both paths use.
+    closed_in_session: J-R7.RULE53.1
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: aero
+    scope: shared_partial
+    rationale: "Closed-loop sidecar; see ablation rationale."
+    closed_in_session: J-R7.RULE53.1
+    follow_up_mock_debt: ws-done-closed-loop-sidecars
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: propulsion
+    scope: shared_partial
+    rationale: "Closed-loop sidecar; see ablation rationale."
+    closed_in_session: J-R7.RULE53.1
+    follow_up_mock_debt: ws-done-closed-loop-sidecars
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: seeker
+    scope: shared_partial
+    rationale: "Closed-loop sidecar; see ablation rationale."
+    closed_in_session: J-R7.RULE53.1
+    follow_up_mock_debt: ws-done-closed-loop-sidecars
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: rcs
+    scope: shared_partial
+    rationale: "Closed-loop sidecar; see ablation rationale."
+    closed_in_session: J-R7.RULE53.1
+    follow_up_mock_debt: ws-done-closed-loop-sidecars
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: launcher
+    scope: shared_partial
+    rationale: "Closed-loop sidecar; see ablation rationale."
+    closed_in_session: J-R7.RULE53.1
+    follow_up_mock_debt: ws-done-closed-loop-sidecars
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: acceptance
+    scope: rest_only
+    rationale: |
+      CRITICAL: AcceptanceReport drives Rule #17 Jackson §VII gates
+      (GM/PM thresholds). Cinema Live mode cannot surface acceptance
+      failure → operator might re-run from Cinema view without seeing
+      that the controller does not meet the margin spec.
+    parity_target_session: J-R7.RULE53.1
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: warnings
+    scope: rest_only
+    rationale: "Sandbox Mode warnings (Rule #18 + #32) not yet on WS done event."
+    parity_target_session: J-R7.RULE53.1
+
+  # ── Echo + state fields shared across protocols ────────────────────
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: preset
+    scope: shared
+    rationale: "Echo of caller's preset (REST body, WS init frame)."
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: duration
+    scope: shared
+    rationale: "Echo of caller's duration (REST body, WS init frame)."
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: steps
+    scope: shared
+    rationale: "Integration step count — REST body, WS done event."
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: flight_phase_final
+    scope: shared
+    rationale: "Final FlightPhase — REST body, WS done event."
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: miss
+    scope: rest_only
+    rationale: |
+      MAJOR-2 (Zarchan Ch.2/Ch.3) — analytic CPA / ballistic CEP miss
+      report. REST-only today; WS done event delivers final pose but
+      not the resolved engagement metric. Same closure session as the
+      sidecar reports.
+    parity_target_session: J-R7.RULE53.1
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: success
+    scope: rest_only
+    rationale: |
+      R7.PAGE29-REACH success criteria (terminal velocity gate).
+      REST-only today.
+    parity_target_session: J-R7.RULE53.1
+
+  - endpoint: simulate.run
+    response_model: RunResponse
+    field: run_snapshot
+    scope: rest_only
+    by_design: true
+    rationale: |
+      J-PIPELINE.G7 (2026-06-05) — closure of a pre-existing gap that
+      the verify-wire registration surfaced. RunSnapshot (introduced
+      J-PIPELINE.RULE73 for the Stage 4.5 RunStaleness banner) was
+      missing from this registry — Rule #53 field-coverage gate found
+      it once the gate ran fresh as part of G7. by_design (not debt):
+      run_snapshot is metadata about the REST call that produced this
+      response (request_hash + draft versions + captured_at). The WS
+      stream's done event has its own identity (the connection's
+      job_id) so a duplicate snapshot would be redundant; the
+      RunStaleness banner reads the REST response directly. A future
+      session that adds WS-side staleness detection would replace
+      `by_design: true` with `parity_target_session: J-RULE73.WS-EXT`.
+
+  # ─── Verify wire (J-PIPELINE.G7, 2026-06-05) ────────────────────────
+  # 5 REST endpoints + 1 WS stream with 4 event types. Pre-G7 the
+  # registry was simulate.run-only (21 entries); the verify wire shipped
+  # in J-13.1 (Phase 13) + grew the 4 signing fields in J-PIPELINE.RULE75.VERIFY
+  # but never registered here. The shapes were aligned MANUALLY across
+  # the 3 same-day verify wire closures (RULE75.VERIFY + STAGE5-UI +
+  # G2-VERIFY-VALIDATOR) — Rule #53 had no guard.
+  #
+  # Wire surface map (REST):
+  #   POST /api/verify/run                  → VerifyJobCreatedOut
+  #   GET  /api/verify/jobs                  → VerifyJobsListOut
+  #   POST /api/verify/jobs/archive-completed → VerifyJobsListOut
+  #   GET  /api/verify/jobs/{id}             → VerifyJobStatus
+  #   GET  /api/verify/jobs/{id}/report      → VerifyJobReport
+  #   POST /api/verify/jobs/{id}/sign        → VerifyJobReport (with sign fields)
+  #
+  # Wire surface map (WS /api/verify/jobs/{id}/stream):
+  #   {type: 'started',  job_id, suites_total}
+  #   {type: 'suite',    report: SuiteReport}            (one per suite)
+  #   {type: 'done',     report: VerifyJobReport}        (terminal: PASS)
+  #   {type: 'failed',   error: string}                  (terminal: orchestrator fault)
+  #
+  # The fourth WS event-type (suite-level error) is encoded as a
+  # SuiteReport with status='error' on the 'suite' event — not a
+  # distinct event type — so it inherits the suite scope.
+
+  - endpoint: verify.run
+    rest_path: POST /api/verify/run
+    ws_path: '(none — WS connects post-creation via /api/verify/jobs/{id}/stream)'
+    response_model: VerifyJobCreatedOut
+    field: '*'
+    scope: rest_only
+    by_design: true
+    rationale: |
+      Creation is REST-only by design — the client receives the new
+      `job_id` synchronously then opens the WS stream against it.
+      The WS protocol has no 'created' event because the WS itself
+      is the post-creation channel. by_design (not debt): no future
+      session would make this `shared`; the WS doesn't exist before
+      the job_id is allocated.
+
+  - endpoint: verify.list
+    rest_path: GET /api/verify/jobs
+    response_model: VerifyJobsListOut
+    field: '*'
+    scope: rest_only
+    by_design: true
+    rationale: |
+      List endpoint has no streaming analog. Single-shot REST GET
+      that returns the actor's retained VerifyJobStatus rows; archived
+      rows are available explicitly with include_archived=true.
+      by_design (not debt): per-job streams exist; a global "list
+      stream" would be a Phase-15 fleet ops feature, not a Rule #53
+      parity gap.
+
+  - endpoint: verify.archive_completed
+    rest_path: POST /api/verify/jobs/archive-completed
+    response_model: VerifyJobsListOut
+    field: '*'
+    scope: rest_only
+    by_design: true
+    rationale: |
+      Retention lifecycle mutation for the authenticated actor. It marks
+      terminal jobs archived and returns the remaining retained-job list;
+      reports, signatures, and direct job-id authority lookups remain in the
+      durable SQLite store. There is no WS analogue because no running job or
+      per-job event stream changes state.
+
+  - endpoint: verify.status
+    rest_path: GET /api/verify/jobs/{id}
+    ws_path: /api/verify/jobs/{id}/stream
+    response_model: VerifyJobStatus
+    field: '*'
+    scope: rest_only
+    by_design: true
+    rationale: |
+      Polling endpoint. The WS stream covers the same lifecycle via
+      typed events (`started` → `suite` × N → `done`/`failed`) but
+      doesn't publish the consolidated VerifyJobStatus shape — by
+      design, because the WS events carry richer info (the per-suite
+      report on `suite`, the full VerifyJobReport on `done`). UI
+      consumers choose: WS for live progress, REST polling for
+      headless/CI callers. The information content is bit-equal
+      across the protocols, just decomposed differently.
+
+  - endpoint: verify.report
+    rest_path: GET /api/verify/jobs/{id}/report
+    ws_path: /api/verify/jobs/{id}/stream (done event)
+    response_model: VerifyJobReport
+    field: '*'
+    scope: shared
+    rationale: |
+      The full report is delivered identically on both protocols. WS
+      `done` event carries `event.report = VerifyJobReport.model_dump()`
+      so the entire 14-field shape (job_id + overall_status + 4 timing
+      fields + 3 id echoes + suites[] + audit_id + 4 sign fields) is
+      bit-equal between REST and WS — the WS just nests it one level
+      under `event.report` instead of at the response root. The 4
+      Rule #75 signing fields (signed_at + signed_by + signed_hash +
+      signature) ride this same shared shape, so Page 5.6 Lock's
+      `useVerifyStore.draft.lastSignedHash` reads the same value
+      whether the operator landed via REST polling or WS streaming.
+
+  - endpoint: verify.sign
+    rest_path: POST /api/verify/jobs/{id}/sign
+    ws_path: '(none — sign is post-completion, no streaming)'
+    response_model: VerifyJobReport
+    field: '*'
+    scope: rest_only
+    by_design: true
+    rationale: |
+      Sign is a one-shot REST mutation that runs AFTER the job is
+      `done`. It returns the updated VerifyJobReport with the 4 sign
+      fields populated. There is no WS analog because the WS stream
+      closes when the `done` event fires (verify.py:1571–1573); a
+      future re-stream after sign would be a separate v2 endpoint.
+      Page 5.5's `signReport()` action reads the response and updates
+      `useVerifyStore.draft.lastSigned{At,By,Hash}` synchronously.
+      by_design (not debt): the WS contract IS "close on terminal";
+      changing that would break every subscriber expecting clean
+      end-of-stream semantics. Page 5.6 Lock (J-PIPELINE.G6) reads
+      the sign fields from the store after the REST round-trip.
+
+  # ── WS-only events (no REST equivalent) ─────────────────────────────
+  # The 4 event types on the verify stream. Three of them publish the
+  # same shapes the REST endpoints expose under different surfaces;
+  # one (`started`) is WS-exclusive (it's a connection-acknowledgement
+  # frame the REST creation endpoint already implies).
+
+  - endpoint: verify.stream.started
+    ws_path: /api/verify/jobs/{id}/stream (started event)
+    response_model: '(inline: {type, job_id, suites_total})'
+    field: '*'
+    scope: ws_only
+    by_design: true
+    rationale: |
+      Connection-ack frame the WS emits as the first event after a
+      client subscribes. The REST equivalent is the VerifyJobCreatedOut
+      payload returned from POST /api/verify/run — same two fields
+      (job_id + suites_total) plus the WS-injected `type: 'started'`
+      discriminator. No REST endpoint emits this exact 3-field shape
+      so it's marked ws_only rather than `shared` to keep the field
+      list honest. by_design (not debt): the WS connection-ack frame
+      has no REST analog because the REST creation endpoint IS the
+      connection-ack equivalent (the client receives job_id +
+      suites_total in the POST response then opens the WS).
+
+  - endpoint: verify.stream.suite
+    ws_path: /api/verify/jobs/{id}/stream (suite event)
+    response_model: '(inline: {type, report: SuiteReport})'
+    field: '*'
+    scope: shared
+    rationale: |
+      Per-suite progress event. The `report` field carries the full
+      SuiteReport model the REST endpoint also publishes inside
+      VerifyJobReport.suites[]. Same Pydantic class, same field
+      shape — the WS just delivers them incrementally as each suite
+      finishes instead of batching them at end-of-job. Verify UI's
+      live progress reads from here; certification artifact reads
+      from the REST endpoint. Same data, different cadence.
+
+  - endpoint: verify.stream.done
+    ws_path: /api/verify/jobs/{id}/stream (done event)
+    response_model: '(inline: {type, report: VerifyJobReport})'
+    field: '*'
+    scope: shared
+    rationale: |
+      Terminal event for a successful job. Wraps the full
+      VerifyJobReport identically to the REST `/report` endpoint —
+      same 14 fields including the 4 sign fields (initially null;
+      populated when the operator later calls /sign). The `done`
+      event closes the WS connection right after fan-out; a later
+      sign cannot re-emit on this connection (clients re-poll via
+      REST). This is the same pattern simulate.run uses on /ws/telemetry
+      `done.data` since J-R7.RULE53.1.
+
+  - endpoint: verify.stream.failed
+    ws_path: /api/verify/jobs/{id}/stream (failed event)
+    response_model: '(inline: {type, error: string})'
+    field: '*'
+    scope: shared
+    rationale: |
+      Terminal event for an orchestrator-level fault (not a per-suite
+      crash — those go through the `suite` event with
+      status='error'). The `error` string here mirrors
+      VerifyJobStatus.error which the REST polling endpoint exposes —
+      same content, different delivery. Page 5.5's UI listens to
+      both: WS for live failures, REST for refresh-on-reload.
+
+  # ── Critical sign fields cross-check ────────────────────────────────
+  # The VerifyJobReport signing fields live inside the shared response
+  # by verify.report + verify.stream.done above as `*`). They are
+  # called out here because FlightGncPackage compilation binds the exact
+  # trusted design-evidence hash. They do not authorize upload; only a
+  # separately signed FlightRelease can do that.
+
+  - endpoint: verify.report
+    response_model: VerifyJobReport
+    field: signed_hash
+    scope: shared
+    rationale: |
+      Hex SHA-256 of the canonical signed design-evidence report.
+      FlightRelease authority resolves this durable report, validates its
+      signature/acceptance/identity, and binds the evidence hash beside the
+      GNC and active board-event package hashes. FlightExecutionPackage v2 is
+      contained and cannot fill that board-event slot; no replacement schema
+      is active yet, so release remains blocked. FlightGncPackage and the board
+      never carry this design-evidence field. REST and WS expose the identical
+      field.
+
+  - endpoint: verify.report
+    response_model: VerifyJobReport
+    field: signature
+    scope: shared
+    rationale: |
+      Base64 Ed25519 signature over the versioned canonical report bytes.
+      Missing or invalid signature is an authority blocker for FlightRelease
+      approval; no compatibility downgrade exists.
+      Same shape on REST and WS.
+
+  - endpoint: verify.report
+    response_model: VerifyJobReport
+    field: signed_at
+    scope: shared
+    rationale: |
+      Wall-clock UNIX timestamp of the immutable design-evidence sign
+      operation. The UI renders it and the backend requires it when
+      validating evidence for FlightRelease approval.
+
+  - endpoint: verify.report
+    response_model: VerifyJobReport
+    field: signed_by
+    scope: shared
+    rationale: |
+      Authenticated subject who signed the design evidence. It is covered
+      by the versioned report hash and anchored by sign_audit_id. It does
+      not substitute the independent FlightRelease approver/director roles.
+
+  # ─────────────────────────────────────────────────────────────────────
+  # Stage 5 — Verify wire (J-PIPELINE.G7, 2026-06-05)
+  #
+  # G7 catastrophic-potential closure. Pre-G7 the verify wire shipped
+  # 4 REST endpoints + 4 WS event types in Phase 13 (J-13.1) without
+  # ANY entries here — the protocol parity gate had ZERO `verify`
+  # references (verified by grep). Three same-day verify wire
+  # closures (J-PIPELINE.RULE75.VERIFY + STAGE5-UI + G2-VERIFY-VALIDATOR)
+  # added 14 fields across the 8 Pydantic classes but the WS event
+  # union (`VerifyEvent` in `web/src/api/verify.ts:115-119`) was kept
+  # aligned MANUALLY across all 3 closures.
+  #
+  # The shapes are coincidentally aligned today; any future Pydantic
+  # mutation (e.g. adding `signature_algorithm: str = "ed25519"` to
+  # VerifyJobReport) could drift between the REST response and the WS
+  # `done` event silently — exactly the founding D4-A scenario for
+  # simulate.run that produced Rule #53 in the first place.
+  #
+  # Wire surfaces inventoried:
+  #   REST endpoints (4):
+  #     POST /api/verify/run                → VerifyJobCreatedOut
+  #     GET  /api/verify/jobs               → VerifyJobsListOut
+  #     GET  /api/verify/jobs/{id}/report   → VerifyJobReport
+  #     POST /api/verify/jobs/{id}/sign     → VerifyJobReport (re-shape)
+  #   WS endpoint (1, fan-out to 4 event types):
+  #     WS   /api/verify/jobs/{id}/stream   → VerifyEvent union
+  #       event types: started | suite | done | failed
+  #
+  # The pairing is REST endpoint ↔ WS event (NOT 1:1 endpoint mapping
+  # like simulate.run): the WS stream multiplexes the full lifecycle
+  # of a single job (started → N×suite → done|failed) while the REST
+  # endpoints handle creation + polling + signing. So the parity
+  # contract is at the EVENT level — each WS event's `data` shape
+  # must match the corresponding REST response shape.
+
+  - endpoint: verify.run
+    rest_path: POST /api/verify/run
+    ws_path: /api/verify/jobs/{job_id}/stream  # fan-out via started event
+    response_model: VerifyJobCreatedOut
+    field: '*'
+    scope: shared
+    rationale: |
+      REST returns `VerifyJobCreatedOut {job_id, status, suites_total}`
+      synchronously when the job is queued; the WS `started` event
+      publishes the same 2 stable identifiers (`job_id` + `suites_total`)
+      via its inline shape `{type:'started', job_id, suites_total}`.
+      The WS event omits `status` because the very fact that
+      `started` fired implies `queued|running`. Verified by
+      `py_glue/tests/test_ws_verify_stream.py::test_started_event_carries_job_id_and_suites_total`.
+    closed_in_session: J-PIPELINE.G7
+
+  - endpoint: verify.list_jobs
+    rest_path: GET /api/verify/jobs
+    response_model: VerifyJobsListOut
+    field: '*'
+    scope: rest_only
+    rationale: |
+      Listing endpoint — no WS analogue by design (clients that need
+      a job inventory poll REST; the WS stream is per-job). The
+      Page 5.5 UI uses REST only for the suite-runner history list;
+      live updates for a specific job arrive via WS.
+    parity_target_session: permanent
+
+  - endpoint: verify.report
+    rest_path: GET /api/verify/jobs/{job_id}/report
+    ws_path: /api/verify/jobs/{job_id}/stream  # fan-out via done event
+    response_model: VerifyJobReport
+    field: '*'
+    scope: shared
+    rationale: |
+      The full report (all 14 fields: 10 outcome + 4 signing) is
+      published identically on both protocols: REST returns the report
+      body, WS `done` event ships `{type:'done', report: VerifyJobReport}`
+      where `report` is the same Pydantic instance the REST endpoint
+      would have serialised. The 4 signing fields are populated only
+      after `POST /api/verify/jobs/{id}/sign` runs; before that they
+      are `null` on both protocols (NOT dropped on either).
+    closed_in_session: J-PIPELINE.G7
+
+  - endpoint: verify.sign
+    rest_path: POST /api/verify/jobs/{job_id}/sign
+    response_model: VerifyJobReport
+    field: '*'
+    scope: rest_only
+    rationale: |
+      Signing is a synchronous side-effect (Ed25519 stamp + audit
+      row); the WS stream does not re-broadcast post-sign because
+      a job's `done` event fires before the sign request (the
+      report transitions from unsigned to signed via REST only).
+      Clients that want the signed state poll REST or refresh the
+      page (useVerifyStore rehydrates the signing fields from
+      localStorage + the next report fetch). The Page 5.5 sign
+      button calls REST directly + writes the result into the
+      verify store — no WS round-trip needed.
+    parity_target_session: permanent
+
+  # WS event types as separate entries — each event has its own
+  # shape contract that REST mirrors:
+
+  - endpoint: verify.event.suite
+    ws_path: /api/verify/jobs/{job_id}/stream
+    response_model: SuiteReport
+    field: '*'
+    scope: ws_only
+    rationale: |
+      Per-suite progress event `{type:'suite', report: SuiteReport}`
+      streamed as each suite finishes. REST has no per-suite endpoint
+      — the final `VerifyJobReport.suites` array is the REST analogue.
+      This is `ws_only` because the streaming cadence is the value
+      proposition: clients see suites complete one-by-one rather
+      than waiting for the aggregate. The shape (`SuiteReport`) is
+      the same Pydantic class used inside `VerifyJobReport.suites`.
+    parity_target_session: permanent
+
+  - endpoint: verify.event.failed
+    ws_path: /api/verify/jobs/{job_id}/stream
+    response_model: 'inline { type: failed, error: str }'
+    field: '*'
+    scope: ws_only
+    rationale: |
+      Terminal error event when the worker thread itself crashes
+      (caught by `_run_job_worker` exception handler). REST equivalent
+      is the polling endpoint returning `VerifyJobStatus.error`
+      string + `status: 'failed'`. The WS event surfaces the same
+      string immediately + closes the stream; the REST endpoint
+      keeps returning the failure state until the next run resets
+      it. Both surface the same `error` string — different cadence,
+      same content.
+    parity_target_session: permanent
+
+  # ─── Command verifier (R5.12) — REST /api/commands vs WS /api/commands/ws ─
+  # Founded 2026-06-06 (J-R5.12.GAP6.WS-PUSH). The user flagged a
+  # 1000-ms polling delay on critical DAL-A command states; the WS
+  # endpoint pushes every transition within one network round-trip
+  # while preserving full Rule #14 + Rule #53 parity with the REST
+  # `CommandSnapshot` wire shape (snake_case, no aliases — by_alias=False
+  # in `_broadcast_snapshot` documents the contract explicitly).
+  # Tested in `py_glue/tests/test_command_verifier_ws_broadcast.py`
+  # (10 tests, including `test_ws_snapshot_shape_matches_rest_get`
+  # which pins the shape parity byte-for-byte).
+  - endpoint: commands.snapshot
+    rest_path: GET /api/commands/{seq_id}
+    ws_path: /api/commands/ws
+    response_model: CommandSnapshot
+    field: '*'
+    scope: shared
+    rationale: |
+      WS frame `{type: "snapshot", snapshot: <CommandSnapshot dict>}`
+      carries the EXACT same dict shape `GET /api/commands/{seq_id}`
+      returns. Same keys (snake_case), same field types, same
+      `last_event` sub-shape. The WS surface is a low-latency hint
+      stream; the REST surface remains the operator's source of
+      truth for catch-up after WS reconnect. Rule #14 + Rule #53
+      parity gate: `test_ws_snapshot_shape_matches_rest_get` asserts
+      `snap_post == snap_get == snap_ws_joined` for every field.
+
+  - endpoint: commands.list
+    rest_path: GET /api/commands
+    ws_path: /api/commands/ws (joined frame)
+    response_model: 'List[CommandSnapshot]'
+    field: '*'
+    scope: shared
+    rationale: |
+      WS sends `{type: "joined", snapshots: [<CommandSnapshot dict>, ...]}`
+      ONCE on connect with the same sorted-by-seq_id list the REST
+      `GET /api/commands` returns. Sticky-reconnect UX — operator
+      who refreshes the tab keeps seeing every active command
+      without an extra polling roundtrip.
+
+  - endpoint: commands.event.error
+    ws_path: /api/commands/ws
+    response_model: 'inline { type: error, detail: str }'
+    field: '*'
+    scope: ws_only
+    rationale: |
+      Terminal error event when the WS handler's hydration step
+      raises (e.g. corrupt audit chain — `ChainReplayError`). REST
+      equivalent is HTTP 500 from `GET /api/commands` with the same
+      detail string. The WS event surfaces the same string + closes
+      the stream so the client can fall back to polling and surface
+      the failure to the operator.
+    parity_target_session: permanent

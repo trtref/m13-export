@@ -1,0 +1,15 @@
+{
+  "scenario":            "passthrough_1ms",
+  "host":                "linux-x86_64",
+  "sr_id":               "SR-RT-WCET-BASELINE-001",
+  "n_samples":           5000,
+  "min_us":              2.337,
+  "max_us":              64.178,
+  "mean_us":             3.213,
+  "stddev_us":           1.184,
+  "p50_us":              2.929,
+  "p95_us":              4.247,
+  "p99_us":              4.555,
+  "p999_us":             11.950,
+  "deadline_misses_1ms": 0
+}

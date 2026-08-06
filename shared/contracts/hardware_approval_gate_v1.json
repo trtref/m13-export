@@ -1,0 +1,359 @@
+{
+  "contract_id": "hardware-approval-gate-v1",
+  "schema_version": 1,
+  "identity_fields": [
+    {
+      "name": "configurationId",
+      "kind": "non_empty_string"
+    },
+    {
+      "name": "version",
+      "kind": "positive_integer"
+    },
+    {
+      "name": "configurationHash",
+      "kind": "non_empty_string"
+    },
+    {
+      "name": "topologyFingerprint",
+      "kind": "non_empty_string"
+    },
+    {
+      "name": "signedHash",
+      "kind": "non_empty_string"
+    }
+  ],
+  "finding": {
+    "collection": "findings",
+    "code_field": "code",
+    "severity_field": "severity",
+    "locator_fields": [
+      "fieldPath",
+      "nodeId",
+      "edgeId"
+    ],
+    "allowed_severities": [
+      "error",
+      "warning",
+      "info"
+    ],
+    "waivable_severity": "warning",
+    "forbidden_severity": "error"
+  },
+  "waiver": {
+    "collection": "waivers",
+    "code_field": "findingCode",
+    "reason_field": "reason",
+    "locator_fields": [
+      "fieldPath",
+      "nodeId",
+      "edgeId"
+    ],
+    "reason_min_length": 1,
+    "reason_max_length": 500,
+    "server_authored_fields": [
+      "actor",
+      "timestamp"
+    ]
+  },
+  "messages": {
+    "missing_identity": "No signed HardwareConfigurationV2 identity.",
+    "invalid_identity": "Legacy hardware draft snapshots are retired — sign the current HardwareConfigurationV2 record first.",
+    "invalid_finding": "Hardware approval findings must contain a valid code, severity, and optional string locators.",
+    "invalid_waiver": "Hardware waiver requests must contain a current finding identity and a non-empty reason of at most 500 characters; actor and timestamp are server-authored.",
+    "error_forbidden": "Hardware validation error {code} at {target} cannot be waived or approved.",
+    "warning_unwaived": "Warning {code} at {target} requires an operator waiver reason before approval.",
+    "unknown_waiver": "Hardware waiver {code} does not match a current warning finding.",
+    "duplicate_waiver": "Hardware warning {code} has more than one waiver request."
+  },
+  "parity_corpus": [
+    {
+      "name": "missing-null",
+      "payload": null,
+      "expected": {
+        "ok": false,
+        "reason": "No signed HardwareConfigurationV2 identity."
+      }
+    },
+    {
+      "name": "missing-array",
+      "payload": [],
+      "expected": {
+        "ok": false,
+        "reason": "No signed HardwareConfigurationV2 identity."
+      }
+    },
+    {
+      "name": "legacy-snapshot",
+      "payload": {
+        "inventory": [],
+        "calibrationCompleted": true
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Legacy hardware draft snapshots are retired — sign the current HardwareConfigurationV2 record first."
+      }
+    },
+    {
+      "name": "valid-identity",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc"
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "whitespace-id",
+      "payload": {
+        "configurationId": "   ",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc"
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Legacy hardware draft snapshots are retired — sign the current HardwareConfigurationV2 record first."
+      }
+    },
+    {
+      "name": "boolean-version",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": true,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc"
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Legacy hardware draft snapshots are retired — sign the current HardwareConfigurationV2 record first."
+      }
+    },
+    {
+      "name": "zero-version",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 0,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc"
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Legacy hardware draft snapshots are retired — sign the current HardwareConfigurationV2 record first."
+      }
+    },
+    {
+      "name": "warning-requires-waiver",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc",
+        "findings": [
+          {
+            "code": "W-POWER",
+            "severity": "warning",
+            "fieldPath": "power.rails[0]"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Warning W-POWER at power.rails[0] requires an operator waiver reason before approval."
+      }
+    },
+    {
+      "name": "warning-waived",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc",
+        "findings": [
+          {
+            "code": "W-POWER",
+            "severity": "warning",
+            "fieldPath": "power.rails[0]"
+          }
+        ],
+        "waivers": [
+          {
+            "findingCode": "W-POWER",
+            "fieldPath": "power.rails[0]",
+            "reason": "Bench margin accepted for this configuration."
+          }
+        ]
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "blank-waiver-reason",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc",
+        "findings": [
+          {
+            "code": "W-POWER",
+            "severity": "warning",
+            "fieldPath": "power.rails[0]"
+          }
+        ],
+        "waivers": [
+          {
+            "findingCode": "W-POWER",
+            "fieldPath": "power.rails[0]",
+            "reason": "   "
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Hardware waiver requests must contain a current finding identity and a non-empty reason of at most 500 characters; actor and timestamp are server-authored."
+      }
+    },
+    {
+      "name": "client-authored-waiver-actor",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc",
+        "findings": [
+          {
+            "code": "W-POWER",
+            "severity": "warning",
+            "fieldPath": "power.rails[0]"
+          }
+        ],
+        "waivers": [
+          {
+            "findingCode": "W-POWER",
+            "fieldPath": "power.rails[0]",
+            "reason": "Accepted.",
+            "actor": "forged"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Hardware waiver requests must contain a current finding identity and a non-empty reason of at most 500 characters; actor and timestamp are server-authored."
+      }
+    },
+    {
+      "name": "error-is-never-waivable",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc",
+        "findings": [
+          {
+            "code": "E-BOARD",
+            "severity": "error",
+            "nodeId": "board"
+          }
+        ],
+        "waivers": [
+          {
+            "findingCode": "E-BOARD",
+            "nodeId": "board",
+            "reason": "Attempted bypass."
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Hardware validation error E-BOARD at board cannot be waived or approved."
+      }
+    },
+    {
+      "name": "unknown-waiver",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc",
+        "waivers": [
+          {
+            "findingCode": "W-UNKNOWN",
+            "reason": "Not a current warning."
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Hardware waiver W-UNKNOWN does not match a current warning finding."
+      }
+    },
+    {
+      "name": "duplicate-waiver",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc",
+        "findings": [
+          {
+            "code": "W-POWER",
+            "severity": "warning",
+            "fieldPath": "power.rails[0]"
+          }
+        ],
+        "waivers": [
+          {
+            "findingCode": "W-POWER",
+            "fieldPath": "power.rails[0]",
+            "reason": "First reason."
+          },
+          {
+            "findingCode": "W-POWER",
+            "fieldPath": "power.rails[0]",
+            "reason": "Second reason."
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "reason": "Hardware warning W-POWER has more than one waiver request."
+      }
+    },
+    {
+      "name": "info-does-not-require-waiver",
+      "payload": {
+        "configurationId": "hw-config-1",
+        "version": 7,
+        "configurationHash": "aaaaaaaa",
+        "topologyFingerprint": "bbbbbbbb",
+        "signedHash": "cccccccc",
+        "findings": [
+          {
+            "code": "I-CATALOG",
+            "severity": "info",
+            "nodeId": "board"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true
+      }
+    }
+  ]
+}

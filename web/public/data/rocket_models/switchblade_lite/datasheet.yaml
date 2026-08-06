@@ -1,0 +1,33 @@
+# J-R12.1.1 — Product-card marketing copy for switchblade_lite
+# (AeroVironment Switchblade 300). Sources: AeroVironment public
+# product page, DoD program briefings. English-only per the AGENTS.md
+# SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Tube-launched man-portable loitering munition with a forward-facing
+  electro-optical sensor, providing dismounted infantry squads with
+  organic precision strike against personnel and unarmored targets at
+  ranges out to several kilometers.
+
+mission_capabilities:
+  - "Tube launch from a man-portable canister"
+  - "Electric pusher propeller for quiet sustained loiter"
+  - "Strap-down forward-facing electro-optical sensor"
+  - "Operator-in-the-loop target designation and monitoring"
+  - "Wave-off and re-attack capability mid-engagement"
+  - "Squad-organic precision strike with low collateral"
+
+potential_targets:
+  - "Dismounted personnel in the open"
+  - "Unarmored and light-skin vehicles"
+  - "Crew-served weapons positions"
+  - "Forward observers and sniper teams"
+  - "Field fortifications and entrenched positions"
+
+notes: |
+  Lite model — open AeroVironment and DoD figures. Visible-light
+  seeker wires through the J-R11.8 visible-seeker stack.

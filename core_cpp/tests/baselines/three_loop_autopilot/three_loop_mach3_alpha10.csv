@@ -1,0 +1,35 @@
+# Jackson 2010 — published pitch-acceleration autopilot example
+# Source: P. B. Jackson, "Overview of Missile Flight Control Systems",
+# Johns Hopkins APL Technical Digest 29(1), 2010, pp. 19-20.
+# Official PDF:
+# https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V29-N01/29-01-Jackson.pdf
+#
+# Numeric source locations:
+#   Eq. 19: airframe transfer functions at Mach 3 / alpha=10 deg
+#   p. 19: second-order actuator and Fig. 6 controller gains
+#   prose above Fig. 14: unit step, time constant approximately 0.18 s
+#   Fig. 15: GM=12.3 dB, PM=44 deg
+#
+# The paper calls overshoot "only a few percent" and the initial response
+# negative; those qualitative assertions live in the meta/test, not as invented
+# exact CSV values. It does NOT publish rise time, settling time, cross coupling,
+# command lag, altitude, a 10-g command, or Ka=0.50/Ki=2.30/Kr=0.80.
+metric,value,units
+mach,3.0,dimensionless
+alpha_deg,10.0,degrees
+az_numerator_gain,0.2038,dimensionless
+az_zero_rad_s,34.3,rad_per_second
+airframe_pole_decay_rad_s,0.56,rad_per_second
+airframe_pole_imag_rad_s,9.32,rad_per_second
+q_numerator_gain,-131.0,dimensionless
+q_zero_rad_s,1.0,rad_per_second
+actuator_wn_rad_s,150.0,rad_per_second
+actuator_zeta,0.7,dimensionless
+Kdc,1.1,dimensionless
+Ka,4.5,dimensionless
+Ki,14.3,per_second
+Kr,-0.37,dimensionless
+step_command,1.0,dimensionless
+time_constant_s,0.18,seconds
+gain_margin_db,12.3,dB
+phase_margin_deg,44.0,degrees

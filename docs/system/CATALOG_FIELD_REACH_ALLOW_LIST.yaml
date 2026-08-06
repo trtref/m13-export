@@ -1,0 +1,167 @@
+# CATALOG_FIELD_REACH_ALLOW_LIST.yaml
+#
+# Rule #98 — Catalog Field Reach Discipline (allow-list registry).
+# Founding registry built in Phase 6 of CATALOG_RUNTIME_WIRE_PLAN.md
+# (J-CATALOG-WIRE.6.RULE98).
+#
+# Purpose: declare exemptions for catalog fields that legitimately have no
+# runtime consumer because they are display-only, sign-time-only, or
+# operator-reference metadata. Every entry MUST carry:
+#   - display_only_rationale: 1-3 sentences explaining why this field has no
+#                             runtime consumer (and why that's correct).
+#   - audience: who uses this field (operator_facing_display |
+#               sign_time_provenance | cert_reviewer_display |
+#               offline_audit_tool | wizard_authoring_metadata).
+#   - (optional) permanent: true OR (mock_debt_id + remove_by_session) for
+#     temporarily-deferred entries.
+#
+# Cross-references: Rule #38 (inspection verdict — explicit honest disclosure
+# of what is NOT wired), Rule #47 (operator-tagged Pydantic field audience
+# taxonomy — same audience values apply here), Rule #62 (registry taxonomy
+# governance — closed enums below).
+
+schema_version: 1
+
+taxonomy:
+  audience:
+    - operator_facing_display
+    - sign_time_provenance
+    - cert_reviewer_display
+    - offline_audit_tool
+    - wizard_authoring_metadata
+
+entries:
+  # ====================================================================
+  # Permanent display-only / metadata exemptions.
+  # ====================================================================
+
+  - id: rocket-properties-meta-display-only
+    axis: yaml_block
+    field: rocket_properties.meta
+    display_only_rationale: |
+      The meta block carries identity-only data (id, display_name,
+      family). It feeds endpoint responses + audit trails but never
+      the runtime simulator — by design, the simulator consumes
+      rocket-shape-defining blocks (geometry, mass, stages, aero
+      CSVs), not the catalog's identity metadata.
+    audience: operator_facing_display
+    permanent: true
+
+  - id: rocket-properties-aero-manifest-display-only
+    axis: yaml_block
+    field: rocket_properties.aero
+    display_only_rationale: |
+      The aero block under rocket_properties.yaml is a MANIFEST
+      pointing to which CSV files exist + their schema versions. The
+      actual runtime consumers are the CSV columns themselves
+      (aero-coeffs-* / damping-* / roll-aero-* / ca-3d-* /
+      fin-deflection-* entries in CATALOG_FIELD_REACH.yaml). The
+      manifest block itself is metadata used by the parsers to
+      discover paths; treating it as a separate runtime consumer
+      would double-count.
+    audience: offline_audit_tool
+    permanent: true
+
+  - id: rocket-properties-envelope-display-only
+    axis: yaml_block
+    field: rocket_properties.envelope
+    display_only_rationale: |
+      The envelope block declares the validity range of the catalog
+      CSVs (Mach + alpha + altitude bands the data was generated
+      for). Stage 1.9 Review displays it for operator awareness;
+      tools/check_envelope_compliance.py audits CSV coverage offline.
+      The runtime uses BoundedGridInterpolator bounds (Rule #32)
+      directly from the CSV axes, so the envelope manifest is
+      documentation, not a runtime gate.
+    audience: cert_reviewer_display
+    permanent: true
+
+  - id: rocket-properties-launch-recommendation-display-only
+    axis: yaml_block
+    field: rocket_properties.launch
+    display_only_rationale: |
+      The launch block carries recommended Stage 2 launch attitude /
+      azimuth defaults. The wizard's "Apply recommended" button reads
+      it; RunRequest.launch_pitch_deg / launch_heading_deg supersede
+      at run time. So the block IS used (wizard auto-apply) but
+      NEVER consumed in the tick body directly — it's read once at
+      draft creation, then the operator-chosen values flow through.
+    audience: wizard_authoring_metadata
+    permanent: true
+
+  - id: rocket-properties-provenance-sign-time-only
+    axis: yaml_block
+    field: rocket_properties.provenance
+    display_only_rationale: |
+      The provenance block carries source citation + derivation
+      history. _provenance.build_catalog_snapshot includes it in the
+      sign-time SignManifest (Rule #67 artifact provenance). It is
+      sign-time metadata only; never read in the tick body. The
+      simulator's trajectory depends on geometry + mass + aero +
+      thrust — the provenance block records WHO generated those
+      values + HOW, which is cert-reviewer evidence, not runtime
+      input.
+    audience: sign_time_provenance
+    permanent: true
+
+  - id: hardware-yaml-wizard-authoring
+    axis: companion_file
+    field: hardware.yaml
+    display_only_rationale: |
+      hardware.yaml carries wizard-side authoring metadata (sensor
+      pick, actuator choice, IMU model, etc.). The runtime simulator
+      consumes the CATALOG data (geometry + mass + aero + thrust);
+      hardware.yaml is the operator's selected hardware loadout,
+      signed into the catalog snapshot (Rule #67). The wizard's Stage
+      1 hardware picker reads it + writes back to it; the simulator
+      doesn't consume it directly.
+    audience: wizard_authoring_metadata
+    permanent: true
+
+  - id: datasheet-yaml-operator-reference
+    axis: companion_file
+    field: datasheet.yaml
+    display_only_rationale: |
+      datasheet.yaml carries operator-facing reference data
+      (manufacturer name, production date, published spec sheet
+      citation, reference photo paths). Used by Stage 1.0 rocket
+      picker for display only — never feeds the simulator. This is
+      the human-readable "spec sheet" alongside the machine-readable
+      physics.
+    audience: operator_facing_display
+    permanent: true
+
+  # ====================================================================
+  # Temporarily-deferred (display_only today, full_runtime in the future).
+  # These MUST have mock_debt_id + remove_by_session.
+  # ====================================================================
+
+  - id: capabilities-block-audit-pending
+    axis: yaml_block
+    field: rocket_properties.capabilities
+    display_only_rationale: |
+      The capabilities block lists vehicle control axes / guidance
+      modes / sensor families. Phase 5 section 9 Step 5.5 of
+      CATALOG_RUNTIME_WIRE_PLAN explicitly deferred this entry
+      pending an audit to determine whether it's redundant with the
+      per-algorithm applicable_classifications declared in
+      core_cpp/src/gnc/*.deps.yaml. Until the audit lands, the block
+      is display-only via Stage 1.9 Review.
+    audience: cert_reviewer_display
+    mock_debt_id: catalog-capabilities-runtime-enforcement-pending
+    remove_by_session: J-CATALOG-WIRE.5.CAPABILITIES
+
+  - id: seekers-block-closed-loop-pending
+    axis: yaml_block
+    field: rocket_properties.seekers
+    display_only_rationale: |
+      The seekers block declares IR / RF / laser / camera seeker
+      capabilities. Currently consumed by post-run audit display only
+      (Stage 5 verify dashboard reads it for terminal-phase
+      classification). Closed-loop seeker integration (BLOS handover,
+      fire-and-forget terminal switching) is a Rule #34
+      approximation-fidelity follow-up — the seeker math itself needs
+      a fidelity contract before it can drive runtime decisions.
+    audience: cert_reviewer_display
+    mock_debt_id: catalog-seekers-closed-loop-pending
+    remove_by_session: rule34-seekers-closed-loop-followup

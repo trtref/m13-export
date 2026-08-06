@@ -1,0 +1,68 @@
+# Rule #49 — UI Surface Reach allow-list
+#
+# Founded 2026-06-04. Authority: AGENTS.md §1 Rule #49 +
+# `tools/check_ui_surface_reach.py`. Every exported function in
+# `web/src/api/` AND every public method of every `defineStore`
+# in `web/src/stores/` MUST be called from at least one file under
+# `web/src/{views,components,composables,composers,lib,stores}/`,
+# otherwise the function is silently orphan: a backend feature
+# the operator literally cannot reach.
+#
+# This file is the explicit-exception register for cases where
+# absence of a Vue caller is correct by design:
+#
+#   * `api_export_consumed_by_infra` — called by router guard, ws
+#     bootstrap, or service-worker setup (no UI component).
+#   * `bench_or_devtool_only` — used by `bench/` or dev panels
+#     not in the operator's production flow.
+#   * `re_exported_from_index` — surfaces only via `index.ts`
+#     facade re-export; the underlying name has zero direct callers
+#     by construction.
+#   * `wire_test_only` — exists exclusively to give wire-level
+#     tests something to import (rare; document why).
+#
+# A TEMPORARY orphan (UI button pending) lives in
+# `docs/system/MOCK_DEBT.yaml::kind: ui_orphan` instead, NOT here —
+# this register is for permanent (or near-permanent) exceptions.
+#
+# Schema (per entry):
+#   symbol           — exact identifier name
+#   file             — repo-relative path of the producer
+#   kind             — api_export_consumed_by_infra |
+#                      bench_or_devtool_only |
+#                      re_exported_from_index |
+#                      wire_test_only
+#   justification    — one or two sentences; cite the consumer that
+#                      makes the symbol reachable
+#   permanent        — true (won't be wired) | omitted (revisit later)
+#   remove_by_session — J-RX.Y.Z (only if not permanent)
+
+schema_version: 1
+
+# Founding entries are intentionally EMPTY. The initial sweep
+# (J-R7.RULE49.SWEEP) classifies the 157 production orphans into
+# (a) permanent infra/devtool/index re-exports → entries here,
+# (b) MOCK_DEBT::ui_orphan with remove_by_session, or
+# (c) UI wired in the closure PR.
+#
+# Adding the file shape now so the gate has something to load on
+# first run; the populate step lands in the sweep session.
+allow_list:
+  # J-CINEMA.5.1 (Rule #49) — WebSocket telemetry-stream client. No Vue
+  # component caller BY DESIGN: it is infrastructure consumed by the external
+  # Foxglove bridge (MOCK_DEBT::foxglove-mdb-integration — no in-app UI) and
+  # reserved for the scheduled GCS live-mission monitoring view. Actively
+  # maintained — J-R7.RULE53.1 hardened it to ship the full RunResponse on the
+  # `done` frame for parity with REST /api/runs, and buildRunRequestPayload
+  # (Rule #23) serialises both transports through one mapper. NOTE: this entry
+  # does NOT close the Rule #73 WS snapshot-identity extension, which remains
+  # an independent scope in J-R7.RULE73.3.
+  - symbol: streamTelemetry
+    file: web/src/api/sim.ts
+    kind: api_export_consumed_by_infra
+    justification: |
+      /ws/telemetry stream client consumed by the external Foxglove bridge
+      (no Vue component) + reserved for the GCS live-mission view. Hardened
+      by J-R7.RULE53.1 (full RunResponse on the done frame); both transports
+      serialise through buildRunRequestPayload (Rule #23).
+    permanent: true

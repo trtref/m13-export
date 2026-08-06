@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Reachable Footprint Envelope (range vs azimuth).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: footprint_envelope
+display_name: "Reachable Footprint Envelope (range vs azimuth)"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/mission/footprint_envelope.cpp
+
+transitive_deps:
+  - path: core_cpp/src/mission/lambert_ballistic.cpp
+    category: design_only
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Reachable impact footprint envelope — azimuth sweep at min/max energy to bound the engagement zone.

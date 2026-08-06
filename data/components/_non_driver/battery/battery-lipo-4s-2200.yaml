@@ -1,0 +1,12 @@
+schema_version: 1
+id: battery-lipo-4s-2200
+category: battery
+name: LiPo 4S 2200mAh
+manufacturer: Generic
+mass_g: 245
+dimensions_mm: [105, 35, 30]
+stats:
+  voltage_v: 14.8
+  capacity_mAh: 2200
+  c_rate: 35
+notes: "Hand-curated non-driver power option for wizard mass and power planning."

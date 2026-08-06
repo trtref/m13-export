@@ -1,0 +1,66 @@
+algorithm: core_cpp/src/dynamics/equations_of_motion.cpp
+scenario: symmetric_top_precession
+source:
+  type: textbook
+  citation: |
+    Goldstein, H., Poole, C., Safko, J. (2002). Classical Mechanics,
+    3rd ed., Addison-Wesley, ISBN 978-0-201-65702-9. §5.6 "Torque-
+    Free Motion of a Rigid Body" Eq. 5.49 (precession rate of the
+    symmetric top in the body frame).
+    Secondary: Marion, J. B. & Thornton, S. T. (2003). Classical
+    Dynamics, 5th ed., Saunders. §11.7 "Force-Free Motion of a
+    Symmetric Top".
+  locator: "Goldstein §5.6 Eq. 5.49; Marion-Thornton 5e §11.7 Eq. 11.103-11.105"
+  url: null   # Addison-Wesley, ISBN-bound
+
+scenario_description: |
+  Closed-form body-frame angular-velocity trajectory for a torque-free
+  symmetric top: I_axial = 1.0 kg·m^2 along body x, I_perp = 4.0 kg·m^2
+  along body y and z. Initial omega = (2.0, 0.5, 0.0) rad/s.
+
+  The Euler equations under axial symmetry (Iyy = Izz) reduce to:
+    omega_x_dot = 0                          -> omega_x = const
+    omega_y_dot = Omega * omega_z
+    omega_z_dot = -Omega * omega_y
+  with the body-frame precession rate
+    Omega = ((I_axial - I_perp) / I_perp) * omega_x = -1.5 rad/s
+  and period T = 2*pi/|Omega| = 4.1888 s.
+
+  The transverse components trace a circle of radius A = 0.5 rad/s at
+  rate Omega. The CSV provides 51 uniformly-spaced samples over one
+  full period.
+
+tolerance:
+  omega_x_rad_s_absolute:
+    tol: "≤ 1e-6 rad/s"
+    justification: |
+      omega_x is an exact invariant (Goldstein Eq. 5.49) so the only
+      drift is RK4 round-off accumulated over the integration window.
+  omega_yz_norm_absolute:
+    tol: "≤ 1e-6 rad/s"
+    justification: |
+      sqrt(omega_y^2 + omega_z^2) is an exact invariant
+      (transverse-spin magnitude in symmetric-top kinematics). RK4
+      round-off scale.
+  omega_yz_phase_per_period:
+    tol: "≤ 0.5% of |A|"
+    justification: |
+      Phase error after one full precession period is governed by
+      RK4 truncation on a smooth periodic problem with ~4000 samples
+      per period — typically ~1e-5 rad/s, well below 0.5% of A=0.5.
+
+notes: |
+  The test `core_cpp/tests/test_physics_rigid_body_euler.cpp`
+  exercises this fixture by integrating one full precession period
+  through the production RocketDynamics::calculate_derivatives and
+  asserting (a) omega_x stays constant, (b) the transverse-spin
+  magnitude is preserved, (c) the transverse vector returns to its
+  initial value within the RK4 phase budget. The CSV here is the
+  FROZEN provenance — an external reviewer can cross-check any
+  individual row against Goldstein Eq. 5.49 directly.
+
+  The Poinsot construction invariants (kinetic energy +
+  body-frame angular momentum magnitude) are tested in the same file
+  on an ASYMMETRIC body (Ixx=1, Iyy=2, Izz=3) — those quantities are
+  conserved for any torque-free rigid body, regardless of symmetry,
+  and provide a complementary check beyond this CSV.

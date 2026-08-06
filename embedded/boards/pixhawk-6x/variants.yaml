@@ -1,0 +1,137 @@
+schema_version: 1
+board_family: pixhawk-6x
+catalog_authority: catalog_only
+upstream:
+  project: PX4-Autopilot
+  commit: 43cccdea0e57cf92a58562d2d7a1cba0854395f7
+  board_config_path: boards/px4/fmu-v6x/src/board_config.h
+  spi_table_path: boards/px4/fmu-v6x/src/spi.cpp
+  revision_logic_path: platforms/nuttx/src/px4/stm/stm32_common/board_hw_info/board_hw_rev_ver.c
+
+revision_detection:
+  method: split_adc_resistor_ladder
+  adc: ADC3
+  drive_pin: PG0
+  version_channel: 14
+  version_pin: PH3
+  revision_channel: 15
+  revision_pin: PH4
+  samples_per_level: 16
+  adc_reference_bits: 12
+  present_high_threshold_permille: 975
+  # PX4 HW_ID_EEPROM is ordinal 7.  Ordinal 10 is a valid resistor value,
+  # not the EEPROM sentinel.
+  extended_id_ordinal: 7
+  extended_id_source:
+    device: 24LC64T
+    bus: I2C4
+    address: 0x50
+    partition: MTD_MFT_REV
+    manifest_path: boards/px4/fmu-v6x/src/mtd.cpp
+  ordinal_ranges:
+    - { ordinal: 0, low_dn: 0, high_dn: 0 }
+    - { ordinal: 1, low_dn: 1, high_dn: 579 }
+    - { ordinal: 2, low_dn: 580, high_dn: 967 }
+    - { ordinal: 3, low_dn: 968, high_dn: 1356 }
+    - { ordinal: 4, low_dn: 1357, high_dn: 1756 }
+    - { ordinal: 5, low_dn: 1757, high_dn: 2137 }
+    - { ordinal: 6, low_dn: 2138, high_dn: 2519 }
+    - { ordinal: 7, low_dn: 2520, high_dn: 2919 }
+    - { ordinal: 8, low_dn: 2920, high_dn: 3308 }
+    - { ordinal: 9, low_dn: 3309, high_dn: 3699 }
+    - { ordinal: 10, low_dn: 3700, high_dn: 4095 }
+
+# The sensor tuples below are transcribed from the pinned PX4 spi.cpp table.
+# runtime_status describes this repository's implementation authority, not
+# whether PX4 itself supports the part.
+variants:
+  V6X_0:
+    fmu_module_id: 0
+    runtime_status: unsupported_driver
+    sensors:
+      - { position: SPI1, part: ICM20649, driver_token: drivers_imu_icm20649_pending, cs_pin: PI9, drdy_pin: PF2 }
+      - { position: SPI2, part: ICM42688P, driver_token: drivers_imu_icm42688p, cs_pin: PH5, drdy_pin: PA10 }
+      - { position: SPI3, part: BMI088, driver_token: drivers_imu_bmi088, gyro_cs_pin: PI8, accel_cs_pin: PI4, gyro_drdy_pin: PI7, accel_drdy_pin: PI6 }
+  V6X_1:
+    fmu_module_id: 1
+    runtime_status: unsupported_driver
+    sensors:
+      - { position: SPI1, part: ICM20649, driver_token: drivers_imu_icm20649_pending, cs_pin: PI9, drdy_pin: PF2 }
+      - { position: SPI2, part: ICM42688P, driver_token: drivers_imu_icm42688p, cs_pin: PH5, drdy_pin: PA10 }
+      - { position: SPI3, part: BMI088, driver_token: drivers_imu_bmi088, gyro_cs_pin: PI8, accel_cs_pin: PI4, gyro_drdy_pin: PI7, accel_drdy_pin: null }
+  V6X_3:
+    fmu_module_id: 3
+    runtime_status: unsupported_driver
+    sensors:
+      - { position: SPI1, part: ICM42670P, driver_token: drivers_imu_icm42670p_pending, cs_pin: PI9, drdy_pin: PF2 }
+      - { position: SPI2, part: ICM42688P, driver_token: drivers_imu_icm42688p, cs_pin: PH5, drdy_pin: PA10 }
+      - { position: SPI3, part: BMI088, driver_token: drivers_imu_bmi088, gyro_cs_pin: PI8, accel_cs_pin: PI4, gyro_drdy_pin: PI7, accel_drdy_pin: PI6 }
+  V6X_4:
+    fmu_module_id: 4
+    runtime_status: unsupported_driver
+    sensors:
+      - { position: SPI1, part: ICM42670P, driver_token: drivers_imu_icm42670p_pending, cs_pin: PI9, drdy_pin: PF2 }
+      - { position: SPI2, part: ICM42688P, driver_token: drivers_imu_icm42688p, cs_pin: PH5, drdy_pin: PA10 }
+      - { position: SPI3, part: ICM20649, driver_token: drivers_imu_icm20649_pending, cs_pin: PI4, drdy_pin: PI7 }
+  V6X_6:
+    fmu_module_id: 6
+    # rc.board_sensors probes one distinct device per bus in this order.
+    runtime_status: unsupported_driver
+    sensors:
+      - { position: SPI1, part: ICM45686, driver_token: drivers_imu_icm45686, cs_pin: PI9, drdy_pin: PF2, rotation: 10 }
+      - { position: SPI2, part: IIM42652, driver_token: drivers_imu_iim42652, cs_pin: PH5, drdy_pin: PA10, rotation: 6 }
+      - { position: SPI3, part: ADIS16470, driver_token: drivers_imu_adis16470_pending, cs_pin: PI4, drdy_pin: PI7, rotation: 0 }
+  V6X_8:
+    fmu_module_id: 8
+    runtime_status: available_with_identity_fallback
+    sensors:
+      - { position: SPI1, part: ICM45686_OR_IIM42653, driver_token: drivers_imu_icm45686, fallback_driver_token: drivers_imu_iim42653_pending, cs_pin: PI9, drdy_pin: PF2, rotation: 10 }
+      - { position: SPI2, part: ICM45686_OR_IIM42653, driver_token: drivers_imu_icm45686, fallback_driver_token: drivers_imu_iim42653_pending, cs_pin: PH5, drdy_pin: PA10, rotation: 0 }
+      - { position: SPI3, part: ICM45686_OR_IIM42653, driver_token: drivers_imu_icm45686, fallback_driver_token: drivers_imu_iim42653_pending, cs_pin: PI4, drdy_pin: PI7, rotation: 0 }
+  V6X_16:
+    fmu_module_id: 16
+    runtime_status: available
+    extended_id_required: true
+    sensors:
+      - { position: SPI2, part: ICM42688P, driver_token: drivers_imu_icm42688p, cs_pin: PH5, drdy_pin: PA10 }
+      - { position: SPI3, part: BMI088, driver_token: drivers_imu_bmi088, gyro_cs_pin: PI8, accel_cs_pin: PI4, gyro_drdy_pin: PI7, accel_drdy_pin: null }
+
+# These devices are soldered to I2C4 and are therefore part of the detected
+# FMU-module identity.  External I2C/UART/CAN/PWM devices are intentionally
+# absent: they are installation choices and are never constrained by V6X_N.
+variant_devices:
+  V6X_0:
+    - { role: baro, part: BMP388, driver_token: drivers_baro_bmp388, bus: I2C4, address: 0x77 }
+    - { role: mag, part: BMM150, driver_token: drivers_mag_bmm150, bus: I2C4, address: 0x10 }
+  V6X_1:
+    - { role: baro, part: ICP20100, driver_token: drivers_baro_icp201, bus: I2C4, address: 0x64 }
+    - { role: mag, part: RM3100, driver_token: drivers_mag_rm3100_pending, bus: I2C4, address: 0x20 }
+  V6X_3:
+    - { role: baro, part: BMP388, driver_token: drivers_baro_bmp388, bus: I2C4, address: 0x77 }
+    - { role: mag, part: BMM150, driver_token: drivers_mag_bmm150, bus: I2C4, address: 0x10 }
+  V6X_4:
+    - { role: baro, part: BMP388, driver_token: drivers_baro_bmp388, bus: I2C4, address: 0x77 }
+    - { role: mag, part: BMM150, driver_token: drivers_mag_bmm150, bus: I2C4, address: 0x10 }
+  V6X_6:
+    - { role: baro, part: ICP20100, driver_token: drivers_baro_icp201, bus: I2C4, address: 0x64 }
+    - { role: mag, part: BMM150, driver_token: drivers_mag_bmm150, bus: I2C4, address: 0x10 }
+  V6X_8:
+    - { role: baro, part: ICP20100, driver_token: drivers_baro_icp201, bus: I2C4, address: 0x64 }
+    - { role: mag, part: BMM150, driver_token: drivers_mag_bmm150, bus: I2C4, address: 0x10 }
+  V6X_16:
+    - { role: baro, part: BMP388, driver_token: drivers_baro_bmp388, bus: I2C4, address: 0x77 }
+    - { role: mag, part: BMM150, driver_token: drivers_mag_bmm150, bus: I2C4, address: 0x10 }
+
+common_devices:
+  external_magnetometer:
+    part: IST8310
+    bus: GPS1_I2C1
+    driver_token: drivers_mag_ist8310
+  gps_ports:
+    - { name: GPS1, peripheral: USART1, driver_token: drivers_gps_ublox }
+    - { name: GPS2, peripheral: UART8, driver_token: drivers_gps_ublox }
+  telemetry_ports:
+    - { name: TELEM1, peripheral: UART7, driver_token: drivers_uart_telemetry }
+  power_modules:
+    - { part: INA226, driver_token: drivers_power_ina226, bus: I2C1_OR_I2C2, address: 0x41 }
+    - { part: BQ40Z80, driver_token: drivers_power_bq40z80, address: 0x0B, optional: true }

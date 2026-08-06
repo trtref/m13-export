@@ -1,0 +1,65 @@
+# =============================================================================
+# Generic Status Enums (SR-DSN-ENUMS-001, DAL C)
+# =============================================================================
+# Cross-cutting workflow / lifecycle status enums consumed by multiple
+# subsystems (verify / validate / sim runner / build pipeline).
+# =============================================================================
+
+schema_version: 1
+domain: status
+
+enums:
+  - name: RunStatus
+    description: "Final verdict of a single simulation run."
+    dal: C
+    values:
+      - id: idle
+        description: "No run launched yet."
+      - id: running
+        description: "Simulation in progress."
+      - id: pass
+        description: "Run completed and met all KPIs."
+      - id: fail
+        description: "Run completed but at least one KPI was violated."
+      - id: cancelled
+        description: "Run cancelled by operator or watchdog."
+
+  - name: ProbeStatus
+    description: "Status of an individual validate-probe run."
+    dal: C
+    values:
+      - id: idle
+      - id: running
+      - id: pass
+      - id: fail
+      - id: skip
+      - id: error
+
+  - name: SuiteStatus
+    description: "Status of a full verify suite (collection of probes)."
+    dal: C
+    values:
+      - id: idle
+      - id: running
+      - id: pass
+      - id: fail
+      - id: skip
+      - id: error
+
+  - name: BuildStatus
+    description: "Embedded build pipeline status."
+    dal: C
+    values:
+      - id: idle
+      - id: building
+      - id: success
+      - id: failed
+
+  - name: UploadStatus
+    description: "Embedded firmware upload status."
+    dal: C
+    values:
+      - id: idle
+      - id: uploading
+      - id: success
+      - id: failed

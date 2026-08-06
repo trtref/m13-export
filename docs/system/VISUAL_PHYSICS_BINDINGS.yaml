@@ -1,0 +1,145 @@
+# JIHAD — Visual ↔ Physics Identity Bindings Registry (Rule #85)
+#
+# Authority: AGENTS.md §1 Rule #85 — Visual-Physics Identity Coupling.
+#
+# Founded 2026-06-05 (J-R7.RULE85.INFRA.1) — Rule #85 founding cascade
+# instance #11 for Rule #58. The catastrophic Cinema Live mode
+# F-EXPERT-1: the 3D mesh and the in-browser physics simulator
+# referenced two different vehicles on the same screen, producing a
+# structurally-misleading screenshot for the certification reviewer.
+#
+# Every UI surface that mounts both:
+#   (a) an in-browser physics simulator (`useSimLoop`, Web Worker sim,
+#       any in-process Simulator wrapper)
+#   (b) a 3D vehicle mesh builder (`buildRocket`, `vehicleDraftToSpec`,
+#       `fetchRocketSpec`)
+# MUST register here with the explicit coupling mechanism. The Rule #85
+# gate (`tools/check_visual_physics_identity.py`) enforces the contract
+# by scanning every Vue/TS file in `web/src/{views,components}/` for the
+# `useSimLoop` + mesh-builder co-occurrence and requiring a registry
+# entry with one of the three valid coupling mechanisms.
+#
+# Per AGENTS.md §Rule #85 the three valid coupling mechanisms are:
+#
+#   * `spec_in_constructor` (preferred) — the sim simulator is built
+#     from the user's spec at construction time (single source of truth).
+#     Requires `useSimLoop({ spec, ... })` + a `createSimulatorFromSpec`
+#     binding on JihadCoreModule. Status: COUPLED.
+#
+#   * `reactive_restart_watcher` — `watch(vehicleStore.draft, (spec) =>
+#     live.restart({ spec }))` so spec changes propagate to the sim
+#     loop. Same end-state as spec_in_constructor; lower-risk fix
+#     when the binding extension is out of scope. Status: COUPLED.
+#
+#   * `advisory_banner` — a visible `<VisualPhysicsDecouplingBanner>`
+#     with `data-rule-85-banner` attribute mounted BEFORE the HUD/KPI
+#     section. The operator sees the explicit disclosure and cannot
+#     mistake the decoupled output for the canonical run. This is a
+#     valid closure only when (status: decoupled OR advisory_only)
+#     AND a tracker + remove_by_session names the structural fix.
+#     Status: DECOUPLED (advisory_only).
+#
+# Schema (per entry):
+#   id                  unique kebab-case
+#   surface             file path of the Vue/TS view/component
+#   mesh_source         human-readable expression that builds the 3D mesh
+#   physics_source      human-readable expression that drives the sim
+#   status              coupled | decoupled | advisory_only
+#   coupling_mechanism  spec_in_constructor | reactive_restart_watcher
+#                       | advisory_banner | null (decoupled untreated)
+#   tracker             MOCK_DEBT id (when status != coupled)
+#   remove_by_session   J-RX.Y.Z when the structural fix lands (when
+#                       status != coupled)
+#   founding_session    session that created the entry
+#   founding_fault      F-EXPERT-N or F-N reference if applicable
+#   notes               operator-visible explanation
+#
+# Adding/removing an entry requires:
+#   1. Update this file
+#   2. The Rule #85 gate (`tools/check_visual_physics_identity.py`)
+#      verifies the surface file actually mounts the declared coupling
+#      mechanism via grep
+#   3. ≥5 tests in `tools/tests/test_check_visual_physics_identity.py`
+#      (Rule #59 test-the-tester)
+
+schema_version: 1
+taxonomy:
+  status:
+    - coupled         # mesh + physics come from the same vehicle source
+    - decoupled       # mesh + physics from different sources, tracker required
+    - advisory_only   # decoupled but operator sees disclosure banner
+  coupling_mechanism:
+    - spec_in_constructor       # useSimLoop({ spec, ... }) — preferred
+    - reactive_restart_watcher  # watch(spec, (s) => live.restart({ spec: s }))
+    - advisory_banner           # <VisualPhysicsDecouplingBanner> mounted before HUD
+    - null                      # untreated decoupling — illegal in CI
+
+entries:
+  - id: cinema_live
+    surface: web/src/views/stage4/Page44Cinema.vue
+    mesh_source: |
+      vehicleDraftToSpec(useVehicleStore.draft) + buildRocket(spec, materials)
+      (Page44Cinema.vue:300-316) — the user's authored AIM-9 / Falcon /
+      Qabthah1 / etc, whichever vehicle the wizard is currently editing.
+    physics_source: |
+      useSimLoop({ config, spec: designSpec, aeroOverrides: aeroOverride })
+      where designSpec = vehicleDraftToDesignSpec(vehicle.draft) +
+      aeroOverride = wasmAeroConfigToOverrides(fetchWasmAeroConfig(
+      vehicle.draft.cloneSource)). The dispatcher picks:
+
+        * core.createSimulatorFromSpecAndAero(spec, aero, cfg) — when
+          BOTH the spec and the catalog aero are available (SAVED
+          vehicle, AERO-C closure, J-CINEMA.1.1-AERO-C)
+        * core.createSimulatorFromSpec(spec, cfg) — when only the spec
+          is available (UNSAVED draft, scalar-only Option (د) fallback,
+          J-CINEMA.1.2)
+        * core.createDefaultSimulator(cfg) — when neither is available
+          (graceful degradation, Rule #20)
+
+      Two reactive watchers restart the loop on edit: `designSpec`
+      changes trigger `live.restart({}, newSpec)`, `aeroOverride`
+      changes trigger `live.restart({}, undefined, newAero)`. The Cinema
+      then atomically rebuilds the Simulator (Rule #70 atomicity at the
+      construction boundary).
+    status: coupled
+    coupling_mechanism: spec_in_constructor
+    tracker: null
+    remove_by_session: null
+    founding_session: J-R7.RULE85.INFRA.1 (2026-06-05)
+    coupled_session: J-CINEMA.1.2 (2026-06-05) + J-CINEMA.1.1-AERO-C (2026-06-05 — aero tensor closure)
+    founding_fault: F-EXPERT-1 (catastrophic) + F-EXPERT-5 (derivative, closed via Rule #90)
+    notes: |
+      COUPLED 2026-06-05.
+        * J-CINEMA.1.2 closed the SPEC half (mass + thrust + burn
+          scalars from the user's vehicle reach the in-browser
+          Simulator).
+        * J-CINEMA.1.1-AERO-C (this session) closed the AERO + INERTIA
+          half for SAVED vehicles. The Cinema fetches the catalog aero
+          via `GET /api/rockets/{id}/wasm-aero-config` (Rule #92
+          integrity-checked) and passes it through the WASM
+          `createSimulatorFromSpecAndAero` so Cinema Live ↔ /api/runs
+          KPIs match for any catalog vehicle (Rule #51 cross-source
+          KPI parity).
+
+      RESIDUAL GAP (honest, Rule #38, tracked separately):
+        * UNSAVED drafts (no cloneSource) cannot fetch catalog aero
+          yet — by design, since the catalog manifest only covers
+          saved + signed vehicles (Rule #67 dependency). The Cinema
+          banner's `scalars_only` variant tells the operator the aero
+          is approximate + asks them to save the vehicle. Tracked at
+          `MOCK_DEBT::cinema-live-aero-unsaved-draft`.
+
+      Banner state matrix (`bannerVariant` computed in Page44Cinema):
+        * cinemaMode != 'live'                                    → 'none' (banner hidden)
+        * cinemaMode == 'live' && !specReachesSim                 → 'decoupled' (red ALERT)
+        * cinemaMode == 'live' && specReachesSim && aeroReaches   → 'none' (banner hidden — full coupling)
+        * cinemaMode == 'live' && specReachesSim && !aeroReaches  → 'scalars_only' (amber ADVISORY)
+        * cinemaMode == 'live' && specReachesSim && aeroFetchFailed → 'aero_fetch_failed' (amber WARNING)
+
+      F-EXPERT-5 (verdict KPI cross-source) is closed independently by
+      Rule #90 SOURCE_TAG.WASM_LIVE stamping in handleCrashSave
+      (J-EXPERT-D6.RULE90) — verified by workflowGateValidator.spec.ts +
+      page44_cinema_rule90_crash_stamp.spec.ts.
+
+      Replay mode remains the default and is unaffected — REST telemetry
+      is the user's vehicle (Rule #36 verified).

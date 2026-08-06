@@ -1,0 +1,200 @@
+# JIHAD — Frontend Helper Adversarial Registry (Rule #57)
+#
+# Authority: AGENTS.md §1 Rule #57 — Frontend Helper Adversarial.
+# Extends Rule #12 (adversarial discipline) scope from C++ flight
+# code (core_cpp/src/{nav,gnc,dynamics}/) to frontend math helpers.
+#
+# Math helpers in web/src/lib/ and web/src/api/ that perform
+# projection, transformation, statistics, or sampling must carry
+# edge-case tests for divide-by-zero, ±Inf, NaN, ±π/2, and similar
+# extreme inputs. Multi-dim sampling must use N independent RNGs
+# (not a shared stream). Collection-creating helpers must have an
+# explicit size cap.
+#
+# Founded 2026-06-04 (J-RULE-AUDIT-2026-06-04). Stage 4 deep
+# inspection found three frontend math gaps:
+#   - nedToLatLon divide-by-zero at launch lat = ±90° (D7-A).
+#   - Monte-Carlo single shared `rng` for 6 dispersion dimensions
+#     (D3-A) — correlated trials.
+#   - Cesium/Plotly/Cinema with no samples.length cap (D7-D).
+#
+# Schema (per entry):
+#   helper                 file::function path
+#   class                  'projection' | 'statistics' | 'sampling' |
+#                          'collection' | 'general_math'
+#   edge_cases             list of inputs that must be tested
+#   test                   test file with the adversarial fixtures
+#   sampling_independence  (only when class='sampling') description
+#                          of N-RNG independence guarantee
+#   size_cap               (only when class='collection') explicit
+#                          cap + truncation behaviour
+#   remove_by_session      when the gap closes (when status='pending')
+
+schema_version: 1
+entries:
+  # ─── nedToLatLon → nedToGeographic — D7-A/B/C founding closure ────
+  # J-R7.RULE57.D7 closure (2026-06-04):
+  #   * D7-A pole singularity — the local `sim.ts::nedToLatLon` now
+  #     delegates to `nedToGeographic` in `web/src/lib/geo-projection.ts`,
+  #     which auto-routes any |origin.lat|>85° through the spherical
+  #     destination formula (Williams 2011 Aviation Formulary §VII).
+  #     The pre-fix `Math.max(1e-6, cos(lat))` clamp that produced a
+  #     1 000 000 × wrong longitude at the poles is GONE.
+  #   * D7-B long-range drift — the same auto-switch routes any
+  #     horizontal range > 100 km through the spherical formula
+  #     (accurate to ≲ 0.2 % at ICBM ranges, ≲ 0.5 % at 5 000 km
+  #     verified by the new `destinationOnSphere` tests).
+  #   * D7-C cross-meridian wrap — every output longitude passes
+  #     through `wrapLongitudeDeg` so a 195° flat-earth output lands
+  #     as -165° in the canonical (-180°, 180°] window. The Cesium
+  #     polyline in Page43Map is additionally split by
+  #     `segmentByLongitudeWrap` so a trans-Pacific shot draws two
+  #     contiguous strokes instead of one chord cut across the globe.
+  - helper: web/src/api/sim.ts::nedToLatLon
+    class: projection
+    edge_cases:
+      - origin.lat = ±90° (cos(±π/2) = 0 → routed to spherical regime)
+      - origin.lat = 0° (equator — flat-earth bit-exact, Rule #20)
+      - pos[2] = -Infinity (subsurface impact)
+      - cross-meridian wrap (origin.lon + dE/R > 180°)
+      - long range > 100 km (auto-switch to spherical regime)
+      - near-pole + long range (both triggers fire — spherical wins)
+    test: web/src/lib/__tests__/geo-projection_d7.spec.ts (25 tests)
+    status: wired
+    closed_in_session: J-R7.RULE57.D7
+    closed_in_date: 2026-06-04
+    consolidates_into: web/src/lib/geo-projection.ts::nedToGeographic
+
+  # ─── geo-projection — the canonical NED → geographic surface ──────
+  - helper: web/src/lib/geo-projection.ts::nedToGeographic
+    class: projection
+    edge_cases:
+      - origin.lat = ±90° (pole — spherical destination correct)
+      - origin.lat = 0° + range < 100 km (flat-earth bit-exact)
+      - cross-meridian wrap (any output lon > 180° or < -180°)
+      - range > 100 km (auto-switch to spherical destination)
+      - range = 0 (degenerate origin — returns origin lat/lon)
+      - down_m = ±Infinity (altitude offset propagates unchanged)
+    test: web/src/lib/__tests__/geo-projection_d7.spec.ts (25 tests)
+    status: wired
+    closed_in_session: J-R7.RULE57.D7
+    closed_in_date: 2026-06-04
+
+  # ─── Monte-Carlo dispersion sampling — ✅ CLOSED 2026-06-04 ────────
+  - helper: py_glue/m13_py/server/app.py::_apply_mc_dispersions
+    class: sampling
+    edge_cases:
+      - all sigmas = 0 (no dispersion path)
+      - one sigma = NaN (must clamp or reject)
+      - mass_override is None + mass_sigma > 0 (must record `skipped`)
+    sampling_independence: |
+      ✅ CLOSED 2026-06-04 (J-R7.RULE-MC D3-A — XZ-201 closure).
+
+      Pre-J-R7.RULE-MC a single `rng = Random(trial_seed)` was shared
+      across all 6 dispersion dimensions (wind, launch_pitch,
+      launch_heading, mass, cg, aero) via sequential `rng.gauss()`
+      calls. The shared stream advanced state between draws so the
+      6 axes were CORRELATED — a trial with high wind-σ also tended
+      to land high pitch-σ from the same advanced state.
+
+      Implementation: `_MC_DIM_SALT` + `_mc_sub_rng(trial_seed, dim)`
+      in `app.py:316-357`. Each axis now derives an INDEPENDENT
+      `random.Random` from `(trial_seed * 2654435761) ^ per_axis_salt`
+      (Knuth multiplicative hash, TAOCP §6.4). The 6 per-axis salts
+      are pre-vetted high-quality mixer constants (golden-ratio
+      family + xxHash primes). All 6 call sites in `_apply_mc_dispersions`
+      now use `_mc_sub_rng(trial_seed, "<axis>")` before sampling.
+
+      Design departure from the prior plan: the original blocker
+      suggested `Random(trial_seed * 7 + i)` (offset). The shipped
+      solution used Knuth's multiplicative hash with per-axis salts
+      instead — better statistical decorrelation properties (TAOCP
+      §6.4) at identical runtime cost. Both preserve Rule #20
+      determinism (same (trial_seed, axis) ⇒ same draw).
+      while breaking the inter-dimension correlation.
+    test: py_glue/tests/test_mc_dispersion_independence.py (pending)
+    status: closed
+    closed_in: J-R7.RULE-MC D3-A (2026-06-04)
+    parity_test: py_glue/tests/test_mc_dispersions.py::TestSubRngIndependence (4 tests, all green)
+    mock_debt_ref: "frontend_adversarial_debt::mc-rng-correlated (CLOSED 2026-06-04)"
+
+  # ─── Cesium polyline + Plotly traces — D7-D founding closure ──────
+  # J-R7.RULE57.D7-D closure (2026-06-04):
+  #   * `downsampleSamples` + `downsampleForLayer` + `RENDER_CAPS`
+  #     shipped in `web/src/lib/telemetry-downsample.ts` (PURE,
+  #     deterministic, returns the SAME reference when the cap is
+  #     already satisfied — Rule #20 bit-exact for legacy fixtures).
+  #   * Page43Map caps at `RENDER_CAPS.cesiumPolyline = 20_000` with
+  #     {launch, apogee, maxQ, impact} as mandatory must-keep indices
+  #     so the new D7-E apogee pin always lands on a real sample.
+  #   * Page42Charts caps at `RENDER_CAPS.plotly = 10_000` with the
+  #     same must-keep set so the scrubber's "Jump to peak" still
+  #     resolves against the real apogee/max-Q ticks.
+  #   * Page44Cinema's Three.js trail was ALREADY bounded by the
+  #     DEFAULT_TRAIL_CAPACITY = 500 ring buffer in `flightTrail.ts`;
+  #     the D7-D closure additionally caps the per-frame catch-up
+  #     loop at `trail.capacity` so a long-jump scrubber (200K samples
+  #     ⇒ 200K pushes pre-fix) stays inside the Rule #26 per-frame
+  #     budget. The same bound applies on rewind.
+  - helper: web/src/views/stage4/Page43Map.vue::drawTrack
+    class: collection
+    edge_cases:
+      - samples.length > 50_000 (browser memory cap)
+      - samples.length = 0 (empty run — must not crash)
+      - antimeridian crossing (trans-Pacific shot — must split poly)
+    size_cap: |
+      ✅ POST-FIX: downsampleSamples(fullSamples,
+      RENDER_CAPS.cesiumPolyline, {launch, apogee, maxQ, impact}).
+      Returns the SAME reference when input ≤ 20 K (Rule #20).
+      Anti-meridian wrap then splits the (capped) array into
+      contiguous segments via `segmentByLongitudeWrap` (D7-C).
+    test: web/src/views/stage4/__tests__/stage4_d7_render_limits.spec.ts (14 tests)
+    status: wired
+    closed_in_session: J-R7.RULE57.D7
+    closed_in_date: 2026-06-04
+
+  - helper: web/src/views/stage4/Page42Charts.vue::buildTraces
+    class: collection
+    edge_cases:
+      - samples.length > 100_000 (Plotly scattergl WebGL buffer cap)
+    size_cap: |
+      ✅ POST-FIX: `samples` computed = downsampleSamples(
+      sim.telemetry.samples, RENDER_CAPS.plotly = 10_000,
+      {launch, apogee, maxQ, impact}). Plotly receives at most 10 K
+      points × 5 traces = 50 K GPU vertices per re-render (well
+      inside the scattergl smooth-60-FPS envelope).
+    test: web/src/views/stage4/__tests__/stage4_d7_render_limits.spec.ts (14 tests)
+    status: wired
+    closed_in_session: J-R7.RULE57.D7
+    closed_in_date: 2026-06-04
+
+  - helper: web/src/views/stage4/Page44Cinema.vue (trail catch-up loop)
+    class: collection
+    edge_cases:
+      - scrubber jump from 0 → end with samples.length > 100K (must NOT
+        loop over every sample — the ring buffer can only hold the most
+        recent `capacity` samples anyway)
+      - rewind from end → 0 (same bound applies)
+    size_cap: |
+      ✅ POST-FIX: catch-up loop clamps to
+      `Math.max(lastTrailSampleIdx + 1, idx + 1 - trail.capacity)`.
+      The forward + rewind paths both bound the iteration window at
+      the FlightTrail ring-buffer capacity (DEFAULT 500). Pre-fix a
+      scrubber jump over a 200K-sample run executed 200K pushes per
+      frame; post-fix at most 500 per frame.
+    test: web/src/views/stage4/__tests__/stage4_d7_render_limits.spec.ts (14 tests)
+    status: wired
+    closed_in_session: J-R7.RULE57.D7
+    closed_in_date: 2026-06-04
+
+  # ─── quatToEulerDeg — gimbal-lock + degenerate quaternion ──────────
+  - helper: web/src/api/sim.ts::quatToEulerDeg
+    class: general_math
+    edge_cases:
+      - quaternion = [1, 0, 0, 0] (identity — sanity)
+      - quaternion at pitch = ±π/2 (gimbal lock — asin clamp)
+      - quaternion magnitude ≠ 1 (un-normalized input)
+      - any component = NaN
+    test: web/src/api/__tests__/sim_quat_adversarial.spec.ts (pending)
+    status: pending_implementation
+    remove_by_session: J-R7.RULE57.1  # same projection session

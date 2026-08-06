@@ -1,0 +1,87 @@
+schema_version: 2
+bundle_id: raj_v4_bl5t1-user-adopted-reconstructed-v2
+case_id: BL5T1
+authority_status: active_engineering_comparison_authority
+authority_decision: FRG-SUPPORT-053
+accepted_on: 2026-07-25
+ready_as_raw_content: true
+ready_as_comparison_authority: true
+historical_equivalence_claimed: false
+limitations:
+- The source run reconstructs the legacy sources hermetically; it is not the unknown historical MATLAB/MEX environment.
+- The old Aim1 target-to-launch loop reached its 100-iteration limit with x_error_m=-138.90 and z_error_m=-1.02.
+- Acceptance as comparator authority is an explicit user decision, not proof that the previous historical bundle was numerically wrong.
+anchors:
+  source_bundle_manifest: data/reference_baselines/frg_legacy_full_system_v1/MANIFEST.yaml
+  source_bundle_manifest_sha256: 0eec749439ab54e83cfdca748869d0ef084071ecc7d857c48a49f96b17224e93
+  source_run_report: data/reference_baselines/frg_legacy_user_journey_v1.json
+  source_run_report_sha256: d988e7237e2d183248a8b86daee2d66485f4bd3a33ac87542efd3e54e8cff9a0
+  active_reference_json: web/public/data/rocket_models/rocket_canard_warhead_raj/reference_trajectories/raj_v4_bl5t1.json
+  active_reference_json_sha256: d8ee6f823d8bfad03ed6593c5e1d1265d68417581b22f08c399c27afee303735
+  active_reference_artifact_sha256: b732726ad130c0f7813487d41cb7436a9fa7843fcd06a0dcf79a8ab65d2242ac
+  superseded_historical_bundle: data/reference_oracles/raj_v4_bl5t1_historical_frozen_v1
+taxonomy:
+  role:
+  - generated_output
+  - effective_mixed_input_output
+  - shared_input
+  acquisition_method:
+  - exact_copy_from_reconstructed_full_system_run
+files:
+- name: BurnOutVelocity.dat
+  path: raw/BurnOutVelocity.dat
+  sha256: e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3
+  size_bytes: 37
+  rows: 1
+  role: generated_output
+  acquisition_method: exact_copy_from_reconstructed_full_system_run
+- name: guidance.dat
+  path: raw/guidance.dat
+  sha256: 9c41e32d8b951ad22ec13cb0045bb0087a5b3ad7b2d7c48dd93bb2cff735eb27
+  size_bytes: 61
+  rows: 1
+  role: generated_output
+  acquisition_method: exact_copy_from_reconstructed_full_system_run
+- name: laun.dat
+  path: raw/laun.dat
+  sha256: b03b10b1541d9bcddba9dbd32d7af65d8905a6b088f0e8bba3b69dd4e2c23e4f
+  size_bytes: 700
+  rows: 35
+  role: effective_mixed_input_output
+  acquisition_method: exact_copy_from_reconstructed_full_system_run
+- name: position.dat
+  path: raw/position.dat
+  sha256: 2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3
+  size_bytes: 18834
+  rows: 438
+  role: generated_output
+  acquisition_method: exact_copy_from_reconstructed_full_system_run
+- name: psic.dat
+  path: raw/psic.dat
+  sha256: bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31
+  size_bytes: 2361
+  rows: 132
+  role: generated_output
+  acquisition_method: exact_copy_from_reconstructed_full_system_run
+- name: target3.dat
+  path: raw/target3.dat
+  sha256: 9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa
+  size_bytes: 5825
+  rows: 213
+  role: shared_input
+  acquisition_method: exact_copy_from_reconstructed_full_system_run
+- name: tetac.dat
+  path: raw/tetac.dat
+  sha256: 7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c
+  size_bytes: 2618
+  rows: 132
+  role: generated_output
+  acquisition_method: exact_copy_from_reconstructed_full_system_run
+- name: zm.dat
+  path: raw/zm.dat
+  sha256: 7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907
+  size_bytes: 3743
+  rows: 132
+  role: generated_output
+  acquisition_method: exact_copy_from_reconstructed_full_system_run
+bundle_sha256: 4a58598ad1ed703ba95330d20b79b460ff36a247e2e955a9621ca7fe65711b4e

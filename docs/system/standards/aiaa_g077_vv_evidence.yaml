@@ -1,0 +1,851 @@
+schema: jihad.standards.aiaa_g077
+schema_version: 1.0.0
+standard: AIAA G-077-1998
+standard_title: Guide for the Verification and Validation of Computational Fluid Dynamics
+  Simulations
+evidence_purpose: Internal DAL-B verification evidence for the JIHAD GNC simulator,
+  using a four-part taxonomy adapted from the CFD-scoped AIAA G-077 guide. This broader
+  application is methodological guidance, not direct proof of G-077 compliance. Each
+  record covers one rocket × scenario pair from web/public/data/rocket_models/.
+generated_utc: '2026-07-31T22:04:57.954372+00:00'
+git_sha: 1a96b3d5
+dirty_inputs: true
+provenance:
+  inputs:
+    core_cpp/tests: 5d0caaee26fd910a337486683a6fde4a88c26ea8cda878892e658b697b16538c
+    data/golden/fleet_v2/manifest.json: 80323da761d6e7bb93b0ee769c3e643ade1fcdf9f08f446fbb6aa417948376b9
+    py_glue/tests: b9a3399d321b931a7d43bb3c2744cd6c12f42fa2453ce701ef61d7a310a21577
+    tools/build_vv_evidence.py: 12d34dcb4bc99b81600ec43a5f87f12f1033a5dc6b47205ac5e390463fddc47e
+    web/e2e: da76be9b14ee827ed828a409e3776bf15ac461c4c3ed602149ad15ef87ef9ddb
+    web/public/data/rocket_models: eedce8948732bfab286254ab62fee514e18dc171f84b896fb8c623115db7a389
+    web/src: f65ded82d8b9e206359636eef53756cede233c6de4eb211d043080663f9f86b1
+fleet_count: 11
+global_inventory:
+  cpp_test_files: 291
+  cpp_test_cases: 4691
+  py_test_files: 740
+  py_test_cases: 9739
+  vitest_spec_files: 658
+  vitest_test_cases: 7467
+  playwright_e2e_files: 40
+rule_1_audit_status: ''
+deferred_strict_parity:
+  session: R3.13c
+  blockers:
+  - export_controlled_aero_coefficients
+  - monte_carlo_target_injection (R4.0)
+deferred_coverage_pct:
+  session: J-R3.10.6
+  rationale: gcov/llvm-cov + Compliance Dashboard UI
+environment_models:
+- id: atmosphere-empirical-model
+  group: Environment Models
+  title: Empirical atmosphere — NRLMSISE-00 climatology columns + extended US Standard
+    1976 reference
+  references:
+  - Picone, J. M., et al. (2002). NRLMSISE-00 empirical model of the atmosphere. JGR
+    Space Physics 107(A12).
+  - Emmert, J. T., et al. (2021). NRLMSIS 2.0/2.1. Earth and Space Science 8(3).
+  - US Standard Atmosphere 1976 (NOAA-S/T-76-1562).
+  sr_ids:
+  - SR-ENV-ATM-MSIS-001
+  - SR-ENV-ATM-MSIS-002
+  ci_gate: tools/regenerate_atmosphere_index.py --check
+  profile_count: 7
+  profiles:
+  - id: isa_standard
+    model: us_std_1976
+    physical_validation_level: standard_isa
+    sha256: f04b2fd87826a711d62bba41956d4fdf62d7baa5f8d64914a3031dbca54d948e
+  - id: midlat_avg_solaravg
+    model: nrlmsise00
+    physical_validation_level: climatology_msis
+    sha256: 45adbedb798a9486736b036db4c79d9630de2fcd5325a8526d251c9cd43a419a
+  - id: midlat_summer_solarmax
+    model: nrlmsise00
+    physical_validation_level: climatology_msis
+    sha256: 4b5afd09afcc50cab3474c7631ab0523168bc6cac1be96f59aa6dcbda6d25912
+  - id: midlat_winter_solarmin
+    model: nrlmsise00
+    physical_validation_level: climatology_msis
+    sha256: 66ebf73f0668109bf345615c656ea6ce3b9cb90c8d3f539a89e72a34ff13f37e
+  - id: polar_avg_solaravg
+    model: nrlmsise00
+    physical_validation_level: climatology_msis
+    sha256: a9a0928ac177e6a330b9db3c3ed3890833cfdfad58bd8f49308048ce01627907
+  - id: raj_v4_bl5t1_legacy
+    model: legacy_raj_atmosp
+    physical_validation_level: legacy_software_reference
+    sha256: 779a15f49cf63732e1d0219c6d4b751e87a5cd1c5fad22e33cec903de5df8765
+  - id: tropical_avg_solaravg
+    model: nrlmsise00
+    physical_validation_level: climatology_msis
+    sha256: 2f196c5c85d615178311411a5a81f2e10afd296ea2db19ca612928021c9100ee
+evidence_records:
+- id: VV-agm88_lite
+  rocket_id: agm88_lite
+  scenario_id: agm88_lite__pitch_75
+  display_name: AGM-88 HARM (lite)
+  family: anti_radiation
+  capabilities:
+    guidance:
+    - ballistic
+    - glide
+    - clos
+    - pn
+    - apn
+    - waypoint-3d
+    control:
+    - sliding-mode-control
+    - pid-cascade
+    - three-loop
+    navigation:
+    - ekf15
+    allocation:
+    - fins
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: af72dfe3ce9bab721236b7ed7f00e837f09418d4d3cf246b1dc974219f728dd4
+    row_count: 428
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 400.0
+    final_t_s: 213.51
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 5.0
+    reference_range_km: 80.0
+    reference_source: ATK/Northrop AGM-88B fact sheet + USAF/USN HARM public docs
+    reference_confidence: spec_sheet
+    achieved_apogee_km: 57.455
+    achieved_range_km: 58.566
+    reference_apogee_km: 12.0
+    reference_range_km_manifest: 80.0
+    apogee_drift_pct: 378.79
+    range_drift_pct: 26.79
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-aim9_lite
+  rocket_id: aim9_lite
+  scenario_id: aim9_lite__pitch_85
+  display_name: AIM-9X Sidewinder (lite)
+  family: air_to_air_short_range
+  capabilities:
+    guidance:
+    - pn
+    - apn
+    - optimal-pn
+    control:
+    - pid-cascade
+    - three-loop
+    navigation:
+    - ekf15
+    allocation:
+    - fins
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: 93e72119141627a7c807d2e48968bcd76e681b7b843b5645db801131f38b2dde
+    row_count: 413
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 300.0
+    final_t_s: 206.01
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 5.0
+    reference_range_km: 15.0
+    reference_source: DoD AIM-9X Blk II SAR (FOIA 20-F-0568, Dec 2019) + NAVAIR public
+      spec + Raytheon datasheet + Janes Air-to-Air Missiles
+    reference_confidence: spec_sheet
+    achieved_apogee_km: 53.083
+    achieved_range_km: 17.466
+    reference_apogee_km: 12.0
+    reference_range_km_manifest: 15.0
+    apogee_drift_pct: 342.36
+    range_drift_pct: 16.44
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-bm21_lite
+  rocket_id: bm21_lite
+  scenario_id: bm21_lite__pitch_45
+  display_name: BM-21 Grad 122mm (lite)
+  family: artillery_rocket
+  capabilities:
+    guidance:
+    - passthrough
+    control: []
+    navigation:
+    - truth
+    allocation: []
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: 77c992eff997b54a528809aab40c352db68b58ca7dd2856097c855eebd44d662
+    row_count: 186
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 180.0
+    final_t_s: 92.51
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 50.0
+    reference_range_km: 18.0
+    reference_source: FM 6-30 Field Manual + Janes Land-Based Artillery + Splav 9K51
+      sheet
+    reference_confidence: open_literature
+    achieved_apogee_km: 10.21
+    achieved_range_km: 30.15
+    reference_apogee_km: 6.0
+    reference_range_km_manifest: 18.0
+    apogee_drift_pct: 70.16
+    range_drift_pct: 67.5
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-dart_lite
+  rocket_id: dart_lite
+  scenario_id: dart_lite__pitch_78
+  display_name: HGV DART (lite)
+  family: hypersonic_glide_vehicle
+  capabilities:
+    guidance:
+    - passthrough
+    - pitch-program
+    - ballistic
+    - glide
+    - waypoint-3d
+    - impact-angle
+    control:
+    - pid-cascade
+    - lqr
+    - h-infinity
+    navigation:
+    - ekf15
+    - ekf22
+    allocation:
+    - fins
+    - tvc
+    - blended
+    - ballistic-passthrough
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: 793fa8dcc89ac3bc501420090c5159b5d66b6f734a8dc3eca0928703e826f059
+    row_count: 1506
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 900.0
+    final_t_s: 752.431191
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 5.0
+    reference_range_km: 1400.0
+    reference_source: DARPA HTV-2 public summary + Northrop Grumman Minotaur IV/V/VI
+      User Guide release 2.5
+    reference_confidence: open_literature
+    achieved_apogee_km: 532.053
+    achieved_range_km: 2904.508
+    reference_apogee_km: 532.1
+    reference_range_km_manifest: 1400.0
+    apogee_drift_pct: 0.01
+    range_drift_pct: 107.46
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-iskander_lite
+  rocket_id: iskander_lite
+  scenario_id: iskander_lite__pitch_60
+  display_name: Iskander-M 9K720 (lite)
+  family: tactical_ballistic_missile
+  capabilities:
+    guidance:
+    - passthrough
+    - pitch-program
+    - waypoint-3d
+    - impact-angle
+    control:
+    - pid-cascade
+    - three-loop
+    - lqr
+    navigation:
+    - ekf15
+    - ekf22
+    allocation:
+    - fins
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: bd44ec7aa609b3acb2cdf56e490f17c482dd7c0f5b127041ad758f74761a61a6
+    row_count: 438
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 900.0
+    final_t_s: 218.51
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 10.0
+    reference_range_km: 480.0
+    reference_source: CSIS Missile Threat 9K720 Iskander entry + Janes Strategic Weapons
+    reference_confidence: open_literature
+    achieved_apogee_km: 51.058
+    achieved_range_km: 167.269
+    reference_apogee_km: 50.0
+    reference_range_km_manifest: 480.0
+    apogee_drift_pct: 2.12
+    range_drift_pct: 65.15
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-meteor_lite
+  rocket_id: meteor_lite
+  scenario_id: meteor_lite__pitch_20
+  display_name: MBDA Meteor (lite)
+  family: beyond_visual_range
+  capabilities:
+    guidance:
+    - pn
+    - apn
+    - optimal-pn
+    control:
+    - pid-cascade
+    - three-loop
+    navigation:
+    - ekf15
+    allocation:
+    - fins
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: c36b7743cd226d36dd4a22b40c649ba9a01b546d7c9d16bc8055310d3a6ca122
+    row_count: 155
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 900.0
+    final_t_s: 77.01
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 3.0
+    reference_range_km: 150.0
+    reference_source: MBDA Meteor public brochure + Janes Air-Launched Weapons
+    reference_confidence: spec_sheet
+    achieved_apogee_km: 12.512
+    achieved_range_km: 87.268
+    reference_apogee_km: 18.0
+    reference_range_km_manifest: 150.0
+    apogee_drift_pct: 30.49
+    range_drift_pct: 41.82
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-patriot_lite
+  rocket_id: patriot_lite
+  scenario_id: patriot_lite__pitch_85
+  display_name: PAC-3 Patriot (lite)
+  family: surface_to_air_long_range
+  capabilities:
+    guidance:
+    - pn
+    - apn
+    - optimal-pn
+    - clos
+    control:
+    - pid-cascade
+    - three-loop
+    - lqr
+    navigation:
+    - ekf15
+    - ekf22
+    allocation:
+    - fins
+    - tvc
+    - rcs
+    - blended
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: b8c4e90d5b0acad76f64a9ff21c04088fc29eb356487d36dafc8621f4f1a9859
+    row_count: 325
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 500.0
+    final_t_s: 162.01
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 3.0
+    reference_range_km: 30.0
+    reference_source: Lockheed Martin MIM-104 PAC-3 fact sheet + MDA public briefings
+    reference_confidence: spec_sheet
+    achieved_apogee_km: 29.858
+    achieved_range_km: 12.152
+    reference_apogee_km: 20.0
+    reference_range_km_manifest: 30.0
+    apogee_drift_pct: 49.29
+    range_drift_pct: 59.49
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-sm6_lite
+  rocket_id: sm6_lite
+  scenario_id: sm6_lite__pitch_80
+  display_name: SM-6 Standard Missile (lite)
+  family: ship_launched_area_defense
+  capabilities:
+    guidance:
+    - pn
+    - apn
+    - optimal-pn
+    - clos
+    - impact-angle
+    control:
+    - pid-cascade
+    - three-loop
+    - lqr
+    navigation:
+    - ekf15
+    - ekf22
+    allocation:
+    - fins
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: a3536e172f6cf9eea4f49b7bc2ca5e84f2616b9fa2ffcca4b673e622f084890b
+    row_count: 498
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 250.0
+    final_t_s: 248.51
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 5.0
+    reference_range_km: 240.0
+    reference_source: Raytheon RIM-174 ERAM public brochure + USN fact sheets
+    reference_confidence: spec_sheet
+    achieved_apogee_km: 74.171
+    achieved_range_km: 56.0
+    reference_apogee_km: 30.0
+    reference_range_km_manifest: 240.0
+    apogee_drift_pct: 147.24
+    range_drift_pct: 76.67
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-tow_lite
+  rocket_id: tow_lite
+  scenario_id: tow_lite__pitch_45
+  display_name: BGM-71 TOW (lite)
+  family: anti_tank_guided
+  capabilities:
+    guidance:
+    - clos
+    - passthrough
+    control:
+    - pid-cascade
+    navigation:
+    - truth
+    - noisy
+    allocation:
+    - fins
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: acd071ed6f49120ba263086bf60d95a322ffe1a5ffbaeae995909a0b4a8ef974
+    row_count: 86
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 180.0
+    final_t_s: 42.51
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 1.0
+    reference_range_km: 3.5
+    reference_source: Raytheon TOW-2B Aero spec sheet + US Army FM 3-22.32
+    reference_confidence: spec_sheet
+    achieved_apogee_km: 2.313
+    achieved_range_km: 6.146
+    reference_apogee_km: 0.05
+    reference_range_km_manifest: 3.5
+    apogee_drift_pct: 4525.57
+    range_drift_pct: 75.59
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-asmp_lite
+  rocket_id: asmp_lite
+  scenario_id: asmp_lite__pitch_15
+  display_name: ASMP-A (lite)
+  family: beyond_visual_range
+  capabilities:
+    guidance:
+    - pn
+    - apn
+    - ins
+    control:
+    - pid-cascade
+    navigation:
+    - ekf15
+    allocation:
+    - fins
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: facd4367e3ecc7259dccb907d555aed34344c925c3c9b8772f8424fa2bd5e975
+    row_count: 112
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 900.0
+    final_t_s: 55.51
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 100.0
+    reference_range_km: 350.0
+    reference_source: ASMP-A public spec + Janes Air-Launched Weapons
+    reference_confidence: spec_sheet
+    achieved_apogee_km: 12.433
+    achieved_range_km: 33.061
+    reference_apogee_km: 12.0
+    reference_range_km_manifest: 350.0
+    apogee_drift_pct: 3.61
+    range_drift_pct: 90.55
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0
+- id: VV-x43_lite
+  rocket_id: x43_lite
+  scenario_id: x43_lite__pitch_0
+  display_name: NASA X-43 Hyper-X (lite)
+  family: hypersonic_glide_vehicle
+  capabilities:
+    guidance:
+    - ins
+    control:
+    - h-infinity
+    navigation:
+    - ekf15
+    - ukf15
+    allocation:
+    - aero_surfaces
+  code_verification:
+    cpp_unit_test_files: 291
+    cpp_unit_test_cases: 4691
+    py_test_files: 740
+    py_test_cases: 9739
+    vitest_spec_files: 658
+    vitest_test_cases: 7467
+    playwright_e2e_files: 40
+    applies_to_this_rocket:
+    - core_cpp/tests/test_simulator.cpp
+    - core_cpp/tests/test_aerodynamics.cpp
+    - core_cpp/tests/test_atmosphere.cpp
+    - py_glue/tests/test_fleet_validate.py
+    - py_glue/tests/test_fleet_cep_parity.py
+    - py_glue/tests/test_fleet_v2_golden_parity.py
+    coverage_pct: null
+    coverage_status: deferred_to_J-R3.10.6_dashboard
+  solution_verification:
+    deterministic_sha256: 29ce119986440ba76e1a20cbbd46170bff2c0c3c0a6243a8bf376e2223f8cf7c
+    row_count: 180
+    dt_s: 0.01
+    history_min_dt_s: 0.5
+    duration_s: 900.0
+    final_t_s: 89.51
+    convergence_method: deterministic_replay
+    richardson_order: null
+    richardson_order_status: deferred_to_R3.13c
+  validation:
+    reference_cep_m: 1000.0
+    reference_range_km: 25.0
+    reference_source: NASA X-43 program (2004)
+    reference_confidence: open_literature
+    achieved_apogee_km: 30.0
+    achieved_range_km: 356.12
+    reference_apogee_km: 30.0
+    reference_range_km_manifest: 25.0
+    apogee_drift_pct: 0.0
+    range_drift_pct: 1324.48
+    strict_15pct_envelope_pass: false
+    strict_15pct_status: deferred_to_R3.13c
+    strict_15pct_blockers:
+    - export_controlled_aero_coefficients
+    - monte_carlo_target_injection (R4.0)
+  uncertainty_quantification:
+    synthetic_dispersion_test: py_glue/tests/test_fleet_cep_parity.py
+    synthetic_seeds: 10
+    synthetic_method: open_loop_ballistic_seed_perturbation
+    monte_carlo_n: null
+    cep_50_m: null
+    cep_95_m: null
+    monte_carlo_status: deferred_to_R4.0

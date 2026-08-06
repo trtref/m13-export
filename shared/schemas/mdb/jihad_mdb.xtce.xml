@@ -1,0 +1,632 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+   ============================================================================
+   GENERATED FILE — DO NOT EDIT BY HAND
+   ----------------------------------------------------------------------------
+   Source       : docs/system/MDB.yaml
+   Source SHA256: a4b89f4046fa18bf7997235fdc601580ed1d0f09923a9bb94c0895f35683e7d3
+   Generator    : tools/mdb_codegen.py
+   Re-generate  : python tools/mdb_codegen.py
+   CI gate      : python tools/mdb_codegen.py --check
+   ============================================================================
+-->
+<SpaceSystem xmlns="http://www.omg.org/spec/XTCE/20180204"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             name="jihad_mdb">
+  <TelemetryMetaData>
+    <ParameterTypeSet>
+      <FloatParameterType name="altitude_msl_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="-500.0" maxInclusive="1000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="angle_of_attack_rad_t" sizeInBits="64">
+        <UnitSet><Unit>rad</Unit></UnitSet>
+        <ValidRange minInclusive="-1.5708" maxInclusive="1.5708"/>
+      </FloatParameterType>
+      <FloatParameterType name="angular_rate_p_rps_t" sizeInBits="64">
+        <UnitSet><Unit>rad/s</Unit></UnitSet>
+        <ValidRange minInclusive="-50.0" maxInclusive="50.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="angular_rate_q_rps_t" sizeInBits="64">
+        <UnitSet><Unit>rad/s</Unit></UnitSet>
+        <ValidRange minInclusive="-50.0" maxInclusive="50.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="angular_rate_r_rps_t" sizeInBits="64">
+        <UnitSet><Unit>rad/s</Unit></UnitSet>
+        <ValidRange minInclusive="-50.0" maxInclusive="50.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="apn_gain_n_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="2.1" maxInclusive="10.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="baro_altitude_noise_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="0.1" maxInclusive="50.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="burn_time_s_t" sizeInBits="64">
+        <UnitSet><Unit>s</Unit></UnitSet>
+        <ValidRange minInclusive="0.1" maxInclusive="1000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="chamber_pressure_pa_t" sizeInBits="64">
+        <UnitSet><Unit>Pa</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="50000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="dynamic_pressure_pa_t" sizeInBits="64">
+        <UnitSet><Unit>Pa</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="5000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="ekf_measurement_noise_scalar_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.01" maxInclusive="100.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="ekf_process_noise_scalar_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.01" maxInclusive="100.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="fin_angle_cmd_rad_t" sizeInBits="64">
+        <UnitSet><Unit>rad</Unit></UnitSet>
+        <ValidRange minInclusive="-0.5236" maxInclusive="0.5236"/>
+      </FloatParameterType>
+      <IntegerParameterType name="flight_phase_t" sizeInBits="64">
+        <UnitSet><Unit>enum</Unit></UnitSet>
+        <ValidRange minInclusive="0" maxInclusive="255"/>
+      </IntegerParameterType>
+      <FloatParameterType name="gimbal_pitch_cmd_rad_t" sizeInBits="64">
+        <UnitSet><Unit>rad</Unit></UnitSet>
+        <ValidRange minInclusive="-0.1745" maxInclusive="0.1745"/>
+      </FloatParameterType>
+      <FloatParameterType name="gimbal_yaw_cmd_rad_t" sizeInBits="64">
+        <UnitSet><Unit>rad</Unit></UnitSet>
+        <ValidRange minInclusive="-0.1745" maxInclusive="0.1745"/>
+      </FloatParameterType>
+      <FloatParameterType name="gps_position_noise_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="0.1" maxInclusive="100.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="imu_accel_noise_density_mps2_sqrthz_t" sizeInBits="64">
+        <UnitSet><Unit>m/s^2/sqrt(Hz)</Unit></UnitSet>
+        <ValidRange minInclusive="1e-06" maxInclusive="1.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="imu_gyro_noise_density_rps_sqrthz_t" sizeInBits="64">
+        <UnitSet><Unit>rad/s/sqrt(Hz)</Unit></UnitSet>
+        <ValidRange minInclusive="1e-07" maxInclusive="0.01"/>
+      </FloatParameterType>
+      <FloatParameterType name="isp_sea_level_s_t" sizeInBits="64">
+        <UnitSet><Unit>s</Unit></UnitSet>
+        <ValidRange minInclusive="50.0" maxInclusive="450.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="isp_vacuum_s_t" sizeInBits="64">
+        <UnitSet><Unit>s</Unit></UnitSet>
+        <ValidRange minInclusive="50.0" maxInclusive="500.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="launch_latitude_deg_t" sizeInBits="64">
+        <UnitSet><Unit>deg</Unit></UnitSet>
+        <ValidRange minInclusive="-90.0" maxInclusive="90.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="launch_longitude_deg_t" sizeInBits="64">
+        <UnitSet><Unit>deg</Unit></UnitSet>
+        <ValidRange minInclusive="-180.0" maxInclusive="180.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="lqr_q_scalar_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.1" maxInclusive="10.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="lqr_r_scalar_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.1" maxInclusive="10.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="mach_number_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="30.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="mass_dry_kg_t" sizeInBits="64">
+        <UnitSet><Unit>kg</Unit></UnitSet>
+        <ValidRange minInclusive="0.1" maxInclusive="1000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="mass_propellant_kg_t" sizeInBits="64">
+        <UnitSet><Unit>kg</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="1000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="mass_total_kg_t" sizeInBits="64">
+        <UnitSet><Unit>kg</Unit></UnitSet>
+        <ValidRange minInclusive="0.1" maxInclusive="2000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="pid_inner_kp_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="30.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="pid_kd_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="5.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="pid_ki_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="5.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="pid_outer_kp_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="10.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="pn_gain_n_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="2.1" maxInclusive="10.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="position_down_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="-200000.0" maxInclusive="200000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="position_east_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="-10000000.0" maxInclusive="10000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="position_north_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="-10000000.0" maxInclusive="10000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="propellant_remaining_kg_t" sizeInBits="64">
+        <UnitSet><Unit>kg</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="1000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="quaternion_w_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="-1.0" maxInclusive="1.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="quaternion_x_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="-1.0" maxInclusive="1.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="quaternion_y_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="-1.0" maxInclusive="1.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="quaternion_z_t" sizeInBits="64">
+        <UnitSet><Unit>dimensionless</Unit></UnitSet>
+        <ValidRange minInclusive="-1.0" maxInclusive="1.0"/>
+      </FloatParameterType>
+      <IntegerParameterType name="scheduler.control_rate_hz_t" sizeInBits="64">
+        <UnitSet><Unit>Hz</Unit></UnitSet>
+        <ValidRange minInclusive="250" maxInclusive="250"/>
+      </IntegerParameterType>
+      <IntegerParameterType name="scheduler.guidance_rate_hz_t" sizeInBits="64">
+        <UnitSet><Unit>Hz</Unit></UnitSet>
+        <ValidRange minInclusive="10" maxInclusive="200"/>
+      </IntegerParameterType>
+      <IntegerParameterType name="scheduler.health_rate_hz_t" sizeInBits="64">
+        <UnitSet><Unit>Hz</Unit></UnitSet>
+        <ValidRange minInclusive="1" maxInclusive="100"/>
+      </IntegerParameterType>
+      <IntegerParameterType name="scheduler.nav_rate_hz_t" sizeInBits="64">
+        <UnitSet><Unit>Hz</Unit></UnitSet>
+        <ValidRange minInclusive="1000" maxInclusive="1000"/>
+      </IntegerParameterType>
+      <IntegerParameterType name="scheduler.telemetry_rate_hz_t" sizeInBits="64">
+        <UnitSet><Unit>Hz</Unit></UnitSet>
+        <ValidRange minInclusive="1" maxInclusive="200"/>
+      </IntegerParameterType>
+      <FloatParameterType name="sideslip_angle_rad_t" sizeInBits="64">
+        <UnitSet><Unit>rad</Unit></UnitSet>
+        <ValidRange minInclusive="-1.5708" maxInclusive="1.5708"/>
+      </FloatParameterType>
+      <FloatParameterType name="speed_mps_t" sizeInBits="64">
+        <UnitSet><Unit>m/s</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="15000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="target_altitude_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="-500.0" maxInclusive="100000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="target_latitude_deg_t" sizeInBits="64">
+        <UnitSet><Unit>deg</Unit></UnitSet>
+        <ValidRange minInclusive="-90.0" maxInclusive="90.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="target_longitude_deg_t" sizeInBits="64">
+        <UnitSet><Unit>deg</Unit></UnitSet>
+        <ValidRange minInclusive="-180.0" maxInclusive="180.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="throttle_cmd_pct_t" sizeInBits="64">
+        <UnitSet><Unit>percent</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="100.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="thrust_nominal_n_t" sizeInBits="64">
+        <UnitSet><Unit>N</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="100000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="thrust_vacuum_n_t" sizeInBits="64">
+        <UnitSet><Unit>N</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="100000000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="vehicle_diameter_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="0.01" maxInclusive="10.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="vehicle_length_m_t" sizeInBits="64">
+        <UnitSet><Unit>m</Unit></UnitSet>
+        <ValidRange minInclusive="0.05" maxInclusive="100.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="vehicle_reference_area_m2_t" sizeInBits="64">
+        <UnitSet><Unit>m^2</Unit></UnitSet>
+        <ValidRange minInclusive="0.0" maxInclusive="100.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="velocity_down_mps_t" sizeInBits="64">
+        <UnitSet><Unit>m/s</Unit></UnitSet>
+        <ValidRange minInclusive="-10000.0" maxInclusive="10000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="velocity_east_mps_t" sizeInBits="64">
+        <UnitSet><Unit>m/s</Unit></UnitSet>
+        <ValidRange minInclusive="-10000.0" maxInclusive="10000.0"/>
+      </FloatParameterType>
+      <FloatParameterType name="velocity_north_mps_t" sizeInBits="64">
+        <UnitSet><Unit>m/s</Unit></UnitSet>
+        <ValidRange minInclusive="-10000.0" maxInclusive="10000.0"/>
+      </FloatParameterType>
+    </ParameterTypeSet>
+    <ParameterSet>
+      <Parameter name="altitude_msl_m" parameterTypeRef="altitude_msl_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Altitude above mean sea level.</LongDescription>
+      </Parameter>
+      <Parameter name="angle_of_attack_rad" parameterTypeRef="angle_of_attack_rad_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Aerodynamic angle of attack.</LongDescription>
+      </Parameter>
+      <Parameter name="angular_rate_p_rps" parameterTypeRef="angular_rate_p_rps_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Body roll rate.</LongDescription>
+      </Parameter>
+      <Parameter name="angular_rate_q_rps" parameterTypeRef="angular_rate_q_rps_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Body pitch rate.</LongDescription>
+      </Parameter>
+      <Parameter name="angular_rate_r_rps" parameterTypeRef="angular_rate_r_rps_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Body yaw rate.</LongDescription>
+      </Parameter>
+      <Parameter name="apn_gain_n" parameterTypeRef="apn_gain_n_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Augmented PN gain N (with target-acceleration compensation). Lower bound 2.1: N &gt; 2 strictly required (same convergence condition as PN — APN shares the homing-loop characteristic polynomial).</LongDescription>
+      </Parameter>
+      <Parameter name="baro_altitude_noise_m" parameterTypeRef="baro_altitude_noise_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Barometric altitude 1-σ noise.</LongDescription>
+      </Parameter>
+      <Parameter name="burn_time_s" parameterTypeRef="burn_time_s_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Total powered-flight burn time.</LongDescription>
+      </Parameter>
+      <Parameter name="chamber_pressure_pa" parameterTypeRef="chamber_pressure_pa_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="A"/>
+        </AliasSet>
+        <LongDescription>Combustion chamber pressure.</LongDescription>
+      </Parameter>
+      <Parameter name="dynamic_pressure_pa" parameterTypeRef="dynamic_pressure_pa_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Dynamic pressure (½ρv²).</LongDescription>
+      </Parameter>
+      <Parameter name="ekf_measurement_noise_scalar" parameterTypeRef="ekf_measurement_noise_scalar_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>EKF measurement-noise covariance (R) multiplier.</LongDescription>
+      </Parameter>
+      <Parameter name="ekf_process_noise_scalar" parameterTypeRef="ekf_process_noise_scalar_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>EKF process-noise covariance (Q) multiplier.</LongDescription>
+      </Parameter>
+      <Parameter name="fin_angle_cmd_rad" parameterTypeRef="fin_angle_cmd_rad_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="A"/>
+        </AliasSet>
+        <LongDescription>Commanded fin deflection (±30°).</LongDescription>
+      </Parameter>
+      <Parameter name="flight_phase" parameterTypeRef="flight_phase_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Flight phase enum (0=SAFE_ON_PAD, 1=PREFLIGHT, 2=ARMED, 3=LAUNCH, 4=POWERED_ASCENT, 5=BURNOUT, 6=COAST_ASCENT, 7=NEAR_SPACE_ASCENT, 8=EXOATM_COAST, 9=APOGEE, 10=MIDCOURSE, 11=TERMINAL, 12=IMPACT_PREP, 13=IMPACT, 14=MISSION_COMPLETE, 255=SAFE_MODE).</LongDescription>
+      </Parameter>
+      <Parameter name="gimbal_pitch_cmd_rad" parameterTypeRef="gimbal_pitch_cmd_rad_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="A"/>
+        </AliasSet>
+        <LongDescription>Commanded TVC pitch gimbal angle (±10°).</LongDescription>
+      </Parameter>
+      <Parameter name="gimbal_yaw_cmd_rad" parameterTypeRef="gimbal_yaw_cmd_rad_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="A"/>
+        </AliasSet>
+        <LongDescription>Commanded TVC yaw gimbal angle (±10°).</LongDescription>
+      </Parameter>
+      <Parameter name="gps_position_noise_m" parameterTypeRef="gps_position_noise_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>GPS 1-σ horizontal position noise.</LongDescription>
+      </Parameter>
+      <Parameter name="imu_accel_noise_density_mps2_sqrthz" parameterTypeRef="imu_accel_noise_density_mps2_sqrthz_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Accelerometer noise density.</LongDescription>
+      </Parameter>
+      <Parameter name="imu_gyro_noise_density_rps_sqrthz" parameterTypeRef="imu_gyro_noise_density_rps_sqrthz_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Gyroscope noise density.</LongDescription>
+      </Parameter>
+      <Parameter name="isp_sea_level_s" parameterTypeRef="isp_sea_level_s_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Sea-level specific impulse.</LongDescription>
+      </Parameter>
+      <Parameter name="isp_vacuum_s" parameterTypeRef="isp_vacuum_s_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Vacuum specific impulse.</LongDescription>
+      </Parameter>
+      <Parameter name="launch_latitude_deg" parameterTypeRef="launch_latitude_deg_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Launch site geodetic latitude.</LongDescription>
+      </Parameter>
+      <Parameter name="launch_longitude_deg" parameterTypeRef="launch_longitude_deg_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Launch site geodetic longitude.</LongDescription>
+      </Parameter>
+      <Parameter name="lqr_q_scalar" parameterTypeRef="lqr_q_scalar_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>LQR state-cost matrix multiplier (Q := q_scalar · Q_baseline).</LongDescription>
+      </Parameter>
+      <Parameter name="lqr_r_scalar" parameterTypeRef="lqr_r_scalar_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>LQR control-cost matrix multiplier (R := r_scalar · R_baseline).</LongDescription>
+      </Parameter>
+      <Parameter name="mach_number" parameterTypeRef="mach_number_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Instantaneous Mach number.</LongDescription>
+      </Parameter>
+      <Parameter name="mass_dry_kg" parameterTypeRef="mass_dry_kg_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Dry mass (no propellant, no payload).</LongDescription>
+      </Parameter>
+      <Parameter name="mass_propellant_kg" parameterTypeRef="mass_propellant_kg_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Total propellant mass at launch.</LongDescription>
+      </Parameter>
+      <Parameter name="mass_total_kg" parameterTypeRef="mass_total_kg_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Instantaneous total mass (dry + propellant_remaining).</LongDescription>
+      </Parameter>
+      <Parameter name="pid_inner_kp" parameterTypeRef="pid_inner_kp_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>PID cascade inner-loop rate proportional gain (rad/(rad/s)).</LongDescription>
+      </Parameter>
+      <Parameter name="pid_kd" parameterTypeRef="pid_kd_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>PID derivative damping gain.</LongDescription>
+      </Parameter>
+      <Parameter name="pid_ki" parameterTypeRef="pid_ki_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>PID integrator gain (anti-windup clamped externally).</LongDescription>
+      </Parameter>
+      <Parameter name="pid_outer_kp" parameterTypeRef="pid_outer_kp_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>PID cascade outer-loop attitude proportional gain (rad/rad).</LongDescription>
+      </Parameter>
+      <Parameter name="pn_gain_n" parameterTypeRef="pn_gain_n_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Proportional Navigation gain N (3-5 typical for tactical missiles, Zarchan §8). Lower bound 2.1: N &gt; 2 strictly required for loop convergence (Zarchan Ch.6).</LongDescription>
+      </Parameter>
+      <Parameter name="position_down_m" parameterTypeRef="position_down_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Position in NED frame, down component (negative = altitude).</LongDescription>
+      </Parameter>
+      <Parameter name="position_east_m" parameterTypeRef="position_east_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Position in NED frame, east component.</LongDescription>
+      </Parameter>
+      <Parameter name="position_north_m" parameterTypeRef="position_north_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Position in NED frame, north component.</LongDescription>
+      </Parameter>
+      <Parameter name="propellant_remaining_kg" parameterTypeRef="propellant_remaining_kg_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Remaining propellant mass.</LongDescription>
+      </Parameter>
+      <Parameter name="quaternion_w" parameterTypeRef="quaternion_w_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Body→NED Hamilton quaternion, scalar component.</LongDescription>
+      </Parameter>
+      <Parameter name="quaternion_x" parameterTypeRef="quaternion_x_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Body→NED Hamilton quaternion, x component.</LongDescription>
+      </Parameter>
+      <Parameter name="quaternion_y" parameterTypeRef="quaternion_y_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Body→NED Hamilton quaternion, y component.</LongDescription>
+      </Parameter>
+      <Parameter name="quaternion_z" parameterTypeRef="quaternion_z_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Body→NED Hamilton quaternion, z component.</LongDescription>
+      </Parameter>
+      <Parameter name="scheduler.control_rate_hz" parameterTypeRef="scheduler.control_rate_hz_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Control task cadence. Engineering-fixed to the production deadline and nav handoff contract.</LongDescription>
+      </Parameter>
+      <Parameter name="scheduler.guidance_rate_hz" parameterTypeRef="scheduler.guidance_rate_hz_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Expert guidance-task cadence consumed by the simulator rate scheduler and the board task registrar.</LongDescription>
+      </Parameter>
+      <Parameter name="scheduler.health_rate_hz" parameterTypeRef="scheduler.health_rate_hz_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Expert health-monitoring cadence delivered in the signed FlightGncPackage to the board registrar.</LongDescription>
+      </Parameter>
+      <Parameter name="scheduler.nav_rate_hz" parameterTypeRef="scheduler.nav_rate_hz_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Navigation task cadence. Engineering-fixed to the production IMU/seqlock contract.</LongDescription>
+      </Parameter>
+      <Parameter name="scheduler.telemetry_rate_hz" parameterTypeRef="scheduler.telemetry_rate_hz_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Expert flight-telemetry cadence delivered in the signed FlightGncPackage to the board registrar.</LongDescription>
+      </Parameter>
+      <Parameter name="sideslip_angle_rad" parameterTypeRef="sideslip_angle_rad_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Sideslip angle (β).</LongDescription>
+      </Parameter>
+      <Parameter name="speed_mps" parameterTypeRef="speed_mps_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Speed magnitude (||v||).</LongDescription>
+      </Parameter>
+      <Parameter name="target_altitude_m" parameterTypeRef="target_altitude_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Target altitude above mean sea level.</LongDescription>
+      </Parameter>
+      <Parameter name="target_latitude_deg" parameterTypeRef="target_latitude_deg_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Target geodetic latitude.</LongDescription>
+      </Parameter>
+      <Parameter name="target_longitude_deg" parameterTypeRef="target_longitude_deg_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Target geodetic longitude.</LongDescription>
+      </Parameter>
+      <Parameter name="throttle_cmd_pct" parameterTypeRef="throttle_cmd_pct_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="A"/>
+        </AliasSet>
+        <LongDescription>Commanded engine throttle.</LongDescription>
+      </Parameter>
+      <Parameter name="thrust_nominal_n" parameterTypeRef="thrust_nominal_n_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="A"/>
+        </AliasSet>
+        <LongDescription>Instantaneous engine thrust magnitude.</LongDescription>
+      </Parameter>
+      <Parameter name="thrust_vacuum_n" parameterTypeRef="thrust_vacuum_n_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Vacuum thrust rating (motor design value).</LongDescription>
+      </Parameter>
+      <Parameter name="vehicle_diameter_m" parameterTypeRef="vehicle_diameter_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Vehicle reference body diameter.</LongDescription>
+      </Parameter>
+      <Parameter name="vehicle_length_m" parameterTypeRef="vehicle_length_m_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Vehicle total length (nose tip to base).</LongDescription>
+      </Parameter>
+      <Parameter name="vehicle_reference_area_m2" parameterTypeRef="vehicle_reference_area_m2_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Aerodynamic reference area (defaults to π·(D/2)²).</LongDescription>
+      </Parameter>
+      <Parameter name="velocity_down_mps" parameterTypeRef="velocity_down_mps_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Velocity in NED frame, down component.</LongDescription>
+      </Parameter>
+      <Parameter name="velocity_east_mps" parameterTypeRef="velocity_east_mps_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Velocity in NED frame, east component.</LongDescription>
+      </Parameter>
+      <Parameter name="velocity_north_mps" parameterTypeRef="velocity_north_mps_t">
+        <AliasSet>
+          <Alias nameSpace="dal" alias="B"/>
+        </AliasSet>
+        <LongDescription>Velocity in NED frame, north component.</LongDescription>
+      </Parameter>
+    </ParameterSet>
+  </TelemetryMetaData>
+</SpaceSystem>

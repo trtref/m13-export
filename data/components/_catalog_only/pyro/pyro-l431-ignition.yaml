@@ -1,0 +1,24 @@
+schema_version: 1
+id: pyro-l431-ignition
+category: pyro
+name: L431 ignition interface
+mass_g: 0.0
+catalog_status: prototyped
+physical_validation_level: catalog_only
+evidence_ref: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+stats:
+  interface: FDCAN
+  interface_standard: ISO-11898-2
+  board_bus: FDCAN2
+  bitrate_bps: 250000
+  can_frame_format: classic_can_2_0a
+  command_can_id: "0x201"
+  response_protocol: none
+  continuity_feedback: none
+  independent_arm_interlock: not_evidenced
+  actuation_authority: blocked
+notes: >-
+  Donor bench observed output-line changes under owner supervision, but the
+  command-only protocol supplies no acknowledgement, continuity feedback, or
+  independent arm interlock. The physical FDCAN2 route is catalogued; m13
+  runtime actuation remains deliberately unavailable.

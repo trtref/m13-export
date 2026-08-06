@@ -1,0 +1,38 @@
+# J-R11.x — Product-card marketing copy for tomahawk_lite (BGM-109 Tomahawk).
+# Open-literature sources: US Navy Fact File + Raytheon/RTX public product
+# page + Wikipedia BGM-109 + USNI News Block V reporting. English-only per
+# the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Long-range subsonic land-attack cruise missile family. Sea-skimming
+  terrain-following profile guided by GPS/INS in cruise + DSMAC scene
+  matching for terminal fix. Deployed from US Navy surface ships,
+  submarines, and selected NATO partners; Block V Maritime variant
+  re-introduces an anti-ship capability against surface combatants.
+
+mission_capabilities:
+  - "Standoff land-attack from 50 to 1,600 km"
+  - "Sea-skimming and terrain-following profile minimises radar exposure"
+  - "GPS-denied terminal phase via DSMAC scene matching"
+  - "Day, night, and all-weather precision strike against fixed targets"
+  - "Pop-up profile for target overflight and top-down attack"
+  - "Vertical Launch System (VLS) compatible — Mk 41 / Mk 57"
+  - "Block V two-way datalink for in-flight retargeting"
+
+potential_targets:
+  - "Hardened command-and-control bunkers"
+  - "Surface-to-air missile batteries and air-defence sites"
+  - "Naval port facilities and fuel depots"
+  - "Communication nodes and radar installations"
+  - "Anti-ship variant: surface combatants and high-value naval targets"
+  - "Power infrastructure (electrical, rail, water)"
+
+notes: |
+  Public open-literature representation. Real Tomahawk variants
+  (Block IV, V, V/Va) differ in seeker, datalink, warhead, and
+  range envelope. Marketing copy reflects published US Navy and
+  Raytheon/RTX capability claims (open literature only).

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Cross-Stage Coupling Checker (N7 / SR-UX-041).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: cross_stage_coupling
+display_name: "Cross-Stage Coupling Checker (N7 / SR-UX-041)"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/design/cross_stage_coupling.cpp
+
+transitive_deps:
+  - path: core_cpp/src/design/static_margin.cpp
+    category: design_only
+  - path: core_cpp/src/design/tw_ratio.cpp
+    category: design_only
+  - path: core_cpp/src/design/ballistic_estimator.cpp
+    category: design_only
+  - path: core_cpp/src/design/actuator_sizing.cpp
+    category: design_only
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Cross-stage parameter coupling analysis for multi-stage rocket design wizard.

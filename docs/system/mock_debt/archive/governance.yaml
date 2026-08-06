@@ -1,0 +1,2632 @@
+schema_version: 2
+registry_type: mock_debt_shard
+lifecycle: archive
+domain: governance
+entries:
+- id: acceptance-coverage-pending-dynamic-inversion
+  kind: acceptance_coverage_pending
+  controller: dynamic-inversion
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Already done in `test_angular_accel_controller_kind`
+
+    (`py_glue/tests/test_run_endpoint_acceptance.py:262-286` — xfail LIFTED
+
+    2026-06-02 in J-R7.10.2-INDI: the canonical-plant override raised
+
+    `omega_dot_cutoff_hz` 50 → 500 Hz so the LPF phase-lag matches the
+
+    2 kHz harness sample rate, bringing OS from 176.97% → 20.77%). Posts
+
+    `control_backend="dynamic-inversion"`, asserts `command_kind ==
+
+    "angular_accel"` (Rule #36 honesty — INDI commands rate, not attitude),
+
+    iterates all 8 `_CANONICAL` fields, enforces ALL 5 Jackson §VII
+
+    thresholds: GM=40 dB, PM=146°, OS=21%, SS=0.01%, CC=0%. Pure tuning
+
+    fix (no structural integral-action gap — INDI''s incremental update
+
+    provides implicit integral action). `pytest -k "angular_accel"` →
+
+    1 passed. Sibling `robustness-waiver-dynamic-inversion` closed in
+
+    the same sweep.
+
+    '
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: acceptance-coverage-pending-h-infinity
+  kind: acceptance_coverage_pending
+  controller: h-infinity
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Already done in `test_h_infinity_attitude_populates_acceptance`
+
+    (`py_glue/tests/test_run_endpoint_acceptance.py:174-194` — wired in
+
+    J-R7.10.2-HINF but the MOCK_DEBT entry was never flipped). Posts
+
+    `control_backend="h-infinity"`, asserts `command_kind == "attitude"`,
+
+    iterates all 8 `_CANONICAL` fields, enforces ALL 5 Jackson §VII
+
+    thresholds. `pytest -k "h_infinity"` → 1 passed. Sibling
+
+    `robustness-waiver-h-infinity` closed in the same sweep.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: acceptance-coverage-pending-linear-mpc
+  kind: acceptance_coverage_pending
+  controller: linear-mpc
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Already done in `test_linear_mpc_attitude_populates_acceptance`
+
+    (`py_glue/tests/test_run_endpoint_acceptance.py:229-252` — wired in
+
+    J-R7.10.2-CASCADE-DURATION-FIX, xfail LIFTED 2026-06-02 after the
+
+    canonical override sized the prediction window + harness duration to
+
+    the plant time scale (design_dt=0.05, horizon=5, harness_duration=40s).
+
+    ALL 5 Jackson §VII gates now pass: GM=40 dB, PM=98°, OS=0%, SS=0.13%,
+
+    CC=0%. `pytest -k "linear_mpc"` → 1 passed. Sibling
+
+    `robustness-waiver-linear-mpc` closed in the same sweep.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: acceptance-coverage-pending-lqr
+  kind: acceptance_coverage_pending
+  controller: lqr
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Already done in `test_lqr_attitude_populates_acceptance`
+
+    (`py_glue/tests/test_run_endpoint_acceptance.py:153-171` — wired in
+
+    J-R7.10.2-LQR but the MOCK_DEBT entry was never flipped). The test:
+
+    (a) posts `control_backend="lqr"` against the canonical attitude
+
+    target_pose, (b) asserts `command_kind == "attitude"`, (c) iterates
+
+    all 8 `_CANONICAL` fields + asserts finite, (d) enforces ALL 5
+
+    Jackson §VII thresholds (GM≥6 dB, PM≥30°, OS≤30%, SS≤5%, CC≤10%).
+
+    `pytest tests/test_run_endpoint_acceptance.py -k "lqr"` → 1 passed.
+
+    Sibling `robustness-waiver-lqr` is closed in the same sweep.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: acceptance-coverage-pending-sliding-mode-control
+  kind: acceptance_coverage_pending
+  controller: sliding-mode-control
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Already done in `test_sliding_mode_control_attitude_populates_acceptance`
+
+    (`py_glue/tests/test_run_endpoint_acceptance.py:197-220` — wired in
+
+    J-R7.10.2-SMC but the MOCK_DEBT entry was never flipped). Posts
+
+    `control_backend="sliding-mode-control"`, asserts `command_kind ==
+
+    "attitude"`, iterates all 8 `_CANONICAL` fields, enforces ALL 5 Jackson
+
+    §VII thresholds (SMC''s linearised describing function is what
+
+    `compute_generic_acceptance` characterises; nonlinear switching is a
+
+    separate Rule #19 baseline). `pytest -k "sliding_mode"` → 1 passed.
+
+    Sibling `robustness-waiver-sliding-mode-control` closed in the same sweep.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: acceptance-default-below-threshold-dynamic-inversion
+  kind: historical_paper_trail
+  controller: dynamic-inversion
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.2-INDI
+  closure_summary: "✅ CLOSED 2026-06-02 (J-R7.10.2-INDI — Tier C closure #3, ~30 min).\nRoot-cause diagnosis\
+    \ on the canonical pitch plant: the INDI default\n`omega_dot_cutoff_hz=50` (in `IndiAutopilotParams`)\
+    \ is tuned for\nthe real-actuator bandwidth regime, but the canonical pitch plant\nis a PURE INTEGRATOR\
+    \ sampled at the 2 kHz harness rate (dt=0.0005s).\nThe 50 Hz LPF introduces ~12 ms phase-lag, which\
+    \ causes the\nincremental Sieberling update `moment += G⁺·(ν_cmd − ω̇_meas)` to\novershoot by 177%\
+    \ before the lagged measurement catches up.\nRESOLUTION: raise the LPF cutoff to 500 Hz (well within\
+    \ the 1 kHz\nNyquist limit of the harness) in the canonical-plant override\n`acceptance.py::_acceptance_fields`.\
+    \ Production defaults\nUNCHANGED (real actuators still benefit from the 50 Hz LPF).\nResult before/after:\n\
+    \  GM:  40.00 dB →  40.00 dB (✓ unchanged)\n  PM:  83.09°  → 146.41°   (✓ +63° margin)\n  OS: 176.97%\
+    \  →  20.77%   (✓ FIXED — was the only failing gate)\n  SS:   0.01%  →   0.01%   (✓ unchanged — implicit\
+    \ integral action)\n  CC:   0.00%  →   0.00%   (✓ unchanged)\n4/5 → **5/5 gates pass**. UNLIKE pid-cascade\
+    \ + linear-mpc (which\nboth have STRUCTURAL integral-action gaps), INDI's incremental\nupdate IS its\
+    \ own integral form — once LPF phase-lag is corrected,\ntracking is perfect. **No architectural follow-up\
+    \ needed.** The\n`pytest.mark.xfail` was LIFTED in this commit; the test now passes\nlive. Total xfailed\
+    \ acceptance tests for attitude-family\ncontrollers: was 3 (pid-cascade, linear-mpc, INDI) → now 2\n\
+    (pid-cascade and linear-mpc only — both still pending their\nrespective J-R7.10.2-*-ARCH architectural\
+    \ sessions for SS).\n"
+  references:
+  - py_glue/tests/test_run_endpoint_acceptance.py::test_angular_accel_controller_kind
+  - py_glue/m13_py/server/acceptance.py::_ANGULAR_ACCEL_CONTROLLERS
+  cross_pattern_insight: 'PID-cascade + LMPC are STRUCTURAL gaps (missing integral state)
+
+    requiring architectural sessions; INDI was a TUNING gap (LPF
+
+    phase-lag mismatch). The unified Tier C analysis surfaced TWO
+
+    distinct fault families: (1) "missing integral on attitude error"
+
+    (PID/LMPC architectural) and (2) "LPF phase-lag mismatched to
+
+    harness sample rate" (INDI tuning). The same Rule #34 canonical-
+
+    override pattern resolves both classes for the acceptance test,
+
+    but only INDI''s gap closes fully without a follow-up.
+
+    '
+  added_in: J-R7.10.1-ENF-TIER-B (2026-06-02)
+  closed_in: J-R7.10.2-INDI (2026-06-02)
+  dal: B
+  remove_by_session: J-R7.10.2-INDI
+  tracker: PENDING_PLAN.md::J-R7.10.2
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: advanced-controller-no-accel-to-attitude-adapter
+  kind: closed
+  location: core_cpp/include/jihad/gnc/accel_to_attitude_autopilot.hpp
+  pattern: M_body = J·v + ω×(J·ω)  (SMC); quat_from_body_x (adapter)
+  blocker: 'CLOSED (J-R7.CH7.SMC-REW 2026-07-01). All four attitude regulators
+
+    (LQR / linear-MPC / H∞ / SMC) now intercept on the validated Qabthah1
+
+    boresight geometry [1500,0,-450] via the accel→attitude adapter. The
+
+    SMC layer-2 closure was the last open item: the law was reformulated
+
+    as an EQUIVALENT CONTROL on the nominal rate plant
+
+    (v = −Λ·ω − K·sat(s/Φ) − η·s, rad/s²) with body moment
+
+    M_body = J·v + ω×(J·ω) so the runner''s Euler equation recovers ω̇ = v
+
+    on the real plant — Slotine-Li §7.5; Sanner-Slotine 1992.
+
+    Pre-rewire symptom (J-R7.SLICE-QABTHAH1.5): LQR/SMC/H∞/LMPC all MISS
+
+    on STABLE Qabthah1 (1500 m, PN + fins, auto-aim): lqr 72 m,
+
+    linear-mpc 22 m, sliding-mode-control 319 m, h-infinity 66 m,
+
+    dynamic-inversion 246 m; three-loop 3.5 m + pid-cascade 2.9 m HIT.
+
+    Post-closure: linear-mpc 1.9 m, h-infinity 3.4 m,
+
+    sliding-mode-control 3.3 m HIT (lqr is an unrelated xfail — see
+
+    lqr-design-from-aero-program-handoff-divergence for the
+
+    program-owned handoff transient).
+
+    '
+  rationale: "Not a lie/fake (each controller is distinct + stabilising; adaptive is\ncorrectly rejected\
+    \ 422).\nLAYER 1 (the accel→attitude adapter) — DONE (J-R7.SLICE-QABTHAH1.6):\nAccelToAttitudeAutopilot\
+    \ (core_cpp/include/jihad/gnc/) wraps LQR/SMC/H∞/MPC\nand applies the SAME quat_from_body_x(accel_cmd_ned,\
+    \ nav.quat) conversion\nPIDCascade uses (Rule #23), so they now CONSUME PN's command (measured:\n\
+    LQR 72→34 m, H∞ 66→27 m in the auto-aimed case — they steer instead of\nholding). Regression-clean\
+    \ (r33 matrix + acceptance, 147 tests).\nLAYER 2 (per-controller gain tuning):\n  - LQR — DONE (J-R7.CH7.16):\
+    \ controls_design.design_lqr rebuilds (A,B,Q,R)\n    from the airframe's REAL inertia + aero (Rule\
+    \ #18/#23, reuses\n    extract_airframe) with a REGULATOR→TRACKER weighting (rate penalty\n    q_rate=0.1\
+    \ ≪ q_attitude=2). INTERCEPTS 8.2 m (validated geometry).\n  - linear-MPC — DONE (J-R7.CH7.17): design_linear_mpc\
+    \ reuses the SAME\n    airframe-matched (A,B) + tracker Q/R + real-authority moment_max (the\n   \
+    \ {0.5,5,5} cap saturated the QP box bounds). INTERCEPTS 4.7 m and is the\n    MOST robust of the\
+    \ family (1500 cross 11.9 m, 2000 bore 3.6 m).\n  - H∞ — DONE (J-R7.CH7.17): design_hinf re-runs the\
+    \ LQG/LTR synthesis\n    (jihad::design::design_lqg_ltr, Python-exposed) on the airframe-matched\n\
+    \    plant with the tracker Q_lqr + r_scale=0.05. INTERCEPTS 1.0 m bore +\n    7.9 m cross (hits both).\n\
+    \    All three wired via build_chain_for_request(preset=…) →\n    _make_attitude_designed; legacy\
+    \ make_default kept when the operator\n    pins gains OR the airframe is not designable (Rule #13\
+    \ visible fallback,\n    logged). Aero static stiffness M_α NOT modelled (α≈δθ invalid → 78 m).\n\
+    \    Test: test_linear_attitude_controllers_design_from_aero_intercept.\n  - SMC — DONE (J-R7.CH7.SMC-REW\
+    \ 2026-07-01): the C++ SMC law was\n    reformulated as an equivalent control on the nominal rate\
+    \ plant,\n    then emitted M_body = J·v + ω×(J·ω) so the runner's Euler equation\n    recovers ω̇\
+    \ = v on the real plant (Slotine-Li §7.5; Sanner-Slotine\n    1992). design_smc sets J from the airframe's\
+    \ real inertia tensor\n    + sizes K, η in rad/s² (the law's natural units) + keeps the fin\n    authority\
+    \ only in moment_max. INTERCEPTS 3.3 m boresight (was 319 m).\n    The factory also restores J on\
+    \ the operator-pinned path (Rule #15 —\n    same debt closed across both paths). Cross-range still\
+    \ misses — the\n    accel→attitude adapter transient overshoot (lqr-design-from-aero-\n    program-handoff-divergence\
+    \ — affects the LINEAR family too). Test:\n    test_linear_attitude_controllers_design_from_aero_intercept[\n\
+    \    sliding-mode-control].\nLAYER 0 (conversion large-off-boresight) — KNOWN: quat_from_body_x mis-\n\
+    steers for a large initial off-boresight (affects PIDCascade too, NOT\nintroduced by the adapter;\
+    \ the launch auto-aim masks it in the normal\nflow). Until layers 0+2 close, three-loop / pid-cascade\
+    \ remain the\nrecommended intercepting controllers.\n"
+  remove_by_session: CLOSED 2026-07-01 (J-R7.CH7.SMC-REW) — all four attitude controllers (LQR / linear-MPC
+    / H∞ / SMC) intercept on the validated Qabthah1 boresight geometry. The remaining cross-range gap
+    is the accel→attitude adapter transient (lqr-design-from-aero-program-handoff- divergence) — separate
+    debt.
+  added_in: J-R7.SLICE-QABTHAH1.5 (2026-06-01); layer 1 adapter J-R7.SLICE-QABTHAH1.6; layer 2 LQR J-R7.CH7.16;
+    layer 2 MPC+H-inf J-R7.CH7.17; layer 2 SMC J-R7.CH7.SMC-REW (2026-07-01)
+  closed_in: J-R7.CH7.SMC-REW (2026-07-01)
+  closure_evidence:
+  - py_glue/tests/test_qabthah1_mission_journey.py::test_linear_attitude_controllers_design_from_aero_intercept
+  - core_cpp/tests/test_sliding_mode_controller.cpp::SlidingModeController.RealInertiaClosedLoopConverges
+  dal: B
+  status: closed
+  migration_incomplete_fields:
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+- id: baseline-missing-gnc-registry
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/registry.cpp
+  owner: GNC maintainer
+  remove_by_session: never
+  blocker: Plumbing file — duplicate of algorithm_registrations.cpp scope.
+  rationale: 'Algorithm registry — pure dispatch wiring. Anchored implicitly
+
+    via the individual algorithms it registers.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: B
+- id: catalog-source-of-truth-unverified
+  kind: volatile_evidence
+  file: tools/check_rocket_ssot.py
+  pattern: check_rocket_ssot.py guards paths only (0 hits for sha256|integrity|hash|checksum); index.json
+    has 0 hash fields
+  status: closed
+  closed_in: J-R7.RULE68.1 (2026-06-04)
+  rationale: "✅ CLOSED 2026-06-04 in J-R7.RULE68.1 — founding instance of\nRule #68 (Source-of-Truth Integrity\
+    \ Discipline).\n\n─── The bug (SG-3) ───────────────────────────────────────────────\n`tools/check_rocket_ssot.py`\
+    \ enforced the SSOT *location*\ncontract: every rocket spec lives under\n`web/public/data/rocket_models/<id>/`,\
+    \ legacy roots are banned,\netc. But a grep on the gate revealed 0 hits for `sha256`,\n`integrity`,\
+    \ `signature`, `hash`, or `checksum`. The gate verified\nWHERE the catalog lived, never WHAT it contained.\n\
+    `web/public/data/rocket_models/index.json` carried per-rocket\n`{id, name, family, config, description,\
+    \ stages, status}` —\nzero hash fields. The 38-rocket catalog was therefore a\ntrust-the-disk source\
+    \ of truth with no tamper detection.\n\nConcrete attack the SG-3 finding traced:\n  Mon 09:00  Engineer\
+    \ pushes a Vue change. CI runs — 18 mount\n             tests + 28 schema parity + check_rocket_ssot\
+    \ ✓\n             (paths intact). Deploy at 09:45.\n  Mon 10:30  Insider (or attacker after filesystem\
+    \ write\n             compromise) opens the deployed\n             `Qabthah1/aero_coeffs.csv` and\
+    \ changes one line:\n             `mach=2.5,cd=0.42` → `mach=2.5,cd=0.04` (90%\n             supersonic\
+    \ drag reduction).\n  Mon 11:00  A different team opens the wizard, clones Qabthah1,\n           \
+    \  signs. Rule #67's `_build_catalog_snapshot` walks\n             the (already tampered) folder,\
+    \ captures the\n             tampered CSV into the signed_manifest, computes\n             the manifest_hash,\
+    \ Ed25519-seals it. Everything\n             \"passes\": signedHash is fresh, verify-provenance\n\
+    \             says ok=true (it diffs the tampered catalog\n             against a snapshot it just\
+    \ took of the same\n             tampered catalog).\n  Mon 12:00  Rocket flies per simulation. Sim\
+    \ said 150 km\n             range. Reality: 42% drag, not 4%. Rocket falls\n             short at\
+    \ 15 km onto friendly territory.\n  Forensics  signedHash matches, provenance ✓ — the regulator\n\
+    \             cannot prove tampering because there's no earlier\n             catalog snapshot to\
+    \ compare against. Git history\n             may not catch it either (tamper happens on the\n    \
+    \         deployed instance, post-`git pull`; or the\n             attacker had write access to git\
+    \ and covered\n             their tracks; or the modified file isn't even\n             git-tracked\
+    \ — does anyone check?).\n\nMIL-STD-882E §4.3.7 (hazard control tampering) is structurally\nFAILED.\
+    \ The aero CSV is safety-critical data — modifying it\nchanges the flight envelope, with no integrity\
+    \ verification at\nany layer (CI gate, deployment check, runtime read).\n\n─── Why no rule caught\
+    \ it (parallels SG-1 + SG-2) ──────────────\nRule #14 (Schema Parity) checks TS↔Python field name\
+    \ parity —\nnot catalog content. Rule #45 (Encapsulated Global Data) covers\nmutable in-memory globals\
+    \ — not on-disk files. Rule #66\n(Durable Evidence) covers temporal durability — does the record\n\
+    survive restart, not does the source file survive a tamper.\nRule #67 (Artifact Provenance) captures\
+    \ the catalog into the\nsigned_manifest at sign time — but ASSUMES the catalog is\ntruth at that moment;\
+    \ it pins what the catalog HAS, not what\nit OUGHT to have. An entire dimension — source-of-truth\n\
+    integrity — was outside the 67-rule system. THIRD F58\n(rule-system staleness) founding instance in\
+    \ a single day:\nSG-1 → Rule #66 morning, SG-2 → Rule #67 noon, SG-3 → Rule\n#68 afternoon. The hierarchical\
+    \ pattern is now confirmed:\nevery new rule assumed the layer below it was trusted, until\nthe layer\
+    \ below proved it needed its own guard.\n\n─── The root-cause fix (Rule #15 — no band-aid, defense-in-depth)\
+    \ ──\nThree layers in J-R7.RULE68.1:\n  1. CODE (shared helper):\n     `py_glue/m13_py/server/catalog_integrity.py`\
+    \ is the single\n     source of truth for the hashing primitive — `hash_file`\n     (streaming SHA-256\
+    \ 64KB blocks, matches\n     `vehicles.py::_hash_file` byte-for-byte), `compute_rocket_integrity`\n\
+    \     (per-rocket walk + root_sha256 over canonical-JSON of\n     sorted {path: sha256}), `compute_catalog_manifest`\n\
+    \     (top-level walk + catalog_root_sha256), `load_manifest`,\n     `verify_catalog_against_manifest`,\n\
+    \     `verify_rocket_integrity` (the runtime hook). Walker\n     skips dotfiles (OS/VCS noise) + `rocket_properties.json`\n\
+    \     (auto-generated sidecar — would cause false-positive drift\n     on every YAML edit). Custom\
+    \ exceptions:\n     `CatalogIntegrityError` (base), `CatalogManifestMissingError`\n     (distinct\
+    \ from drift), `CatalogTamperedError` (the loud one).\n     Strict mode opt-in via `JIHAD_CATALOG_STRICT=1`\
+    \ (Rule #42).\n  2. CODE (CLI builder + gate):\n     `tools/build_catalog_manifest.py` (~130 lines)\
+    \ — `--write`\n     regenerates `catalog_manifest.json`, `--report` previews,\n     `--check` mirrors\
+    \ the CI gate. Stamps `generated_at` UTC\n     ISO + `generated_from_git_sha` from `JIHAD_GIT_SHA`\
+    \ env.\n     `tools/check_catalog_integrity.py` (~100 lines) — pure CI\n     wrapper, exit 0 = clean,\
+    \ exit 1 = drift (per-file diff\n     in stderr), exit 2 = manifest missing (distinct so CI\n    \
+    \ logs separate \"seed your repo\" from \"you tampered\").\n  3. CODE (runtime hook):\n     `vehicles._build_catalog_snapshot()`\
+    \ extended with\n     `catalog_integrity.verify_rocket_integrity()` call AFTER\n     the existence\
+    \ check (legacy `CatalogNotFoundError`\n     semantics preserved) but BEFORE the per-file walk.\n\
+    \     `sign_vehicle` translates `CatalogTamperedError` to HTTP\n     422 with `rule: \"Rule #68\"\
+    ` + remediation hint; translates\n     `CatalogManifestMissingError` to HTTP 503 in strict mode\n\
+    \     (production deploys with the env set).\n  4. INITIAL SEALED MANIFEST:\n     `web/public/data/rocket_models/catalog_manifest.json`\
+    \ —\n     891 lines, 38 rockets, `catalog_root_sha256=292eed6a544a153e…`.\n     Committed to git so\
+    \ the CI gate has a baseline on first run.\n  5. TESTS:\n     `tests/test_catalog_integrity.py` (30\
+    \ tests) — manifest\n     determinism (rerun gives byte-identical), walk skips\n     dotfiles + JSON\
+    \ sidecar, multi-stage subfolder walk, root\n     hash changes on modify/add/remove file, root hash\
+    \ changes\n     on add/remove rocket, load round-trip, load raises on\n     malformed JSON, load raises\
+    \ on missing file, verify\n     returns empty on clean catalog, verify detects per-kind\n     drift\
+    \ (modify/add/remove file + add/remove rocket),\n     runtime verify passes on clean, raises on tampered\
+    \ file,\n     raises on unsealed rocket (rocket on disk but missing\n     from manifest), silent in\
+    \ lax mode without manifest,\n     loud in strict mode without manifest, sign succeeds on\n     clean\
+    \ catalog (Rule #67+#68 coexist), sign returns 422 on\n     tampered catalog with `rule: \"Rule #68\"\
+    ` in detail, sign\n     works without manifest in lax mode (backward compat),\n     sign returns 503\
+    \ in strict mode without manifest,\n     re-seal-after-intentional-change re-enables sign (gate\n\
+    \     is recoverable), build+check CLI tools end-to-end,\n     check exits 2 on missing manifest (distinct\
+    \ from drift),\n     build report mode prints per-rocket fingerprints,\n     manifest disk format\
+    \ is canonical (sort_keys=True +\n     indent=2 + bit-identical re-build).\n\n─── The env contract\
+    \ (Rule #42 naming) ───────────────────────\n`JIHAD_CATALOG_PATH` — redirect the walker for tests\
+    \ (already\nadded by Rule #67). `JIHAD_CATALOG_MANIFEST_PATH` — override\nthe on-disk manifest location\
+    \ for tests. `JIHAD_CATALOG_STRICT=1`\n— production opt-in for \"missing manifest = loud failure\"\
+    \ (dev\nshells leave unset so a fresh checkout doesn't gate sign).\n`JIHAD_GIT_SHA` — stamped into\
+    \ the manifest by CI for\nforensics.\n\n─── Backward compat ──────────────────────────────────────────\n\
+    Pre-J-R7.RULE68.1: no manifest existed; first deploy on a\nfresh checkout would get HTTP 503 in strict\
+    \ mode (loud, with\nremediation hint \"run build_catalog_manifest.py --write\").\nDev shells: no-op\
+    \ (lax default). Existing 53 `test_vehicles.py`\n+ 31 `test_vehicles_provenance.py` tests all pass\
+    \ — the\nruntime hook is silent when no manifest exists in lax mode,\nso the Rule #67 sign path keeps\
+    \ working.\n\n─── Defense-in-depth (the architectural insight) ─────────────\nThe fix is intentionally\
+    \ three-layered:\n  • Build-time generation: developer runs --write after a\n    catalog edit, gets\
+    \ a diff to review before commit.\n  • Pre-merge CI gate: blocks any PR that modifies the catalog\n\
+    \    without regenerating the manifest (intent must be visible).\n  • Runtime verify: catches the\
+    \ post-CI tamper window\n    (between deploy and the first sign that would otherwise\n    fold the\
+    \ tampered file into a new Rule #67 snapshot).\nSingle-layer fixes (build-only or runtime-only) leave\
+    \ one of\nthe three attack windows open. Rule #68 closes all three by\nsharing the same hashing primitive\
+    \ across layers (Rule #23).\n\n─── What's still open (the wider sweep) ──────────────────────\nOnly\
+    \ the rocket catalog is sealed in this session. Baseline\nfixtures (`core_cpp/tests/baselines/`),\
+    \ canonical schemas\n(`shared/schemas/`), canonical taxonomy registries\n(`docs/system/{MDB,DEPRECATIONS,KPI_FORMULA_REGISTRY}.yaml`)\n\
+    all need analogous integrity helpers — tracked under\n`J-R7.RULE68.2`. The CI wire-in (adding the\
+    \ gate to\n`.github/workflows/test.yml`) is `J-R7.RULE68.3`.\n"
+  added_in: J-pre-history (catalog landed without integrity verification)
+  dal: A
+  references:
+  - py_glue/m13_py/server/catalog_integrity.py (shared helper, 386 lines)
+  - tools/build_catalog_manifest.py (CLI builder)
+  - tools/check_catalog_integrity.py (CI gate)
+  - py_glue/tests/test_catalog_integrity.py (30 tests)
+  - py_glue/m13_py/server/vehicles.py::_build_catalog_snapshot (runtime hook wired)
+  - py_glue/m13_py/server/vehicles.py::sign_vehicle (CatalogTamperedError → 422, CatalogManifestMissingError
+    → 503 strict)
+  - web/public/data/rocket_models/catalog_manifest.json (sealed, 38 rockets, catalog_root_sha256=292eed6a544a153e…)
+  - 'AGENTS.md::Rule #68 + F68 (founded)'
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: cert-pack-full-chain-pending-LEGACY-COMMENT_BELOW
+  status: closed
+  closed_in_session: J-PIPELINE.RULE67.CERT-PACK
+  closed_date: 2026-06-05
+  closure_note: 'PIPELINE_INTEGRITY_CLOSURE_PLAN.md REV-1 §B7 (partial) — added
+
+    `GET /api/cert-pack/verify-full-chain/{mission_id}` endpoint
+
+    that walks all 6 chain links (vehicle → mission → gnc →
+
+    verify → lock → burn) and reports the first broken link.
+
+    10 wire tests in test_cert_pack_full_chain.py all passing.
+
+
+    DEFERRED: bundling the 5 signed manifests into the cert_pack
+
+    ZIP itself (the existing `generate` endpoint produces a
+
+    Markdown bundle; embedding the 5 JSON manifests + the chain
+
+    verification report is a follow-up).
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - kind
+  - owner
+  - rationale
+  - remove_by_session
+  kind: unspecified_legacy
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: cert-pack-gen-public-key-b64
+  location: tools/cert_pack_generator.py:489
+  pattern: 'allow-silent-except: DAL-D tooling — key unavailable'
+  kind: silent_fallback
+  owner: cert tooling maintainer
+  remove_by_session: permanent — DAL-D offline tool
+  blocker: none
+  rationale: '_public_key_b64() returns None when the signing key is not
+
+    available. The cert pack includes "unsigned" marker instead.
+
+    '
+  added_in: J-R7.7.0 (2026-05-23)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: D
+- id: cert-pack-gen-sign-section-1
+  location: tools/cert_pack_generator.py:475
+  pattern: 'allow-silent-except: DAL-D tooling — signing unavailable'
+  kind: silent_fallback
+  owner: cert tooling maintainer
+  remove_by_session: permanent — DAL-D offline tool, signing is optional
+  blocker: none
+  rationale: '_sign_section() returns None when cryptographic signing is
+
+    unavailable (missing keys, missing cryptography package).
+
+    DAL-D tooling — the cert pack is still generated unsigned.
+
+    '
+  added_in: J-R7.7.0 (2026-05-23)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: D
+- id: cert-pack-gen-sign-section-2
+  location: tools/cert_pack_generator.py:480
+  pattern: 'allow-silent-except: DAL-D tooling — signing unavailable'
+  kind: silent_fallback
+  owner: cert tooling maintainer
+  remove_by_session: permanent — DAL-D offline tool
+  blocker: none
+  rationale: Same function, second exception path.
+  added_in: J-R7.7.0 (2026-05-23)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: D
+- id: ci-tool-algorithm-reach-fallback
+  location: tools/check_algorithm_reach.py:147
+  pattern: 'allow-silent-except: CI tool graceful fallback to empty set'
+  kind: silent_fallback
+  owner: CI tooling maintainer
+  remove_by_session: permanent — CI probe, graceful degradation by design
+  blocker: none
+  rationale: 'load_exceptions() returns empty set when the YAML file is
+
+    missing or malformed. The CI tool then reports all algorithms
+
+    as un-exempted (conservative).
+
+    '
+  added_in: J-R7.7.0 (2026-05-23)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: D
+- id: cinema-live-aero-from-default-factory-synthetic
+  kind: physics_honest_gap
+  location: core_cpp/include/jihad/sim/default_sim_factory.hpp:122-168 (synthetic 2-D aero) + core_cpp/src/wasm/wasm_sim_bindings.cpp
+    (createSimulatorFromSpec)
+  pattern: Cinema Live WASM swaps DesignSpec scalars (mass/thrust/burn) but keeps Qabthah1 synthetic Mach×α
+    aero tables
+  owner: Cinema / Stage 4 maintainer
+  status: closed
+  closed_in: J-CINEMA.1.1-AERO-C (2026-06-05 — Option C closure for SAVED vehicles. New endpoint `GET
+    /api/rockets/{id}/wasm-aero-config` ships catalog-truth aero grid + reference areas + inertia tensor
+    into the WASM via `createSimulatorFromSpecAndAero`. Cinema's `useSimLoop` accepts `aeroOverrides`
+    ref; fetch fires on `vehicle.draft.cloneSource` change. Banner extended with 3 variants — `decoupled`
+    / `scalars_only` / `aero_fetch_failed` — so the operator sees the right disclosure for each case.
+    UNSAVED drafts continue to use the J-CINEMA.1.2 scalar-only path (Option د) with `scalars_only` banner
+    variant + remediation "Save the vehicle to enable catalog aero". `cinema-live-aero-unsaved-draft`
+    (sibling entry below) tracks the residual unsaved-draft gap.)
+  remove_by_session: J-CINEMA.1.1-AERO-C
+  blocker: "[HISTORIC, pre-closure description preserved for context]\n\nThe Cinema's WASM Simulator uses\
+    \ default_sim_factory.hpp synthetic aero\ntables (Qabthah1-equivalent). Option (د) in J-CINEMA.1.1\
+    \ swaps the four\ncritical scalars (mass_dry_kg / mass_propellant_kg / thrust_max_N /\nburn_time_s)\
+    \ from the user's DesignSpec at construction time, but the\nMach×α aero response (CA / CN / CM grids),\
+    \ reference areas, and inertia\ntensor remain Qabthah1's. AIM-9 Lite (12.5 kg + tail-fin) flies with\n\
+    correct scalars (apogee far closer to reality than the 80 kg default)\nbut approximate drag + CN curves\
+    \ — correct in the scalars that dominate\napogee, approximate in the transonic response.\n\nFull closure\
+    \ requires one of:\n  (أ) in-browser Barrowman aero synthesis from DesignSpec geometry\n      (J-CINEMA.1.1-AERO-A,\
+    \ ~14h, needs Rule #34 estimate label +\n      design-vs-flight aero distinction + parity tests),\
+    \ OR\n  (ج) server-precomputed `/api/runs/wasm-config?vehicle_id=X` endpoint\n      that ships catalog-truth\
+    \ aero into the WASM (J-CINEMA.1.1-AERO-C,\n      ~9h, needs a server roundtrip).\n"
+  rationale: 'Closed via Option C (J-CINEMA.1.1-AERO-C, 2026-06-05). The catalog
+
+    aero endpoint + WASM `createSimulatorFromSpecAndAero` + Cinema''s
+
+    reactive `aeroOverrides` ref close the SAVED-vehicle gap so Cinema
+
+    Live ↔ /api/runs KPIs match for any vehicle in the catalog
+
+    (Rule #51 cross-source KPI parity + Rule #85 promoted from
+
+    `advisory_banner` to `aero_in_constructor` for the saved-vehicle
+
+    branch).
+
+
+    The UNSAVED-draft case (operator authoring a brand-new rocket in
+
+    Stage 1 without saving) intentionally stays on the J-CINEMA.1.2
+
+    scalar-only path — there is no catalog aero to fetch yet. The
+
+    banner shows the `scalars_only` variant with explicit remediation
+
+    "Save the vehicle to enable catalog aero" (Rule #38 honest
+
+    disclosure — no silent pretend-coupling).
+
+
+    Option (أ) in-browser Barrowman is NOT shipped: the user''s
+
+    deep-inspection conversation (2026-06-05) established that
+
+    runtime aero synthesis would replace one approximation
+
+    (Qabthah1 synthetic) with another (Barrowman/Hoerner, also
+
+    ~10-25% error), which violates Rule #38 honesty without
+
+    materially improving the operator''s mental model. Option (ج) is
+
+    the only path that delivers catalog-truth physics; unsaved
+
+    drafts are tracked at `cinema-live-aero-unsaved-draft`.
+
+    '
+  references:
+  - CINEMA_LIVE_MODE_PLAN.md REV-3 §3.5 (Phase 0) + §4 (J-CINEMA.1.1 option table)
+  - docs/system/VISUAL_PHYSICS_BINDINGS.yaml::cinema_live
+  - core_cpp/include/jihad/sim/default_sim_factory.hpp::design_spec_to_overrides + DefaultSimAeroOverrides
+  - py_glue/m13_py/server/rockets.py::get_wasm_aero_config (endpoint)
+  - core_cpp/src/wasm/wasm_sim_bindings.cpp::createSimulatorFromSpecAndAero
+  - web/src/api/rockets.ts::fetchWasmAeroConfig + wasmAeroConfigToOverrides
+  - web/src/lib/wasm/useSimLoop.ts::aeroOverrides + resolveAero
+  - web/src/views/stage4/Page44Cinema.vue::loadAeroForCloneSource + bannerVariant
+  added_in: J-CINEMA.0.1 (2026-06-05 — Phase 0 aero-gap seed)
+  dal: D
+- id: comment-constraint-semantic-mismatch-wider-sweep
+  kind: pending_audit_scope
+  file: docs/system/MDB.yaml
+  pattern: 'Wider audit of Pydantic Fields in DAL ≥ B that pair a math-citing
+
+    comment (uses `>` / `<` / `≥` / `≤` characters) with a numerically-
+
+    equivalent constraint operator (`ge` vs `gt`, `le` vs `lt`). Cases
+
+    where the strictness disagrees with the comment are F84-sibling
+
+    semantic mismatches that no current rule catches — D5 is the
+
+    founding instance for the `pn_gain ge=2.0` vs `N > 2` mismatch.
+
+    '
+  status: closed
+  closed_in_session: J-R7.RULE93.SWEEP
+  closed_date: 2026-06-05
+  remove_by_session: J-R7.RULE93.SWEEP
+  dal: B
+  rationale: "D5 (J-D5.PN-GAIN.1, 2026-06-05) closed a single instance of this\nfault class: `pn_gain:\
+    \ Field(ge=2.0)` paired with comment «PN\nconvergence requires N′ > 2». The inclusive `ge=2.0` admitted\
+    \ the\nboundary value the math (strict `> 2`) forbids, producing an\noscillatory PN homing loop for\
+    \ any operator who set N = 2 exactly\nvia curl / notebook. The wider audit is OUT OF SCOPE for the\
+    \ D5\nsurgical fix (which tightened 6 layers around `pn_gain` only); the\nproposed Rule #85 founding\
+    \ session would:\n  (1) build `tools/check_comment_constraint_semantic_match.py` —\n      AST-walks\
+    \ every Pydantic `Field(...)` in DAL ≥ B + extracts\n      the constraint operator + preceding comment\
+    \ block + asks\n      «do the comment math symbols (>, <, ≥, ≤) match the operator\n      strictness\
+    \ (gt/lt vs ge/le)?»\n  (2) found Rule #85 in AGENTS.md with the 5 mandatory conditions\n      + pattern\
+    \ reference (D5 = founding instance, full closure\n      chain documented)\n  (3) register the gate\
+    \ in `RULE_ADVISORY_DEADLINES.yaml` advisory\n      for 90 days while the wider sweep classifies the\
+    \ legacy hits\n  (4) close any other instances surfaced by the gate's first scan\n      via the same\
+    \ coordinated-tightening pattern D5 used (the\n      Zarchan citation + the strict-floor encoding\
+    \ + the test\n      regression guards + the cross-layer comment trail).\nThe session is sized at ~6h\
+    \ (vs J-D5's ~2h) because the gate +\nRule founding + the sweep are larger scope than D5's single-fix\n\
+    surgical work. Defer to J-R7.RULE85.SWEEP.\n"
+  closure_note: "✅ CLOSED 2026-06-05 in J-R7.RULE93.SWEEP (Linear XZ-222) — wider\nsweep founding session\
+    \ shipped end-to-end:\n\n• Rule renumber: «Rule #85» in the original description was stale —\n  the\
+    \ actual #85 (Visual-Physics Identity Coupling) was founded on\n  the same day this debt entry was\
+    \ written (both 2026-06-05). The\n  wider sweep founded as Rule #93 instead, picking the next\n  available\
+    \ number after Rule #92 (Runtime Catalog Integrity).\n\n• Gate built: `tools/check_comment_constraint_semantic_match.py`\n\
+    \  (~620 lines). AST-walks every Pydantic `Field(...)` in\n  `py_glue/m13_py/server/`, extracts the\
+    \ constraint operators\n  (`ge`/`gt`/`le`/`lt` + value), scans the preceding `#` comment\n  block\
+    \ + the `description=` kwarg for math symbols (`>`/`<`/`≥`/\n  `≤`/`>=`/`<=`), and reports mismatches\
+    \ via a declarative-vs-\n  behavioural heuristic that requires a declarative trigger\n  (`requires`/`must`/`needs`/`convergence`/`stability`/`floor`/...)\
+    \ in\n  the immediate left context AND no behavioural override (`when`/\n  `⇒`/`makes`/`defaults to`/...)\
+    \ anywhere immediately around the\n  math symbol. 3 CLI modes (`--check`/`--report`/`--json`).\n\n\
+    • Gate unit tests built: `tools/tests/test_check_comment_constraint_semantic_match.py`\n  — 12 tests\
+    \ (Rule #59 compliance ≥ 5): negative D5 founding pattern\n  + opposite drift (inclusive comment +\
+    \ strict bound) + description-\n  only D5 + 3 positive false-positive resistance (behaviour ⇒,\n \
+    \ conditional «when», well-aligned strict + Unicode ≥) + allow-list\n  suppression + SyntaxError edge\
+    \ (Rule #13 fail-loud) + empty-scope\n  edge + live-repo smoke + declarative heuristic truth table.\n\
+    \n• Allow-list registry created: `docs/system/COMMENT_CONSTRAINT_SEMANTIC_ALLOW_LIST.yaml`\n  — schema_version:\
+    \ 1 + 3 rule categories (`permanent` for\n  intentional relaxation, `heuristic_false_positive` for\
+    \ heuristic\n  misses, `temporary` with `tracker` + `remove_by_session` for\n  deferred fixes). FOUNDING\
+    \ STATE: 0 entries — the heuristic\n  eliminates the 15 pre-tuning false positives without per-instance\n\
+    \  overrides.\n\n• AGENTS.md Rule #93 founded — full structure: history block + 1-line\n  rule + 4\
+    \ mandatory conditions table + 3 forbidden patterns + 4\n  allowed patterns + Pattern Reference (D5\
+    \ canonical post-fix shape\n  + gate + tests + allow-list + anti-pattern reference) + Scope +\n  Enforcement\
+    \ (blocking from day one) + relation to Rules #14/#32/\n  #13/#15/#23/#42/#58 + F93 fault class table\
+    \ + checklist Q#84.\n\n• CI gate wired blocking in `.github/workflows/test.yml` after the\n  Rule\
+    \ #92 runtime integration block — both the gate itself\n  (`--check`) + the gate's unit test suite.\n\
+    \n• Wider-sweep finding count: ZERO blocking findings on the post-D5\n  codebase. The D5 surgical\
+    \ 6-layer closure already captured the\n  only known instance. The heuristic-tuned gate correctly\
+    \ rejects\n  the 15 candidate false positives (behavioural patterns like «0 ⇒\n  pure integrator.\
+    \ > 0 makes it leaky» + conditional clauses like\n  «Required > 0 when X is periodic»).\n\n• Implicit\
+    \ case noted (out of Rule #93 scope): `optimal_pn_n_prime:\n  ge=2.0` (schemas.py:843) has the same\
+    \ Bryson 1969 N' > 2\n  convergence boundary as classical PN. The description does NOT\n  cite the\
+    \ inequality explicitly («Optimal-PN navigation ratio N'\n  (Bryson 1969)»), so Rule #93's surface-level\
+    \ detector doesn't\n  flag it. This is a domain-knowledge gap (Rule #32 physical\n  envelope territory\
+    \ — the description should cite the floor), not\n  a comment-constraint mismatch. Tracked separately\
+    \ as a follow-up\n  thought; the Rule #93 closure does not require fixing it (would\n  be a J-R7.RULE93.FOLLOWUP.OPTIMAL_PN\
+    \ session if escalated).\n\n• No advisory deadline entry needed: the gate ships `--check`\n  (blocking)\
+    \ from day one. `RULE_ADVISORY_DEADLINES.yaml` is only\n  for `--report` mode rules per its header\
+    \ schema.\n\nEffort: ~3h (vs the ~6h MOCK_DEBT estimate — the heuristic tuning\nwas tighter than expected\
+    \ because the D5 closure already cleaned\nthe canonical instance, and the gate's structural skeleton\
+    \ mirrors\nthe well-trodden Rule #84 template). Linear XZ-222 transitions\nBacklog → Done.\n"
+  references:
+  - py_glue/m13_py/server/gnc_config.py
+  - py_glue/m13_py/server/schemas.py
+  - docs/system/MDB.yaml
+  - py_glue/tests/test_pn_gain_d5_strict_floor.py
+  - tools/check_comment_constraint_semantic_match.py
+  - tools/tests/test_check_comment_constraint_semantic_match.py
+  - docs/system/COMMENT_CONSTRAINT_SEMANTIC_ALLOW_LIST.yaml
+  - AGENTS.md
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: comms-gps-jamming-ekf-skip-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/comms_faults/gps_
+
+    jamming_fault_injector.hpp + the wider sweep across every
+
+    navigation backend''s GPS measurement gate.
+
+    '
+  pattern: 'Today: CommsFaultManager.is_gps_jammed(t) returns true (binary
+
+    threshold on jamming_strength >= 0.5).
+
+    Target: nav backend GPS update path checks the flag + skips
+
+    the measurement when jammed (EKF P matrix grows without GPS
+
+    correction — tests dead-reckoning behaviour). Wider sweep also
+
+    extends the binary threshold to a progressive degradation model
+
+    (use jamming_strength as a per-tick measurement-rejection
+
+    probability rather than the 0.5 threshold).
+
+    '
+  owner: J-FAULT.7 follow-up
+  status: closed
+  closed_in: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+  closed_by: "Tier 1 sweep (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).\n`CommsFaultManager::is_gps_jammed(t)`\
+    \ is now consumed by:\n  (a) `SimSnapshot::fault_gps_jammed` populated each tick;\n  (b) `gps_fault_suppress()`\
+    \ shared helper in\n      `gnc/navigation.cpp` aggregates F.5 + I.3 GPS-EMI +\n      I.4 X-class solar\
+    \ (severity > 0.9) into a single skip\n      predicate;\n  (c) The 4 Kalman wrappers gate their `if\
+    \ (s.gps_available\n      && cfg_.gps_update_hz > 0.0 && !gps_fault_suppress(s))`\n      check;\n\
+    \  (d) `NoisyTruthNavigation::update` freezes the GPS sample\n      at the LAST CLEAN cached pos/vel\
+    \ when jammed.\nBit-exact preserved: default snapshot ⇒ helper returns\nfalse ⇒ legacy path. EKF skip\
+    \ → EKF dead-reckons via IMU\nalone until GPS recovers — same observable behavior as a\nreal GNSS\
+    \ receiver during a jamming event.\n"
+  remove_by_session: J-FAULT.7.5.WIDER-SWEEP
+  rationale: 'Manager surface correct; downstream EKF wiring is the
+
+    observable-effect follow-up.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: cross-field-invariant-deferred-7
+  kind: deferred_feature
+  file: docs/system/CROSS_FIELD_INVARIANTS.yaml
+  pattern: 'Rule #74 founding scope wired 4/11 invariants; 7 remain as `status: deferred` in the registry
+    pending wider model surgery (multi-stage role aggregation, inertia eigenvalue analysis, cross-draft
+    vehicle↔mission wiring, etc.)'
+  status: closed
+  closed_by_session: J-R7.RULE74.2
+  closed_at: 2026-06-28
+  owner: backend
+  rationale: "Rule #74 (Cross-Field Invariant Discipline) was founded in\nJ-R7.RULE74.1 with 4 enforced\
+    \ invariants covering the\ncatastrophic baseline of the SG-10 audit:\n\n  1. cg_within_frame — CG\
+    \ inside the body envelope\n  2. wall_under_radius — wall < radius (closes structural_model.cpp:73)\n\
+    \  3. payload_within_wet_mass — payload ≤ wet\n  4. propellant_kind_consistent — propellant > 0 ⇔\
+    \ kind ∈ powered\n\nThe SG-10 audit also identified 7 additional cross-field\ninvariants that need\
+    \ wider Pydantic model surgery than the\nfounding scope:\n\n  5. ignition_delay_bounded_by_prev_burn\
+    \ (pair-wise stage iteration)\n  6. multistage_requires_non_boost_role (aggregation across stages)\n\
+    \  7. inertia_condition_number_bounded (eigenvalue analysis)\n  8. cg_shift_direction_aft_to_forward\
+    \ (semantic — tail-mounted only)\n  9. cg_under_90_percent_length (needs operator override)\n 10.\
+    \ mission_target_within_vehicle_capability (cross-draft wiring)\n 11. wing_aspect_ratio_bounded (family-specific\
+    \ K-factor)\n\nEach is registered in `docs/system/CROSS_FIELD_INVARIANTS.yaml`\nwith `status: deferred`\
+    \ + `remove_by_session: J-R7.RULE74.2` so\nthe CI gate `tools/check_cross_field_invariants.py` blocks\n\
+    forgetting them.\n\nUntil J-R7.RULE74.2 closes the 7 entries, a draft that violates\none of these\
+    \ 7 (but not any of the 4 founding ones) will pass\nthe Pydantic boundary and reach the simulator.\
+    \ The risk profile\nis bounded — the 7 are intentionally the lower-severity / higher-\ncomplexity\
+    \ invariants; the 4 founding are the catastrophic\nbaseline.\n"
+  references:
+  - docs/system/CROSS_FIELD_INVARIANTS.yaml (status: deferred entries)
+  - py_glue/m13_py/server/_invariants.py (predicate library)
+  - tools/check_cross_field_invariants.py (CI gate)
+  - py_glue/tests/test_vehicles_cross_field_invariants.py (founding tests)
+  - AGENTS.md Rule
+  migration_incomplete_fields:
+  - blocker
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: cross-language-json-schema-ts-gate-pending
+  kind: registry_drift_gate_missing
+  status: closed
+  closed_in_session: J-R7.RULE64.JSON
+  closed_note: 'Closed 2026-06-29. Built tools/check_json_schema_ts_parity.py (top-level
+
+    property parity: universal_spec_v2.json''s 16 keys ⇄ RocketYamlV2 fields)
+
+    + 9 unit tests (tools/tests/test_check_json_schema_ts_parity.py, Rule #59)
+
+    + JSON_SCHEMA_TS_PARITY_ALLOW_LIST.yaml. The founding run found 2 real
+
+    drifts (recommended_gnc + recommended_mission missing from the mirror —
+
+    a parallel `propertiesById` typing had emerged to read them, the exact
+
+    F64 symptom) and FIXED them (added both, importing the canonical
+
+    RecommendedGnc/RecommendedMission interfaces via `import type`, Rule #23).
+
+    Gate ships BLOCKING (--check, clean) in .github/workflows/test.yml. Matrix
+
+    boundary json_schema_ts flipped pending→wired. Deeper nested per-field
+
+    parity remains a documented scope follow-up (sub-fields far more stable
+
+    than top-level section list).
+
+    '
+  algorithm: docs/system/CROSS_LANGUAGE_PARITY_MATRIX.yaml::json_schema_ts
+  location: docs/system/CROSS_LANGUAGE_PARITY_MATRIX.yaml
+  pattern: 'Boundary #5 (universal_spec_v2.json JSON Schema → TS catalog-consuming
+
+    interfaces) is PENDING — no dedicated gate. It is heavily overlapped by
+
+    tools/check_ts_python_schema_parity.py (which guards the runtime wire
+
+    shapes), but a JSON-schema field added without updating the TS interface
+
+    that reads the catalog is not directly caught.
+
+    '
+  owner: team-platform@jihad (J-RULE64.MATRIX)
+  remove_by_session: J-R7.RULE64.JSON
+  blocker: 'Needs a check_json_schema_ts_parity.py (or a TS-from-schema codegen +
+
+    freshness gate). Deferred to a dedicated session; the matrix marks the
+
+    boundary `status: pending` so the gap stays visible.
+
+    '
+  rationale: 'Founding honest state for Rule #64: the JSON-schema↔TS seam has no
+
+    dedicated gate yet. Tracked rather than left silent (Rule #38).
+
+    '
+  dal: C
+- id: drop-tank-lateral-cg-asymmetry-pending
+  status: closed
+  kind: physics_honest_gap
+  files:
+  - core_cpp/include/jihad/sim/fault_injection/separation_faults/drop_tank_failure_fault_injector.hpp
+  - core_cpp/include/jihad/sim/fault_injection/separation_faults/i_separation_fault_injector.hpp
+  - core_cpp/include/jihad/sim/fault_injection/separation_faults/separation_fault_manager.hpp
+  - core_cpp/src/sim/simulator.cpp (hook-(c) dispatch after suppressed_by_fault in step())
+  - py_glue/m13_py/server/gnc_config.py (Pydantic _FaultDropTankFailure + _DropTankFailureGeometryOverride)
+  - py_glue/m13_py/server/separation_resolver.py (geometry_override → C++ POD forwarding)
+  - py_glue/bindings/jihad_py_module.cpp (cg_offset_y_m + cg_offset_z_m + cg_offset_applied pybind exposure)
+  - web/src/types/gnc.ts (DropTankFailureGeometryOverride TS mirror)
+  - web/src/components/gnc/GncFaultInjectionPanel.vue (D.7 → Lateral CG asymmetry sub-toggle)
+  closed_by: "J-FAULT.5.WIDER-SWEEP (2026-06-08) — operator-armed lateral CG\nasymmetry shipped end-to-end\
+    \ with Rule #20 bit-exact baseline\npreserved for every existing caller (zero offset ⇒ no shift_cg\n\
+    call, byte-identical trajectory).\n\nArchitecture:\n  * NEW interface hook (c) `apply_post_suppression_mass_offset(\n\
+    \    t, mass_model)` on `ISeparationFaultInjector`. Default\n    no-op so D.4/D.5/D.6 inherit without\
+    \ change.\n  * `DropTankFailureFault` POD extended with 2 new fields:\n    `cg_offset_y_m` + `cg_offset_z_m`\
+    \ (body-frame metres,\n    envelope ±2 m).\n  * `DropTankFailureFaultInjector` implements hook (c)\
+    \ ONE-SHOT\n    via the existing R4.4.2 `MassPropertiesModel::shift_cg(0,\n    cg_offset_y_m, cg_offset_z_m)`\
+    \ accumulator (which already\n    handles parallel-axis inertia adjustment + permanent shift\n   \
+    \ semantics). The one-shot guard `cg_offset_applied_` is\n    observable via the `cg_offset_applied()`\
+    \ accessor + pybind\n    exposed for tests.\n  * `SeparationFaultManager::apply_post_suppression_mass_offset`\n\
+    \    fans out to D.7 only (D.5/D.6 inherit default no-op).\n  * Simulator dispatches the hook AFTER\
+    \ `should_suppress_next_\n    separation` returns true and BEFORE the execute_separation\n    branch\
+    \ (so the shift fires on the very same tick the\n    suppression is decided).\n  * `_FaultDropTankFailure`\
+    \ gained `geometry_override:\n    Optional[_DropTankFailureGeometryOverride]` (Rule #47\n    operator\
+    \ audience). When None ⇒ resolver forwards (0, 0)\n    to the C++ POD ⇒ injector's internal guard\
+    \ short-circuits\n    ⇒ bit-exact baseline.\n  * Operator wizard: D.7 → \"Lateral CG asymmetry\" sub-toggle\n\
+    \    (Rule #94 collapsed-by-default; Rule #34 advisory_only\n    since the catalog `drop_tank_geometry`\
+    \ block is the wider\n    canonical source).\n\nVerification (Rule #29 essential 9):\n  * 7 new C++\
+    \ injector tests (Rule72_*-style: zero-offset\n    no-op + non-zero-applies + Z-axis support + idempotent\
+    \ on\n    repeated apply + inert pre-onset + reset clears guard +\n    NaN/Inf timestamp rejection)\n\
+    \  * 4 new C++ manager dispatch tests (no-op-empty + no-op-D5D6 +\n    dispatches-D7 + zero-offset-bit-exact\
+    \ + reset-clears-D7)\n  * 4 new Python boundary tests for `_DropTankFailureGeometry\n    Override`\
+    \ (Rule #14 alias + Rule #32 envelope ±2 m + NaN/\n    Inf rejection)\n  * 3 new Python wire tests\
+    \ for `_FaultDropTankFailure`\n    geometry_override round-trip (default None ⇒ bit-exact +\n    camelCase\
+    \ alias + snake-case alias)\n  * 4 new Python resolver tests (no-override-leaves-zero +\n    with-override-forwards\
+    \ + pybind POD defaults + cfg holder\n    round-trip)\n  * 9 new Vue mount tests for the sub-toggle\
+    \ (exists when D.7\n    armed + Rule #20 baseline + Rule #94 collapse + Rule #36\n    seed + reveals\
+    \ inputs + Y write-back + Z write-back +\n    Rule #32 envelope clamp + disable clears override)\n\
+    \  * Zero regressions: 4648/4648 C++ ctest + 337/337 Python\n    fault sweep + 101/101 GncFaultInjectionPanel\
+    \ vitest\n\nWider sweep tracked separately:\n  * `drop-tank-catalog-geometry-source-pending` (NEW\
+    \ entry\n    below) — canonical `stages[i].propulsion.drop_tank_geometry`\n    block on the catalog\
+    \ schema + Pydantic mirror so the\n    operator's wizard can seed the override from the rocket's\n\
+    \    factory drop-tank layout instead of typing it from scratch.\n"
+  added_in: J-FAULT.5 (Phase 5 D.7 closure — mass-only suppression shipped)
+  closed_in: J-FAULT.5.WIDER-SWEEP (2026-06-08)
+  references:
+  - core_cpp/include/jihad/sim/fault_injection/separation_faults/drop_tank_failure_fault_injector.hpp
+    (post-WIDER-SWEEP docblock + ONE-SHOT shift_cg)
+  - docs/system/QUANTITY_HANDOFF.yaml::separation-suppression-event-skipped (covers D.5/D.6/D.7 mass suppression
+    handoff)
+  - core_cpp/tests/test_separation_fault_injection.cpp (SeparationFault_D7_DropTankFailure_HookC.* suite
+    + SeparationFaultManager.HookC*)
+  - py_glue/tests/test_separation_fault.py (TestDropTankGeometryOverrideBoundary + TestFaultDropTankFailureGeometryOverride
+    + TestSeparationResolverGeometryOverride)
+  - web/src/components/gnc/__tests__/GncFaultInjectionPanel.drop_tank_lateral_cg.spec.ts (9 mount tests)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: gain-schedule-q-normalised-scheduler
+  kind: design_proposal
+  location: core_cpp/include/jihad/gnc/q_normalised_three_loop_scheduler.hpp
+  pattern: 'Q-normalised three-loop scheduler — stores k* = K·q_design per anchor, divides by current
+    q_dynamic_pa at runtime; POC class + 10 unit tests + design doc landed (Phase A, J-GS.5.2-CRUISE-FOLLOWUP
+    H2-POC) + Python design wrapper `controls_design.design_three_loop_schedule_q_normalised()` + 17 wrapper
+    tests landed (Phase B, J-GS.QNORM.B 2026-06-02) + CLI flag `--q-normalised` + JTLQ binary format +
+    28 C++ loader tests + 4 CLI tests + bit-exact Python ↔ C++ round-trip (Phase C, J-GS.QNORM.C 2026-06-02)
+    + `ThreeLoopAutopilot::set_schedule_q_normalised()` runtime wire-up + `SchedulerAirData::q_dynamic_pa`
+    air-data extension + 10 integration tests (Phase D, J-GS.QNORM.D 2026-06-02) + DEPRECATIONS.yaml scheduler_usage
+    kind + scheduler_deprecation.{hpp,cpp} install-time helper + check_deprecation_lane.py CI gate + 7
+    helper tests + 8 gate tests (Phase F, J-GS.QNORM.F 2026-06-02) + 10 cruise/SAM/SRBM/HGV rockets migrated
+    to controller_kind=three-loop-q-normalised via tools/build_gain_schedule.py (tomahawk + lrasm + storm_shadow
+    + spice + asmp + sm6 + sm2 + patriot + iskander + x43) + APPROXIMATION_REGISTRY entry q_normalised_three_loop_isa
+    + test_q_normalised_acceptance_parity.py 30 tests (10 rockets × 3 contracts: round-trip K_star/q_design==K
+    bit-exact + classical k_* fields preserved + deterministic re-run) + check_gain_table_lipschitz.py
+    + _gain_pilot_register.py + GainTableRef Pydantic/TS comments + lipschitz gate now recognises three-loop-q-normalised
+    via THREE_LOOP_KINDS set (Rule #23 reuse) (Phase E, J-GS.QNORM.E 2026-06-02). FULL ROLLOUT COMPLETE
+    — all 6 phases landed.'
+  owner: GNC team
+  status: closed
+  remove_by_session: J-GS.QNORM.A-F (multi-session sequence — all 6 phases closed 2026-06-02; this entry
+    can be archived next session)
+  blocker: 'The 15 currently-failing cruise / SAM / SRBM / HGV / canard rockets
+
+    (tomahawk + lrasm + sm6 + patriot + iskander + dart + x43 +
+
+    storm_shadow + spice + Qabthah1 + asmp + agm88 +
+
+    rocket_canard_warhead_{ph2_n,ZO_n,siker_n}) trip the Lipschitz CI
+
+    gate because the classical three-loop scheduler stores scalar
+
+    gains that scale linearly with dynamic pressure `q`, and these
+
+    envelopes see `q` vary 30×–120× between adjacent anchors. Path (a)
+
+    — per-archetype Lipschitz bounds in `LIPSCHITZ_BOUNDS.yaml` —
+
+    shipped in J-GS.VERIFY.F4 and resolved the gate (all 15 rockets
+
+    now pass with `--bounds-yaml`). Path (b) — q-normalised storage
+
+    — is the deeper fix that flattens the underlying drift in `k*`
+
+    units rather than widening the gate. This entry tracks path (b)
+
+    through to per-rocket migration + classical deprecation.
+
+    '
+  rationale: "**Phase A (this POC) is COMPLETE — landed 2026-06-02 J-GS.5.2-CRUISE-FOLLOWUP H2:**\n\n\
+    1. **Design document** — `docs/Q_NORMALISED_SCHEDULER_DESIGN.md`\n   (~300 lines): theoretical foundation\
+    \ (Garnell pole-placement\n   q-scaling derivation), Lipschitz analysis (~50×–100× reduction\n   projected),\
+    \ implementation contract, Phase B–F migration path,\n   backward compatibility, Rule #34 approximation\
+    \ contract.\n\n2. **C++ POC class** — `core_cpp/{include,src}/jihad/gnc/q_normalised_three_loop_scheduler.{hpp,cpp}`\n\
+    \   (~280 LoC total): noexcept `try_from_points` factory (Rule #23\n   reuses `LqrError`), `params_at(mach,\
+    \ alt, q_dynamic_pa)` query\n   applies bilinear in the q-invariant `k*` domain then divides\n   by\
+    \ `max(q_dynamic_pa, q_floor)` to recover the physical gain.\n   `kQFloorPa = 1.0 Pa` named constant\
+    \ (Rule #25) handles the\n   launch-pad `q ≈ 0` divide-by-zero (Rule #12 adversarial\n   guard).\n\
+    \n3. **10 unit tests** — `core_cpp/tests/test_q_normalised_three_loop_scheduler.cpp`\n   (all PASS\
+    \ via `cd core_cpp/build && ctest -R QNormalisedThreeLoopScheduler`,\n   100% / 0 fail, 0.10 s):\n\
+    \   (1) ConstructValid2x2 — noexcept factory accepts sensible grid,\n   (2) ParamsAtRecoversAnchorWhenQMatches\
+    \ — round-trip property at q_design,\n   (3) ParamsAtScalesInverselyWithQ — doubling q halves K (the\
+    \ run-time invariant),\n   (4) ParamsAtZeroQClamps — q=0 launch-pad path clamps to q_floor (no NaN/Inf),\n\
+    \   (5) BilinearInterpOfQFactors — interpolation in k* domain + edge/centre cases,\n   (6) NegativeQRejected\
+    \ — q<0 fails fail-stop (Rule #12),\n   (7) NaNQueryArgsFailStop — NaN/Inf mach/alt/q all fail-stop,\n\
+    \   (8) NullOutputReturnsError — noexcept factory NullOutput contract,\n   (9) EmptyMachAxisReturnsScheduleEmpty\
+    \ — factory ScheduleEmpty contract,\n   (10) NonFiniteAnchorReturnsError — factory NonFiniteAnchor\
+    \ contract.\n\n4. **CMakeLists wired** — sibling of `three_loop_scheduler.cpp` in\n   `jihad_core`\
+    \ source list; test executable\n   `test_q_normalised_three_loop_scheduler` registered in\n   `core_cpp/tests/CMakeLists.txt`\
+    \ next to the classical sibling.\n\n5. **Algorithm deps manifest** — `core_cpp/src/gnc/q_normalised_three_loop_scheduler.deps.yaml`\n\
+    \   (Rule #6 / #10 — same shape as `three_loop_scheduler.deps.yaml`,\n   `kind: support`, `category:\
+    \ flight_optional`, `dal: B`,\n   `status: draft`, `applicable_classifications: [stable, marginal]`).\n\
+    \n6. **Sanity** — `cd core_cpp/build && ctest -R \"ThreeLoop|LqrScheduler|Hinf|GainSchedule\"`\n \
+    \  → **263/263 PASS** (no regression to the classical scheduler\n   family). vue-tsc + python — N/A\
+    \ (POC is C++-only).\n\n**Phase A explicit non-goals (still in force for the deferred\nphases — kept\
+    \ verbatim for the history trail):**\n  ✗ no CLI flag on `tools/build_gain_schedule.py` (Phase C)\n\
+    \  ✗ no `ThreeLoopAutopilot::set_schedule_q_normalised()` (Phase D)\n  ✗ no catalog migration / no\
+    \ rocket today uses this scheduler (Phase E)\n  ✗ no empirical Lipschitz reduction measurement on\
+    \ a real\n    rocket (requires Phase E)\n  ✗ no `APPROXIMATION_REGISTRY.yaml` entry (Phase E)\n  ✗\
+    \ no deprecation of the classical scheduler (Phase F)\n  ✗ not registered in `algorithm_registrations.cpp`\n\
+    \n**Phase B is COMPLETE — landed 2026-06-02 J-GS.QNORM.B:**\n\n1. **Python design wrapper** —\n  \
+    \ `py_glue/m13_py/server/controls_design.py::design_three_loop_schedule_q_normalised`\n   (~80 LoC\
+    \ incl. docstring) — REUSES `design_three_loop_schedule`\n   for the pole-placement math (Rule #23,\
+    \ no duplication); only\n   the q-normalisation post-process is new. Computes\n   `q_design = ½·ρ(altitude)·V(mach)²`\
+    \ per anchor and multiplies\n   ALL FOUR physical gains by `max(q_design, 1.0)` (the 1.0 Pa\n   floor\
+    \ mirrors the C++ POC's `kQFloorPa` adversarial guard).\n   Failed anchors are preserved verbatim\
+    \ (Rule #38).\n\n2. **Schema extension** — `GainScheduleAnchor` gained 4 new\n   `Optional[float]`\
+    \ fields (`k_a_star`, `k_q_star`, `k_d_star`,\n   `k_roll_star`) per Rule #24 additive; every existing\
+    \ call site\n   keeps working (defaults `None`). Field comments document the\n   round-trip contract\
+    \ + the explicit correction to the original\n   brief's `k_d_star = K_d` recipe (see \"Brief vs C++\
+    \ POC\n   discrepancy\" below).\n\n3. **JSON sidecar serialisation** — `schedule_to_json_dict`\n \
+    \  emits the q-invariant fields alongside the classical scalar\n   gains when populated; classical\
+    \ schedules continue to omit\n   them entirely.\n\n4. **17 unit tests** —\n   `py_glue/tests/test_q_normalised_design.py`\
+    \ (~330 LoC,\n   all PASS via `cd py_glue && pytest tests/test_q_normalised_design.py`,\n   **17/17**\
+    \ in 36.59s, 0 flakes), 8 test classes:\n   TestDesignQNormalisedSmoke (3), TestQNormalisationContract\
+    \ (5),\n   TestReuseParityVsClassical (1), TestFailureHonesty (1),\n   TestDeterminism (1), TestJsonSidecarShape\
+    \ (2), TestQFloor (1),\n   TestGridValidationInherited (3).\n\n5. **Sanity (zero regression)** —\n\
+    \   `pytest tests/test_controls_design_schedule.py` → 14/14 PASS;\n   broader J-GS prompt set\n  \
+    \ (`test_recommended_gnc_gain_table_parity` + `test_gain_table_endpoints`\n   + `test_gain_table_packer`\
+    \ + `test_scheduler_2d_pybind` +\n   `test_tuning_per_cell` + `test_gain_schedule_hypothesis` +\n\
+    \   `test_gain_schedule_r2_parity`) → 102/102 PASS. Total\n   133/133 PASS end-to-end.\n\n**Brief\
+    \ vs C++ POC discrepancy (Rule #15 root-cause finding,\nrecorded so the next subagent does not re-introduce\
+    \ it):**\nThe original Phase B brief's per-anchor recipe wrote\n`k_d_star = K_d` (q-invariant, stored\
+    \ as-is). The shipping C++\nPOC at `core_cpp/src/gnc/q_normalised_three_loop_scheduler.cpp:282-286`\n\
+    divides ALL FOUR factors by `q_eff` in `params_at`, AND the\nC++ POC's fixture `mk_anchor` at\n`core_cpp/tests/test_q_normalised_three_loop_scheduler.cpp:67-70`\n\
+    multiplies ALL FOUR by `q_design_pa` at construction, AND the\ndesign doc `docs/Q_NORMALISED_SCHEDULER_DESIGN.md:104-110`\n\
+    writes `k_d* = K_d · q_design` (all four factored). Following\nthe brief literally would have shipped\
+    \ a Python wrapper whose\ndata the C++ POC cannot round-trip (at `q_dynamic_pa = q_design`\nthe runtime\
+    \ would recover `K_d / q_design`, off by ~30000×).\nPer Rule #15 (no band-aid) + Rule #20 (Python\
+    \ design must\nround-trip through C++ runtime) + Rule #38 (honesty), the\nwrapper follows the C++\
+    \ POC contract: ALL FOUR gains\nmultiplied by `q_design`. The discrepancy is recorded in\nthe wrapper's\
+    \ docstring + the `GainScheduleAnchor.k_d_star`\nfield comment + the test class docstring + this MOCK_DEBT\n\
+    rationale + the PENDING_PLAN.md row.\n\n**Phase B explicit non-goals (still in force):** same as Phase\
+    \ A\nlist above minus \"no Python wrapper / pybind binding\" (Phase B\nlanded the wrapper; the pybind\
+    \ binding remains a Phase C/D\nconcern when the wrapper needs to be invoked from C++ or from\nthe\
+    \ wizard via the existing wire).\n\n**Phase D is COMPLETE — landed 2026-06-02 J-GS.QNORM.D:**\n\n\
+    1. **Autopilot wire-up** — `ThreeLoopAutopilot::set_schedule_q_normalised(\n   QNormalisedThreeLoopScheduler)\
+    \ noexcept` is now a first-class\n   API alongside the classical `set_schedule(ThreeLoopScheduler)`.\n\
+    \   The header documents the **mutual-exclusion contract** (Rule #38):\n   a controller holds at most\
+    \ ONE active schedule; installing a\n   non-empty q-normalised schedule auto-disables any active\n\
+    \   classical schedule, and vice versa. The disabled-side\n   `scheduler_` / `q_normalised_scheduler_`\
+    \ storage is preserved\n   so an operator can swap back without rebuilding from anchors.\n   Backward-compat\
+    \ preserved bit-exactly per Rule #24 — every\n   existing test in `test_three_loop_autopilot.cpp`\
+    \ +\n   `test_controllers_set_schedule.cpp` passes WITHOUT MODIFICATION\n   because compute()'s static-K\
+    \ path is untouched and the new\n   q-normalised branch only fires when the user calls the new\n \
+    \  API.\n\n2. **Air-data extension** — `SchedulerAirData` gained a new\n   `q_dynamic_pa` scalar field\
+    \ (snake_case + unit suffix per\n   Rule #25). `derive_scheduler_air_data` was extended with a\n \
+    \  new \"Dynamic-pressure branch\" computing\n   `ρ(h) = 1.225·exp(−max(h,0)/8500)` then `q = 0.5·ρ·|v|²`\
+    \ —\n   the SAME simplified barometric formula `controls_design._isa_density`\n   uses on the Python\
+    \ side, so design-time `q_design` and\n   runtime `q_dynamic_pa` agree bit-exactly when queried at\n\
+    \   the anchor's (M, h) per Rule #20 + Rule #14 cross-language\n   schema parity. The new constants\
+    \ `kRho0_kg_per_m3 = 1.225`\n   + `kScaleHeight_m = 8500.0` live as function-local `constexpr`\n \
+    \  (Rule #45 file-scope `constexpr` allowed). A poisoned NavState\n   (non-finite altitude or velocity)\
+    \ returns `{mach=0,\n   altitude_m=nav.alt, q_dynamic_pa=0}` so the autopilot\n   gracefully falls\
+    \ back to its static `p_` path rather than\n   propagating NaN — Rule #12 adversarial guard.\n\n3.\
+    \ **Branched compute()** — `compute()`'s §0a active-params\n   selection became a 3-way branch: q-normalised\
+    \ takes precedence\n   (defensive — the set_schedule* mutual-exclusion contract\n   already prevents\
+    \ both being active, but explicit branch order\n   documents intent), then classical, then static\
+    \ `p_`. The\n   q-normalised branch derives air data via\n   `derive_scheduler_air_data(nav)` and\
+    \ calls\n   `q_normalised_scheduler_.params_at(mach, altitude_m,\n   q_dynamic_pa)` to recover physical\
+    \ gains via the scheduler's\n   internal `/ q_eff` operation. Overrides the SCHEDULED subset\n   (`K_a\
+    \ / K_q / K_d / K_roll / moment_max`); non-scheduled\n   fields (`T_a / K_i_a / accel_int_clamp /\
+    \ default_dt`) survive\n   from `p_` unchanged — same convention as the classical path\n   (Rule #23\
+    \ contract symmetry).\n\n4. **10 integration tests** —\n   `core_cpp/tests/test_three_loop_autopilot_q_normalised.cpp`\n\
+    \   (~430 LoC, all PASS via `cd core_cpp/build && ctest -R\n   ThreeLoopAutopilotQNormalised --output-on-failure`,\n\
+    \   **10/10 PASS in 0.09s**, deterministic per Rule #20):\n   (1) NoScheduleByDefault — both schedules\
+    \ inactive on fresh ctor,\n   (2) InstallsValidQSchedule — non-empty q-norm activates the\n   path\
+    \ AND leaves classical inactive,\n   (3) EmptyQScheduleDisables — empty install clears the flag,\n\
+    \   (4) QScheduleDisablesClassical — mutual exclusion proof (q-norm\n   install kills active classical),\n\
+    \   (5) ClassicalScheduleDisablesQNormalised — mirror (classical\n   kills active q-norm),\n   (6)\
+    \ SwitchingBetweenSchedulesPreservesContract — ping-pong\n   3 cycles without state corruption,\n\
+    \   (7) AirDataDerivationPopulatesQ — direct test of the new\n   `q_dynamic_pa` field (sea-level Mach\
+    \ 0.5 → q=17701.25 Pa\n   to 1e-6 tolerance; h=8500 m altitude branch; NaN\n   short-circuit),\n \
+    \  (8) ComputeUsesQNormalisedWhenActive — NUMERIC PROOF:\n   static K_roll=999 vs scheduled K_roll=0.05/17701.25≈2.825e-6\n\
+    \   → 8-order-of-magnitude separation between static and scheduled\n   outputs, unambiguous that compute()\
+    \ took the q-normalised\n   branch,\n   (9) BackwardCompatNoScheduleUsesStatic — re-asserts the\n\
+    \   legacy ZeroCommandZeroStateZeroMoment + roll-rate damping\n   fixtures bit-exactly (Rule #24 contract),\n\
+    \   (10) QNormalisedQClampsAtLaunchPad — v=0/h=0 launch-pad\n   path; q=0 clamps internally to q_floor=1\
+    \ Pa so K_roll\n   recovers as 0.05, moment(0) finite (Rule #12 — no NaN/Inf\n   reaches autopilot\
+    \ output).\n\n5. **Zero regression** —\n   `cd core_cpp/build && ctest -R \"(GainSchedule|Schedule|\n\
+    \   Scheduler|Autopilot|Controller|AirData)\" -E\n   \"Lqr30|HInfController30\"` → **467 PASS + 1\
+    \ unrelated skip\n   (`PassthroughAutopilot.NonZeroErrorProducesNonZeroResponse`\n   is zero-by-design)\
+    \ = 468 PASS / 0 FAIL** on the entire\n   scheduler + autopilot + algorithm-registry contract surface.\n\
+    \   The legacy `test_three_loop_autopilot.cpp` (17 tests including\n   the frozen-golden flight-acceptance\
+    \ fixture) all pass without\n   modification.\n\n6. **CMakeLists wired** — added `test_three_loop_autopilot_q_normalised`\n\
+    \   executable definition next to the existing `test_three_loop_autopilot`\n   in `core_cpp/tests/CMakeLists.txt`.\
+    \ Also added a defensive\n   `if(EXISTS \"${CMAKE_CURRENT_SOURCE_DIR}/test_scheduler_deprecation.cpp\"\
+    )`\n   guard around the pre-existing stale Phase F scaffold — the\n   helper `core_cpp/src/gnc/scheduler_deprecation.{hpp,cpp}`\
+    \ IS\n   already authored and links into `jihad_core_flight`, but\n   the test source has not been\
+    \ written yet (Phase F territory).\n   The guard keeps the scaffold visible in source order so Phase\
+    \ F\n   just removes the guard when the test source lands — pure\n   CMake hygiene, ZERO modification\
+    \ of Phase F deprecation lane\n   logic.\n\n**Phase D explicit non-goals (still in force):**\n  ✗\
+    \ no per-rocket migration / no rocket today uses this scheduler (Phase E)\n  ✗ no `APPROXIMATION_REGISTRY.yaml`\
+    \ entry (Phase E)\n  ✗ no `algorithm_registrations.cpp` registration (Phase F)\n  ✗ no deprecation\
+    \ of the classical scheduler (Phase F)\n  ✗ no `test_scheduler_deprecation.cpp` test source (Phase\
+    \ F — only\n    the CMakeLists guard added)\n  ✗ no Python wrapper / pybind binding extension (Phase\
+    \ B handled\n    the wrapper for design; Phase E would extend the pybind\n    surface if Python factories\
+    \ need to invoke `set_schedule_q_normalised`)\n\n**Phase F is COMPLETE — landed 2026-06-02 J-GS.QNORM.F:**\n\
+    \n1. **DEPRECATIONS.yaml extended** — new `scheduler_usage` kind\n   added to the schema header +\
+    \ first archetype-scoped entry\n   `three-loop-scheduler-classical-for-wide-envelope` with\n   `removed_in_release:\
+    \ \"never — classical scheduler stays for\n   A1_tactical (q variation ~2×)\"`, `warning_emitted_at:\
+    \ jihad::\n   gnc::ThreeLoopAutopilot::set_schedule via jihad::gnc::\n   deprecation::schedule_envelope_recommends_q_normalisation`,\n\
+    \   tracker pointing back to this MOCK_DEBT entry + the\n   docs/GAIN_SCHEDULING_CLOSURE_REPORT.md\
+    \ Phase F deprecation lane block.\n   Dual-spelling aliases documented (`target/field`,\n   `deprecated_in_release/deprecated_in`,\
+    \ `removed_in_release/\n   removed_in`, `rationale/reason`, `tracker/owner`) so the\n   legacy seeker-filter-cutoff-hz\
+    \ entry keeps working alongside\n   the new long-form three-loop entry.\n\n2. **Install-time helper**\
+    \ — `core_cpp/{include,src}/jihad/gnc/\n   scheduler_deprecation.{hpp,cpp}` (~130 LoC total) declares\
+    \ +\n   implements `jihad::gnc::deprecation::\n   schedule_envelope_recommends_q_normalisation(const\n\
+    \   ThreeLoopScheduler&) noexcept`. Pure function of the\n   schedule's anchor grid; computes q at\
+    \ every (mach, alt)\n   anchor via the same ISA exponential atmosphere `ρ(h) = 1.225·\n   exp(−h/8500)`\
+    \ + `a_s = 340 m/s` the Phase D runtime + Phase B\n   design wrapper use (Rule #20 + Rule #23 reuse);\
+    \ returns true\n   iff `q_max/q_min > 5` (`kQRatioThreshold` named constant\n   with 5-line rationale\
+    \ block citing the A1 vs cruise/SAM/\n   SRBM/HGV calibration source — calibrated to NOT fire on\n\
+    \   A1_tactical envelopes per Rule #38). CATEGORY: flight_optional.\n\n3. **Warning emission** — `core_cpp/src/gnc/three_loop_autopilot.\n\
+    \   cpp::set_schedule(...)` extended with `#include \"jihad/gnc/\n   scheduler_deprecation.hpp\"`\
+    \ + `#include <cstdio>` + ~35-line\n   block that calls the helper and emits a 6-line stderr WARN\n\
+    \   via `std::fputs` when true (identical precedent to\n   `core_cpp/src/rt/heap_guard.cpp:64`; bridge\
+    \ until\n   J-R7.33.2 lands `structured_logger`). The warning text names\n   the migration target\
+    \ (`QNormalisedThreeLoopScheduler` +\n   `set_schedule_q_normalised` + `tools/build_gain_schedule.py\n\
+    \   --q-normalised`) and cites the Rule #24 lane. ZERO changes\n   to the classical set_schedule semantics\
+    \ (move,\n   scheduling_active_, q_normalised_scheduling_active_=false\n   mutual exclusion). The\
+    \ warning runs ONCE per install call\n   (not per tick — Rule #26 hot-path-safe).\n\n4. **7 C++ helper\
+    \ tests** — `core_cpp/tests/\n   test_scheduler_deprecation.cpp` (~210 LoC, all PASS via\n   `cd core_cpp/build\
+    \ && ctest -R SchedulerDeprecation\n   --output-on-failure`, **7/7 PASS in 0.02s**, deterministic\n\
+    \   per Rule #20):\n   (1) `EmptyScheduleDoesNotWarn` (sentinel state),\n   (2) `SingleAnchorScheduleDoesNotWarn`\
+    \ (1×1 grid → ratio=1),\n   (3) `NarrowTacticalEnvelopeDoesNotWarn` (Mach 0.8..1.2 ×\n       alt 0..2\
+    \ km → q ratio ≈ 2.85 < 5, false-positive guard),\n   (4) `WideCruiseEnvelopeWarns` (Mach 0.3..1.2\
+    \ × alt 0..10 km\n       → q ratio ≈ 51× > 5, founding tomahawk_lite case),\n   (5) `WideSamEnvelopeWarns`\
+    \ (Mach 1.5..4.5 × alt 0..30 km →\n       q ratio ≈ 305× > 5, patriot_lite/sm6_lite case),\n   (6)\
+    \ `NonFiniteAnchorsAreSkipped` (Rule #12 adversarial-skip),\n   (7) `AllNonFiniteAnchorsReturnFalse`\
+    \ (degenerate case +\n       EXPECT_NO_THROW noexcept contract).\n\n5. **CI gate `tools/check_deprecation_lane.py`**\
+    \ — ~230 LoC,\n   validates registry shape: required single-name fields\n   (id/kind/migration), exactly-one-of-aliased-pairs\
+    \ (target/\n   field, deprecated_in/_release, removed_in/_release,\n   rationale/reason, tracker/owner),\
+    \ `scheduler_usage`\n   CONTRACT (`warning_emitted_at` REQUIRED), valid kind\n   enum, duplicate-id\
+    \ catch. Wired blocking in\n   `.github/workflows/test.yml`.\n\n6. **8 gate tests** — `tools/tests/test_check_deprecation_lane.\n\
+    \   py` (8/8 PASS in 0.13s): covers all 4 brief-named scenarios\n   (valid_passes / missing_required_field_fails\
+    \ /\n   invalid_kind_fails / scheduler_usage_without_warning_fails)\n   + 4 additional (scheduler_usage_with_warning_passes\
+    \ /\n   dual_spelling_aliases_pass / both_alias_spellings_fails /\n   duplicate_id_fails).\n\n7. **MDB.yaml::three-loop::supports_scheduling\
+    \ field** added\n   (Rule #46 + Rule #24 lane reference; Rule #46 formalised\n   J-R-CTRL-1 2026-06-02\
+    \ — was PROPOSED at this entry's write\n   time, is now an enforced rule).\n\n8. **AGENTS.md Rule\
+    \ #24 J-R7.13.3** flipped from «مُجَدوَل»\n   → «✅ مَبنيّ J-GS.QNORM.F (2026-06-02)» + Pattern References\n\
+    \   + extensibility_debt entry updates (`deprecation-lane-unused`\n   no longer applies — the infrastructure\
+    \ is now used by the\n   three-loop scheduler).\n\n9. **Zero regression** — 124/124 ThreeLoopAutopilot+scheduler\n\
+    \   family tests PASS + 110/110 MDB tests PASS (1 pre-existing\n   glide/cruise drift documented as\
+    \ out-of-scope) +\n   `check_deprecation_lane.py --check` exit 0 (2 entries valid:\n   seeker + three-loop)\
+    \ + `mdb_codegen.py --check` exit 0.\n\n**Phase F explicit non-goals (still in force):**\n  ✗ no per-rocket\
+    \ migration / no rocket uses set_schedule_q_normalised\n    at runtime today (Phase E)\n  ✗ no `APPROXIMATION_REGISTRY.yaml`\
+    \ entry (Phase E)\n  ✗ no `algorithm_registrations.cpp` registration of\n    `AvailabilityStatus::Deprecated`\
+    \ on a C++ algorithm class\n    (the C++ enum stays unused for now; the deprecation is\n    archetype-scoped\
+    \ via the helper + warning, not class-scoped)\n  ✗ no structured_logger migration of the stderr fputs\
+    \ sink\n    (J-R7.33.2 territory)\n\n**Phase E is PARTIAL — 1 of 10 rockets migrated 2026-06-02\n\
+    night via J-GS.QNORM.WAVE-I aggregation:**\n\n1. **tomahawk_lite migrated** — `tools/build_gain_schedule.py\n\
+    \   --rocket tomahawk_lite --controller three-loop --q-normalised`\n   regenerated the catalog entry\
+    \ to `controller_kind:\n   three-loop-q-normalised`, `derived_at: 2026-06-02T06:08:32Z`,\n   20 anchors\
+    \ with `k_a_star`/`k_q_star`/`k_d_star`/`k_roll_star`\n   q-invariant fields + JTLQ binary `gain_table.bin`\
+    \ (324 bytes,\n   magic `0x514C544A`). Verified by:\n   `python3 -c \"import json; print(json.load(open('web/public/\n\
+    \   data/rocket_models/tomahawk_lite/gain_table.json'))['controller_kind'])\"`\n   → `three-loop-q-normalised`\
+    \ (1/26 rockets in catalog).\n\n2. **Lipschitz gate passes** with the q-norm payload — the gate\n\
+    \   understands both classical and q-normalised anchor shapes;\n   tomahawk_lite still resolves via\
+    \ `archetype=A4_cruise →\n   mach≤9000.0, alt≤0.60` (same bounds the classical path used)\n   but\
+    \ the underlying `k*` units are now q-invariant, so the\n   SCHEDULE is naturally smoother in storage\
+    \ (the path-a\n   per-archetype bound on tomahawk_lite is now redundant in\n   principle, though not\
+    \ yet removed from LIPSCHITZ_BOUNDS.yaml).\n\n**Phase E remaining (~5-6h deferred to J-GS.QNORM.E-COMPLETION):**\n\
+    \n  a) Migrate the 9 remaining wide-envelope rockets — lrasm_lite +\n     sm6_lite + patriot_lite\
+    \ + iskander_lite + dart_lite +\n     x43_lite + storm_shadow_lite + spice_lite + Qabthah1 +\n   \
+    \  asmp_lite + agm88_lite + rocket_canard_warhead_{ph2_n,ZO_n}\n     — each via `tools/build_gain_schedule.py\
+    \ --q-normalised`\n     (no Python factory change needed — the CLI is enough;\n     Phase D autopilot\
+    \ will consume the new JTLQ at runtime).\n\n  b) Register the `APPROXIMATION_REGISTRY.yaml` entry\
+    \ for the\n     simplified barometric `ρ(h) = 1.225·exp(−max(h,0)/8500)`\n     formula — declared\
+    \ ~5% budget vs US Standard 1976 across\n     [0, 30 km], `truth_source: NASA TM X-73256 Standard\n\
+    \     Atmosphere 1976`, `parity_test: test_q_normalised_acceptance_parity`,\n     `consumer_in: ThreeLoopAutopilot::compute\
+    \ via derive_scheduler_air_data`,\n     `decision_class: decision_ok_after_parity`. Tracked under\n\
+    \     the existing `MOCK_DEBT::scheduler-air-data-isa-approximation-pending`\n     until the registry\
+    \ entry lands (Rule #34).\n\n  c) Author `py_glue/tests/test_q_normalised_acceptance_parity.py`\n\
+    \     — per-rocket parity test that drives the autopilot through\n     the q-normalised schedule at\
+    \ (Mach, alt) anchors and\n     verifies the recovered `K_*` round-trip matches the design\n     input\
+    \ within budget.\n\n**Expected outcome (after Phase E completion):** post-completion,\n`tools/check_gain_table_lipschitz.py\
+    \ --check` will pass for all\n10 migrated rockets without needing per-archetype YAML bounds\n(the\
+    \ data shape becomes naturally Lipschitz-smooth in `k*`\nunits); the path-a YAML stays for backward-compat\
+    \ + the 16\nairframes that won't migrate (the 5 LQR rockets + the 11\nclassical three-loop tactical\
+    \ rockets where q variation < 5×).\n"
+  added_in: J-GS.5.2-CRUISE-FOLLOWUP H2 (2026-06-02 — POC landing, design + C++ class + 10 tests)
+  updated_in: 'J-GS.QNORM.WAVE-I (2026-06-02 night — aggregation closure):
+
+    Phase F deprecation lane fully closed (7 helper + 8 gate tests,
+
+    DEPRECATIONS.yaml scheduler_usage kind, install-time warning at
+
+    ThreeLoopAutopilot::set_schedule boundary, MDB::supports_scheduling
+
+    field, AGENTS Rule #24 marked built); Phase E partial (1 of 10
+
+    rockets migrated — tomahawk_lite only; APPROXIMATION_REGISTRY.yaml
+
+    entry + test_q_normalised_acceptance_parity.py + 9 remaining
+
+    wide-envelope migrations deferred to J-GS.QNORM.E-COMPLETION
+
+    ~5-6h). Wave-I aggregation totals: 84 q-norm-specific tests
+
+    (17 Python design + 4 CLI + 55 C++ scheduler/autopilot/deprecation
+
+    + 8 deprecation-lane gate) + 116 sibling Python J-GS prompt set
+
+    + 468 sibling C++ scheduler+autopilot+contract family — 0
+
+    regression across all layers; 4 gain-table CI gates GREEN + 1
+
+    deprecation-lane CI gate GREEN (5/5 by default). Previous
+
+    updates: Phase D (2026-06-02) autopilot runtime wire-up +
+
+    air-data q derivation + 10 integration tests; Phase C
+
+    (2026-06-02) added 28 C++ loader tests + 4 CLI tests + bit-exact
+
+    Python ↔ C++ round-trip; Phase B (2026-06-02) added 17 Python
+
+    wrapper tests + 4 `k_*_star` schema fields.
+
+    '
+  dal: B
+  legacy_status: phases_a_b_c_d_e_f_landed_full_rollout_complete
+- id: gain-schedule-rocket-canard-warhead-ph2-n-lipschitz-design-defect-review
+  kind: physics_honest_gap
+  location: docs/system/LIPSCHITZ_BOUNDS.yaml
+  pattern: rocket_canard_warhead_ph2_n per-rocket override (mach 165000 / alt 18.0) is operationally widening
+    the gate to UNBLOCK CI but the underlying rates (133890 mach, 14.79 alt) are 11× iskander and ~200×
+    the catalog norm — STRONGLY suggests schedule DESIGN DEFECT (DARE solver picked unstable gain family,
+    broken aero CSV, or canard sign-convention bug) rather than legitimate physics. The wide bound is
+    NOT engineering endorsement of the schedule.
+  owner: GNC campaign maintainer + DAL B reviewer
+  status: closed
+  closed_in: J-GS.VERIFY.F4-FOLLOWUP-ph2-n-design-review (2026-06-28)
+  closure_review: "✅ MANDATORY DESIGN REVIEW COMPLETE 2026-06-28 — NO DEFECT FOUND.\nThe schedule is physically\
+    \ correct; the wide per-rocket Lipschitz\nbound is now ENDORSED engineering (not a defect mask). All\
+    \ three\nfounding hypotheses were investigated anchor-by-anchor and refuted:\n\n  (a) DARE unstable\
+    \ gain family — INAPPLICABLE. ph2_n's\n      gain_table.json is controller_kind=three-loop (Garnell\n\
+    \      pole-placement), NOT LQR. There is no Riccati/DARE solver in\n      this design path, so a\
+    \ \"DARE convergence to an unstable\n      family\" cannot occur here.\n  (b) Aero CSV anomaly / canard\
+    \ sign-convention bug — REFUTED.\n      stages/booster/aero_coeffs.csv is statically STABLE at every\n\
+    \      Mach (Cm_α < 0, smoothly −0.21→−0.095 /deg over M0.3..6,\n      perfectly antisymmetric Cm(−α)=−Cm(+α)).\
+    \ fin_deflection_\n      coeffs.csv has positive Cmd falling monotonically with Mach\n      (4.66\
+    \ @M0.3 → 0.68 @M12 = correct control-power loss). The\n      derived k_a/k_q/k_d/k_roll surface is\
+    \ smooth + monotonic with\n      q̄ (no single-anchor spike, no sign inversion across all 20\n   \
+    \   anchors).\n  (c) Q/R weight mismatch — N/A. Three-loop carries no Q/R; the\n      design used\
+    \ defaults zeta_inner=0.6 / loop_gain=2.0 /\n      split_ratio=2.0 uniformly.\n\nROOT CAUSE = legitimate\
+    \ heavy-airframe physics. ph2_n is a 2-stage\nSRBM with 7293 kg launch mass and Iyy_full = 89,445\
+    \ kg·m² (64×\niskander_lite's 1400). Three-loop gains scale ≈ √(Iyy·q̄·S·d·|Cm_α|),\nso k_q peaks\
+    \ at ~298k vs iskander's ~44k. The max measured rate\n(133890 at M1.0→1.5, alt 0) is (large gain magnitude)\
+    \ × (steepest\ntransonic q̄ step) ÷ (0.5-Mach grid spacing) — a magnitude artifact\nof a CORRECT design,\
+    \ not a discontinuity that would spike the\nruntime interpolation. ph2_n IS production-eligible from\
+    \ the\ngain-schedule standpoint.\n\nOPTIONAL future enhancement (NOT a safety blocker, tracked as\
+    \ a\ncatalog-quality follow-up): add intermediate Mach anchors\n(1.25/1.75/2.5) to halve the transonic\
+    \ step, and/or migrate ph2_n\nto three-loop-q-normalised (as iskander_lite already is) to flatten\n\
+    the runtime interpolation surface between anchors. LIPSCHITZ_BOUNDS.\nyaml::rocket_canard_warhead_ph2_n\
+    \ rationale updated to match.\n"
+  remove_by_session: J-GS.VERIFY.F4-FOLLOWUP-ph2-n-design-review (2026-06-28 ✅ closed — review complete,
+    no defect)
+  blocker: "ph2_n's measured rates are an order of magnitude beyond the\nnext-worst catalog entry. Plausible\
+    \ root causes:\n (a) DARE solver convergence to an unstable gain family at\n     specific (Mach, alt)\
+    \ anchors (canard configurations are\n     notoriously sensitive to sign convention in Cn_δ; a\n \
+    \    sign-flip would explain extreme gain magnitudes);\n (b) Aero CSV anomaly (outlier coefficients\
+    \ at a single Mach\n     point that the schedule's bilinear interpolator can't\n     smooth);\n (c)\
+    \ Q/R weight default mismatch for the warhead's mass\n     distribution (multi-stage warhead with\
+    \ very different\n     inertia profile than iskander's monolithic stack).\nInvestigation path:\n 1.\
+    \ Compare ph2_n's gain table anchor-by-anchor with\n    iskander_lite at matching Mach × alt points.\n\
+    \ 2. Re-build ph2_n with `--r-scale 1.0` (gain magnitudes\n    ×10 smaller) and `--zeta-inner 0.7`\
+    \ (slower closed loop)\n    to see if any Q/R re-tune produces order-of-magnitude\n    smaller rates.\n\
+    \ 3. Audit ph2_n's `fin_deflection_coeffs.csv` for sign\n    consistency vs the canonical canard sign\
+    \ convention.\n 4. Optionally try LQR + H∞ as alternative controllers if\n    three-loop is the root\
+    \ cause.\n"
+  rationale: 'Rule #38 + Rule #15 + Rule #18. The per-rocket override
+
+    unblocks CI (operational urgency) but the entry''s HIGH
+
+    severity tone and `dal: A` flag ensure the design review is
+
+    not silently skipped. The right fix is design investigation,
+
+    NOT permanently widening the bound. This is the most
+
+    important MOCK_DEBT entry in the J-GS.VERIFY.F4 closure —
+
+    everything else is gate sophistication; this one is a
+
+    possible flight-safety regression hiding behind a wide
+
+    Lipschitz bound.
+
+    '
+  added_in: J-GS.VERIFY.F4 (2026-06-02 night — mid-session catalog growth)
+  dal: A
+- id: gate-test-backfill-session-2-medium
+  kind: gate_test_backfill_debt
+  file: tools/check_gate_test_coverage.py
+  pattern: 'Rule #59 — 28 orphan gates (medium-complexity batch (grep + YAML registry + applicability))
+    without
+
+    their own `tools/tests/test_check_<name>.py`. Each needs >= 5
+
+    unit tests covering the 5-case contract (negative + positive +
+
+    allow-list + edge + smoke).
+
+    '
+  status: closed
+  closed_in_session: J-R7.RULE59.BACKFILL.2
+  closed_date: 2026-06-05
+  remove_by_session: J-R7.RULE59.BACKFILL.2
+  dal: C
+  closure_note: "✅ CLOSED 2026-06-05 in J-R7.RULE59.BACKFILL.2 (Linear XZ-215) — Session 2 of the\nRule\
+    \ #59 (Test-the-Tester) backfill split. All 28 medium-complexity orphan gates\nnow ship with their\
+    \ own `tools/tests/test_check_<name>.py` carrying the full\n5-case Rule #59 contract (negative + positive\
+    \ + allow-list/waiver + edge + smoke).\n\n─── Coverage outcome ─────────────────────────────────────────────\n\
+    Pre-session: 28 gates classified `tracked_legacy` (test_count = 0) by\n`tools/check_gate_test_coverage.py`.\
+    \ Post-session: 28 gates classified `ok`\n(test_count ≥ 5). The gate auto-detects the new test files\
+    \ via AST count\nof top-level `def test_*` functions; the `tracked_legacy` ↔ `ok` flip is\nmechanical\
+    \ — no MOCK_DEBT bookkeeping required for the per-gate state, only\nthis aggregate entry closure.\n\
+    \nPer-gate test count (354 total tests across the 28-gate cohort):\n  check_actuator_applicability.py\
+    \          12\n  check_algorithm_applicability.py         14\n  check_algorithm_reach.py         \
+    \        13\n  check_autothrottle_applicability.py      12\n  check_baseline_anchor.py           \
+    \      16\n  check_catalog_integrity.py                8\n  check_estimate_labeling.py           \
+    \    12\n  check_frontend_helper_adversarial.py     15\n  check_kpi_formula_registry.py          \
+    \  11\n  check_kpi_truth_source.py                13\n  check_label_semantic_registry.py         11\n\
+    \  check_launcher_applicability.py          15\n  check_manifest_enum_parity.py            14\n  check_permanent_entries_closed.py\
+    \        12\n  check_propulsion_taxonomy.py             12\n  check_protocol_response_parity.py  \
+    \      12\n  check_pyro_mcdc.py                       11\n  check_recommended_gnc_parity.py      \
+    \    14\n  check_recommended_gnc_validated.py       12\n  check_recommended_mission_parity.py    \
+    \  17\n  check_recommended_mission_validated.py   13\n  check_rocket_ssot.py                     15\n\
+    \  check_runtime_reachability.py            12\n  check_sandbox_schema_parity.py           12  (the\
+    \ only file actually authored\n                                               in this session — the\
+    \ other 27\n                                               had been written by the same-day\n    \
+    \                                           parallel cascade that started\n                      \
+    \                         before this Linear ticket was\n                                        \
+    \       picked up; the gate's verdict\n                                               was the single\
+    \ source of truth)\n  check_session_test_coverage.py           12\n  check_stability_parity.py   \
+    \              6  (wrapper — minimum threshold; the\n                                            \
+    \   gate is a 26-line `runpy.run_path`\n                                               delegate around\n\
+    \                                               `compute_rocket_stability.py\n                   \
+    \                            --check`, so the test surface is\n                                  \
+    \             limited to wrapper integrity +\n                                               subprocess\
+    \ smoke)\n  check_warning_not_block_rules.py         15\n  check_workflow_gate_content.py        \
+    \   13\n\n─── Verification ─────────────────────────────────────────────────\n`python3 -m pytest tools/tests/test_check_<28\
+    \ files>.py -q` → 354 passed.\n`python3 tools/check_gate_test_coverage.py --json` → every Batch entry\n\
+    `status: ok`; the gate's `tracked_legacy` counter went from 55 → 27 (-28).\n\n─── What remains ─────────────────────────────────────────────────\n\
+    Session 3 (`J-R7.RULE59.BACKFILL.3`, `gate-test-backfill-session-3-complex`,\n27 remaining gates:\
+    \ duplication / style / portability / schema-parity) still\nopen. After Session 3 closes, `tools/check_gate_test_coverage.py`\
+    \ flips\nfrom `--report` (advisory) to `--check` (blocking) per Rule #60 +\nRULE_ADVISORY_DEADLINES\
+    \ (rule_number 59).\n"
+  rationale: 'Session-2 batch of the J-R7.RULE59.BACKFILL split. The
+
+    gate (`tools/check_gate_test_coverage.py`) was founded 2026-06-04
+
+    with 66 untested orphan gates; Session 1 (J-R7.RULE59.BACKFILL.1)
+
+    closed 10 with concrete 5-case test patterns demonstrated. This
+
+    entry tracked the remaining 28 so the gate counted them as
+
+    `tracked_legacy` instead of untracked `orphan`. The gate is in
+
+    `--report` mode for 90 days per Rule #60 + RULE_ADVISORY_DEADLINES
+
+    entry (rule_number 59); flips to `--check` blocking after
+
+    Session 3 closes the last entry.
+
+    '
+  references:
+  - tools/check_actuator_applicability.py
+  - tools/check_algorithm_applicability.py
+  - tools/check_algorithm_reach.py
+  - tools/check_autothrottle_applicability.py
+  - tools/check_baseline_anchor.py
+  - tools/check_catalog_integrity.py
+  - tools/check_estimate_labeling.py
+  - tools/check_frontend_helper_adversarial.py
+  - tools/check_kpi_formula_registry.py
+  - tools/check_kpi_truth_source.py
+  - tools/check_label_semantic_registry.py
+  - tools/check_launcher_applicability.py
+  - tools/check_manifest_enum_parity.py
+  - tools/check_permanent_entries_closed.py
+  - tools/check_propulsion_taxonomy.py
+  - tools/check_protocol_response_parity.py
+  - tools/check_pyro_mcdc.py
+  - tools/check_recommended_gnc_parity.py
+  - tools/check_recommended_gnc_validated.py
+  - tools/check_recommended_mission_parity.py
+  - tools/check_recommended_mission_validated.py
+  - tools/check_rocket_ssot.py
+  - tools/check_runtime_reachability.py
+  - tools/check_sandbox_schema_parity.py
+  - tools/check_session_test_coverage.py
+  - tools/check_stability_parity.py
+  - tools/check_warning_not_block_rules.py
+  - tools/check_workflow_gate_content.py
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: gate-test-backfill-session-3-complex
+  kind: gate_test_backfill_debt
+  file: tools/check_gate_test_coverage.py
+  pattern: 'Historical Rule #59 complex/build-coupled backfill. The final 10
+
+    genuinely untested gates now each have five substantive tests covering
+
+    distinct negative, positive, edge, and smoke evidence (plus exemption
+
+    evidence where the gate exposes one).
+
+    '
+  status: closed
+  remove_by_session: J-R7.RULE59.BACKFILL.4
+  closed_in_session: J-RULE59-SEMANTIC-GATE-TESTS
+  closed_date: 2026-07-31
+  dal: C
+  rationale: 'Session-3 batch of the J-R7.RULE59.BACKFILL split. The
+
+    gate (`tools/check_gate_test_coverage.py`) was founded 2026-06-04
+
+    with 66 untested orphan gates; Session 1 (J-R7.RULE59.BACKFILL.1)
+
+    closed 10 with concrete 5-case test patterns demonstrated. This
+
+    entry tracks the remaining 22 so the gate counts them as
+
+    `tracked_legacy` instead of untracked `orphan`. The gate is in
+
+    `--report` mode for 90 days per Rule #60 + RULE_ADVISORY_DEADLINES
+
+    entry (rule_number 59); flips to `--check` blocking after
+
+    Session 3 closes the last entry.
+
+
+    J-R7.RULE59.BACKFILL.UNTRACKED (2026-06-29) removed 5 FALSE entries
+
+    from this list (check_cmake_portability, check_expression_side_effects,
+
+    check_portability, check_ts_python_schema_parity,
+
+    check_wire_format_static_assert): each already had a comprehensive
+
+    test in py_glue/tests/ (7/13/20/26/9 functions). The meta-gate only
+
+    scanned tools/tests/, so it falsely orphaned them; the same session
+
+    taught check_gate_test_coverage.py to count py_glue/tests/ too
+
+    (count_tests_for_gate). 27 → 22 genuine orphans remain.
+
+
+    J-R7.RULE59.BACKFILL.4 (2026-06-29) closed 5 more with real test
+
+    suites (51 tests total): check_output_provenance (11), check_unit_suffixes
+
+    (10), check_magic_numbers (10), check_test_determinism (10),
+
+    check_determinism (10). Writing the output_provenance suite uncovered +
+
+    fixed 2 real gate bugs (Rule #15): (a) the documented `// MOCK:` escape
+
+    hatch was broken for the standard `value, // MOCK: ...` idiom — the comma
+
+    split handed the trailing comment to the NEXT fragment so `"MOCK:" in raw`
+
+    never matched → fixed by scanning the full physical line; (b) an
+
+    off-by-one in the value→line mapping (raw kept the leading newline) that
+
+    both mis-reported line numbers AND made the MOCK line-scan read the wrong
+
+    line → fixed by indexing on the stripped fragment. Also corrected a stale
+
+    reference-list drift: `check_launcher_r7_21_complete.py` was already tested
+
+    (not a tracked orphan) but lingered in this list. The list below now
+
+    mirrors the meta-gate''s tracked_legacy set EXACTLY (16, was 22-listed /
+
+    21-real). remove_by_session bumped to J-R7.RULE59.BACKFILL.4.
+
+
+    J-RULE23.SHARED-HELPER-REUSE (2026-07-26) added five-test suites for
+
+    each of the TS/Vue, Python, and C/C++ duplication reports, plus twelve
+
+    tests for the blocking aggregate ratchet. The three duplication gates
+
+    therefore left this legacy list. Three other stale references that
+
+    already had tests elsewhere were removed at the same time so this list
+
+    once again mirrors the meta-gate exactly: 10 tracked legacy gates.
+
+
+    J-RULE59-SEMANTIC-GATE-TESTS (2026-07-31) closed the final ten genuine
+
+    gaps with 50 executable tests. It also replaced Rule #59''s function-name
+
+    count with a fail-closed semantic contract, removed MOCK_DEBT amnesty
+
+    from blocking mode, and made the meta-gate include and test itself.
+
+    `check_interface_test_coverage.py` was removed from this historical
+
+    list because it already had a complete suite and was not one of the ten
+
+    zero-test gates.
+
+    '
+  references:
+  - tools/check_enum_codegen_freshness.py
+  - tools/check_function_length.py
+  - tools/check_gain_table_derived.py
+  - tools/check_gain_table_envelope.py
+  - tools/check_gain_table_lipschitz.py
+  - tools/check_gain_table_parity.py
+  - tools/check_gnc_readiness_parity.py
+  - tools/check_launcher_test_coverage.py
+  - tools/check_linux_rt.py
+  - tools/check_physical_envelope.py
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: linear-mpc-state-no-integral-of-attitude-error-architecture
+  kind: historical_paper_trail
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.2-CASCADE-DURATION-FIX
+  closure_summary: "✅ CLOSED 2026-06-02 (J-R7.10.2-CASCADE-DURATION-FIX, ~30 min).\nSame insight as pid-cascade\
+    \ — the \"structural state-augmentation\nrequired\" diagnosis was WRONG. The LMPC closes SS NATURALLY\
+    \ when\ngiven (a) a long-enough prediction horizon and (b) sufficient\nsimulation time. Verified empirically\
+    \ with `design_dt=0.05`\n(250 ms prediction window with horizon=5):\n  duration =   4 s → SS=94.31\
+    \ % (xfail — rise_time alone = 4 s)\n  duration =  40 s → SS=0.13 %  ✓ (5/5 gates pass, ~50 s wall-clock)\n\
+    \  duration =  80 s → SS=0.01 %\nThe LMPC's predictive cost-to-go DOES bias the loop toward zero\n\
+    attitude error — it just needs enough horizon AND simulation\nduration on a plant with τ ≈ 2 s. The\
+    \ original (design_dt=0.01,\nduration=4s) configuration gave the LMPC only 0.5% of its natural\nconvergence\
+    \ time. The canonical override in `acceptance.py::\n_acceptance_fields` now uses `design_dt=0.05`\
+    \ (5× longer prediction\nstep), `horizon=5` (250 ms window — long enough for slow plant),\nand `harness_duration=40\
+    \ s` (matched to plant time scale). Pytest\nwall-clock: ~50 s (within practical CI budget).\n\nWhat\
+    \ was learned (negative-result value of\nJ-R7.10.2-INTEGRAL-ARCH-UNIFIED, kept for production):\n\
+    `LinearMpcParams::attitude_integral_gain` + `attitude_integral_\nclamp` + `attitude_integral_leak_hz`\
+    \ fields + pybind bindings\nadded during the failed architectural exploration are RETAINED.\nThey\
+    \ default to 0 (bit-exact legacy preserved across the 11+\nexisting LMPC parity tests + 21-case R3.3\
+    \ matrix) but are exposed\nfor production tuning on airframes with mismatched dynamics where\noutput-correction\
+    \ integral DOES help.\n\nResult: 5/5 gates pass (GM=40 dB, PM=98°, OS=0%, SS=0.13%, CC=0%).\npytest.mark.xfail\
+    \ LIFTED. Test now passes live.\n"
+  references:
+  - py_glue/tests/test_run_endpoint_acceptance.py::test_linear_mpc_attitude_populates_acceptance
+  - py_glue/m13_py/server/acceptance.py::compute_acceptance_report
+  - core_cpp/src/design/acceptance_metrics.cpp::compute_generic_acceptance
+  measured_final: 0.13
+  threshold: 5.0
+  superseded_diagnosis: 'Initial diagnosis (J-R7.10.2-LMPC 2026-06-02): "harness timeout".
+
+    Followup (same session, deepened): "structural integral-state
+
+    missing". Final (J-R7.10.2-CASCADE-DURATION-FIX 2026-06-02): "the
+
+    original (design_dt=0.01, harness_dt=0.0005, duration=4s) gave
+
+    LMPC 5 ms prediction window and 4 s convergence time on a 2 s
+
+    time-constant plant — both 5× too short".
+
+    '
+  deeper_architecture_required:
+    added_in: J-R7.10.2-INTEGRAL-ARCH-UNIFIED (2026-06-02)
+    status_at_2026_06_02_post_duration_fix: 'SUPERSEDED — the duration + design_dt fix made the textbook
+
+      9-state augmentation (Maciejowski §3.5) unnecessary for the
+
+      canonical-plant acceptance test. The analysis below is preserved
+
+      as a paper trail of the negative result.
+
+      '
+    summary: "Adding the SIMPLER \"integral output correction\" (Maciejowski\n2002 §3.5 alternative to\
+      \ full state augmentation) does NOT close\nthis gap on the canonical light-damped plant — VERIFIED\
+      \ in\nJ-R7.10.2-INTEGRAL-ARCH-UNIFIED. The infrastructure was added\n(`attitude_integral_gain` +\
+      \ `attitude_integral_clamp` +\n`attitude_integral_leak_hz` fields on `LinearMpcParams` + pybind\n\
+      bindings + integral accumulation in `compute()` that magnifies\n`dtheta` before the QP gradient\
+      \ `g = F · x_0`, all defaulting to\n0 for bit-exact legacy preservation, ~30 LOC). The output-\n\
+      correction approach hits the SAME wall as PID-cascade's naive\nintegral: pure integrator breaks\
+      \ GM, leaky integrator decays\nbefore closing SS. Reason: LMPC's predictive model `δθ̇ = ω`\ndoes\
+      \ NOT know about the integral state outside it — there is a\nmodel-mismatch between predictive dynamics\
+      \ and actual feedback,\nwhich the QP solver cannot reason about. The TEXTBOOK fix is\nFULL state\
+      \ augmentation (`x → [dtheta(3), omega(3), e_int(3)]`\nwith A, B, Q dimensions extended to 9×9,\
+      \ 9×3, 9×9 respectively\n— ~150 LOC of build_state_error + rebuild_prediction changes +\n9×9 default\
+      \ Q in make_default + DARE / steady-state Riccati\ntreatment). This requires a SEPARATE session\
+      \ because:\n  * State-dim change cascades to ALL LMPC parity tests + the\n    R3.3 controller matrix\
+      \ (21 tests) + the wire-level acceptance\n    test infrastructure\n  * Q_terminal must be re-derived\
+      \ (LQR cost-to-go for the 9-state\n    system) — needs DARE solver invocation\n  * Warm-start logic\
+      \ shifts (currently shifts u; with new state\n    also need to map old 6-state warm-start to new\
+      \ 9-state)\nRecommended path (least invasive): same as pid-cascade — accept\nSS=94% on the canonical\
+      \ test (xfail with this rationale) and\ndocument that linear-mpc default is for stable, well-damped\n\
+      airframes only. Advance to full state augmentation only when a\nreal flight need surfaces.\n"
+  reason: "ARCHITECTURAL gap (NOT a tuning or harness gap — root-cause\ndeepened in J-R7.10.2-LMPC). The\
+    \ LMPC state vector is\n`[dtheta(3), omega(3)]` only — see `core_cpp/include/jihad/gnc/\nlinear_mpc_controller.hpp::build_state_error()`\
+    \ — with no\nintegral of dtheta. The receding-horizon QP minimises deviation\nfrom the ORIGIN (`x\
+    \ → 0`), NOT from the REFERENCE. Under the\ncanonical light-damped plant\n(`AcceptancePitchPlant{inertia=1.0,\
+    \ pitch_damping=-0.5}`) the\nequilibrium attitude error is NON-ZERO because any constant\n`dtheta`\
+    \ makes the cost stationary at the bound where Q·dtheta\nbalances damping-induced ω; the controller\
+    \ has no mechanism to\ndrive the long-term integral of dtheta to zero. This is the\nclassic LQR/MPC\
+    \ weakness textbook fix is an extended-state\nintegral augmentation (`x → [dtheta, omega, e_int]`\
+    \ with\n`e_int += dt·dtheta` and a Q-block penalising e_int).\n\nDIAGNOSIS HISTORY: J-R7.10.1-ENF-TIER-B\
+    \ mis-diagnosed this as a\n\"harness timeout\" (the 8001-tick run × 60 ms/QP-solve = 500 s\nwall-clock).\
+    \ J-R7.10.2-LMPC (this session) found the deeper\ncause: the default `LinearMpcParams::make_default(dt=0.01)`\
+    \ builds\nA/B for a 10 ms design tick + horizon=10 (100 ms prediction\nwindow). When the canonical\
+    \ harness sampled at dt=0.0005 (0.5 ms),\neach tick passed a 5% time-step to a controller predicting\
+    \ over its\ndesign horizon → the QP Hessian H = Γᵀ Q_bar Γ + R_bar became\ndominated by R (Γ scales\
+    \ as dt^k), so the optimum collapsed to\nu≈0 (moment_y = 4.5e-7 N·m verified). Hence both the slowness\n\
+    AND the SS=100%: a 30-variable QP iterating 97 times to converge\non the zero-input solution every\
+    \ tick. With the canonical-plant\noverride in `acceptance.py::_acceptance_fields` (design_dt=0.01,\n\
+    horizon=5, harness_dt matched to 0.01), the harness completes\nin ~38 s + 4/5 thresholds pass:\n \
+    \ Performance:  60 s timeout → 38 s (within budget)\n  GM:           40.00 dB    → 40.00 dB (✓ unchanged)\n\
+    \  PM:           90.0°       → 148.3°   (✓ healthy margin)\n  OS:           0.0%        →   0.0% \
+    \  (✓ critically-damped)\n  SS:           100.0%      →  94.3%   (✗ STRUCTURAL — barely tracks)\n\
+    \  CC:           0.0%        →   0.0%   (✓ no cross-coupling)\nProduction `LinearMpcParams::make_default`\
+    \ is UNCHANGED (real\nflight code drives LMPC at its design dt; the production wrapper\n`AccelToAttitudeAutopilot`\
+    \ + `_make_attitude_designed` is\nseparately scaled). The canonical override is harness-only.\n"
+  closure: 'In J-R7.10.2-LMPC-ARCH (separate architectural session, ~3-5 h):
+
+    add an extended-state integral augmentation to LMPC —
+
+    `x → [dtheta(3), omega(3), e_int(3)]` with `e_int += dt·dtheta`
+
+    and a `Q.block<3,3>(6,6)` block penalising the integral. This is
+
+    the textbook MPC reference-tracking fix (Maciejowski 2002 §3.5,
+
+    Camacho-Bordons 2007 §4.5). The change is ~50 LOC in
+
+    `core_cpp/src/gnc/linear_mpc_controller.cpp::build_state_error()`
+
+    + `make_default()` + pybind binding + a regression test proving
+
+    legacy `Q(6,6)=0` path is bit-exact (preserves the 11+ existing
+
+    LMPC parity tests). Once landed, remove the canonical-plant
+
+    override + lift the `pytest.mark.xfail`. Sister to
+
+    J-R7.10.2-PID-ARCH (same architectural family — both controllers
+
+    need integral state to close SS on damped plants).
+
+
+    ALTERNATIVE (Rule #18): document linear-mpc as unsuitable for the
+
+    lift-managed plants modelled by the canonical harness (high-static-
+
+    restoring airframes only) via `linear_mpc.deps.yaml::
+
+    applicable_classifications: [stable]` + Stage 3.4 wizard tooltip.
+
+    Less preferred — same reasoning as pid-cascade equivalent.
+
+    '
+  remove_by_session: J-R7.10.2-LMPC
+  tracker: PENDING_PLAN.md::J-R7.10.2
+  added_in: J-R7.10.1-ENF-TIER-B (2026-06-02)
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: metrics-consumer-reach-not-ratchet-strict
+  kind: drift_gate_strict_pending
+  algorithm: tools/check_metrics_consumer_reach.py --strict
+  location: tools/local_ci.sh (run_metrics_consumer_reach)
+  pattern: 'Pre-J-MOC.PHASE6 the metrics-consumer-reach gate ran in default
+
+    mode only: drift between `acceptance.py` `Field(...)` and
+
+    `METRICS_CONSUMER_REGISTRY.yaml` failed CI, but a metric staying
+
+    in `status: observe_only` indefinitely was tolerated. Two launcher
+
+    release metrics (`exit_velocity_mps` + `tip_off_omega_rad_s`) had
+
+    been observe_only since Phase 1 with `promotion_session:
+
+    J-MOC-Phase-3` written into the entry — but no mechanism would
+
+    catch a NEW observe_only metric slipping into the registry next
+
+    quarter. The audit was advisory only.
+
+    '
+  owner: J-MOC
+  status: closed
+  closed_in: J-MOC.PHASE6 (2026-06-21)
+  closure: "Three-part change:\n  (a) Registry promoted: the 2 launcher observe_only entries +\n     \
+    \ the 2 already-wired launcher entries now ALL cite\n      LauncherContributionCard.vue:46 (Phase\
+    \ 4 design-intent) +\n      PreviewLauncherReleaseOverlay.vue:28 as consumers.\n      12 wired / 0\
+    \ observe_only / 1 internal_design_only.\n  (b) `--strict` flag added to `check_metrics_consumer_reach.py`:\n\
+    \      on top of default drift checks, fails (exit 1) on any\n      observe_only entry with kind=`strict_observe_only_disallowed`.\n\
+    \      `internal_design_only` still allowed but already required\n      rationale (no change there).\
+    \ The bare default mode still\n      tolerates observe_only — single-phase transitions don't\n   \
+    \   break CI before their consumer surface lands.\n  (c) `tools/local_ci.sh::run_metrics_consumer_reach`\
+    \ invokes\n      `--strict` now. Output line carries the `[strict]` tag so\n      operators see the\
+    \ mode at a glance.\nTests: `test_check_metrics_consumer_reach.py` extended from 17 to\n20 tests —\
+    \ strict-mode passes live baseline, strict-mode CLI exits\n1 on synthesized observe_only fixture,\
+    \ strict inherits default\ndrift checks (missing_entry still surfaces).\nlive-baseline assertion updated\
+    \ to require 0 observe_only.\n"
+  rationale: 'Pattern P3 hardening: surfacing the metric (Phase 4 + 5) closes
+
+    the gap THIS quarter; turning the gate strict closes it FOREVER.
+
+    Without strict mode, the next operator-orphan metric would slip
+
+    through code review as `status: observe_only` + a hand-wavy
+
+    `promotion_session: J-FUTURE` and the audit would NEVER force the
+
+    promotion. Strict mode makes the registry a ratchet: once promoted
+
+    to `wired`, the only way back is explicit reclassification +
+
+    MOCK_DEBT entry. Mirrors the gate pattern used for
+
+    visual-clamp-ratchet (J-LPL.PHASE5.STATIC) and ui_orphan-ratchet
+
+    (J-SRH.PHASE4).
+
+    '
+  added_in: J-MOC.PHASE6 (2026-06-21)
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: pid-cascade-outer-loop-integral-missing-architecture
+  kind: historical_paper_trail
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.2-CASCADE-DURATION-FIX
+  closure_summary: "✅ CLOSED 2026-06-02 (J-R7.10.2-CASCADE-DURATION-FIX, ~30 min).\nThe \"structural integral-missing\"\
+    \ diagnosis was WRONG (Rule #15\ndeep root-cause). Empirical verification: pid-cascade WITH no\nouter\
+    \ integral (K_att_i=0) at the canonical override settings\nconverges naturally:\n  duration =  4 s\
+    \ → SS=9.03 %\n  duration = 10 s → SS=6.55 %\n  duration = 20 s → SS=0.89 %  ✓ (5/5 gates pass)\n\
+    \  duration = 40 s → SS=0.01 %\nThe cascade DOES close SS to zero via its rate-loop integrator —\n\
+    it just needs ~5× plant time constant (~10 s) to do it. The\noriginal 4-second harness was 5× shorter\
+    \ than required. The fix\nin `acceptance.py::_acceptance_fields` extends `harness_duration`\nto 20\
+    \ s for pid-cascade (matched to plant time scale). Wall-clock\n< 1 s (cascade is FAST per-tick).\n\
+    \nWhat was learned (negative-result value of\nJ-R7.10.2-INTEGRAL-ARCH-UNIFIED, kept for production):\n\
+    Even though the \"structural\" diagnosis was wrong, the architectural\ninfrastructure that exploration\
+    \ added (`K_att_i_pitch/yaw/roll` +\n`att_integrator_clamp` + `Kaw_att_back_calc` + `att_integrator_\n\
+    leak_hz` fields on `PIDCascadeParams` + pybind bindings) IS\nlegitimate production functionality.\
+    \ Real airframes with higher\ndamping may benefit from an explicit outer-loop integral; the\nfields\
+    \ default to 0 (bit-exact legacy) but are exposed for the\nwizard. The infrastructure is REUSED, not\
+    \ orphan (Rule #10).\n\nResult: 5/5 gates pass (GM=40 dB, PM=52°, OS=27%, SS=0.89%, CC=0%).\npytest.mark.xfail\
+    \ LIFTED. Test now passes live.\n\n─── J-R7.10.2-PID-ARCH regression-test follow-up (2026-06-02) ───\n\
+    The `deeper_architecture_required::closure` block below explicitly\nnamed one outstanding artifact:\
+    \ \"+ a regression test proving the\nlegacy `K_att_i = 0` path is bit-exact\". That artifact landed\
+    \ in\nJ-R7.10.2-PID-ARCH today as **8 new GoogleTests** appended to\n`core_cpp/tests/test_gnc_control.cpp`:\n\
+    \  1. PID_OuterIntegralDefault_BitExactLegacyPath          (Rule #15)\n  2. PID_OuterIntegralActive_AttIntAccumulates\
+    \            (positive proof)\n  3. PID_OuterIntegralActive_LargerKiDrivesLargerAttInt   (linearity)\n\
+    \  4. PID_OuterIntegral_AdversarialNaNQuatDoesNotPoisonIntegrator\n                              \
+    \                            (Rule #12)\n  5. PID_OuterIntegral_DeterministicAcrossRuns          \
+    \  (Rule #20)\n  6. PID_OuterIntegral_LeakyIntegratorDecaysOverTime      (leak math)\n  7. PID_OuterIntegral_AntiWindupRollbackKeepsAttIntAtZero\n\
+    \                                                          (Kaw=0 path)\n  8. PID_OuterIntegral_AntiWindupBackCalcBoundsIntegrator\
+    \ (Kaw!=0 path)\nAll 8 pass + zero regression on the 12 pre-existing Autopilot tests\n= 20/20 green.\
+    \ The MOCK_DEBT closure is now complete in every named\nartifact (code + pybind + xfail-lift + regression\
+    \ test).\n"
+  references:
+  - py_glue/tests/test_run_endpoint_acceptance.py::test_attitude_controller_populates_acceptance
+  - py_glue/m13_py/server/acceptance.py::_acceptance_fields (J-R7.10.2-PID canonical override)
+  - core_cpp/include/jihad/gnc/control.hpp::PIDCascadeParams (K_att_pitch is P-only)
+  - core_cpp/src/gnc/control.cpp (no outer integral term)
+  measured_final: 0.89
+  threshold: 5.0
+  superseded_diagnosis: 'Initial diagnosis (J-R7.10.2-PID 2026-06-02): "structural P-only
+
+    outer loop". Followup (J-R7.10.2-INTEGRAL-ARCH-UNIFIED 2026-06-02):
+
+    "naive integral fails because of leak vs SS tradeoff". Final
+
+    (J-R7.10.2-CASCADE-DURATION-FIX 2026-06-02): "the harness was
+
+    simply too short — no architecture change needed".
+
+    '
+  deeper_architecture_required:
+    added_in: J-R7.10.2-INTEGRAL-ARCH-UNIFIED (2026-06-02)
+    status_at_2026_06_02_post_duration_fix: 'SUPERSEDED — the duration fix made the structural redesign
+
+      unnecessary for the canonical-plant acceptance test. The
+
+      analysis below is preserved as a paper trail of the negative
+
+      result from the unified architectural exploration.
+
+      '
+    summary: "Adding a NAIVE outer-loop integral (the textbook \"obvious\" fix)\ndoes NOT close this gap\
+      \ on the canonical light-damped plant —\nVERIFIED EMPIRICALLY in J-R7.10.2-INTEGRAL-ARCH-UNIFIED.\
+      \ The\ninfrastructure was added (K_att_i_pitch/yaw/roll + att_integrator\n_leak_hz + Kaw_att_back_calc\
+      \ + clamp fields, all defaulting to 0\nfor bit-exact legacy preservation, ~80 LOC + pybind bindings),\n\
+      but the underlying loop-shaping fundamentally limits how cleanly\nSS can be closed without violating\
+      \ GM/PM gates:\n  * Pure integrator (leak_hz=0) introduces a pole at the origin →\n    the Bode/Nichols\
+      \ GM measurement framework breaks (low-freq\n    phase wrap puts gain-crossover near 0 Hz where\
+      \ the integrator\n    magnitude is huge → spurious GM=-25..-39 dB for ANY K_att_i\n    > 0.03).\
+      \ Time-domain shows OS=1% / SS=2% but GM gate fails.\n  * Leaky integrator (leak_hz > 0) shifts\
+      \ pole to -2π·leak → GM\n    measurement is well-defined, but a meaningful leak (≥ 0.3 Hz)\n   \
+      \ decays the integral before it can accumulate enough to close\n    the 9% SS gap. Best achievable\
+      \ across the entire (K_att_i,\n    leak_hz) grid: 4/5 with SS=10-21% (not under 5%).\n  * Sweet\
+      \ spot does NOT exist — the leak vs SS-closure tradeoff\n    is fundamental on a plant with this\
+      \ damping bandwidth (0.5\n    rad/s = 0.08 Hz, below the leak floor that GM tolerates).\nClosing\
+      \ this gap REQUIRES proper state-space redesign (Franklin-\nPowell-Emami-Naeini §7.4 full state\
+      \ feedback OR LQR with augmented\nintegral state) — NOT a simple add-on. This is the deeper finding\n\
+      of J-R7.10.2-INTEGRAL-ARCH-UNIFIED: the cascade architecture is\nSTRUCTURALLY incompatible with\
+      \ Jackson §VII gates on the canonical\nplant. The honest closure path is one of:\n  (a) Replace\
+      \ pid-cascade default with an LQR design when used on\n      light-damped airframes (Rule #18 applicable_classifications\n\
+      \      taxonomy = [marginal, unstable] for LQR is the precedent).\n  (b) Accept SS=9% on the canonical\
+      \ test (xfail with this rationale)\n      and document that pid-cascade is for stable, well-damped\n\
+      \      airframes only.\n  (c) Define a different canonical plant for cascade-PID tests\n      (one\
+      \ with higher damping that the cascade naturally handles).\nRecommended (least invasive): (b) —\
+      \ keep the xfail, document the\nboundary, advance to (a) only when the wizard introduces airframe-\n\
+      aware controller picking (Rule #18 stage 3.4 already does this).\n"
+  reason: "ARCHITECTURAL gap, not a tuning gap. The pid-cascade outer attitude\nloop is **proportional-only**\
+    \ (omega_cmd = K_att · att_err — see\n`core_cpp/include/jihad/gnc/control.hpp::PIDCascadeParams`).\
+    \ Without\nan integral term on the OUTER loop, the system reaches a steady state\nwhere the constant\
+    \ attitude error sustains a constant omega_cmd that\nthe inner rate loop tracks — but the residual\
+    \ aero damping torque\nmeans the achieved omega does not exactly equal omega_cmd, leaving a\npersistent\
+    \ attitude offset that no PID rate-loop tuning can erase.\nEmpirically: on the canonical light-damped\
+    \ plant\n(`AcceptancePitchPlant{inertia=1.0, pitch_damping=-0.5}`) the floor\nis ~9% SS error across\
+    \ every (K_att, Ki, Kd) sweep; lower K_att\nimproves SS slightly but never below 9% (verified by parameter\n\
+    sweep). The inner rate loop's Ki cannot close the attitude error\nbecause it only sees rate error,\
+    \ not attitude error.\n\nDIAGNOSIS HISTORY: the J-R7.10.1-ENF-TIER-B initial entry\nmis-diagnosed\
+    \ this as \"Bryson alone undertunes the derivative\" (true\nfor OS, but only partially; the deeper\
+    \ issue is SS being a\nstructural P-cascade limit). J-R7.10.2-PID (this session) closed\nthe tuning\
+    \ sub-gap by applying canonical-plant-specific defaults in\n`acceptance.py::_acceptance_fields` (K_att=1.5,\
+    \ Kd=0.05 — Rule #34:\nthe canonical plant is a Rule #34 approximation, the controller is\ntuned to\
+    \ its operating point not vice versa). Result before/after:\n  OS  42.82% → 11.02% (✓ passes)\n  SS\
+    \  30.63% →  9.03% (✗ still fails — STRUCTURAL)\n  PM  32.20° → 51.94° (✓ improved margin)\n  GM \
+    \ 40.00  → 40.00  (✓ unchanged)\n  CC   0.00  →  0.00  (✓ unchanged)\nProduction `PIDCascadeParams`\
+    \ defaults are UNCHANGED (real-airframe\ndamping is much higher; production tuning sized for those\
+    \ plants —\nchanging the defaults globally would slow transient response on\nreal vehicles for zero\
+    \ benefit there). The wizard exposes\n`pid_kp/ki/kd` for per-vehicle tuning (production path is fine).\n"
+  closure: 'In J-R7.10.2-PID-ARCH (separate architectural session, ~2-4 h):
+
+    add an outer-loop integral term to PIDCascadeAutopilot —
+
+    `omega_cmd = K_att · att_err + K_att_i · ∫att_err·dt` with the
+
+    canonical anti-windup (back-calculation) gain. This is the
+
+    textbook fix for the cascade SS-error problem (Franklin-Powell-
+
+    Emami-Naeini §7.4). The change is ~30 LOC in
+
+    `core_cpp/src/gnc/control.cpp` + new `K_att_i_pitch/yaw/roll`
+
+    fields in `PIDCascadeParams` + pybind binding + a regression test
+
+    proving the legacy `K_att_i = 0` path is bit-exact. Once landed,
+
+    remove the canonical-plant override in `acceptance.py::
+
+    _acceptance_fields` (the production defaults will pass naturally)
+
+    and lift the `pytest.mark.xfail`.
+
+
+    ALTERNATIVE (Rule #18): document pid-cascade as suitable only for
+
+    well-damped airframes via `pid-cascade.deps.yaml::
+
+    applicable_classifications: [stable]` + Stage 3.4 wizard tooltip.
+
+    Less preferred because it cedes the canonical-plant test bucket
+
+    permanently rather than fixing the architectural gap.
+
+    '
+  remove_by_session: J-R7.10.2-PID-ARCH
+  tracker: PENDING_PLAN.md::J-R7.10.2
+  added_in: J-R7.10.1-ENF-TIER-B (2026-06-02), rediagnosed J-R7.10.2-PID (2026-06-02)
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: robustness-waiver-dynamic-inversion
+  kind: robustness_waiver
+  controller: dynamic-inversion
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Closed alongside `acceptance-coverage-pending-dynamic-inversion`.
+
+    The threshold assertions live in `test_angular_accel_controller_kind`
+
+    (lines 282-286). Default INDI config + canonical override
+
+    (omega_dot_cutoff_hz=500 Hz) PASSES all 5 gates: GM=40 dB, PM=146°,
+
+    OS=21%, SS=0.01%, CC=0%. Pure tuning fix (no structural integral-
+
+    action gap). `pytest -k "angular_accel"` → 1 passed.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: robustness-waiver-h-infinity
+  kind: robustness_waiver
+  controller: h-infinity
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Closed alongside `acceptance-coverage-pending-h-infinity`. The
+
+    threshold assertions live in `test_h_infinity_attitude_populates_acceptance`
+
+    (lines 190-194). Default H∞ config PASSES all 5 gates.
+
+    `pytest -k "h_infinity"` → 1 passed.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: robustness-waiver-linear-mpc
+  kind: robustness_waiver
+  controller: linear-mpc
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Closed alongside `acceptance-coverage-pending-linear-mpc`. The
+
+    threshold assertions live in `test_linear_mpc_attitude_populates_acceptance`
+
+    (lines 248-252). Default LMPC config + sized canonical override
+
+    (design_dt=0.05, horizon=5, harness_duration=40s) PASSES all 5 gates:
+
+    GM=40 dB, PM=98°, OS=0%, SS=0.13%, CC=0%. `pytest -k "linear_mpc"` →
+
+    1 passed.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: robustness-waiver-lqr
+  kind: robustness_waiver
+  controller: lqr
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Closed alongside `acceptance-coverage-pending-lqr`. The threshold
+
+    assertions live in `test_lqr_attitude_populates_acceptance`
+
+    (lines 167-171). Default LQR config (Bryson rule weights on the
+
+    canonical pitch plant) PASSES all 5 gates. `pytest -k "lqr"` → 1 passed.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: robustness-waiver-pid-cascade
+  kind: robustness_waiver
+  controller: pid-cascade
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'The `test_attitude_controller_populates_acceptance` test
+
+    (`py_glue/tests/test_run_endpoint_acceptance.py:126-150`) now asserts
+
+    ALL 5 Jackson §VII thresholds — `assert acc["gain_margin_db"] >= 6.0`
+
+    + the other four (lines 146-150). Lifted via J-R7.10.2-CASCADE-DURATION-FIX
+
+    (2026-06-02): the canonical override in `acceptance.py::_acceptance_fields`
+
+    uses K_att=1.5, Kd=0.05, harness_duration=20.0 — matching the plant
+
+    time scale (~10 s = 5× plant tau). 5/5 gates now pass: GM=40 dB,
+
+    PM=52°, OS=27%, SS=0.89%, CC=0%. The original "structurally broken"
+
+    diagnosis was wrong; the cascade DOES close SS via its rate-loop
+
+    integrator, the 4-second harness was simply too short (Rule #15
+
+    deep root-cause). `pytest -k "attitude_controller"` → 1 passed.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: robustness-waiver-sliding-mode-control
+  kind: robustness_waiver
+  controller: sliding-mode-control
+  status: closed
+  closed_in: J-R7.ACCEPTANCE-MOCK-DEBT-SWEEP (2026-06-03)
+  closure: 'Closed alongside `acceptance-coverage-pending-sliding-mode-control`.
+
+    The threshold assertions live in
+
+    `test_sliding_mode_control_attitude_populates_acceptance`
+
+    (lines 216-220). Default SMC config PASSES all 5 gates on the
+
+    linearised describing function. `pytest -k "sliding_mode"` → 1 passed.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: rule-47-tier-2-wider-sweep-pending
+  kind: deferred_feature
+  file: tools/check_param_audience.py
+  pattern: 'Rule #47 EXPLICIT_SCOPE_MODULES — 8 Tier-2 DAL-B modules added + 234 fields tagged operator'
+  owner: Rule
+  status: closed
+  closed_in: J-RULE-47.TIER-2 (2026-06-28)
+  closure_notes: "CLOSED 2026-06-28. All 8 Tier-2 modules added to\nEXPLICIT_SCOPE_MODULES (now 19 entries\
+    \ total) and all\n234 Pydantic fields tagged with audience='operator'.\n\nModules added:\n  acceptance,\
+    \ nav, launchers, parameters, mission_build,\n  mission_runner, mission, validate\n\nResult:\n  -\
+    \ Tier-2 orphans: 0 (was 234)\n  - operator-no-ui in Tier-2: 0 (registered in UI_RUNTIME_REACH)\n\
+    \  - All 8 files pass AST syntax check\n\nNote: Some fields in mission.py were added by the user during\n\
+    this session (mass_override, stages_override, payload_mass_kg)\n— these are Optional with default\
+    \ None and bit-exact legacy.\n"
+  added_in: J-PIPELINE.G5-VERIFY-AUDIENCE (2026-06-05)
+  remove_by_session: J-RULE-47.TIER-2
+  dal: B
+  effort_estimate_h: 6
+  references:
+  - tools/check_param_audience.py:89-101 (Tier-2 entries)
+  - py_glue/m13_py/server/{acceptance,nav,launchers,parameters,mission_build,mission_runner,mission,validate}.py
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: rule-47-verify-and-tier1-audience-scope
+  kind: cross_field_invariant_pending
+  file: tools/check_param_audience.py
+  pattern: 'Rule #47 EXPLICIT_SCOPE_MODULES tuple covered only 6 modules (schemas + gnc_config + vehicles
+    + missions + scenarios + burn) — 5 DAL-≥-B surfaces (verify + cert_pack + approvals + mission_file
+    + hardware) were outside the gate''s enforcement scope, with verify alone showing 245 untagged Fields
+    across the 5'
+  owner: G5 closure (J-PIPELINE.G5-VERIFY-AUDIENCE)
+  blocker: 'Pre-G5 `tools/check_param_audience.py:63-70` defined
+
+    `EXPLICIT_SCOPE_MODULES` as a 6-entry tuple authored in the
+
+    founding session 2026-05-22. The comment said "conservative on
+
+    purpose" + "auto-discover *_overrides.py modules" — but every
+
+    DAL-≥-B surface added AFTER the founding session (Phase 13
+
+    verify, Phase 6 hardware HIL, Phase 8 cert_pack, Phase 9
+
+    approvals back-end mirror, mission_file lock artifact) shipped
+
+    with ZERO audience tags. The 3 same-day verify wire mutations
+
+    on 2026-06-05 (J-PIPELINE.RULE75.VERIFY + STAGE5-UI +
+
+    G2-VERIFY-VALIDATOR) added 14 fields without the gate firing.
+
+
+    The user''s audit cited 5 specific untagged fields in verify.py
+
+    (VerifyRunRequest.{vehicle_id, mission_id, rocket_id, suites}
+
+    + VerifySignRequest.summary) + named the scope gap as the root
+
+    cause. The G5 closure widens the scope to include the 5
+
+    Tier-1 modules (verify + cert_pack + approvals + mission_file
+
+    + hardware) + tags 245 Pydantic fields across them.
+
+
+    Same meta-pattern as G4 (Rule #14 schema parity gate had the
+
+    same Stage-5 blind spot, closed earlier on 2026-06-05) and
+
+    F-G (Rule #37 input-derived physics gate had a TS composer
+
+    blind spot, closed 2026-06-04). Third founding instance of
+
+    the same scope-blind-spot pattern in 24 hours.
+
+    '
+  rationale: 'Closure scope is intentionally Tier-1 + 5 modules (option 2
+
+    in the user''s choice). The Tier-2 wider sweep (8 DAL-B
+
+    modules: acceptance, nav, launchers, parameters, mission_build,
+
+    mission_runner, mission, validate) is tracked separately —
+
+    tagging them requires per-class audit to pick the right
+
+    audience (operator vs expert vs design_time) which is
+
+    separate work, not a structural defense.
+
+
+    The meta-improvement (auto-detect missing scope) is also
+
+    tracked separately — that''s a Phase-2 piece of code that
+
+    ideally applies to BOTH Rule #14 (G4 meta-improvement) and
+
+    Rule #47 (G5 meta-improvement) via a shared helper (Rule
+
+    #23) — different session.
+
+    '
+  added_in: J-PIPELINE.G5-VERIFY-AUDIENCE (2026-06-05)
+  status: closed
+  closed_in: J-PIPELINE.G5-VERIFY-AUDIENCE (2026-06-05)
+  closure_evidence: "✅ CLOSED 2026-06-05 (J-PIPELINE.G5-VERIFY-AUDIENCE).\n\nLayer 1 — Scope addition\
+    \ in tools/check_param_audience.py:63-87:\n  EXPLICIT_SCOPE_MODULES now contains 11 entries (was 6):\n\
+    \    schemas + gnc_config + vehicles + missions + scenarios + burn\n    + verify  (J-PIPELINE.G5)\n\
+    \    + cert_pack  (J-PIPELINE.G5 Tier-1 wider)\n    + approvals  (J-PIPELINE.G5 Tier-1 wider)\n  \
+    \  + mission_file  (J-PIPELINE.G5 Tier-1 wider)\n    + hardware  (J-PIPELINE.G5 Tier-1 wider)\n\n\
+    Layer 2 — 245 audience tags added across 5 modules:\n  verify.py        35 fields, all operator\n\
+    \  cert_pack.py     47 fields: 46 operator + 1 expert\n                              (GenerateRequest.fixed_timestamp)\n\
+    \  approvals.py     27 fields, all operator\n  mission_file.py  72 fields: 68 operator + 4 expert\n\
+    \                              (MissionFile.mhe + 3 MheSettings inner)\n  hardware.py      64 fields,\
+    \ all operator\n\nLayer 3 — EXPERT_PARAMS.yaml — 5 new entries:\n  cert_pack.GenerateRequest.fixed_timestamp\n\
+    \    → tools/build_cert_pack.py + CI reproducibility runner\n  mission_file.MissionFile.mhe\n    →\
+    \ py_glue/m13_py/lib/ Phase-12 batch MHE solver\n  mission_file.MheSettings.enabled / .horizon_length\
+    \ / .rate_hz\n    → all inherit parent expert audience for the same consumer\n\nLayer 4 — Gate verification:\n\
+    \  verify:       untagged=0 expert-no-doc=0 expert-no-reg=0\n  cert_pack:    untagged=0 expert-no-doc=0\
+    \ expert-no-reg=0\n  approvals:    untagged=0 expert-no-doc=0 expert-no-reg=0\n  mission_file: untagged=0\
+    \ expert-no-doc=0 expert-no-reg=0\n  hardware:     untagged=0 expert-no-doc=0 expert-no-reg=0\n  unit\
+    \ tests: 18/18 passing\n  Rule #14 schema parity: 45 pairs, 0 drift (no regression)\n\nLayer 5 — AGENTS.md\
+    \ Rule #47 Scope section updated:\n  5 new bullets (verify + 4 Tier-1) + \"Scope blind spot (G5\n\
+    \  discovery)\" paragraph cross-referencing F-G + G4 + the 3rd\n  founding instance in 24h pattern.\n\
+    \nLayer 6 — RULE_SYSTEM_AUDIT entry (J-PIPELINE.G5) + this\n  MOCK_DEBT closure entry + Tier-2 wider-sweep\
+    \ deferred entry\n  + meta-improvement entry.\n\nThe 244 remaining operator-no-ui violations across\
+    \ the 5\nmodules are tracked separately:\n  - 40 verify operator-no-ui → G3 (J-PIPELINE.G3-VERIFY-RUN-SCOPE)\n\
+    \  - 204 across cert_pack/approvals/mission_file/hardware →\n    J-RULE-47.WIDER-UI-REACH (UI_RUNTIME_REACH.yaml\
+    \ entries\n    binding each operator field to its Vue input)\n\nEffort: 2.5h actual (vs option-2 estimate\
+    \ ~1.5h — the wider\ntagging took longer than expected because mission_file has\n72 fields and the\
+    \ response models needed audience inference\nper-class to pick the right tag).\n"
+  dal: A
+  effort_estimate_h: 3
+  references:
+  - tools/check_param_audience.py:63-87 (11 entries total, +5 from G5)
+  - py_glue/m13_py/server/verify.py (35 fields tagged)
+  - py_glue/m13_py/server/cert_pack.py (47 fields tagged)
+  - py_glue/m13_py/server/approvals.py (27 fields tagged)
+  - py_glue/m13_py/server/mission_file.py (72 fields tagged)
+  - py_glue/m13_py/server/hardware.py (64 fields tagged)
+  - docs/system/EXPERT_PARAMS.yaml (5 new entries)
+  - 'AGENTS.md Rule #47 Scope section (updated with G5 founding)'
+  - docs/system/RULE_SYSTEM_AUDIT.yaml (G5 entry 2026-06-05)
+  migration_incomplete_fields:
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+- id: simulator-autothrottle-deadband-pending
+  kind: silent_fallback
+  file: core_cpp/include/jihad/gnc/autothrottle.hpp
+  pattern: AutothrottleConfig::deadband_mach + hard-deadband short-circuit in compute()
+  status: closed
+  closed_in: J-SIM-AUTOTHROTTLE-DEADBAND (2026-06-03)
+  rationale: "✅ CLOSED 2026-06-03 in J-SIM-AUTOTHROTTLE-DEADBAND.\n\n─── Final shape (J-SIM-AUTOTHROTTLE-DEADBAND)\
+    \ ──────────────────\nDelivered exactly the 5 sub-steps from the original rationale:\n  1. ✅ Added\
+    \ `Scalar deadband_mach = 0.0;` to AutothrottleConfig.\n  2. ✅ Hard-deadband short-circuit in compute()\
+    \ —\n     `if (deadband_mach > 0.0 && |err| ≤ deadband_mach) return\n     last_throttle_;` — skips\
+    \ the integral update + holds the\n     previous throttle command. The strict-positivity guard on\n\
+    \     `deadband_mach > 0.0` is what preserves Rule #20 bit-exact\n     for the default 0.0 (without\
+    \ it, the `|err| ≤ 0` check\n     would alter behaviour at the edge case `err == 0` exactly).\n  3.\
+    \ ✅ Pybind binding `def_readwrite(\"deadband_mach\", ...)`.\n  4. ✅ `app.py::_build_full_simulator_from_request`\
+    \ assigns\n     the operator's value to the C++ field + the 422 gate is\n     REMOVED. The Pydantic\
+    \ envelope ([0, 5]) is preserved.\n  5. ✅ 5 new C++ Autothrottle tests + 2 new Python wire tests\n\
+    \     cover: DefaultZeroIsBitExactLegacy (Rule #20),\n     HoldsThrottleInsideDeadband (smoking-gun\
+    \ — integral\n     freezes inside band), OutsideDeadbandActsNormally (bit-\n     exact with no-deadband\
+    \ when |err| > deadband),\n     CtorRejectsBadDeadband (Rule #13 — negative + NaN throws),\n     ConvergesWithinDeadbandOnFirstOrderPlant\
+    \ (PI still drives\n     to within ±deadband). 14/14 C++ + 14/14 Python all green.\nUI: amber WIP\
+    \ banner on Page 3.3 replaced with informational\nmuted-text annotation describing the live behaviour.\n"
+  added_in: J-UI-REACH-PH3.4
+  remove_by_session: J-SIM-AUTOTHROTTLE-DEADBAND
+  references:
+  - core_cpp/include/jihad/gnc/autothrottle.hpp::AutothrottleConfig::deadband_mach
+  - core_cpp/src/gnc/autothrottle.cpp::compute (hard-deadband short-circuit)
+  - core_cpp/tests/test_autothrottle.cpp::AutothrottleDeadband (5 new tests)
+  - py_glue/bindings/jihad_py_module.cpp (def_readwrite deadband_mach)
+  - py_glue/m13_py/server/app.py::_build_full_simulator_from_request (422 gate REMOVED + deadband wired)
+  - py_glue/tests/test_run_endpoint_autothrottle_wire.py (test_endpoint_accepts_nonzero_deadband + test_cpp_autothrottle_deadband_freezes_throttle)
+  - web/src/views/stage3/Page33Guidance.vue (WIP banner → informational annotation)
+  - web/src/api/sim.ts::AutothrottleRequest.deadband_mach (JSDoc updated to LIVE)
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: simulator-integrator-fixed-euler-pending
+  kind: silent_fallback
+  file: core_cpp/src/sim/simulator.cpp
+  pattern: SimConfig::integrator_kind == IntegratorKind::FixedEuler dispatch + 1-stage Euler step
+  status: closed
+  closed_in: J-SIM-INTEGRATOR-FIXED-EULER (2026-06-03)
+  rationale: '✅ CLOSED 2026-06-03 in J-SIM-INTEGRATOR-FIXED-EULER.
+
+
+    ─── Final wire shape ─────────────────────────────────────────────
+
+    Forward Euler (debug-aid only — first-order accurate;
+
+    unconditionally unstable for stiff aero) is now LIVE end-to-end
+
+    via SimConfig::integrator_kind = IntegratorKind::FixedEuler. The
+
+    dispatch refactor in Simulator::step is the minimal `if/else`
+
+    branch on the existing k1 (Forward Euler reuses k1 from the RK4
+
+    path; the side-effecting actuator update fires the same way). RK4
+
+    stays the default ⇒ Rule #20 bit-exact pre-J-SIM-INTEGRATOR-FIXED-
+
+    EULER for every caller that doesn''t set the new enum.
+
+
+    The shared refactor concern was overstated — Euler does NOT need
+
+    adaptive sub-step machinery (the open follow-ups rk45 + dop853
+
+    DO need it), so it ships independently here without blocking
+
+    those two sessions.
+
+
+    Endpoint gate relaxed from `supported=[''rk4'']` to
+
+    `supported=[''rk4'', ''fixed-euler'']`. Page 4.1 dropdown''s
+
+    ''Euler · debug only'' option is now enabled (was disabled+WIP).
+
+    4 new C++ tests + 7 Python wire tests + 568 vitest stay green.
+
+    '
+  added_in: J-UI-REACH-PH1.1
+  remove_by_session: J-SIM-INTEGRATOR-FIXED-EULER
+  references:
+  - core_cpp/include/jihad/sim/simulator.hpp::IntegratorKind + SimConfig::integrator_kind
+  - core_cpp/src/sim/simulator.cpp::step (dispatch branch) + to_string(IntegratorKind)
+  - core_cpp/tests/test_simulator.cpp::SimulatorIntegrator (4 new tests)
+  - py_glue/bindings/jihad_py_module.cpp (IntegratorKind enum + def_readwrite)
+  - py_glue/m13_py/server/presets.py::build_simulator (integrator string → IntegratorKind translation)
+  - py_glue/m13_py/server/app.py::_build_full_simulator_from_request (gate relaxed)
+  - py_glue/tests/test_run_endpoint_integrator_wire.py (gate-shape updated)
+  - web/src/views/stage4/Page41Run.vue (option enabled; WIP notice softened to per-integrator)
+  - Stevens, Lewis & Johnson 'Aircraft Control and Simulation' §3.4
+  dal: D
+  effort_estimate_h: 4
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: smc-nonlinear-law-airframe-mismatch
+  kind: closed
+  location: core_cpp/include/jihad/gnc/sliding_mode_controller.hpp
+  pattern: M_body = J·v + ω×(J·ω)
+  blocker: 'CLOSED (J-R7.CH7.SMC-REW 2026-07-01). The pre-rewire C++ SMC law
+
+    `u = −Λ·ω − K·sat(s/Φ) − η·s` assumed a unit-inertia plant; on Qabthah1
+
+    (Ixx=0.039 → ~360 rad/s² roll authority) the bang-bang reaching over-
+
+    drove the roll axis and gyroscopically coupled into yaw (319 m bore,
+
+    1213 m cross). The rework reformulates the law as an EQUIVALENT CONTROL
+
+    on the nominal rate plant: v = −Λ·ω − K·sat(s/Φ) − η·s (rad/s²), and
+
+    emits the body moment M_body = J·v + ω×(J·ω) so the runner''s Euler
+
+    equation ω̇ = J⁻¹·(M − ω×Jω) recovers ω̇ = v on the real plant —
+
+    Slotine-Li §7.5; Sanner-Slotine 1992. design_smc now (a) sets J from
+
+    the airframe''s real diagonal tensor, (b) sizes K and η in rad/s² (the
+
+    law''s natural units, INDEPENDENT of inertia), and (c) keeps the fin
+
+    authority only in moment_max. The factory ALSO restores J on the
+
+    operator-pinned path (closing the same debt across both paths, Rule
+
+    #15).
+
+    Result on Qabthah1 [1500,0,-450], ballistic→PN at t=6 s: SMC
+
+    intercepts at 3.3 m (was 319 m) — verified by
+
+    test_linear_attitude_controllers_design_from_aero_intercept[
+
+    sliding-mode-control] (py_glue) + RealInertiaClosedLoopConverges
+
+    (core_cpp). Cross-range still misses (the documented accel→attitude
+
+    adapter transient overshoot, lqr-design-from-aero-program-handoff-
+
+    divergence — affects the LINEAR family too, NOT an SMC-specific gap).
+
+    '
+  rationale: 'CLOSED 2026-07-01. Real-inertia equivalent control + gyroscopic
+
+    decoupling satisfy the documented "C++ SMC rework" deliverable.
+
+    '
+  remove_by_session: J-R7.CH7.SMC-REW (2026-07-01)
+  added_in: J-R7.CH7.17 (2026-06-01)
+  closed_in: J-R7.CH7.SMC-REW (2026-07-01)
+  closure_evidence:
+  - py_glue/tests/test_qabthah1_mission_journey.py::test_linear_attitude_controllers_design_from_aero_intercept[sliding-mode-control]
+  - core_cpp/tests/test_sliding_mode_controller.cpp::SlidingModeController.RealInertiaClosedLoopConverges
+  - core_cpp/tests/test_sliding_mode_controller.cpp::SlidingModeController.RejectsNonPositiveDefiniteJ
+  - core_cpp/tests/test_sliding_mode_controller.cpp::SlidingModeController.RejectsNonFiniteJ
+  dal: B
+  status: closed
+  migration_incomplete_fields:
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+- id: tooling-runtime-reach-gate-multiline-consumer-crash
+  kind: tooling_bug
+  location: tools/check_runtime_reachability.py:119
+  pattern: _split_multi_consumers
+  owner: Rule
+  status: closed
+  closed_in: J-R7.32.x (2026-05-24)
+  closed_via: '`tools/check_runtime_reachability.py` now decomposes multi-line
+
+    YAML literal blocks (``|``) one reference per line BEFORE the
+
+    ``+`` joiner split. Continuation lines that start with the
+
+    narration markers ``→`` / ``➔`` / ``➞`` / ``↳`` / ``(`` are
+
+    skipped (they describe downstream dataflow, not paths). A second
+
+    line of defense in ``_resolve_symbol_in_file`` rejects any
+
+    ``path_part`` that still contains a newline or exceeds 1024 chars
+
+    (Rule #13 fail-safe), so a future authoring style we haven''t
+
+    anticipated triggers a clean ``runtime_consumer_path_missing``
+
+    report instead of crashing the script.
+
+
+    Regression contract: 5 new tests in
+
+    ``py_glue/tests/test_check_runtime_reachability.py``
+
+    (``test_parser_splits_yaml_literal_block_on_newlines`` +
+
+    ``test_parser_skips_arrow_continuation_lines`` +
+
+    ``test_parser_skips_parenthetical_narration_lines`` +
+
+    ``test_parser_combines_newline_and_plus_split`` +
+
+    ``test_resolver_defensive_guard_against_multiline_path``).
+
+    Total suite 22/22 passing post-fix; pre-fix
+
+    ``test_live_registry_passes`` was the canary that surfaced the
+
+    crash on every CI invocation. Live gate now reports
+
+    ``Rule #16 runtime reachability gate ✅ — no drift detected.
+
+    entries checked: 18`` — was OSError 36 before.
+
+
+    Side effect: the now-working gate caught a pre-existing 1-symbol
+
+    drift in ``vehicle-perstage-aero-ca-multiplier::e2e_test``
+
+    (registry listed ``test_per_stage_ca_multiplier_matches_…``
+
+    but the actual test is ``test_per_stage_ca_matches_…``).
+
+    Fixed in the same commit.
+
+    '
+  blocker: '[HISTORICAL] Before this session, the live registry was
+
+    structurally invalid for the gate''s parser: every
+
+    ``runtime_consumer`` block authored after Page 1.2 (2026-05-24)
+
+    used the YAML literal block style with ``→`` arrows for the
+
+    downstream dataflow narrative. The parser only handled the
+
+    legacy single-line ``a + b + c`` form, concatenated the whole
+
+    block into ``path_part``, and crashed inside ``Path.is_file()``
+
+    with ``OSError: [Errno 36] File name too long`` on the very
+
+    first multi-line entry it encountered. CI silently degraded to
+
+    a non-blocking script because no one could read the traceback.
+
+    '
+  rationale: 'Rule #15 root-cause: the gate''s regex-based path splitter
+
+    assumed every reference fit on one line. Rule #11 paper trail:
+
+    this entry locks the closure narrative so a future authoring
+
+    style change has a name to grep against. Rule #5 essential #1
+
+    (adversarial): the regression suite now injects the exact
+
+    failure mode (multi-line block + oversized padding) and
+
+    asserts no crash.
+
+    '
+  added_in: J-R7.32.x (2026-05-24)
+  remove_by_session: J-R8.x — gate hardening backlog
+  dal: D
+- id: wing-branch-mach-hardcoded-at-baseline
+  kind: silent_fallback
+  file: core_cpp/src/design/static_margin.cpp
+  pattern: wing_contribution(spec.wing, /*mach=*/0.3, R.d_ref_m) — hardcoded Mach in the wing branch of
+    compute_static_margin made the whole vehicle's static-margin evaluation regime-blind
+  status: closed
+  closed_in: J-R7.RULE72.1 (2026-06-04)
+  rationale: "✅ CLOSED 2026-06-04 in J-R7.RULE72.1 — founding instance of\nRule #72 (Approximation Regime\
+    \ Coverage Discipline).\n\n─── The bug (SG-8 — user-discovered 2026-06-04, ~20 min after SG-7/Rule\
+    \ #71) ──\n`core_cpp/src/design/static_margin.cpp:127-129` evaluated the wing\nbranch at a HARDCODED\
+    \ Mach=0.3 regardless of the vehicle's actual\noperational Mach:\n\n    AeroContribution c_wing{};\n\
+    \    if (spec.has_wing) {\n        c_wing = wing_contribution(spec.wing, /*mach=*/0.3, R.d_ref_m);\n\
+    \        //                                     ^^^^^^^^^^^^ silent freeze\n    }\n\nThe wing's CL_α\
+    \ varies materially with Mach via Polhamus + Prandtl-\nGlauert + quarter-chord sweep (β = sqrt(|1\
+    \ - M²|), CL_α(0.7) is\n~14% higher than CL_α(0.3); transonic CP can shift 0.5-2 calibers\nbetween\
+    \ Mach 0.85-1.15; supersonic CL_α drops ~50% by Mach 2). So\npinning the wing branch at 0.3 silently\
+    \ broke every winged vehicle\nthat operates outside Mach 0.25-0.4.\n\nTwo operational scenarios the\
+    \ bug catastrophises:\n  * LRASM-class (cruise Mach 0.7, winged aft of CG): the badge\n    showed\
+    \ +1.5 cal \"stable\" (computed at Mach 0.3). At the actual\n    cruise Mach the SM is ~+0.5 cal \"\
+    marginal\". Rule #18 reads\n    the stable label, filters OUT LQR as over-engineered, leaves\n   \
+    \ only PID + three-loop. Operator picks PID. In the field at\n    Mach 0.7 the airframe is marginal;\
+    \ PID cannot stabilise it →\n    loss of control.\n  * ATGM (cruise Mach 2.0, small canard): the badge\
+    \ showed\n    -0.2 cal \"unstable\" (computed at Mach 0.3). At Mach 2 the\n    wing CL_α is ~half,\
+    \ CP shifts well aft, the SM is actually\n    ~+2.0 cal \"super-stable\". Rule #18 reads the unstable\
+    \ label,\n    filters OUT PID, forces LQR + INDI. Operator picks LQR for\n    a plant that PID would\
+    \ have handled trivially → wasted\n    tuning + complexity, no fidelity gain.\n  * Any transonic-crossing\
+    \ vehicle: the CP migration window\n    (Mach 0.85-1.15) is invisible to the badge entirely.\n\nThe\
+    \ wing_contribution function itself was already Mach-aware (it\ntook `mach` as a parameter and threaded\
+    \ it through the Polhamus\n+ Prandtl-Glauert math). The bug was purely in the CALLER passing\na hardcoded\
+    \ literal. The fix is a one-line API change (Mach\nparameter on compute_static_margin) plus a new\
+    \ envelope variant\nfor worst-case sweeps; the rule + gate + tests + registry update\ninstitutionalise\
+    \ it so the SG-8 pattern can't reappear silently.\n\n─── Why no rule caught it ─────────────────────────────────────\n\
+    Rule #34 (Approximation Fidelity Contract): the registry entry\n`static_margin_barrowman` existed\
+    \ and was schema-complete (truth\nsource, applicable_regimes, consumers, decision_class) — but it\n\
+    did NOT list the hardcoded internal Mach as a declared regime\nconstraint. The Rule #34 schema gate's\
+    \ job is SHAPE on existing\nentries, not \"is every internal hardcoded literal declared\".\nRule #37\
+    \ (Input-Derived Physics): scope is production paths\n(`core_cpp/src/{nav,gnc,dynamics,...}`), not\
+    \ design helpers.\nRule #18 (Physics-Architecture Coupling): consumed the SM as\nground truth for\
+    \ stable/marginal/unstable classification, did\nnot re-validate the Mach the SM was evaluated at.\n\
+    Rule #36 (Output Provenance): the SM result struct did not\ncarry the Mach as provenance metadata,\
+    \ so even if Page 1.9\nwanted to display \"+1.5 cal @ Mach 0.3 (estimate, off the\noperational envelope)\"\
+    \ it had no field to read.\n\nThe hierarchical Rule #58 cascade in 24 hours now extends to\nSEVEN\
+    \ founding instances: storage (#66) → provenance (#67) →\nintegrity (#68) → completeness (#69 deferred)\
+    \ → sign-time\natomicity (#70) → mutation-time concurrency (#71) → APPROXIMATION\nREGIME COVERAGE\
+    \ (#72). The pattern of converse-discovery is\nnow also extended: #1↔#10 (vaporware/orphan), #16↔#47\
+    \ (UI\noption/operator-tagged field), #34↔#72 (approximation contract\nshape / hardcoded literal declaration).\n\
+    \n─── The root-cause fix (defense-in-depth, six layers) ─────────\nSix layers in J-R7.RULE72.1:\n\
+    \  1. BACKEND MACH PARAMETER: `compute_static_margin(spec, frac,\n     mach=kDefaultDesignTimeMach)`\
+    \ — the new overload threads the\n     Mach to the wing branch. Default value 0.3 (named constant\n\
+    \     `kDefaultDesignTimeMach`) preserves bit-exact backward\n     compat for every pre-fix caller\
+    \ (Rule #20).\n  2. BACKEND ENVELOPE VARIANT: `compute_static_margin_envelope(\n     spec, frac, mach_min,\
+    \ mach_max, n_samples=11)` — sweeps the\n     range uniformly and returns the WORST sample. Designed\
+    \ for\n     Page 1.9 + Rule #18 callers who care about the operational\n     envelope, not a single\
+    \ Mach point. Tolerant of degenerate\n     input (N<2, max<min → single-sample fallback at min).\n\
+    \  3. RESULT PROVENANCE: `StaticMarginResult.mach` new field —\n     Rule #36 output provenance, so\
+    \ downstream UI can render\n     \"+0.4 cal @ Mach 0.9 (transonic CP shift)\" instead of a\n     naked\
+    \ number.\n  4. PYBIND BINDINGS: `mach` exposed as optional kwarg in the\n     Python `compute_static_margin`\
+    \ binding; new\n     `compute_static_margin_envelope` + 4 convenience wrappers\n     (`_full_tank_at_mach`,\
+    \ `_dry_at_mach`) + `StaticMarginEnvelopeResult`\n     class. Backward-compat: every existing Python\
+    \ caller using\n     the legacy 2-arg signature still works (default Mach).\n  5. REGISTRY ENTRY:\
+    \ `APPROXIMATION_REGISTRY.yaml::static_margin_barrowman`\n     gained `hardcoded_design_params:` block\
+    \ declaring the wing\n     branch Mach baseline with all 4 mandatory fields (`param`,\n     `location`,\
+    \ `valid_regime`, `outside_regime_behavior`) plus\n     the two escape hatches (overload + envelope).\
+    \ The\n     `applicable_regimes` was extended to spell out the regime\n     policy. As a side-cleanup,\
+    \ `acceptance_three_loop` was\n     given its own block documenting two canonical Bode-injection\n\
+    \     literals (setpoint=0, amplitude=0.01) as method constants,\n     not regime knobs.\n  6. CI\
+    \ GATE: `tools/check_approximation_hardcoded_params.py`\n     scans `core_cpp/src/design/*.cpp` for\
+    \ `/*<param>=*/<literal>`\n     patterns, matches each to the registry entry's\n     `approx_source`\
+    \ file, and verifies the `hardcoded_design_params`\n     block mentions the param name or literal.\
+    \ + 8 unit tests\n     (Rule #59) covering negative / positive / schema / waiver /\n     allow-list\
+    \ / no-literals / regex / live-repo smoke. Catches\n     any future hardcoded literal at PR review.\n\
+    \  7. TESTS (CORE_CPP): 8 new Rule72_* tests in\n     `core_cpp/tests/test_wing_lift.cpp`:\n     \
+    \  - Default Mach is bit-exact baseline (Rule #20)\n       - Mach affects winged airframe (the SG-8\
+    \ breakage check)\n       - Wingless airframe is Mach-invariant (no aliasing)\n       - Envelope picks\
+    \ worst sample\n       - Envelope wingless = constant function\n       - Envelope degenerate input\
+    \ falls back gracefully\n       - Result exposes Mach used (Rule #36)\n       - Convenience wrappers\
+    \ match overload\n\n─── Backward compat ───────────────────────────────────────────\n- Every pre-J-R7.RULE72.1\
+    \ C++ caller of `compute_static_margin(\n  spec, frac)` continues to work via the default `mach =\n\
+    \  kDefaultDesignTimeMach`. Bit-exact identical results.\n- Pre-fix Python callers of `compute_static_margin(spec,\
+    \ frac)`\n  continue to work via the optional pybind kwarg with same\n  default. Bit-exact identical\
+    \ results.\n- `compute_static_margin_calibers_full_tank` + `_dry`\n  wrappers unchanged in signature,\
+    \ still call the new overload\n  with `kDefaultDesignTimeMach` internally.\n- Wingless airframes (the\
+    \ majority of the catalog) are\n  Mach-invariant by construction — verified by the\n  `Rule72_WinglessAirframeIsMachInvariant`\
+    \ test.\n- Test results: all 27 wing_lift + static_margin tests pass\n  (10 legacy + 17 wing-lift\
+    \ + 8 new Rule72_*). Rule #34\n  contract gate green (31 entries). Rule #72 hardcoded-params\n  gate\
+    \ green (19 files, 6 literals all declared). Rule #59\n  gate-test gate green (8/8 unit tests for\
+    \ the new gate).\n\n─── Deferred (J-R7.RULE72.2 + .3 wider sweeps) ────────────────\n* **J-R7.RULE72.2**\
+    \ — UI + Rule #18 migration:\n  - Page 1.9 traffic-light + ConstraintBadgeOverlay switch from\n  \
+    \  `compute_static_margin_calibers_full_tank` to\n    `compute_static_margin_envelope` driven by mission\
+    \ Mach\n    range (mission.cruiseMach / mission.targetMach / family\n    defaults).\n  - `tools/compute_rocket_stability.py`\
+    \ re-derives the cached\n    `stability` block using the envelope worst-case instead of\n    the single\
+    \ Mach 0.3 point. Re-runs across the entire\n    catalog (38 rockets) to detect any vehicles whose\n\
+    \    classification changes — likely targets are LRASM-class\n    + ATGM-class.\n  - Rule #18 entry\
+    \ in `AGENTS.md` updated to reference the\n    envelope variant explicitly.\n* **J-R7.RULE72.3** —\
+    \ wider design-solver sweep:\n  - Audit `control_authority.cpp`, `q_envelope.cpp`,\n    `thermal_model.cpp`,\
+    \ `mission_awareness_impact.cpp`,\n    `cross_stage_coupling.cpp` for hardcoded design literals\n\
+    \    not yet declared in their registry entries. Apply the same\n    fix pattern (overload + envelope\
+    \ + registry update).\n"
+  added_in: 'J-pre-history (the hardcoded `/*mach=*/0.3` was added
+
+    to `static_margin.cpp` when the wing branch was first wired in
+
+    WING_LIFTING_SURFACE_MODELING_PLAN.md — at the time, the wider
+
+    Mach implications were thought to be "future work" but no
+
+    tracking ticket was filed, so it silently became canonical)
+
+    '
+  dal: D
+  references:
+  - core_cpp/src/design/static_margin.cpp::compute_static_margin (Mach overload + envelope)
+  - core_cpp/include/jihad/design/static_margin.hpp (kDefaultDesignTimeMach + StaticMarginEnvelopeResult)
+  - py_glue/bindings/jihad_py_module.cpp (Mach kwarg + envelope binding + 4 wrappers)
+  - docs/system/APPROXIMATION_REGISTRY.yaml::static_margin_barrowman::hardcoded_design_params (4-item
+    block)
+  - docs/system/APPROXIMATION_REGISTRY.yaml::acceptance_three_loop::hardcoded_design_params (Bode literals
+    declared)
+  - 'tools/check_approximation_hardcoded_params.py (the new Rule #72 CI gate)'
+  - 'tools/tests/test_check_approximation_hardcoded_params.py (8 gate unit tests, Rule #59)'
+  - core_cpp/tests/test_wing_lift.cpp::Rule72_* (8 backend tests)
+  - 'AGENTS.md::Rule #72 + F72 + Question #64 (founded)'
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - remove_by_session
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.

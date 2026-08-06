@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for Incremental Nonlinear Dynamic Inversion (INDI).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: indi_autopilot
+display_name: "Incremental Nonlinear Dynamic Inversion (INDI)"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/indi_autopilot.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+  - path: core_cpp/src/gnc/indi_scheduler_2d.cpp
+    category: flight_essential
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 6
+
+requirements:
+  - SR-CTL-INDI-001
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# handles all; needs high-rate IMU
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Model-free incremental controller that uses measured angular
+  acceleration instead of a plant model. Activated when
+  FlightGncPackage.control_id == "indi".

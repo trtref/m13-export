@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Camera Intrinsics primitive
+# (R11.0.1 — Pinhole + Brown-Conrady radial-tangential distortion in
+# OpenCV parameter ordering).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: camera_intrinsics
+display_name: "Camera Intrinsics (Pinhole + Brown-Conrady distortion)"
+kind: sensor
+category: design_only
+
+sources:
+  - core_cpp/src/gnc/camera_intrinsics.cpp
+
+# Pure value-type primitive — no transitive .cpp deps.  The Eigen
+# 2-vector alias is header-only.
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+# Forward projection is closed-form (≤ 1 µs).  Inverse uses an
+# OpenCV-style fixed-point iteration that converges in < 10 steps
+# for typical |k₁| ≤ 0.3 distortion.  Design-only — never on flight
+# control tick.
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-CAMERA-001
+  - SR-DSN-CAMERA-002
+  - SR-DSN-CAMERA-003
+
+owner: Optical team
+dal: B
+status: design_only
+notes: >
+  R11.0 foundational software primitive for image-based seekers
+  (IR like AIM-9X, optical like Spice, multi-mode like SM-6).  Maps
+  pixel coordinates ↔ world rays under the standard OpenCV pinhole +
+  Brown-Conrady model so calibration tools (Zhang, Kalibr, MATLAB)
+  feed `CameraIntrinsics` directly without coefficient re-shuffling.
+  The existing `jihad::gnc::SeekerModel` is kinematic-only (FOV
+  gate); R11 builds the full image-formation chain on top of this
+  primitive.  Consumer surface (Rule #10): `SeekerModel::measure()`
+  optical pipeline + R11.5 `SceneMatcher` + R11.4 `MhtTracker`
+  pixel-coordinate input chain + calibration tooling.  Never enters
+  the flight binary as-is; production seekers compile hardware-
+  specialised variants under `embedded/drivers/seeker/`.

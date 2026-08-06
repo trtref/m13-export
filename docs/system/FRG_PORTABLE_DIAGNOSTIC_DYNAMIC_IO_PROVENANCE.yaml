@@ -1,0 +1,161 @@
+schema_version: 1
+manifest_id: J-FRG-PORTABLE-DIAGNOSTIC-DYNAMIC-IO-PROVENANCE
+claim_class: diagnostic_only
+taxonomy:
+  access: [read, write, read_write]
+  resolution:
+    - all_literal_callers
+    - local_assignment
+    - literal_leaf_unavailable_root
+    - no_portable_caller
+    - excluded_only_callers
+  reachability: [current_portable_path, branch_gated, no_portable_caller]
+  provenance_status: [resolved, partial, unreachable]
+scope:
+  runtime_io_aggregate_sha256: e65b2808ca4433c66f484097e0e67cbdd86d32deb0299d7ef907cbd4b8d906c5
+  source_closure_aggregate_sha256: c080219b5b4bc71ff2251da908053bdabe34d0817ac3f7a3302cb813ad18b6d4
+  portable_mode: nchoice_3
+  policy: classify_every_dynamic_fopen_without_relaxing_runtime_blockers
+evidence:
+  harness_globals:
+    source: repo:tools/legacy_trace_harness/legacy_trace_main.cpp
+    line: 40-68
+    source_hash: bc4add1b988a526353be3b3ee98374a13cee9ee7a2fb72e7d3e0b6f2507b19a1
+    proof_tokens: ['nchoice2 = 3', 'char* FoP = nullptr']
+  harness_invocation:
+    source: repo:tools/legacy_trace_harness/legacy_trace_main.cpp
+    line: 112-122
+    source_hash: bc4add1b988a526353be3b3ee98374a13cee9ee7a2fb72e7d3e0b6f2507b19a1
+    proof_tokens: ['nchoice = 3', 'main1();']
+  aero_literal_callers:
+    source: legacy:M273N.CPP
+    line: 145-265
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens:
+      - 'ReadFile3Drm("RAJEH_CO_ROLL_S1.dat"'
+      - 'ReadFile3Dcm("RAJEH_CA_ON_S1.dat"'
+      - 'ReadFile3Dcm("RAJEH_CA_OFF_S1.dat"'
+      - 'ReadFile3Drw("RAJEH_CO_ROLL_S2.dat"'
+      - 'ReadFile3Dcw("RAJEH_CA_OFF_S2.dat"'
+      - 'ReadFile3Dcwf("RAJEH_CA_OFF_S2.dat"'
+      - 'ReadFile3D_7x12x5("CAMOTOR.dat"'
+  defaults:
+    source: legacy:M273NH.H
+    line: 189-194
+    source_hash: e7746512a09ec29217c8aa68cc6e12c079ef188f9b8c4c7a1bc4e7ce785e706c
+    proof_tokens:
+      - 'def0[]="char.dat'
+      - 'def1[]="laun.dat'
+      - 'def2[]="error.dat'
+      - 'defout[]="out.dat'
+      - 'defd[]="diary.dat'
+  readfile_flow:
+    source: legacy:M273N.CPP
+    line: 291-594
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens:
+      - 'readfile(piam, def0'
+      - 'readfile(piam, def1'
+      - 'strcpy(laun_file, ans)'
+      - 'readfile(piam,def2'
+  readfile_assignment:
+    source: legacy:SUBM.CPP
+    line: 280-304
+    source_hash: 35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949
+    proof_tokens: ['strcpy(ans,def)', 'f1=fopen(def,"r")']
+  launch_rewrite:
+    source: legacy:M273N.CPP
+    line: 1094-1110
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ['f1 = fopen(laun_file, "r+")', 'rewind(f1)']
+  nchoice5_outputs:
+    source: legacy:M273N.CPP
+    line: 1225-1238
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens:
+      - 'if(nchoice==5)'
+      - 'strcpy(ans,defd)'
+      - 'fdiary=fopen(ans,"w")'
+      - 'strcpy(ans,defout)'
+      - 'fout=fopen(ans,"wb")'
+  nchoice5_guidance_reads:
+    source: legacy:M273N.CPP
+    line: 1404-1412
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens:
+      - 'else if(nchoice==5)'
+      - 'getFilePath("zm.dat",FoP)'
+      - 'getFilePath("BurnOutVelocity.dat",FoP)'
+  path_joiner:
+    source: legacy:SUBM.CPP
+    line: 660-667
+    source_hash: 35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949
+    proof_tokens: ['getFilePath', 'sprintf(filepath,"%s\\%s",folderpath,filename)']
+  m_launn_definition:
+    source: legacy:M273N.CPP
+    line: 1530-1539
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ['m_launn', 'strcpy(ans,ch)', 'f1=fopen(ans,"r")']
+  waypoint_definitions:
+    source: legacy:SUBM.CPP
+    line: 396-503
+    source_hash: 35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949
+    proof_tokens: ['ReadWayPoints(const char* filename)', 'ReadWayPoints_2(const char* filename)']
+  copy_definitions:
+    source: legacy:SUBM.CPP
+    line: 673-813
+    source_hash: 35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949
+    proof_tokens:
+      - 'CopyFile(char *destfoldername,char *sourcefilename,int mod)'
+      - 'sourceFile=fopen(sourcefilename,"rb")'
+      - 'CopyFile2(char *sourceFilePath,char *destFolderPath,int mod)'
+      - 'sourceFile=fopen(sourceFilePath,"rb")'
+  excluded_mex_copy_callers:
+    source: legacy:mex_sim.CPP
+    line: 190-257
+    source_hash: e9b4d996e8eb1f449f6aa5fbe7423cf9b115e41ca528ce9ce9a5031b293e53bc
+    proof_tokens: ['CopyFile(FoP,InitFiles[i],1)', 'CopyFile(FoP,GuidFiles[i],1)']
+  telemetry_caller:
+    source: legacy:M273N.CPP
+    line: 98-142
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ['int f_100 =0', 'if(f_100==1', 'input_tele( "31011_ghdt2"']
+  telemetry_definitions:
+    source: legacy:SUBM.CPP
+    line: 838-868
+    source_hash: 35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949
+    proof_tokens: ['input_tele(char* s', 'input_tele19(char* s']
+closure:
+  captured: true
+  aggregate_sha256: 0068a5b4fd3c3486a2a0db23a8bafb8403a824bf31b0f09738302a2759ad8a73
+  dynamic_callsite_count: 25
+  classified_callsite_count: 25
+  provenance_status_counts: {resolved: 11, partial: 6, unreachable: 8}
+  reachability_counts: {current_portable_path: 8, branch_gated: 9, no_portable_caller: 8}
+  execution_safe: false
+  entries:
+    - {source: 'legacy:AERO.CPP', line: 843, path_expression: filename, access: read, resolution: all_literal_callers, reachability: current_portable_path, provenance_status: resolved, resolved_paths: [RAJEH_CO_ROLL_S1.dat], unresolved_roots: [], evidence_refs: [aero_literal_callers, harness_invocation]}
+    - {source: 'legacy:AERO.CPP', line: 903, path_expression: filename, access: read, resolution: all_literal_callers, reachability: current_portable_path, provenance_status: resolved, resolved_paths: [RAJEH_CA_ON_S1.dat, RAJEH_CA_OFF_S1.dat], unresolved_roots: [], evidence_refs: [aero_literal_callers, harness_invocation]}
+    - {source: 'legacy:AERO.CPP', line: 963, path_expression: filename, access: read, resolution: all_literal_callers, reachability: current_portable_path, provenance_status: resolved, resolved_paths: [RAJEH_CO_ROLL_S2.dat], unresolved_roots: [], evidence_refs: [aero_literal_callers, harness_invocation]}
+    - {source: 'legacy:AERO.CPP', line: 1023, path_expression: filename, access: read, resolution: all_literal_callers, reachability: current_portable_path, provenance_status: resolved, resolved_paths: [RAJEH_CA_OFF_S2.dat], unresolved_roots: [], evidence_refs: [aero_literal_callers, harness_invocation]}
+    - {source: 'legacy:AERO.CPP', line: 1083, path_expression: filename, access: read, resolution: all_literal_callers, reachability: current_portable_path, provenance_status: resolved, resolved_paths: [RAJEH_CA_OFF_S2.dat], unresolved_roots: [], evidence_refs: [aero_literal_callers, harness_invocation]}
+    - {source: 'legacy:AERO.CPP', line: 1144, path_expression: filename, access: read, resolution: all_literal_callers, reachability: current_portable_path, provenance_status: resolved, resolved_paths: [CAMOTOR.dat], unresolved_roots: [], evidence_refs: [aero_literal_callers, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1098, path_expression: laun_file, access: read_write, resolution: local_assignment, reachability: current_portable_path, provenance_status: resolved, resolved_paths: [laun.dat], unresolved_roots: [], evidence_refs: [defaults, readfile_flow, readfile_assignment, launch_rewrite, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1232, path_expression: ans, access: write, resolution: local_assignment, reachability: branch_gated, provenance_status: resolved, resolved_paths: [diary.dat], unresolved_roots: [], evidence_refs: [defaults, nchoice5_outputs, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1238, path_expression: ans, access: write, resolution: local_assignment, reachability: branch_gated, provenance_status: resolved, resolved_paths: [out.dat], unresolved_roots: [], evidence_refs: [defaults, nchoice5_outputs, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1407, path_expression: 'getFilePath("zm.dat",FoP)', access: read, resolution: literal_leaf_unavailable_root, reachability: branch_gated, provenance_status: partial, resolved_paths: [], unresolved_roots: [FoP], leaf_paths: [zm.dat], evidence_refs: [nchoice5_guidance_reads, path_joiner, harness_globals, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1408, path_expression: 'getFilePath("tetac.dat",FoP)', access: read, resolution: literal_leaf_unavailable_root, reachability: branch_gated, provenance_status: partial, resolved_paths: [], unresolved_roots: [FoP], leaf_paths: [tetac.dat], evidence_refs: [nchoice5_guidance_reads, path_joiner, harness_globals, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1409, path_expression: 'getFilePath("psic.dat",FoP)', access: read, resolution: literal_leaf_unavailable_root, reachability: branch_gated, provenance_status: partial, resolved_paths: [], unresolved_roots: [FoP], leaf_paths: [psic.dat], evidence_refs: [nchoice5_guidance_reads, path_joiner, harness_globals, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1410, path_expression: 'getFilePath("position.dat",FoP)', access: read, resolution: literal_leaf_unavailable_root, reachability: branch_gated, provenance_status: partial, resolved_paths: [], unresolved_roots: [FoP], leaf_paths: [position.dat], evidence_refs: [nchoice5_guidance_reads, path_joiner, harness_globals, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1411, path_expression: 'getFilePath("BurnOutVelocity.dat",FoP)', access: read, resolution: literal_leaf_unavailable_root, reachability: branch_gated, provenance_status: partial, resolved_paths: [], unresolved_roots: [FoP], leaf_paths: [BurnOutVelocity.dat], evidence_refs: [nchoice5_guidance_reads, path_joiner, harness_globals, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1412, path_expression: 'getFilePath("sl1.dat",FoP)', access: read, resolution: literal_leaf_unavailable_root, reachability: branch_gated, provenance_status: partial, resolved_paths: [], unresolved_roots: [FoP], leaf_paths: [sl1.dat], evidence_refs: [nchoice5_guidance_reads, path_joiner, harness_globals, harness_invocation]}
+    - {source: 'legacy:M273N.CPP', line: 1536, path_expression: ans, access: read, resolution: no_portable_caller, reachability: no_portable_caller, provenance_status: unreachable, resolved_paths: [], unresolved_roots: [ch], evidence_refs: [m_launn_definition]}
+    - {source: 'legacy:SUBM.CPP', line: 293, path_expression: def, access: read, resolution: all_literal_callers, reachability: current_portable_path, provenance_status: resolved, resolved_paths: [char.dat, laun.dat, error.dat], unresolved_roots: [], evidence_refs: [defaults, readfile_flow, readfile_assignment, harness_invocation]}
+    - {source: 'legacy:SUBM.CPP', line: 409, path_expression: filename, access: read, resolution: no_portable_caller, reachability: no_portable_caller, provenance_status: unreachable, resolved_paths: [], unresolved_roots: [filename], evidence_refs: [waypoint_definitions]}
+    - {source: 'legacy:SUBM.CPP', line: 499, path_expression: filename, access: read, resolution: no_portable_caller, reachability: no_portable_caller, provenance_status: unreachable, resolved_paths: [], unresolved_roots: [filename], evidence_refs: [waypoint_definitions]}
+    - {source: 'legacy:SUBM.CPP', line: 735, path_expression: sourcefilename, access: read, resolution: excluded_only_callers, reachability: no_portable_caller, provenance_status: unreachable, resolved_paths: [], unresolved_roots: [sourcefilename], evidence_refs: [copy_definitions, excluded_mex_copy_callers]}
+    - {source: 'legacy:SUBM.CPP', line: 744, path_expression: destFilePath, access: write, resolution: excluded_only_callers, reachability: no_portable_caller, provenance_status: unreachable, resolved_paths: [], unresolved_roots: [destfoldername, sourcefilename], evidence_refs: [copy_definitions, excluded_mex_copy_callers]}
+    - {source: 'legacy:SUBM.CPP', line: 804, path_expression: sourceFilePath, access: read, resolution: no_portable_caller, reachability: no_portable_caller, provenance_status: unreachable, resolved_paths: [], unresolved_roots: [sourceFilePath], evidence_refs: [copy_definitions]}
+    - {source: 'legacy:SUBM.CPP', line: 813, path_expression: destFilePath, access: write, resolution: no_portable_caller, reachability: no_portable_caller, provenance_status: unreachable, resolved_paths: [], unresolved_roots: [sourceFilePath, destFolderPath], evidence_refs: [copy_definitions]}
+    - {source: 'legacy:SUBM.CPP', line: 844, path_expression: s, access: read, resolution: all_literal_callers, reachability: branch_gated, provenance_status: resolved, resolved_paths: ['31011_ghdt2'], unresolved_roots: [], evidence_refs: [telemetry_caller, telemetry_definitions, harness_invocation]}
+    - {source: 'legacy:SUBM.CPP', line: 861, path_expression: s, access: read, resolution: no_portable_caller, reachability: no_portable_caller, provenance_status: unreachable, resolved_paths: [], unresolved_roots: [s], evidence_refs: [telemetry_definitions]}

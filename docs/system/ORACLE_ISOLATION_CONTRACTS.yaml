@@ -1,0 +1,182 @@
+# Rule #112 — Simulation-Oracle Isolation contracts.
+# Authority: AGENTS.md Rule #112 + SR-NAV-ORACLE-ISO-001.
+schema_version: 1
+rule_number: 112
+
+oracle_identifiers:
+  - SimSnapshot
+  - ISimSnapshotSource
+  - TruthNavigation
+  - NoisyTruthNavigation
+
+protected_globs:
+  - embedded/runtime/**/*.cpp
+  - embedded/runtime/**/*.hpp
+  - embedded/firmware/**/*.cpp
+  - embedded/firmware/**/*.hpp
+  - embedded/boards/**/*.cpp
+  - embedded/boards/**/*.hpp
+excluded_globs:
+  - embedded/**/tests/**
+
+flight_input:
+  path: core_cpp/include/jihad/gnc/navigation.hpp
+  struct: FlightNavInput
+  required_fields:
+    - angular_velocity_rad_s
+    - accel_body_m_s2
+    - imu_sample_time_s
+    - imu_valid
+    - gps_position_ned_m
+    - gps_velocity_ned_m_s
+    - gps_sample_time_s
+    - gps_valid
+    - baro_altitude_above_launch_m
+    - baro_sample_time_s
+    - baro_valid
+    - mag_body_nt
+    - mag_sample_time_s
+    - mag_valid
+    - initial_quaternion_body_to_ned
+    - alignment_sample_time_s
+    - alignment_valid
+  forbidden_fields:
+    - position
+    - velocity
+    - quaternion
+    - mass
+    - thrust
+    - actuator_positions
+    - sim_snapshot
+    - truth
+  forbidden_field_fragments:
+    - plant
+    - ground_truth
+    - oracle
+
+flight_source_set:
+  path: core_cpp/CMakeLists.txt
+  target: jihad_core_flight
+  forbidden_sources:
+    - src/gnc/truth_navigation.cpp
+    - src/sim/closed_loop_runner.cpp
+    - src/sim/sensor_models/imu_model.cpp
+    - src/sim/sensor_models/gps_model.cpp
+    - src/sim/sensor_models/baro_model.cpp
+    - src/sim/sensor_models/mag_model.cpp
+  design_only_required_sources:
+    - src/gnc/truth_navigation.cpp
+
+board_dispatch:
+  path: embedded/firmware/flight_bindings.cpp
+  forbidden_backend_ids:
+    - truth
+    - noisy
+  required_backend_ids:
+    - ekf15
+    - ekf22
+    - ukf15
+    - ckf15
+
+# J-RULE112.TRUTH-SCALAR-LEAK (Finding F2). `NavState::thrust` and
+# `NavState::mass` are simulation-oracle scalars: they are populated only on
+# the design-only simulation path (from real plant state) and are
+# structurally unavailable on the sensor-only flight target — `FlightNavInput`
+# has no thrust/mass channel and `update_flight()` never fills them, so they
+# read a silent 0.0 on the board. Any NEW flight-reachable file that reads
+# `nav.thrust` / `nav.mass` must be registered here (Rule #15: the same class
+# of leak in another file is caught tomorrow), and the thrust-vectored
+# allocator path must fail closed at arm time.
+truth_scalar_guards:
+  scalar_fields:
+    - mass
+    - thrust
+  scanned_globs:
+    - core_cpp/src/gnc/allocation.cpp
+    - embedded/runtime/**/*.cpp
+    - embedded/firmware/**/*.cpp
+  excluded_globs:
+    - "**/tests/**"
+  acknowledged_consumers:
+    # TVCAllocator divides by nav.thrust (denominator T·L_tvc). Made safe by
+    # the arm-time thrust_source_unavailable gate below: a tvc/blended
+    # allocator on a sensor-only board refuses to arm, so this read is never
+    # reached in flight with a silent-zero denominator.
+    - path: core_cpp/src/gnc/allocation.cpp
+      fields: [thrust]
+    # Nav→control snapshot plumbing. Copies nav.mass/nav.thrust into the
+    # cross-task control snapshot. Inert on the board: the only downstream
+    # consumer of the snapshot's thrust is TVCAllocator, which is arm-gated.
+    - path: embedded/runtime/flight_tasks.cpp
+      fields: [mass, thrust]
+  guard_tokens:
+    - path: embedded/firmware/flight_bindings.hpp
+      required_tokens:
+        - bool thrust_source_unavailable
+    - path: embedded/firmware/flight_bindings.cpp
+      required_tokens:
+        - allocator_needs_thrust_source
+        - thrust_source_unavailable = true
+    - path: embedded/firmware/main.cpp
+      required_tokens:
+        - dispatch_report.thrust_source_unavailable
+
+srs_contract:
+  path: docs/system/SRS.yaml
+  required_requirement_ids:
+    - SR-NAV-ORACLE-ISO-001
+    - SR-SIM-GUI-REF-ORACLE-001
+  forbidden_phrases:
+    - initialized from the SimSnapshot truth
+    - initialised from the SimSnapshot truth
+    - bootstrap from truth
+    - position/velocity/quaternion truth
+    - GPS-as-truth
+
+runtime_guards:
+  - path: embedded/runtime/flight_tasks.cpp
+    required_tokens:
+      - production_sensor_path
+      - supports_flight_input()
+      - update_flight(imu.t, input)
+      - diagnostics.state_valid
+  - path: embedded/runtime/include/jihad/runtime/flight_tasks.hpp
+    required_tokens:
+      - FlightNavInput
+      - physical IMU/GNSS/baro/mag drivers
+
+behavioral_proofs:
+  - id: simulation_snapshot_type_is_unrepresentable
+    path: core_cpp/tests/interfaces/test_navigation_backend_contract.cpp
+    required_token: FlightInputRejectsSimulationSnapshotConversion
+    status: wired
+  - id: physical_initialization_required
+    path: core_cpp/tests/interfaces/test_navigation_backend_contract.cpp
+    required_token: RequiresPhysicalInitialization
+    status: wired
+  - id: invalid_sensor_latches_failure
+    path: core_cpp/tests/interfaces/test_navigation_backend_contract.cpp
+    required_token: InvalidSensorFailsClosedAndLatches
+    status: wired
+  - id: downstream_stops_on_navigation_failure
+    path: core_cpp/tests/test_closed_loop_runner.cpp
+    required_token: NavigationFailureStopsBeforeGuidanceAndPhysics
+    status: wired
+  - id: guidance_reference_oracle_bypasses_flight_stack
+    path: core_cpp/tests/test_closed_loop_runner.cpp
+    required_token: IdealGuidanceReferenceBypassesControllerAndActuators
+    status: wired
+
+surfaces:
+  - id: typed_flight_input
+    status: wired
+  - id: flight_archive_source_set
+    status: wired
+  - id: board_backend_dispatch
+    status: wired
+  - id: srs_information_boundary
+    status: wired
+  - id: runtime_fail_closed_proofs
+    status: wired
+  - id: guidance_reference_design_only_oracle
+    status: wired

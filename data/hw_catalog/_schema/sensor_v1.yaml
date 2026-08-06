@@ -1,0 +1,209 @@
+# JIHAD — Hardware Catalog: Sensor Schema v1
+# ─────────────────────────────────────────────────────────────────────
+# JSON Schema (YAML-serialized) for `data/hw_catalog/sensors.yaml` entries.
+# Validated by `tools/hw_catalog_validate.py` and enforced in CI per
+# SR-HW-CAT-001.
+#
+# Scope: catalog-level summary for the Hardware Configurator UI's
+# SensorAssignmentBoard component. Sensors here represent the COTS parts
+# JIHAD supports (IMU, GPS, baro, mag, pitot, servo, pyro driver, power
+# monitor). The compatibility rules between a board's buses and a
+# sensor's bus requirements live in `compatibility_v1.yaml`.
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §5.2     ~30 driver inventory
+#   docs/system/SRS.yaml             SR-DRV-001..020, SR-HW-VAL-002
+# ─────────────────────────────────────────────────────────────────────
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://jihad.invalid/schemas/hw_catalog/sensor/v1.0.0"
+title: JIHAD Hardware Catalog — Sensor Entry
+type: object
+additionalProperties: false
+
+required:
+  - schema_version
+  - catalog_id
+  - vendor
+  - product
+  - kind
+  - bus_options
+  - dal_target
+  - status
+
+properties:
+
+  schema_version:
+    type: string
+    pattern: "^1\\.[0-9]+\\.[0-9]+$"
+
+  catalog_id:
+    type: string
+    pattern: "^[a-z0-9][a-z0-9/_-]{1,63}$"
+    description: "Stable ID, e.g. `tdk/icm-45686`, `bosch/bmp388`, `ublox/zed-f9p`."
+
+  vendor:
+    type: object
+    additionalProperties: false
+    required: [name]
+    properties:
+      name: {type: string, minLength: 2}
+      website: {type: string, format: uri}
+
+  product:
+    type: object
+    additionalProperties: false
+    required: [name, part_number]
+    properties:
+      name: {type: string, minLength: 2}
+      part_number: {type: string, minLength: 3}
+      datasheet_url: {type: string, format: uri}
+
+  kind:
+    type: string
+    enum:
+      - imu                    # 6/9-DOF inertial
+      - imu_tactical           # ADIS-class
+      - gps_standard
+      - gps_rtk
+      - baro
+      - mag
+      - pitot
+      - seeker_ir
+      - seeker_active_radar
+      - servo_driver
+      - pyro_driver_cots       # COTS arm + igniter module
+      # fts_receiver_cots REMOVED 2026-05-12 — fire-and-forget tactical,
+      #   no RF uplink (see HARDWARE_MASTER_PLAN.md v1.15).
+      # recovery_kit_cots REMOVED 2026-05-11 — tactical scope (see v1.13).
+      - power_monitor
+      - sd_card
+      - fram
+
+  dal_target:
+    type: string
+    enum: [A, B, C, D]
+    description: "Max DAL claimable for this sensor in JIHAD code path."
+
+  dal_inherited_from:
+    type: string
+    description: "If dal_target=A, source (e.g. NASA RDC vendor cert)."
+
+  status:
+    type: string
+    enum: [draft, software-closed, validated, production, flight-certified, retired]
+
+  # ── Bus interface options ──────────────────────────────────────────
+  bus_options:
+    type: array
+    minItems: 1
+    description: "Each entry = one way this sensor can be wired."
+    items:
+      type: object
+      additionalProperties: false
+      required: [bus]
+      properties:
+        bus:
+          type: string
+          enum: [spi, i2c, uart, can, fdcan, ethernet, pwm, analog, digital_in, digital_out]
+        max_speed_hz:
+          type: integer
+          minimum: 1
+          description: "Max bus clock for SPI, max baud for UART, max bitrate for CAN."
+        addr_or_cs:
+          type: string
+          description: "I2C address (`0x77`), or `cs` (=requires dedicated CS line), or `n/a`."
+        drdy_required:
+          type: boolean
+          description: "Whether DRDY GPIO is required (per SR-HW-VAL-002 (b))."
+        protocol:
+          type: string
+          description: "Protocol catalog_id (cross-ref to protocol_v1.yaml)."
+
+  # ── Performance ────────────────────────────────────────────────────
+  performance:
+    type: object
+    additionalProperties: false
+    properties:
+      max_rate_hz:
+        type: number
+        minimum: 0
+      noise_rms:
+        type: object
+        additionalProperties: false
+        description: "Sensor-specific noise (axis = imu g/√Hz, baro Pa-RMS, etc.)"
+        properties:
+          unit: {type: string}
+          value: {type: number, minimum: 0}
+      range:
+        type: object
+        additionalProperties: true
+        description: "Full-scale range (e.g. ±16g for IMU, 30-1100 hPa for baro)."
+
+  # ── Power ──────────────────────────────────────────────────────────
+  power:
+    type: object
+    additionalProperties: false
+    description: "For UI power budget check (SR-HW-VAL-002 (c))."
+    properties:
+      voltage_v:
+        type: number
+        minimum: 1.8
+      current_typ_ma:
+        type: number
+        minimum: 0
+      current_max_ma:
+        type: number
+        minimum: 0
+
+  # ── Driver mapping ─────────────────────────────────────────────────
+  driver:
+    type: object
+    additionalProperties: false
+    description: "Pointer to the C++ driver implementing this sensor."
+    properties:
+      cpp_path:
+        type: string
+        pattern: "^embedded/drivers/.+\\.cpp$"
+        description: "Authoritative driver source path."
+      provenance_ref:
+        type: string
+        description: "Path to PROVENANCE.md entry (per User Rule #2 + PX4_LEVERAGE.md)."
+      px4_ref:
+        type: string
+        description: "Original PX4 driver path if vendored from PX4."
+
+  # ── Pricing ────────────────────────────────────────────────────────
+  pricing:
+    type: object
+    additionalProperties: false
+    properties:
+      currency:
+        type: string
+        enum: [USD, EUR, GBP, JPY]
+      unit_price:
+        type: number
+        minimum: 0
+      moq:
+        type: integer
+        minimum: 1
+      lead_time_weeks:
+        type: integer
+        minimum: 0
+
+  # ── Compliance / Export ────────────────────────────────────────────
+  export_control:
+    type: object
+    additionalProperties: false
+    description: "ITAR / EAR / dual-use flags for procurement gating (per §10.Q4)."
+    properties:
+      itar:
+        type: boolean
+      ear_eccn:
+        type: string
+        description: "EAR ECCN code (e.g. 7A003)."
+      end_use_certificate_required:
+        type: boolean
+
+  notes:
+    type: string

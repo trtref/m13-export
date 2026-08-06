@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Air Data Computer (Pitot / Mach / dynamic pressure).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: air_data
+display_name: "Air Data Computer (Pitot / Mach / dynamic pressure)"
+kind: navigation
+category: flight_essential
+
+sources:
+  - core_cpp/src/nav/air_data.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 5
+
+requirements: []
+
+owner: NAV team
+dal: B
+status: production
+notes: >
+  Pitot-to-Mach/q derivations consumed by every guidance + autopilot loop. Ships on every flight binary.

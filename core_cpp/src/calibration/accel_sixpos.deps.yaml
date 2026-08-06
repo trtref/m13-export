@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — 6-Position Accelerometer Calibration.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: accel_sixpos
+display_name: "6-Position Accelerometer Calibration"
+kind: calibration
+category: flight_essential
+
+sources:
+  - core_cpp/src/calibration/accel_sixpos.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: NAV team
+dal: B
+status: production
+notes: >
+  6-position gravity-reference calibration for accelerometer bias + scale-factor + misalignment. Runs at boot BIT.

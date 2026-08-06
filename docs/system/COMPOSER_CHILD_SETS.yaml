@@ -1,0 +1,199 @@
+# JIHAD — Composer Child-Set Registry (Rule #86)
+#
+# Authority: AGENTS.md §1 Rule #86 — Composer Child-Set Semantic Closure
+#            (founding instance D6, 2026-06-05).
+#
+# A *composer* is a Pydantic / runtime class that arbitrates between N
+# sibling implementations of the SAME interface (e.g. `EstimatorChain`
+# composes vehicle-state estimators; a future `PhaseDrivenGuidance`
+# composer would arbitrate between guidance laws per flight phase). The
+# composer enumerates which `backend` ids it accepts as children via a
+# `frozenset[str]` constant (e.g. `CHAIN_CHILD_BACKENDS`).
+#
+# Rule #86 enforces SEMANTIC CLOSURE on that set: every child id MUST
+# also be in the runtime `RUNNABLE_*_BACKENDS` mirror — because the
+# composer is itself a real-time tick-by-tick consumer, and a non-runnable
+# child means the composer would call `child.predict(imu, dt)` against a
+# class that doesn't implement that contract (the founding D6 case:
+# `factor-graph` only exposes `solve(full_trajectory)`, no per-tick API).
+#
+# The founding instance D6: `CHAIN_CHILD_BACKENDS = {ekf15, ekf22, ukf15,
+# ckf15, factor-graph, mht}` while `NAV_NON_RUNNABLE_REASON` explicitly
+# lists `factor-graph` as "Offline post-flight batch smoother — not a
+# real-time nav backend" and `mht` as "Target tracker that feeds guidance
+# — not a standalone nav backend". The Pydantic chain validator
+# (`NavigationChainStage._reject_unknown_child`) would have accepted both
+# until the C++ chain wrapper landed and dispatched against them, at
+# which point the runtime would crash on missing method or produce
+# physically nonsensical output.
+#
+# Rule #86 is the SIBLING of Rule #84 (Endpoint Dispatch Consistency):
+#   * Rule #84: two ENDPOINTS that share an input field must agree on
+#     the runnable subset (cross-endpoint closure).
+#   * Rule #86: a COMPOSER and its RUNTIME mirror must agree on the
+#     runnable subset of children (intra-module closure).
+#
+# Both rules instantiate Rule #23 (single source of truth): the composer
+# child set MUST be a derivation/subset of the runtime mirror, not an
+# independent hand-written enumeration. The closure check `subset` is
+# the strongest form; future composers may need `subset_with_exemptions`
+# if a child intentionally extends the runnable set (e.g. a design-time
+# composer that admits an offline smoother for post-flight replay —
+# every exemption must carry a `rationale` + `tracker` MOCK_DEBT id).
+#
+# The gate `tools/check_composer_child_set_closure.py` enforces:
+#   1. Schema completeness (every required key present).
+#   2. The composer class file + constant exist (grep-checked).
+#   3. The runtime mirror file + constant exist (grep-checked).
+#   4. For closure_check == 'subset': every id in `children` MUST be in
+#      the runtime mirror (loaded at gate time via importlib for the
+#      ground-truth comparison, not just YAML-vs-YAML).
+#   5. For closure_check == 'subset_with_exemptions': every id in
+#      `children` is either in the runtime mirror OR in the `exemptions`
+#      list with `rationale` + `tracker` MOCK_DEBT id + `remove_by_session`.
+#   6. status: enforced ⇒ the composer file must NOT contain any of the
+#      catalogued-but-non-runnable ids (the founding D6 anti-pattern:
+#      `factor-graph` literally typed inside `CHAIN_CHILD_BACKENDS`).
+#   7. status: deferred ⇒ requires `tracker` (MOCK_DEBT id) +
+#      `remove_by_session` (Rule #11 closure discipline).
+#
+# Schema (per composer entry):
+#   id                 kebab-case unique identifier
+#   status             enforced | deferred
+#   composer:          who DEFINES the child set
+#     file             Python file path (existence-checked)
+#     class            the composer / stage class (e.g. NavigationChainStage)
+#     validator_attribute   the field that validates against the child set
+#                           (typically `backend`)
+#     child_set_constant    the frozenset constant name (e.g.
+#                           CHAIN_CHILD_BACKENDS)
+#     child_set_file        Python file path where the constant lives
+#                           (often the same as composer.file, but can
+#                           differ for shared helpers)
+#   children                explicit list of accepted child ids (the
+#                           YAML mirror of the runtime constant — the
+#                           gate verifies parity)
+#   runnable_mirror:        the RUNTIME-DISPATCHED set the composer
+#                           children must be a subset of
+#     file                  Python file path (existence-checked)
+#     constant              the frozenset constant name (e.g.
+#                           RUNNABLE_NAVIGATION_BACKENDS)
+#   closure_check:
+#     enforce               subset | subset_with_exemptions
+#     exemptions            list (only for subset_with_exemptions); each
+#                           item: {id, rationale, tracker, remove_by_session}
+#   founding_session        J-RX.Y.Z that established the entry
+#   founding_fault          F-class the entry guards against (F86 for new)
+#   tracker                 MOCK_DEBT id; required when status == deferred
+#   remove_by_session       J-RX.Y.Z; required when status == deferred
+#   notes                   free text (the scenario the closure prevents)
+
+schema_version: 1
+
+taxonomy:
+  status:
+    - enforced     # The composer child set is a strict subset of the runtime mirror
+    - deferred     # Known closure gap, tracked in MOCK_DEBT with remove_by_session
+  closure_check:
+    - subset                       # children ⊆ runnable_mirror (the strict form)
+    - subset_with_exemptions       # children ⊆ runnable_mirror ∪ documented exemptions
+
+composers:
+  # ─── Founding instance (F86) — D6 catastrophic scenario ──────────────────
+  # `CHAIN_CHILD_BACKENDS` admitted `factor-graph` (offline post-flight
+  # smoother — no per-tick `predict()`) and `mht` (target-state tracker,
+  # NOT a vehicle-state estimator) as legal children of the
+  # `EstimatorChain` composer. Both ids are explicitly catalogued in
+  # `NAV_NON_RUNNABLE_REASON` (gnc_factories.py) as non-real-time or
+  # non-navigation. The chain validator passed Pydantic acceptance; the
+  # would-be C++ runtime wrapper would have crashed on first dispatch.
+  # Rule #86 closure ships the strict-subset gate so the composer can
+  # never admit a non-runnable child without an explicit exemption.
+  - id: chain_navigation
+    status: enforced
+    composer:
+      file: py_glue/m13_py/server/gnc_config.py
+      class: NavigationChainStage
+      validator_attribute: backend
+      child_set_constant: CHAIN_CHILD_BACKENDS
+      child_set_file: py_glue/m13_py/server/gnc_config.py
+    children:
+      - ekf15
+      - ekf22
+      - ukf15
+      - ckf15
+    runnable_mirror:
+      file: py_glue/m13_py/server/gnc_factories.py
+      constant: RUNNABLE_NAVIGATION_BACKENDS
+    closure_check:
+      enforce: subset
+      exemptions: []
+    founding_session: J-D6.RULE86.1
+    founding_fault: F86
+    notes: |
+      Pre-fix: `CHAIN_CHILD_BACKENDS` literally contained the strings
+      `"factor-graph"` and `"mht"` even though both ids appear in
+      `NAV_NON_RUNNABLE_REASON` with the explanations "Offline
+      post-flight batch smoother — not a real-time nav backend" and
+      "Target tracker that feeds guidance — not a standalone nav
+      backend". An engineer composing a chain via `chain.stages =
+      [{backend: "ekf15", phase: "boost"}, {backend: "factor-graph",
+      phase: "terminal"}]` would have passed Pydantic validation. The
+      composer C++ wrapper (J-12.5(b), still pending) would then have
+      dispatched `factor_graph.predict(imu, dt)` against a class that
+      only exposes `solve(full_trajectory)` — runtime crash on first
+      tick, no Pydantic warning.
+
+      Post-fix: `CHAIN_CHILD_BACKENDS` is a strict subset of
+      `RUNNABLE_NAVIGATION_BACKENDS`. The chain composer only accepts
+      real-time vehicle-state estimators (4 today: ekf15, ekf22, ukf15,
+      ckf15). The gate verifies the YAML `children` list above mirrors
+      the runtime frozenset exactly + every id is in the runnable
+      mirror. A maintainer who tries to re-add `factor-graph` will be
+      blocked at the gate with a clear message pointing at this entry.
+
+      The catalogued-but-non-runnable ids (`factor-graph`, `mht`)
+      remain in the navigation backend ENUM (the catalog is honest about
+      what exists in the codebase) — they are advertised as
+      `runnable: false` via the algorithms-meta endpoint (Rule #84
+      sibling), they surface at `/validate` as Rule #84 dispatch errors
+      if an operator picks them as the PRIMARY nav backend, and they
+      are now blocked at the CHAIN COMPOSER (Rule #86 closure). Three
+      defensive layers, one consistent set of reasons.
+
+# ─── Out-of-scope composers (F-GOV-9, J-GNC-STRUCT.1 2026-06-29 — Rule #38 +
+#     Rule #86 §Scope: per-child delegators are Rule #84, NOT Rule #86) ─────────
+#
+# The GUIDANCE composer.
+#   * Legacy ``PhaseDrivenGuidance`` (the fixed 3-bucket boost/coast/terminal
+#     C++ class) is a TOMBSTONE — ``build_phase_driven_guidance`` was REMOVED
+#     (gnc_factories.py:1639, J-GNC-FP) and no modern run request reaches it.
+#     The C++ class file may still exist but has NO Python build path; the
+#     RunRequest ``guidance_per_phase`` field is a rejected tombstone (schemas.py).
+#   * The MODERN guidance composer is ``GuidanceProgramGuidance`` (built by
+#     ``build_guidance_program``): an ordered list of operator-authored
+#     ``{law_id, guard, guard_value}`` segments, each running until its exit
+#     guard fires. It does NOT expose a ``*_CHILD_BACKENDS`` frozenset — it
+#     accepts an arbitrary-length program and delegates each segment to
+#     ``build_guidance_backend(law_id)``. Per Rule #86 §Scope, "composers that
+#     accept a list of backend ids + delegate to build_*_backend(name) for each
+#     — the runnable check happens per-child at runtime" are Rule #84 territory,
+#     NOT Rule #86. There is no frozenset to close.
+#   * The per-child runnable check IS enforced — four layers (no Rule #86 gap):
+#       1. Pydantic: ``GuidanceProgramSegment.law_id`` (gnc_config.py) is the
+#          ``GuidanceBackend`` Literal — only typed laws are accepted.
+#       2. /validate dispatch (F-BE-5, gnc.py::_check_dispatch_consistency):
+#          every segment law_id is checked against RUNNABLE_GUIDANCE_BACKENDS +
+#          planning aliases, surfaced as a Rule #84 dispatch_drift error.
+#          (ENDPOINT_DISPATCH_PAIRS::gnc-validate-vs-runs-guidance-law)
+#       3. Drift-guard (F-BE-6, gnc_factories.py::build_guidance_backend):
+#          ``assert frozenset(_GUIDANCE_TABLE) == RUNNABLE_GUIDANCE_BACKENDS``.
+#       4. Per-segment ``build_guidance_backend(law_id)`` fails loud (ValueError
+#          → 422, Rule #13) on a non-runnable / unknown law.
+#
+# Future composer candidates that WOULD need a Rule #86 entry (a real frozenset
+# child set + per-tick dispatch against it, like EstimatorChain):
+#   - a ``composite`` CONTROL backend if/when one lands — its CHILD_BACKENDS
+#     would be a subset of RUNNABLE_CONTROL_BACKENDS.
+# When/if such a composer publishes a documented ``*_CHILD_BACKENDS`` frozenset,
+# register it above as an enforced entry (mirror the chain_navigation pattern).

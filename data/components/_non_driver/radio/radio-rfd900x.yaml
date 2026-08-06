@@ -1,0 +1,25 @@
+schema_version: 1
+id: radio-rfd900x
+category: radio
+name: RFD900x
+manufacturer: RFDesign
+mass_g: 14
+dimensions_mm: [30, 57.7, 12.8]
+stats:
+  freq_mhz: 915
+  tx_power_dBm: 30
+  voltage_v: 5.0
+  operating_voltage_max_v: 5.5
+  interface_voltage_v: 3.3
+  current_peak_a: 1.0
+  current_rx_typ_a: 0.06
+  current_value_kind: datasheet_peak_at_30_dbm
+  baud_min: 2400
+  baud_max: 1000000
+  nominal_rate_hz: 1000000
+  driver_path: embedded/drivers/radio/rfd900x
+  source_document: RFD900x Data Sheet V1.2
+  source_url: https://files.rfdesign.com.au/Files/documents/RFD900x%20DataSheet%20V1.2.pdf
+  source_evidence: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+  catalog_kind: non_driver_telemetry
+notes: "Exact RFD900x electrical and mechanical facts from RFDesign. Runtime selection still requires a catalog-linked serial IComm implementation."

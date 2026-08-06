@@ -1,0 +1,70 @@
+algorithm: core_cpp/src/dynamics/equations_of_motion.cpp
+scenario: closed_form_parabola
+source:
+  type: textbook
+  citation: |
+    Stengel, R. F. (2015). Flight Dynamics, 2nd ed.,
+    Princeton University Press, ISBN 978-0-691-13935-1.
+    §2.1 "Newtonian Mechanics in Three Dimensions".
+    Eq. 2.1-29 (range), Eq. 2.1-30 (max altitude).
+    Secondary: Marion, J. B. & Thornton, S. T. (2003). Classical
+    Dynamics, 5th ed., Saunders. Eq. 2.96-2.99 (projectile motion).
+  locator: "§2.1 Eq. 2.1-29 (range), Eq. 2.1-30 (max altitude); Marion-Thornton 5e §2.4 Eq. 2.96-2.99"
+  url: null   # Princeton University Press, ISBN-bound
+
+scenario_description: |
+  18 closed-form (v0, theta) test points for vacuum projectile motion
+  under constant gravity g = 9.80665 m/s^2 (the canonical kG constant
+  used throughout the JIHAD codebase). The consuming test runs the
+  full production Simulator pipeline (atmosphere + propulsion +
+  actuator + aero + mass + EOM + flight-phase) configured for vacuum
+  (density = 0) + zero thrust + zero fin command and asserts the
+  observed apogee_alt / range_2d / tof_2d match the analytical
+  closed-form values within RK4 budgets:
+   - 0.05% on apogee_alt + tof_2d
+   - 0.10% on range_2d (compounds linear + parabolic round-off)
+
+  Covers 3 launch speeds (30 / 50 / 100 m/s) x 6 launch angles
+  (15 / 30 / 45 / 60 / 75 / 90 degrees) = 18 (v0, theta) cells. The
+  symmetry pairs (15/75, 30/60) verify the EOM is direction-agnostic
+  in the horizontal plane; the 90-degree cell isolates the pure
+  vertical-ascent case (range = 0).
+
+tolerance:
+  max_altitude_m_relative:
+    tol: "<= 0.05% (5e-4)"
+    justification: |
+      RK4 4th-order budget on smooth gravity-only integration over the
+      0.5 - 10 s flight times in this fixture. The Simulator's actuator
+      ZOH does not couple here (zero fin command + zero aero force +
+      zero thrust means the actuator state is decoupled from the
+      6-DOF state). Empirically, the wizard default dt = 0.001 s gives
+      ~1e-5 to 1e-4 relative error on apogee.
+  range_2d_m_relative:
+    tol: "<= 0.10% (1e-3)"
+    justification: |
+      Range error compounds horizontal velocity drift (linear in t) AND
+      gravity-driven vertical fall (parabolic in t), so it picks up
+      both x and z RK4 truncation simultaneously. 0.1% is the standard
+      budget for RK4 ballistic in this regime.
+  tof_2d_s_relative:
+    tol: "<= 0.05% (5e-4)"
+    justification: |
+      Time-of-flight is purely vertical (the time at which the
+      altitude returns to zero); RK4 4th-order budget on a smooth
+      quadratic.
+
+notes: |
+  The test file `core_cpp/tests/test_physics_vacuum_parabola.cpp`
+  consumes this baseline indirectly: the closed-form values are
+  re-derived from the launch (v0, theta) inputs in the test itself
+  (the formulas are simple enough that hard-coding the CSV would add
+  drift risk without benefit). The CSV is FROZEN here as the
+  Rule #19 provenance artefact -- a single reference point any
+  external reviewer can cross-check against Stengel §2.1 directly.
+
+  Convergence rate is checked by a fourth TEST in the same file
+  (`DtHalvingShrinksError_NotRegressedToEuler`) — halving dt three
+  times (0.01 -> 0.001 -> 0.0001) must monotonically shrink the
+  apogee error, which would fail for any integrator regressed below
+  4th order.

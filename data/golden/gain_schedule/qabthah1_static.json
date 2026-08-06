@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "J-GNC-GAIN-SCHEDULING-MASTER/session-0/qabthah1-static",
+  "rocket_id": "Qabthah1",
+  "gain_mode": "static",
+  "provenance": "canonical (frozen on the unified air-data path after J-ATM-UNIFY Phases 0-6 closed 2026-07-14; supersedes the provisional pre-ATM v1 tag)",
+  "generator": "tools/build_qabthah1_static_golden.py",
+  "plan_ref": "GAIN_SCHEDULING_MASTER_PLAN.md §12 Session 0 step 1 (G0)",
+  "path": "catalog rocket_properties.yaml -> build_catalog_scenario -> build_run_request -> POST /api/runs -> C++ 6-DOF core",
+  "request_contract": {
+    "payload_sha256": "8d648a0e44f5c3b6d7135910958f54b3017d4a179f31e11226ba15822ad2796f",
+    "gain_schedule_enabled": false,
+    "control_backend": "pid-cascade",
+    "kp_pitch": 8.0,
+    "kp_roll": 0.0,
+    "ki_roll": 0.0,
+    "kd_roll": 0.0,
+    "k_att_roll": 0.0,
+    "alt_hold_ki": 0.0,
+    "alt_hold_kd": 0.0,
+    "alt_hold_d_term_clamp_rad": 0.3,
+    "alt_hold_k_rate_damp": 0.0
+  },
+  "kpis": {
+    "steps": 359,
+    "final_time_s": 17.896210336852818,
+    "max_altitude_m": 187.66282771019843,
+    "peak_q_pa": 34444.94692784326,
+    "peak_lateral_g": 8.390286257362787,
+    "flight_phase_final": 13,
+    "miss_metric_kind": "cpa",
+    "miss_intercepted": true,
+    "miss_distance_m": 0.026331427974780778,
+    "miss_min_range_m": 0.7392285834155817,
+    "miss_success_radius_m": 100.0,
+    "miss_hit": true,
+    "miss_target_radius_m": null,
+    "miss_physical_hit": null,
+    "trajectory_samples": 359
+  },
+  "trajectory_sha256": "9417d6563f38b6ce766cbbe74912daba2c59350c6b7cde5cd9c59e95e0790533",
+  "physics_sha256": "7013b5ed175f59c9d7c54e721098a76222ad0169f593ce6ec7882adf6a2a3331"
+}

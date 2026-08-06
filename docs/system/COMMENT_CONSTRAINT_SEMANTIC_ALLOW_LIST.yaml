@@ -1,0 +1,84 @@
+# JIHAD — Rule #93 Comment-Constraint Semantic Match Allow-List
+#
+# Authority: AGENTS.md §1 Rule #93 — Comment-Constraint Semantic
+#            Match Discipline (Math Symbol ↔ Operator Strictness
+#            Agreement).
+#
+# Founded 2026-06-05 in session J-R7.RULE93.SWEEP (Linear XZ-222).
+# Sibling closure session for D5 (J-D5.PN-GAIN.1) — the founding
+# instance for the `pn_gain ge=2.0` vs `# requires N > 2` mismatch.
+#
+# WHEN AN ENTRY BELONGS HERE
+#
+# The gate ``tools/check_comment_constraint_semantic_match.py``
+# matches every Pydantic ``Field(...)`` whose preceding comment
+# block OR ``description=`` string cites a math inequality (``> X``,
+# ``< X``, ``≥ X``, ``≤ X``) that disagrees with the constraint
+# operator strictness (``ge``/``gt``/``le``/``lt``).
+#
+# A legitimate exception falls into one of:
+#
+#   1. The comment cites a paper's exact inequality but the project
+#      INTENTIONALLY relaxes the bound for operator practicality
+#      (e.g. industry-standard PID textbook says `Kp > 0` strictly,
+#      but the operator workflow needs `Kp = 0` as a valid
+#      "disable this channel" sentinel). The exception requires
+#      `rule: permanent` + a rationale that names the operator
+#      convention.
+#
+#   2. The math symbol appears in a context the heuristic
+#      misclassifies as declarative (e.g. a long comment whose
+#      structure trips the left-window scan despite being
+#      behavioural in intent). The exception requires
+#      `rule: heuristic_false_positive` + a rationale that names
+#      the surrounding context.
+#
+#   3. The math symbol cites a bound the project ACKNOWLEDGES is
+#      drift but cannot fix in the current release (e.g. the
+#      Pydantic schema is exposed externally and tightening the
+#      bound would break an existing client). The exception
+#      requires `rule: temporary` + `tracker` (MOCK_DEBT id) +
+#      `remove_by_session: J-RX.Y.Z` — Rule #11 closure discipline.
+#
+# Schema (per entry):
+#   file: <repo-relative path or absolute>
+#     Path to the file containing the Field. Repo-relative
+#     preferred; absolute paths supported for transient test
+#     fixtures.
+#   field: <python attribute name>
+#     The Pydantic attribute name (e.g. `pn_gain`).
+#   line_hint: <int, optional>
+#     1-indexed line number where the Field's assignment begins.
+#     OPTIONAL — when omitted, every occurrence of the field name
+#     in that file matches. Useful when the same name appears in
+#     two classes (`GuidanceConfig.pn_gain` + `TuningConfig.pn_gain`
+#     in `gnc_config.py`); pin to the right one with `line_hint`.
+#   rationale: <string>
+#     1-3 sentences explaining WHY the math symbol and the bound
+#     operator legitimately disagree. Read by the next reviewer
+#     who looks at this entry.
+#   rule: permanent | heuristic_false_positive | temporary
+#     The category of the exception. `temporary` requires `tracker`
+#     + `remove_by_session`.
+#   tracker: <MOCK_DEBT id, required when rule=temporary>
+#   remove_by_session: <J-RX.Y.Z, required when rule=temporary>
+#
+# Entries are matched first by `<file>::<field>:<line>` (line-pinned)
+# then by `<file>::<field>` (line-agnostic). Line-pinned wins.
+
+schema_version: 1
+
+# ---------------------------------------------------------------------
+# 2026-06-05 — J-R7.RULE93.SWEEP founding state
+# ---------------------------------------------------------------------
+# The first sweep across `py_glue/m13_py/server/` (after the
+# declarative-vs-behavioural heuristic was tuned) reported ZERO
+# blocking findings. The D5 founding instance was already closed
+# in J-D5.PN-GAIN.1 (2026-06-05). The 15 initial pre-tuning
+# false positives were all legitimate behaviour descriptions
+# ("0 ⇒ pure integrator. > 0 makes the integrator leaky", "Required
+# > 0 when X is periodic", ...) and are now suppressed by the
+# heuristic, not by allow-listed entries — exceptions register
+# here ONLY when the heuristic misses.
+
+entries: []

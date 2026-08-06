@@ -1,0 +1,219 @@
+schema_version: 1
+registry_type: flight_event_plan_contracts
+
+status:
+  phase: phase_1_contract
+  runtime_wiring: absent
+  board_payload: false
+  statement: >-
+    FlightEventPlan is a reviewed logical event plan only. It is not a board
+    payload, not a hardware binding, and not a replacement name for
+    FlightExecutionPackage v2.
+
+schemas:
+  flight_event_plan: m13.flight-event-plan.v1
+  board_event_binding_package: m13.board-event-binding-package.v1
+  retired_execution_package: m13.flight-execution-package.v2
+
+closed_vocabulary:
+  event_types:
+    - separate_stage
+    - ignite_stage
+    - fire_pyro
+    - deploy_device
+  predicate_kinds:
+    - flight_phase_entered
+    - elapsed_since_event
+    - gnc_fact
+    - sensor_fact
+    - operator_release
+  acknowledgement:
+    - required
+    - not_expected
+  refusal_policy:
+    - fail_closed
+    - hold_and_report
+
+owner_matrix:
+  vehicle_design:
+    owns:
+      - plant geometry, mass, propulsion, aerodynamics, and design-time sensors
+    may_feed:
+      - GNC qualification evidence
+      - reviewed logical event capability names
+    forbidden_in_flight_event_plan:
+      - raw vehicle identity
+      - propulsion timing
+      - thrust and mass schedules
+      - aerodynamic tables
+  simulation_scenario:
+    owns:
+      - simulation launch site, target, environment, and test events
+    may_feed:
+      - verification evidence only
+    forbidden_in_flight_event_plan:
+      - scenario identity
+      - actual target
+      - waypoint list
+      - launch site or window
+  gnc:
+    owns:
+      - navigation, guidance, control, allocation, gains, schedules, and laws
+    may_feed:
+      - signed FlightGncPackage identity
+      - typed GNC facts exposed for event predicates
+    forbidden_in_flight_event_plan:
+      - guidance laws
+      - control gains
+      - phase handoff graph
+      - GNC runtime parameter values
+  flight_phase_manager:
+    owns:
+      - physical phase state and phase facts
+    may_feed:
+      - typed phase predicates
+    forbidden_in_flight_event_plan:
+      - phase state machine
+      - burnout thresholds
+      - stage timing
+  flight_event_plan:
+    owns:
+      - logical event ids
+      - event type
+      - typed predicates by producer
+      - dependency ordering
+      - acknowledgement expectation
+      - refusal policy
+      - operational parameter bounds
+    may_feed:
+      - BoardEventBindingPackage compiler
+      - OperationalMission validation
+    forbidden_in_flight_event_plan:
+      - board endpoints
+      - firmware identity
+      - hardware configuration identity
+  hardware_configuration:
+    owns:
+      - board profile
+      - HAL endpoints
+      - pyro channels
+      - continuity and electrical limits
+    may_feed:
+      - BoardEventBindingPackage only
+    forbidden_in_flight_event_plan:
+      - channel
+      - pin
+      - bus address
+      - PWM/CAN/GPIO endpoint
+  operations_gcs:
+    owns:
+      - operational mission instances before T-0
+      - selected event instance values inside reviewed bounds
+    may_feed:
+      - OperationalMissionPackage
+    forbidden_in_flight_event_plan:
+      - mission revision
+      - live launch target
+      - launch window
+  board_runtime:
+    owns:
+      - execution state of already bound commands
+      - acknowledgements and refusals
+    may_feed:
+      - FlightReceipt and telemetry
+    forbidden_in_flight_event_plan:
+      - runtime latch state
+      - fired/not-fired history
+
+flight_event_plan_shape:
+  required_fields:
+    - schema_version
+    - plan_id
+    - reviewed_with_flight_gnc_package_id
+    - events
+  event_fields:
+    - event_id
+    - event_type
+    - logical_capability_id
+    - predicates
+    - depends_on
+    - timeout_s
+    - max_attempts
+    - acknowledgement
+    - refusal_policy
+    - one_shot
+    - parameter_bounds
+  forbidden_fields:
+    - actual_target
+    - aero
+    - altitude_below
+    - altitude_above
+    - board_id
+    - board_profile
+    - board_profiles
+    - burn_time_s
+    - burnout_accel_g
+    - burnout_detection_ratio
+    - burnout_hold_s
+    - calibration_id
+    - can_id
+    - catalog
+    - channel
+    - compatible_firmware_hashes
+    - control_params
+    - control_gains
+    - endpoint
+    - event_profile
+    - event_profiles
+    - firmware_artifact_hash
+    - firmware_sha256
+    - flight_execution_package_id
+    - flight_phase_policy
+    - from_phase
+    - gain_schedule
+    - gnc_runtime_parameters
+    - gpio
+    - guidance_law
+    - guidance_program
+    - hal_endpoint
+    - hardware_configuration_hash
+    - hardware_configuration_id
+    - ignition_delay_s
+    - launch_site
+    - launch_window
+    - lifecycle
+    - mass
+    - mission_id
+    - operational_mission_id
+    - phase_state_machine
+    - pin
+    - pwm
+    - pyro_channel
+    - qualified_envelope
+    - rocket_properties
+    - scenario_id
+    - simulation_scenario_id
+    - stage_burnout_times_s
+    - stage_ignition_delays_s
+    - target
+    - thrust
+    - to_phase
+    - vehicle_design_sha256
+    - vehicle_id
+    - velocity_below
+    - velocity_above
+    - waypoints
+
+producer_map:
+  flight_phase_entered: flight_phase_manager
+  elapsed_since_event: event_coordinator
+  gnc_fact: flight_gnc_runtime
+  sensor_fact: board_safety_monitor
+  operator_release: operations_gcs
+
+phase_1_gates:
+  - docs/system/FLIGHT_EVENT_PLAN_CONTRACTS.yaml is the owner matrix source.
+  - py_glue/m13_py/server/flight_event_plans.py rejects forbidden authority fields recursively.
+  - web/src/types/flightEventPlan.ts mirrors the logical schema only.
+  - embedded/runtime/include/jihad/runtime/flight_event_plan.hpp is a fixed vocabulary skeleton, not a loader.
+  - tools/check_flight_event_plan_contract.py --check validates the registry and mirror parity.

@@ -1,0 +1,170 @@
+# Rule #114 — Representation-Fidelity (Perceptual Adequacy) registry.
+#
+# A backend quantity whose meaning is carried by its SHAPE (a curve over
+# time, a field over a grid, a distribution, a spatial relation, a matrix
+# structure, a state, an event stream) is not adequately represented until
+# the UI renders it in a form that preserves that shape. Reducing a shaped
+# (non-scalar) quantity to a scalar / table / enum-number is a silent
+# representation-fidelity loss: the data "reaches" the UI (green on Rule
+# #10/#113) but the operator cannot perceive the information it carries.
+#
+# `status: shape_adequate` entries are the proof-by-exemplar that the system
+# knows how to do it right. `status: scalar_reduced_debt` entries are the
+# founding gaps discovered by the 2026-07-21 visual audit — each declared
+# with a tracker + remove_by_session so the debt is loud, not hidden.
+#
+# Enforced by `tools/check_representation_fidelity.py --check`
+# (test-the-tester: `tools/tests/test_check_representation_fidelity.py`).
+
+schema_version: 1
+
+taxonomy:
+  # Closed list (Rule #62). shape_class == scalar is the only class for
+  # which a plain number / badge is an adequate representation.
+  shape_class:
+    - scalar
+    - enum_state
+    - time_series
+    - profile_1d
+    - field_2d
+    - distribution
+    - spatial_geometric
+    - matrix_structure
+    - event_timeline
+  status:
+    - shape_adequate
+    - scalar_reduced_debt
+
+entries:
+  # ── shape-adequate exemplars (the pattern the system already knows) ──
+  - id: control-gain-schedule-mach-alt-field
+    quantity_id: control.gain_schedule.mach_alt_grid
+    shape_class: field_2d
+    source_ref: "web/src/components/gain-schedule/GainScheduleHeatmap.vue:altitudeAxisM"
+    required_view_kind: heatmap
+    status: shape_adequate
+    view_component: "web/src/views/stage3/Page34bGainSchedule.vue:GainScheduleHeatmap"
+    tests:
+      - "web/src/components/gain-schedule/__tests__/GainScheduleHeatmap.spec.ts:GainScheduleHeatmap"
+    closed_in_session: J-GS.3.2
+
+  - id: propulsion-thrust-curve-profile
+    quantity_id: propulsion.thrust_curve.time_series
+    shape_class: profile_1d
+    source_ref: "web/src/components/wizard/PropulsionComposerPane.vue:ThrustCurveChart"
+    required_view_kind: line_series
+    status: shape_adequate
+    view_component: "web/src/components/wizard/ThrustCurveChart.vue:thrust-curve-svg"
+    tests:
+      - "web/src/components/wizard/__tests__/ThrustCurveChart.spec.ts:thrust-curve-chart"
+    closed_in_session: J-R7.11.PROP-COMPOSER
+
+  - id: propulsion-stage-architecture-spatial
+    quantity_id: propulsion.stage.kind_architecture
+    shape_class: spatial_geometric
+    source_ref: "web/src/components/wizard/PropulsionComposerPane.vue:s.kind"
+    required_view_kind: interactive_cesium_glb_cutaway
+    status: shape_adequate
+    view_component: "web/src/components/wizard/PropulsionSystemSchematic.vue:propulsion-system-schematic"
+    tests:
+      - "web/src/components/wizard/__tests__/PropulsionSystemSchematic.spec.ts:propulsion-system-schematic"
+    closed_in_session: J-PROPULSION-ARCHITECTURE-VISUAL
+
+  - id: gnc-trace-body-channels-series
+    quantity_id: gnc_trace.body_channels.time_series
+    shape_class: time_series
+    source_ref: "web/src/api/sim.ts:gnc_trace"
+    required_view_kind: line_series
+    status: shape_adequate
+    view_component: "web/src/components/gnc/GncLiveComparisonPanel.vue:los-rejections"
+    tests:
+      - "web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts:GncLiveComparisonPanel"
+    closed_in_session: J-GNC-LIVE-LAB.CHARTS
+
+  - id: gcs-telemetry-body-rates-spatial
+    quantity_id: gcs.telemetry.omega_body
+    shape_class: spatial_geometric
+    source_ref: "web/src/api/gcs.ts:omega_body"
+    required_view_kind: body_axis_rate_pyramid
+    status: shape_adequate
+    view_component: "web/src/components/perceptual/HudOverlay.vue:RatePyramid"
+    tests:
+      - "web/src/components/perceptual/__tests__/HudOverlay.spec.ts:HudOverlay physical-truth telemetry"
+    closed_in_session: J-GNC-HUD-TRUTH-P0
+
+  - id: gcs-telemetry-fin-deflections-spatial
+    quantity_id: gcs.telemetry.fin_deflections
+    shape_class: spatial_geometric
+    source_ref: "web/src/api/gcs.ts:fin_deflections"
+    required_view_kind: four_fin_deflection_gauges
+    status: shape_adequate
+    view_component: "web/src/components/perceptual/HudOverlay.vue:FinGauges"
+    tests:
+      - "web/src/components/perceptual/__tests__/HudOverlay.spec.ts:HudOverlay physical-truth telemetry"
+    closed_in_session: J-GNC-HUD-TRUTH-P0
+
+  - id: gnc-launch-local-trajectory-spatial
+    quantity_id: gnc.trajectory_roles.launch_local_path
+    shape_class: spatial_geometric
+    source_ref: "web/src/components/gnc/GncLiveComparisonPanel.vue:draw3dTrajectory"
+    required_view_kind: launch_local_3d_trajectory
+    status: shape_adequate
+    view_component: "web/src/components/gnc/GncLiveComparisonPanel.vue:gnc-live-3d-trajectory"
+    tests:
+      - "web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts:3D hero + accel + attitude"
+      - "web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts:visible-only Plotly lifecycle"
+    closed_in_session: J-GNC-REMOVE-FLIGHT
+
+  - id: frg-causal-phase-policy-timeline
+    quantity_id: gnc.frg.phase_regime_transition_sequence
+    shape_class: event_timeline
+    source_ref: "web/src/types/gnc.ts:regime_gains"
+    required_view_kind: causal_phase_rail
+    status: shape_adequate
+    view_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-phase-rail"
+    tests:
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:catalog fork baseline"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:generic causal profile editor"
+    closed_in_session: J-FRG-CATALOG-GUIDANCE-INSPECTOR-FIX
+
+  # ── founding scalar-reduced debt (the 2026-07-21 visual-audit gaps) ──
+  - id: aero-coefficients-mach-alpha-field
+    quantity_id: aero.cn_ca_cm.mach_alpha_grid
+    shape_class: field_2d
+    source_ref: "web/src/views/stage1/Page17Aerodynamics.vue:machAxis"
+    required_view_kind: heatmap
+    status: scalar_reduced_debt
+    tracker: "MOCK_DEBT::representation-aero-coefficients-field-2d-table-only"
+    remove_by_session: J-REP-AERO-FIELD-HEATMAP
+    rationale: >
+      CN/CA/Cm over the Mach x alpha grid are shown only as editable CSV
+      tables (CatalogCsvViewer + Page17 table editor). The operator cannot
+      perceive the coefficient surface shape or the sign flip across alpha.
+      Needs a heatmap / surface view.
+
+  - id: nav-ekf-innovation-series
+    quantity_id: nav.innovation_chi2.time_series
+    shape_class: time_series
+    source_ref: "web/src/lib/mock-telemetry.ts:innovation_chi2"
+    required_view_kind: line_series
+    status: scalar_reduced_debt
+    tracker: "MOCK_DEBT::representation-ekf-innovation-time-series-unplotted"
+    remove_by_session: J-REP-NAV-INNOVATION-SERIES
+    rationale: >
+      The normalised innovation (chi-squared) is on the gnc_trace wire per
+      tick but never plotted against its gate threshold. It is the canonical
+      indicator of measurement-fusion health and filter divergence. Needs a
+      line series with the gate-threshold band.
+
+  - id: calibration-mag-soft-iron-matrix
+    quantity_id: calibration.mag.soft_iron_inv
+    shape_class: matrix_structure
+    source_ref: "web/src/types/gnc.ts:softIronXx"
+    required_view_kind: ellipsoid_3d
+    status: scalar_reduced_debt
+    tracker: "MOCK_DEBT::representation-mag-soft-iron-matrix-grid"
+    remove_by_session: J-REP-MAG-SOFTIRON-ELLIPSOID
+    rationale: >
+      The magnetometer soft-iron correction is a 3x3 matrix shown as a grid
+      of numbers. Its natural representation is a 3D calibration ellipsoid
+      (unit-sphere deformation). Needs an ellipsoid_3d view.

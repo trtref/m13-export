@@ -1,0 +1,64 @@
+# Auto-promoted to v2 by tools/promote_web_public_to_v2.py on 2026-05-18
+# Rocket id: rocket_canard_warhead_ph2_n/stages/warhead
+# Source merge: data/rockets/rocket_canard_warhead_ph2_n/stages/warhead/rocket_properties.yaml
+# Schema: shared/schemas/universal_spec_v2.json
+#
+# DO NOT EDIT BY HAND — re-run the promotion tool after editing the
+# upstream data/fleet/<id>.yaml or data/rockets/<id>/ source.
+
+schema_version:
+  major: 2
+  minor: 0
+meta:
+  id: warhead
+  display_name: Warhead
+  family: tactical_ballistic_missile
+geometry:
+  length_m: 3.232
+  diameter_m: 0.1
+  ref_area_m2: 0.007854
+  fin_config_type: X
+  fin_location_kind: canard
+mass:
+  mass_dry_kg: 575.36
+  mass_propellant_kg: 206.14
+  cg_dry_body_m:
+  - 2.098
+  - -0.0
+  - 0.0
+  cg_propellant_body_m:
+  - 2.202
+  - -0.0
+  - 0.0
+  inertia_dry:
+    Ixx: 42.3
+    Iyy: 472.7
+    Izz: 472.7
+  inertia_full:
+    Ixx: 50.9
+    Iyy: 509.0
+    Izz: 509.0
+stages:
+- stage_id: main
+  propellant: solid
+  mass:
+    mass_dry_kg: 575.36
+    mass_propellant_kg: 206.14
+  solid:
+    thrust_curve_csv: thrust_curve.csv
+    nozzle_exit_area_m2: 0.1116
+  role: boost
+  separation_mode: cold
+aero:
+  aero_coeffs_csv: aero_coeffs.csv
+  ca_3d_motor_on_csv: ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: damping_coeffs.csv
+  fin_deflection_csv: fin_deflection_coeffs.csv
+  roll_aero_csv: roll_aero_coeffs.csv
+provenance:
+  source: 6DOF_v4_pure/data/rocket_models/rocket_canard_warhead_ph2_n
+  notes: Cloned by tools/clone_rockets_from_6dof.py from 6DOF_v4_pure/data/rocket_models/rocket_canard_warhead_ph2_n; v1→v2 migration via tools/migrate_v1_to_v2.py.
+  aero_data_provided: true
+  thrust_curve_provided: true
+  last_modified_iso: '2026-05-12'

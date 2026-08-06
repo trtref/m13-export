@@ -1,0 +1,28 @@
+# Hardware definition for m180_is_01_v2 (family='single_stage_tactical').
+#
+# Placeholder SITL starting point — no flight-hardware datasheet was present
+# in the M180-IS-01-v2 source bundle. τ_servo uses the J-R7.CH1.D tactical
+# catalog floor (HS-422-class, 25 ms) consistent with other single-stage
+# tactical presets in this catalog.
+
+fleet_id: m180_is_01_v2
+family: single_stage_tactical
+actuators:
+  kind: fin_servo
+  count: 4
+  torque_nm: 4.583
+  deflection_max_deg: 20.0
+  rate_max_dps: 400.0
+  tau_servo_s: 0.025
+sensors:
+  imu_kind: tactical_mems
+  accel_bias_mg: 5.0
+  gyro_bias_dps: 0.05
+navigation:
+  gps_kind: tactical_gps
+  barometer_present: true
+  magnetometer_present: true
+notes: |
+  M180-IS-01-v2 catalog placeholder. Tail-fin X-config (4 servos) inferred from
+  fin_deflection + roll aero tables. Refine against actual avionics board +
+  actuator datasheets before HIL sign-off.

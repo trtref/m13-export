@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# docs/system/RUNTIME_CATALOG_VERIFY_ALLOW_LIST.yaml
+#
+# Rule #92 — Runtime Catalog Integrity Discipline allow-list.
+# Founded J-EXPERT-D10.RULE92 (2026-06-05).
+#
+# Each entry exempts a file or directory from the Rule #92 gate's
+# bypass-detection scan. The default allow-list (baked into
+# `tools/check_runtime_catalog_verification.py::_DEFAULT_ALLOW_DIRS`)
+# already covers:
+#
+#   * `py_glue/tests/`                          — fixture monkeypatches
+#   * `tools/tests/`                            — gate unit tests
+#   * `py_glue/m13_py/server/catalog_integrity.py`  — the gate impl
+#   * `tools/check_runtime_catalog_verification.py` — this gate
+#   * `py_glue/m13_py/server/presets.py`        — call site (checked structurally)
+#   * `py_glue/m13_py/server/app.py`            — call site (checked structurally)
+#
+# Add entries here ONLY when a NEW dev tool or harness legitimately
+# needs to set `_skip_runtime_catalog_check=True` or
+# `JIHAD_CATALOG_RUNTIME_BYPASS`. The Rule #11 closure discipline
+# requires a tracker + remove_by_session for every exemption.
+#
+# Schema (per entry):
+#   - path: <repo-relative file or directory>
+#     justification: |
+#       <one paragraph explaining the legitimate dev/test purpose>
+#     tracker: MOCK_DEBT::<id>
+#     remove_by_session: J-RX.Y.Z
+#     permanent: <true | false>
+schema_version: 1
+
+allow_list: []

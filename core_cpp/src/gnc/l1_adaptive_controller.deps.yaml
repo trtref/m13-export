@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — L1 Adaptive Controller (Hovakimyan & Cao 2010).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: l1_adaptive_controller
+display_name: "L1 Adaptive Controller (Hovakimyan & Cao 2010)"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/l1_adaptive_controller.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/lyap_eq.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+  - path: core_cpp/src/gnc/l1_adaptive_scheduler_2d.cpp
+    category: flight_essential
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense, timer_1khz]
+
+tick_time_us_estimate: 15
+
+requirements:
+  - SR-CTL-L1A-001
+  - SR-CTL-L1A-002
+  - SR-CTL-L1A-003
+  - SR-CTL-L1A-004
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# adaptive; handles all
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Model-reference adaptive controller with low-pass state predictor. Activated when FlightGncPackage.control_id == "l1_adaptive".

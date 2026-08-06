@@ -1,0 +1,3 @@
+# Human-edited input for the isolated dependency-vulnerability scanner.
+# Regenerate requirements-security.lock with pip-compile --generate-hashes.
+pip-audit==2.10.1

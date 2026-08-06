@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the H∞ gain scheduler (J-GS.1.3).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+#
+# Sibling of `lqr_scheduler` (LQR 1-D) — same `flight_optional` slot,
+# same dependency footprint (LqrError vocabulary + the H∞ controller
+# header for the LTI realisation type). Ships only on missions that
+# pick `h-infinity`.
+
+algorithm: hinf_scheduler
+display_name: "H∞ Mach × Altitude Gain Scheduler"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/hinf_scheduler.cpp
+
+# Files that link into the flight binary alongside this scheduler.
+transitive_deps:
+  - path: core_cpp/src/gnc/lqr_error.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/h_infinity_controller.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+
+# Offline-synthesised anchor grid. The bilinear blend runs at
+# runtime; the synthesis (one H∞ design per (Mach, altitude)) is
+# offline and produces this artifact via `tools/build_gain_schedule.py`
+# (J-GS.1.5, planned).
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense, timer_1khz]
+
+# Worst-case query is O(log N_mach + log N_alt) lookups + 4 anchor
+# blends across (A_K, B_K, C_K, D_K, moment_max). For a 5×4 grid
+# with n_K = 6 the blend is ≈ 5·(6² + 6·6 + 3·6 + 3·6 + 3) doubles
+# ≈ 0.5 µs on Cortex-M7F @ 480 MHz (Pixhawk 6X). Tick budget set
+# generously at 4 µs to absorb the H∞ controller `compute()`
+# downstream (≈10 µs in `h_infinity_controller.deps.yaml`).
+tick_time_us_estimate: 4
+
+requirements:
+  - SR-CTL-HSCHED-001
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility. The
+# scheduler does not change the controller's stability envelope:
+# whatever H∞ supports, the scheduled H∞ supports.
+applicable_classifications: [marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+
+status: draft
+notes: >
+  Phase-1 piece of GAIN_SCHEDULING_PLAN.md (J-GS.1.3). Bilinear blend
+  of pre-synthesised (A_K, B_K, C_K, D_K, moment_max) anchors on a
+  Mach × altitude grid. The blend is an approximation: a convex
+  combination of two stable LTI controllers is NOT guaranteed to
+  preserve closed-loop stability margins, so the grid must be dense
+  enough that adjacent anchors share similar pole / zero structure
+  (the synthesis tool is responsible for that verification — Rule
+  #34). The runtime clamps to the bracketing anchor pair on each
+  axis to bound the deviation. Status stays `draft` until the
+  HInfController is wired to consume a schedule and the synthesis
+  tool ships (J-GS.1.6 / J-GS.1.5).

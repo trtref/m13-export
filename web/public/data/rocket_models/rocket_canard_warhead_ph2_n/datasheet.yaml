@@ -1,0 +1,30 @@
+# J-R12.1.1 — Product-card marketing copy for rocket_canard_warhead_ph2_n.
+# Internal JIHAD research vehicle — multi-stage canard variant in the
+# ph2 family.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Internal multi-stage canard-controlled research vehicle in the ph2
+  development family. Used to exercise the simulator across an
+  additional design point in the multi-stage canard parameter space.
+
+mission_capabilities:
+  - "Multi-stage solid-propellant boost-and-warhead profile"
+  - "Canard-forward aerodynamic control on the warhead"
+  - "Alternative geometry compared to the Gehad family"
+  - "Reference vehicle for cross-family parity tests"
+  - "Compatible with the closed-loop runner test harness"
+  - "Bench reference for design-space exploration"
+
+potential_targets:
+  - "Internal cross-family parity testing"
+  - "Multi-stage trajectory regression at the ph2 design point"
+  - "Closed-loop staging regression"
+  - "Design-space exploration anchor"
+
+notes: |
+  Internal test article — no operational role. Multi-stage variant in
+  the ph2 development family.

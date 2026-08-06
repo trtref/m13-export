@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Impact Angle Constrained Guidance (Ryoo-Cho-Tahk 2005).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: impact_angle_guidance
+display_name: "Impact Angle Constrained Guidance (Ryoo-Cho-Tahk 2005)"
+kind: guidance
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/impact_angle_guidance.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 5
+
+requirements:
+  - SR-GUI-IAC-001
+  - SR-GUI-IAC-002
+  - SR-GUI-IAC-003
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Biased proportional navigation with impact-angle constraint. Activated when FlightGncPackage.guidance_program[].law_id == "impact_angle".

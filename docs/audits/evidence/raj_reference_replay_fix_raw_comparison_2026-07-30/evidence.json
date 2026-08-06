@@ -1,0 +1,154 @@
+{
+  "schema": "jih-m13-external-reference-comparison-evidence.v1",
+  "created_date": "2026-07-30",
+  "scope": "Explicit post-generation comparison of the modern Raj reference generator against the raw saved BL5T1 outputs in simulator_rajeh_v4.",
+  "causal_separation": {
+    "generation_consumed_legacy_outputs": false,
+    "comparison_ran_after_generation": true,
+    "guidance_dat_included": false,
+    "guidance_dat_exclusion_reason": "guidance.dat is a full closed-loop simulation output, not a reference-generator output."
+  },
+  "modern_generation": {
+    "rocket_id": "rocket_canard_warhead_raj",
+    "case_id": "raj_v4_bl5t1",
+    "generation_artifact_sha256": "ef879233de51b683e87ed626933a34e0c10e3b76d65aa5e544f7319ae2ff43df",
+    "accepted": true,
+    "status": "mission_reference_ready",
+    "target_pose_m": [
+      217842.136293439,
+      520517.378889911,
+      27184.709072055
+    ],
+    "launch_setup_elevation_deg_sealed_in_request": 20.0,
+    "high_mach_corrections_enabled": false,
+    "launch_geometry": {
+      "iterations": 70,
+      "launcher_elevation_deg": 68.23882675594841,
+      "aiming_angle_deg": 0.1984695197116639
+    },
+    "connected_table_replay": {
+      "algorithm": "raj_choice3_v4_connected_table_replay_solve",
+      "iterations": 13,
+      "base_pitch_deg": 65.54113641946972,
+      "heading_offset_deg": -0.01621900799877,
+      "terminal_downrange_error_m": -76.570733,
+      "terminal_crossrange_error_m": -0.474419,
+      "terminal_miss_m": 76.57220281972582,
+      "terminal_time_s": 411.247429,
+      "max_abs_commanded_fin_deg": 0.0,
+      "max_abs_actual_fin_deg": 0.0
+    },
+    "published_pre_table_hold": {
+      "pitch_deg": 68.23882675594844,
+      "bearing_deg": 67.09169525831318,
+      "source": "generation.generated_reference.position_samples[0]"
+    },
+    "first_table_command": {
+      "time_s": 1.09,
+      "pitch_deg": 65.09113641946972,
+      "bearing_deg": 67.07794577002606
+    }
+  },
+  "legacy_raw_sources": {
+    "root_display_name": "simulator_rajeh_v4",
+    "case_directory": "BL5T1",
+    "execution_status": "No native executable was available; the raw saved BL5T1 files are the directly compared legacy output oracle.",
+    "source_hashes_sha256": {
+      "M273N.CPP": "22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a",
+      "BL5T1/tetac.dat": "ebad31987a1d55bb062b8bfffa525257b078e7b2cdb71c8d4a15e1305834c951",
+      "BL5T1/psic.dat": "2097d4e7e44455edab0bb5092a3f8111cdd120bd46572be0fc8e4f71ed352211",
+      "BL5T1/zm.dat": "5ece89d57c99974a6b989810db53caa34a1a2b881bdc2fd39bfffa42e7efc901",
+      "BL5T1/position.dat": "91839442b45b1839f141a8a411221a8a9160fb9696318abf63bac6df019805d7",
+      "BL5T1/BurnOutVelocity.dat": "3433e6e71bbe27dc72a0796cd664df69428513bdc9d1b21248eee0090a95f333"
+    },
+    "launcher_values": {
+      "firing_azimuth_deg": 67.2901658,
+      "teta0_deg": 64.5506622
+    }
+  },
+  "direct_comparison": {
+    "authored_tables_132_rows": {
+      "tetac_deg": {
+        "rmse": 0.6714087519,
+        "max_abs": 0.947,
+        "mean_modern_minus_old": 0.637515
+      },
+      "psic_deg": {
+        "rmse": 0.00596518,
+        "max_abs": 0.013,
+        "mean_modern_minus_old": -0.0052803
+      },
+      "zm_position_m": {
+        "rmse": 9.3103927,
+        "max_abs": 14.317,
+        "mean_modern_minus_old": 7.817
+      },
+      "zm_velocity_mps": {
+        "rmse": 0.207780934,
+        "max_abs": 0.377,
+        "mean_modern_minus_old": 0.180856
+      },
+      "exact_all_channel_rows": {
+        "matching": 0,
+        "total": 132
+      }
+    },
+    "final_consumed_commands_132_rows": {
+      "pitch_deg": {
+        "rmse": 1.6415582645,
+        "max_abs": 1.9374742195,
+        "mean_modern_minus_old": 1.627989,
+        "old_first": 64.0826622,
+        "modern_first": 65.09113641946972
+      },
+      "bearing_deg": {
+        "rmse": 0.0112862464,
+        "max_abs": 0.01622003,
+        "mean_modern_minus_old": -0.01094,
+        "old_first": 67.0811658,
+        "modern_first": 67.07794577002606
+      }
+    },
+    "position_common_saved_window": {
+      "window_s": [
+        30.03,
+        64.99
+      ],
+      "legacy_samples": 438,
+      "method": "Modern path linearly interpolated at the exact legacy position.dat sample times.",
+      "range_m": {
+        "rmse": 1216.7381105,
+        "max_abs": 1743.9099865,
+        "mean_modern_minus_old": -1169.991
+      },
+      "altitude_m": {
+        "rmse": 1364.1875285,
+        "max_abs": 2024.1946508,
+        "mean_modern_minus_old": 1298.231
+      },
+      "speed_mps": {
+        "rmse": 3.2534405005,
+        "max_abs": 4.883317329,
+        "mean_modern_minus_old": 2.981432
+      }
+    },
+    "burnout": {
+      "old_time_s": 23.6,
+      "modern_time_s": 23.61,
+      "time_delta_s": 0.01,
+      "old_speed_mps": 2316.022879,
+      "modern_speed_mps": 2317.4410733,
+      "speed_delta_mps": 1.4181943,
+      "old_body_pitch_deg": 45.39899845,
+      "modern_body_pitch_deg": 46.83350309,
+      "body_pitch_delta_deg": 1.43450464
+    }
+  },
+  "verdict": {
+    "cycle_wiring_fixed": true,
+    "modern_generation_self_acceptance_passed": true,
+    "raw_legacy_numerical_identity": false,
+    "largest_remaining_observed_gap": "The generated pitch program is biased high by about 0.64 deg at the authored-table level and about 1.63 deg after each system applies its Teta0/base-angle solution; the resulting saved 30-65 s trajectory window is materially displaced.",
+    "catalog_copy_rejected_as_old_system_oracle": "The catalog artifact identifies frg_adopt_reference_v2 and its output hashes differ from the raw BL5T1 directory, so it was not used for this direct old-system verdict."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "detailScale": 0.5,
+  "mountPoints": [
+    {
+      "name": "base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "nativeAxial": 0.5,
+  "nativeRadius": 0.076,
+  "partClass": "pure-scale",
+  "scaleAxes": {
+    "xz": "diameter",
+    "y": "tube_length"
+  }
+}

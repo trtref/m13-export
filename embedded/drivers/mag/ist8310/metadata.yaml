@@ -1,0 +1,23 @@
+schema_version: 1
+id: mag-ist8310
+category: mag
+chip_name: IST8310
+manufacturer: iSentek
+mass_g: 0.02
+dimensions_mm: [3.0, 3.0, 1.0]
+interface: I2C
+nominal_rate_hz: 100
+stats:
+  default_address: "0x0E"
+  field_range_ut: 1600
+  max_rate_hz: 200
+  voltage_v: 3.3
+  operating_voltage_min_v: 1.72
+  operating_voltage_max_v: 3.6
+  current_typ_a: 0.000320
+  current_value_kind: manufacturer_parameter_at_50_hz
+  current_operating_point: "50 Hz output data rate"
+  source_document: IST8310-product-parameters
+  source_url: https://www.isentek.com/news.php/products/oo-MMAw5N5
+  source_evidence: docs/validation/micoair-h743/catalog_sources_2026-08-02.md
+notes: "Driver-backed internal magnetometer for MicoAir H743."

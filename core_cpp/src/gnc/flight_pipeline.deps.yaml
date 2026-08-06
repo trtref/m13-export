@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+# Shared flight executive dependency manifest.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: flight_pipeline
+display_name: "Shared Guidance-Control-Allocation Flight Pipeline"
+kind: controller
+category: flight_essential
+
+sources:
+  - core_cpp/src/gnc/flight_pipeline.cpp
+
+transitive_deps:
+  - path: core_cpp/src/gnc/guidance.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/allocation.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 8
+
+requirements:
+  - SR-RT-FLIGHT-TASKS-001
+  - SR-PER-005
+  - SR-GUI-REF-CONTRACT-001
+
+owner: GNC team
+dal: B
+
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Scheduler- and I/O-independent Guidance -> Autopilot -> Allocator executive.
+  Used by both ClosedLoopRunner and the on-board flight task graph.

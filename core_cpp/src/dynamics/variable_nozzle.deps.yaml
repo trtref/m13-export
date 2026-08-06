@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Variable-Geometry CD Nozzle Model (Sutton & Biblarz).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: variable_nozzle
+display_name: "Variable-Geometry CD Nozzle Model (Sutton & Biblarz)"
+kind: dynamics
+category: design_only
+
+sources:
+  - core_cpp/src/dynamics/variable_nozzle.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-NOZZLE-001
+  - SR-DSN-NOZZLE-002
+  - SR-DSN-NOZZLE-003
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Convergent-divergent nozzle thrust/Isp model with variable area ratio. Isentropic relations + gross-thrust formula.

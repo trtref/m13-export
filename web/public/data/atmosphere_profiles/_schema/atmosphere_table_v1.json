@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://jihad.local/schemas/atmosphere_table_v1.json",
+  "title": "JIHAD Atmosphere Profile — table + provenance (v1)",
+  "description": "J-ENV-MSIS. Column schema for a frozen atmosphere profile CSV plus its provenance sidecar. The CSV columns are identical to jihad::dynamics::AtmosphereTable so the C++/Python/WASM consumers read them verbatim (Rule #14). The generator is tools/msis_atmosphere_generator/generate.py (design_only).",
+  "type": "object",
+  "properties": {
+    "csv_columns": {
+      "description": "Ordered CSV header. MUST match this exact sequence.",
+      "type": "array",
+      "items": { "type": "string" },
+      "const": [
+        "altitude_m",
+        "pressure_Pa",
+        "temperature_K",
+        "density_kg_m3",
+        "speed_of_sound_m_s",
+        "wind_north_m_s",
+        "wind_east_m_s",
+        "wind_down_m_s"
+      ]
+    },
+    "provenance": {
+      "description": "Sidecar provenance.yaml shape (Rule #67/#68/#95).",
+      "type": "object",
+      "required": [
+        "schema_version",
+        "profile_id",
+        "model",
+        "wind_model",
+        "date_utc",
+        "lat_deg",
+        "lon_deg",
+        "physical_validation_level",
+        "sha256"
+      ],
+      "properties": {
+        "schema_version": { "type": "integer", "const": 1 },
+        "profile_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "model": {
+          "type": "string",
+          "enum": ["us_std_1976", "nrlmsise00", "msis21", "legacy_raj_atmosp"]
+        },
+        "evaluator": {
+          "type": "string",
+          "enum": ["tabulated_linear", "legacy_layered_raj_v4"]
+        },
+        "msis_version": { "type": "string" },
+        "wind_model": {
+          "type": "string",
+          "enum": ["none", "simple", "hwm14"]
+        },
+        "wind_is_estimate": { "type": "boolean" },
+        "date_utc": { "type": "string" },
+        "lat_deg": { "type": "number", "minimum": -90.0, "maximum": 90.0 },
+        "lon_deg": { "type": "number", "minimum": -360.0, "maximum": 360.0 },
+        "ground_altitude_m": { "type": "number" },
+        "f107": { "type": ["number", "null"] },
+        "f107a": { "type": ["number", "null"] },
+        "ap": { "type": ["number", "null"] },
+        "alt_min_m": { "type": "number" },
+        "alt_max_m": { "type": "number" },
+        "row_count": { "type": "integer", "minimum": 2 },
+        "physical_validation_level": {
+          "type": "string",
+          "enum": ["standard_isa", "climatology_msis", "legacy_software_reference"]
+        },
+        "generator_git_sha": { "type": "string" },
+        "pymsis_version": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "legacy_layers_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "legacy_config_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bundle_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — GNC plugin registry.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: gnc_registry
+display_name: "GNC plugin registry (self-registration framework)"
+kind: infrastructure
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/registry.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Plugin registry for controllers, estimators, guidance, allocators.
+  Pulled in transitively by any algorithm using JIHAD_REGISTER_* macros.

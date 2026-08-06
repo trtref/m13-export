@@ -1,0 +1,134 @@
+# ─────────────────────────────────────────────────────────────────────
+# badr3-h753 default Board Support Package (custom flight target — draft).
+#
+# Maps each HAL I* interface to its concrete driver. Single-MCU H7, no IO
+# coprocessor — like micoair-h743. The driver-token convention matches
+# pixhawk-6x + micoair-h743 (see those default.bsp files for parity):
+#
+#   * `drivers_<type>_<chip>`           — Production driver wired into the
+#                                          BSP and exercised by board_init.
+#                                          Host-tested; HIL-pending is the
+#                                          gating step for status promotion.
+#   * `drivers_<type>_<chip>_pending`   — Production driver EXISTS in
+#                                          embedded/drivers/<type>/<chip>/
+#                                          but has NOT yet been wired into
+#                                          THIS board's bring-up or
+#                                          HIL-validated. SAME meaning as
+#                                          pixhawk-6x/micoair-h743 (23 / 21
+#                                          `_pending` entries on those
+#                                          boards — both `status: production`).
+#                                          Status promotion gates on coverage
+#                                          + HIL, not on dropping `_pending`.
+#   * `drivers_<type>_pending`          — Chip TBD per Rule #2 / Rule #36:
+#                                          no part assumption fabricated;
+#                                          schematic confirmation needed.
+#   * `drivers_<type>_<protocol>_pending` — Custom on-board protocol; the
+#                                          generic driver does not exist
+#                                          yet (custom seeker / servo /
+#                                          telemetry frames / FDCAN
+#                                          actuator-latch / LAN8742 PHY /
+#                                          low-level STM32 SPI/I²C/GPIO).
+#                                          Each is its own follow-up.
+#   * `absent`                           — No on-board silicon for this slot.
+#
+# References:
+#   * embedded/boards/badr3-h753/board.yaml (manifest authority)
+#   * embedded/boards/badr3-h753/board_init.cpp (bring-up sequence)
+#   * PENDING_PLAN.md J-R2.1-BADR3 (deferred driver-harvest + HIL work)
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+board_id: badr3-h753
+
+drivers:
+  # ───────── Sensors ─────────
+  imu_primary:      drivers_imu_pending                  # CHIP TBD: 5 SPI CS lines mapped in pin_map.hpp (SP1_CS1=PI9, SP2_CS1=PH5, SP3_CS1=PI4, SP3_CS2=PI8, SP4_CS1=PH15) — schematic confirmation needed (Rule #2)
+  baro:             drivers_baro_bmp388                  # I²C2 @ 0x76 | BMP388 driver wired (J-R7.BADR3-WIRE 2026-06-02): BoardPeripherals::baro → board_init.cpp step 8
+  mag:              absent                                # no dedicated mag confirmed in native firmware
+  gps:              drivers_gps_ublox_pending            # GENERIC external GPS over UART (board.yaml::sensors.gps = "external"); u-blox driver exists (embedded/drivers/gps/ubx) but native protocol unconfirmed — schematic check required
+  pitot:            absent                                # not present on this airframe rev
+  seeker:           drivers_seeker_serial_pending        # CUSTOM framed serial seeker (Core/Src/SEEKER.cpp) — no generic JIHAD driver yet; needs custom protocol harvest
+
+  # ───────── Actuators ─────────
+  servo:            drivers_servo_pending                # CUSTOM framed serial servos with feedback (Core/Src/FB_ACT.cpp + CTRL.cpp) — NOT a PWM/DShot/CANopen bus; custom protocol harvest required
+  motor_esc:        absent
+
+  # ───────── DAL A (pyro / warhead) ─────────
+  # Two-key safe-and-arm logic driver wired (embedded/drivers/pyro/can_relay_sa,
+  # J-R2.1-BADR3.5) — IPyro over CAN(relay) + GPIO(feedback/continuity).
+  # SAFETY (Rule #2): logic host-verified only. board.yaml still OMITS
+  # actuators.pyro + dal_target because the arm-switch / double-vote pins
+  # are NOT yet confirmed from the schematic (Rule #36), and HIL + an
+  # independent DAL-A reviewer are required before any flight claim.
+  pyro:             drivers_pyro_can_relay_sa            # logic-only; arm-pins + HIL + DAL-A reviewer pending
+
+  # ───────── Power ─────────
+  power_monitor:    drivers_power_ina228                  # I²C1 @ 0x40 (A0=A1=GND, native firmware) | IPower driver (J-R2.1-BADR3.4); 20-bit V/A/W + die-temp
+
+  # ───────── Comms ─────────
+  telemetry:        drivers_uart_telemetry_pending       # CUSTOM ground-station downlink protocol (Core/Src/TELEMETR.cpp) — no generic JIHAD telemetry driver
+  can_bus:          drivers_fdcan_pending                # 2× FDCAN with CUSTOM actuator-latch protocol (Core/Src/can_proto) — generic FDCAN HAL needed first
+  ethernet:         drivers_eth_lan8742_pending          # LAN8742 PHY (Drivers/BSP/Components/lan8742) — no JIHAD ETH PHY driver yet
+  serial:           drivers_uart_raw_pending             # 8× UART/USART ring-buffer (Core/Src/UartRingbuffer_multi.cpp) — generic STM32H7 UART HAL needed
+
+  # ───────── Low-level peripherals ─────────
+  # These are platform-level primitives (live under embedded/platform/stm32/
+  # rather than embedded/drivers/) — board_init.cpp uses the platform IWDG
+  # + MPU + fault primitives directly. The BSP tokens below mark the bring-up
+  # path that injects them through the application-driver layer (HIL gate).
+  spi:              drivers_stm32_spi_pending            # SPI1..5 | platform layer exists, board-level wiring pending
+  i2c:              drivers_stm32_i2c_pending            # I2C1 (INA228) + I2C2 (BMP388) | platform layer exists, board-level wiring pending
+  gpio:             drivers_stm32_gpio_pending           # CS + DRDY + control lines | platform layer exists
+  timer:            drivers_stm32_systick_pending        # SysTick (native loop runs 100 Hz) | platform SysTick used directly by FreeRTOS
+  watchdog:         drivers_watchdog_iwdg                # IWDG WIRED via platform/stm32/iwdg + flight_boot() in board_init.cpp step 2 (200 ms timeout, kIwdgTimeoutMs); drivers/watchdog/stm32h7_iwdg adapter is a downstream HAL wrapper (R2.4.5) — not yet injected through BSP but the silicon IWDG IS armed
+
+  # ───────── Storage ─────────
+  config_fram:      drivers_storage_fm25v05               # SPI5, CS=PG7 | IStorage driver (J-R2.1-BADR3) + record_store.hpp key/value layer
+  flight_log_sd:    absent                               # no SD slot confirmed on this board rev
+
+# ─────────────────────────────────────────────────────────────────────
+# Wiring maturity ledger (Rule #38 — count + categorise, don't claim "0 issues"):
+#   Wired (automatic board path instantiates the driver):
+#     power_monitor, config_fram, baro, watchdog              = 4
+#   Explicit-injection only (logic exists, not auto-instantiated):
+#     pyro                                                     = 1
+#   HIL-pending (driver EXISTS in tree, same status as pixhawk-6x markers):
+#     gps                                                      = 1
+#   Schematic-blocked (Rule #2 — no chip assumption fabricated):
+#     imu_primary                                              = 1
+#   Custom-protocol pending (generic driver doesn't exist yet):
+#     seeker, servo, telemetry, can_bus, ethernet, serial      = 6
+#   Platform-primitive pending (live under embedded/platform/stm32/):
+#     spi, i2c, gpio, timer                                    = 4
+#   Absent (no on-board silicon for this slot):
+#     mag, pitot, motor_esc, flight_log_sd                     = 4
+#   Total slots                                                = 21
+#
+# Maturity comparison with sibling H7 boards (all using same `_pending` convention):
+#   pixhawk-6x   (prototyped): 17 non-wired entries, 19.05% wired coverage
+#   micoair-h743 (prototyped): 13 non-wired entries, 31.58% wired coverage
+#   badr3-h753   (draft):      13 non-wired entries, 23.53% wired coverage
+#
+# Status promotion (draft → prototyped → validated → production):
+#   * `draft` → `prototyped` requires: HIL register pass on one bench
+#     unit, IMU part numbers from schematic, power voltage transcription,
+#     pyro arm-pin map (Rule #2 — none can be fabricated from software).
+#   * `prototyped` → `production` requires: ≥80% board driver coverage,
+#     HIL evidence for safety-critical slots, and procurement/batch
+#     readiness where applicable.
+#
+# Notes — Badr3-specific differences from pixhawk-6x / micoair-h743:
+#   * 400 MHz / VOS1 (vs 480 MHz / VOS0) — see clock_init.cpp.
+#   * Direct-SWD flash, no PX4 bootloader — app owns all 2 MB FLASH.
+#   * On-board FRAM (FM25V05, 64 KB) — config store. Driver wired
+#     (embedded/drivers/storage/fm25v05, J-R2.1-BADR3); needs the SPI5
+#     ISpi instance from the BSP at board_init time (HIL bring-up).
+#   * INA228 power monitor (vs INA226 on the PX4 boards) — driver wired
+#     (embedded/drivers/power/ina228, J-R2.1-BADR3.4); 20-bit, die-temp.
+#     NOTE: native firmware straps A0=A1=GND → 7-bit 0x40 (board.yaml's
+#     earlier 0x41 note to be reconciled at schematic review).
+#   * Custom serial seeker + 8 UARTs + LAN8742 Ethernet.
+#
+# Acceptance: `tools/board_manifest_validator.py embedded/boards/badr3-h753`
+# returns 0 even with `_pending` driver tokens.
+# ─────────────────────────────────────────────────────────────────────

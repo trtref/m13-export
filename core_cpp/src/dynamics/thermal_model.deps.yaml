@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Thermal Protection / Heating Model.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: thermal_model
+display_name: "Thermal Protection / Heating Model"
+kind: dynamics
+category: flight_optional
+
+sources:
+  - core_cpp/src/dynamics/thermal_model.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 10
+
+requirements: []
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Aerodynamic heating / TPS temperature tracking. Stagnation-point heat flux + lumped-capacitance thermal node.

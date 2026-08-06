@@ -1,0 +1,5 @@
+# Isolated CI-only tools used by jobs that do not install the application graph.
+gcovr==8.6
+jsonschema==4.26.0
+pytest==9.1.1
+pyyaml==6.0.3

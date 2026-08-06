@@ -1,0 +1,126 @@
+schema_version: 1
+inventory_id: J-FRG-TRUTH-SPEC-GATE-R2
+comparison_method: source_semantics_only
+execution_status: NOT_EVALUATED
+execution_note: The Windows MEX was not executed in Phase 0A. Fresh-process values follow C/C++ static initialization; same-process behavior follows explicit reset/control-flow inspection.
+coverage: universal_by_fail_closed_default
+unlisted_state_policy:
+  fresh_process: language_runtime_initialization_only
+  same_process: potential_state_leak
+  reset_class: not_reset
+  reset_owner: none_until_source_proof_is_added
+  note: Every mutable global/static not named below is classified unsafe by default; no unlisted state may inherit reset credit.
+taxonomy:
+  reset_class:
+    - explicit_mex_entry_reset
+    - explicit_simulate_reset
+    - partial_reset
+    - not_reset
+  same_process_class:
+    - reset_before_use
+    - potential_state_leak
+entries:
+  - semantic_id: state.fifo.indices_3_11
+    state: stk1..stk6 indices 3 through 11
+    fresh_process: zero_initialized_by_language_runtime
+    same_process: potential_state_leak
+    reset_class: partial_reset
+    reset_owner: MakeZero
+    reset_event: mexFunction entry
+    claim: MakeZero clears only indices 0..2, so FIFO indices 3..11 retain prior-process-call bytes in a loaded same-process MEX.
+    source: legacy:SUBSYS.CPP
+    line: 1453-1465
+    source_hash: 06178eb904de6ceff131cf89444623e653079f9cb72f8916fb6a25d135b1177f
+    proof_tokens: ["for(i=0;i<3;i++)", "stk1[i]"]
+  - semantic_id: state.guidance.Npn
+    state: Npn
+    fresh_process: declared_4_3
+    same_process: potential_state_leak
+    reset_class: not_reset
+    reset_owner: none
+    reset_event: none
+    claim: Npn starts at 4.3, may be overwritten to 4.5 when guid_flg is set, and MakeZero does not restore it.
+    source: legacy:GUIDANCE.cpp
+    line: 9-10
+    source_hash: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    proof_tokens: ["double Npn=4.3"]
+    mutation_source: legacy:GUIDANCE.cpp
+    mutation_line: 478-482
+  - semantic_id: state.guidance.tau_pn1
+    state: tau_pn1
+    fresh_process: declared_25
+    same_process: potential_state_leak
+    reset_class: not_reset
+    reset_owner: none
+    reset_event: none
+    claim: tau_pn1 starts at 25, may be overwritten to 10 when guid_flg is set, and MakeZero does not restore it.
+    source: legacy:GUIDANCE.cpp
+    line: 9-10
+    source_hash: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    proof_tokens: ["tau_pn1=25"]
+    mutation_source: legacy:GUIDANCE.cpp
+    mutation_line: 478-482
+  - semantic_id: state.guidance.impact_angle1
+    state: impact_angle1
+    fresh_process: declared_minus_70_deg
+    same_process: potential_state_leak
+    reset_class: not_reset
+    reset_owner: none
+    reset_event: none
+    claim: impact_angle1 starts at -70 degrees, may be overwritten to -65 by Init_guid, and MakeZero does not restore it.
+    source: legacy:GUIDANCE.cpp
+    line: 9-10
+    source_hash: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    proof_tokens: ["impact_angle1=-70"]
+    mutation_source: legacy:GUIDANCE.cpp
+    mutation_line: 780-804
+  - semantic_id: state.guidance.start_flg
+    state: start_flg
+    fresh_process: declared_zero
+    same_process: potential_state_leak
+    reset_class: not_reset
+    reset_owner: none
+    reset_event: none
+    claim: start_flg is file-scope mutable state initialized to zero but absent from MakeZero and simulate reset assignments.
+    source: legacy:GUIDANCE.cpp
+    line: 69-77
+    source_hash: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    proof_tokens: ["start_flg=0"]
+  - semantic_id: state.guidance.flgs_5
+    state: flgs_5
+    fresh_process: declared_zero
+    same_process: potential_state_leak
+    reset_class: not_reset
+    reset_owner: none
+    reset_event: none
+    claim: flgs_5 is file-scope mutable state initialized to zero but absent from MakeZero and simulate reset assignments.
+    source: legacy:GUIDANCE.cpp
+    line: 69-77
+    source_hash: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    proof_tokens: ["flgs_5=0"]
+  - semantic_id: state.guidance.flgm_5
+    state: flgm_5
+    fresh_process: declared_zero
+    same_process: reset_before_use
+    reset_class: explicit_simulate_reset
+    reset_owner: simulate
+    reset_event: main1 simulation start
+    claim: MakeZero intentionally leaves flgm_5 untouched, but simulate explicitly resets it before the run.
+    source: legacy:M273N.CPP
+    line: 660-677
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ["flgm_5", "=0"]
+    partial_reset_source: legacy:SUBSYS.CPP
+    partial_reset_line: 1403-1408
+  - semantic_id: state.autopilot.function_statics
+    state: AutoPilot x1_old z1_old y1_old x2_old z2_old y2_old
+    fresh_process: zero_initialized_by_language_runtime
+    same_process: potential_state_leak
+    reset_class: partial_reset
+    reset_owner: AutoPilot launch-window branch
+    reset_event: fabs(Xm)<=20 and t<=t_ctrl for y1_old/z1_old only
+    claim: AutoPilot owns function-static filter states; the launch-window branch resets y1_old and z1_old, while the remaining declared statics require trace confirmation before full closure.
+    source: legacy:PILOT.CPP
+    line: 762-793
+    source_hash: 95c08c6ec6710d1edc22b7b28c645a8a07d1288795c83c17edb16b868a4a1d3e
+    proof_tokens: ["static double x1_old", "z1_old = y1_old = 0.0"]

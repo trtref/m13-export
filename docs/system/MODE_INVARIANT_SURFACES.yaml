@@ -1,0 +1,55 @@
+# Rule #103 — Mode-Invariant Domain Surface registry.
+#
+# A domain FACT surface (identity / provenance / classification / source /
+# readiness) must be visible in EVERY scenario mode. Scenario mode may change
+# the available ACTIONS (edit vs read-only, via `:editable`), never the
+# VISIBILITY of the fact. This registry names the fact-surface components whose
+# `v-if` / `v-show` / `v-else-if` guards must NEVER depend on the scenario-mode
+# discriminator; the gate `tools/check_mode_invariant_surface.py` enforces it.
+#
+# Adding a new operator-facing provenance / status / identity panel? Register it
+# here so the gate protects it too. Gate its visibility on DATA availability
+# (`physicsLineage.kind === 'library-clone'` / `cloneSource`) — never on mode.
+#
+# Founding session: J-RULE103.CATALOG-SURFACE (2026-07-23).
+rule: 103
+
+# Root scanned for `.vue` component mounts.
+scan_root: web/src
+
+# Any of these tokens appearing (transitively) in a fact-surface visibility
+# guard is F103. `currentScenarioMode` is the scenario-mode discriminator whose
+# `=== "catalog-reference"` gate was the founding bug.
+forbidden_visibility_tokens:
+  - currentScenarioMode
+
+fact_surface_components:
+  - name: CatalogDataStatusPanel
+    path: web/src/views/stage1/CatalogDataStatusPanel.vue
+    renders: >-
+      Catalog aero / propulsion provenance chips — damping units, moment /
+      damping-rate reference, low-Mach policy, CA Reynolds coordinate, inertia
+      interpolation + derivative policies, per-CSV load state, and effective
+      source (catalog | default | custom). All are physics-affecting facts.
+    visibility_gate: physicsLineage.kind === 'library-clone' (data availability)
+    editability_gate: ":editable=\"!isSigned\" (locked/signed = read-only, fork = editable)"
+    mounts:
+      - web/src/views/stage1/Page17Aerodynamics.vue
+      - web/src/views/stage1/Page13Stages.vue
+    contract_tests:
+      - web/src/views/stage1/__tests__/Page17Aerodynamics.mount.spec.ts
+      - web/src/views/stage1/__tests__/Page13Stages.mount.spec.ts
+    founding_session: J-RULE103.CATALOG-SURFACE
+  - name: PropulsionComposerPane
+    path: web/src/components/wizard/PropulsionComposerPane.vue
+    renders: >-
+      Solid-stage nozzle exit pressure and exit-plane station with effective
+      catalog/default/custom provenance. The controls remain visible for
+      library clones, forks, signed records, and scratch rockets.
+    visibility_gate: solid-stage data availability (never scenario mode)
+    editability_gate: "ancestor fieldset :disabled=\"isSigned\" (locked/signed = read-only, fork/scratch = editable)"
+    mounts:
+      - web/src/views/stage1/Page13Stages.vue
+    contract_tests:
+      - web/src/components/wizard/__tests__/propulsion_composer_nozzle_status.spec.ts
+    founding_session: J-RULE113.PROPULSION-NOZZLE-UI

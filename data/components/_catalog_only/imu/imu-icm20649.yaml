@@ -1,0 +1,14 @@
+schema_version: 1
+id: imu-icm20649
+category: imu
+name: ICM-20649
+manufacturer: TDK InvenSense
+mass_g: 0.0
+catalog_status: draft
+physical_validation_level: catalog_only
+evidence_ref: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+stats:
+  interface: SPI
+  source_board: PX4-Autopilot/boards/px4/fmu-v6x
+  source_commit: 43cccdea0e57cf92a58562d2d7a1cba0854395f7
+  runtime_implementation: missing

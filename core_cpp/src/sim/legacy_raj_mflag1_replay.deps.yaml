@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — legacy Raj m_flag=1 replay.
+
+algorithm: legacy_raj_mflag1_replay
+display_name: "Legacy Raj m_flag=1 boost-controller replay"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/sim/legacy_raj_mflag1_replay.cpp
+
+transitive_deps: []
+tuning_artifact: null
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+tick_time_us_estimate: 0
+requirements: []
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Exact compatibility replay for the declared legacy Raj m_flag=1 stage-1
+  controller domain. It is not linked into the flight archive.

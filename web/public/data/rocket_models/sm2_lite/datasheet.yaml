@@ -1,0 +1,36 @@
+# J-R12.1.1 — Product-card marketing copy for sm2_lite (SM-2 RIM-66M).
+# Open-literature sources: US Navy Fact File Standard Missile-2 +
+# Raytheon RIM-66M datasheet + Wikipedia Standard Missile.
+# English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Medium-range, semi-active radar homing surface-to-air missile
+  providing area air defence for Aegis-equipped naval combatants
+  against aircraft, cruise missiles, and tactical ballistic missiles
+  at ranges up to 170 km.
+
+mission_capabilities:
+  - "Semi-active continuous-wave illumination homing (SARH)"
+  - "Mid-course command inertial guidance via Aegis weapon system"
+  - "Dual-thrust solid rocket motor for extended kinematic range"
+  - "Aegis/SPY-1 integration for multi-target engagement"
+  - "Anti-air warfare (AAW) against high-performance aircraft"
+  - "Anti-surface warfare (ASuW) secondary mode"
+  - "Terminal ballistic missile defence (Block IIIB)"
+
+potential_targets:
+  - "High-performance fighter and strike aircraft"
+  - "Anti-ship cruise missiles (subsonic and supersonic)"
+  - "Tactical ballistic missiles in terminal phase"
+  - "Unmanned aerial vehicles"
+  - "Surface combatants (secondary mode)"
+
+notes: |
+  Lite model — outer-mold and mass match the production round, but
+  aero coefficients and thrust profile are synthetic engineering
+  approximations. Marketing copy reflects published US Navy and
+  Raytheon capability claims (open literature only).

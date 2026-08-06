@@ -1,0 +1,550 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jihad-gnc.io/schemas/universal_spec_v2_1_launcher.json",
+  "title": "JIHAD Universal Rocket Specification v2.1 — Launch Platform Model",
+  "description": "Single source of truth for rocket configuration, v2.1 minor revision adding the 10-archetype launcher taxonomy (J-R7.21.13). Backwards-compatible superset of v2.0: every v2.0 document validates here as long as the optional `launch.launcher_type` field is absent. Documents authored at minor:1 declare an explicit `launcher_type` from the 10-archetype enum (free_body, rail, tube, soft_tube, canister_vls, silo, tel, tower, aircraft_pylon, aircraft_rail) and may carry an optional `launcher_config` bag mirroring the per-archetype Config struct registered in `core_cpp/src/sim/launchers/launcher_registrations.cpp`. Mirrors the C++ struct in core_cpp/include/jihad/schema/universal_spec.hpp. Every loader, validator, simulator, server endpoint, and UI form derives from this JSON Schema. @req SR-SCHEMA-001..008 SR-LAUNCH-SCHEMA-001 SR-LAUNCH-TAX-001.",
+  "type": "object",
+  "required": ["schema_version", "meta", "geometry", "stages"],
+  "additionalProperties": false,
+
+  "properties": {
+
+    "schema_version": {
+      "description": "Schema version. Current major must equal 2; minor is 0 (legacy v2.0) or 1 (v2.1 — launcher taxonomy added by J-R7.21.13).",
+      "type": "object",
+      "required": ["major", "minor"],
+      "additionalProperties": false,
+      "properties": {
+        "major": { "type": "integer", "const": 2 },
+        "minor": { "type": "integer", "minimum": 0, "maximum": 1 }
+      }
+    },
+
+    "stage_mass_semantics": {
+      "description": "Explicit interpretation of stage records. component_stack means additive stages; configuration_snapshots means complete mutually-exclusive vehicle configurations. Mandatory for multi-stage manifests.",
+      "type": "string",
+      "enum": ["component_stack", "configuration_snapshots"]
+    },
+
+    "meta": {
+      "description": "Identity + classification fields. v2.1 adds the optional `applicable_launcher_types` array (Rule #18 Physics-Architecture Coupling) — see J-R7.21.19.",
+      "type": "object",
+      "required": ["id", "display_name", "family"],
+      "additionalProperties": false,
+      "properties": {
+        "id":             { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "minLength": 1, "maxLength": 64 },
+        "display_name":   { "type": "string", "minLength": 1, "maxLength": 128 },
+        "family":         { "type": "string", "minLength": 1, "maxLength": 64 },
+        "nation":         { "type": "string", "maxLength": 64 },
+        "operator_class": { "type": "string", "maxLength": 64 },
+        "notes":          { "type": "string", "maxLength": 1024 },
+        "applicable_launcher_types": {
+          "description": "v2.1 / J-R7.21.19 — Rule #18 (Physics-Architecture Coupling). Declared compatibility list of launcher archetypes the rocket may legally launch from. The wizard's `LauncherTypePicker` greys out cards outside this set; the FastAPI run endpoint returns 422 when `launch.launcher_type` is not in this list. Optional for backwards compatibility with v2.0 documents and v2.1 docs that haven't been through the J-R7.21.19 reviewer pass — but the production CI gate `tools/check_launcher_applicability.py` blocks merges that omit the field.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "free_body",
+              "rail",
+              "tube",
+              "soft_tube",
+              "canister_vls",
+              "silo",
+              "tel",
+              "tower",
+              "aircraft_pylon",
+              "aircraft_rail"
+            ]
+          }
+        }
+      }
+    },
+
+    "geometry": {
+      "description": "Outer mould-line dimensions + fin layout.",
+      "type": "object",
+      "required": ["length_m", "diameter_m"],
+      "additionalProperties": false,
+      "properties": {
+        "length_m":           { "type": "number", "exclusiveMinimum": 0 },
+        "diameter_m":         { "type": "number", "exclusiveMinimum": 0 },
+        "ref_area_m2":        { "type": "number", "minimum": 0, "description": "Computed as π·(D/2)² when zero." },
+        "nose_length_m":      { "type": "number", "minimum": 0 },
+        "wall_thickness_m":   { "type": "number", "minimum": 0, "maximum": 0.05, "description": "J-R7.7.5.24 — optional structural wall thickness in metres. When > 0 the simulator builds a StructuralModel for the bending-stress envelope check. 0 or absent ⇒ disabled (legacy bit-exact path)." },
+        "wall_thickness_mm":  { "type": "number", "minimum": 0, "maximum": 50, "description": "J-R7.7.5.24 — millimetre alias of wall_thickness_m; the loader converts and prefers wall_thickness_m when both are set." },
+        "fin_count":          { "type": "integer", "minimum": 0, "maximum": 12 },
+        "fin_location_m":     { "type": "number", "minimum": 0 },
+        "fin_config_type":    { "type": "string", "enum": ["", "+", "X"] },
+        "fin_location_kind":  { "type": "string", "enum": ["", "tail", "canard"] },
+        "fin_set_id":         { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "minLength": 1, "maxLength": 64, "description": "Stable identity of one physical fin set across sequential flight-configuration snapshots." }
+      }
+    },
+
+    "mass": {
+      "description": "Roll-up mass + inertia (recomputed by loader from stages).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mass_dry_kg":          { "type": "number", "minimum": 0 },
+        "mass_propellant_kg":   { "type": "number", "minimum": 0 },
+        "cg_dry_body_m":        { "$ref": "#/$defs/Vector3" },
+        "cg_propellant_body_m": { "$ref": "#/$defs/Vector3" },
+        "inertia_dry":          { "$ref": "#/$defs/InertiaTensor" },
+        "inertia_full":         { "$ref": "#/$defs/InertiaTensor" }
+      }
+    },
+
+    "stages": {
+      "description": "Ordered list of stages (booster → terminal). Always non-empty.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/StageSpec" }
+    },
+
+    "aero": {
+      "description": "Aerodynamic data tables + behaviour flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "aero_coeffs_csv":        { "type": "string" },
+        "ca_3d_motor_on_csv":     { "type": "string" },
+        "ca_3d_motor_off_csv":    { "type": "string" },
+        "damping_coeffs_csv":     { "type": "string" },
+        "fin_deflection_csv":     { "type": "string" },
+        "roll_aero_csv":          { "type": "string" },
+        "spin_stabilized":        { "type": "boolean" },
+        "hypersonic_corrections": { "type": "boolean" },
+        "notes":                  { "type": "string", "maxLength": 1024 }
+      }
+    },
+
+    "launch": {
+      "description": "Initial-condition discriminator + values + (v2.1) launcher archetype selector. The legacy `mode` enum (5 values) stays for backwards compatibility; `launcher_type` (10 values) is the canonical v2.1 selector — when both are present the C++ loader trusts `launcher_type`. The 10 archetypes are registered in `core_cpp/src/sim/launchers/launcher_registrations.cpp` and surface via `jihad_py.launchers.create()`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["ground", "air", "ship", "submarine", "shoulder"],
+          "description": "Coarse legacy discriminator from v2.0 — kept for backwards compatibility; superseded by `launcher_type` in v2.1. The 5-mode enum maps many-to-one onto the 10-archetype taxonomy (e.g. `air` → {aircraft_pylon, aircraft_rail})."
+        },
+        "launcher_type": {
+          "type": "string",
+          "enum": [
+            "free_body",
+            "rail",
+            "tube",
+            "soft_tube",
+            "canister_vls",
+            "silo",
+            "tel",
+            "tower",
+            "aircraft_pylon",
+            "aircraft_rail"
+          ],
+          "description": "v2.1 — canonical 10-archetype launcher selector. Each archetype maps to a concrete `ILauncherModel` subclass registered with `JIHAD_REGISTER_LAUNCHER` in `launcher_registrations.cpp`. The wizard's Page 2.3 `LauncherTypePicker` renders one card per enum value (J-R7.21.15)."
+        },
+        "launcher_config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "v2.1 — per-archetype configuration bag forwarded verbatim to `jihad_py.launchers.create(launcher_type, launcher_config)`. The full per-archetype JSON schema is registered at runtime by `JIHAD_REGISTER_LAUNCHER` (see the registry's `param_schema` field) and surfaces to the wizard form generator via `jihad_py.launchers.list()`. Validating this object's contents requires the runtime registry — the static JSON Schema only enforces it is an object."
+        },
+        "altitude_m":          { "type": "number", "minimum": 0, "maximum": 50000 },
+        "carrier_speed_mps":   { "type": "number", "minimum": 0, "maximum": 1500 },
+        "carrier_mach":        { "type": "number", "minimum": 0, "maximum": 6 },
+        "carrier_heading_deg": { "type": "number", "minimum": -360, "maximum": 720 },
+        "carrier_pitch_deg":   { "type": "number", "minimum": -90, "maximum": 90 },
+        "rail_elevation_deg":  { "type": "number", "minimum": -90, "maximum": 90 },
+        "rail_azimuth_deg":    { "type": "number", "minimum": -360, "maximum": 720 },
+        "ship_roll_deg":       { "type": "number", "minimum": -45, "maximum": 45 },
+        "ship_pitch_deg":      { "type": "number", "minimum": -45, "maximum": 45 },
+        "latitude_deg":        { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude_deg":       { "type": "number", "minimum": -180, "maximum": 180 },
+        "geodetic_altitude_m": { "type": "number", "minimum": -500, "maximum": 50000 }
+      },
+      "allOf": [
+        {
+          "if":   { "properties": { "mode": { "const": "air" } }, "required": ["mode"] },
+          "then": { "required": ["altitude_m", "carrier_speed_mps"] }
+        },
+        {
+          "if":   { "properties": { "mode": { "const": "ship" } }, "required": ["mode"] },
+          "then": { "required": ["latitude_deg", "longitude_deg"] }
+        }
+      ]
+    },
+
+    "seekers": {
+      "description": "Vector of one or more sensing principles. Empty for unguided / CLOS / wire-guided.",
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/SeekerSpec" }
+    },
+
+    "actuators": {
+      "description": "Control surfaces + effectors. Empty for spin-stabilised rockets.",
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/ActuatorSpec" }
+    },
+
+    "rcs": {
+      "description": "Cold-gas RCS — optional. Empty thrusters when not present.",
+      "$ref": "#/$defs/RcsSpec"
+    },
+
+    "capabilities": {
+      "description": "Algorithm capability tags per axis. Filters the GNC backend picker.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "guidance":   { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "control":    { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "navigation": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "allocation": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+
+    "envelope": {
+      "description": "Published / nominal performance envelope. The `*_typical_*` + `cep_m` + `reference_source` fields document open-literature trajectory references used by the R3.13 fleet golden parity sanity tests.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "range_min_km":          { "type": "number", "minimum": 0 },
+        "range_max_km":          { "type": "number", "minimum": 0 },
+        "speed_max_mach":        { "type": "number", "minimum": 0, "maximum": 30 },
+        "typical_engagement_km": { "type": "number", "minimum": 0 },
+        "typical_target_g":      { "type": "number", "minimum": 0 },
+        "apogee_max_km":         { "type": "number", "minimum": 0 },
+        "apogee_typical_km":     { "type": "number", "minimum": 0, "description": "R3.13 reference apogee (open literature)" },
+        "range_typical_km":      { "type": "number", "minimum": 0, "description": "R3.13 reference range (open literature)" },
+        "burn_time_s":           { "type": "number", "minimum": 0, "description": "R3.13 reference total burn time (open literature)" },
+        "cep_m":                 { "type": "number", "minimum": 0, "description": "R3.13 reference circular error probable (open literature, documentation only — strict parity blocked on classified aero data)" },
+        "reference_source":      { "type": "string", "maxLength": 512, "description": "R3.13 citation for typical/cep values" }
+      }
+    },
+
+    "provenance": {
+      "description": "Where the data came from + audit metadata.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source":                { "type": "string", "maxLength": 512 },
+        "aero_data_provided":    { "type": "boolean" },
+        "thrust_curve_provided": { "type": "boolean" },
+        "last_modified_iso":     { "type": "string", "format": "date" },
+        "notes":                 { "type": "string", "maxLength": 2048 }
+      }
+    },
+
+    "validation": {
+      "description": "R3.13b strict-parity declaration consumed by py_glue/tests/test_fleet_cep_parity.py. Mirrors the manifest entry for offline tests that should not need the manifest (single-rocket smoke checks). Optional; not all rockets carry a strict-parity reference.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reference_cep_m":           { "type": "number", "minimum": 0, "description": "Open-literature reference CEP (m) at the chosen reference range." },
+        "reference_cep_range_km":    { "type": "number", "minimum": 0, "description": "Range (km) at which the reference CEP was measured." },
+        "reference_source":          { "type": "string", "maxLength": 512, "description": "Citation for the reference CEP (datasheet, Janes entry, public report)." },
+        "reference_confidence":      { "type": "string", "enum": ["spec_sheet", "open_literature", "engineering_estimate", "synthesized", "unknown"], "description": "How well-grounded the reference CEP claim is. ``synthesized`` is reserved for engineering syntheses (e.g. HGV CEP estimated from DARPA test summaries + RAND/CSIS analyses where no manufacturer datasheet exists)." }
+      }
+    }
+  },
+
+  "allOf": [
+    {
+      "if": {
+        "required": ["stages"],
+        "properties": { "stages": { "minItems": 2 } }
+      },
+      "then": { "required": ["stage_mass_semantics"] }
+    }
+  ],
+
+  "$defs": {
+
+    "Vector3": {
+      "type": "array",
+      "items":    { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+
+    "InertiaTensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Ixx": { "type": "number", "minimum": 0 },
+        "Iyy": { "type": "number", "minimum": 0 },
+        "Izz": { "type": "number", "minimum": 0 },
+        "Ixy": { "type": "number" },
+        "Ixz": { "type": "number" },
+        "Iyz": { "type": "number" }
+      }
+    },
+
+    "SolidPropulsion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thrust_curve_csv":         { "type": "string" },
+        "burn_time_s":              { "type": "number", "minimum": 0 },
+        "isp_vacuum_s":             { "type": "number", "minimum": 0 },
+        "isp_sea_level_s":          { "type": "number", "minimum": 0 },
+        "nozzle_exit_area_m2":      { "type": "number", "minimum": 0 },
+        "grain_geometry":           { "type": "string", "enum": ["", "BATES", "STAR", "ENDBURNER", "CSLOT", "WAGON_WHEEL"] },
+        "grain_outer_radius_m":     { "type": "number", "minimum": 0 },
+        "grain_inner_radius_ratio": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+      }
+    },
+
+    "LiquidPropulsion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thrust_curve_csv":       { "type": "string", "description": "Optional time-vs-thrust CSV. When present, overrides the constant ``thrust_nominal_n``." },
+        "burn_time_s":            { "type": "number", "minimum": 0 },
+        "chamber_pressure_bar":   { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "of_ratio":               { "type": "number", "exclusiveMinimum": 0, "maximum": 20 },
+        "throttle_min_pct":       { "type": "number", "minimum": 0, "maximum": 100 },
+        "throttle_max_pct":       { "type": "number", "minimum": 0, "maximum": 200 },
+        "thrust_nominal_n":       { "type": "number", "exclusiveMinimum": 0 },
+        "isp_vacuum_s":           { "type": "number", "exclusiveMinimum": 0, "maximum": 600 },
+        "feed_system":            { "type": "string", "enum": ["", "pressure_fed", "pump_fed"] },
+        "oxidiser":               { "type": "string", "maxLength": 32 },
+        "fuel":                   { "type": "string", "maxLength": 32 },
+        "mass_flow_nominal_kgs":  { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "HybridPropulsion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thrust_curve_csv":        { "type": "string", "description": "Optional time-vs-thrust CSV. When present, overrides the constant ``thrust_nominal_n``." },
+        "burn_time_s":             { "type": "number", "minimum": 0 },
+        "port_diameter_initial_m": { "type": "number", "exclusiveMinimum": 0 },
+        "grain_outer_diameter_m":  { "type": "number", "exclusiveMinimum": 0 },
+        "grain_length_m":          { "type": "number", "exclusiveMinimum": 0 },
+        "regression_rate_a":       { "type": "number", "minimum": 0 },
+        "regression_rate_n":       { "type": "number", "minimum": 0, "maximum": 1 },
+        "oxidiser_mass_kg":        { "type": "number", "exclusiveMinimum": 0 },
+        "oxidiser":                { "type": "string", "maxLength": 32 },
+        "fuel":                    { "type": "string", "maxLength": 32 },
+        "thrust_nominal_n":        { "type": "number", "exclusiveMinimum": 0 },
+        "isp_vacuum_s":            { "type": "number", "exclusiveMinimum": 0, "maximum": 600 }
+      }
+    },
+
+    "RamjetPropulsion": {
+      "description": "Subsonic-combustion ramjet engine spec (R10.1 — design_only). Mirrors ``jihad::dynamics::RamjetEngineSpec`` in ``core_cpp/include/jihad/dynamics/ramjet_engine.hpp``. Powers air-launched BVR / cruise / sustainer stages with peak efficiency in Mach 2-5.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inlet_kind":                  { "type": "string", "enum": ["Pitot", "OneShockCone", "TwoShockCone", "TwoDimensionalRamp"] },
+        "capture_area_m2":             { "type": "number", "exclusiveMinimum": 0, "description": "Geometric capture area at the inlet throat [m\u00b2]." },
+        "inlet_efficiency":            { "type": "number", "minimum": 0, "maximum": 1, "description": "Inlet total-pressure recovery \u03b7_d \u2208 [0, 1] at design Mach." },
+        "combustor_efficiency_eta_c":  { "type": "number", "minimum": 0, "maximum": 1, "description": "Burner heat-release efficiency \u03b7_c \u2208 [0, 1]." },
+        "fuel":                        { "type": "string", "maxLength": 32, "description": "Hydrocarbon fuel name (kerosene / JP-10 / JP-7)." },
+        "fuel_heating_value_mj_per_kg":{ "type": "number", "exclusiveMinimum": 0, "description": "Lower heating value of the fuel [MJ/kg]." },
+        "nozzle_exit_area_m2":         { "type": "number", "exclusiveMinimum": 0, "description": "Exit-plane area of the convergent-divergent nozzle [m\u00b2]." },
+        "design_mach":                 { "type": "number", "exclusiveMinimum": 0, "description": "Freestream Mach at peak efficiency [-]." },
+        "minimum_operating_mach":      { "type": "number", "minimum": 0, "description": "Lower bound of useful operating envelope [-]." },
+        "maximum_operating_mach":      { "type": "number", "minimum": 0, "description": "Upper bound of useful operating envelope [-]." },
+        "mass_propellant_kg":          { "type": "number", "minimum": 0, "description": "On-board fuel mass available to the engine [kg]." },
+        "isp_vacuum_s":                { "type": "number", "exclusiveMinimum": 0, "maximum": 4000, "description": "Fuel-specific impulse at design point [s] (air-breathing convention F / (\u1e41_fuel \u00b7 g0))." },
+        "throttle_min":                { "type": "number", "minimum": 0, "maximum": 2 },
+        "throttle_max":                { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+
+    "ScramjetPropulsion": {
+      "description": "Supersonic-combustion scramjet engine spec (R10.2 \u2014 design_only). Mirrors ``jihad::dynamics::ScramjetEngineSpec`` in ``core_cpp/include/jihad/dynamics/scramjet_engine.hpp``. Powers hypersonic boost-glide / research vehicles (X-43, X-51) above Mach 5 ignition floor.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inlet_kind":                   { "type": "string", "enum": ["Pitot", "OneShockCone", "TwoShockCone", "TwoDimensionalRamp"] },
+        "ramp_angle_deg":               { "type": "number", "minimum": 0, "maximum": 45, "description": "Planar wedge angle for TwoDimensionalRamp inlets [deg]." },
+        "capture_area_m2":              { "type": "number", "exclusiveMinimum": 0 },
+        "inlet_efficiency":             { "type": "number", "minimum": 0, "maximum": 1 },
+        "combustor_efficiency_eta_c":   { "type": "number", "minimum": 0, "maximum": 1 },
+        "fuel":                         { "type": "string", "maxLength": 32, "description": "Cryogenic / hydrocarbon fuel (hydrogen / JP-7 / endothermic)." },
+        "fuel_heating_value_mj_per_kg": { "type": "number", "exclusiveMinimum": 0, "description": "Lower heating value [MJ/kg] \u2014 H2 \u2248 120, kerosene \u2248 43." },
+        "nozzle_exit_area_m2":          { "type": "number", "exclusiveMinimum": 0 },
+        "design_mach":                  { "type": "number", "exclusiveMinimum": 0, "description": "Cruise design Mach [-] (X-43A \u2248 7)." },
+        "minimum_lighting_mach":        { "type": "number", "minimum": 0, "description": "Below this freestream Mach the combustor cannot ignite (residence-time crunch)." },
+        "minimum_operating_mach":       { "type": "number", "minimum": 0 },
+        "maximum_operating_mach":       { "type": "number", "minimum": 0, "description": "Upper material / dissociation ceiling [-] (typically \u2264 15)." },
+        "mass_propellant_kg":           { "type": "number", "minimum": 0 },
+        "isp_vacuum_s":                 { "type": "number", "exclusiveMinimum": 0, "maximum": 5000, "description": "Fuel-specific impulse [s] (H2 scramjet typically 1500-3500)." },
+        "high_enthalpy_correction":     { "description": "Mach-driven efficiency derate (frozen-flow chemistry, dissociation). Accepts a multiplicative scalar in (0, 1] OR a boolean toggle (true \u2261 0.85 default X-43A floor, false \u2261 no derate).", "oneOf": [
+          { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+          { "type": "boolean" }
+        ] },
+        "throttle_min":                 { "type": "number", "minimum": 0, "maximum": 1 },
+        "throttle_max":                 { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+
+    "StageSpec": {
+      "description": "Per-stage physical configuration. Logical event conditions and timing belong to the signed GNC command design.",
+      "type": "object",
+      "required": ["stage_id", "propellant"],
+      "additionalProperties": false,
+      "properties": {
+        "stage_id":           { "type": "string", "pattern": "^[a-z0-9_]+$", "minLength": 1, "maxLength": 32 },
+        "propellant":         { "type": "string", "enum": ["solid", "liquid", "hybrid", "ramjet", "scramjet", "coast"], "description": "Propulsion kind for this configuration; coast means explicitly unpowered and requires zero propellant mass." },
+        "geometry": {
+          "description": "Complete geometry of the flight configuration represented by this stage snapshot.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "length_m":          { "type": "number", "exclusiveMinimum": 0 },
+            "diameter_m":        { "type": "number", "exclusiveMinimum": 0 },
+            "ref_area_m2":       { "type": "number", "minimum": 0 },
+            "fin_count":         { "type": "integer", "minimum": 0, "maximum": 12 },
+            "fin_config_type":   { "type": "string", "enum": ["", "+", "X"] },
+            "fin_location_kind": { "type": "string", "enum": ["", "tail", "canard"] },
+            "fin_set_id":        { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "minLength": 1, "maxLength": 64 }
+          }
+        },
+        "mass": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mass_dry_kg":          { "type": "number", "minimum": 0 },
+            "mass_propellant_kg":   { "type": "number", "minimum": 0 },
+            "cg_dry_body_m":        { "$ref": "#/$defs/Vector3" },
+            "cg_propellant_body_m": { "$ref": "#/$defs/Vector3" },
+            "inertia_dry":          { "$ref": "#/$defs/InertiaTensor" },
+            "inertia_full":         { "$ref": "#/$defs/InertiaTensor" }
+          }
+        },
+        "solid":              { "$ref": "#/$defs/SolidPropulsion" },
+        "liquid":             { "$ref": "#/$defs/LiquidPropulsion" },
+        "hybrid":             { "$ref": "#/$defs/HybridPropulsion" },
+        "ramjet":             { "$ref": "#/$defs/RamjetPropulsion" },
+        "scramjet":           { "$ref": "#/$defs/ScramjetPropulsion" },
+        "role":               { "type": "string", "enum": ["boost", "sustain", "terminal", "coast", "cruise"], "description": "J-R7.11.1 \u2014 stage purpose; inferred from stage position + propellant during the one-time v2\u2192v3 catalog migration." },
+        "separation_mode":    { "type": "string", "enum": ["cold", "hot", "mirv", "parallel"], "description": "J-R7.11.1 \u2014 staging dynamics; legacy catalog values default to `cold`." },
+        "notes":              { "type": "string", "maxLength": 1024 }
+      },
+      "allOf": [
+        {
+          "if":   { "properties": { "propellant": { "const": "solid" } } },
+          "then": { "required": ["solid"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "liquid" } } },
+          "then": { "required": ["liquid"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "hybrid" } } },
+          "then": { "required": ["hybrid"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "ramjet" } } },
+          "then": { "required": ["ramjet"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "scramjet" } } },
+          "then": { "required": ["scramjet"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "coast" } } },
+          "then": {
+            "required": ["mass", "role"],
+            "properties": {
+              "mass": {
+                "required": ["mass_propellant_kg"],
+                "properties": { "mass_propellant_kg": { "const": 0 } }
+              },
+              "role": { "enum": ["coast", "terminal"] }
+            }
+          }
+        }
+      ]
+    },
+
+    "SeekerSpec": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["none", "ir", "rf_active", "rf_semiactive", "rf_passive",
+                   "laser_semiactive", "laser_beamrider", "optical",
+                   "multispectral", "tercom_dsmac"]
+        },
+        "fov_half_angle_deg":   { "type": "number", "minimum": 0, "maximum": 180 },
+        "lock_range_m":         { "type": "number", "minimum": 0 },
+        "snr_threshold":        { "type": "number", "minimum": 0 },
+        "bearing_noise_rad":    { "type": "number", "minimum": 0 },
+        "range_rate_noise_mps": { "type": "number", "minimum": 0 },
+        "mode":                 { "type": "string", "maxLength": 32 },
+        "notes":                { "type": "string", "maxLength": 1024 }
+      }
+    },
+
+    "ActuatorSpec": {
+      "type": "object",
+      "required": ["library_id", "location", "slot_index"],
+      "additionalProperties": false,
+      "properties": {
+        "library_id":   { "type": "string", "minLength": 1, "maxLength": 64 },
+        "location":     { "type": "string", "enum": ["tail", "canard", "wing", "tvc", "spin_motor", "rcs"] },
+        "slot_index":   { "type": "integer", "minimum": 0, "maximum": 15 },
+        "bandwidth_hz_override":         { "type": "number", "minimum": 0 },
+        "deflection_max_deg_override":   { "type": "number", "minimum": 0, "maximum": 90 },
+        "pure_delay_ms_override":        { "type": "number", "minimum": 0, "maximum": 500 },
+        "notes":        { "type": "string", "maxLength": 1024 }
+      }
+    },
+
+    "RcsThruster": {
+      "type": "object",
+      "required": ["id", "position_body_m", "direction_body", "thrust_n"],
+      "additionalProperties": false,
+      "properties": {
+        "id":                 { "type": "string", "pattern": "^[a-z0-9_]+$", "minLength": 1, "maxLength": 16 },
+        "position_body_m":    { "$ref": "#/$defs/Vector3" },
+        "direction_body":     { "$ref": "#/$defs/Vector3" },
+        "thrust_n":           { "type": "number", "exclusiveMinimum": 0 },
+        "min_pulse_width_s":  { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+
+    "RcsTank": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gas":                  { "type": "string", "enum": ["N2", "He", "Ar", "CO2"] },
+        "pressure_initial_bar": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "volume_liters":        { "type": "number", "exclusiveMinimum": 0 },
+        "temperature_initial_k":{ "type": "number", "minimum": 100, "maximum": 400 },
+        "tank_model":           { "type": "string", "enum": ["isothermal", "adiabatic", "polytropic"] }
+      }
+    },
+
+    "RcsSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thrusters": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/RcsThruster" }
+        },
+        "tank":  { "$ref": "#/$defs/RcsTank" },
+        "notes": { "type": "string", "maxLength": 1024 }
+      }
+    }
+  }
+}

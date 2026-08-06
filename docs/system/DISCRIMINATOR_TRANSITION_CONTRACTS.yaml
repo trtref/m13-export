@@ -1,0 +1,257 @@
+# Rule #115 — Discriminator–Payload Transition Closure registry.
+#
+# A discriminated state is valid only when its discriminator and variant
+# payload move as one atomic state.  Static boundary validation is necessary,
+# but it is too late to prevent a stale payload from being persisted and
+# blocking the operator with HTTP 422. Each entry names the semantic contract;
+# v3 additionally discovers frontend whole-state hydration writes from source,
+# so an omitted manual entrypoint can no longer make the registry certify its
+# own incomplete list. v4 additionally requires an authoritative PATCH-merge
+# guard: omission of a payload during an A→B transition means "drop the old
+# variant", not "preserve the old nested key" under generic deep merge.
+#
+# Enforced by tools/check_discriminator_transition_closure.py --check.
+
+schema_version: 4
+
+taxonomy:
+  status:
+    - enforced
+    - transition_debt
+  payload_policy:
+    - drop_on_change
+    - map_on_change
+  audit_disposition:
+    - mutable_pair_contract
+    - embedded_discriminated_union
+    - request_constructed_atomically
+    - server_generated_or_opaque
+    - retained_variant_bank
+    - independent_fields_false_positive
+    - immutable_or_serialization_artifact
+    - audit_debt
+
+scan_roots:
+  - web/src
+
+# Whole-state hydration is discovered from production TypeScript, not counted
+# from the hand-authored entrypoint lists below. Every binding returned by the
+# named store factory is scanned for raw draft replacement and protected-field
+# assignment. There are deliberately no raw-write exemptions: snapshot callers
+# must enter through the owning store's invariant seam.
+hydration_guards:
+  - id: mission-draft-variant-hydration
+    contracts:
+      - mission-launcher-type-config
+      - mission-target-type-details
+    store_factory: useSimulationScenarioStore
+    state_member: draft
+    owner_path: web/src/stores/useSimulationScenarioStore.ts
+    owner_hydration_method_token: "function hydrateDraft("
+    owner_reconciler_token: "reconcileSimulationScenarioDraftSnapshot("
+    safe_hydration_call: "hydrateDraft("
+    protected_state_fields:
+      - launchMode
+      - targetType
+      - target
+
+entries:
+  - id: mission-launcher-type-config
+    state_type_ref: "web/src/types/simulationScenario.ts:export type LaunchModeSpec = LaunchModeFields & LauncherSelection"
+    discriminator_field: launcher_type
+    payload_field: launcher_config
+    payload_policy: drop_on_change
+    status: enforced
+    canonical_variant_source_ref: "py_glue/m13_py/server/missions_launcher_inner_types.py:LAUNCHER_TYPE_TO_SCHEMA"
+    typed_variant_map_ref: "web/src/types/launcherConfig.generated.ts:export interface LauncherConfigByArchetype"
+    generated_by_ref: "tools/generate_launcher_config_types.py:def render()"
+    transition_helper_ref: "web/src/composers/launcherTypeTransition.ts:export function switchLauncherArchetype"
+    hydration_reconciler_ref: "web/src/composers/launcherTypeTransition.ts:export function reconcileLauncherSelection"
+    store_update_guard_ref: "web/src/stores/useSimulationScenarioStore.ts:reconcileLauncherSelection(patch.launchMode)"
+    backend_transition_guard_ref: "py_glue/m13_py/server/missions.py:def _prepare_discriminator_transition_merge"
+    backend_validator_refs:
+      - "py_glue/m13_py/server/missions.py:def _validate_launcher_config_inner"
+      - "py_glue/m13_py/server/missions_launcher_inner_types.py:def validate_launcher_config"
+    transition_entrypoints:
+      - path: web/src/views/stage2/Page23LaunchSetup.vue
+        helper_token: switchLauncherArchetype(
+        minimum_occurrences: 2
+      - path: web/src/components/wizard/launchers/LaunchPlatformPreviewRail.vue
+        helper_token: switchLauncherArchetype(
+        minimum_occurrences: 1
+    hydration_entrypoints:
+      - path: web/src/stores/useSimulationScenarioStore.ts
+        helper_token: reconcileLauncherSelection(
+        minimum_occurrences: 1
+      - path: web/src/composers/missionRecordToDraft.ts
+        helper_token: reconcileLauncherSelection(
+        minimum_occurrences: 1
+      - path: web/src/views/stage2/Page23LaunchSetup.vue
+        helper_token: reconcileLauncherConfig(
+        minimum_occurrences: 1
+      - path: web/src/stores/useScenarioStore.ts
+        helper_token: hydrateDraft(
+        minimum_occurrences: 1
+    tests:
+      a_to_b: "web/src/composers/__tests__/launcherTypeTransition.spec.ts:A→B removes an incompatible config bag"
+      b_to_a: "web/src/composers/__tests__/launcherTypeTransition.spec.ts:B→A also removes the previous variant payload"
+      same_variant: "web/src/composers/__tests__/launcherTypeTransition.spec.ts:preserves manual config when the current archetype is re-selected"
+      patch_transition: "py_glue/tests/test_missions.py:def test_patch_launcher_transition_omitting_config_clears_old_variant"
+      stale_local_hydration: "web/src/stores/__tests__/launch_mode_wireup.spec.ts:repairs stale localStorage discriminator payload before the first PATCH"
+      stale_server_hydration: "web/src/composers/__tests__/missionRecordToDraft.integrationFrame.spec.ts:repairs a stale server record before it enters the wizard store"
+      boundary_rejection: "py_glue/tests/test_missions_launcher_inner_types.py:def test_tube_config_under_rail_discriminator_rejects"
+    closed_in_session: J-RULE115.DISCRIMINATOR-TRANSITION-CLOSURE
+    rationale: >
+      The operator changed launcher_type from tube to free_body while the UI
+      retained tube_length_m and tube_inner_diameter_m. Rule #79 correctly
+      rejected the mixed state at the Pydantic boundary, but no prior rule
+      governed the temporal A→B transition or stale-draft hydration.
+
+  - id: mission-target-type-details
+    state_type_ref: "web/src/types/simulationScenario.ts:export type SimulationScenarioDraft = SimulationScenarioDraftFields & TargetSelection"
+    discriminator_field: targetType
+    payload_field: target
+    payload_policy: drop_on_change
+    status: enforced
+    canonical_variant_source_ref: "py_glue/m13_py/server/missions.py:_TARGET_CLASSES = {"
+    typed_variant_map_ref: "web/src/types/simulationScenario.ts:export type TargetSelection ="
+    generated_by_ref: "tools/enum_codegen.py:def emit_typescript"
+    transition_helper_ref: "web/src/types/simulationScenario.ts:export function targetTypeChangePatch"
+    hydration_reconciler_ref: "web/src/types/simulationScenario.ts:export function reconcileTargetSelection"
+    store_update_guard_ref: "web/src/stores/useSimulationScenarioStore.ts:targetTypeChangePatch(nextTargetType"
+    backend_transition_guard_ref: "py_glue/m13_py/server/missions.py:def _prepare_discriminator_transition_merge"
+    backend_validator_refs:
+      - "py_glue/m13_py/server/missions.py:def _target_matches_target_type"
+      - "py_glue/m13_py/server/missions.py:def _validate_target_shape"
+    transition_entrypoints:
+      - path: web/src/views/stage2/Page21MissionType.vue
+        helper_token: targetTypeChangePatch(
+        minimum_occurrences: 1
+      - path: web/src/views/stage2/Page24TargetType.vue
+        helper_token: targetTypeChangePatch(
+        minimum_occurrences: 2
+      - path: web/src/stores/useSimulationScenarioStore.ts
+        helper_token: targetTypeChangePatch(
+        minimum_occurrences: 1
+    hydration_entrypoints:
+      - path: web/src/stores/useSimulationScenarioStore.ts
+        helper_token: reconcileTargetSelection(
+        minimum_occurrences: 1
+      - path: web/src/composers/missionRecordToDraft.ts
+        helper_token: reconcileTargetSelection(
+        minimum_occurrences: 1
+      - path: web/src/stores/useScenarioStore.ts
+        helper_token: hydrateDraft(
+        minimum_occurrences: 1
+    tests:
+      a_to_b: "web/src/types/__tests__/missionTargetCoupling.spec.ts:A→B clears a now-mismatched target"
+      b_to_a: "web/src/types/__tests__/missionTargetCoupling.spec.ts:B→A also clears the payload"
+      same_variant: "web/src/types/__tests__/missionTargetCoupling.spec.ts:same variant preserves a matching target"
+      patch_transition: "py_glue/tests/test_missions_target_contract.py:def test_patch_target_type_only_clears_old_target_atomically"
+      stale_local_hydration: "web/src/stores/__tests__/launch_mode_wireup.spec.ts:repairs a stale localStorage target pair"
+      stale_server_hydration: "web/src/composers/__tests__/missionRecordToDraft.integrationFrame.spec.ts:repairs a stale server target pair"
+      boundary_rejection: "py_glue/tests/test_missions_target_contract.py:def test_patch_target_type_change_pattern_with_wrong_inner_type_returns_422"
+    closed_in_session: J-RULE115.SYSTEM-WIDE-AUDIT
+    rationale: >
+      targetType selected a target schema while target could survive from the
+      previous type. Picker paths were guarded, but store-level callers and
+      stale server/local hydration could still manufacture a mixed draft.
+
+# System-wide discovery inventory. The Rule #115 gate derives this candidate
+# set from Python AST. New candidate shapes must be classified explicitly.
+audit_inventory:
+  - candidate_key: "py_glue/m13_py/server/command_verifier.py::CommandLoadRequest::pair"
+    source_ref: "py_glue/m13_py/server/command_verifier.py:class CommandLoadRequest"
+    disposition: server_generated_or_opaque
+    rationale: Command kind is a label and payload is intentionally opaque to the verifier.
+  - candidate_key: "py_glue/m13_py/server/command_verifier.py::CommandSnapshot::pair"
+    source_ref: "py_glue/m13_py/server/command_verifier.py:class CommandSnapshot"
+    disposition: server_generated_or_opaque
+    rationale: Read-only snapshot of an opaque command request.
+  - candidate_key: "py_glue/m13_py/server/command_verifier.py::_CommandRecord::pair"
+    source_ref: "py_glue/m13_py/server/command_verifier.py:class _CommandRecord"
+    disposition: server_generated_or_opaque
+    rationale: Internal command identity and opaque payload record.
+  - candidate_key: "py_glue/m13_py/server/controls_design.py::GainScheduleData::pair"
+    source_ref: "py_glue/m13_py/server/controls_design.py:class GainScheduleData"
+    disposition: immutable_or_serialization_artifact
+    rationale: Generated artifact binds controller kind and design parameters at creation.
+  - candidate_key: "py_glue/m13_py/server/design_tools.py::FrequencyResponseRequest::pair"
+    source_ref: "py_glue/m13_py/server/design_tools.py:class FrequencyResponseRequest"
+    disposition: request_constructed_atomically
+    rationale: One-shot analysis request assembled at invocation.
+  - candidate_key: "py_glue/m13_py/server/design_tools.py::VehicleStabilitySweepRequest::pair"
+    source_ref: "py_glue/m13_py/server/design_tools.py:class VehicleStabilitySweepRequest"
+    disposition: request_constructed_atomically
+    rationale: One-shot sweep request, not persisted mutable state.
+  - candidate_key: "py_glue/m13_py/server/hardware_configurations.py::HardwareEvidencePayload::embedded_union"
+    source_ref: "py_glue/m13_py/server/hardware_configurations.py:HardwareEvidencePayload"
+    disposition: embedded_discriminated_union
+    rationale: Pydantic discriminates inside the payload object itself.
+  - candidate_key: "py_glue/m13_py/server/hardware_configurations.py::HardwareEvidenceCreate::pair"
+    source_ref: "py_glue/m13_py/server/hardware_configurations.py:class HardwareEvidenceCreate"
+    disposition: server_generated_or_opaque
+    rationale: Server capture creates payload and validates outer kind against payload.kind.
+  - candidate_key: "py_glue/m13_py/server/logs.py::LogSource::embedded_union"
+    source_ref: "py_glue/m13_py/server/logs.py:LogSource"
+    disposition: embedded_discriminated_union
+    rationale: Discriminator and fields reside in one Pydantic union object.
+  - candidate_key: "py_glue/m13_py/server/manufacturing_traveler.py::TravelerRowResponse::pair"
+    source_ref: "py_glue/m13_py/server/manufacturing_traveler.py:class TravelerRowResponse"
+    disposition: server_generated_or_opaque
+    rationale: Read-only response; unit_kind describes units rather than payload schema.
+  - candidate_key: "py_glue/m13_py/server/missions.py::SimulationScenarioLaunchModeSpec::pair"
+    source_ref: "py_glue/m13_py/server/missions.py:class SimulationScenarioLaunchModeSpec"
+    disposition: mutable_pair_contract
+    contract_id: mission-launcher-type-config
+    rationale: Persisted Stage-2 launcher state covered by its contract.
+  - candidate_key: "py_glue/m13_py/server/missions.py::SimulationScenarioDraft::pair"
+    source_ref: "py_glue/m13_py/server/missions.py:class SimulationScenarioDraft"
+    disposition: mutable_pair_contract
+    contract_id: mission-target-type-details
+    rationale: Persisted Stage-2 target state covered by its contract.
+  - candidate_key: "py_glue/m13_py/server/presets.py::StagePreset::pair"
+    source_ref: "py_glue/m13_py/server/presets.py:class StagePreset"
+    disposition: independent_fields_false_positive
+    rationale: Separation mode does not discriminate fin configuration.
+  - candidate_key: "py_glue/m13_py/server/propulsion_preview.py::LiquidThrottlePolicy::embedded_union"
+    source_ref: "py_glue/m13_py/server/propulsion_preview.py:LiquidThrottlePolicy"
+    disposition: embedded_discriminated_union
+    rationale: Throttle mode and fields are replaced as one nested union.
+  - candidate_key: "py_glue/m13_py/server/rockets.py::LaunchSpec::pair"
+    source_ref: "py_glue/m13_py/server/rockets.py:class LaunchSpec"
+    disposition: immutable_or_serialization_artifact
+    rationale: Immutable catalog recommendation; editable projection uses the launcher contract.
+  - candidate_key: "py_glue/m13_py/server/rockets.py::GainTableRef::pair"
+    source_ref: "py_glue/m13_py/server/rockets.py:class GainTableRef"
+    disposition: immutable_or_serialization_artifact
+    rationale: Signed catalog reference binds identity and parameters at generation.
+  - candidate_key: "py_glue/m13_py/server/rockets.py::RecommendedMissionLaunch::pair"
+    source_ref: "py_glue/m13_py/server/rockets.py:class RecommendedMissionLaunch"
+    disposition: server_generated_or_opaque
+    rationale: Read-only catalog projection; editable hydration is guarded by the mission-draft contracts.
+  - candidate_key: "py_glue/m13_py/server/schemas.py::LaunchModeSpec::pair"
+    source_ref: "py_glue/m13_py/server/schemas.py:class LaunchModeSpec"
+    disposition: mutable_pair_contract
+    contract_id: mission-launcher-type-config
+    rationale: Run-wire mirror of the editable launcher pair.
+  - candidate_key: "py_glue/m13_py/server/schemas.py::FrgActuatorModelWire::embedded_union"
+    source_ref: "py_glue/m13_py/server/schemas.py:FrgActuatorModelWire"
+    disposition: embedded_discriminated_union
+    rationale: Actuator model discriminator and its fields are one Pydantic union value.
+  - candidate_key: "py_glue/m13_py/server/schemas.py::SubsystemNodeHealth::embedded_union"
+    source_ref: "py_glue/m13_py/server/schemas.py:SubsystemNodeHealth"
+    disposition: embedded_discriminated_union
+    rationale: Subsystem health discriminator and its payload are validated as one union value.
+  - candidate_key: "py_glue/m13_py/server/schemas.py::StageOverrideSpec::pair"
+    source_ref: "py_glue/m13_py/server/schemas.py:class StageOverrideSpec"
+    disposition: independent_fields_false_positive
+    rationale: Separation mechanics and optional fin geometry are independent.
+  - candidate_key: "py_glue/m13_py/server/schemas.py::RunRequest::pair"
+    source_ref: "py_glue/m13_py/server/schemas.py:class RunRequest"
+    disposition: request_constructed_atomically
+    rationale: GNC parameter blocks are built per backend immediately before POST.
+  - candidate_key: "py_glue/m13_py/server/vehicles.py::StageSpec::pair"
+    source_ref: "py_glue/m13_py/server/vehicles.py:class StageSpec"
+    disposition: independent_fields_false_positive
+    rationale: Fin configuration does not depend on inter-stage separation mode.

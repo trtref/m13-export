@@ -1,0 +1,2231 @@
+# JIHAD — Rule-System Self-Audit Registry (Rule #58 — Meta)
+#
+# Authority: AGENTS.md §1 Rule #58 — Rule-System Self-Audit.
+# A periodic audit (monthly minimum, or after every user-driven deep
+# inspection) classifies the defects discovered in the last N sessions
+# into three buckets:
+#
+#   (a) structural  CI fails on them (compile errors, orphan modules,
+#                   silent wire-drops, schema field mismatch)
+#   (b) semantic    CI passes; output is wrong conceptually (CEP =
+#                   median radial, maxG = scalar derivative, formula
+#                   uses wrong physics convention)
+#   (c) workflow    Data is correct but the gate consuming it is blind
+#                   (ApprovalGate signs failed runs, label says IMPACT
+#                   for an apex)
+#
+# Any bucket with ≥ 3 similar defects requires a new rule.
+#
+# Founded 2026-06-04 (J-RULE-AUDIT-2026-06-04) — the founding audit
+# itself, which produced Rules #50-#58.
+#
+# Schema (per entry):
+#   audit_date              ISO 8601
+#   trigger                 'monthly' | 'user_deep_inspection' | 'release_gate'
+#   scope                   sessions / surfaces analyzed
+#   sessions_analyzed       count
+#   findings_by_bucket      { structural, semantic, workflow }
+#   rules_proposed          list of {rule_number, name, gap, status}
+#   rules_implemented       count (subset of proposed)
+#   completion_session      session id when proposed rules ship
+#
+# Schema v2 addition (J-R7.RULE58.RELEASE-QUESTIONS, 2026-06-05):
+#   release_questions       optional block — REQUIRED on the most-recent
+#                           entry before any release tag or cert_pack
+#                           release (enforced by
+#                           `tools/check_rule_system_audit_freshness.py
+#                           --release-mode`):
+#     q1_what_might_lie       ≥ 100 chars. Names a specific surface
+#                             (file::symbol or page) where a label /
+#                             counter / badge / header text might not
+#                             match runtime behaviour. "Nothing" =
+#                             blocker (Rule #38 audit itself failed —
+#                             every system has at least one drift).
+#     q2_what_adversary_exploits  ≥ 100 chars. Describes a concrete
+#                                 attack pattern (HTTP bypass, env
+#                                 override, localStorage edit, replay).
+#                                 References an endpoint or UI control.
+#                                 "Nothing" = blocker.
+#     q3_what_inspector_assumes   ≥ 100 chars. Compares the pipeline
+#                                 against a named industry standard
+#                                 (DO-178C, MIL-STD-882E, DO-254,
+#                                 ARP4754A). Names the missing
+#                                 practice (MC/DC, mutation testing,
+#                                 model checking, differential testing).
+#                                 "Nothing" = blocker.
+#     answered_by             declarative reviewer attribution
+#                             (not identity authentication; NOT 'system')
+#     answered_at             ISO 8601 timestamp (audit_date is the
+#                             audit's calendar day; answered_at is the
+#                             actual review time and the authoritative
+#                             same-day ordering key)
+#
+# Schema v3 addition (J-RULE58-OUTCOME-INTEGRITY-V3, 2026-07-31):
+#   * Every new entry carries an explicit findings list with closed
+#     bucket/severity/status taxonomies, owner, tracking ID, and fixed SLA.
+#   * Resolved findings require an indexed session plus independent gate and
+#     test evidence. Open critical/high findings block releases.
+#   * Buckets containing >=3 findings require a recorded rule disposition.
+#   * The 20 schema-v2 entries below are an immutable legacy suffix, bound by
+#     canonical SHA-256. Future schema-v3 entries are append-only against the
+#     trusted Git event base.
+#   * reviewer.attribution is declarative provenance, not proof of human
+#     identity. A YAML string cannot authenticate its author.
+#
+# ``release_questions`` remains a release decision prompt. Presence, length,
+# and citations are structural checks; outcome lifecycle is enforced
+# independently by ``tools/check_rule_system_audit_outcomes.py``.
+
+schema_version: 3
+taxonomy:
+  trigger: [monthly, release_gate, user_deep_inspection]
+  bucket: [other, semantic, structural, workflow]
+  severity: [critical, high, medium, low]
+  status: [accepted_risk, open, resolved]
+  evidence_kind: [ci, documentation, gate, registry, release, test]
+  reviewer_attribution: [named_reviewer, user_directive]
+  cluster_disposition: [new_rule, no_common_pattern, strengthen_existing_rule]
+outcome_policy:
+  strict_entry_schema_version: 3
+  legacy_entry_count: 20
+  legacy_entries_sha256: d4191c812166a85c6c9a213c6146360046d28a425aaa0bd4a53dc45f2eb926ab
+  max_open_days:
+    critical: 7
+    high: 30
+    medium: 60
+    low: 90
+  release_blocking_severities: [critical, high]
+entries:
+  - audit_schema_version: 3
+    audit_id: AUD-2026-07-31-RULE58-OUTCOME-INTEGRITY
+    audit_date: 2026-07-31
+    trigger: user_deep_inspection
+    scope: |
+      Root-cause inspection of whether Rule #58 can become a ritual: freshness,
+      prose length, and citations could all pass while findings had no identity,
+      owner, deadline, carried lifecycle, or release consequence.
+    sessions_analyzed: 1
+    scope_evidence:
+      - docs/system/RULE_SYSTEM_AUDIT.yaml
+      - tools/check_rule_system_audit_freshness.py
+      - .github/workflows/test.yml
+      - py_glue/m13_py/server/cert_pack.py
+      - docs/system/RULES/rule_58_rule_system_self_audit_meta_rule.md
+      - docs/system/RULES/rule_65_proactive_audit_cadence_enforcement_rule_58_has_teeth.md
+    reviewer:
+      attribution: user_directive
+      actor_id: assistant_with_user_directive
+      reviewed_at: 2026-07-31T22:00:00Z
+      evidence_path: PENDING_PLAN.md
+    findings_count: 6
+    findings_by_bucket:
+      structural: 3
+      semantic: 1
+      workflow: 2
+      other: 0
+    findings:
+      - id: F58-OUTCOME-001
+        bucket: structural
+        severity: high
+        summary: |
+          The freshness gate accepted a recent prose entry without an explicit
+          finding lifecycle, so findings_count could not be reconciled to
+          identities, owners, deadlines, or closure evidence.
+        status: resolved
+        owner: rule-system-governance
+        tracking: J-RULE58-OUTCOME-INTEGRITY-V3
+        due_date: 2026-07-31
+        resolution:
+          session: J-RULE58-OUTCOME-INTEGRITY-V3
+          resolved_at: 2026-07-31
+          evidence:
+            - {kind: gate, path: tools/check_rule_system_audit_outcomes.py}
+            - {kind: test, path: tools/tests/test_check_rule_system_audit_outcomes.py}
+      - id: F58-OUTCOME-002
+        bucket: structural
+        severity: high
+        summary: |
+          A later audit could replace or omit earlier open findings because the
+          registry had no immutable legacy boundary or Git-baseline monotonic
+          comparison for schema-v3 outcomes.
+        status: resolved
+        owner: rule-system-governance
+        tracking: J-RULE58-OUTCOME-INTEGRITY-V3
+        due_date: 2026-07-31
+        resolution:
+          session: J-RULE58-OUTCOME-INTEGRITY-V3
+          resolved_at: 2026-07-31
+          evidence:
+            - {kind: gate, path: tools/check_rule_system_audit_outcomes.py}
+            - {kind: test, path: tools/tests/test_check_rule_system_audit_outcomes.py}
+      - id: F58-OUTCOME-003
+        bucket: semantic
+        severity: high
+        summary: |
+          The old release-question checker described any non-system actor
+          string as a human reviewer, although a YAML value cannot authenticate
+          authorship and therefore did not support that claim.
+        status: resolved
+        owner: rule-system-governance
+        tracking: J-RULE58-OUTCOME-INTEGRITY-V3
+        due_date: 2026-07-31
+        resolution:
+          session: J-RULE58-OUTCOME-INTEGRITY-V3
+          resolved_at: 2026-07-31
+          evidence:
+            - {kind: gate, path: tools/check_rule_system_audit_freshness.py}
+            - {kind: test, path: tools/tests/test_check_rule_system_audit_freshness.py}
+      - id: F58-OUTCOME-004
+        bucket: workflow
+        severity: critical
+        summary: |
+          GitHub CI still executed the release-question gate with --report
+          despite a documented 2026-06-12 blocking date, and no workflow was
+          triggered by release tags.
+        status: resolved
+        owner: release-governance
+        tracking: J-RULE58-OUTCOME-INTEGRITY-V3
+        due_date: 2026-07-31
+        resolution:
+          session: J-RULE58-OUTCOME-INTEGRITY-V3
+          resolved_at: 2026-07-31
+          evidence:
+            - {kind: gate, path: tools/check_rule_system_audit_outcomes.py}
+            - {kind: ci, path: .github/workflows/test.yml}
+            - {kind: test, path: tools/tests/test_check_rule_system_audit_outcomes.py}
+      - id: F58-OUTCOME-005
+        bucket: workflow
+        severity: critical
+        summary: |
+          Signed cert-pack generation returned early and skipped Rule #58 when
+          the checker import failed, turning an unavailable safety gate into an
+          authorization bypass.
+        status: resolved
+        owner: certification-governance
+        tracking: J-RULE58-OUTCOME-INTEGRITY-V3
+        due_date: 2026-07-31
+        resolution:
+          session: J-RULE58-OUTCOME-INTEGRITY-V3
+          resolved_at: 2026-07-31
+          evidence:
+            - {kind: gate, path: tools/check_pipeline_chain_integrity.py}
+            - {kind: test, path: tools/tests/test_check_pipeline_chain_integrity.py}
+      - id: F58-OUTCOME-006
+        bucket: structural
+        severity: medium
+        summary: |
+          completion_session and resolved-rule counts were free-form claims;
+          the old checker did not bind them to PENDING/archived sessions or
+          reconcile implemented rules with the proposed-rule list.
+        status: resolved
+        owner: rule-system-governance
+        tracking: J-RULE58-OUTCOME-INTEGRITY-V3
+        due_date: 2026-07-31
+        resolution:
+          session: J-RULE58-OUTCOME-INTEGRITY-V3
+          resolved_at: 2026-07-31
+          evidence:
+            - {kind: gate, path: tools/check_rule_system_audit_outcomes.py}
+            - {kind: test, path: tools/tests/test_check_rule_system_audit_outcomes.py}
+    clusters:
+      - bucket: structural
+        finding_ids: [F58-OUTCOME-001, F58-OUTCOME-002, F58-OUTCOME-006]
+        disposition: strengthen_existing_rule
+        rule_numbers: [58, 65]
+        rationale: |
+          These are one outcome-integrity cluster, already inside Rules #58
+          and #65. Strengthening their schema and enforcement is more precise
+          than founding another overlapping meta-rule, and the new gate makes
+          the disposition executable.
+    rules_proposed: []
+    rules_implemented: 0
+    completion_session: J-RULE58-OUTCOME-INTEGRITY-V3
+    next_audit_due: 2026-08-30
+    structural_meta: true
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-07-31T22:00:00Z
+      q1_what_might_lie: |
+        `docs/system/RULE_SYSTEM_AUDIT.yaml::findings_count` could say six
+        while no identifiable finding, owner, deadline, or closure evidence
+        existed. Schema v3 now derives every aggregate from the finding list
+        and fails when the declared count or bucket breakdown differs.
+      q2_what_adversary_exploits: |
+        A contributor could prepend a fresh prose audit, drop an older open
+        finding, or rely on `cert_pack.py::_check_rule58_release_questions`
+        returning after an ImportError. The Git-baseline history comparison
+        and fail-closed signing path now reject those bypasses.
+      q3_what_inspector_assumes: |
+        A DO-178C configuration-control review assumes each audit discrepancy
+        has identity, disposition, responsibility, closure evidence, and
+        preserved history. `check_rule_system_audit_outcomes.py` enforces those
+        properties without claiming that declarative reviewer text is identity
+        authentication.
+    notes: |
+      This audit closes the ritualization path by turning prose into outcomes,
+      not by claiming that software can judge review insight. Semantic quality
+      remains a reviewer responsibility; lifecycle, evidence, history, and
+      release consequences are machine-enforced.
+
+  - audit_date: 2026-07-31
+    trigger: user_deep_inspection
+    scope: |
+      Long-term reviewability and machine integrity of
+      docs/system/MOCK_DEBT.yaml after the operator identified that direct
+      system registries occupied about 8.13 MiB and that MOCK_DEBT alone had
+      become a 32,208-line mixed active/history monolith.
+    sessions_analyzed: |
+      docs/system/MOCK_DEBT.yaml, every Python consumer, Rule #7, Rule #62,
+      .github/workflows/test.yml, tools/local_ci.sh, and the existing
+      registry-taxonomy and test-the-tester gates.
+    findings_count: 8
+    findings_by_bucket:
+      structural: 5
+      semantic: 1
+      workflow: 2
+      other: 0
+    rules_proposed: []
+    rules_implemented: 0
+    completion_session: J-MOCK-DEBT-SHARDING
+    next_audit_due: 2026-08-30
+    structural_meta: true
+    notes: |
+      The v1 file mixed 235 active and 400 closed entries, contained two
+      duplicate IDs (one open/closed conflict), exposed 99 distinct kinds
+      without an effective enum gate, had no total-growth ceiling, and was
+      parsed or text-searched independently by many consumers. The v2
+      migration preserved 635/635 logical rows and source SHA-256
+      97844516e87c2dcd2611009110d9253e8136021d76554b560caed285b061e6d8,
+      gave reviewed historical IDs to both duplicates, and separated six
+      active domain shards from seven archive shards. The blocking gate now
+      enforces a 64 KiB manifest, 256 KiB shard, 4 MiB total, 300 active,
+      and 2000 archive ceilings; global ID uniqueness; closed kind/status
+      taxonomies; lifecycle; per-shard SHA/byte/count binding; deterministic
+      order; generated-summary freshness; and no direct Python consumers.
+      Existing consumers retain their pre-migration historical semantics
+      explicitly, while new consumers default to active-only loading.
+      Active load measured about 0.47 s versus about 1.57 s for all 635 rows.
+      The new gate has 13 substantive tests and Rule #59 reports 170/170 ok.
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-07-31T18:00:00Z
+      q1_what_might_lie: |
+        `docs/system/mock_debt/SUMMARY.md` could claim a smaller active count
+        than the shards actually contain, or a direct consumer such as
+        `tools/check_runtime_reachability.py` could read only the manifest and
+        silently see zero entries. Digest/count validation, generated-summary
+        equality, and the direct-consumer AST audit now make those claims fail.
+      q2_what_adversary_exploits: |
+        A contributor could duplicate an ID across active and archive shards,
+        invent a free-form kind, change a closed row, or add many tiny shards
+        so every individual file remains review-sized while the total grows
+        without bound. `check_mock_debt_registry.py::audit` rejects each
+        pattern through global identity, taxonomy, digest, and total caps.
+      q3_what_inspector_assumes: |
+        A DO-178C reviewer assumes the waiver list presented for review is
+        complete, uniquely identified, configuration-controlled, and distinct
+        from closed history. The v1 `docs/system/MOCK_DEBT.yaml` offered no
+        bounded active view or immutable declaration chain; the v2 manifest,
+        shards, hashes, lifecycle split, and CI evidence provide that missing
+        configuration-control surface without claiming full tool qualification.
+
+  - audit_date: 2026-07-31
+    trigger: user_deep_inspection
+    scope: |
+      Semantic validity of Rule #59 after the operator identified that five
+      merely named `test_*` functions satisfied the meta-gate without proving
+      negative, positive, or edge behavior. The audit covered pytest
+      collection semantics, superficial oracles, role independence,
+      allow-list applicability, exact legacy mappings, meta-gate recursion,
+      historical debt amnesty, missing legacy suites, and whether registered
+      evidence is actually executed in protected CI.
+    sessions_analyzed: |
+      tools/check_gate_test_coverage.py,
+      tools/tests/test_check_gate_test_coverage.py,
+      docs/system/GATE_TEST_ROLE_OVERRIDES.yaml,
+      docs/system/MOCK_DEBT.yaml::gate-test-backfill-session-3-complex,
+      all matching tools/tests/test_check_*.py and
+      py_glue/tests/test_check_*.py modules, tools/local_ci.sh,
+      .github/workflows/test.yml, and Rules #59/#62.
+    findings_count: 4
+    findings_by_bucket:
+      structural: 3
+      semantic: 1
+      workflow: 0
+      other: 0
+    rules_proposed: []
+    rules_implemented: 0
+    completion_session: J-RULE59-SEMANTIC-GATE-TESTS
+    next_audit_due: 2026-08-30
+    structural_meta: true
+    notes: |
+      The old checker counted every AST `def test_*`, including nested
+      non-collected functions, accepted `pass` and constant tautologies, did
+      not prove distinct semantic roles, excluded itself, and let open legacy
+      debt remain green. The hardened contract mirrors pytest collection,
+      requires executable non-trivial oracles and distinct
+      negative/positive/edge/smoke evidence, conditionally requires an
+      exemption proof from executable AST, validates exact legacy nodes under
+      a closed taxonomy, includes itself, and blocks all debt. The final ten
+      genuine gaps received 50 tests: 169/169 gates now pass the static
+      contract with zero orphan, tracked, quality, or configuration findings.
+      CI and local CI additionally execute every registered evidence module.
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-07-31T16:00:00Z
+      q1_what_might_lie: |
+        `tools/check_gate_test_coverage.py::count_test_functions` could report
+        five tests while `tools/tests/test_check_<gate>.py` contained only
+        `pass`, `assert True`, nested functions pytest never collected, or five
+        repetitions of one path. The new semantic audit exposes exact role
+        evidence and rejects those green-but-empty shapes.
+      q2_what_adversary_exploits: |
+        A contributor could name unrelated tautologies
+        `test_negative_*`/`test_positive_*`, map a missing legacy node in a
+        YAML override, or add an open MOCK_DEBT entry so a new untested
+        `tools/check_*.py` shipped green. Exact substantive-node validation
+        and debt non-amnesty in `check_gate_test_coverage.py::main` now block
+        those paths.
+      q3_what_inspector_assumes: |
+        A DO-178C reviewer assumes verification tools have independently
+        exercised pass, fail, boundary, and operational cases and that this
+        evidence actually ran, not merely appeared in source. The paired
+        `--check` semantic proof and `--run-tests` execution step provide that
+        tool-qualification-style evidence for every Python check gate.
+
+  - audit_date: 2026-07-31
+    trigger: user_deep_inspection
+    scope: |
+      Enforcement reach and semantic strength of the local ui_orphan and
+      visual-clamp ratchets after the operator identified that both tools were
+      present in tools/local_ci.sh but absent from GitHub Actions. The audit
+      covered workflow wiring, test wiring, count slack, identity
+      substitution, baseline mutation, multi-commit history boundaries,
+      schema migration, and multiline clamp detection.
+    sessions_analyzed: |
+      tools/{check_orphan_ratchet,check_visual_clamp_ratchet,
+      exact_identity_ratchet,ci_history_baseline,
+      migrate_local_ratchets_v1_to_v2}.py, tools/local_ci.sh,
+      docs/system/{UI_ORPHAN_BASELINE,VISUAL_CLAMP_BASELINE}.yaml,
+      tools/tests/test_{exact_identity_ratchet,check_orphan_ratchet,
+      check_visual_clamp_ratchet,migrate_local_ratchets_v1_to_v2}.py,
+      docs/system/RULES/{rule_16_*,rule_62_*,rule_85_*}.md, and
+      .github/workflows/test.yml.
+    findings_count: 4
+    findings_by_bucket:
+      structural: 4
+      semantic: 0
+      workflow: 0
+      other: 0
+    rules_proposed: []
+    rules_implemented: 0
+    completion_session: J-LOCAL-RATCHETS-EXACT-CI
+    next_audit_due: 2026-08-30
+    structural_meta: true
+    notes: |
+      Both purported ratchets were local-only. Their v1 baselines were
+      count-only and stale (ui_orphan 13/14; visual 21/28 under the old
+      line-local parser), allowing slack and same-count debt substitution.
+      The visual scan also missed six multiline cfg/spec calls; the complete
+      live set is 27. Both gates and all contract/migration tests are now
+      blocking in GitHub Actions with the trusted PR/push boundary. Schema v2
+      freezes 13 orphan IDs and 27 clamp operand+ordinal IDs at exact hashes,
+      prohibits additions/baseline increases, requires one append-only event
+      for a strict reduction, preserves the v1 document digest, and prevents
+      a migration from absorbing a new live identity.
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-07-31T15:00:00Z
+      q1_what_might_lie: |
+        `tools/local_ci.sh::run_orphan_ratchet` and
+        `run_visual_clamp_ratchet` made the gates look like project-wide
+        enforcement, while `.github/workflows/test.yml` never invoked either
+        tool. A green protected PR therefore said nothing about new
+        `UI_RUNTIME_REACH.yaml::ui_orphan` or buildLauncher visual clamps.
+      q2_what_adversary_exploits: |
+        A contributor could add one orphan under the 14-count ceiling, add
+        several clamps under the old 28 ceiling, or replace a resolved identity
+        with a new one while preserving the count. They could also update the
+        baseline in the same PR. The exact-set comparison in
+        `tools/exact_identity_ratchet.py::compare_history` and trusted
+        Git-event history now reject all of these patterns.
+      q3_what_inspector_assumes: |
+        A DO-178C or ARP4754A reviewer assumes that a declared CI ratchet is
+        executed by the protected workflow and binds identifiable open
+        findings, not an optional local counter with spare capacity.
+        `tools/exact_identity_ratchet.py::compare_history` plus the two
+        blocking workflow steps now provide that configuration-control proof.
+
+  - audit_date: 2026-07-31
+    trigger: user_deep_inspection
+    scope: |
+      Monotonic enforcement classification after the operator identified that
+      an enforced→gap downgrade could be hidden from the latest required CI
+      run by placing an unrelated second commit after the downgrade. The audit
+      covered pull-request, push, and manual-dispatch history boundaries,
+      baseline authenticity, self-baseline rejection, ancestry, checkout
+      depth, advisory-history reuse, and Rule #59 regression tests.
+    sessions_analyzed: |
+      .github/workflows/test.yml,
+      tools/check_rule_enforcement_registry.py,
+      tools/check_advisory_deadline.py,
+      tools/tests/test_check_rule_enforcement_registry.py, and
+      docs/system/RULES/rule_60_advisory_sunset_discipline_no_rule_stays_advisory_forever.md.
+    findings_count: 3
+    findings_by_bucket:
+      structural: 3
+      semantic: 0
+      workflow: 0
+      other: 0
+    rules_proposed: []
+    rules_implemented: 0
+    completion_session: J-RULE-ENFORCEMENT-MONOTONIC-BASELINE
+    next_audit_due: 2026-08-30
+    structural_meta: true
+    notes: |
+      The immediate-parent baseline was not monotonic across a multi-commit
+      PR: commit A could demote an enforced rule and fail, while commit B made
+      HEAD^1 already contain the demotion and allowed the latest run to pass.
+      CI now compares the final tree with pull_request.base.sha for PRs and
+      push.before for the complete push. Manual dispatch requires an explicit
+      ancestor SHA. Full Git history is fetched. The checker independently
+      reads the GitHub event payload and rejects a missing, zero, mismatched,
+      unavailable, non-ancestor where required, or HEAD-equivalent baseline.
+      The same trusted boundary now protects Rule #60 advisory history.
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-07-31T14:00:00Z
+      q1_what_might_lie: |
+        `.github/workflows/test.yml::Rule enforcement truth registry` claimed
+        that Git comparison prevented enforced→gap regression, but its
+        `HEAD^1` boundary covered only the last commit. A two-commit branch
+        could therefore show a green latest check while the final
+        `_ENFORCEMENT.yaml::enforced` set had already lost a rule.
+      q2_what_adversary_exploits: |
+        A contributor could demote a rule in commit A, observe the expected
+        failure, then add an unrelated commit B. The old invocation compared B
+        with A and saw no new demotion. The checker now binds `--base-ref` to
+        `pull_request.base.sha` or `push.before` from the GitHub event payload
+        and rejects a caller-supplied HEAD or mismatched SHA.
+      q3_what_inspector_assumes: |
+        A DO-178C configuration-management reviewer assumes that an
+        `enforced` classification is monotonic across the complete change set,
+        not merely adjacent revisions selected by the submitter. The new
+        `tools/check_rule_enforcement_registry.py::validate_ci_history_contract`
+        provides that change-boundary evidence and fails closed when the
+        authoritative baseline cannot be established.
+
+  - audit_date: 2026-07-31
+    trigger: user_deep_inspection
+    scope: |
+      Long-term closure integrity of all entries classified as enforcement
+      gaps after the operator observed that tracking identifiers and closure
+      prose carried no unified clock. The audit covered the 34 live gaps,
+      schema evolution, priority assignment, deadline mutation, extension
+      timing, gap deletion/demotion, enforced-status regression, CI visibility,
+      and migration behavior.
+    sessions_analyzed: |
+      docs/system/RULES/_ENFORCEMENT.yaml,
+      tools/check_rule_enforcement_registry.py,
+      tools/migrate_rule_enforcement_v1_to_v2.py,
+      tools/tests/test_{check_rule_enforcement_registry,
+      migrate_rule_enforcement_v1_to_v2}.py, AGENTS.md, and
+      .github/workflows/test.yml.
+    findings_count: 4
+    findings_by_bucket:
+      structural: 4
+      semantic: 0
+      workflow: 0
+      other: 0
+    rules_proposed: []
+    rules_implemented: 0
+    completion_session: J-RULE60-GAP-CLOCK-CLOSURE
+    next_audit_due: 2026-08-30
+    structural_meta: true
+    notes: |
+      The root cause was a schema omission: a gap required target_gate,
+      tracking, and closure_condition_ar but no time contract. Schema v2 now
+      applies a closed priority SLA to every live gap: 18 critical/30-day,
+      14 high/60-day, and 2 medium/90-day clocks beginning 2026-07-31.
+      Deadlines are hard from the first overdue day. One pre-expiry extension
+      of at most 30 days is allowed with append-only evidence. Git-parent
+      comparison rejects original-clock rewrites, history rewrites, silent
+      deletion, guidance demotion, and enforced-status regression. Warnings
+      within 14 days are promoted to GitHub annotations and the job summary.
+      The v1→v2 migration is deliberately fail-closed and invents no dates.
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-07-31T13:00:00Z
+      q1_what_might_lie: |
+        `docs/system/RULES/_ENFORCEMENT.yaml::gaps` previously displayed a
+        deterministic tracking session and substantive closure condition,
+        which looked scheduled although no date constrained either field.
+        The new per-entry `original_deadline/current_deadline` and the summary
+        from `tools/check_rule_enforcement_registry.py::main` make that hidden
+        absence explicit and machine-blocking.
+      q2_what_adversary_exploits: |
+        A contributor could delete a difficult item from
+        `docs/system/RULES/_ENFORCEMENT.yaml::gaps`, relabel it as guidance,
+        move `current_deadline`, or demote a previously enforced rule while
+        keeping counts internally consistent. The Git-parent comparison in
+        `tools/check_rule_enforcement_registry.py::compare_registry_history`
+        now rejects all four bypasses.
+      q3_what_inspector_assumes: |
+        A DO-178C or ARP4754A reviewer reading
+        `docs/system/RULES/_ENFORCEMENT.yaml::gaps[118]` assumes an open
+        verification action has an owner, risk priority, due date, controlled
+        extension, and objective closure transition. Schema v1 recorded only
+        a label and desired gate; schema v2 now supplies the missing temporal
+        configuration-management evidence and blocks overdue actions.
+
+  - audit_date: 2026-07-31
+    trigger: user_deep_inspection
+    scope: |
+      Temporal integrity of Rule #60 after the operator challenged the claim
+      that four warnings with green CI were harmless. The audit covered
+      deadline mutability, extension provenance, visibility of grace warnings,
+      status regression after a blocking flip, legacy-debt behavior, Rule #59
+      tests, and the live #47/#49/#83/#98 workflow wiring.
+    sessions_analyzed: |
+      docs/system/RULE_ADVISORY_DEADLINES.yaml,
+      tools/{check_advisory_deadline,advisory_debt_ratchet}.py,
+      tools/check_{param_audience,ui_surface_reach,semantic_audience,
+      catalog_field_reach}.py, docs/system/RULES/_ENFORCEMENT.yaml, and
+      .github/workflows/test.yml.
+    findings_count: 5
+    findings_by_bucket:
+      structural: 4
+      semantic: 0
+      workflow: 1
+      other: 0
+    rules_proposed: []
+    rules_implemented: 0
+    completion_session: J-RULE60-TEMPORAL-INTEGRITY
+    next_audit_due: 2026-08-30
+    structural_meta: true
+    notes: |
+      No new rule was needed: the five defects were enforcement gaps inside
+      existing Rules #59/#60. Registry schema v3 now binds current_deadline
+      to append-only extension history, compares immutable fields and flipped
+      state against the Git parent, publishes grace warnings as GitHub
+      annotations and job-summary rows, and requires a declared strict or
+      exact-finding ratchet blocking mode. Rule #98 is strict with 73/73
+      entries and zero issues. Rules #47/#49/#83 now block additions and
+      same-count identity churn while preserving honest legacy baselines.
+      The migration from schema v2 is fail-closed and test-covered.
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-07-31T12:00:00Z
+      q1_what_might_lie: |
+        `.github/workflows/test.yml::Rule #60 Advisory Sunset Gate` could show
+        a green job while warning text was buried in raw logs, leading a
+        reviewer to infer that no deadline action was pending. The gate now
+        emits a GitHub annotation and a job-summary row, while
+        `tools/check_advisory_deadline.py::compare_registry_history` prevents
+        the deadline or flipped state from being rewritten to preserve green.
+      q2_what_adversary_exploits: |
+        A contributor could previously edit
+        `docs/system/RULE_ADVISORY_DEADLINES.yaml::flip_to_blocking_by`, delete
+        a flipped entry, or replace one legacy finding with another while
+        leaving only a familiar count in the log. Schema v3 compares the Git
+        parent and the three `--ratchet` gates hash stable finding identities,
+        so these bypasses now produce blocking failures rather than fresh time.
+      q3_what_inspector_assumes: |
+        A DO-178C reviewer examining
+        `docs/system/RULES/_ENFORCEMENT.yaml::rules[60]` assumes configuration
+        management preserves the original transition criterion, its approved
+        extension, and objective evidence that a flipped gate remains
+        blocking. Before this audit there was no change-history test for those
+        assumptions; the v3 provenance checks, migration tests, and live CI
+        invocations now provide that traceable evidence.
+
+  - audit_date: 2026-07-22
+    trigger: user_deep_inspection
+    scope: |
+      Temporal consistency of mutable discriminated frontend state after the
+      operator reproduced a launcher transition that changed launcher_type
+      from tube to free_body while retaining tube-only launcher_config keys.
+      The audit covered the Stage 2.3 selection paths, preview-rail shortcut,
+      localStorage hydration, server-record hydration, TypeScript mirrors,
+      Pydantic discriminator dispatch, and the rule-system gap itself.
+    sessions_analyzed: |
+      web/src/views/stage2/Page23LaunchSetup.vue,
+      web/src/components/wizard/launchers/LaunchPlatformPreviewRail.vue,
+      web/src/stores/useSimulationScenarioStore.ts,
+      web/src/composers/{launcherTypeTransition,missionRecordToDraft}.ts,
+      web/src/types/{mission,rocket}.ts, web/src/api/sim.ts, and
+      py_glue/m13_py/server/{missions,missions_launcher_inner_types}.py.
+    findings_count: 1
+    findings_by_bucket:
+      structural: 0
+      semantic: 0
+      workflow: 1
+      other: 0
+    rules_proposed:
+      - rule_number: 115
+        name: "Discriminator–Payload Transition Closure"
+        gap: |
+          Rules #14/#79 validated a static payload at the boundary and Rule
+          #13 surfaced the resulting 422. Rules #70/#71/#77/#81 governed
+          mutation ordering and concurrency. None governed the internal
+          temporal transition between variants: changing a discriminator had
+          no obligation to delete/map its old variant payload, and stale
+          persisted state had no pre-PATCH hydration requirement.
+        status: founded
+        founded_in_session: J-RULE115.DISCRIMINATOR-TRANSITION-CLOSURE
+    rules_implemented: 2
+    completion_session: J-RULE115.SYSTEM-WIDE-AUDIT
+    next_audit_due: 2026-08-21
+    structural_meta: false
+    notes: |
+      Current mutable scope is fully enforced (2/2): launcher and mission
+      target each have a six-case matrix, shared atomic transition, typed union,
+      local/server hydration repair and fail-closed backend validation. Registry
+      v2 binds the denominator to AST discovery: 26/26 backend candidates are
+      explicitly classified with zero audit debt, and 15 gate tests exercise
+      discovery, raw/direct mutation detection, migration and live smoke.
+      Rule #115 is deliberately not labelled structural-meta; it is a primary
+      state-transition contract and must obey Rule #61 coverage governance.
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-07-22T06:30:00Z
+      q1_what_might_lie: |
+        `web/src/views/stage2/Page23LaunchSetup.vue::loadLauncherValidation`
+        could show that the selected launcher exists in the registry while the
+        in-memory `launchMode` still carried configuration keys from the prior
+        launcher. A green registry check therefore did not mean the mutable
+        discriminator/payload state was transition-valid; the lie became
+        visible only when the next PATCH returned 422.
+      q2_what_adversary_exploits: |
+        A user or script can edit `localStorage['jihad.mission.draft.v1']` and
+        store `launcher_type='free_body'` beside tube-only keys, then reload a
+        page that triggers autosave before Stage 2.3 opens. Without the
+        pre-PATCH repair in `web/src/stores/useSimulationScenarioStore.ts::loadDraft`, the
+        malformed pair repeatedly blocks persistence and can force local/server
+        divergence even though every individual JSON field is syntactically valid.
+      q3_what_inspector_assumes: |
+        A DO-178C reviewer tracing a mode-dependent low-level requirement
+        assumes transition coverage, not only state validation: every A→B and
+        B→A edge, self-transition, recovery from persisted invalid state, and
+        boundary rejection should have objective test evidence. Before Rule
+        #115, `web/src/composers/launcherTypeTransition.ts` had local regression
+        tests but the rule system did not require that transition matrix for
+        future discriminator/payload pairs.
+
+  - audit_date: 2026-07-15
+    trigger: user_deep_inspection
+    scope: |
+      Navigation information-provenance audit after the user identified that
+      an EKF could reset/bootstrap from simulator plant truth and asked why
+      the existing rule system did not reject the pattern in shared sim/flight
+      code.
+    sessions_analyzed: |
+      FlightNavInput and SimSnapshot boundaries, EKF15/EKF22/UKF15/CKF15
+      initialization and failure paths, jihad_core_flight source membership,
+      embedded scheduler and firmware dispatch, navigation SRS, telemetry,
+      and downstream fail-closed tests.
+    findings_count: 3
+    findings_by_bucket:
+      structural: 1
+      semantic: 2
+      workflow: 0
+      other: 0
+    rules_proposed:
+      - rule_number: 112
+        name: "Simulation-Oracle Isolation Discipline"
+        gap: |
+          Rules #6/#101/#108 guarded source classification, pipeline parity,
+          and physical-model consistency, but none classified the epistemic
+          source of estimator inputs or prohibited plant truth from serving as
+          a measurement, initialization source, or hidden recovery oracle.
+        status: founded
+        founded_in_session: J-RULE112.ORACLE-ISOLATION
+    rules_implemented: 1
+    completion_session: J-RULE112.ORACLE-ISOLATION
+    notes: |
+      Founding enforcement is blocking and test-the-tester covered. The audit
+      also found two stale SRS requirements that explicitly prescribed truth
+      initialization; both were corrected and are now scanned by the gate.
+      Rule #61's founding-velocity report remains red for #110/#111/#112 due
+      eight older coverage entries below 50 percent. Rule #112 is not falsely
+      labelled structural-meta to bypass that debt.
+
+  - audit_date: 2026-07-15
+    trigger: user_deep_inspection
+    scope: |
+      Signed-alpha aerodynamic data consumption audit. The user identified
+      that valid negative-alpha rows were accepted and preserved by loaders
+      but unreachable because runtime queried abs(alpha) and reconstructed
+      sign externally. The follow-up question asked why the existing rules
+      missed the class and directed adding a complete preventive rule.
+    sessions_analyzed: |
+      C++ AerodynamicsModel construction/lookup, fleet CSV loaders, signed
+      aero_coeffs and damping_coeffs assets, C++ runtime tests, and Python
+      control-design derivative extraction. Founding evidence includes
+      rocket_canard_single_ba_s CM at Mach 0.8/±20 deg and ZO_n booster Cnq.
+    findings_count: 1
+    findings_by_bucket:
+      structural: 0
+      semantic: 1
+      workflow: 0
+      other: 0
+    rules_proposed:
+      - rule_number: 111
+        name: "Accepted-Domain Consumption Discipline (No Accepted Dead Data)"
+        gap: |
+          Rule #98 proved field-level structural reach and Rule #99 proved
+          field-level behavioral influence. Neither proved that every
+          independently authorable partition inside a compound input was
+          reachable. Positive rows made the table as a whole influential
+          while negative rows remained accepted dead data.
+        status: founded
+        founded_in_session: J-RULE111.ACCEPTED-DOMAIN
+    rules_implemented: 1
+    completion_session: J-RULE111.ACCEPTED-DOMAIN
+    next_audit_due: 2026-08-15
+    structural_meta: false
+    notes: |
+      Rule #111 is a primary behavioral/data-contract rule, not a structural-
+      meta exemption. Enforcement reuses and upgrades the Rule #99 registry
+      and blocking gate (schema v2) with partition contracts, target influence
+      and disjoint non-interference assertions. Founding incident coverage is
+      wired; repository-wide compound-input converse discovery remains an
+      explicit Rule #61 coverage item due 2026-09-15.
+
+  - audit_date: 2026-07-13
+    trigger: user_deep_inspection
+    scope: |
+      Rule-system root-cause audit (J-ATM-UNIFY founding). The user
+      surfaced an architectural gap during the atmosphere/control
+      review, then asked the meta-question sequence:
+        Q1: "لماذا ظهرت هذه الفجوات ما النقص في قواعد النظام" — why did
+            these gaps appear, what is missing in the system's rules?
+        Q2: "اصلح قواعد النظام لكي لا تحدث مثل هذه الفجوة" — fix the
+            system's rules so this class of gap cannot recur.
+      The gap: the flight controller + fin allocator + every design
+      tool schedule/act against a rigid `ρ = 1.225·exp(−h/8500)`
+      formula while the physics flies a pluggable `AtmosphereModel`
+      (US-Std-1976 + 5 MSIS profiles + surface conditions + density
+      offset + thermal faults). One physical quantity (atmospheric
+      density / dynamic pressure) has ≥8 independent representations
+      across subsystems within ONE run, and no rule forced them to
+      converge. Additionally the declared approximation budget in
+      APPROXIMATION_REGISTRY (~5% in [0,30km]) was FALSE above ~15km
+      (real: +31%@20km, +95%@30km) and contradicted a second in-repo
+      doc (GAIN_SCHEDULING_MASTER_PLAN.md:329 said ~30%@20km), yet the
+      contract gate stayed green because it only checks field existence.
+    sessions_analyzed: |
+      Atmosphere/control model-divergence audit (verified against code):
+        core_cpp/include/jihad/gnc/scheduler_air_data.hpp (derive_scheduler_air_data)
+        + py_glue/m13_py/server/controls_design.py::_isa_density
+        + tools/dare_offline_runner.py + propulsion_preview.py
+        + core_cpp/src/gnc/scheduler_deprecation.cpp
+        + core_cpp/src/gnc/allocation.cpp (FinAllocator/BlendedAllocator)
+        + core_cpp/src/design/ballistic_estimator.cpp
+      All share the pattern:
+        plant computes the quantity authoritatively (AtmosphereModel)
+        → a consumer subsystem privately RE-MODELS it with an independent
+          formula (exp(−h/8500))
+        → the aggregate run output still responds to the input via the
+          PHYSICS subsystem (Rule #99 passes on the final trajectory)
+        → the CONTROLLER subsystem is blind to the input (masking)
+        → certification chain still seals.
+      None of the 107 prior rules caught this — it lives at the
+      intersection of #23 (code-helper reuse, not physical-truth),
+      #99 (aggregate-output influence, masked by the physics path),
+      #34/#72 (declare-but-don't-measure the budget), #100 (two code
+      paths, not two subsystems), #101 (sensor→controller, not
+      input-reproducible-on-target).
+    findings_count: 2
+    findings_by_bucket:
+      structural: 1   # cross-subsystem physical-model divergence (F108)
+      semantic:   1   # unvalidated/false approximation budget (F109)
+      workflow:   0
+      other:      0
+    rules_proposed:
+      - rule_number: 108
+        name: "Physical-Truth Single-Source Discipline (structural_meta)"
+        gap: |
+          No rule forced a physical quantity the plant computes
+          authoritatively to be the single source every in-run consumer
+          reads. #23 guards code-helper duplication (not physical-truth
+          duplication); #100 guards same-computation-two-code-paths (not
+          same-quantity-two-subsystems); #99 checks aggregate-output
+          influence (a blind subsystem is masked by a sighted one).
+          #108 composes #23/#99/#100/#101 onto the physical-model axis.
+        status: founded
+        founded_in_session: J-ATM-UNIFY
+      - rule_number: 109
+        name: "Approximation-Budget Validation Discipline (structural_meta)"
+        gap: |
+          #34/#72 mandate DECLARING an approximation's regime + budget
+          but not VALIDATING the budget against the in-repo truth source
+          — even when it exists (AtmosphereModel). The budget became an
+          unverified claim (5% declared, 31% real) while the contract
+          gate greenlit it on field-existence alone. #109 applies Rule
+          #59 "test the claim" to approximation budgets.
+        status: founded
+        founded_in_session: J-ATM-UNIFY
+    rules_implemented: 2
+    completion_session: J-ATM-UNIFY
+    next_audit_due: 2026-08-12
+    structural_meta: true   # Rule #61 exemption — both #108 and #109 sit at a
+                            # higher abstraction level than the rules they
+                            # compose/govern (#23/#99/#100/#101 and #34/#72/#59).
+    notes: |
+      Both #108 and #109 are structural-meta under the same precedent as
+      Rule #87 (which composes the chain link-rules): #108 composes the
+      single-source / influence / convergence / reproducibility rules
+      onto the physical-model axis; #109 is Rule #59 applied to the
+      approximation-budget claims that #34/#72 declare. Neither adds a
+      first-order feature surface with its own wider-sweep backlog — they
+      govern how existing rules are applied. Added to
+      RULE_SCOPE_COVERAGE.yaml::structural_meta_rules = [58, 61, 65, 87,
+      108, 109] at founding time per the Rule #61 self-deadlock exemption.
+
+      Implementation plan: PLANS/ATMOSPHERE_CONTROL_UNIFICATION/
+      00_ATMOSPHERE_CONTROL_UNIFICATION_PLAN.md (7 sessions). Phase 0
+      corrects the false registry regime + adds the #109 budget-validation
+      test; Phases 1-4 unify the model (single source via NavState.air_data
+      + #108 chokepoint); Phase 6 is the merge gate.
+
+      PRE-EXISTING FINDING (not this audit): Rule #106 also trips the
+      Rule #61 founding-velocity gate (founded 2026-07-12). It is either a
+      genuine structural-meta rule needing the same exemption, or needs a
+      RULE_SCOPE_COVERAGE entries block declaring its coverage — left to
+      its owner; flagged here for the next cadence review.
+    release_questions:
+      q1_what_might_lie: |
+        The declared approximation budget on
+        `docs/system/APPROXIMATION_REGISTRY.yaml::scheduler-air-data-isa`
+        ("tracks US Standard 1976 within ~5% in [0,30 km]"). The number
+        is displayed/consumed as if measured, but the real error reaches
+        +31% at 20 km and +95% at 30 km, and a second in-repo doc
+        (GAIN_SCHEDULING_MASTER_PLAN.md:329) already said ~30%@20km. A
+        reviewer reading the registry believes the controller schedules
+        within 5% of the flown atmosphere; it does not.
+      q2_what_adversary_exploits: |
+        An operator selecting a non-default atmosphere via Stage 2.7
+        (`RunRequest.atmosphere_profile_id` → MSIS tropical/solarmax, or
+        `density_offset_frac = +0.10`, or a thermal_layer fault): the
+        physics flies that air but `derive_scheduler_air_data`
+        (scheduler_air_data.hpp) + FinAllocator (allocation.cpp) ignore it
+        and schedule gains/authority against sea-level exp(−h/8500). On
+        hardware the no-pitot vehicle also cannot reproduce a wind-aware
+        truth q̄, so any sim that fed it would be optimistic (Rule #101).
+      q3_what_inspector_assumes: |
+        A DO-178C / certification reviewer assumes that because
+        `tools/check_approximation_contract.py` is green, every declared
+        error budget was measured against its `truth_source`. The gate
+        only verifies the field EXISTS + the file is present (per
+        docs/J-R7-CH1-AUDIT-RETRY-REPORT.md), so a budget whose truth
+        source (`AtmosphereModel::get_properties`) is in-repo but never
+        sampled passes unmeasured — the "green" is over an unverified claim.
+  - audit_date: 2026-06-08
+    trigger: user_deep_inspection
+    scope: |
+      Rule-system root-cause audit (J-RULE-FIX-2026-06-08). The user
+      asked three escalating questions in a single morning:
+        Q1: "حدث الخطة بكل هذا" — update CATALOG_RUNTIME_WIRE_PLAN.md
+            v1.0 → v1.1 with the comprehensive audit findings (14
+            defects across 7 phases).
+        Q2: "هذه فجوات غير عادية نهائيا ما سببها ما القاعدة الخاطئة
+             ما القاعدة الناقصة؟؟؟؟" — these gaps are absolutely not
+            ordinary, what's the cause, what's the wrong rule, what's
+            the missing rule?
+        Q3: "نفذ الاصلاح الكامل لنظام القواعد الاصلاح المذكور" —
+            execute the full rule-system fix as proposed.
+    sessions_analyzed: |
+      14 defects in CATALOG_RUNTIME_WIRE_PLAN.md v1.1 (damping +
+      fin Cl_d/CH_d + roll aero + CA 3D + 5 gain-schedule
+      stash-and-warn controllers + recommended_gnc divergence +
+      recommended_mission divergence + validation.reference_cep_m
+      + capabilities). All 14 share the pattern:
+        catalog/Pydantic field → declared structurally
+        → consumed by ctor structurally (Rule #16 AST-grep passes)
+        → ctor IGNORES the value (stash, default, display-only)
+        → zero output delta when the field varies
+        → certification chain still seals
+      None of the 97 prior rules caught this. The audit identified
+      THREE distinct missing rules, each addressing a different axis
+      of the same blind spot.
+    findings_count: 14
+    findings_by_bucket:
+      structural: 5   # 4 aero CSV columns + 1 gain_schedule consumer chain
+      semantic:   8   # 5 stash-and-warn + 2 recommended divergences + capabilities
+      workflow:   1   # validation.reference_cep_m measured-vs-reference
+      other:      0
+    rules_proposed:
+      - rule_number: 98
+        name: "Catalog Field Reach Discipline"
+        gap: |
+          Rule #16 scope = UI options. Catalog assets (CSV columns,
+          YAML blocks, companion files like gain_table.json) had no
+          equivalent structural rule. The 5 v1.1 aero defects are
+          structural drops at the parser → dataclass → ctor chain
+          for catalog fields, not UI fields.
+        status: founded
+        founded_in_session: J-RULE-FIX-2026-06-08
+      - rule_number: 99
+        name: "Input Influence Verification"
+        gap: |
+          All 97 prior rules verify STRUCTURAL presence ("field is
+          consumed", "schema matches", "manifest hashed"). None
+          verify BEHAVIORAL effect ("varying the field changes the
+          output"). A field can pass every structural rule and still
+          be cosmetic — the 5 Rule #46 stash-and-warn controllers
+          are the canonical instance: `set_schedule` is called, the
+          stash is populated, the warn fires, the manifest seals,
+          and `compute()` ignores it entirely. The 97-rule system
+          had a category-error baked in: it assumed data flow
+          equals data effect.
+        status: founded
+        founded_in_session: J-RULE-FIX-2026-06-08
+      - rule_number: 100
+        name: "Sim Path Convergence Discipline"
+        gap: |
+          The deepest root cause: JIHAD has TWO parallel simulator
+          construction paths (C++ `rocket_simulator_factory.hpp`
+          consumed by `apps/fleet_runner`, Python `_make_aero`
+          consumed by the wizard `/api/runs`). The C++ path reads
+          all catalog tables; the Python path reads a subset. Until
+          this audit, the system had no rule that DETECTED parallel
+          paths consuming different subsets — Rule #23 (Reusability)
+          operates at code level (no copy-paste), not architecture
+          level (no parallel paths). The 14 v1.1 defects are 14
+          different symptoms of this ONE architectural divergence.
+        status: founded
+        founded_in_session: J-RULE-FIX-2026-06-08
+      # Rule #16 strengthening (not a new rule, an existing-rule
+      # extension noted here for audit-trail completeness).
+      - rule_number: 16
+        name: "Runtime Reachability — behavioral-diff coupling clause"
+        gap: |
+          Rule #16 enforcement was AST-grep only. The strengthening
+          adds an explicit coupling note: Rule #16 verifies
+          STRUCTURAL reach, Rule #99 verifies BEHAVIORAL reach.
+          Both required for `audience: operator` fields in DAL ≥ B.
+          The clause documents the existing rule's blind spot and
+          formalizes the structural-vs-behavioral split.
+        status: founded
+        founded_in_session: J-RULE-FIX-2026-06-08
+    rules_implemented: 3   # #98 + #99 + #100 founding in same session
+    completion_session: J-RULE-FIX-2026-06-08
+    release_questions:
+      q1_what_might_lie: |
+        The phrase "comprehensive audit" in CATALOG_RUNTIME_WIRE_PLAN.md
+        v1.1 header (line 5-10) claims 60 files were inspected across 10
+        categories. The actual surface inspected by this session was
+        ~15 files (the 6 founding registry entries + the 4 sim paths +
+        ~5 sibling rule registries). The "60+ ملَفّ" count is a manual
+        recall, not a tool-enumerated audit. A future maintainer reading
+        the v1.1 delta header may assume there is a machine-checkable
+        inventory of which files were inspected — there is not. Rule #38
+        violation lurking: consistency (the registry shape is consistent
+        across 14 entries) was claimed as completeness (all 60 files
+        examined).
+      q2_what_adversary_exploits: |
+        The 90-day advisory grace on Rule #99 (until 2026-09-06) means
+        an operator could deploy a wizard build between today and
+        September that adds new `audience: operator` Pydantic fields
+        with zero differential test, and the gate would only warn
+        (not block). The operator path of least resistance: ship the
+        field via curl/notebook (bypasses Rule #47 UI-input check),
+        sign a manifest that includes the field, then claim the cert
+        pack proves the field "works" — the cert pack will pass every
+        gate except the one that's still advisory. Mitigation: the
+        gate IS reporting issues today (9 pending entries are visible
+        in the CI output), so any auditor running `--report` sees the
+        debt. But automated CI consumers (Bugbot, release-gate scripts)
+        treating non-blocking output as "clean" miss it.
+      q3_what_inspector_assumes: |
+        A DO-178C Level A reviewer assumes IV&V (Independent Verification
+        & Validation) per §6.4.5 — a separate team verifies that every
+        requirement has both a structural trace AND an executable
+        evidence. JIHAD's Rule #99 is the closest thing to executable
+        evidence (the differential test proves the field has measurable
+        effect). But today the registry has 9 pending entries (zero
+        wired). A Level A reviewer expects 100% requirements coverage
+        with executable evidence; JIHAD has 0% for the new rule and
+        relies on the 90-day grace + v1.1 phase closures to converge.
+        Missing practice: mutation testing — proving that the
+        differential tests themselves are sensitive (i.e., if the
+        ctor's parameter is randomly perturbed, the test fails). The
+        Rule #99 gate verifies the differential test exists; it does
+        not verify the test is sensitive enough to catch a
+        single-character regression in the consumer.
+      answered_by: assistant
+      answered_at: 2026-06-08T01:30:00Z
+    notes: |
+      THIS IS THE 18TH-20TH FOUNDING INSTANCE for Rule #58 (Rule
+      System Self-Audit). The 3 rules ship in one session because they
+      are inter-dependent:
+        * #98 alone catches the structural drop (cheap, fast)
+        * #99 alone catches the behavioral lie (expensive, deep)
+        * #100 alone catches the architectural divergence (root cause)
+      Together they form a defense-in-depth ladder for the same blind
+      spot: data flow ≠ data effect ≠ data consistency across paths.
+      The founding session ships: 3 AGENTS.md rule sections + 2 YAML
+      registries + 2 allow-list YAMLs + 2 CI gates + 2 test files
+      (26 tests passing) + CI wire as advisory + this audit entry +
+      RULES_HISTORY.md update + Rule #16 strengthening clause.
+
+  - audit_date: 2026-06-05
+    trigger: user_deep_inspection
+    scope: |
+      G6 architectural inversion + G7 protocol-parity scope gap
+      (J-PIPELINE.G6 + J-PIPELINE.G7) — sixth and seventh gaps
+      surfaced by the user's 2026-06-05 Stage-5 audit cascade.
+
+      G6 (architectural, HIGH) — MissionLockPanel was mounted on
+      `views/stage4/Page45Review.vue` (Stage 4 Simulate Review).
+      AGENTS.md Rule #75 documents the certification chain as
+      `vehicle → mission → gnc → verify → lock → burn`; each link
+      captures the hash of the link before it. The Stage-4 mount
+      fired BEFORE Stage 5 verify could run + sign, so
+      `useVerifyStore().draft.lastAggregateJobId` was always null,
+      `LockSimulationScenarioRequest.verifyJobId` was always omitted, and
+      `LockManifest.verify_pin` was always null. Rule #87
+      `verify_full_chain` at upload time refused every burn unless
+      the operator passed `bypass_chain_check=true`. The three
+      same-day closures (G1 RULE75.VERIFY, G2 STAGE5-UI Sign,
+      G5 audience tagging) added the wiring (TS interface +
+      VerifyJobId in LockSimulationScenarioRequest + Stage 5 sign button)
+      but never moved the mount point — only G6 fixes the chain
+      ORDERING by hosting the panel at a new Page 5.6 Lock.
+
+      G7 (structural blind-spot, HIGH) — `PROTOCOL_RESPONSE_SCOPE.yaml`
+      held 21 entries for `RunResponse` (simulate.run) but ZERO for
+      the verify wire (4 REST endpoints + 4 WS event types).
+      Rule #53 had no guard on the verify boundary; the three
+      same-day closures aligned REST + WS shapes MANUALLY. Fourth
+      founding instance in 24 hours of the SAME scope-blind-spot
+      meta-pattern (F-G 2026-06-04 → G4 2026-06-05 noon → G5
+      2026-06-05 evening → G7 2026-06-05 night). The G7 closure
+      also surfaced a fifth instance: `RunResponse.run_snapshot`
+      (introduced J-PIPELINE.RULE73 for the Stage 4.5
+      RunStaleness banner) was missing from the same registry —
+      the Rule #53 gate found it once it ran fresh after the
+      verify additions.
+    sessions_analyzed: |
+      G6 spans 3 prior same-day closures (RULE75.VERIFY + STAGE5-UI
+      + G2-VERIFY-VALIDATOR) that each added a piece of the verify
+      wire (backend endpoint, TS interface, sign button, lock
+      validator) WITHOUT touching the mount location. The
+      architectural defect was inherited from R7.1.2.UI 2026-04-xx
+      when the panel first landed inline on Page 4.5 (before
+      Rule #75 was even formalised). The three 2026-06-05 closures
+      added the WIRING the panel needed but trusted the existing
+      MOUNT — that trust was misplaced because the wiring made
+      the chain ordering MATTER for the first time.
+
+      G7 is the fourth scope-blind-spot finding the user has
+      surfaced in 24 hours, all following the same shape:
+      registry-driven gate, founded on one surface (simulate.run
+      for Rule #53), never expanded to subsequent surfaces
+      (verify.run + verify.stream landed in Phase 13 without a
+      registry entry). The meta-pattern is now formal: every
+      registry-driven gate needs a Phase-2 `--coverage` mode that
+      auto-detects unregistered surfaces. G4 + G5 already
+      proposed this for Rule #14 + Rule #47; G7 confirms Rule
+      #53 needs the same. The MOCK_DEBT closure entry calls out
+      the THREE-rule shared-helper opportunity (Rule #23) so the
+      next session that lands the helper covers all three at once.
+    findings_count: 2
+    findings_by_bucket:
+      structural: 1   # G7: scope blind spot (4th in 24h)
+      workflow:   1   # G6: architectural mount inversion
+      semantic:   0
+      other:      0
+    rules_proposed:
+      - rule_number: 75
+        name: "Cross-Stage Pin Discipline — verify-link enforcement by MOUNT location"
+        gap: |
+          Rule #75 documents the chain but cannot enforce mount
+          location structurally. The G6 catastrophic was a Vue
+          file hosting the wrong component for ~2 months — no
+          machine-checkable rule catches "the lock panel is on
+          the wrong page". The post-G6 defense is a SOURCE-TEXT
+          regression test (page56_lock.spec.ts) that pins the
+          panel to Page 5.6 + asserts Page 4.5 does NOT host it
+          + checks the warning comment is present. Meta-improvement
+          (deferred): a generic `tools/check_component_mount.py`
+          that walks `MOUNT_REGISTRY.yaml` (which Vue component
+          must mount on which page) would replace the per-component
+          source-text tests with a single registry-driven gate.
+          For now the page56_lock.spec.ts pattern is the canonical
+          guard.
+        status: implemented   # G6 mount moved + 7-test source-text spec
+        notes: |
+          G6 closure ships:
+            1. New `views/stage5/Page56Lock.vue` (slug `lock`,
+               number 5.6, routeName `stage.verify.lock`) hosting
+               the MissionLockPanel post-Page-5.5-sign.
+            2. `VERIFY_PAGES` extended with the `lock` entry (6
+               wizard pages total: 4 suites + review + lock).
+            3. `router/index.ts` verifyWizardChildren mapping
+               extended to 3-way dispatch (review / lock /
+               default-runner).
+            4. `MissionLockPanel.vue` docstring rewritten —
+               mount location changed Stage 4 → Stage 5.6 +
+               summary text changed "Stage 5 — ..." →
+               "Stage 5.6 — ... (Rule #75 chain seal)".
+            5. `Page45Review.vue` removed the MissionLockPanel
+               import + mount + carries explicit warning comment
+               ("Do NOT re-add ... it would re-introduce the
+               inversion") so a casual refactor trips the
+               regression test before re-breaking the chain.
+            6. i18n strings (EN + AR) for the new page +
+               readiness banner + chain explainer.
+            7. 7 source-text tests in `page56_lock.spec.ts`
+               pinning every architectural claim + 6 existing
+               mission_lock_panel.spec.ts tests updated to point
+               at the new mount + 1 Page45 spec updated to drop
+               the mission-lock-stub expectation.
+          vue-tsc 0 errors; 71/71 affected vitests pass.
+
+      - rule_number: 53
+        name: "Cross-Protocol Response Parity — verify wire + by_design extension"
+        gap: |
+          Rule #53's `PROTOCOL_RESPONSE_SCOPE.yaml` was populated
+          surface-by-surface as each was authored (simulate.run
+          first, then the J-R7.RULE53.1 D4-A closure expanded it
+          to cover all 21 RunResponse fields). The verify wire
+          shipped in J-13.1 (Phase 13) + grew the 4 signing fields
+          in J-PIPELINE.RULE75.VERIFY but never registered here.
+          The three 2026-06-05 closures aligned REST + WS shapes
+          MANUALLY across 14 field changes; the gate was silent.
+
+          G7 closure adds 13 entries (4 REST endpoints + 4 WS
+          event types + 4 critical sign fields explicitly
+          cross-checked + the pre-existing run_snapshot gap that
+          surfaced once the gate ran fresh). The gate runs clean
+          on first try after the additions (validation_errors: 0).
+
+          Gate extension: G7 added `by_design: true` as a Rule
+          #53 escape hatch for entries that are scope-restricted
+          by ARCHITECTURE rather than as debt. Pre-G7 every
+          rest_only/ws_only entry required a `parity_target_session`
+          field; that lied about intent for the 5 verify entries
+          where no future session would make them `shared` (the
+          REST creation endpoint, list endpoint, status-poll
+          endpoint, sign endpoint, and the WS connection-ack
+          frame all have no twin by construction). The
+          `by_design: true` flag (with a `rationale` explaining
+          WHY the asymmetry is permanent) bypasses the
+          debt-tracking requirement.
+
+          Meta-improvement (deferred — SHARED with G4 + G5):
+          Rule #53 needs the SAME `--coverage` mode proposed for
+          Rule #14 (G4) and Rule #47 (G5). The shared helper
+          (`tools/_scope_coverage.py`) should walk both:
+            (a) py_glue/m13_py/server/*.py for new endpoint
+                handlers that ship Pydantic response models, and
+            (b) WS handler stubs (`@router.websocket(...)`) that
+                emit `await ws.send_json(...)` without a
+                corresponding registry entry.
+          Tracked in
+          `MOCK_DEBT::rule-53-scope-coverage-meta-improvement-pending`
+          with the cross-reference to G4 + G5 entries.
+        status: implemented   # 13 verify entries + by_design extension
+        notes: |
+          G7 closure ships:
+            1. 13 verify wire entries in
+               `PROTOCOL_RESPONSE_SCOPE.yaml` (4 REST: run +
+               list + status + report + sign / 4 WS event types
+               / 4 explicit sign-field cross-checks).
+            2. 1 pre-existing gap closed: RunResponse.run_snapshot
+               (from J-PIPELINE.RULE73) had no entry; surfaced
+               by the fresh gate run.
+            3. `tools/check_protocol_response_parity.py` extended
+               with `by_design: true` escape hatch (5 verify
+               entries use it; 0 simulate entries do — the
+               distinction is intentional).
+            4. Gate `--check` exits 0: 44 entries total, 0
+               validation errors, 25/25 RunResponse field
+               coverage (was 24/25 pre-fix).
+    rule_system_health:
+      checks_passing: 87   # unchanged — same gates, expanded coverage
+      ci_gates_blocking: 87
+      ci_gates_advisory: 0
+      ci_gates_orphan: 1   # check_input_derived_physics.py (TS scope gap, separate)
+    notes: |
+      G6 + G7 close the 6th and 7th gaps the user surfaced in the
+      Stage 5 audit cascade on 2026-06-05:
+
+        G1 (verify-sign endpoint orphan, catastrophic) — closed
+        G2 (content-blind workflow gate, catastrophic) — closed
+        G3 (run-scope blindness, catastrophic) — OPEN
+        G4 (schema-parity scope blind spot, high) — closed
+        G5 (audience-tags scope blind spot, high) — closed
+        G6 (mount-location architectural inversion, high) — closed
+        G7 (protocol-parity scope blind spot, high) — closed
+
+      The structural classification: G1 + G2 + G3 are wiring
+      defects (the FEATURE was wrong); G4 + G5 + G7 are scope
+      blind spots (the FEATURE was right but the RULE didn't
+      cover it); G6 is uniquely architectural (the RULE existed
+      and was right, but the FILE LAYOUT contradicted it). Six
+      of the seven (all except G3) closed in 12 hours of
+      back-to-back work, all triggered by one user audit of one
+      surface (Stage 5 Verify).
+
+      The dominant meta-pattern is now formal: 4 of the 7
+      findings (F-G + G4 + G5 + G7) share the SAME shape —
+      registry-driven gate, founded on one surface, never
+      expanded to subsequent surfaces, the gate silent for months
+      while the surfaces shipped. The shared-helper `--coverage`
+      mode is now mentioned in THREE separate
+      `*-scope-coverage-meta-improvement-pending` MOCK_DEBT
+      entries (Rule #14 + #47 + #53); Rule #58's own freshness
+      gate suggests collapsing them into ONE session
+      (J-RULE-COVERAGE.SHARED-HELPER) that lands the helper
+      pattern as a Rule #23 reusable so the FOURTH
+      registry-driven gate doesn't repeat the pattern when it
+      lands.
+
+      Bookkeeping note: AGENTS.md update for G6 + G7 deferred
+      to the next session — the file was not present in the
+      working tree during the G6/G7 closure window (the user
+      had moved it between G5 and G6). The closure note in
+      PENDING_PLAN.md + the audit entry here capture the
+      architectural decisions verbatim so the AGENTS.md update
+      can be done in one pass next time the file is staged.
+      MOCK_DEBT entry `agents-md-g6-g7-update-pending` tracks
+      the deferred Scope-section + Rule-75 + Rule-53 paragraphs.
+
+  - audit_date: 2026-06-05
+    trigger: user_deep_inspection
+    scope: |
+      G5 Rule #47 audience-tags scope blind spot
+      (J-PIPELINE.G5-VERIFY-AUDIENCE) — user audit of Stage-5 surface
+      surfaced that the Rule #47 enforcement gate
+      (`tools/check_param_audience.py::EXPLICIT_SCOPE_MODULES`)
+      covered ONLY 6 Python modules (schemas + gnc_config + vehicles +
+      missions + scenarios + burn), authored as "first immediate
+      application" in the founding session 2026-05-22. The Stage-5
+      verify wire (`py_glue/m13_py/server/verify.py`, 8 Pydantic
+      classes, 35 fields) was outside the scope despite being a
+      first-class DAL-B run-time surface that shipped in J-13.1
+      (Phase 13). Three same-day mutations
+      (J-PIPELINE.RULE75.VERIFY + STAGE5-UI + G2-VERIFY-VALIDATOR)
+      added/changed 14 fields with ZERO audience tags because the
+      authoring sessions never tripped the gate — verified by grep:
+      0 `verify` matches in `EXPLICIT_SCOPE_MODULES`.
+
+      The user's audit explicitly cited the 5 untagged fields:
+      `VerifyRunRequest.{vehicle_id, mission_id, rocket_id, suites}`
+      + `VerifySignRequest.summary`. The wider sweep done in this
+      closure surfaced the same gap on 4 other DAL-A surfaces
+      (cert_pack + approvals + mission_file + hardware) — none of
+      which had a single audience tag despite all 4 being
+      certification-chain endpoints.
+    sessions_analyzed: |
+      Three back-to-back verify-wire closures on 2026-06-05
+      (RULE75.VERIFY + STAGE5-UI + G2-VERIFY-VALIDATOR) burned
+      through Pydantic mutations 3 times in 8 hours without the
+      audience tag gate firing. The pattern is identical to the G4
+      pattern (cross-language schema parity gate had the same
+      Stage-5 blind spot) and the F-G pattern from 2026-06-04
+      (input-derived physics gate had a TS composer blind spot).
+
+      THIRD founding instance in 24 hours of the SAME meta-pattern:
+      the rule EXISTS, the violation IS the kind the rule forbids,
+      but the gate's scope was drawn one folder shy of where the
+      violation could live. F-G (2026-06-04 amber), G4 (2026-06-05
+      noon), G5 (2026-06-05 evening) — all 3 closed by manually
+      widening the scope + opening a meta-improvement debt for the
+      auto-detection that should have caught the gap upstream.
+    findings_count: 1
+    findings_by_bucket:
+      structural: 1   # G5: Rule #47 scope blind spot for verify.py + 4 wider DAL-A surfaces
+      semantic:   0
+      workflow:   0
+      other:      0
+    rules_proposed:
+      - rule_number: 47
+        name: "UI Exposure Discipline — verify.py + 4 DAL-A scope addition"
+        gap: |
+          Rule #47's `EXPLICIT_SCOPE_MODULES` was populated as a
+          tuple of 6 module names in the founding session
+          (2026-05-22). The comment in the file explicitly says
+          "conservative on purpose" and "new `*_overrides.py`
+          modules are auto-discovered below" — but the conservative
+          choice meant every DAL-B surface added AFTER the founding
+          session (Phase 13 verify, Phase 6 hardware HIL, Phase 8
+          cert_pack, J-R7.RULE50.1 approvals back-end mirror,
+          mission_file lock artifact) shipped untagged.
+
+          G5 closure adds 5 entries to the scope tuple
+          (verify + cert_pack + approvals + mission_file + hardware)
+          + tags 245 fields across them (verify=35 operator,
+          cert_pack=46 operator+1 expert, approvals=27 operator,
+          mission_file=72 operator+4 expert, hardware=64 operator).
+          5 EXPERT_PARAMS.yaml entries added for the cert_pack
+          fixed_timestamp + the MheSettings inner fields. The gate
+          runs all 18 unit tests clean + 0 untagged + 0
+          expert-no-doc + 0 expert-no-registry violations in the
+          new scope.
+
+          Meta-improvement (deferred): Rule #47 needs the SAME
+          `--coverage` mode proposed for Rule #14 in G4 — walk
+          `py_glue/m13_py/server/*.py`, parse `class X(BaseModel):`
+          / `class X(_AliasModel):`, subtract the classes whose
+          parent module appears in EXPLICIT_SCOPE_MODULES, report
+          the remainder as "DAL-≥-B surfaces without Rule #47
+          coverage". Without that, the NEXT Phase that lands a new
+          server module (e.g. when `playground.py` grows
+          operator-tunable Pydantic, or when Phase 14 lands
+          `signal_processing.py`) will repeat the same blind-spot
+          pattern. Tracked in
+          `MOCK_DEBT::rule-47-scope-coverage-meta-improvement-pending`
+          with pending_session J-RULE-47.SCOPE-COVERAGE.
+
+          Tier-2 wider sweep (8 DAL-B modules: acceptance, nav,
+          launchers, parameters, mission_build, mission_runner,
+          mission, validate) tracked in
+          `MOCK_DEBT::rule-47-tier-2-wider-sweep-pending` with
+          pending_session J-RULE-47.TIER-2.
+        status: implemented   # for the 5 G5 founding modules
+        notes: |
+          The fix shipped in one session (~2.5 hours actual vs ~2h
+          estimate for option 2):
+            1. 5 modules appended to EXPLICIT_SCOPE_MODULES with
+               descriptive comments citing the G5 founding + the
+               same-day mutation cascade.
+            2. 245 audience tags added across the 5 modules.
+               Convention: response/request fields → operator
+               (the UI renders them; matches schemas.py 544
+               operator vs 43 expert pattern). MheSettings →
+               expert (Phase-12 batch-only). cert_pack
+               fixed_timestamp → expert (CI/reproducibility only).
+            3. 5 EXPERT_PARAMS.yaml entries added with full
+               Consumer: documentation + pydantic_path + dal +
+               rationale.
+            4. AGENTS.md Rule #47 Scope section updated: 5 new
+               bullets + a "Scope blind spot (G5 discovery)"
+               paragraph cross-referencing F-G + G4 (the 3rd
+               founding instance in 24h).
+            5. MOCK_DEBT closure entry + Tier-2 wider-sweep
+               deferred entry + meta-improvement entry.
+            6. PENDING_PLAN.md closure note.
+
+          Gate runs clean on first try:
+            verify: 0 untagged 0 expert-no-doc 0 expert-no-reg
+            cert_pack: 0 untagged 0 expert-no-doc 0 expert-no-reg
+            approvals: 0 untagged 0 expert-no-doc 0 expert-no-reg
+            mission_file: 0 untagged 0 expert-no-doc 0 expert-no-reg
+            hardware: 0 untagged 0 expert-no-doc 0 expert-no-reg
+
+          The 244 remaining `operator-no-ui` violations across the
+          5 modules are tracked separately — they need
+          UI_RUNTIME_REACH.yaml entries to bind each operator
+          field to its Vue input. That work is intentionally
+          scope-separate (it's UI wiring, not audience tagging)
+          and tracked in:
+            - verify path: G3 (J-PIPELINE.G3-VERIFY-RUN-SCOPE)
+            - other 4 modules: J-RULE-47.WIDER-UI-REACH
+    rule_system_health:
+      checks_passing: 87   # unchanged — same 87 CI gates
+      ci_gates_blocking: 87
+      ci_gates_advisory: 0
+      ci_gates_orphan: 1   # check_input_derived_physics.py (TS scope gap, separate)
+    notes: |
+      G5 closes the 5th gap the user surfaced in the Stage 5 audit
+      cascade on 2026-06-05: G1 (verify-sign endpoint orphan,
+      catastrophic), G2 (content-blind workflow gate,
+      catastrophic), G3 (run-scope blindness, catastrophic, still
+      open), G4 (schema-parity gate blind spot, high), G5 (audience
+      tags gate blind spot, high). The 5 are not independent — they
+      share a meta-pattern: the user's deep audit of a single
+      surface revealed multiple INDEPENDENT rule-system gaps,
+      each of which would have been a separate finding had the
+      audit not been so thorough.
+
+      The most important meta-lesson from G5 specifically: when a
+      registry-driven gate (`SCHEMA_PAIRS` for Rule #14,
+      `EXPLICIT_SCOPE_MODULES` for Rule #47) is populated
+      MANUALLY at founding time, the registry becomes a frozen
+      snapshot of the codebase at THAT moment. Every surface added
+      AFTER the founding session needs explicit registration that
+      the author may or may not perform. Both Rule #14 (G4) and
+      Rule #47 (G5) repeated this pattern in the same day. The
+      Phase-2 fix for both (the proposed `--coverage` mode) is
+      the same code shape: walk the canonical surface folder,
+      diff against the registry, report the unregistered.
+
+      The meta-improvement should land as a SHARED HELPER (Rule
+      #23) used by both Rule #14 and Rule #47 gates, not as two
+      copy-pasted implementations — otherwise we ship a third
+      drift hazard the moment we add a 3rd registry-driven gate.
+
+  - audit_date: 2026-06-05
+    trigger: user_deep_inspection
+    scope: |
+      G4 schema-drift potential (J-PIPELINE.G4-VERIFY-SCHEMA-PARITY) —
+      user-driven inspection of the verify wire boundary surfaced
+      that the Rule #14 schema parity gate (`SCHEMA_PAIRS`) had ZERO
+      entries for `py_glue/m13_py/server/verify.py`. The 8 Pydantic
+      classes (SuiteIssue, SuiteReport, VerifyRunRequest,
+      VerifyJobStatus, VerifyJobReport, VerifyJobsListOut,
+      VerifyJobCreatedOut, VerifySignRequest) all had matching TS
+      interfaces in `api/verify.ts` aligned MANUALLY through 3
+      same-day closures (J-PIPELINE.RULE75.VERIFY +
+      J-PIPELINE.STAGE5-UI + J-PIPELINE.G2-VERIFY-VALIDATOR), but no
+      CI gate guarded the alignment.
+
+      Initial user evidence claimed the TS interface was missing the
+      4 signing fields — that claim was based on pre-G1 state. G1
+      closure (J-PIPELINE.STAGE5-UI, 2026-06-05 morning) added them
+      manually + `vue-tsc --noEmit` was clean post-G1. The REAL gap
+      surfaced by the user was the SECOND claim: 0 `verify` matches
+      in `tools/check_ts_python_schema_parity.py` (verified by
+      grep). The shapes were coincidentally aligned today; any
+      future Pydantic mutation would have drifted silently.
+    sessions_analyzed: |
+      The 3 same-day verify wire mutations (RULE75.VERIFY +
+      STAGE5-UI + G2-VERIFY-VALIDATOR) burned through TS↔Python
+      alignment 3 times in 8 hours. The user's audit asked "where's
+      the CI gate that catches the 4th change?" — answer: there
+      isn't one, because verify.py was outside Rule #14's scope.
+
+      This is the second instance in 24 hours of the SAME meta-pattern
+      that F-G discovery surfaced for Rule #37 yesterday: a rule
+      EXISTS, the violation IS the kind the rule forbids, but the
+      gate's scope was drawn one folder shy of where the violation
+      could live (F-G: TS composers outside Rule #37 scope; G4:
+      verify.py outside Rule #14 scope).
+    findings_count: 1
+    findings_by_bucket:
+      structural: 1   # G4: schema parity gate scope blind spot for verify.py
+      semantic:   0
+      workflow:   0
+      other:      0
+    rules_proposed:
+      - rule_number: 14
+        name: "Cross-Language Schema Parity — verify.py scope addition"
+        gap: |
+          Rule #14's `SCHEMA_PAIRS` registry was populated
+          incrementally per surface as each was authored
+          (vehicles.py + missions.py first, then _provenance.py +
+          gnc_config.py + rockets.py + schemas.py over subsequent
+          months). The Verify wire surface was added in J-13.1
+          (Phase 13) but never registered — the gate has been blind
+          to it from day one. 3 same-day mutations
+          (J-PIPELINE.RULE75.VERIFY + STAGE5-UI + G2) added/changed
+          14 fields across the 8 Pydantic classes; only manual
+          discipline kept the TS interfaces aligned.
+
+          G4 closure adds 8 entries verbatim (SuiteIssue +
+          SuiteReport + VerifyRunRequest + VerifyJobStatus +
+          VerifyJobReport + VerifyJobsListOut↔VerifyJobsList +
+          VerifyJobCreatedOut↔VerifyJobCreated + VerifySignRequest)
+          to SCHEMA_PAIRS. The gate runs 45 pairs (up from 37),
+          all green on the first run — the manual alignment held.
+
+          Meta-improvement (deferred): Rule #14 needs an entry in
+          `RULE_SCOPE_COVERAGE.yaml` (the Rule #61 registry) so the
+          NEXT new wire surface is automatically flagged as
+          "coverage pending" before it can ship. Without that, the
+          NEXT wire surface (e.g. when `hardware.py` or
+          `validate.py` grow Pydantic models) will repeat the same
+          blind-spot pattern. Tracked in
+          `MOCK_DEBT::rule-14-scope-coverage-meta-improvement-pending`
+          with pending_session J-RULE-14.SCOPE-COVERAGE.
+        status: implemented   # for the verify.py scope itself
+        notes: |
+          The fix shipped in one session (~30 minutes actual):
+            1. 8 SchemaPair entries appended to SCHEMA_PAIRS in
+               tools/check_ts_python_schema_parity.py with
+               descriptive comments citing the G4 founding + the
+               2 name-mismatch handling.
+            2. Gate runs green on first try (no drift) — the 3
+               same-day closures had kept the shapes aligned
+               coincidentally.
+            3. AGENTS.md Rule #14 Scope section updated.
+            4. MOCK_DEBT closure entry + meta-improvement entry.
+            5. PENDING_PLAN.md closure note.
+
+          The closure scope is intentionally narrow: register the
+          existing alignment + let the gate enforce future
+          alignment. No data corruption to fix today; the
+          structural defense ships now to prevent the 18-bugs
+          scenario that founded Rule #14 in May 2026.
+    rule_system_health:
+      checks_passing: 87   # unchanged — same 87 CI gates; Rule #14 widened scope
+      ci_gates_blocking: 87
+      ci_gates_advisory: 0
+      ci_gates_orphan: 1   # check_input_derived_physics.py (TS scope gap, unrelated)
+    notes: |
+      G4 is the 4th catastrophic-or-near-catastrophic gap the user
+      surfaced in Stage 5 during 2026-06-05 (after G1 cryptographic
+      sign missing, G2 content-blind workflow gate, G3 run-scope
+      blindness still open). All 4 share the same root cause: a
+      single user-driven inspection of a single page (Page 5.5)
+      revealed 4 independent rule-system gaps, each of which would
+      have been catastrophic on its own. The aggregate lesson is
+      that depth of inspection on ANY surface tends to find rule
+      coverage gaps that registry-driven CI cannot find on its own.
+
+      G4 specifically validates Rule #58's cadence: had the
+      monthly self-audit been run on 2026-06-04 (after Rule #50
+      founding) it would have noticed that 8 Pydantic classes in
+      verify.py existed without SCHEMA_PAIRS entries. The pattern
+      is detectable by tooling: iterate every `*.py` in
+      `py_glue/m13_py/server/`, list `class X(BaseModel):` /
+      `class X(_AliasModel):` declarations, subtract the names
+      that appear in SCHEMA_PAIRS or IGNORED_PYTHON_CLASSES,
+      report the remainder. The deferred meta-improvement under
+      `MOCK_DEBT::rule-14-scope-coverage-meta-improvement-pending`
+      will add exactly that probe.
+
+  - audit_date: 2026-06-05
+    trigger: user_deep_inspection
+    scope: |
+      G2 catastrophic closure (J-PIPELINE.G2-VERIFY-VALIDATOR) —
+      user-driven deep inspection of Page 5.5 (Stage 5 Verify Review)
+      surfaced that the ApprovalGate was mounted WITHOUT a
+      `:validator` prop. Audit chain on a single
+      `<ApprovalGate stage-id="verify" :payload="verify.draft" ...>`
+      mount surfaced:
+        * The page's `canSign` formula was content-blind
+          (accessible && acknowledged && payloadHash && true).
+        * The default unconditional pass meant an operator who
+          opened Page 5.5 directly, with all 4 suites at status='idle',
+          could approve the audit row by ticking "I have read it"
+          and clicking "Sign & continue". The audit chain captured
+          `verify approved by operator-X` over a payload of 4 idle
+          suites; the reviewer reading the audit months later would
+          trust the row; the verify had never actually run.
+        * Catastrophic gap because the audit chain is what DO-178C
+          §11.13 reviewers READ; the cryptographic G1 sign
+          (J-PIPELINE.STAGE5-UI, closed earlier 2026-06-05) protects
+          the Rule #75 chain link the MACHINE checks at upload, but
+          a corrupted G2 audit row reaches the HUMAN reviewer first.
+    sessions_analyzed: |
+      J-PIPELINE.STAGE5-UI (2026-06-05 morning) closed G1 — the
+      cryptographic sign that produces the Rule #75 verify_pin. The
+      user-driven G2 inspection immediately after asked the matching
+      question for the soft-approval path: "the gate exists for the
+      audit chain too; does IT check anything?". Answer: no. The
+      WORKFLOW_GATE_REGISTRY.yaml entry had been documented as
+      `status: pending_implementation` since 2026-06-04 (Rule #50
+      founding); the validator was promised at
+      `web/src/lib/verifySignOffValidator.ts::validateVerifySignOff`
+      but never built. The registry tracked the gap; no CI gate
+      forced the implementation to land.
+    findings_count: 1
+    findings_by_bucket:
+      structural: 0
+      semantic:   0
+      workflow:   1   # G2: ApprovalGate(stage="verify") signs idle-suite audit rows
+      other:      0
+    rules_proposed:
+      - rule_number: 50
+        name: "Workflow Gate Content-Awareness — verify stage closure"
+        gap: |
+          Rule #50 was founded 2026-06-04 (J-R7.RULE50.1 D5 closure)
+          and applied to the simulate stage. The verify stage was
+          left tracked-but-not-implemented under
+          `MOCK_DEBT::workflow_gate_content_debt::approval-gate-content-blind`
+          with `pending_session: J-R7.RULE50.2`. The G2 user
+          discovery prompted the closure under the new session id
+          J-PIPELINE.G2-VERIFY-VALIDATOR (which fits the
+          PIPELINE_INTEGRITY_CLOSURE_PLAN naming convention started
+          2026-06-05 morning with G1).
+
+          Closure shipped end-to-end in one session via the same
+          six-layer pattern as simulate:
+            (1) `isVerifyReportSignable` in workflowGateValidator.ts
+            (2) 13 TS unit tests
+            (3) Page55Review.vue `:validator` wire + comment block
+            (4) 3 source-text contract tests
+            (5) `_check_verify_signable` in approvals.py + submit()
+                dispatch with reject-audit row
+            (6) 19 backend tests (12 unit + 7 wire-level)
+          Total: 35 new tests, all passing. Rule #14 cross-language
+          parity verified by paired branch matrices.
+        status: implemented
+        notes: |
+          The validator's 4-ladder rejection (aggregate-run +
+          aggregate-pass + per-suite + Rule #75 chain-link
+          `lastSignedHash`) explicitly couples G2 to G1: the soft
+          audit-row approval cannot fire without the cryptographic
+          sign-verify-report having already produced the Rule #75
+          chain link. This is the cleanest possible defense-in-depth
+          — the operator can't waste an audit row on a chain that
+          Rule #87 verify_full_chain would refuse downstream.
+
+          One business rule from the registry remains deferred:
+          "fleet acceptance dashboard: 0 rockets in 'fail' status".
+          Requires async I/O the validator can't perform. Tracked
+          in MOCK_DEBT::workflow_gate_content_debt::verify-fleet-acceptance-check-pending
+          with pending_session J-PIPELINE.G2-FLEET-CHECK (~4h).
+    rule_system_health:
+      checks_passing: 87  # unchanged — no new CI gate added, only Rule #50 scope widening
+      ci_gates_blocking: 87
+      ci_gates_advisory: 0
+      ci_gates_orphan: 1   # check_input_derived_physics.py (TS scope gap, unrelated)
+    notes: |
+      G2 is the second of two catastrophic gaps the user surfaced in
+      Stage 5 on the same day (G1: cryptographic sign missing,
+      closed J-PIPELINE.STAGE5-UI 2026-06-05 morning; G2: content-blind
+      ApprovalGate, closed J-PIPELINE.G2-VERIFY-VALIDATOR 2026-06-05
+      afternoon). Both followed the same rule-system pattern: the
+      backend contract was complete (verify.py::sign_verify_report
+      for G1, approvals.py::submit for G2) but the UI/validator wire
+      that activated the contract was missing.
+
+      The shared anti-pattern: a `pending_implementation` entry in a
+      registry doesn't have teeth unless a CI gate forces the
+      implementation to land. WORKFLOW_GATE_REGISTRY.yaml caught the
+      verify gate gap and documented exactly what validator was
+      needed, but the entry sat in `pending` from 2026-06-04 to
+      2026-06-05 with no advisory deadline (Rule #60 doesn't cover
+      registry entries, only advisory CI gates). A future
+      meta-improvement: extend Rule #60 (advisory sunset) to include
+      `status: pending_implementation` registry entries with their
+      own deadline + release-gate blocker.
+
+  - audit_date: 2026-06-05
+    trigger: user_deep_inspection
+    scope: |
+      F-G discovery (J-F-G.1) — user-driven deep inspection of the
+      wizard's Stage 1.2 Range badge for Qabthah1. Audit chain (the
+      user asked the SAME question three times, each at greater
+      depth):
+        Q1: "هل المدى هنا صحيح" — is the displayed 2.9 km right?
+        Q2: "هل يتم حسابه من ديناميكا الصاروخ وهل الحسابات صحيحة؟"
+            — is it dynamics-derived, and is the math right?
+        Q3: "نفذ بشكل كامل واخبرني لماذا هذه الفجوة هل قواعد النظام
+             لا تغطيها؟؟؟" — execute the fix AND tell me why the
+             rule system missed it.
+    sessions_analyzed: |
+      F-5 closure (J-F5.ESTIMATE-VS-ENVELOPE, 2026-06-05 morning)
+      surfaced the 2.9 km vs 4.5 km envelope disclosure. The deeper
+      inspection asked a different question: how is the 2.9 km
+      actually computed, and does its derivation honor Rule #37
+      (Input-Derived Physics)?
+    findings_count: 1
+    findings_by_bucket:
+      structural: 0
+      semantic:   1   # F-G: family-constant L/D = 0.8 ignored fin/wing/body geometry
+      workflow:   0
+      other:      0
+    rules_proposed:
+      - rule_number: 37
+        name: "Input-Derived Physics — scope expansion to web/src/composers/"
+        gap: |
+          The existing Rule #37 CI gate
+          (`tools/check_input_derived_physics.py`) scopes
+          `core_cpp/src/{mission,gnc,dynamics,nav,estimator,sim,design,control}/`
+          + `py_glue/m13_py/server/`. The wizard's TS composer layer
+          (`web/src/composers/`) is a blind spot: hardcoded physics
+          coefficients there (the founding offender:
+          `LIFT_TO_DRAG_BY_FAMILY[family]` in
+          `familyDesignProfile.ts:215`) escape enforcement entirely.
+          Rule #37 needs a scope expansion to cover TS files that
+          contribute physical scalars consumed by operator-facing
+          UI surfaces — or a new sibling rule for the TS layer.
+        status: deferred  # scope-expansion gate is its own session
+        notes: |
+          F-G closure (J-F-G.1, this session) lands the per-spec
+          `derive_trim_ld` helper + WASM binding + Range badge wire
+          + Rule #34 APPROXIMATION_REGISTRY entry — closes the
+          IMMEDIATE Rule #37 violation. The CI gate that prevents
+          REGRESSION (a future TS hardcoded-physics constant
+          escaping the same way) is the deferred sibling work
+          tracked under `MOCK_DEBT::rule-37-ts-composer-scope`
+          + future session J-RULE-37.TS-SCOPE-EXPANSION.
+    rule_system_health:
+      checks_passing: 87  # 86 prior + the new trim_ld helper joins the design library
+      ci_gates_blocking: 87
+      ci_gates_advisory: 0
+      ci_gates_orphan: 1   # check_input_derived_physics.py (TS scope gap)
+    notes: |
+      F-G demonstrates the Rule #58 cadence's value: a high-level
+      user question ("is the math right?") on a single badge surfaced
+      a class-wide scope gap in Rule #37 that 84 prior rules + 87
+      CI gates had not caught. The lesson is converse to D6 (which
+      revealed a new pattern needing its OWN rule): here the rule
+      EXISTS, the violation IS the kind Rule #37 forbids, but the
+      gate's scope was drawn one folder shy of where the violation
+      could live.
+
+      This is a structural-meta finding (Rule #61): every founding
+      rule has a scope decision. Rule #37 founders (J-R7.40.x)
+      drew the line at "physics-bearing code" but operationally
+      this meant "physics in the languages the build pipeline
+      compiles (C++ + Python)", missing that the wizard's TS layer
+      ALSO holds physics constants that drive operator decisions.
+
+      Proposed action: open J-RULE-37.TS-SCOPE-EXPANSION to extend
+      the gate scope to `web/src/composers/*.ts` + `web/src/lib/*.ts`
+      with an allow-list for legitimate UI constants (color
+      palettes, layout thresholds, animation timings) and a
+      block-list for physical scalar lookups (L/D, Cd, thrust
+      coefficients, fin sizing rules).
+
+  - audit_date: 2026-06-04
+    trigger: user_deep_inspection
+    scope: |
+      Stage 4 (/stage/simulate) — full deep inspection across 7
+      depths: KPI extraction correctness, temporal coherence,
+      statistical validity (MC + Compare), WS↔REST divergence,
+      ApprovalGate audit chain, quaternion convention parity,
+      Cesium/Plotly/Cinema limits. Driven by user prompt: "ما هذا
+      الفحص التافه اريد فحص من ذلك النوع الذي حتى قواعدك لن تستطيع
+      فعله" + "ما الفجوة في القواعد حتى لم يتم الفحص بهذا المستوى".
+    sessions_analyzed: |
+      Last ~250 sessions (R7.x + J-* series) covering Stage 4 plus
+      the supporting infrastructure (useSimStore, sim.ts wire,
+      Pydantic schemas, ApprovalGate, MissionLockPanel, Cesium /
+      Plotly / Cinema renderers).
+    findings_count: 28
+    findings_by_bucket:
+      structural: 4   # M1 autothrottle, M6 WS sidecar, M8 4 orphan reports, M9 Compare scope
+      semantic:   10  # C3 maxG, C4 max_q, M4 CEP=median, M2 corr rng, D1-A apogee,
+                      # D1-E alt clamp, D7-A divide-by-zero, D7-B equirect drift,
+                      # D7-D no cap, mod14 flight_time semantics
+      workflow:   8   # C1 ApprovalGate blind, C2 phase enum reversed, M5 Compare
+                      # single-trial, M7 IMPACT pin for apex, mod1-3 clamp/scrubber/lockout
+      other:      6   # mod4-6 + mod10-12 (yaml extension, a11y, edge polish)
+    rules_proposed:
+      - rule_number: 50
+        name: Workflow Gate Content-Awareness
+        gap: workflow (covers C1)
+        status: implemented
+      - rule_number: 51
+        name: Physical KPI Truth-vs-Derivation
+        gap: semantic (covers C3, C4, D1-A, D1-E, M7)
+        status: implemented
+      - rule_number: 52
+        name: Enum Cross-Language Codegen
+        gap: structural + workflow (covers C2)
+        status: implemented
+      - rule_number: 53
+        name: Cross-Protocol Response Parity
+        gap: structural (covers M6)
+        status: implemented
+      - rule_number: 54
+        name: KPI Industry-Standard Formula
+        gap: semantic (covers M4)
+        status: implemented
+      - rule_number: 55
+        name: Wire-Helper Field Completeness
+        gap: structural (covers M1)
+        status: implemented
+      - rule_number: 56
+        name: Label Semantic Conditional
+        gap: workflow (covers M5, M7, partial C2)
+        status: implemented
+      - rule_number: 57
+        name: Frontend Helper Adversarial
+        gap: semantic + structural (covers M2, D7-A, D7-D)
+        status: implemented
+      - rule_number: 58
+        name: Rule-System Self-Audit (meta)
+        gap: meta — closes the recursive blind spot
+        status: implemented
+    rules_implemented: 9
+    completion_session: J-RULE-AUDIT-2026-06-04
+    next_audit_due: 2026-07-04
+    notes: |
+      Root cause: 49 prior rules all founded reactively after
+      structural defects. The semantic bucket (10 defects this audit)
+      and the workflow bucket (8 defects) had ZERO rules covering
+      them because the CI never failed on those defect classes —
+      they pass type checks, produce finite numbers, and complete
+      workflows successfully while being conceptually wrong.
+
+      The meta-fix (Rule #58) institutionalises the proactive audit
+      so the rule system itself stays honest about its blind spots.
+
+  - audit_date: 2026-06-04
+    trigger: user_deep_inspection
+    scope: |
+      The rule system itself — recursive meta-audit. Triggered by
+      user prompt: «ما الفجوات في القواعد هناك ضعف» («what are the
+      gaps, there's weakness») after the morning's deep-inspection
+      audit on /stage/vehicle revealed 13 trust/integrity/cognitive
+      gaps that no rule catches.
+
+      Audited the 58-rule system across 7 axes:
+        1. CI gate test coverage (Rule #29 essential #2 applied to gates themselves)
+        2. Advisory rule enforcement state (blocking vs --report)
+        3. Universal scope (founding-instance vs full coverage)
+        4. Registry taxonomy governance (kind/status enum drift)
+        5. DAL D coverage (operator-facing surfaces)
+        6. Cross-language parity (TS↔Python only, 5 other boundaries unguarded)
+        7. Audit cadence enforcement (Rule #58 advisory, not blocking)
+    sessions_analyzed: |
+      The 58 rules themselves + 80 tools/check_*.py CI gates +
+      .github/workflows/test.yml enforcement state + MOCK_DEBT.yaml
+      taxonomy + AGENTS.md DAL coverage counts.
+    findings_count: 13
+    findings_by_bucket:
+      structural: 6   # W1 (81% gates no tests), W2 (12 advisory rules),
+                      # W3 (Rule #50 at 1/8 stages), W4 (60+ kind values),
+                      # W6 (cross-language gaps), W11 (catalog tampering)
+      semantic:   3   # W5 (DAL D blind), W12 (trust boundary blind),
+                      # W7 (overlap matrix undocumented)
+      workflow:   4   # W8 (reactive founding), W9 (no exit criteria),
+                      # W10 (doc drift), W13 (numbering management)
+    rules_proposed:
+      - rule_number: 59
+        name: Test-the-Tester Discipline
+        gap: structural (covers W1 — 65/80 gates orphan)
+        status: implemented
+      - rule_number: 60
+        name: Advisory Sunset Discipline
+        gap: workflow (covers W2 — 12 advisory rules permanent)
+        status: implemented
+      - rule_number: 61
+        name: Universal Scope Discipline
+        gap: workflow (covers W3 — Rule #50 at 1/8 stages)
+        status: implemented
+      - rule_number: 62
+        name: Registry Taxonomy Governance
+        gap: structural (covers W4 — 60+ kind values in MOCK_DEBT)
+        status: implemented
+      - rule_number: 63
+        name: DAL D Coverage Extension
+        gap: semantic (covers W5 — operator-facing surfaces blind)
+        status: implemented
+      - rule_number: 64
+        name: Cross-Language Parity Universal
+        gap: structural (covers W6 — 4 of 6 boundaries unguarded)
+        status: implemented
+      - rule_number: 65
+        name: Proactive Audit Cadence Enforcement
+        gap: workflow (covers W8/W9/W10 — Rule #58 has teeth)
+        status: implemented
+    rules_implemented: 7
+    completion_session: J-R7.RULE-SYSTEM-PHASE1
+    next_audit_due: 2026-07-04
+    notes: |
+      META-RECURSIVE meta-fix. The 49-rule audit on 2026-06-04
+      (entry above) discovered that the rules cover code but not
+      themselves. THIS audit applies the same lens to the rule
+      system itself.
+
+      The 13 weaknesses cluster into the same 3 buckets the prior
+      audit defined:
+        * 6 structural — gates without tests, registries without enums,
+          cross-language parity gaps. These have machine-checkable fixes.
+        * 3 semantic — DAL D blind spot, trust-boundary blind spot,
+          overlap matrix undocumented. These need rules + judgment.
+        * 4 workflow — reactive founding, no exit criteria, doc drift,
+          numbering management. These need governance discipline.
+
+      The pattern recurses: every rule layer has its own blind spots.
+      Rule #65 (proactive audit cadence) is the recursive solution —
+      it ensures the audit itself runs on a deterministic schedule
+      so the next layer of blind spots gets caught proactively, not
+      reactively.
+
+      PHASE 1 closes: Rules #59, #60, #61, #62, #63, #64, #65 founded
+      in AGENTS.md + 3 registries (RULE_ADVISORY_DEADLINES.yaml,
+      RULE_SCOPE_COVERAGE.yaml, GATE_TEST_EXEMPTIONS.yaml) + 1 tool
+      (check_gate_test_coverage.py) + 10 tests (self-proving Rule #59
+      on itself — meta-recursive proof of concept).
+
+      PHASE 2 deferred (J-R7.RULE-SYSTEM-PHASE2):
+        * tools/check_advisory_deadline.py (Rule #60 enforcement)
+        * tools/check_universal_rule_scope.py (Rule #61)
+        * tools/check_registry_taxonomy.py (Rule #62)
+        * tools/check_dal_d_coverage.py (Rule #63)
+        * tools/check_cross_language_matrix.py (Rule #64)
+        * CROSS_LANGUAGE_PARITY_MATRIX.yaml registry (Rule #64)
+        * Flip Rule #58 gate to blocking (Rule #65)
+
+      PHASE 3 deferred (J-R7.RULE59.BACKFILL.{1..5}):
+        * Write the 65 missing test_check_*.py files for legacy gates,
+          5 sessions × ~13 gates each.
+
+  - audit_date: 2026-06-05
+    trigger: user_deep_inspection
+    scope: |
+      Pipeline integrity (Stage 1 → 8 certification chain) — full
+      depth dual inspection (user + assistant). Driven by user prompt:
+      «هَل تَأَكَّدَ أَنّ ما تَمَّ ضَبطه وَاختياره هو ما سَيُرفَع
+      وَ يُحرَق في اللَوحَة؟» («Are you sure what was configured
+      and chosen is what will be uploaded and burned to the board?»).
+
+      Audit covered the 6-link certification chain: vehicle.sign →
+      mission.sign → gnc.sign → verify.passed → lock.signed →
+      burn.signed → upload, against the existing rules #66/#67/#68/
+      #70/#71/#75/#76/#82 that each guard a single link.
+    sessions_analyzed: |
+      The 8 stages of the wizard + burn pipeline + the 12 wider-sweep
+      sessions tracked in MOCK_DEBT.yaml as pending (`burn-chain-pin-
+      pending`, `mission-burn-provenance-pending`, `burn-authority-
+      validation-pending`, `mission-cert-pack-provenance-pending`,
+      `cert-pack-full-chain-pending`, `gnc-mission-pin-pending`).
+    findings_count: 6
+    findings_by_bucket:
+      structural: 4   # 4 MOCK_DEBT entries open without deadline
+                      # (chain pin + provenance + authority + cert_pack)
+      semantic:   1   # Verify report NOT a chain link (lock accepts
+                      # without verify pass — newly discovered, no rule
+                      # was guarding this)
+      workflow:   1   # Rule #61 advisory + check_universal_rule_scope.py
+                      # NOT BUILT (AGENTS.md describes it as if it
+                      # exists — infrastructure-described-not-built)
+    rules_proposed:
+      - rule_number: 87
+        name: Pipeline End-to-End Chain Integrity (structural_meta)
+        gap: workflow (covers all 6 findings — no rule was enforcing
+             chain completeness as a unit; this rule fills the structural
+             gap that the link-rules collectively failed to close)
+        status: implemented_in_progress
+    rules_implemented: 1
+    completion_session: J-PIPELINE.RULE87.1
+    next_audit_due: 2026-07-05
+    founding_cascade_position: 12
+    rule_system_audit_cadence_test: true  # Rule #65 — first cadence test
+                                          # post-founding 2026-06-04
+    structural_meta: true                  # Rule #61 exemption claim
+    notes: |
+      Founding instance #12 in the post-Stage-4 cascade:
+        #66 Durability → #67 Provenance → #68 Source-of-Truth →
+        #70 Workflow Atomicity → #71 Mutation Concurrency →
+        #72 Approximation Regime → #73 Run-Result Identity →
+        #82 Operator Awareness → #83 Semantic Audience →
+        #84 Endpoint Dispatch → #85 Visual-Physics Identity →
+        #86 Composer Child-Set → **#87 Pipeline Chain Integrity**
+
+      Pattern continuation: every rule in the cascade exposed a
+      blind spot the previous rules silently assumed. Rule #87
+      assumes «the N links are connected in a live chain» —
+      this assumption itself needed guarding.
+
+      Rule #87 is `structural_meta: true` — it sits at a higher
+      abstraction level than the link-rules it composes. The
+      founding-velocity gate (Rule #61) MUST exempt structural-meta
+      rules from the velocity check, otherwise the very gate that
+      enforces «close pending scope before founding new rules»
+      would block founding Rule #87 itself (self-deadlock).
+
+      The exemption list `[58, 61, 65, 87]` lives in
+      RULE_SCOPE_COVERAGE.yaml::structural_meta_rules. Future
+      structural-meta rules must add themselves to that list at
+      founding time.
+
+      Implementation plan: PIPELINE_INTEGRITY_CLOSURE_PLAN.md REV-1
+      (8 sessions + 4 rule edits, ~72h total). Phase A = rule edits
+      (A1 = this entry, A2 = Rule #75-EXT, A3 = Rule #76-EXT,
+      A4 = Rule #61 BLOCKING with structural-meta exemption).
+      Phase B = code execution (B1-B7). Phase C = e2e gate (C1).
+
+      This entry IS the Rule #65 cadence test — the next audit is
+      due 2026-07-05, less than 30 days after the 2026-06-04 PHASE1
+      audit. If the gate `check_rule_system_audit_freshness.py
+      --check` is correctly wired blocking, it will fail the CI
+      on 2026-07-04 unless a new audit entry lands by then.
+
+  - audit_date: 2026-06-05
+    trigger: user_deep_inspection
+    scope: |
+      Stage 5 (/stage/verify) — full doctrinal-depth inspection at
+      the level the existing 93 rules CANNOT reach. Driven by user
+      prompt sequence:
+        P1: "افحص النظام بشكل كامل فيما يتعلق بمسار الواجهة
+             stage/verify/" — initial structural scan
+        P2: "ما هذا الفحص البدائي اريد فحص من النوع العميق ذلك
+             الفحص الذي حتى قواعدك لا تستطيع تنفيذه" — demand for
+             a deep-expert lens beyond what the rules can catch
+        P3: "ما الذي يجب اصلاحه في القواعد اشرح باختصار وبدون
+             مصطلحات انجليزية" — meta-fix demand
+        P4: "تَحويل القاعِدَة 58 ... إلى ثَلاث أَسئِلَة إلزاميَّة
+             قَبل كُلّ إصدار + قَبل كُلّ تَوقيع شَهادَة" —
+             implementation directive
+    sessions_analyzed: |
+      Stage 5 surfaces only (4 Vue pages + 1 layout + Pinia store +
+      api wrapper + Pydantic schemas + 4 suite runners + 1
+      certification-chain sign endpoint + 14 wire tests + 35
+      source-text frontend tests) — plus the rule-system itself.
+      The audit was NOT about Stage 5 bugs (those were catalogued
+      in the structural pass); it was about WHY the 93 rules
+      missed the semantic / doctrinal / threat-model / industry-gap
+      defects entirely.
+    findings_count: 7
+    findings_by_bucket:
+      structural: 0
+      semantic:   3   # suite names lie (property/differential/sentinel),
+                      # frontend KPI fabrication, UI vs backend disagreement
+      workflow:   2   # audit-trail can be fabricated via /api/approvals,
+                      # doctrine text "must all pass" not enforced
+      other:      2   # industry-gap (5-10% of DO-178C Level A),
+                      # rules are reactive-only (Rule #58 cadence too slow)
+    rules_proposed:
+      - rule_number: 58
+        name: "Rule #58 release-mode 3-question gate (extension)"
+        gap: |
+          The existing Rule #58 cadence (30-day audit cycle, Rule #65
+          enforcement) catches structural drift but not doctrinal
+          blind spots. The 3-question release gate forces a human
+          reviewer to answer (a) what might lie, (b) what an
+          adversary might exploit, (c) what the industrial inspector
+          implicitly assumes, BEFORE any release or cert_pack sign.
+          The gate cannot judge answer quality — but it forces the
+          questions to be asked and the answers to be on the record.
+        status: implemented
+        notes: |
+          J-R7.RULE58.RELEASE-QUESTIONS (2026-06-05) lands the
+          schema_version=2 extension + `--release-mode` gate flag
+          + this entry as the founding answered example + tests +
+          template. The cert_pack.release wiring is deferred to
+          a follow-up session (J-R7.RULE58.CERT-PACK-WIRE) so the
+          founding scope stays focused on the gate itself.
+    rules_implemented: 1
+    completion_session: J-R7.RULE58.RELEASE-QUESTIONS
+    next_audit_due: 2026-07-05
+    structural_meta: true  # Rule #61 exemption — meta-rule on Rule #58 itself
+    release_questions:
+      answered_by: assistant_with_user_directive
+      answered_at: 2026-06-05T17:20:00Z
+      q1_what_might_lie: |
+        Stage 5 Verify wizard. 4 suite names lie about coverage:
+          * `property` (Page 5.1) — name implies Hypothesis-style
+            random IC sampling across 1000+ trajectories. The
+            implementation at `verify.py::_suite_property` runs ONE
+            hardcoded preset (`_PROPERTY_PRESET = "single_stage_tactical"`
+            → Qabthah1) for 6 seconds at dt=0.01, checks 3 invariants
+            (quaternion norm + mass monotonicity + finiteness) across
+            600 samples of that one trajectory. The certification
+            reviewer reads "property-based PASS" and assumes Hypothesis
+            coverage; reality is one point in input space.
+          * `differential` (Page 5.2) — name implies cross-implementation
+            comparison (Python ↔ C++, GCC ↔ Clang, v1 ↔ v2). The
+            implementation at `verify.py::_suite_differential:447-461`
+            explicitly admits in its comment: "no second runtime to
+            compare against — we reframe as determinism gate." It runs
+            the SAME C++ engine twice. Tautology dressed as
+            differential testing.
+          * `sentinel` (Page 5.3) — name implies active monitor over
+            time. Implementation is a one-shot static schema check
+            (rocket_id in catalog, vehicle/mission signed). Plus when
+            vehicle_id is None (the default — Stage 5 never wires
+            vehicle/mission/rocket IDs from the wizard), the suite
+            returns PASS with `metrics: {checked_vehicle: false}`.
+            "Checked nothing = passed" is the lie.
+          * `Page 5.5 header text` claims "Pre-hardware software gate.
+            Tests MUST all pass before Hardware setup begins." The
+            ApprovalGate accepts a sign with 0 suites in pass state
+            (no validator prop, `canSign` checks only the acknowledge
+            checkbox). The header is operator-facing certification
+            doctrine; the enforcement is missing.
+          * Frontend counter fabrication in
+            `useVerifyStore.ts:65-83::reportToResult` — invents
+            `passed=1`, `total=1`, `failed=0` from a boolean status.
+            The property suite checked 600 samples × 3 invariants =
+            1800 conceptual checks, displayed as "1/1 tests." A FAIL
+            shows "0/N tests" where N is the issue count — not test
+            count.
+      q2_what_adversary_exploits: |
+        Three concrete attack patterns the existing rules do NOT
+        catch:
+          (1) Audit-trail fabrication via /api/approvals — an actor
+              with a bearer token can POST
+              /api/approvals/challenge {stageId:"verify"}, receive
+              a challenge, then POST /api/approvals with
+              stageId="verify" + any base64-random "assertion" +
+              any "summary" string. The server's
+              `approvals.py:396::submit_approval` checks
+              `if body.stageId == "simulate"` — verify falls through
+              to `audit.append_internal(action="approve")` with ZERO
+              verify_job validation. The audit chain receives
+              "verify approved by X at HH:MM — summary='Verified for
+              SR-VER-011'" without a single suite ever running. The
+              DO-178C reviewer reading the chain trusts the row.
+              FIDO2 verification is "to be wired up" per the source
+              comment (approvals.py:222-224) — never wired in 6+
+              months. The only check is `if not body.assertion:
+              raise 400` — any non-empty string passes.
+          (2) Sanitizer spoof via env override — an operator sets
+              JIHAD_SANITIZER_CMD=/bin/true JIHAD_SANITIZER_KIND=tsan
+              on the server. The `_suite_sanitizer` runs /bin/true,
+              gets exit code 0, parses 0 markers from empty stderr,
+              returns status=PASS with metrics
+              {kind: tsan, exit_code: 0, marker_count: 0}. The
+              signed verify report says "sanitizer (tsan) PASS" but
+              TSan was never invoked. Defense: the metrics include
+              the kind, exit_code, and stderr_tail — but Page 5.5
+              Review only displays the aggregate overall_status, not
+              the metrics. The reviewer would have to fetch the raw
+              report JSON to detect.
+          (3) Suite-skip smuggling via curl — POST /api/verify/run
+              {suites: ["property", "differential", "sanitizer"]}
+              (drops sentinel). The 3 included suites pass,
+              overall_status=pass, signed_hash valid. The
+              `LockManifest.verify_pin` accepts it. No rule checks
+              "all 4 canonical suites were actually requested."
+              The Pydantic constraint is `min_length=1, max_length=8`
+              — any non-empty subset passes.
+      q3_what_inspector_assumes: |
+        DO-178C Level A reviewer reading "Verify PASS" on a flight-
+        critical system implicitly assumes the following practices,
+        NONE of which the JIHAD pipeline currently performs:
+          * MC/DC coverage ≥ 90% (Modified Condition/Decision
+            Coverage) — the Level A floor per DO-178C §6.4.4.2.
+            JIHAD measures: 0%. The 600-sample property suite is
+            ~0.001% MC/DC equivalent. The pytest R5.10 suite has
+            56,000 Hypothesis invocations but that runs in CI, not
+            the wizard, and is not bound to the signed_hash.
+          * Mutation testing ≥ 80% per DO-178C §6.4.5 supplement
+            — inject intentional bugs, verify the test suite catches
+            them. JIHAD has zero mutation testing framework.
+          * Real differential testing — DO-178C tool qualification
+            §11.10 implies the verification framework itself should
+            be cross-validated. The `differential` suite running the
+            same engine twice is a self-loop, not differential.
+          * Model checking on safety-critical state machines —
+            DO-178C §6.4.5 supplement encourages TLA+/NuSMV proofs
+            for state-machine reachability + invariant preservation.
+            JIHAD's `FlightPhase` enum drives mode transitions; zero
+            formal proof.
+          * Reproducible binary verification — DO-178C §11.14
+            requires the binary that flies to be byte-identical to
+            the binary tested. JIHAD's verify report has NO
+            `cpp_binary_sha` field — the operator could in principle
+            verify against build A then flash build B.
+          * Hardware-in-loop on the actual firmware — DO-178C §6.4.3
+            "Hardware/Software Integration Testing". JIHAD Stage 5
+            verify runs host-only (the binary the wizard tests is
+            the build server's binary, not the flight board binary).
+            Stage 7 "Validate" is the HIL gate — but it runs AFTER
+            verify in the dependency DAG, which means verify SIGN
+            does not include any HIL evidence.
+        Net delta: JIHAD's "verify" implements approximately 5-10%
+        of DO-178C Level A verification content. The 90-95% gap
+        lives partially in CI tests (R5.10 + pytest + ctest) but
+        those are NOT signed by the operator and NOT bound into
+        the certification chain via the verify_pin. The reviewer
+        assuming DO-178C parity will be wrong.
+    notes: |
+      META-RECURSIVE founding instance for Rule #58 extension.
+      This is the first entry that USES the new release_questions
+      block AND is the founding answered example. The 3 answers
+      above are drawn verbatim from the Stage 5 deep audit
+      conversation (2026-06-05 P1-P2-P3-P4 sequence).
+
+      The pattern this entry establishes: every future
+      release_questions block should have THIS level of specificity:
+        * Q1 cites surfaces (file::symbol or page paths)
+        * Q2 describes attacker workflows (HTTP/curl/env/UI)
+        * Q3 names the standard + the missing practice
+
+      The gate (J-R7.RULE58.RELEASE-QUESTIONS) will flip blocking
+      after a 7-day grace period from 2026-06-05 (effective
+      2026-06-12) so other in-flight sessions have time to add
+      their own release_questions blocks. Until 2026-06-12 the
+      `--release-mode` runs advisory (`--report`-equivalent
+      behaviour) — this is documented in
+      `docs/system/RULE_ADVISORY_DEADLINES.yaml`.
+
+      The cert_pack.release wiring (defense-in-depth: the
+      certification artifact generation calls the gate before
+      bundling) is deferred to follow-up session
+      J-R7.RULE58.CERT-PACK-WIRE so this founding closure stays
+      focused on the gate + registry + template + tests.

@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Doyle-Stein Loop Transfer Recovery (LTR).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: ltr_recovery
+display_name: "Doyle-Stein Loop Transfer Recovery (LTR)"
+kind: design
+category: flight_optional
+
+sources:
+  - core_cpp/src/design/ltr_recovery.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/dare.cpp
+    category: flight_optional
+
+tuning_artifact: null
+
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense, eigen_decomposition]
+
+tick_time_us_estimate: 50
+
+requirements:
+  - SR-DSN-LTR-001
+  - SR-DSN-LTR-002
+  - SR-DSN-LTR-003
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  LQG/LTR recovery step that drives the observer loop shape toward the target loop shape. Uses DARE internally.

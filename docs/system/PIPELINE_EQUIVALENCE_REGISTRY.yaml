@@ -1,0 +1,239 @@
+# JIHAD — Qualified-Package Execution Equivalence Registry (Rule #101)
+#
+# The August 2026 authority separation retired RunRequest, Mission, Params,
+# launcher and design-scenario payloads as board inputs. Phase 0B then
+# contained FlightExecutionPackage v2. The only active qualified package in
+# this registry is FlightGncPackage; v2 fields remain as `deprecated`
+# tombstones so discovery cannot mistake historical parser coverage for an
+# executable authority. No FlightEventPlan/board-event binding schema is
+# active yet. `wired` means a real A→B→A differential package-replay +
+# production host-replay proof; containment/rejection is not such a proof.
+schema_version: 2
+
+taxonomy:
+  status: [wired, partial, pending, deprecated]
+  failure_mode: [silent_backdoor, algorithm_divergence, sim_only, cosmetic]
+
+entries:
+  - id: flight-gnc-backend-and-program-execution
+    audience_field: flight_gnc.navigation_id
+    covered_fields:
+      - flight_gnc.control_id
+      - flight_gnc.allocation_id
+      - flight_gnc.execution_topology
+    covered_prefixes:
+      - flight_gnc.guidance_program
+    failure_mode: algorithm_divergence
+    baseline_scenario: qualified-package-host-replay
+    perturbation: {baseline: pn-pid-ekf15, perturbed: apn-three-loop-ukf15}
+    observable: actuator_command_series
+    expected_delta_threshold: 0.1
+    tolerance_pct: 10.0
+    test_path: embedded/bench/tests/test_host_replay.cpp
+    status: partial
+    notes: |
+      Current evidence proves direct package dispatch, a production-loop smoke
+      run, and fail-closed unknown backends. A same-trace A→B→A differential
+      proof for every qualified backend combination is still required.
+
+  - id: flight-gnc-runtime-parameter-execution
+    audience_field: flight_gnc.runtime_parameters
+    covered_prefixes:
+      - flight_gnc.runtime_parameters
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-host-replay
+    perturbation: {baseline: nominal-runtime-parameters, perturbed: tuned-runtime-parameters}
+    observable: actuator_command_series
+    expected_delta_threshold: 0.1
+    tolerance_pct: 10.0
+    test_path: embedded/firmware/tests/test_flight_bindings.cpp
+    status: partial
+    notes: |
+      The package adapter rejects duplicate and unknown parameter paths and the
+      binding consumes the current typed subset. Backend-specific parameter
+      coverage is not yet complete, so the compiler must fail closed on every
+      authored field outside that subset.
+
+  - id: flight-gnc-scheduler-rate-execution
+    audience_field: flight_gnc.scheduler_rates
+    covered_prefixes:
+      - flight_gnc.scheduler_rates
+    failure_mode: algorithm_divergence
+    baseline_scenario: qualified-package-host-replay
+    perturbation: {baseline: 100-hz-guidance, perturbed: 200-hz-guidance}
+    observable: guidance_tick_and_actuator_series
+    expected_delta_threshold: 1.0
+    tolerance_pct: 10.0
+    test_path: embedded/firmware/tests/test_flight_bindings.cpp
+    status: partial
+    notes: |
+      Integral rates and allocation/control equality are fail-closed and reach
+      FlightTaskBindings. The former Mission/Params differential test was
+      deleted; a package-native same-trace timing comparison remains open.
+
+  - id: flight-gnc-sensor-acceptance-execution
+    audience_field: flight_gnc.sensor_acceptance_matrix
+    covered_prefixes:
+      - flight_gnc.sensor_acceptance_matrix
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-host-replay
+    perturbation: {baseline: gps-accepted-in-coast, perturbed: gps-rejected-in-coast}
+    observable: navigation_state_series
+    expected_delta_threshold: 0.05
+    tolerance_pct: 10.0
+    test_path: embedded/firmware/tests/test_flight_bindings.cpp
+    status: partial
+    notes: |
+      All 3x4 rows are required and the board binding installs the matrix.
+      Package-native behavioral equivalence with canned physical sensors is
+      still required before this entry can be called wired.
+
+  - id: flight-gnc-seeker-execution
+    audience_field: flight_gnc.seeker
+    covered_prefixes:
+      - flight_gnc.seeker
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-host-replay
+    perturbation: {baseline: narrow-qualified-fov, perturbed: wide-qualified-fov}
+    observable: seeker_acceptance_and_guidance_series
+    expected_delta_threshold: 1.0
+    tolerance_pct: 10.0
+    test_path: embedded/runtime/tests/test_flight_package_semantic_adapter.cpp
+    status: partial
+    notes: |
+      Typed seeker fields decode and the board dispatch fails visibly when a
+      physical driver is unavailable. A real seeker-frame A→B→A proof remains.
+
+  - id: flight-gnc-qualified-envelope-enforcement
+    audience_field: flight_gnc.qualified_envelope
+    covered_prefixes:
+      - flight_gnc.qualified_envelope
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-authority-validation
+    perturbation: {baseline: ground-launch-inside-envelope, perturbed: sea-launch-outside-envelope}
+    observable: package_authority_acceptance
+    expected_delta_threshold: 1.0
+    tolerance_pct: 1.0
+    test_path: embedded/runtime/tests/test_flight_package_semantic_adapter.cpp
+    status: partial
+    notes: |
+      Launch-mode and cross-package authority bounds are checked. Full runtime
+      enforcement of every altitude/speed/Mach/qbar/mass/range bound is open.
+
+  - id: flight-gnc-derived-model-consumption
+    audience_field: flight_gnc.derived_runtime_models
+    covered_prefixes:
+      - flight_gnc.derived_runtime_models
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-compiler
+    perturbation: {baseline: no-derived-model, perturbed: one-derived-model}
+    observable: compile_or_bind_acceptance
+    expected_delta_threshold: 1.0
+    tolerance_pct: 1.0
+    test_path: py_glue/tests/test_flight_packages.py
+    status: pending
+    notes: |
+      Firmware deliberately rejects non-empty derived models. The compiler
+      must reject them before producing a package until a named typed consumer
+      exists; no generic pass-through is permitted.
+
+  - id: flight-package-authority-bindings
+    audience_field: flight_gnc.package_id
+    covered_fields:
+      - flight_gnc.schema_version
+      - flight_gnc.created_at
+      - flight_gnc.compiler_version
+      - flight_gnc.gnc_design_hash
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-authority-validation
+    perturbation: {baseline: matching-signed-gnc-binding, perturbed: mismatched-signed-gnc-binding}
+    observable: authority_binding_acceptance
+    expected_delta_threshold: 1.0
+    tolerance_pct: 1.0
+    test_path: embedded/runtime/tests/test_flight_package_semantic_adapter.cpp
+    status: partial
+    notes: |
+      Signed GNC identity and payload integrity fail closed. ARM/HIL replay
+      using the exact released GNC bytes remains required for full wiring.
+      This row does not imply that a complete FlightRelease is currently
+      possible because no active board-event authority exists.
+
+  - id: flight-execution-v2-authority-bindings
+    audience_field: flight_execution.package_id
+    covered_fields:
+      - flight_execution.package_id
+      - flight_execution.schema_version
+      - flight_execution.created_at
+      - flight_execution.compiler_version
+      - flight_execution.compatible_firmware_hashes
+      - flight_execution.board_profiles
+      - flight_execution.flight_gnc_package_hash
+      - flight_execution.hardware_configuration_hash
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-authority-validation
+    perturbation: {baseline: matching-signed-bindings, perturbed: mismatched-signed-bindings}
+    observable: authority_binding_acceptance
+    expected_delta_threshold: 1.0
+    tolerance_pct: 1.0
+    test_path: embedded/runtime/tests/test_flight_package_semantic_adapter.cpp
+    status: deprecated
+    notes: |
+      Historical v2 metadata remains discoverable for audit and parser
+      containment only. The server blocks compile/sign/build/release/upload,
+      and the board semantic adapter returns contained_schema before event or
+      HAL activation. These fields cannot become wired equivalence evidence.
+
+  - id: flight-execution-phase-policy
+    audience_field: flight_execution.flight_phase_policy
+    covered_prefixes:
+      - flight_execution.flight_phase_policy
+    failure_mode: algorithm_divergence
+    baseline_scenario: qualified-package-host-replay
+    perturbation: {baseline: five-second-burnout, perturbed: eight-second-burnout}
+    observable: phase_transition_timestamps
+    expected_delta_threshold: 1.0
+    tolerance_pct: 5.0
+    test_path: embedded/firmware/tests/test_flight_bindings.cpp
+    status: deprecated
+    notes: |
+      Historical v2 policy is contained. FlightPhaseManager remains the
+      physical phase authority, but no v2 phase-policy value is activated or
+      accepted as current package input. A future board-event contract must
+      register new fields rather than revive this row.
+
+  - id: flight-execution-lifecycle
+    audience_field: flight_execution.lifecycle
+    covered_prefixes:
+      - flight_execution.lifecycle
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-event-replay
+    perturbation: {baseline: immediate-transition, perturbed: guarded-transition}
+    observable: lifecycle_transition_and_ack_series
+    expected_delta_threshold: 1.0
+    tolerance_pct: 5.0
+    test_path: embedded/runtime/tests/test_flight_package_semantic_adapter.cpp
+    status: deprecated
+    notes: |
+      The historical v2 marker is recognized only far enough to return
+      ContainedSchema; no lifecycle body is decoded. No value reaches a
+      sequencer or runtime consumer. FlightEventPlan is pending and will not
+      inherit this row implicitly.
+
+  - id: flight-execution-capabilities-and-profiles
+    audience_field: flight_execution.capabilities
+    covered_prefixes:
+      - flight_execution.capabilities
+      - flight_execution.event_profiles
+    failure_mode: silent_backdoor
+    baseline_scenario: qualified-package-event-replay
+    perturbation: {baseline: nominal-event-profile, perturbed: alternate-event-profile}
+    observable: hal_command_and_ack_series
+    expected_delta_threshold: 1.0
+    tolerance_pct: 5.0
+    test_path: embedded/runtime/tests/test_flight_package_semantic_adapter.cpp
+    status: deprecated
+    notes: |
+      Historical capabilities/profiles are audit-only. No endpoint, pyro,
+      continuity, acknowledgement, or retry command may be dispatched from
+      v2. The pending logical plan and later hardware binding require new
+      independently reviewed registry entries.

@@ -1,0 +1,131 @@
+schema_version: 1
+experiment_id: J-FRG-SYNTHETIC-LEGACY-CHAIN-3-4-5
+captured_at: '2026-07-22'
+status: chain_complete_tuning_disconnected
+
+claim_boundary:
+  lane: synthetic_experiment
+  claim_class: engineering_observation_only
+  oracle_eligible: false
+  parity_eligible: false
+  historical_equivalence_claimed: false
+  reason: >-
+    The recovered target table and declared sibling launch/aerodynamic tables
+    permit an experiment, but do not replace the missing generating transcript,
+    exact historical driver, or exact MATLAB/MEX toolchain.
+
+invocation:
+  launch_index: 5
+  target_index: 1
+  sequence:
+    - choice: 3
+      role: trajectory_generation
+    - choice: 4
+      role: ballistic_and_guidance_parameter_generation
+    - choice: 5
+      role: closed_loop_simulation
+    - choice: 5
+      role: closed_loop_tuning_request_comparison
+
+execution_safety:
+  isolated_temporary_copy: true
+  original_legacy_tree_modified: false
+  address_sanitizer_enabled: true
+  undefined_behavior_sanitizer_enabled: true
+  sanitizer_findings: 0
+  guarded_relative_io: true
+
+substitute_input_provenance:
+  target3.dat:
+    source: data/reference_oracles/raj_v4_bl5t1/raw/target3.dat
+    role: repo_recovered_reference
+    rows: 213
+    required_rows: 194
+    sha256: 9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa
+  launchp.dat:
+    source: /home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/launchp.dat
+    role: borrowed_sibling_legacy
+    rows: 30
+    required_rows: 28
+    sha256: 40d461525c00cf982b134131f3a033d047aa1a2416f44c77cae7da12785ac104
+  tr1300.dat:
+    source: /home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/tr1300.txt
+    role: borrowed_sibling_renamed
+    sha256: aa47e1876114ea64c6e381edd4b504a5d07aa2e415e521dc9cee72a028de2e9b
+  tr1300w.dat:
+    source: /home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/tr1300w.txt
+    role: borrowed_sibling_renamed
+    sha256: fd09fd590a2b917ea109260c051509cfb8cbfa1ba3269747c0ec57209e6946ac
+
+temporary_root_cause_fixes:
+  - source: TRANS2.CPP
+    defect: ten string reads wrote table labels through a floating-point address
+    action: use one bounded 32-byte label buffer for all ten reads
+    original_sha256: 62fe02c999c8e953817a76f8ed100e8c6edfcbe29cceeafb1c31d5abee99766e
+    patched_sha256: a454374face2561388dcf28e67796458fc37a99cfa31d42e44ece59e5bd4b47c
+  - source: AERO.CPP
+    defect: two seven-layer arrays were filled from nine-layer aerodynamic files
+    action: consume all file layers but store and report only the supported seven
+    original_sha256: e61b9ec3809b70ea990b3d1436f12cb9ccca3fde1ec2759e169bad0a284dbaa1
+    patched_sha256: 977eaefe1ec43604fb49e27d30a2d484d36043bb691ed68d75900c834a979712
+  - source: SUBM.CPP
+    defect: three generated paths used a Windows-only separator
+    action: use the temporary Linux working-directory separator
+    original_sha256: 35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949
+    patched_sha256: 08c0b101f8bdece8e0f9986182c903d9bce5914525f86eadb15efb280144f62b
+
+results:
+  trajectory_generation:
+    completed: true
+    generated_files_nonempty: 7
+    final_iteration: 100
+    final_iteration_x_error_m: -138.90
+    final_iteration_z_error_m: -1.02
+    internal_100_m_horizontal_criterion_met: false
+    launch_elevation_deg: 67.527384004
+    target_azimuth_deg: 67.290165770
+    aiming_angle_deg: 0.202295863
+    derived_launch_parameter_deg: 65.225262488
+  closed_loop_simulation:
+    completed: true
+    simulated_time_s: 400.85
+    modeled_range_m: 565000.015901636
+    terminal_position_m:
+      - 564270.103226102
+      - -27186.887587665
+      - -19.926650716
+    target_position_m:
+      - 564263.713232840
+      - -27184.709072055
+      - -0.016520806
+    terminal_error_3d_m: 21.023587162628772
+  control_tuning:
+    request_executed: true
+    physical_result_fields_changed: 0
+    input_effective: false
+    assessment: blocked_disconnected_tuning_channel
+    source_observation: >-
+      The current mex entry reads the tuning flag and a gains pointer, but the
+      gains pointer has no active consumer; the flag changes output collection
+      conditions only. Nominal and tuning-request physical results were exact.
+
+generated_artifacts:
+  tetac.dat: {size_bytes: 2618, sha256: 7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c}
+  psic.dat: {size_bytes: 2361, sha256: bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31}
+  zm.dat: {size_bytes: 3743, sha256: 7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907}
+  position.dat: {size_bytes: 18834, sha256: 2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3}
+  guidance.dat: {size_bytes: 61, sha256: 9c41e32d8b951ad22ec13cb0045bb0087a5b3ad7b2d7c48dd93bb2cff735eb27}
+  sl1.dat: {size_bytes: 15, sha256: 3a232b22346b6d3076c9aab414de49b9e38bd8016833213c1dc0fadb0cb00d0e}
+  BurnOutVelocity.dat: {size_bytes: 37, sha256: e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3}
+
+repeatability:
+  independent_full_chain_runs: 2
+  reported_physical_results_exact: true
+  generated_artifact_hashes_exact: true
+  sanitizer_findings_both_runs: 0
+
+verification:
+  unit_tests: 7
+  unit_tests_passed: 7
+  full_chain_runs_passed: 2
+  expected_status: chain_complete_tuning_disconnected

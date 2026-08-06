@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1620"/>
+      <stop offset="1" stop-color="#0f2430"/>
+    </linearGradient>
+    <linearGradient id="rocket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fe3ff"/>
+      <stop offset="1" stop-color="#3a8ab0"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="52" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="92" fill="none" stroke="#1d3d4c" stroke-width="4"/>
+  <!-- rocket body -->
+  <path d="M128 40 C150 74 160 112 160 150 L96 150 C96 112 106 74 128 40 Z" fill="url(#rocket)"/>
+  <!-- window -->
+  <circle cx="128" cy="104" r="15" fill="#0b1620"/>
+  <circle cx="128" cy="104" r="8" fill="#7fe3ff"/>
+  <!-- fins -->
+  <path d="M96 150 L74 182 L96 176 Z" fill="#2f6f8c"/>
+  <path d="M160 150 L182 182 L160 176 Z" fill="#2f6f8c"/>
+  <!-- flame -->
+  <path d="M112 152 L128 210 L144 152 Z" fill="#ffb347" opacity="0.9"/>
+  <path d="M120 152 L128 190 L136 152 Z" fill="#ff6b3d"/>
+</svg>

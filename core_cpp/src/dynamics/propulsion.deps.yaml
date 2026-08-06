@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Solid Propulsion Model (thrust curve + mass depletion).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: propulsion
+display_name: "Solid Propulsion Model (thrust curve + mass depletion)"
+kind: propulsion
+category: flight_essential
+
+sources:
+  - core_cpp/src/dynamics/propulsion.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 8
+
+requirements: []
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Solid motor thrust-curve interpolation + propellant mass depletion. Default propulsion model — ships on every flight binary.

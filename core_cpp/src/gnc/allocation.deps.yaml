@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Control Allocation (fin mixing + RCS thruster mapping).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: allocation
+display_name: "Control Allocation (fin mixing + RCS thruster mapping)"
+kind: controller
+category: flight_essential
+
+sources:
+  - core_cpp/src/gnc/allocation.cpp
+
+transitive_deps:
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 3
+
+requirements: []
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# control allocator — classification-agnostic
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Forward/inverse fin mixing (X and + layouts) + RCS thruster allocation. Ships on every flight binary — every controller needs allocation downstream.

@@ -1,0 +1,20 @@
+{
+  "detailScale": 0.025,
+  "mountPoints": [
+    {
+      "name": "ring",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "nativeAxial": 0.025,
+  "nativeRadius": 0.1,
+  "partClass": "pure-scale",
+  "scaleAxes": {
+    "xz": "diameter",
+    "y": "fixed"
+  }
+}

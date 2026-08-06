@@ -1,0 +1,26 @@
+{
+  "candidate_id": "frg_modern_fused_reserve_bl5t1_v1",
+  "checks": {
+    "simulated_impact_time": false,
+    "terminal_error_3d": false,
+    "terminal_position_axes": false
+  },
+  "deltas": {
+    "simulated_impact_time_s": 28.937859512219347,
+    "terminal_error_3d_m": 3.817784960634536,
+    "terminal_position_axis_m": [
+      4.911874225013889,
+      0.8069074164777703,
+      6.428164705818471
+    ]
+  },
+  "limits": {
+    "simulated_impact_time_absolute_s": 1.0,
+    "terminal_error_3d_absolute_m": 3.0,
+    "terminal_position_axis_absolute_m": 5.0
+  },
+  "reference_id": "frg_reconstructed_legacy_v1",
+  "run_request_sha256": "93f1b5465c35645a3242fd0a8636268b820b1ee155ed0ae3adb7000fca46b30b",
+  "schema_version": 1,
+  "status": "fail"
+}

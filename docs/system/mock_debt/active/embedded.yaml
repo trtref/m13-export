@@ -1,0 +1,1516 @@
+schema_version: 2
+registry_type: mock_debt_shard
+lifecycle: active
+domain: embedded
+entries:
+- id: autothrottle-mach-wind-blind-no-pitot
+  kind: model_fidelity
+  location: core_cpp/src/sim/closed_loop_runner.cpp + embedded/runtime/flight_tasks.cpp
+  pattern: derive_scheduler_air_data(nav_buf_, autothrottle_alt_offset_m)
+  owner: GNC / air-data maintainer
+  status: open
+  remove_by_session: J-ATM-UNIFY Phase 5 (sensed path) OR wind-triangle observer plan
+  blocker: 'No pitot on the tactical airframes (user decision 2026-07-13, see
+
+    PLANS/ATMOSPHERE_CONTROL_UNIFICATION §0.5 gap C) and no in-flight
+
+    wind estimator exist, so the ONLY hardware-honest Mach is
+
+    |v_ground| / a_ISA(nav.alt) — wind-blind by construction. Closing
+
+    the wind term needs either a pitot (rejected) or a wind-triangle
+
+    observer (separate future plan).
+
+    '
+  rationale: 'J-ATM-F1 (2026-07-13, Rule #108/#101) unified the autothrottle Mach
+
+    source: BOTH the sim ClosedLoopRunner and the on-board 250 Hz control
+
+    task now derive Mach from the nav state through the shared
+
+    `derive_scheduler_air_data` chokepoint (pre-fix: the sim consumed the
+
+    wind-relative truth-table `sim_snap.mach` that no pitot-less board can
+
+    reproduce, while the board divided ground speed by a hardcoded
+
+    sea-level 340.29 m/s — a −12% Mach error at 10 km). The residual,
+
+    DECLARED gap: the held Mach ignores wind on both sides — |Δq̄/q̄| ≈
+
+    2|w_∥|/v_air (e.g. 15 m/s wind on a 170 m/s cruiser ≈ 16%). The
+
+    physics still applies wind-relative forces, so closed-loop runs
+
+    faithfully include the wind-induced hold error the real vehicle would
+
+    fly; Monte-Carlo wind dispersion is the robustness test for exactly
+
+    this blindness.
+
+    '
+  added_in: J-ATM-F1 (2026-07-13)
+  dal: B
+- id: board-driver-coverage-incomplete-badr3-h753
+  kind: deferred_feature
+  location: embedded/boards/badr3-h753/default.bsp + docs/system/BOARD_PAYLOAD_INVENTORY.yaml::board_driver_coverage
+  pattern: 'AUDITED 2026-06-09 by J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT:
+
+    the live `default.bsp` has 17 non-absent slots. The new
+
+    `board_driver_coverage` registry counts 4/17 wired (23.53%):
+
+    BMP388, INA228, FM25V05, and IWDG. Pyro logic is explicit-injection
+
+    only today, not auto-instantiated by the default board path, so it
+
+    is marked partial. IMU, GPS, seeker, servo, telemetry, FDCAN,
+
+    Ethernet, raw UART, GPIO, timer, and schematic/HIL evidence remain
+
+    blocked or pending.
+
+    '
+  owner: Embedded maintainer (badr3-h753 owner)
+  status: open
+  remove_by_session: J-PIPELINE.E2E.PHASE11.RULE101-COVERAGE-80
+  blocker: 'Confirm the schematic-blocked Badr3 slots and implement enough
+
+    board-path instantiations to reach ≥80% wired coverage once the
+
+    board is promoted beyond draft; then run the strict coverage gate.
+
+    '
+  rationale: 'Phase 6 axis-3 inspection (2026-06-08) found no reachable driver
+
+    path. The 2026-06-09 Badr3 dispatch/sensor-bus work made confirmed
+
+    slots reachable; this audit records the exact remaining debt.
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  audited_in: J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT (2026-06-09)
+  dal: D
+- id: board-driver-coverage-incomplete-mpilot-h753
+  kind: deferred_feature
+  location: embedded/boards/mpilot-h753/default.bsp + docs/system/BOARD_PAYLOAD_INVENTORY.yaml::board_driver_coverage
+  pattern: 'The mPilot BSP has 24 non-absent slots. Seventeen are software-wired in the
+
+    current m13 board path: LINS688BF, ICM45686, IIM42652, BMM150, BMP388,
+
+    selectable UART5 NavData160/UBX GPS1, INA228 x2, FM25V05, AC160
+
+    command+feedback, PX4IO/P9 PWM, XQPOWER CANopen, UART5 telemetry,
+
+    LAN8742 PHY, and the STM32H7 IWDG. DroneCAN GPS2 is additionally wired as
+
+    diagnostic/hot-standby only.
+
+    ADC rails, EEPROM, SDMMC2, and the explicit PX4IO identity endpoint remain
+
+    pending.
+
+    The secure-element-like I2C device, FDCAN2 fuze, and ignition paths are
+
+    blocked from runtime authority until identity and independent safety
+
+    contracts are established.
+
+    '
+  owner: Embedded/HIL maintainer with access to the mPilot bench
+  status: open
+  remove_by_session: J-GOZ.MPILOT.DRIVER-COVERAGE-80
+  blocker: 'Implement and test the pending production drivers behind m13 HAL
+
+    contracts, then collect per-device timeout/recovery evidence and a
+
+    closed-loop m13 HIL run. Fuze/ignition additionally require an
+
+    independent review and a verified hardware arm/interlock design; the
+
+    retired/unwired donor nARMED assumption must not be reinstated.
+
+    '
+  rationale: 'The physical donor board is evidenced, but physical presence is not
+
+    runtime driver authority. Keeping status=prototyped and exact 13/22
+
+    software coverage prevents the board from being promoted to production
+
+    or flight use while still allowing catalog and Stage 6 draft authoring.
+
+    '
+  added_in: J-GOZ.MPILOT.FULL-STACK (2026-07-28)
+  dal: B
+- id: board-init-stubs-pixhawk6x-pending
+  kind: deferred_feature
+  status: partial
+  closed_in: J-FLIGHT-WIRE.0d (2026-06-07)
+  closed_by: 'embedded/boards/pixhawk-6x/board_init.cpp — the 3 stub
+
+    functions (status_led_init, pyro_disarm_init, px4io_link_init)
+
+    now set bits in g_board_init_stub_called[] before returning 0.
+
+    The board_init_stub_call_mask() accessor lets uart_telemetry
+
+    pick up the pattern + emit a StatusText frame on the next
+
+    downlink (J-R7.33.x structured logger consumer).
+
+    The REAL silicon drives (LED GPIO toggling, pyro DISARM line,
+
+    PX4IO USART6 handshake) remain HIL-gated to R2.2.6 + R2.4.1
+
+    + R2.5.2. Binary +32 bytes ARM (bitmask + 3 store ops).
+
+    This is the "visibility" half closure — the "drives silicon"
+
+    half stays open until HIL bench validates.
+
+    '
+  location: embedded/boards/pixhawk-6x/board_init.cpp:309-311
+  pattern: 'int status_led_init() noexcept                { return 0; }
+
+    int pyro_disarm_init() noexcept               { return 0; }
+
+    int px4io_link_init() noexcept                { return 0; }
+
+    '
+  owner: Embedded / Firmware maintainer (Phase 0 owner, R2.2.6 HIL bench gated)
+  remove_by_session: J-FLIGHT-WIRE.0d
+  blocker: "All 3 functions return 0 without doing anything:\n  - LEDs don't blink ⇒ operator can't visually\
+    \ diagnose a\n    failed boot\n  - Pyro shield isn't confirmed disarmed ⇒ DAL-A interlock\n    is\
+    \ open in name only\n  - PX4IO coprocessor is never talked-to ⇒ failsafe-PWM\n    channel is silent\n\
+    GATED by R2.2.6 HIL bench availability. Until HIL: ship with\n_PENDING_HIL_VALIDATION build flag that\
+    \ still returns 0 but\nlogs the call to structured logger (Rule #33).\n"
+  rationale: 'The 3 stubs are documented as «HIL bench (R2.2.6) flips each
+
+    one to a real implementation» in board_init.cpp comments. The
+
+    Rule #95 cross-reference: K3 + K4 promote the board''s
+
+    physical_validation_level from pcb_fabricated (4) →
+
+    hil_bench_tested (5) once these stubs become real.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 0 J-FLIGHT-WIRE.0d
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::board-init-stubs-real-impls
+  legacy_status: partial_closed
+- id: bridge-mock-hal-attach
+  location: py_glue/m13_py/server/bridge_service.py:188
+  pattern: make_daemon_with_mock_hal
+  owner: Bridge maintainer
+  remove_by_session: J-R4.9.x
+  blocker: R4.9 Real Bench Probes (PENDING_PLAN.md §P6)
+  rationale: 'The bridge daemon spins up a MockServoHal until a physical
+
+    servo bench (P3.4 + P3.5) lands. Bridge framework itself
+
+    (R4.8.x) is already production; only the HAL leg is mocked.
+
+    '
+  added_in: R4.8.2 (2026-05-16)
+  dal: B
+  status: open
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: clock-register-hil-pending
+  location: embedded/platform/stm32/clock.cpp + embedded/boards/{pixhawk-6x,micoair-h743}/clock_init.cpp
+  pattern: '#if defined(JIHAD_HAL_STM32) && defined(__ARM_ARCH)'
+  owner: HIL bring-up lead
+  remove_by_session: J-R2.2.6
+  blocker: R2.2.6 HIL clock bring-up (logic-analyser pass on a Pixhawk 6X + MicoAir H743 bench)
+  rationale: "Two HIL-gated items remain (Rule #2 — Hardware-First):\n  1. The exact silicon bit positions\
+    \ + ready-bit timings in\n     ClockTree::configure must be confirmed against the live RCC /\n   \
+    \  PWR / FLASH / SYSCFG registers with a logic analyser before\n     flashing. The host SimMmio test\
+    \ verifies JIHAD's OWN encoding\n     is self-consistent + ordered; it cannot catch a wrong bit\n\
+    \     position — only the bench can.\n  2. The real-MMIO accessor (`default_writer`/`default_reader`)\
+    \ is\n     compiled only under `JIHAD_HAL_STM32 && __ARM_ARCH`. That macro\n     is currently PUBLIC\
+    \ on the `jihad_hal` target only (same gate\n     as iwdg/mpu), so the cross build needs the global\
+    \ define wired\n     in this session before the ARM `clock_init()` drives real MMIO.\nCross-references:\
+    \ PX4 fmu-v6x board.h (480 MHz / VOS0 + overdrive\ntarget) + a flight-proven STM32H753 ST-HAL config\
+    \ (confirms the\nsequence shape, RCC_PLL1VCIRANGE_3 for a 16 MHz PLL input, and\nRCC_PLL1VCOWIDE;\
+    \ that reference runs at 400 MHz / VOS1 so it does\nNOT cover the VOS0 + SYSCFG ODEN overdrive step\
+    \ — that follows\nRM0433/PX4 and is the primary bench-verification target).\nThe micoair 8 MHz PLL-input\
+    \ range (VCIRANGE_4to8 at the 8 MHz\nboundary) is also a bench-confirm item.\n"
+  added_in: J-R2.2.x (2026-05-30)
+  dal: B
+  status: open
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: comms-uart-corruption-frame-mangle-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/comms_faults/uart_
+
+    corruption_fault_injector.hpp + the wider sweep across the
+
+    MAVLink / structured-log frame emit path on the targeted UART
+
+    id (embedded/drivers/uart/ + core_cpp/src/bridge/ws_relay.cpp
+
+    for the dev path).
+
+    '
+  pattern: 'Today: CommsFaultManager advances `corruption_count_` when the
+
+    injector fires; the actual outbound frame is unchanged.
+
+    Target: when apply_corruption returns true, flip a random bit
+
+    / drop a byte / increment the CRC error counter in the next
+
+    MAVLink + structured-log frame emit on the targeted UART id.
+
+    '
+  owner: J-FAULT.7 follow-up
+  status: open
+  remove_by_session: J-FAULT.7.2.WIDER-SWEEP
+  rationale: 'Counter is observable today (audit-log + manager accessor)
+
+    so the fault IS verifiable; the actual frame mangling is the
+
+    higher-fidelity follow-up. Same pattern as
+
+    fcs-wcet-runner-dt-wire-pending — model is closed, downstream
+
+    consumer is the wider sweep.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: cross-language-cpp-header-pybind-gate-pending
+  kind: registry_drift_gate_missing
+  algorithm: docs/system/CROSS_LANGUAGE_PARITY_MATRIX.yaml::cpp_header_pybind
+  location: docs/system/CROSS_LANGUAGE_PARITY_MATRIX.yaml
+  pattern: 'Boundary #2 (C++ headers → pybind binding) is PARTIAL. The downstream
+
+    half (pybind Simulator surface ⇄ WASM embind) is guarded by
+
+    tools/check_binding_parity.py, but the upstream half — a new method or
+
+    field added to a core_cpp/include/jihad/**/*.hpp header that is never
+
+    mirrored into py_glue/bindings/jihad_py_module.cpp — has no dedicated
+
+    gate. Such a field is silently invisible to the server (F64).
+
+    '
+  owner: team-platform@jihad (J-RULE64.MATRIX)
+  remove_by_session: J-R7.RULE64.PYBIND
+  blocker: 'Needs a check_pybind_struct_parity.py that diffs the exported C++
+
+    struct/method surface against the pybind binding. Deferred to a
+
+    dedicated session; the matrix marks the boundary `status: partial`
+
+    so it cannot silently flip to wired.
+
+    '
+  rationale: 'Founding honest state for Rule #64: this boundary is partially — not
+
+    fully — guarded. Tracked rather than claimed-wired (Rule #38).
+
+    '
+  dal: B
+  status: open
+- id: fcs-stack-overflow-embedded-fidelity-pending
+  kind: deferred_feature
+  location: 'core_cpp/src/sim/fault_injection/fcs_faults/stack_overflow
+
+    _fault_injector.hpp + Simulator subsystem-disable hook
+
+    (today: behavioural stand-in; freezes the affected subsystem
+
+    output for recovery_ticks ticks).
+
+    '
+  pattern: 'Today: the host injector signals a task-kill event; the
+
+    Simulator''s downstream callsites (resolve_fin_command for
+
+    Control target) hold output at last value or zero. Real
+
+    stack-canary detection lives in embedded/runtime/wcet_monitor
+
+    .cpp + embedded/runtime/rt_task.cpp at the RTOS level.
+
+    Target: wire the embedded twin''s stm32h7_fault_dump to
+
+    replay a captured stack-overflow event from an instrumented
+
+    STM32H7 + FreeRTOS bench, so the host run experiences the
+
+    SAME RTOS kill latency, the same task-restart sequence, and
+
+    the same memory-state corruption a real RTOS event causes.
+
+    '
+  owner: J-FAULT.9 follow-up
+  status: open
+  remove_by_session: J-FAULT.9-EMBEDDED-STACK-REPLAY
+  rationale: 'Honest scope note in the `_FaultStackOverflow` docstring
+
+    surfaces this gap. The current behavioural stand-in IS
+
+    sufficient for testing the "what happens if Navigation
+
+    freezes for 50 ms?" operator question. The embedded twin
+
+    replay path is needed only if certification gates require
+
+    RTOS-level fault-injection evidence.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: fcs-watchdog-embedded-fidelity-pending
+  kind: deferred_feature
+  location: 'core_cpp/src/sim/fault_injection/fcs_faults/watchdog_timeout
+
+    _fault_injector.hpp + Simulator integration (the recovery
+
+    window currently zeros only the autopilot output via
+
+    resolve_fin_command; a real FCS would also clear RAM, restart
+
+    EKF from sensor warm-up, re-acquire GPS lock).
+
+    '
+  pattern: 'Today: the host injector signals a state-reset event +
+
+    arms a `fcs_watchdog_recovery_remaining_s_` timer; the
+
+    Simulator forces fin_cmd to zero for the recovery window
+
+    (open-loop free flight). This captures the operator-observable
+
+    failure mode (loss of controller output) but DOES NOT model
+
+    the deeper effects of a real IWDG reset.
+
+    Target: wire the embedded twin''s stm32h7_fault_dump driver
+
+    to replay a captured IWDG-reset event, then the host run
+
+    sees the SAME EKF cold-start, the same GPS re-acquisition
+
+    delay, and the same first-tick controller-warmup transient
+
+    a real flight would see.
+
+    '
+  owner: J-FAULT.9 follow-up (post embedded-twin bench session)
+  status: open
+  remove_by_session: J-FAULT.9-EMBEDDED-WATCHDOG-REPLAY
+  rationale: 'Honest scope note in `_FaultWatchdogTimeout` docstring +
+
+    header comment surfaces this gap to the operator (Rule #36).
+
+    The current implementation IS sufficient for testing the
+
+    autopilot''s no-output-recovery path (the most common
+
+    failure-mode question: "if the controller goes silent for
+
+    100 ms, does the rocket survive?"). Higher-fidelity EKF
+
+    cold-start behaviour needs the embedded twin replay
+
+    infrastructure (Bench session — see HARDWARE_MASTER_PLAN.md).
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: fcs-wcet-embedded-replay-pending
+  kind: deferred_feature
+  location: 'Conceptual — would live in
+
+    core_cpp/src/sim/fault_injection/fcs_faults/wcet_violation
+
+    _fault_injector.hpp + embedded twin replay path.
+
+    '
+  pattern: 'Today: dt-perturbation is the host simulator''s best
+
+    approximation of a real RTOS tick overrun. Real
+
+    embedded/runtime/wcet_monitor.cpp at the RTOS level has
+
+    richer behaviour (priority inversion, jitter accumulation,
+
+    deadline-missed escalation cascades).
+
+    Target: embedded twin captures real WCET overruns from an
+
+    instrumented STM32H7 + FreeRTOS run; replay path feeds the
+
+    captured timing trace to the host EKF.
+
+    '
+  owner: J-FAULT.9 follow-up
+  status: open
+  remove_by_session: J-FAULT.9-EMBEDDED-WCET-REPLAY
+  rationale: 'Same rationale as the watchdog + stack embedded-fidelity
+
+    tickets above. Host approximation captures the dominant
+
+    observable behaviour; embedded replay needed only for
+
+    DO-178C-grade certification evidence.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: flight-gnc-scheduled-controller-package-hil
+  kind: deferred_feature
+  location: py_glue/m13_py/server/flight_packages.py + embedded/runtime/gain_table_loader.cpp + embedded/firmware/flight_bindings.cpp
+  pattern: >-
+    FlightGncPackage v1 now seals a typed format/hash/length/design-cadence
+    binding for JGTB/JTLS/JTLQ, and the board verifies the exact GAIN_TBL_SEC
+    bytes before mounting them on LQR or three-loop control. Production atomic
+    transfer/read-back and real ARM/HIL equivalence are still unproven; SDRE has
+    no qualified packed-table policy and remains fail-closed.
+  owner: GNC / Embedded / Bench maintainers
+  status: open
+  remove_by_session: J-FLIGHT-GNC-SCHEDULED-CONTROLLER-HIL
+  blocker: >-
+    Implement the replacement atomic release uploader that writes the signed
+    FlightGncPackage and its bound gain artifact to their separate partitions,
+    verifies board read-back hash/length, and cannot expose either half alone.
+    Then prove package replay, production host replay, and real ARM/HIL traces
+    agree within the declared numerical budget. Define and qualify a typed SDRE
+    artifact format before permitting SDRE; otherwise keep SDRE explicitly
+    unsupported for flight-package signing and package slicing.
+  rationale: >-
+    Qualified GNC already reaches the board through FlightGncPackage and is
+    consumed by navigation, guidance, control, allocation, scheduler, and
+    sensor-acceptance runtime configuration. Scheduled LQR/three-loop data is no
+    longer an untyped side channel: GAIN_TBL_SEC is an exact-byte artifact whose
+    identity is sealed by FlightGncPackage and whose loader mounts only the
+    selected compatible controller. This debt now tracks the missing atomic
+    delivery/read-back and physical HIL evidence, plus the unresolved SDRE
+    format policy. The retired mission/params/catalog/chain payload set is not
+    an alternative and must not be restored.
+  added_in: J-MISSION-AUTHORITY-SEPARATION (2026-08-05)
+  dal: A
+- id: flight-thrust-source-feedforward
+  kind: deferred_feature
+  location: embedded/firmware/flight_bindings.cpp
+  pattern: allocator_needs_thrust_source
+  owner: GNC allocation maintainer
+  status: open
+  remove_by_session: J-RULE112.THRUST-FEEDFORWARD
+  blocker: 'TVCAllocator and BlendedAllocator steer by gimballing thrust: they
+
+    divide the commanded moment by nav.thrust (allocation.cpp:190,197). On
+
+    the sensor-only flight target nav.thrust is a plant-truth scalar that
+
+    is never populated (flight_input_carrier leaves it 0), so the moment
+
+    arm collapses and the gimbal goes dead — silently on hardware while
+
+    working in sim (Rule #112 Finding F2, the truth-scalar leak). The
+
+    J-RULE112.TRUTH-SCALAR-LEAK fix is fail-CLOSED: build_flight_bindings
+
+    sets dispatch_report.thrust_source_unavailable for tvc/blended and
+
+    main.cpp REFUSES TO ARM. To actually FLY a TVC/blended vehicle on
+
+    hardware, the board needs a flight-legal thrust source: an authored
+
+    thrust-curve feedforward keyed on time-since-ignition (design-time
+
+    artifact, board-reproducible), or a chamber-pressure sensor driver
+
+    feeding a measured thrust estimate. Until then tvc/blended are
+
+    sim-only and correctly refuse to arm.
+
+    '
+  rationale: 'Founding J-RULE112.TRUTH-SCALAR-LEAK (2026-07-16). Rule #112 forbids
+
+    plant truth from crossing into flight; the arm-gate makes the missing
+
+    thrust source LOUD instead of a dead gimbal. Enabling TVC on hardware
+
+    is a genuine new feature (thrust feedforward / chamber-pressure HAL),
+
+    not a leak to re-open. When it lands, the thrust source becomes a
+
+    board-reproducible input, the arm-gate is lifted for that path, and
+
+    allocation.cpp''s nav.thrust read is replaced by the feedforward/sensor
+
+    estimate (Rule #101 input-reproducibility).
+
+    '
+  added_in: J-RULE112.TRUTH-SCALAR-LEAK (2026-07-16)
+  dal: B
+- id: frg-flight-servo-hal
+  kind: deferred_feature
+  governing_gap: G9f
+  closing_gate: J-FRG-FLIGHT-SERVO-HAL
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: Flight actuator/HAL maintainer
+  status: partial
+  remove_by_session: J-FRG-FLIGHT-SERVO-HAL
+  blocker: >-
+    Software delivery truth, measured-feedback capability gating, freshness,
+    channel reachability, and latched neutralizing FDIR are closed in the
+    runtime path. FRG-specific mechanical limits/calibration, tracking-error
+    tolerance, and bench/HIL proof remain open.
+  rationale: >-
+    An accepted HAL write plus fresh measured feedback now replaces software
+    command generation as the runtime claim. Physical execution still requires
+    calibrated surface correlation and hardware evidence before this debt can
+    close.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: A
+- id: gcs-no-radio-modem-driver
+  kind: deferred_feature
+  location: embedded/drivers/
+  pattern: 'grep -ri "radio_link|radio_modem|xbee|lora|sik" embedded/drivers/
+
+    returns 0 hits. No HAL interface, no driver, no procurement.
+
+    '
+  owner: team-platform@jihad (Ground Station Lead, TBD)
+  remove_by_session: J-GS.1.3
+  blocker: 'Procurement decision (§7 Q1 of GROUND_STATION_REALIZATION_PLAN.md).
+
+    Recommended default: Holybro SiK Telemetry Radio v3 ($50/pair,
+
+    915 MHz ISM, transparent UART, license-free in most regions).
+
+    Driver is straightforward: extends existing IUart pattern, adds
+
+    AT command set for RSSI + freq channel + air data rate. ~12h.
+
+    '
+  rationale: 'The GCS architecture mock-loops itself: vehicle telemetry comes
+
+    from in-process simulator, never from a real radio. SiK v3 driver
+
+    closes this — the bridge becomes a real RF link instead of a
+
+    MockServoHal counter.
+
+    '
+  dal: B
+  status: open
+- id: gnc-sensor-matrix-pending
+  kind: deferred_feature
+  location: embedded/runtime/flight_tasks.cpp (navigation backend ignores sensors_per_phase; planned loader
+    embedded/runtime/sensor_matrix_loader.{hpp,cpp} not yet created — J-BPI.3g.2)
+  pattern: no per-phase sensor matrix loader; navigation backend ignores per-phase activation hint
+  owner: Embedded maintainer (Phase 3 owner)
+  status: open
+  remove_by_session: J-BPI.3g.2
+  blocker: 'NavigationConfig.chain.sensors_per_phase is populated by the
+
+    wizard Page31Sensors per-phase matrix. The server-side
+
+    simulator consumes it; the board does not. Phase 3g.2 builds
+
+    the embedded loader that mirrors what''s selected per flight
+
+    phase.
+
+    '
+  rationale: 'Allows the operator to disable e.g. GPS during boost (motor
+
+    RF interferes) + re-enable in coast. Without delivery the
+
+    board keeps all sensors active throughout the flight
+
+    regardless of wizard''s per-phase selections.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: B
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3g.2
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::gnc-per-phase-sensor-matrix
+- id: gps-jamming-spoofing-deferred
+  location: core_cpp/src/sim/sensor_models/gps_model.cpp
+  pattern: 'TODO(J-R-SENSOR-2-JAM): jamming + spoofing fault injection'
+  owner: NAV / FDIR team
+  remove_by_session: J-R-SENSOR-2-JAM
+  status: open
+  blocker: 'Jamming = receiver outage (no fix → cached/stale data → EKF
+
+    coasts → must trigger FDIR INS-only mode within 1 cycle per
+
+    SR-FDI-002). Spoofing = adversarial fake satellite signals
+
+    injecting a coherent BUT WRONG position trajectory (sub-metre
+
+    deviation from truth growing over time, undetectable by single-
+
+    receiver χ² gates). Both are FDIR-relevant fault injections that
+
+    need dedicated mocks AND a corresponding fault-detection
+
+    algorithm in the EKF22 mag/baro side channel (SR-FDI-005-style
+
+    cross-check, NOT yet written). Compound dependency — defer.
+
+    '
+  rationale: 'Real-world deployment increasingly faces both threats. The current
+
+    sim has no mode to simulate either; FDIR tests against GPS dropout
+
+    must rely on the existing `gps_available = false` snapshot flag
+
+    which models a clean outage but NOT a stealthy spoof. Sim gap.
+
+    '
+  references:
+  - 'Humphreys, T.E., Ledvina, B.M., Psiaki, M.L., O''Hanlon, B.W., Kintner, P.M., ''Assessing the Spoofing
+    Threat: Development of a Portable GPS Civilian Spoofer'', ION GNSS, 2008.'
+  - SR-FDI-002 (GPS dropout → INS-only mode within 1 cycle).
+  added_in: J-R-SENSOR-2 (2026-06-02)
+  dal: B
+  effort_estimate_h: 8
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: gps-multipath-model-deferred
+  location: core_cpp/src/sim/sensor_models/gps_model.cpp
+  pattern: 'TODO(J-R-SENSOR-2-MULTIPATH): receiver multipath physics'
+  owner: NAV team
+  remove_by_session: J-R-SENSOR-2-MULTIPATH
+  status: open
+  blocker: 'Multipath modelling requires either (a) an environment shape model
+
+    (urban canyon, ground plane) + ray-tracer for reflections, or (b)
+
+    a statistical multipath generator parametrised by environment type
+
+    (Groves §"GNSS multipath" §7.4). Neither is a one-session task and
+
+    neither is on the J-R-SENSOR-2 critical path (the EKF/UKF/CKF
+
+    filters currently ingest single-bounce noisy position from
+
+    GpsModel — multipath skews the noise distribution but the
+
+    EKF innovation gates still reject the worst outliers, so the gap
+
+    is bounded). Belongs in a dedicated session.
+
+    '
+  rationale: 'Multipath is the dominant GPS error in urban / canyon / near-rocket-
+
+    body environments. A real receiver shows skewed (non-Gaussian),
+
+    time-correlated position errors with characteristic "lobes" around
+
+    the truth depending on the geometry of the surrounding obstacles.
+
+    GpsModel currently emits zero-mean, IID Gaussian noise which is
+
+    the white-channel approximation. Sim faithfulness gap.
+
+    '
+  references:
+  - Groves, P.D., Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems (2e), §7.4
+    (Multipath and NLOS).
+  - 'Misra & Enge, Global Positioning System: Signals, Measurements, and Performance (2e), §6.8 (Multipath
+    effects).'
+  added_in: J-R-SENSOR-2 (2026-06-02)
+  dal: B
+  effort_estimate_h: 6
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: gps-sbas-correction-deferred
+  location: core_cpp/src/sim/sensor_models/gps_model.cpp
+  pattern: 'TODO(J-R-SENSOR-2-SBAS): differential / SBAS correction model'
+  owner: NAV team
+  remove_by_session: J-R-SENSOR-2-SBAS
+  status: open
+  blocker: 'SBAS (WAAS / EGNOS / MSAS / GAGAN) sub-metre corrections require a
+
+    regional ionosphere + tropo + ephemeris model parametrised by
+
+    ground-station geometry. The u-blox ZED-F9P in the JIHAD BOM
+
+    DOES decode SBAS, but the sim model has no notion of correction
+
+    service availability or quality. Deferred until a real range
+
+    campaign asks whether mocking the SBAS quality flag (FLOAT vs
+
+    RTK vs SBAS) materially changes EKF/UKF acceptance metrics.
+
+    '
+  rationale: 'With SBAS, σ_pos drops from ~1 m (CEP) to ~0.3 m (CEP) — a 3×
+
+    improvement that absolutely matters for terminal-guidance
+
+    acceptance metrics (miss distance < 1 m). The sim currently
+
+    models only the un-corrected receiver characteristic; an SBAS-
+
+    enabled real flight would meet a tighter spec than what the sim
+
+    predicts (sim is CONSERVATIVE — over-budgets pos σ — which is
+
+    acceptable for design margins but a 3× source of pessimism in
+
+    Monte-Carlo acceptance scoring).
+
+    '
+  references:
+  - RTCA DO-229E, Minimum Operational Performance Standards for SBAS Airborne Equipment.
+  - Misra & Enge §10 (Differential GPS) + §11 (WAAS / SBAS).
+  added_in: J-R-SENSOR-2 (2026-06-02)
+  dal: B
+  effort_estimate_h: 4
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: hil-mode-switch-firmware-pending
+  kind: physics_honest_gap
+  file: py_glue/m13_py/server/audit.py
+  pattern: 'The `hil-hard` transition value is accepted by `ModeSwitchRequest`
+
+    but there is currently NO real flight controller for the chain to
+
+    hand control to. J-R4.10.1 (firmware build with embedded
+
+    simulator, DAL A) is 🛑 blocked on Sprint A.7 + R2.6 + R7.3.4.
+
+    Until that ships, every `to_mode=''hil-hard''` row in the audit
+
+    chain is a bench rehearsal, not a real loop hand-off.
+
+    '
+  status: open
+  remove_by_session: J-R4.10.1
+  dal: A
+  rationale: "Honest physics gap (Rule #36 + Rule #38) — the audit chain truly\nrecords the operator's\
+    \ intent, but the system on the other side\nof the switch (a closed-loop Pixhawk owning the GNC tick)\
+    \ does\nnot exist yet. Operators rehearsing today MUST pass\n`simulated=true` so the audit summary\
+    \ surfaces `(rehearsal)` and\nno inspector can mistake the row for a live flight event.\n\nClosing\
+    \ J-R4.10.1 (delivers the FC firmware):\n  1. The firmware build target embeds the C++ closed-loop\
+    \ runner\n     into the Pixhawk image (see EMBEDDED_RUNTIME_PLAN.md).\n  2. The bridge daemon (R4.8.x)\
+    \ hand-shakes with the FC and\n     confirms loop ownership.\n  3. The `simulated=true` flag on `ModeSwitchRequest`\
+    \ becomes\n     the OPT-IN exception instead of the default for `hil-hard`.\n\nUntil closed: keep\
+    \ the `simulated=true` discipline. A row marked\n`simulated=false` going to `hil-hard` is honest only\
+    \ when the\nFC is on-loop AND the bridge daemon has confirmed ownership.\n"
+  references:
+  - py_glue/m13_py/server/audit.py::ModeSwitchRequest.simulated
+  - PENDING_PLAN.md row 3485 (J-R4.10.1)
+  - EMBEDDED_RUNTIME_PLAN.md
+  - AGENTS.md Rule
+  - Linear XZ-110
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: imu-latency-transport-delay-deferred
+  location: core_cpp/src/sim/sensor_models/imu_model.cpp
+  pattern: 'TODO(J-R-SENSOR-2-LATENCY): SPI/I2C transport delay'
+  owner: NAV team
+  remove_by_session: J-R-SENSOR-2-LATENCY
+  status: open
+  blocker: 'Modelling latency requires a per-driver delay buffer (typical
+
+    BMI088 SPI read = 50-100 µs, ICM-45686 = 30-80 µs, varies with
+
+    bus contention) AND an EKF predict-step adjustment to backdate
+
+    the IMU sample to the actual sample-time tag (Groves §"Time-
+
+    delayed measurements"). Both are non-trivial. Bandwidth IIR
+
+    (Bachmann §3) shipped in this session captures the dominant
+
+    shaping effect; transport delay is the smaller residual term.
+
+    '
+  rationale: 'A real flight IMU is sampled at e.g. 1 kHz, then the driver pulls
+
+    the latest sample to user space ~50-100 µs later. The EKF''s
+
+    `predict(dt)` discrete update assumes the sample is "now"; with
+
+    delay it is actually "now - 50 µs", which is a ~5% timing error
+
+    at 1 kHz tick rate. Empirically small, but matters when the IMU
+
+    drives high-rate INS integration over long range and the bias
+
+    randomly walks within the latency window.
+
+    '
+  references:
+  - Groves §"Time-delayed measurements" §13.2.
+  - BMI088 datasheet §6.2 (SPI timing, t_SPI_READ).
+  - ICM-45686 datasheet §6.4 (SPI / I3C burst-read latency).
+  added_in: J-R-SENSOR-2 (2026-06-02)
+  dal: B
+  effort_estimate_h: 5
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: insp-fix-2026-06-06-deferred-design-markers
+  kind: deferred_feature
+  location: 16 header files (design/ + dynamics/ + gnc/ + bridge/ + mission/ + sim/sensor_models/)
+  pattern: '"// ... deferred to a later session" markers in flight + design headers'
+  owner: per-module owners (Bridge Daemon R4.8.x, Multi-stage R7.11.x, ...)
+  remove_by_session: deferred per-marker session IDs (R10.x for combustor/inlet, J-R7.9.6 for sensor models,
+    R11.6.4+ for scene_matcher)
+  status: open
+  blocker: "The 2026-06-06 audit counted 16 \"deferred\" markers in\nproduction headers — each one points\
+    \ to a specific future\nsession that will close the gap. Examples:\n  - bridge/bridge_daemon.hpp:39\
+    \  (R4.8.x follow-ups)\n  - dynamics/combustor.hpp:57    (R10.x air-breathing)\n  - dynamics/inlet_diffuser.hpp\
+    \  (R10.x ramjet/scramjet)\n  - gnc/scene_matcher.hpp        (R11.6.4+ multi-mode)\n  - sim/sensor_models/baro_model.hpp\
+    \  (J-R7.9.6)\n  - sim/sensor_models/pitot_model.hpp (J-R7.9.6)\nAll markers are intentional, documented,\
+    \ and tied to their\nhome plan. No closure session needed FOR this entry — it\nexists to mirror the\
+    \ deferred markers so the Rule #38\nmaturity ledger has a single landing place.\n"
+  rationale: 'Discovered during 2026-06-06 deep inspection. Filed as a
+
+    single umbrella entry so the gate keeps deferred markers
+
+    visible in MOCK_DEBT statistics until each home session closes
+
+    them.
+
+    '
+  added_in: J-INSP-FIX-2026-06-06
+  dal: B
+- id: mag-body-interference-deferred
+  location: core_cpp/src/sim/sensor_models/mag_model.cpp
+  pattern: 'TODO(J-R-SENSOR-2-MAGBODY): body-frame current loop interference'
+  owner: NAV team
+  remove_by_session: J-R-SENSOR-2-MAGBODY
+  status: open
+  blocker: 'Body-frame interference from on-board current loops (motors,
+
+    solenoids, servos, the squib charge under arming) is THROTTLE-
+
+    AND-MODE-DEPENDENT — the field strength scales with the current
+
+    driven through nearby conductors. A faithful model would couple
+
+    Mag sensor → MAVLink current measurement → field perturbation,
+
+    which requires the current measurement to exist in the sim first.
+
+    The hard-iron model added this session captures the DC component
+
+    (Renaudin et al. 2010); the dynamic component is the deferred bit.
+
+    '
+  rationale: 'Aboard a real rocket, every steering pulse, every TVC actuation,
+
+    every fin servo movement, every parachute squib charge drives a
+
+    time-varying magnetic perturbation that adds to the truth field
+
+    AND changes proportional to the load current. A static
+
+    hard-iron calibration (which we did add) only zeroes the DC
+
+    component; the time-varying component still poisons the
+
+    magnetometer measurement → EKF22''s mag bias states drift unless
+
+    we also model the dynamic perturbation. Gap.
+
+    '
+  references:
+  - Renaudin, V., Afzal, M.H., Lachapelle, G., 'Complete Triaxis Magnetometer Calibration in the Magnetic
+    Domain', Journal of Sensors, 2010 (covers DC hard-iron + soft-iron; dynamic interference is acknowledged
+    but explicitly out of scope).
+  - Springmann, J.C., Cutler, J.W., 'Attitude-Independent Magnetometer Calibration with Time-Varying Bias',
+    AIAA Journal of Guidance, Control, and Dynamics, 2012.
+  added_in: J-R-SENSOR-2 (2026-06-02)
+  dal: B
+  effort_estimate_h: 7
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: mc-physical-dispersion-aero-thrust-sensor
+  kind: model_fidelity
+  location: py_glue/m13_py/server/app.py (_apply_mc_dispersions)
+  pattern: def _apply_mc_dispersions
+  owner: GNC / Sim maintainer
+  remove_by_session: J-R7.MC-RUN.4 (thrust-scale + sensor-fault wire surfaces)
+  blocker: "J-R7.MC-RUN (2026-06-01) wired 5 dispersions through POST /api/runs/montecarlo\n(wind, launch_pitch,\
+    \ launch_heading, mass, cg). J-R7.MC-RUN.2 (2026-06-01)\nadded a 6th — aero_drag_pct → run.ca_multiplier,\
+    \ the UNIVERSALLY-consumed\ndrag knob (no override needed, applies to every run). REMAINING (3+):\n\
+    \  * full Cd/CL/Cm grid dispersion — needs deep-copy + scale of the\n    AeroOverrideSpec ca/cn/cm\
+    \ grids (applies only when aero_override present;\n    ca_multiplier already covers the universal\
+    \ drag axis);\n  * thrust_sigma_pct — needs a thrust-scale field on RunRequest + presets.py\n    consumption\
+    \ (none today — only an explicit thrust_profile/propulsion\n    override);\n  * gps_dropout_max_s\
+    \ + imu_bias_sigma_dps — need sensor-fault wire fields\n    (sensor_noise_multipliers scales noise,\
+    \ not bias/dropout).\nDeferred (Rule #16/#36 — not fabricated; the applied set is echoed in\ndispersions_applied\
+    \ + skipped requests disclosed in note).\n"
+  rationale: 'The 6 wired dispersions (wind + launch angles + mass + cg + drag) already
+
+    produce a real physical CEP for any run. The remaining are additive
+
+    refinements needing new wire surfaces, tracked as a scheduled session.
+
+    '
+  added_in: J-R7.MC-RUN (2026-06-01); aero_drag wired J-R7.MC-RUN.2 (2026-06-01)
+  dal: B
+  status: open
+- id: physical-envelope-sensor-2-cpp-assertions-pending
+  location: core_cpp/src/sim/sensor_models/{gps_model,imu_model,mag_model}.cpp
+  pattern: 'cpp_assertion: null'
+  owner: NAV team
+  remove_by_session: J-R-SENSOR-2-ENVELOPE-ASSERT
+  status: open
+  blocker: 'The 3 J-R-SENSOR-2 PHYSICAL_ENVELOPE entries
+
+    (gps-lever-arm-magnitude, imu-bandwidth-hz, mag-hard-iron-magnitude)
+
+    declare their bounds but defer the C++ JIHAD_ASSERT at the model
+
+    construction site. A real adversarial-input fixture (Rule #12 +
+
+    Rule #32) would inject a 100 m lever arm or a 5 GHz bandwidth or
+
+    a 10 Gauss hard-iron and expect a hard reject — today the sensor
+
+    models silently accept the value (which is bit-exact for the
+
+    default zero case but Rule #13-honest only if the operator stays
+
+    within the published envelope). Follow-up session wires
+
+    JIHAD_ASSERT(lever_arm.norm() <= 5.0) etc.
+
+    '
+  rationale: 'Per Rule #32 every deferred C++ enforcement MUST point at a
+
+    MOCK_DEBT tracker for auditability. This entry is the explicit
+
+    acknowledgement that the 3 sensor-fidelity bounds are documented
+
+    but not yet hot-path asserted. Default values are within envelope,
+
+    so the gap is bounded: the only way to hit an out-of-envelope
+
+    condition is for the operator to type one — at which point the
+
+    Pydantic Field bounds (J-R-SENSOR-2 follow-up) would reject.
+
+    '
+  references:
+  - docs/system/PHYSICAL_ENVELOPE.yaml::gps-lever-arm-magnitude
+  - docs/system/PHYSICAL_ENVELOPE.yaml::imu-bandwidth-hz
+  - docs/system/PHYSICAL_ENVELOPE.yaml::mag-hard-iron-magnitude
+  added_in: J-R-SENSOR-2 (2026-06-02)
+  dal: B
+  effort_estimate_h: 3
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: physical-validation-board-mpilot-h753-hil-pending
+  kind: physical_validation_pending
+  location: 'embedded/boards/mpilot-h753/
+
+    docs/system/PHYSICAL_VALIDATION_LEVELS.yaml::mpilot-h753
+
+    '
+  pattern: 'The donor goz project proves that a physical mPilot board boots and
+
+    that its listed peripherals were observed on a bench. It does not
+
+    prove that the m13 flight image boots, executes its real task graph,
+
+    closes the AC160 actuator loop, or meets its resource budgets on this
+
+    board. J-GOZ.MPILOT.LIVE-PREFLIGHT implemented the m13 RCC/GPIO sensor
+
+    bring-up, bounded LINS/IIM target probe, CRC-protected SRAM3 mailbox,
+
+    exact FLASH/UID-bound SWD collector, durable server evidence, and Stage
+
+    6 operator surface. That software path is verified but has not yet been
+
+    executed on a connected physical unit. J-GOZ.MPILOT.AC160-FULL-STACK
+
+    additionally implemented the bounded AC160 command/feedback driver,
+
+    UART4/USART3/UART7 BSP instantiation and Stage 6 software-readiness
+
+    disclosure; it did not capture actuator motion, polarity, loaded
+
+    bandwidth, or failsafe evidence on the m13 image.
+
+    '
+  owner: Embedded/HIL maintainer with access to the identified mPilot unit
+  status: open
+  remove_by_session: J-GOZ.MPILOT.HIL-M13-BINARY
+  blocker: 'Requires physical access to the mPilot STM32H753 unit, ST-Link/SWD,
+
+    the AC160 actuator bench, and an m13-signed image/config bundle. Capture
+
+    the new hardware_preflight report first; then capture flight boot
+
+    identity, closed-loop telemetry, watchdog/failsafe injection, WCET,
+
+    stack, flash, and RAM evidence in a durable validation report.
+
+    '
+  rationale: 'Rule #95 keeps physical-board existence (`pcb_fabricated`) separate
+
+    from m13 execution evidence (`hil_bench_tested`). The exact donor
+
+    evidence hashes and the promotion boundary are recorded in
+
+    docs/validation/mpilot-h753/board_bench_2026-07-19.md.
+
+    '
+  added_in: J-GOZ.MPILOT.FULL-STACK (2026-07-28)
+  dal: B
+- id: physics-trajectory-4axis-parity-arm-firmware-deferred
+  kind: deferred_feature
+  location: embedded/tests/ + future HIL bench
+  pattern: AGENTS.md §2 R2 4-axis parity contract — the ARM firmware axis (Cortex-M7) needs to run the
+    same trajectory the host C++ + WASM run and stream snapshots back via SWD / UART for ULP ≤ 8 comparison
+  owner: physics test suite maintainer
+  status: open
+  remove_by_session: J-PHYS.F3
+  rationale: "Post-J-PHYS.H10 audit (2026-06-06) confirmed:\n  * Python ↔ C++ axis: bit-exact (J-PHYS.F1,\
+    \ pybind wraps same .so)\n  * WASM ↔ C++ axis: ULP ≤ 4 over 1000-step trajectory (R4.1.5\n    test_wasm_sim_parity.py\
+    \ + test_wasm_disturbance_parity.py)\n  * ARM firmware axis: BLOCKED on HIL bench time. The native\n\
+    \    binary that streams trajectory snapshots (`apps/parity_runner`)\n    exists; cross-compiling\
+    \ it for STM32H7 + streaming snapshots\n    back over UART is the work item.\n\nUntil J-PHYS.F3 lands,\
+    \ ARM firmware parity is implicitly trusted\nthrough:\n  * Build-time `-ffp-contract=off -fno-fast-math`\
+    \ flags in\n    embedded/cmake/arm-none-eabi.cmake (matches host build).\n  * J-PHYS.H10 design-primitive\
+    \ parity (WASM ↔ native ULP ≤ 32\n    on transcendental functions); ARM uses the same compiler\n \
+    \   family + same flags as Emscripten so transcendental drift\n    should be bounded similarly.\n"
+  notes: 'The `test_wasm_axis_deferral_is_tracked_in_mock_debt` test in
+
+    `test_trajectory_axis_parity.py` greps for the LEGACY string
+
+    "physics-trajectory-4axis-parity" so renaming this entry must
+
+    preserve that prefix. Currently satisfied because
+
+    "physics-trajectory-4axis-parity-arm-firmware-deferred" still
+
+    contains the substring.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: portability-pragma-pack-register-maps
+  kind: portability_waiver
+  location: embedded/drivers/baro/bmp388/registers.hpp (+ ubx/ubx_messages.hpp ×2 + bootloader/signature_verify/firmware_header.hpp)
+  pattern: '#pragma pack(push, 1)  // allow-portability: ... register/wire map'
+  owner: embedded / drivers maintainer
+  remove_by_session: J-R-PORTABILITY-EXPLICIT-DESERIALIZE
+  blocker: 'Three hardware register / wire-format structs use `#pragma pack(push, 1)`
+
+    (Rule #21 bans it — MSVC dialect, fragile across compilers): BMP388
+
+    CalibrationRaw (I2C burst-read), UBX NavPvt + AckMsg (u-blox wire), and the
+
+    bootloader FirmwareHeader (on-flash layout). Each is genuinely byte-exact
+
+    against an external contract and ALREADY carries a `static_assert(sizeof(...))`
+
+    pinning the layout, so the risk is contained. The Rule #21-correct fix is
+
+    explicit byte-by-byte (de)serialisation + explicit padding instead of packed;
+
+    deferred because it is a non-trivial driver refactor with no current
+
+    portability failure (the firmware is built only with GCC arm-none-eabi today).
+
+    '
+  rationale: 'Inline `// allow-portability:` markers at each site are the source of truth
+
+    the gate reads; this entry is the parallel ledger (AGENTS.md Rule #21 says
+
+    waivers should be registered in portability_waiver). Low risk — sizeof is
+
+    static_assert''d at every site.
+
+    '
+  added_in: J-R7.11.4 (2026-06-01 — Rule
+  dal: B
+  status: open
+- id: px4-bootloader-mission-flash-pending
+  kind: deferred_feature
+  location: py_glue/m13_py/server/firmware_upload.py::_upload_mission (px4 path)
+  pattern: 'The PX4 bootloader can only write to the firmware region; it
+
+    cannot reach MISSION_SEC at 0x08100000. When the operator
+
+    selects --method=px4 for a build whose mission_payload is
+
+    non-empty, _upload_mission returns ok=False with a clear
+
+    Rule #13 fail-loud detail mentioning Phase 3f.
+
+    '
+  owner: Embedded + Tooling maintainer (Phase 3f owner)
+  status: open
+  remove_by_session: J-BPI.3f.2
+  blocker: "Operators using PX4-flashed Pixhawk-6X boards today have two\nworkarounds:\n  1. Use --method=swd\
+    \ for the mission flash step (separate\n     SWD tool out-of-band)\n  2. Wait for Phase 3f (JIHAD-native\
+    \ bootloader that handles\n     multi-partition flash atomically)\nBoth work; option 2 is the long-term\
+    \ plan.\n"
+  rationale: 'The PX4 bootloader assumes a single contiguous firmware region.
+
+    JIHAD''s multi-partition layout (Phase 3a) requires either an
+
+    external programmer (SWD) for the non-firmware partitions OR
+
+    a custom bootloader that understands the layout. Phase 3f
+
+    ships the latter.
+
+    '
+  added_in: J-BPI.3b.5 (2026-06-07)
+  dal: B
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3f
+- id: rule23-cpp-exact-duplication-baseline
+  kind: reusability_debt
+  status: open
+  location: core_cpp/{src,include}/**/* + embedded/**/*
+  pattern: exact-normalized-six-line-block-v1
+  fingerprint_root_sha256: 2e5df2048f7d6076b38e638c716c8c38998245e926cffdf2262b9f4c6dc2fb87
+  finding_count: 304
+  owner: Core C++ / embedded maintainers
+  remove_by_session: J-RULE23.DEDUP.CPP
+  blocker: 'Extract the 304 baseline exact blocks in parity-protected slices and
+
+    update the baseline plus this debt record after every reviewed
+
+    reduction. Flight-code refactors retain their existing verification
+
+    obligations; the ratchet does not waive them.
+
+    '
+  rationale: 'Complete machine inventory at the blocking flip. The root commits to
+
+    the exact block and its full set of files, so copying a legacy block
+
+    into one additional implementation creates a new fingerprint and
+
+    fails CI.
+
+    '
+  added_in: J-RULE23.SHARED-HELPER-REUSE (2026-07-26)
+  dal: B
+- id: rule26-mutual-recursion-callgraph-pending
+  kind: deferred_feature
+  location: tools/check_no_recursion_in_flight.py (direct-only detector)
+  pattern: 'tools/check_no_recursion_in_flight.py (built J-FIX-AUDIT-2026-06-29)
+
+    reliably detects DIRECT self-recursion (a function whose body calls
+
+    its own unqualified name, with member-call / qualified-call / string-
+
+    literal / digit-separator false positives all handled). It does NOT
+
+    detect INDIRECT (mutual) recursion (f → g → f) — that needs a full
+
+    C++ call graph with overload + virtual resolution, which a regex
+
+    scanner cannot do soundly. The gate''s docstring + AGENTS.md state
+
+    this limit honestly (Rule #38 — no over-promise). Today the flight
+
+    scope has zero direct recursion (2 overload-delegation false
+
+    positives allow-listed); whether any mutual recursion exists is
+
+    UNKNOWN until a real call-graph pass runs.
+
+    '
+  owner: GNC / embedded maintainer
+  status: open
+  remove_by_session: J-RULE26.MUTUAL-RECURSION-CALLGRAPH
+  blocker: 'Build a clang-based (or libclang/AST) call-graph cycle detector over
+
+    core_cpp/src/{nav,gnc,dynamics} + embedded/{drivers,runtime,rt} to
+
+    catch mutual recursion. Heavier dependency (libclang) + careful
+
+    overload/virtual handling. Est. ~8h. Until then the direct-recursion
+
+    gate is the enforced floor.
+
+    '
+  rationale: 'Founding J-FIX-AUDIT-2026-06-29 (v8). Building the 3 missing Rule #26
+
+    sub-gates (blocking, recursion, loop-bounds) surfaced this honest
+
+    scope limit. Registering it keeps the docstring claim and the AGENTS.md
+
+    claim truthful + scopes the call-graph upgrade.
+
+    '
+  added_in: J-FIX-AUDIT-2026-06-29
+  dal: B
+- id: seeker-serial-board-wiring-orphan
+  location: embedded/drivers/seeker/gimbal_ir_serial/
+  pattern: JIHAD_DRV_GIMBAL_IR_SEEKER
+  owner: HIL bring-up lead
+  remove_by_session: J-R2.3.x-seeker-hil
+  blocker: a board.yaml entry naming the concrete serial IR-seeker part (Rule
+  rationale: 'Rule #2 (Hardware-First) + Rule #10 (Consumer-Reach): the driver
+
+    builds + is host-tested, but NO board.yaml currently declares a
+
+    serial gimballed IR seeker, so it has no flight consumer yet (the
+
+    only wired seeker is rpi_camera_v3 on the RPi5/linux profile). The
+
+    driver is `flight_optional` and dormant until a board declares the
+
+    hardware + the wizard Algorithm/sensor registry can select it. Until
+
+    then it is reachable only via its host tests (analogous to a
+
+    design-time reference driver).
+
+    '
+  added_in: J-R2.3.x (2026-05-30)
+  dal: B
+  status: open
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: seeker-serial-byte-layout-hil
+  location: embedded/protocols/seeker_serial_protocol.hpp + embedded/drivers/seeker/gimbal_ir_serial/gimbal_ir_serial_driver.cpp
+  pattern: centideg_per_deg|rate_rad_s_per_count|RX_PAYLOAD_SIZE
+  owner: HIL bring-up lead
+  remove_by_session: J-R2.3.x-seeker-hil
+  blocker: real seeker hardware on the bench (datasheet confirm + logic-analyser capture)
+  rationale: "The wire byte layout + CRC + scaling are transcribed from a\nflight-proven reference, NOT\
+    \ yet confirmed against the actual seeker\ndatasheet. Bench-confirm targets:\n  * RX field offsets\
+    \ + CRC-16/CCITT(init=0) endianness,\n  * position scaling (centi-degrees → `centideg_per_deg`),\n\
+    \  * raw LOS-rate scaling — `rate_rad_s_per_count` DEFAULTS TO 0, so\n    the driver reports LOS rate\
+    \ = 0 until the real units are known\n    (PN guidance must not consume an unscaled rate),\n  * gimbal\
+    \ mechanical limits (`az/el_min/max_rad` placeholders).\nThe real UART transport is the board-supplied\
+    \ ISerial (same HIL\ndeferral as the rpi_camera_v3 libcamera path); host tests inject a\nMockSerial.\n"
+  added_in: J-R2.3.x (2026-05-30)
+  dal: B
+  status: open
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: sim-hal-non-imu-sensors-bypass-runner
+  kind: partial_wiring
+  location: core_cpp/src/sim/closed_loop_runner.cpp
+  pattern: set_imu is the only sensor setter; GPS/baro/mag/pitot/seeker skip HAL
+  owner: NAV team
+  status: open
+  added_in: J-AUDIT-GREEN (2026-07-04)
+  remove_by_session: TBD
+  rationale: 'Honest audit disclosure (Rule #36 / Rule #88): the IMU-only wiring is
+
+    a partial closure of the SimulatedImu contract, not a full one. Every
+
+    operator-facing surface that claims "the sim exercises the flight
+
+    HAL" must qualify with "IMU only" until this entry ships. AGENTS.md
+
+    §6.1b''s IMU/GPS/Mag examples are correct; §6.5 and §2''s 4-axis
+
+    parity language were updated in the same session to spell this out.
+
+    '
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: stage6-hardware-catalog-flight-feasibility-pending
+  kind: physics_honest_gap
+  location: data/hw_catalog/boards.yaml + data/components/ + embedded/drivers/
+  pattern: all Stage-6 boards remain disabled/catalog_only until sourced electrical and runtime facts
+    are complete
+  owner: Hardware catalog and board-driver maintainers
+  status: open
+  remove_by_session: J-HW-CONFIG-UNIFY.P1-P5-CATALOG-FACTS
+  blocker: 'The repository has no citable current_max_a for the Pixhawk/MicoAir IMUs;
+
+    GPS, radio, and several power/BMS drivers remain pending. Badr3 also lacks
+
+    an authoritative dal_target, complete IMU/GPS/radio coverage, and an
+
+    INA228 voltage_v envelope. No runtime-ready catalog items exist yet for
+
+    storage, TVC, RCS, pyro, or propulsion-interface roles.
+
+    '
+  rationale: 'HardwareCatalogV2 deliberately marks all three boards disabled instead
+
+    of inferring electrical limits or advertising an incomplete flight
+
+    configuration. This is separate from the HIL debt above: sourcing and
+
+    implementing the catalog/driver facts is required before any board can
+
+    become selectable, while a real target-HAL producer and physical bench
+
+    are still required afterward to close P9/P12.
+
+    '
+  evidence:
+  - py_glue/tests/test_hardware_catalog_v2.py
+  - py_glue/tests/test_hardware_catalog_truth_qabthah1.py
+  - tools/check_hardware_catalog_truth.py
+  - docs/audits/2026-07-21-hardware-configurator-stage6-unification-baseline.md
+  added_in: J-HW-CONFIG-UNIFY.P1-P5 (2026-07-21)
+  dal: B
+- id: stage6-hardware-real-hal-evidence-pending
+  kind: deferred_feature
+  location: py_glue/m13_py/server/{bridge_service.py,hardware_configurations.py}
+  pattern: REAL_HAL_SOURCE_SCOPE = "device-hal-measurements" with no target producer in this repository
+  owner: HIL bring-up lead
+  status: open
+  remove_by_session: J-HW-CONFIG-UNIFY.P9-P12-HIL
+  blocker: Procured supported board, target-HAL producer, bench wiring, and read-back fixture are unavailable
+    in this host workspace.
+  rationale: 'The software authority boundary is closed: synthetic or stale evidence
+
+    cannot be stored or signed, and mock bridge liveness cannot mint
+
+    `source=hardware`. What remains is physical evidence, not a software
+
+    fallback: implement inventory/wiring/calibration/actuator/power producers
+
+    that read the selected board endpoints through real HAL, bind all six
+
+    evidence kinds to configuration_id/version/topology_fingerprint, then run
+
+    the non-default click→materialize→flash→board-read-back vertical slice.
+
+    Until that Rung-3 run exists, every board remains catalog_only and the
+
+    unified workspace must render HIL readiness unavailable.
+
+    '
+  evidence:
+  - py_glue/tests/test_hardware_probe_source.py
+  - py_glue/tests/test_hardware_503_on_missing_bridge.py
+  - py_glue/tests/test_hardware_configurations.py
+  - docs/audits/2026-07-21-hardware-configurator-stage6-unification-baseline.md
+  added_in: J-HW-CONFIG-UNIFY.P9 (2026-07-21)
+  dal: B
+- id: stm32-hal-real-chip-drivers-per-board
+  kind: pending_followup
+  location: embedded/stm32/stm32_hal_registrations.cpp
+  pattern: make_stub_imu / make_stub_gps / make_stub_servo (Linux*Stub fall-back factories)
+  owner: Board maintainer
+  blocker: "Real chip drivers (Bmi088Driver, Icm45686Driver, Icm42688pDriver,\nBmp388Driver, UbxGpsDriver,\
+    \ ...) require SPI/I2C bus instances\ninjected at construction. The registry's zero-arg factory signature\n\
+    cannot capture a bus pointer — by design (DAL-A auditability).\nThe production wiring is board-specific:\n\
+    \  embedded/boards/<board>/sensor_buses_init.cpp\nreads the bus configuration from the board's pin_map.hpp,\
+    \ builds\ndriver singletons with the right SPI/I2C handles, and swaps the\nHalBundle's stub pointers\
+    \ for the real ones AFTER\ncreate_stm32_hal_from_bsp() returns.\n"
+  rationale: 'J-HAL-STM32-WIRE closed the dispatch-table gap (F40) with stub
+
+    drivers so the registry+BSP path RESOLVES. The board-specific
+
+    real-driver wiring is the next step — pattern documented in
+
+    embedded/boards/pixhawk-6x/sensor_buses_init.cpp (already
+
+    implements the triple-IMU bring-up for ICM-42688P + ICM-45686 +
+
+    BMI088 via three separate SPI buses). Replicate per board.
+
+    '
+  added_in: J-HAL-STM32-WIRE (2026-06-02)
+  remove_by_session: J-HAL-STM32-WIRE-PER-BOARD
+  references:
+  - embedded/stm32/stm32_hal_registrations.cpp:32-50 (stub factories)
+  - embedded/boards/pixhawk-6x/sensor_buses_init.cpp (canonical real-wiring pattern)
+  - embedded/hal/hal_driver_registry.hpp:151 (Factory signature constraint)
+  dal: B
+  status: open
+- id: wind-blind-qbar-no-pitot
+  kind: model_fidelity
+  location: 'core_cpp/src/sim/simulator.cpp::Simulator::air_data_flight_estimate
+
+    (q̂ = ½·ρ_table(h)·|v_ground|² — the honest no-pitot derivation,
+
+    AirDataSource::ProfileDensityGroundSpeed)
+
+    core_cpp/include/jihad/gnc/scheduler_air_data.hpp::derive_scheduler_air_data
+
+    (fast path consumes the block as-is)
+
+    '
+  pattern: 'Every catalog vehicle today flies without a pitot/air-data probe,
+
+    so the scheduler/allocator q̄ is derived from GROUND speed, not
+
+    airspeed: q̂ = ½·ρ·|v_ground|² vs truth q̄ = ½·ρ·|v_air|² where
+
+    v_air = v_ground − v_wind. With MSIS profile wind columns up to
+
+    ~30 m/s and vehicle speeds of 200-1000 m/s, the q̄ error is
+
+    2·|v_wind|/|v| ≈ 6-30 % at low speed, < 6 % above Mach 1. This is
+
+    a PERMANENT physical limit of the declared sensor set, not a
+
+    software defect (Rule #101 — the sim must not feed controllers a
+
+    quantity the hardware cannot produce).
+
+    '
+  owner: GNC / atmosphere maintainer
+  status: open
+  remove_by_session: NEVER-BY-SOFTWARE — closes only when a vehicle with a pitot/air-data probe enters
+    the catalog (then AirDataSource::SensedAirData routes the measured q̄ through the same NavState block;
+    the enum + block are already plumbed).
+  blocker: 'Hardware: no catalog vehicle carries a pitot tube or air-data
+
+    boom. The AirDataState block + AirDataSource::SensedAirData
+
+    ordinal (4) are already reserved for the day one does; the
+
+    software path is complete.
+
+    '
+  rationale: 'Declared by J-ATM-UNIFY Phase 0 (D3 decision) and registered
+
+    here in Phase 6.4 as promised by the sibling
+
+    ``scheduler-air-data-isa-approximation-pending`` closure. MC
+
+    wind-dispersion testing (existing campaign practice) probes
+
+    controller robustness against exactly this error band. Sibling
+
+    registry entry: ``APPROXIMATION_REGISTRY.yaml::
+
+    no-pitot-ground-speed-qbar``.
+
+    '
+  added_in: J-ATM-UNIFY.6 (2026-07-14)
+  dal: B

@@ -1,0 +1,4 @@
+add_executable(test_rfd900x_driver test_rfd900x_driver.cpp)
+target_link_libraries(test_rfd900x_driver PRIVATE jihad_drv_rfd900x GTest::gtest_main)
+include(GoogleTest)
+gtest_discover_tests(test_rfd900x_driver)

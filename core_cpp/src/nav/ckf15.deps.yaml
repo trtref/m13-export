@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — 15-state Cubature Kalman Filter (Arasaratnam 2009).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: ckf15
+display_name: "15-state Cubature Kalman Filter (Arasaratnam 2009)"
+kind: estimator
+category: flight_optional
+
+sources:
+  - core_cpp/src/nav/ckf15.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/math/geodesy.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense, eigen_decomposition, large_stack, timer_1khz]
+
+tick_time_us_estimate: 70
+
+requirements: []
+
+owner: NAV team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  15-state error-state CKF — 3rd-order cubature rule applied to the same state vector as EKF15. Alternative to UKF15 with fewer sigma points.

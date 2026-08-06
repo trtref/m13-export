@@ -1,0 +1,1272 @@
+{
+  "generated_by": "tools/mission_design_campaign.py",
+  "generated_at": "2026-08-05T01:17:03Z",
+  "count": 24,
+  "results": [
+    {
+      "rocket": "Qabthah1",
+      "archetype": "M-B",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "pass",
+      "M1_reach": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 4.280550508109734,
+        "success_radius_m": 100.0,
+        "target_range_m": 4627.5
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 201,
+        "max_altitude_m": 1605.1376644304564
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 4513.5,
+      "request": {
+        "preset": "Qabthah1",
+        "dt": 0.02,
+        "duration": 68.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "three-loop",
+        "allocation_backend": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "ballistic"
+        },
+        "history_min_dt": 0.2,
+        "launch_pitch_deg": 55.0,
+        "target_pose": {
+          "position_ned": [
+            4627.5,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 100.0
+      },
+      "elapsed_s": 0.09
+    },
+    {
+      "rocket": "agm88_lite",
+      "archetype": "M-A",
+      "regime": "glide",
+      "metric": "air_launch_glide",
+      "overall": "pass",
+      "M1_reach": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 76.11022406815363,
+        "success_radius_m": 100.0,
+        "target_range_m": 12178.0
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 34,
+        "max_altitude_m": 8000.0,
+        "downrange_m": 12366.2
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 24355.9,
+      "air_launch": true,
+      "note": "air-launch capability and precision demonstrated by the catalog-replay 6-DOF mission",
+      "request": {
+        "preset": "agm88_lite",
+        "dt": 0.01,
+        "duration": 107.2,
+        "mission_type": "glide",
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 8000.0,
+          "carrier_speed_mps": 280.0,
+          "carrier_pitch_deg": -26.4,
+          "carrier_heading_deg": -0.06,
+          "launcher_type": "aircraft_pylon"
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "sliding-mode-control",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "ballistic",
+            "guard": "burnout"
+          },
+          {
+            "law_id": "glide",
+            "guard": "range_to_go_below",
+            "guard_value": 8000
+          },
+          {
+            "law_id": "clos",
+            "guard": "manual"
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            12177.993322664923,
+            -12.752769447642434,
+            -0.0
+          ]
+        },
+        "success_radius_m": 100.0,
+        "history_min_dt": 0.5,
+        "control_params": {
+          "smc_k_roll": 3,
+          "smc_k_pitch": 10,
+          "smc_k_yaw": 10,
+          "smc_phi_roll": 1,
+          "smc_phi_pitch": 1,
+          "smc_phi_yaw": 1,
+          "smc_eta": 2,
+          "smc_moment_max_roll": 87.73013204,
+          "smc_moment_max_pitch": 292.43377348,
+          "smc_moment_max_yaw": 292.43377348
+        },
+        "guidance_params": {
+          "lift_drag_ratio": 3.0444875000000002
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2255.0
+      },
+      "elapsed_s": 14.39
+    },
+    {
+      "rocket": "aim120_amraam_lite",
+      "archetype": "M-A",
+      "regime": "glide",
+      "metric": "air_launch_glide",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": null,
+        "min_range_m": 7314.232251049279,
+        "success_radius_m": 100.0,
+        "target_range_m": 9731.5
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 88,
+        "max_altitude_m": 9000.0,
+        "downrange_m": 26550.2
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 19463.1,
+      "air_launch": true,
+      "note": "air-launch capability demonstrated (flies the air-drop glide/cruise mission); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "aim120_amraam_lite",
+        "dt": 0.02,
+        "duration": 113.6,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 9000.0,
+          "carrier_speed_mps": 280.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            9731.5,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 100.0,
+        "history_min_dt": 0.5,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0
+      },
+      "elapsed_s": 8.96
+    },
+    {
+      "rocket": "aim9_lite",
+      "archetype": "M-A",
+      "regime": "glide",
+      "metric": "air_launch_glide",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 4980.825650395509,
+        "success_radius_m": 100.0,
+        "target_range_m": 9494.6
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 67,
+        "max_altitude_m": 6000.0,
+        "downrange_m": 29537.9
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 18989.3,
+      "air_launch": true,
+      "note": "air-launch capability demonstrated (flies the air-drop glide/cruise mission); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "aim9_lite",
+        "dt": 0.02,
+        "duration": 96.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 6000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            9494.6,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 100.0,
+        "history_min_dt": 0.5,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0
+      },
+      "elapsed_s": 8.09
+    },
+    {
+      "rocket": "bm21_lite",
+      "archetype": "M-B",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "pass",
+      "M1_reach": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 5.560959997553756,
+        "success_radius_m": 100.0,
+        "target_range_m": 49344.2
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 601,
+        "max_altitude_m": 17242.005268368677
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 37933.2,
+      "request": {
+        "preset": "bm21_lite",
+        "dt": 0.02,
+        "duration": 216.2,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "tube"
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 50.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            49344.2,
+            -0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 100.0
+      },
+      "elapsed_s": 6.25
+    },
+    {
+      "rocket": "brimstone_lite",
+      "archetype": "M-A",
+      "regime": "glide",
+      "metric": "air_launch_glide",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 2479.268078152833,
+        "success_radius_m": 100.0,
+        "target_range_m": 7003.3
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 60,
+        "max_altitude_m": 3000.0,
+        "downrange_m": 15234.5
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 14006.6,
+      "air_launch": true,
+      "note": "air-launch capability demonstrated (flies the air-drop glide/cruise mission); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "brimstone_lite",
+        "dt": 0.02,
+        "duration": 62.4,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 3000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            7003.3,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 100.0,
+        "history_min_dt": 0.5,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0
+      },
+      "elapsed_s": 6.41
+    },
+    {
+      "rocket": "dart_lite",
+      "archetype": "M-D",
+      "regime": "glide",
+      "metric": "intercept",
+      "overall": "pass",
+      "M1_reach": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 7.1225264595979665,
+        "success_radius_m": 30.0,
+        "target_range_m": 600.0
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 1017,
+        "max_altitude_m": 542077.4521578233
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 561468.8,
+      "request": {
+        "preset": "dart_lite",
+        "dt": 0.02,
+        "duration": 300.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "blended",
+        "guidance_program": [],
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "tower",
+          "launcher_config": {
+            "tower_height_m": 30.0,
+            "bore_diameter_m": 0.532,
+            "tip_off_time_constant_s": 0.02,
+            "num_engines": 1,
+            "pre_ignition_align_time_s": 0.1,
+            "chamber_pressure_per_engine_peak_Pa": 10000000.0,
+            "chamber_burn_time_s": 56.6,
+            "t_w_release_threshold": 1.2,
+            "swing_arm_retraction_time_s": 0.6,
+            "swing_arm_eccentric_offset_m": 0.05,
+            "gravity_m_s2": 9.80665,
+            "trigger": {
+              "kind": "time",
+              "threshold": 0.01,
+              "fallback_time_s": 7.0
+            }
+          }
+        },
+        "launch_latitude_deg": 34.57611,
+        "launch_longitude_deg": -120.63222,
+        "launch_altitude_m": 100.0,
+        "launch_pitch_deg": 78.0,
+        "target_pose": {
+          "position_ned": [
+            600.0,
+            0.0,
+            -2822.7780656870705
+          ]
+        },
+        "success_radius_m": 30.0
+      },
+      "elapsed_s": 66.21
+    },
+    {
+      "rocket": "hellfire_lite",
+      "archetype": "M-A",
+      "regime": "glide",
+      "metric": "air_launch_glide",
+      "overall": "fail",
+      "M1_reach": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 439.08461416964434,
+        "success_radius_m": 100.0,
+        "target_range_m": 1746.0
+      },
+      "M4_flew": {
+        "status": "fail",
+        "steps": 29,
+        "max_altitude_m": 2000.0,
+        "downrange_m": 2223.5
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 3492.1,
+      "air_launch": true,
+      "note": "air-launch capability demonstrated (flies the air-drop glide/cruise mission); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "hellfire_lite",
+        "dt": 0.02,
+        "duration": 50.6,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 2000.0,
+          "carrier_speed_mps": 80.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "three-loop",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            1746.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 100.0,
+        "history_min_dt": 0.5,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0
+      },
+      "elapsed_s": 4.65
+    },
+    {
+      "rocket": "lancet_lite",
+      "archetype": "M-E",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "fail",
+      "M1_reach": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 589.906899616973,
+        "success_radius_m": 15.0,
+        "target_range_m": 621.9
+      },
+      "M4_flew": {
+        "status": "fail",
+        "steps": 1500,
+        "max_altitude_m": 0.0
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 856.1,
+      "request": {
+        "preset": "lancet_lite",
+        "dt": 0.02,
+        "duration": 300.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "rail"
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 30.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            621.9,
+            -6.2,
+            0.0
+          ]
+        },
+        "success_radius_m": 15.0
+      },
+      "elapsed_s": 14.24
+    },
+    {
+      "rocket": "lrasm_lite",
+      "archetype": "M-C",
+      "regime": "cruise",
+      "metric": "air_launch_cruise",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 9084.42885885241,
+        "success_radius_m": 50.0,
+        "target_range_m": 10509.2
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 167,
+        "max_altitude_m": 10000.0,
+        "downrange_m": 29745.8
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 17515.4,
+      "air_launch": true,
+      "note": "air-launch capability demonstrated (flies the air-drop glide/cruise mission); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "lrasm_lite",
+        "dt": 0.02,
+        "duration": 222.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 10000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "cruise",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            10509.2,
+            0.0,
+            -50.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "history_min_dt": 0.5,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0
+      },
+      "elapsed_s": 13.02
+    },
+    {
+      "rocket": "m180_is_01_v2",
+      "archetype": "M-B",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "pass",
+      "M1_reach": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 3.112668247771979,
+        "success_radius_m": 100.0,
+        "target_range_m": 29681.2
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 613,
+        "max_altitude_m": 15387.257820697374
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 21485.4,
+      "request": {
+        "preset": "m180_is_01_v2",
+        "dt": 0.02,
+        "duration": 201.4,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 60.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            29681.2,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 100.0
+      },
+      "elapsed_s": 5.04
+    },
+    {
+      "rocket": "patriot_lite",
+      "archetype": "M-A",
+      "regime": "intercept",
+      "metric": "intercept",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 31.40878457546291,
+        "success_radius_m": 10.0,
+        "target_range_m": 300.0
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 313,
+        "max_altitude_m": 4064.8458103428425
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 53090.7,
+      "request": {
+        "preset": "patriot_lite",
+        "dt": 0.02,
+        "duration": 259.4,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [],
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "canister_vls"
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 30.0,
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0
+      },
+      "elapsed_s": 52.85
+    },
+    {
+      "rocket": "patriot_pac3_lite",
+      "archetype": "M-A",
+      "regime": "intercept",
+      "metric": "intercept",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 17.86697630367544,
+        "success_radius_m": 10.0,
+        "target_range_m": 300.0
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 326,
+        "max_altitude_m": 4396.561843739753
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 38888.2,
+      "request": {
+        "preset": "patriot_pac3_lite",
+        "dt": 0.02,
+        "duration": 219.4,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [],
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "canister_vls"
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 30.0,
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0
+      },
+      "elapsed_s": 8.69
+    },
+    {
+      "rocket": "rocket_canard_single_Sa_r",
+      "archetype": "M-B",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "pass",
+      "M1_reach": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 9.042660152630404,
+        "success_radius_m": 270.4,
+        "target_range_m": 180240.0
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 907,
+        "max_altitude_m": 35371.00579867845
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 392221.6,
+      "request": {
+        "preset": "rocket_canard_single_Sa_r",
+        "dt": 0.02,
+        "duration": 300.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 45.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            180240.0,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 270.4
+      },
+      "elapsed_s": 25.13
+    },
+    {
+      "rocket": "rocket_canard_single_ba_s",
+      "archetype": "M-B",
+      "overall": "error",
+      "error": "http 422: {\"detail\":{\"message\":\"closed-loop run diverged numerically\",\"reason\":\"DegenerateQuaternionError: Quaternion contains NaN or Inf values.\",\"control_backend\":\"passthrough\",\"navigation_backend\":\"truth\",\"r",
+      "request": {
+        "preset": "rocket_canard_single_ba_s",
+        "dt": 0.02,
+        "duration": 300.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 30.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            501026.1,
+            -47407.4,
+            0.0
+          ]
+        },
+        "success_radius_m": 754.9
+      },
+      "regime": "ballistic"
+    },
+    {
+      "rocket": "rocket_canard_single_ba_siker_n",
+      "archetype": "M-B",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "pass",
+      "M1_reach": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 11.288198698929502,
+        "success_radius_m": 188.1,
+        "target_range_m": 125423.9
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 990,
+        "max_altitude_m": 42819.10611794119
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 108860.8,
+      "request": {
+        "preset": "rocket_canard_single_ba_siker_n",
+        "dt": 0.02,
+        "duration": 300.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 60.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            125423.9,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 188.1
+      },
+      "elapsed_s": 11.94
+    },
+    {
+      "rocket": "rocket_canard_warhead_raj",
+      "archetype": "M-B",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "pass",
+      "M1_reach": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 5.008329824688994,
+        "success_radius_m": 231.4,
+        "target_range_m": 154292.6
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 1131,
+        "max_altitude_m": 44204.323699502136
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 288418.1,
+      "request": {
+        "preset": "rocket_canard_warhead_raj",
+        "dt": 0.02,
+        "duration": 300.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_pitch_deg": 60.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            154292.6,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 231.4
+      },
+      "elapsed_s": 0.62
+    },
+    {
+      "rocket": "rocket_tail_single_s",
+      "archetype": "M-B",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "fail",
+      "M1_reach": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 2875.174937244499,
+        "success_radius_m": 100.0,
+        "target_range_m": 3169.2
+      },
+      "M4_flew": {
+        "status": "fail",
+        "steps": 31,
+        "max_altitude_m": 990.5511195373487
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 64285.5,
+      "request": {
+        "preset": "rocket_tail_single_s",
+        "dt": 0.02,
+        "duration": 300.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 70.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            2666.7,
+            -1712.5,
+            0.0
+          ]
+        },
+        "success_radius_m": 100.0
+      },
+      "elapsed_s": 0.93
+    },
+    {
+      "rocket": "sm2_lite",
+      "archetype": "M-A",
+      "regime": "intercept",
+      "metric": "intercept",
+      "overall": "fail",
+      "M1_reach": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 80.8558471002607,
+        "success_radius_m": 10.0,
+        "target_range_m": 300.0
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 79,
+        "max_altitude_m": 214.30308746914682
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 32618.7,
+      "request": {
+        "preset": "sm2_lite",
+        "dt": 0.02,
+        "duration": 207.2,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [],
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "canister_vls"
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 30.0,
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0
+      },
+      "elapsed_s": 4.29
+    },
+    {
+      "rocket": "spice_lite",
+      "archetype": "M-D",
+      "regime": "glide",
+      "metric": "air_launch_glide",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": null,
+        "min_range_m": 4464.693971229443,
+        "success_radius_m": 50.0,
+        "target_range_m": 6570.8
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 103,
+        "max_altitude_m": 12000.0,
+        "downrange_m": 11521.3
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 10951.4,
+      "air_launch": true,
+      "note": "air-launch capability demonstrated (flies the air-drop glide/cruise mission); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "spice_lite",
+        "dt": 0.02,
+        "duration": 115.2,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 12000.0,
+          "carrier_speed_mps": 240.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            6570.8,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "history_min_dt": 0.5,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0
+      },
+      "elapsed_s": 5.54
+    },
+    {
+      "rocket": "storm_shadow_lite",
+      "archetype": "M-C",
+      "regime": "cruise",
+      "metric": "air_launch_cruise",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 2130.247781197914,
+        "success_radius_m": 50.0,
+        "target_range_m": 17857.9
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 83,
+        "max_altitude_m": 9000.0,
+        "downrange_m": 21574.0
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 29763.2,
+      "air_launch": true,
+      "note": "air-launch capability demonstrated (flies the air-drop glide/cruise mission); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "storm_shadow_lite",
+        "dt": 0.02,
+        "duration": 125.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 9000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "cruise",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            17857.9,
+            0.0,
+            -50.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "history_min_dt": 0.5,
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0
+      },
+      "elapsed_s": 97.51
+    },
+    {
+      "rocket": "switchblade_lite",
+      "archetype": "M-E",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "fail",
+      "M1_reach": {
+        "status": "fail",
+        "hit": null,
+        "min_range_m": 1360.29186887928,
+        "success_radius_m": 15.0,
+        "target_range_m": 1360.3
+      },
+      "M4_flew": {
+        "status": "fail",
+        "steps": 7,
+        "max_altitude_m": 0.004650643801636863
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 1360.3,
+      "request": {
+        "preset": "switchblade_lite",
+        "dt": 0.02,
+        "duration": 300.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "rail"
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 50.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            1360.3,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 15.0
+      },
+      "elapsed_s": 0.44
+    },
+    {
+      "rocket": "tomahawk_lite",
+      "archetype": "M-C",
+      "regime": "ballistic",
+      "metric": "cep",
+      "overall": "fail",
+      "M1_reach": {
+        "status": "partial",
+        "hit": null,
+        "min_range_m": 73423.3,
+        "success_radius_m": 50.0,
+        "target_range_m": 73423.3
+      },
+      "M4_flew": {
+        "status": "fail",
+        "steps": 1391,
+        "max_altitude_m": 0.0
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 73423.3,
+      "request": {
+        "preset": "tomahawk_lite",
+        "dt": 0.02,
+        "duration": 278.2,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "tel"
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 60.0,
+        "guidance_backend": "passthrough",
+        "target_pose": {
+          "position_ned": [
+            73423.3,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 50.0
+      },
+      "elapsed_s": 5.77
+    },
+    {
+      "rocket": "tow_lite",
+      "archetype": "M-A",
+      "regime": "intercept",
+      "metric": "intercept",
+      "overall": "partial",
+      "M1_reach": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 20.491627057040752,
+        "success_radius_m": 15.0,
+        "target_range_m": 300.0
+      },
+      "M4_flew": {
+        "status": "pass",
+        "steps": 171,
+        "max_altitude_m": 1414.8350704967156
+      },
+      "M5_within_envelope": true,
+      "max_range_m": 7567.4,
+      "request": {
+        "preset": "tow_lite",
+        "dt": 0.02,
+        "duration": 92.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [],
+        "history_min_dt": 0.2,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "soft_tube"
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2250.0,
+        "launch_pitch_deg": 30.0,
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 15.0
+      },
+      "elapsed_s": 5.53
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Supersonic Inlet Pressure Recovery (Anderson MCF ch. 3-4).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: inlet_diffuser
+display_name: "Supersonic Inlet Pressure Recovery (Anderson MCF ch. 3-4)"
+kind: dynamics
+category: design_only
+
+sources:
+  - core_cpp/src/dynamics/inlet_diffuser.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-INLET-001
+  - SR-DSN-INLET-002
+  - SR-DSN-INLET-003
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Normal-shock and oblique-shock inlet total-pressure recovery. Isentropic + Rayleigh-Pitot + oblique theta-beta-M relations.

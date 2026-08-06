@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the subsonic-combustion Ramjet
+# Engine primitive (R10.1.1 — composes the five R10.0 air-breathing
+# foundation primitives into a throttle-driven thrust + Isp model).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: ramjet_engine
+display_name: "Ramjet Engine (subsonic-combustion, Meteor-class)"
+kind: engine
+category: design_only
+
+sources:
+  - core_cpp/src/dynamics/ramjet_engine.cpp
+
+# RamjetEngine composes the five R10.0 air-breathing primitives.  Each
+# of them is itself `design_only` (validated against its own .cpp
+# header).  All-design_only chain → no F2 leak (Rule #6).
+transitive_deps:
+  - path: core_cpp/src/dynamics/inlet_diffuser.cpp
+    category: design_only
+  - path: core_cpp/src/dynamics/air_capture.cpp
+    category: design_only
+  - path: core_cpp/src/dynamics/combustor.cpp
+    category: design_only
+  - path: core_cpp/src/dynamics/variable_nozzle.cpp
+    category: design_only
+  - path: core_cpp/src/dynamics/propulsion_envelope.cpp
+    category: design_only
+
+tuning_artifact: null
+
+# Empty profile list — design_only primitives never ship to flight
+# binaries.  Hosted exclusively in host-side mission-design / RCA
+# tooling.  Capabilities listed for informational completeness.
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+# Design-only primitive — not evaluated on a control tick.  Cost is
+# measured per `compute_ramjet_thrust` call: roughly 5 transcendental-
+# heavy inner calls (inlet, capture, combustion, nozzle, envelope) →
+# ~ 8–15 µs on host CPU.  Not relevant for flight scheduling.
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-RAMJET-001
+  - SR-DSN-RAMJET-002
+  - SR-DSN-RAMJET-003
+
+owner: Propulsion team
+dal: D
+status: design_only
+notes: >
+  R10 design-time air-breathing engine sizing primitive — never linked
+  into the flight binary on rocket-boost-glide targets.  Reference
+  rocket is the MBDA Meteor BVRAAM (subsonic-combustion ramjet
+  sustainer, Mach 2–5 envelope).  Consumer surface (Rule #10): mission
+  wizard Stage 4 (propulsion sizing) + R9 post-flight RCA narrator.
+  When real ramjet hardware lands, the equivalent `flight_essential`
+  primitive will be re-implemented with HW-validated maps and
+  fixed-point math under its own DAL-B manifest.

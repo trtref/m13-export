@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Air-Breathing Deck Engine (turbofan/turbojet).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4. J-PROP.A.3.
+
+algorithm: air_breathing_deck
+display_name: "Air-Breathing Deck Engine (turbofan / turbojet)"
+kind: propulsion
+category: flight_optional
+
+sources:
+  - core_cpp/src/dynamics/air_breathing_deck.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 6
+
+requirements:
+  - SR-PROP-AIRBREATH-DECK-001
+  - SR-PROP-AIRBREATH-DECK-002
+  - SR-PROP-AIRBREATH-DECK-003
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Installed-thrust performance deck for air-breathing cruise sustainers:
+  thrust = throttle · max_thrust · lapse(ρ)^n · ram(M), fuel-only mdot via
+  TSFC. Implements IPropulsionSource (live, throttleable) so the Simulator
+  can modulate thrust per tick (enables autothrottle / speed-hold). Activated
+  when the vehicle propulsion_type ∈ {turbofan, turbojet}.

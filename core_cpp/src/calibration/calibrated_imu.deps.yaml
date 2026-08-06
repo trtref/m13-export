@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Calibrated IMU adapter (decorator).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: calibrated_imu
+display_name: "Calibrated IMU Adapter (IIMU decorator)"
+kind: calibration
+category: flight_essential
+
+sources:
+  - core_cpp/src/calibration/calibrated_imu.cpp
+
+transitive_deps:
+  - path: core_cpp/src/calibration/accel_sixpos.cpp
+    category: flight_essential
+  - path: core_cpp/src/calibration/gyro_bias.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense]
+
+tick_time_us_estimate: 2
+
+# Rule #18 declarative tag (controller→vehicle compatibility) does NOT
+# apply to a sensor adapter — calibration works for every vehicle/
+# classification combination.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+
+requirements:
+  - SR-CAL-IMU-WIRE-001
+
+# Consumers wired by J-R7.20.1: ClosedLoopRunner (sim) +
+# calibration_orchestrator (embedded). Documented in
+# ALGORITHM_REACH.yaml.
+owner: NAV team
+dal: B
+status: production
+notes: >
+  Decorator over hal::IIMU. Applies AccelCalibration::apply() +
+  GyroBiasModel::evaluate() + optional G-sensitivity matrix on every
+  read(). Closes the orphan-backend gap where the calibration math
+  layer existed since R1 but was not applied to live IMU samples.
+  Rule #10 closure. Pattern reference for other sensor adapters
+  (CalibratedMag, CalibratedBaro — future).

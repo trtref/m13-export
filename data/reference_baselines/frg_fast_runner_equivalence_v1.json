@@ -1,0 +1,167 @@
+{
+  "checks": {
+    "fast_native_runner_boundary": true,
+    "numeric_equivalence": true,
+    "same_gate_status": true,
+    "same_generation_status": true,
+    "same_schema_excluding_execution_and_runner": true,
+    "speedup": true
+  },
+  "equivalence": {
+    "largest_diffs": [
+      {
+        "abs_diff": 3.3760443329811096e-09,
+        "baseline": -11211.421402383712,
+        "fast": -11211.421402387088,
+        "path": "base_angle_refinement.iterations.15.downrange_error_m"
+      },
+      {
+        "abs_diff": 3.3760443329811096e-09,
+        "baseline": 11211.421402383712,
+        "fast": 11211.421402387088,
+        "path": "base_angle_refinement.iterations.15.legacy_acceptance_error_m"
+      },
+      {
+        "abs_diff": 3.3760443329811096e-09,
+        "baseline": 553788.5925976163,
+        "fast": 553788.5925976129,
+        "path": "base_angle_refinement.iterations.15.surface_range_m"
+      },
+      {
+        "abs_diff": 3.3742253435775638e-09,
+        "baseline": 11211.44356286224,
+        "fast": 11211.443562865614,
+        "path": "base_angle_refinement.iterations.15.miss_m"
+      },
+      {
+        "abs_diff": 2.9103830456733704e-09,
+        "baseline": -23147.161754796514,
+        "fast": -23147.161754799425,
+        "path": "base_angle_refinement.iterations.8.downrange_error_m"
+      },
+      {
+        "abs_diff": 2.9103830456733704e-09,
+        "baseline": 23147.161754796514,
+        "fast": 23147.161754799425,
+        "path": "base_angle_refinement.iterations.8.legacy_acceptance_error_m"
+      },
+      {
+        "abs_diff": 2.9103830456733704e-09,
+        "baseline": 23147.23506806966,
+        "fast": 23147.235068072572,
+        "path": "base_angle_refinement.iterations.8.miss_m"
+      },
+      {
+        "abs_diff": 2.9103830456733704e-09,
+        "baseline": 541852.8522452035,
+        "fast": 541852.8522452005,
+        "path": "base_angle_refinement.iterations.8.surface_range_m"
+      },
+      {
+        "abs_diff": 2.7939677238464355e-09,
+        "baseline": -4086.6398947951384,
+        "fast": -4086.6398947979324,
+        "path": "launch_geometry_solution.iterations.2.downrange_error_m"
+      },
+      {
+        "abs_diff": 2.7939677238464355e-09,
+        "baseline": 4086.6398947951384,
+        "fast": 4086.6398947979324,
+        "path": "launch_geometry_solution.iterations.2.legacy_acceptance_error_m"
+      },
+      {
+        "abs_diff": 2.7939677238464355e-09,
+        "baseline": 560913.3741052048,
+        "fast": 560913.374105202,
+        "path": "launch_geometry_solution.iterations.2.surface_range_m"
+      },
+      {
+        "abs_diff": 2.7275746106170118e-09,
+        "baseline": 4187.044239432501,
+        "fast": 4187.0442394352285,
+        "path": "launch_geometry_solution.iterations.2.miss_m"
+      },
+      {
+        "abs_diff": 2.561137080192566e-09,
+        "baseline": -5709.463311138214,
+        "fast": -5709.4633111356525,
+        "path": "launch_geometry_solution.iterations.1.downrange_error_m"
+      },
+      {
+        "abs_diff": 2.561137080192566e-09,
+        "baseline": 5709.463311138214,
+        "fast": 5709.4633111356525,
+        "path": "launch_geometry_solution.iterations.1.legacy_acceptance_error_m"
+      },
+      {
+        "abs_diff": 2.561137080192566e-09,
+        "baseline": 559290.5506888618,
+        "fast": 559290.5506888643,
+        "path": "launch_geometry_solution.iterations.1.surface_range_m"
+      },
+      {
+        "abs_diff": 2.446540747769177e-09,
+        "baseline": 4681.1747820042765,
+        "fast": 4681.17478200183,
+        "path": "base_angle_refinement.iterations.25.miss_m"
+      },
+      {
+        "abs_diff": 2.444721758365631e-09,
+        "baseline": -4681.171221935307,
+        "fast": -4681.171221932862,
+        "path": "base_angle_refinement.iterations.25.downrange_error_m"
+      },
+      {
+        "abs_diff": 2.444721758365631e-09,
+        "baseline": 4681.171221935307,
+        "fast": 4681.171221932862,
+        "path": "base_angle_refinement.iterations.25.legacy_acceptance_error_m"
+      },
+      {
+        "abs_diff": 2.444721758365631e-09,
+        "baseline": 560318.8427780647,
+        "fast": 560318.8427780671,
+        "path": "base_angle_refinement.iterations.25.surface_range_m"
+      },
+      {
+        "abs_diff": 2.444721758365631e-09,
+        "baseline": -210.58513892639894,
+        "fast": -210.58513892884366,
+        "path": "launch_geometry_solution.iterations.12.downrange_error_m"
+      }
+    ],
+    "max_abs_diff": 3.3760443329811096e-09,
+    "max_abs_diff_record": {
+      "abs_diff": 3.3760443329811096e-09,
+      "baseline": -11211.421402383712,
+      "fast": -11211.421402387088,
+      "path": "base_angle_refinement.iterations.15.downrange_error_m"
+    },
+    "missing": [],
+    "missing_count": 0,
+    "non_numeric_diff_count": 0,
+    "non_numeric_diffs": [],
+    "numeric_diff_count": 1233
+  },
+  "execution": {
+    "baseline_wall_time_s": 4818.334667787989,
+    "fast_wall_time_s": 401.29826928100374,
+    "speedup": 12.006866305256887
+  },
+  "fast_native_runner": {
+    "active_module_path": "/home/yoga/FULL/m13/py_glue/m13_py/jihad_py.cpython-310-x86_64-linux-gnu.so",
+    "active_module_sha256": "720338ad1714ed9767ddd631f785b87d592bc119b32e2b9700c06275168c6440",
+    "active_profile": "frg-optimized-deterministic-v1",
+    "build_evidence_path": "/home/yoga/FULL/m13/data/reference_baselines/frg_fast_native_build_v1.json",
+    "errors": [],
+    "required_profile": "frg-optimized-deterministic-v1",
+    "status": "pass"
+  },
+  "gate_id": "J-FRG-GENERATED-REFERENCE-FAST-RUNNER-EQUIVALENCE",
+  "schema_version": 1,
+  "status": "pass",
+  "thresholds": {
+    "max_abs_diff": 1e-06,
+    "min_speedup": 10.0
+  }
+}

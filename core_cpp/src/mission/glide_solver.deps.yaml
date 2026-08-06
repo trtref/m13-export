@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Glide Range Solver (unpowered L/D extension).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: glide_solver
+display_name: "Glide Range Solver (unpowered L/D extension)"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/mission/glide_solver.cpp
+
+transitive_deps:
+  - path: core_cpp/src/mission/lambert_ballistic.cpp
+    category: design_only
+  - path: core_cpp/src/mission/targeting_solver.cpp
+    category: design_only
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Unpowered glide range estimation from L/D ratio and release conditions.

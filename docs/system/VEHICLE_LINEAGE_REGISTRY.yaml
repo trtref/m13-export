@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+# Vehicle lineage registry — J-CAT-SCEN.6
+#
+# This registry defines the backend-owned lineage fields on
+# py_glue/m13_py/server/vehicles.py::VehicleRecord. It deliberately does
+# not extend Scenario.kind: scenarios may point at a VehicleRecord via
+# sourceVehicleId, while the vehicle backend owns variant provenance.
+
+schema_version: 1
+domain: vehicles
+owner_surface: py_glue/m13_py/server/vehicles.py::VehicleRecord
+typescript_mirror: web/src/api/vehicles.ts::VehicleRecord
+founding_session: J-CAT-SCEN.6
+
+lineage_fields:
+  parentVehicleId:
+    type: string_or_null
+    owner: backend
+    set_when: POST /api/vehicles/fork with sourceType=signed-vehicle
+    meaning: VehicleRecord id of the signed parent vehicle.
+    null_when:
+      - fresh POST /api/vehicles record
+      - direct catalog fork
+
+  variantOfRocketId:
+    type: string_or_null
+    owner: backend
+    set_when:
+      - POST /api/vehicles/fork with sourceType=catalog-rocket
+      - POST /api/vehicles/fork with sourceType=signed-vehicle when parent has catalog origin
+    meaning: Catalog rocket id the variant ultimately derives from.
+    null_when:
+      - from-scratch vehicle
+      - signed-vehicle fork whose parent has no catalog cloneSource
+
+draft_contract:
+  cloneSource:
+    owner: backend_on_fork
+    rule: |
+      A catalog fork keeps draft.source="clone" and draft.cloneSource set to
+      the catalog rocket id. A signed-vehicle fork inherits the parent's
+      draft.cloneSource. This keeps the existing sign manifest path intact:
+      signing a variant with a catalog origin captures the catalog snapshot.
+
+forbidden_behaviour:
+  - POST /api/vehicles/fork must never write web/public/data/rocket_models/**.
+  - draftPatch may not change source, cloneSource, createdAt, or lastEditedAt.
+  - UI Fork controls must not claim feature readiness without this backend path.
+
+acceptance_tests:
+  - py_glue/tests/test_vehicle_variant_lineage.py::test_catalog_fork_creates_variant_without_mutating_catalog
+  - py_glue/tests/test_vehicle_variant_lineage.py::test_signing_catalog_variant_captures_catalog_snapshot
+  - py_glue/tests/test_vehicle_variant_lineage.py::test_signed_vehicle_fork_preserves_parent_and_catalog_lineage

@@ -1,0 +1,69 @@
+{
+  "_comment": [
+    "Frozen StaticMarginResult for Qabthah1 — F-6 baseline.",
+    "Auto-generated; see qabthah1.spec.json header for the regen path.",
+    "Per-axis test asserts the matching sample's `expected` block",
+    "with the ULP budget in `tolerance_ulp`.",
+    "",
+    "Qabthah1 is fin-only (has_wing=false): per Barrowman slender-",
+    "body theory the CP + SM are INVARIANT in Mach. Including the",
+    "Mach axis in the baseline guards against a regression of the",
+    "Rule #72 separation contract — if the Mach default leaks into",
+    "the nose/fin branches, the row at Mach=0.0 diverges from the",
+    "row at Mach=0.3 and the test surfaces the drift."
+  ],
+  "rocket_id": "Qabthah1",
+  "tolerance_ulp": {
+    "cn_alpha_total_per_rad": 4,
+    "x_cp_m_from_nose": 4,
+    "x_cg_m_from_nose": 0,
+    "static_margin_calibers": 4,
+    "d_ref_m": 0
+  },
+  "samples": [
+    {
+      "propellant_fraction_remaining": 1.0,
+      "mach": 0.3,
+      "expected": {
+        "cn_alpha_total_per_rad": 11.54062521200871,
+        "x_cp_m_from_nose": 0.8693898458990548,
+        "x_cg_m_from_nose": 0.5720847723704866,
+        "static_margin_calibers": 2.2869621040659087,
+        "d_ref_m": 0.13
+      }
+    },
+    {
+      "propellant_fraction_remaining": 1.0,
+      "mach": 0.0,
+      "expected": {
+        "cn_alpha_total_per_rad": 11.54062521200871,
+        "x_cp_m_from_nose": 0.8693898458990548,
+        "x_cg_m_from_nose": 0.5720847723704866,
+        "static_margin_calibers": 2.2869621040659087,
+        "d_ref_m": 0.13
+      }
+    },
+    {
+      "propellant_fraction_remaining": 0.0,
+      "mach": 0.3,
+      "expected": {
+        "cn_alpha_total_per_rad": 11.54062521200871,
+        "x_cp_m_from_nose": 0.8693898458990548,
+        "x_cg_m_from_nose": 0.5684,
+        "static_margin_calibers": 2.315306506915806,
+        "d_ref_m": 0.13
+      }
+    },
+    {
+      "propellant_fraction_remaining": 0.5,
+      "mach": 0.3,
+      "expected": {
+        "cn_alpha_total_per_rad": 11.54062521200871,
+        "x_cp_m_from_nose": 0.8693898458990548,
+        "x_cg_m_from_nose": 0.5702423861852433,
+        "static_margin_calibers": 2.3011343054908577,
+        "d_ref_m": 0.13
+      }
+    }
+  ]
+}

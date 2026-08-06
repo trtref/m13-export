@@ -1,0 +1,265 @@
+# LAUNCHER_PARITY_ENVELOPES.yaml
+# =====================================================================
+# J-CPG Phase 1 — Launcher × controller parity envelopes (Gate 1).
+#
+# Authority: PLANS/LAUNCHER_AND_SYSTEM_GAPS/06_CI_PARITY_GATES.md §Gate 1.
+# Consumer:  tests/parity/test_launcher_parity_matrix.py
+# Memory:    [[launcher-gnc-blindness-gap]], [[seven-systemic-gap-patterns]]
+#
+# WHAT THIS GATE CATCHES (Rule #59 non-vacuity)
+# ---------------------------------------------------------------------
+# Gap #4 of the seven-systemic-gap audit: there is NO test that the
+# launcher type a wizard authors actually reaches the C++ Simulator.
+# `attach_launcher` lives at one call site (`presets.py:7187`); a future
+# refactor that breaks that single line would silently collapse all 9
+# non-`free_body` archetypes to the free_body trajectory shape. Nothing
+# in CI catches it today — `test_r33_controller_fleet_matrix.py` only
+# asserts each controller flies SOME non-degenerate trajectory, never
+# that the launcher payload modulates it.
+#
+# This gate locks the per-archetype apogee SHAPE on a benign reference,
+# then asserts every regression candidate stays inside its band. If
+# `attach_launcher` disconnects, the 9 non-free_body apogees collapse
+# to the free_body value → 6 archetypes' bands fail (4 "flying" archetypes
+# with positive deltas + the 5 zero-apogee archetypes' upper-bound
+# constraint). The negative-case proof is asserted in-process by
+# `test_synthetic_collapse_to_baseline_fails_gate` (Rule #59).
+#
+# WHY apogee, not terminal landing point (Rule #38 honest design note)
+# ---------------------------------------------------------------------
+# Same physical reasoning as J-CPG Phase 3 (see
+# CONTROLLER_CONVERGENCE_TOLERANCES.yaml header): terminal landing
+# position is chaotic w.r.t. small launcher-induced perturbations
+# (tip-off ω of a few mrad/s translates into ~hundreds of metres of
+# downrange drift at apogee + descent), so terminal_miss makes a brittle
+# gate. Apogee is the energy-driven, launcher-shape-sensitive scalar:
+# `tube` + `canister_vls` + `silo` exit-velocity boosts show up as
+# clean ~+200…+700 m apogee bumps over `free_body`; `rail` tip-off
+# shows as a smaller (~+30 m) but stable bump; archetypes whose default
+# init geometry never lifts off in the benign reference (silo / tel /
+# tower / aircraft_*) lock at apogee ≈ 0 (an UPSTREAM finding, locked
+# here as the regression baseline — see §Upstream-finding annotation).
+#
+# WHY single-controller / single-run (Rule #38 re-scope provenance)
+# ---------------------------------------------------------------------
+# The original plan called for {10 archetypes × 6 controllers × 30
+# Monte-Carlo runs} = 1800 sims authored via ultracode. Re-scoped
+# 2026-06-22 per user directive ("بدون الالتراكود لكي يعمل بدقة") to
+# **single-agent precision**: one reliable controller (`three-loop`,
+# the most-stable per Phase 3 robustness ranking), one run per archetype,
+# 10 sims total. The Monte-Carlo statistical envelope is held for
+# **J-CPG Phase 1B** (opt-in). This re-scoped gate catches structural
+# regression (the highest-frequency failure mode for this seam: a
+# refactor that breaks attach_launcher) but does NOT catch subtle
+# controller-specific drift (which Phase 1B addresses). The plan §
+# Capabilities & execution model records the honest re-scope.
+#
+# EMPIRICAL PROVENANCE
+# ---------------------------------------------------------------------
+# All numbers below were MEASURED on 2026-06-22 via the live FastAPI
+# `/api/runs` path (TestClient), deterministic (Rule #20). Re-derive
+# with `python3 tools/measure_launcher_parity.py` if airframe/aero
+# data changes.
+# =====================================================================
+
+metric: apogee_m
+
+# ---------------------------------------------------------------------
+# Benign reference — same Qabthah1 + ballistic + 80° pitch contract as
+# Phase 3 (cross-controller convergence). Single most-reliable controller
+# (`three-loop`) per re-scope; Phase 3 already proved every plug-able
+# controller flies this reference reliably to ground, so `three-loop`
+# is a representative baseline (Phase 1B will widen across controllers).
+# ---------------------------------------------------------------------
+benign_reference:
+  description: >
+    Qabthah1 flagship on a gentle velocity-aligned ballistic climb at
+    80° launch pitch, three-loop controller, no target — the same
+    benign reference Phase 3 uses for cross-controller convergence,
+    selected here for its property that every plug-able controller
+    flies it reliably (so the launcher SHAPE dominates the apogee
+    signal rather than controller-specific tracking transients).
+  request:
+    preset: Qabthah1
+    dt: 0.01
+    duration: 200.0
+    history_min_dt: 0.5
+    stop_on_ground_impact: true
+    navigation_backend: truth
+    guidance_backend: ballistic
+    allocation_backend: fins
+    launch_pitch_deg: 80.0
+    launch_heading_deg: 0.0
+    control_backend: three-loop
+  ground_altitude_max_m: 150.0
+
+# ---------------------------------------------------------------------
+# Per-archetype apogee envelope.
+#
+# Each entry pins:
+#   - measured_apogee_m: the 2026-06-22 baseline (documentation; the
+#     test asserts the BAND, not bit-exact equality).
+#   - band_m: absolute tolerance around `measured_apogee_m`. Sized to
+#     survive numerical noise in repeated runs but FAIL on the bulk
+#     collapse signature (any non-free_body archetype's apogee → ~2368).
+#   - kind: 'flying' = lifts off and reaches a finite apogee in this
+#     reference; 'on_ground' = stop_on_ground_impact triggers at t≈0
+#     because the default-config initial state for this archetype puts
+#     the rocket at-or-below ground (upstream finding, see §Upstream).
+#   - exit_signature: documented expected physical contribution from the
+#     archetype's release event (tip-off only, exit-velocity-only, both).
+# ---------------------------------------------------------------------
+archetypes:
+  free_body:
+    kind: flying
+    measured_apogee_m: 2367.66
+    band_m: 50.0
+    exit_signature: none — identity baseline (Rule #20 byte-identical path)
+    rationale: >
+      Identity reference. Every other archetype's apogee is compared
+      to this value via `delta_apogee_m` checks.
+
+  rail:
+    kind: flying
+    measured_apogee_m: 2400.78
+    band_m: 50.0
+    exit_signature: tip-off ω only (Carlucci §10 rail tip-off)
+    rationale: >
+      Default-config rail produces ω ≈ 0.064 rad/s along body +Y per
+      [[J-GLB Phase 1]] derivation. Translates to ~+33 m apogee over
+      free_body baseline — small but measurable. Band ±50 m survives
+      noise; collapse to 2367 (free_body) is +/-0 m and would PASS the
+      band → not a sole-archetype gate, but contributes to the
+      ensemble-collapse meta-test.
+
+  tube:
+    kind: flying
+    measured_apogee_m: 2911.63
+    band_m: 80.0
+    exit_signature: exit-velocity boost (NED -Z) + small tip-off
+    rationale: >
+      Default-config tube produces v_exit ≈ 34 m/s along NED -Z per
+      [[J-GLB Phase 1]] internal-ballistics derivation. Translates to
+      +544 m apogee over free_body — a robust signal. Band ±80 m;
+      collapse to 2368 would deviate by 544 m → FAILS the band loudly.
+
+  soft_tube:
+    kind: flying
+    measured_apogee_m: 2590.53
+    band_m: 60.0
+    exit_signature: reduced exit-velocity boost (soft-launch ratio)
+    rationale: >
+      C++ side delivers a real physical effect (+223 m apogee bump
+      over free_body) even though the Tier-B Python compile-time
+      derivation is a stub (per J-GLB Phase 1 split — release_event.py
+      `_pending` log on the GNC side; the SIMULATOR side fires real
+      physics regardless). Band ±60 m; collapse to 2368 deviates by
+      223 m → FAILS.
+
+  canister_vls:
+    kind: flying
+    measured_apogee_m: 3046.06
+    band_m: 80.0
+    exit_signature: tip-off ω + hot-mode exit-velocity boost
+    rationale: >
+      Default-config canister produces ω + v_exit per
+      [[J-GLB Phase 1]] Mk 41 derivation. Largest measured apogee
+      bump (+678 m over free_body). Band ±80 m; collapse to 2368
+      deviates by 678 m → FAILS loudly.
+
+  # -- Upstream finding: 5 archetypes do NOT lift off in this reference --
+  # The C++ Simulator attaches the launcher and produces a real release
+  # event, but the default initial geometry+launch_pitch_deg=80 combo
+  # leaves the rocket at-or-below ground at t=0 with `stop_on_ground_impact`,
+  # so the run terminates immediately. This is NOT a J-CPG bug — it is a
+  # legitimate upstream finding (probably an init-state bug or an
+  # incomplete launch-mode taxonomy: silo expects mode='ground' with
+  # depth-aware init; aircraft_* expect mode='air' with carrier state).
+  # The parity gate LOCKS the current behaviour as the regression baseline
+  # and surfaces the finding for a follow-on plan (see §Upstream-finding
+  # annotation below).
+  silo:
+    kind: on_ground
+    measured_apogee_m: 0.0
+    band_m: 1.0
+    exit_signature: cold-launch impulse/energy bound (designed) — UNREACHED in benign ref
+    rationale: >
+      In `mode=ground` with default silo init, the rocket starts inside
+      the silo (below ground). stop_on_ground_impact triggers at t≈0
+      and the run terminates with apogee 0. This is the LOCKED baseline.
+      If a future fix lifts off the rocket (apogee jumps to ~2400+),
+      this gate FAILS and forces an explicit envelope update — the
+      "ratchet up on improvement" pattern.
+
+  tel:
+    kind: on_ground
+    measured_apogee_m: 0.0
+    band_m: 1.0
+    exit_signature: hydraulic erector tip-off (designed) — UNREACHED in benign ref
+    rationale: >
+      Same as silo — TEL default init geometry triggers immediate
+      ground impact. Locked baseline; future lift-off ratchets the gate.
+
+  tower:
+    kind: on_ground
+    measured_apogee_m: 0.0
+    band_m: 1.0
+    exit_signature: rigid hold-down (designed) — UNREACHED in benign ref
+    rationale: >
+      Same as silo/tel — locked baseline.
+
+  aircraft_pylon:
+    kind: on_ground
+    measured_apogee_m: 0.0
+    band_m: 2.5
+    exit_signature: carrier-velocity vector add (designed) — UNREACHED in benign ref
+    rationale: >
+      Aircraft archetypes require `mode='air'` with carrier_altitude/
+      speed for legitimate operation. In `mode='ground'` they triggered
+      stop_on_ground_impact with final altitude -2.08 m (small numeric
+      offset; band ±2.5 m absorbs it). Locked baseline.
+
+  aircraft_rail:
+    kind: on_ground
+    measured_apogee_m: 0.0
+    band_m: 1.0
+    exit_signature: carrier-velocity + rail-launch acceleration — UNREACHED in benign ref
+    rationale: >
+      Same as aircraft_pylon — air-launch archetype, locked at the
+      ground-mode baseline.
+
+# ---------------------------------------------------------------------
+# Non-vacuity (Rule #59) — the band must REJECT a synthetic collapse.
+# Asserted by `test_synthetic_collapse_to_baseline_fails_gate` in the
+# consuming pytest module.
+# ---------------------------------------------------------------------
+non_vacuity:
+  collapse_target_apogee_m: 2367.66  # free_body baseline
+  archetypes_that_must_fail_under_collapse:
+    - tube           # +544 m delta vs free_body  → far outside ±80 m band
+    - soft_tube      # +223 m delta vs free_body  → far outside ±60 m band
+    - canister_vls   # +678 m delta vs free_body  → far outside ±80 m band
+  # Note: `rail` is NOT in the collapse-must-fail set — its +33 m delta
+  # fits inside its ±50 m band (free_body 2368 ∈ [2351, 2451]). This is
+  # an honest band-width tradeoff: rail's tip-off-only effect is too
+  # small to be a sole collapse detector. The three exit-velocity
+  # archetypes (tube/soft_tube/canister_vls) deliver the structural
+  # collapse signal.
+
+# ---------------------------------------------------------------------
+# Upstream-finding annotation (Rule #38 honest scope boundary)
+# ---------------------------------------------------------------------
+upstream_findings:
+  - id: ground-mode-default-no-liftoff-5-archetypes
+    archetypes: [silo, tel, tower, aircraft_pylon, aircraft_rail]
+    observed: apogee = 0.0, final_alt ≤ 0.0, reliable=True, no unreliable_reason
+    diagnosis_hint: >
+      stop_on_ground_impact triggers at t≈0 in benign reference. Likely
+      causes: (a) silo/tel/tower default geometry puts the launcher
+      release-point at-or-below ground in mode='ground'; (b) aircraft_*
+      need mode='air' with carrier_* set, not mode='ground'.
+    owner: future J-* plan (NOT J-CPG; J-CPG locks the regression baseline)
+    impact_on_gate: >
+      LOCKS the apogee=0 baseline so a future fix surfaces as an
+      explicit gate-update trigger (the gate fails, forcing the
+      envelope rewrite — ratchet-up pattern).

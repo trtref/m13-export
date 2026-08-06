@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Liquid Rocket Engine Model (R3.7.1).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: liquid_engine
+display_name: "Liquid Rocket Engine Model (R3.7.1)"
+kind: propulsion
+category: flight_optional
+
+sources:
+  - core_cpp/src/dynamics/liquid_engine.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 12
+
+requirements:
+  - SR-LE-001
+  - SR-LE-002
+  - SR-LE-003
+  - SR-LE-004
+  - SR-LE-005
+  - SR-LE-006
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Bipropellant liquid engine with throttle + mixture-ratio scheduling. Activated when vehicle simulation design propulsion type == "liquid".

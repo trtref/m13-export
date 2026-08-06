@@ -1,0 +1,41 @@
+algorithm: core_cpp/src/gnc/lqr_controller.cpp
+scenario: lqr_double_integrator
+source:
+  type: textbook
+  citation: |
+    Bryson, A. E. and Ho, Y.-C. (1975). Applied Optimal Control:
+    Optimization, Estimation and Control. Hemisphere Publishing.
+    ISBN 0-89116-228-3.
+  locator: "Chapter 5.1.1 (double-integrator LQR example); Eq. 5.42 (steady-state CARE solution K = R⁻¹ B^T P)"
+  url: null   # textbook (not freely available online)
+
+scenario_description: |
+  Canonical double-integrator (mass + force, position + velocity) LQR
+  regulator with Q = I, R = 1. The CARE has a closed-form solution
+  yielding K = [1, sqrt(3)]; closed-loop poles at -sqrt(3)/2 ± (1/2)i.
+
+  This is the smallest-possible LQR test — if K does not match here,
+  the gain_table generation is broken, period.
+
+tolerance:
+  K_0:
+    tol: "±5%"
+  K_1:
+    tol: "±5%"
+  closed_loop_pole_real:
+    tol: "±0.01"
+  closed_loop_pole_imag_abs:
+    tol: "±0.01"
+
+test_file: core_cpp/tests/test_dare.cpp
+
+notes: |
+  JIHAD lqr_controller.cpp loads K from a precomputed gain_table.bin
+  (Rule #6 source-set classification: DARE solver stays design_only,
+  the gain table flies). This fixture validates that the offline DARE
+  solver produces the textbook value before the gain table ships. The concrete
+  case is Dare.DoubleIntegratorConvergesToFrozenCareBaseline.
+
+  Stevens & Lewis (2003) "Aircraft Control and Simulation" Ch. 7
+  contains the aerospace LTV adaptation; the steady-state LTI form
+  here is the foundation.

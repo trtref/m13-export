@@ -1,0 +1,30 @@
+schema_version: 1
+decision_id: J-FRG-REFERENCE-SUBSTITUTION-DECISION
+decision_date: '2026-07-22'
+authority: explicit_user_direction
+decision: adopt_reconstructed_legacy_result_as_project_historical_replacement_reference
+reference_artifact: data/reference_baselines/frg_reconstructed_legacy_v1.json
+reference_execution_commit: aa157afc
+reference_evidence_hash: bccd6e5fe604
+qualification:
+  real_reconstructed_legacy_execution: true
+  exact_repeat_runs: 2
+  sanitizer_findings: 0
+  terminal_error_3d_m: 2.639720054542523
+  adopted_limit_m: 3.0
+  adopted_limit_met: true
+project_effect:
+  phase_0b_replacement_reference_qualification: satisfied
+  project_progression_to_modern_comparison: allowed
+  replacement_reference_comparison_claim: allowed
+  original_historical_bytes_recovered_claim: false
+  exact_original_matlab_mex_replay_claim: false
+  original_v4_parity_claim: false
+provenance_boundary:
+  original_g0_recovery_status: BLOCKED_INDEFINITE
+  original_g0_is_project_progression_blocker: false
+  explanation: >-
+    The operator has substituted the repeatable reconstructed execution for the
+    missing original historical run. The substitution is authoritative for this
+    project's baseline and modern comparison, but it does not rewrite the origin
+    of the missing driver, transcript, or MATLAB/MEX toolchain.

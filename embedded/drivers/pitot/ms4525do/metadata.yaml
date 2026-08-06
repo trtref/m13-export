@@ -1,0 +1,14 @@
+schema_version: 1
+id: pitot-ms4525do
+category: pitot
+chip_name: MS4525DO
+manufacturer: TE Connectivity
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: I2C
+nominal_rate_hz: 100
+stats:
+  pressure_range_kpa: 7
+  max_rate_hz: 1000
+  voltage_v: 5.0
+notes: "Driver-backed differential pressure sensor family; exact module mass is installation-specific."

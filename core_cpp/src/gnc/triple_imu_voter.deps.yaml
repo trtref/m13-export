@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Triple-IMU Mid-Value Voter.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: triple_imu_voter
+display_name: "Triple-IMU Mid-Value Voter"
+kind: fdir
+category: flight_essential
+
+sources:
+  - core_cpp/src/gnc/triple_imu_voter.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 2
+
+requirements:
+  - SR-HW-IMU-VOTE-001
+
+owner: GNC team
+dal: A
+status: production
+notes: >
+  Mid-value selection voter for triple-redundant IMU channels. Ships on every flight binary — consumed by every estimator + control loop.

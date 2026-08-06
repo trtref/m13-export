@@ -1,0 +1,29 @@
+# JIHAD — Gate Test Exemptions Registry (Rule #59)
+#
+# Authority: AGENTS.md §1 Rule #59 — Test-the-Tester Discipline.
+#
+# Every tools/check_*.py must have a matching
+# tools/tests/test_check_<name>.py with ≥ 5 unit tests UNLESS the
+# gate is explicitly exempted here. Exemptions require a documented
+# rationale; the rationale is reviewed during the Rule #58 audit
+# cycle (monthly).
+#
+# Founded 2026-06-04 (J-R7.RULE-SYSTEM-PHASE1).
+#
+# Schema (per entry):
+#   gate         str — basename, e.g. check_thin_wrapper.py
+#   rationale    str — why this gate doesn't need its own tests
+#   approved_by  str — session id (J-...) that approved the exemption
+#   sunset_date  ISO date or null — when to re-evaluate
+
+schema_version: 1
+exemptions: []
+# No exemptions yet. The default is: every gate gets its own tests.
+# Future entries follow the schema, e.g.:
+#
+#  - gate: check_simple_passthrough.py
+#    rationale: |
+#      This is a 5-line wrapper that invokes external tool X.
+#      Test coverage lives in the wrapped tool's own suite.
+#    approved_by: J-R7.RULE59.EXEMPT-1
+#    sunset_date: 2027-01-01

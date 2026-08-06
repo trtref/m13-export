@@ -1,0 +1,249 @@
+schema_version: 1
+registry_type: authority_domain_registry
+
+purpose: >-
+  Phase-2 authority registry for the mission/event separation. It records who
+  owns each fact, which edges are allowed, and which edges are permanently
+  forbidden unless a later phase adds a new signed compiler/binding authority.
+
+authority_domains:
+  vehicle_design:
+    owner: Stage 1 Vehicle design
+    canonical_artifacts:
+      - VehicleDesignDraft
+      - rocket_properties.yaml
+      - aero/propulsion/mass catalog files
+    may_feed:
+      - gnc_qualification_evidence
+      - design_evidence_manifest
+    forbidden_to_feed:
+      - board_runtime
+      - flight_event_plan
+      - operational_mission_package
+    rationale: Vehicle physics is design/simulation truth, not a board command payload.
+
+  simulation_scenario:
+    owner: Stage 2 Simulation scenario
+    canonical_artifacts:
+      - SimulationScenarioDraft
+      - simulation launch/target/environment/test events
+    may_feed:
+      - verification_evidence
+      - gnc_qualification_evidence
+    forbidden_to_feed:
+      - board_runtime
+      - flight_event_plan
+      - operational_mission_package
+    rationale: A simulation test vector may validate a package; it is not the operational mission.
+
+  gnc:
+    owner: GNC design, qualification, and compiler
+    canonical_artifacts:
+      - GncDesignDraft
+      - FlightGncPackage
+      - gain_schedule_artifact
+    may_feed:
+      - board_runtime
+      - flight_event_plan_predicates
+      - board_event_binding_package
+    forbidden_to_feed:
+      - operational_mission_target
+      - flight_event_plan_guidance_law
+    rationale: GNC owns algorithms and tuned runtime values; event plans may reference typed facts only.
+
+  flight_phase_manager:
+    owner: Board/runtime physical phase manager
+    canonical_artifacts:
+      - FlightPhaseFrame
+      - typed phase facts
+    may_feed:
+      - flight_event_plan_predicates
+      - board_event_binding_package
+      - event_coordinator
+    forbidden_to_feed:
+      - flight_event_plan_phase_state_machine
+      - guidance_program
+    rationale: Phase is a produced runtime fact, not an operator-authored graph after GNC.
+
+  flight_event_plan:
+    owner: Post-GNC event review authority
+    canonical_artifacts:
+      - m13.flight-event-plan.v1
+    may_feed:
+      - board_event_binding_package
+      - operational_mission_validation
+    forbidden_to_feed:
+      - board_runtime_without_binding
+      - hardware_endpoint
+      - firmware_identity
+      - vehicle_physics
+      - guidance_law
+    rationale: FlightEventPlan is logical intent only.
+
+  hardware_configuration:
+    owner: Hardware/Release configuration authority
+    canonical_artifacts:
+      - HardwareConfigurationV2
+      - signed hardware configuration
+    may_feed:
+      - board_event_binding_package
+      - flight_release_manifest
+    forbidden_to_feed:
+      - flight_event_plan
+      - gnc_design
+    rationale: Board endpoints and compatibility are bound after the logical plan is reviewed.
+
+  board_event_binding_package:
+    owner: Future Hardware/Release compiler
+    canonical_artifacts:
+      - m13.board-event-binding-package.v1
+    may_feed:
+      - board_runtime
+      - flight_release_manifest
+    forbidden_to_feed:
+      - vehicle_design_draft
+      - simulation_scenario_draft
+      - guidance_law_authoring
+    rationale: This is the future board-facing event authority; it is not implemented in Phase 2.
+
+  operational_mission:
+    owner: GCS operations authority before T-0
+    canonical_artifacts:
+      - OperationalMissionPackage
+    may_feed:
+      - board_runtime
+      - flight_receipt
+    forbidden_to_feed:
+      - gnc_tuning
+      - hardware_endpoint
+      - firmware_source_set
+    rationale: Operations chooses instances inside approved packages; it does not tune GNC or wire hardware.
+
+  calibration:
+    owner: Bench/calibration authority
+    canonical_artifacts:
+      - CalibrationPackage
+    may_feed:
+      - board_runtime
+    forbidden_to_feed:
+      - vehicle_design
+      - flight_event_plan
+      - operational_mission
+    rationale: Calibration is a separate board-specific authority.
+
+  board_runtime:
+    owner: Firmware and board runtime
+    canonical_artifacts:
+      - firmware
+      - FlightReceipt
+      - telemetry
+    may_feed:
+      - flight_receipt
+      - postflight_evidence
+    forbidden_to_feed:
+      - design_authoring
+      - simulation_authoring
+    rationale: The board executes signed packages and reports evidence; it does not author upstream design.
+
+allowed_edges:
+  - id: vehicle-to-gnc-qualification
+    from: vehicle_design
+    to: gnc
+    via: GncQualificationEvidence
+    status: future_server_owned
+  - id: simulation-to-verify-evidence
+    from: simulation_scenario
+    to: gnc
+    via: verification_evidence
+    status: evidence_only
+  - id: gnc-to-board-runtime
+    from: gnc
+    to: board_runtime
+    via: FlightGncPackage
+    status: partial_delivery
+  - id: flight-event-plan-to-binding
+    from: flight_event_plan
+    to: board_event_binding_package
+    via: BoardEventBindingPackage compiler
+    status: partial_compiler
+  - id: hardware-to-binding
+    from: hardware_configuration
+    to: board_event_binding_package
+    via: BoardEventBindingPackage compiler
+    status: partial_compiler
+  - id: binding-to-board-runtime
+    from: board_event_binding_package
+    to: board_runtime
+    via: BoardEventCoordinator bounded consumer
+    status: partial_runtime_consumer
+  - id: operational-mission-to-board-runtime
+    from: operational_mission
+    to: board_runtime
+    via: signed pre-T-0 operational package
+    status: future
+  - id: calibration-to-board-runtime
+    from: calibration
+    to: board_runtime
+    via: CalibrationPackage
+    status: live
+
+forbidden_edges:
+  - id: vehicle-design-to-board-runtime
+    from: vehicle_design
+    to: board_runtime
+    forbidden_tokens:
+      - VehicleDesignDraft
+      - rocket_properties.yaml
+      - raw_vehicle_catalog
+  - id: simulation-scenario-to-board-runtime
+    from: simulation_scenario
+    to: board_runtime
+    forbidden_tokens:
+      - SimulationScenarioDraft
+      - simulation_scenario_id
+      - scenario_id
+  - id: simulation-scenario-to-operational-mission
+    from: simulation_scenario
+    to: operational_mission
+    forbidden_tokens:
+      - PromoteSimulationScenario
+      - copy_to_operational_mission
+      - mission_from_scenario
+  - id: flight-event-plan-to-hardware-endpoint
+    from: flight_event_plan
+    to: hardware_configuration
+    forbidden_tokens:
+      - hal_endpoint
+      - pyro_channel
+      - board_profile
+      - firmware_sha256
+  - id: flight-event-plan-to-guidance-law
+    from: flight_event_plan
+    to: gnc
+    forbidden_tokens:
+      - guidance_law
+      - guidance_program
+      - control_params
+      - gain_schedule
+  - id: flight-event-plan-to-phase-machine
+    from: flight_event_plan
+    to: flight_phase_manager
+    forbidden_tokens:
+      - lifecycle
+      - phase_state_machine
+      - flight_phase_policy
+      - stage_burnout_times_s
+  - id: flight-execution-v2-to-board-runtime
+    from: flight_event_plan
+    to: board_runtime
+    forbidden_tokens:
+      - m13.flight-execution-package.v2
+      - FlightExecutionPackage
+      - JEXE
+
+registry_bindings:
+  board_payload_inventory: docs/system/BOARD_PAYLOAD_INVENTORY.yaml
+  flight_event_plan_contract: docs/system/FLIGHT_EVENT_PLAN_CONTRACTS.yaml
+  ui_runtime_reach: docs/system/UI_RUNTIME_REACH.yaml
+  input_influence_registry: docs/system/INPUT_INFLUENCE_REGISTRY.yaml
+  catalog_field_reach: docs/system/CATALOG_FIELD_REACH.yaml

@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Hypersonic Aero Correction (modified Newtonian + Eckert).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: high_mach_aero
+display_name: "Hypersonic Aero Correction (modified Newtonian + Eckert)"
+kind: dynamics
+category: flight_optional
+
+sources:
+  - core_cpp/src/dynamics/high_mach_aero.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 15
+
+requirements:
+  - SR-AER-HMA-001
+  - SR-AER-HMA-002
+  - SR-AER-HMA-003
+  - SR-AER-HMA-004
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Modified-Newtonian CA + Eckert reference enthalpy + Van Driest II skin friction for M > 5. Activated when vehicle Mach exceeds hypersonic threshold.

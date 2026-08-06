@@ -1,0 +1,69 @@
+algorithm: core_cpp/include/jihad/gnc/fading_memory_filter.hpp
+scenario: three_state_fading_memory_parabola_beta80
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: |
+    Chapter 7 (Digital Fading Memory Noise Filters in the Homing Loop),
+    Table 7.1 — third-order (three-state) row. Gains G = 1 - beta^3,
+    H = 1.5*(1 - beta)^2*(1 + beta), K = 0.5*(1 - beta)^3 for the recursive
+    estimate of a quantity, its rate AND its acceleration from a noisy sampled
+    measurement:
+      x_hat_n  = (x_hat_{n-1} + Ts*xd_hat_{n-1} + 0.5*Ts^2*xdd_hat_{n-1}) + G*res
+      xd_hat_n = (xd_hat_{n-1} + Ts*xdd_hat_{n-1}) + (H/Ts)*res
+      xdd_hat_n = xdd_hat_{n-1} + (2K/Ts^2)*res
+      res      = z_n - (x_hat_{n-1} + Ts*xd_hat_{n-1} + 0.5*Ts^2*xdd_hat_{n-1})
+  url: null
+  page: 138
+  figure: "Table 7.1 (third-order row); Listing 7.4 (three-state target-maneuver filter)"
+
+scenario_description: |
+  Three-state fading-memory filter driven by a constant-acceleration parabola
+  z_n = 0.5 * a * (n * Ts)^2 (a = 1.0 m/s^2 sampled at Ts = 0.1 s), with the
+  Zarchan-nominal memory factor beta = 0.8 (G = 0.488, H = 0.108, K = 0.004).
+  The CSV holds (value_n, rate_n, accel_n) for n = 0..20.
+
+  This is the Rule #19 anchor that distinguishes the Chapter 7 THREE-state
+  filter from the two-state filter. Two properties are locked:
+
+    1. EXACT recursion — the filter reproduces value_n / rate_n / accel_n to
+       1e-12 (the gains are not dyadic, so 1e-12 absorbs FP reassociation only).
+    2. ZERO-LAG tracking of a PARABOLA — for a constant-acceleration input the
+       ACCEL estimate converges to the true acceleration (1.0) with no
+       steady-state error; at n = 20 it is still climbing (0.8334) because
+       beta = 0.8 is sluggish. The convergence is verified over 400+ samples in
+       the test.
+
+  A two-state filter CANNOT reproduce this: it has no acceleration state, so it
+  lags a parabola by a fixed offset. That is exactly the structural reason the
+  three-state filter exists — the target's acceleration (the quantity Augmented
+  PN needs) is precisely the third state. This filter is the generic Table 7.1
+  primitive; the homing-loop target-maneuver application (Listing 7.4, with the
+  known missile-acceleration coupling) is built on top in
+  target_maneuver_estimator.hpp.
+
+tolerance:
+  per_sample_value_n: { tol: "<= 1e-12 absolute", justification: "FP reassociation only" }
+  per_sample_rate_n:  { tol: "<= 1e-12 absolute", justification: "FP reassociation only" }
+  per_sample_accel_n: { tol: "<= 1e-12 absolute", justification: "FP reassociation only" }
+  steady_state_accel_error:
+    tol: "<= 1e-4 of true accel after 400 samples"
+    justification: |
+      The three-state filter has zero steady-state lag for a parabola by
+      construction; 400 samples at beta=0.8 converge to <1e-4 of the true accel.
+
+decision_class: parity_anchor
+
+notes: |
+  Rule #34 / approximation contract: this filter is NOT an approximation — it is
+  the exact discrete three-state fading-memory recursion. No convergence
+  (dt-halving) test is required: it is not an integrator. The "convergence"
+  asserted here is the filter's steady-state tracking of a parabola, a property
+  of the recursion itself, independent of dt.
+
+  Unlike the two-state filter, beta = 0 does NOT reduce to a finite difference;
+  it is the widest-bandwidth (deadbeat-like) corner (G=1, H=1.5, K=0.5). Both
+  corners (beta=0 widest, beta->1 frozen) are locked by the unit tests.

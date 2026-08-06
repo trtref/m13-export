@@ -1,0 +1,25 @@
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Internal two-stage CFD research model with a solid canard-controlled
+  booster and a passive tail-fin warhead coast stage.
+
+mission_capabilities:
+  - "Two-stage boost-to-coast simulation"
+  - "Stage-specific aerodynamic tables from Mach 0.3 through Mach 8.0"
+  - "Powered booster with measured thrust and mass-flow samples"
+  - "Passive warhead propagation with no fabricated motor"
+  - "Cold-separation and post-separation aerodynamic switching"
+
+potential_targets:
+  - "Internal catalog and multistage regression"
+  - "Booster-to-warhead separation studies"
+  - "Stage-specific CFD table validation"
+
+notes: |
+  Internal research data, not an operational or certified vehicle. No
+  recommended mission, GNC stack, seeker, board, or physical-validation
+  claim is supplied. The source marks the 1.567 m warhead length as an
+  estimate requiring confirmation.

@@ -1,0 +1,7 @@
+# Synthetic thrust — patriot_pac3_lite, burn=10.0s, Isp=250s
+# Method: F = m_p*Isp*g0 / t_burn with 10% tail-off ramp.
+t_s,thrust_n,mdot_kg_s
+0.0,25987.0,10.6
+9.0,25987.0,10.6
+10.0,0.0,0.0
+10.05,0.0,0.0

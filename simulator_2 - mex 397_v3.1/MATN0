@@ -1,0 +1,15 @@
+	 Description of the parameter           Units |
+ Length of missile body                             (m):
+ Diameter of missile body                           (m):
+ Missile reference area                           (m^2):
+ Initial X- moment of inertia                  (kg.m^2):
+ Initial Y- moment of inertia                  (kg.m^2):
+ Mass of Missile body                              (kg):
+ Mass the solid  fuel                              (kg):
+ X comp. distance of c.g and thrust ,Xt             (m):
+ Final   X- moment of inertia                  (kg.m^2):
+ Final   Y- moment of inertia                  (kg.m^2):
+ Initial Xcg (full)                                 (m):
+ Final   Xcg (Empty)                                (m):
+ Burning Rate Of Motor (At 45 Bar)             (mm/sec):
+ teta_launch_Rocket                               (deg):

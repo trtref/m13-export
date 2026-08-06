@@ -1,0 +1,70 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "roll_aero_csv": "roll_aero_coeffs.csv"
+  },
+  "geometry": {
+    "diameter_m": 2.34,
+    "length_m": 3.6,
+    "ref_area_m2": 4.300840342764427
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      1.8,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      1.8,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 772.06,
+      "Iyy": 1604.27,
+      "Izz": 1604.27
+    },
+    "inertia_full": {
+      "Ixx": 5612.49,
+      "Iyy": 11662.245,
+      "Izz": 11662.245
+    },
+    "mass_dry_kg": 1128.0,
+    "mass_propellant_kg": 7072.0
+  },
+  "meta": {
+    "display_name": "Minotaur IV Lite SR120",
+    "family": "hypersonic_glide_vehicle",
+    "id": "stage3"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "notes": "Generic axisymmetric launch-stack aero; not CFD or mission ICD data.",
+    "source": "Northrop Grumman Minotaur IV/V/VI User Guide 2.5 plus documented engineering derivation.",
+    "thrust_curve_provided": true
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 1
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 1128.0,
+        "mass_propellant_kg": 7072.0
+      },
+      "propellant": "solid",
+      "role": "sustain",
+      "separation_mode": "cold",
+      "solid": {
+        "burn_time_s": 72.0,
+        "isp_vacuum_s": 300.0,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ]
+}

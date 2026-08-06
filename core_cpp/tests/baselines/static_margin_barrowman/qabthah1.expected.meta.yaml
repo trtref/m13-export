@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Static margin (Barrowman) baseline anchor — Qabthah1.
+#
+# F-6 closure (J-F6.STATIC-MARGIN-BARROWMAN-PARITY, 2026-06-05) — founding
+# baseline anchor for the Rule #19 cross-axis parity guard on
+# `compute_static_margin`. Pre-F-6 the function was exposed across all
+# four axes (C++ host / pybind / WASM / Vue draftToDesignSpec) but had
+# no instance-level baseline tying their outputs to a single frozen
+# expectation. The pre-existing `test_wasm_parity.py::
+# test_static_margin_struct_parity` swept a synthetic spec battery
+# (10 specs) WITHOUT any catalog rocket, so the audit-reported 10 mm
+# CP drift between the catalog tool (0.8694 m) and the live UI marker
+# (0.879 m) would not surface in CI.
+#
+# This anchor freezes the Qabthah1 expectation across the production
+# domain (full_tank, burnout, mid_burn × Mach 0.0, 0.3) so any future
+# drift in any of the four axes fails CI with a per-row diff naming
+# which scalar drifted and by how many ULPs.
+
+algorithm: core_cpp/src/design/static_margin.cpp
+scenario: qabthah1_full_tank_mach_0_3
+
+source:
+  type: catalog_rocket_instance
+  citation: |
+    Qabthah1 — Saudi anti-tank guided missile (canonical fleet rocket,
+    catalog folder `web/public/data/rocket_models/Qabthah1/`).
+    Static margin computed via Barrowman slender-body theory
+    (Barrowman 1967, NASA TM X-73256 §6) — implemented in
+    `core_cpp/src/design/static_margin.cpp::compute_static_margin`.
+  locator: "spec file: qabthah1.spec.json; expected: qabthah1.expected.json"
+  url: null
+
+scenario_description: |
+  Qabthah1 design-spec snapshot frozen on 2026-06-05. The DesignSpec
+  values in `qabthah1.spec.json` are produced by
+  `tools/compute_rocket_stability.py::_build_design_spec` against the
+  Qabthah1 catalog YAML. The fin geometry is heuristic (the catalog YAML
+  carries `fin_set` ratios but not the explicit chords / span / sweep
+  in metres), so any change to `_build_design_spec`'s heuristic shifts
+  these numbers and the baseline MUST be regenerated.
+
+  Qabthah1 is fin-only (`has_wing=false`), so per Barrowman slender-
+  body theory the CP and SM are INVARIANT in Mach — only the wing
+  branch carries the Rule #72 Mach axis. The baseline samples include
+  Mach=0.3 AND Mach=0.0 deliberately: a drift between them would
+  signal the Mach default has started leaking into the nose/fin
+  branches (a regression of the Rule #72 separation contract).
+
+tolerance:
+  cn_alpha_total_per_rad:
+    tol_ulp: 4
+    justification: "Sum of contributions; libm-equivalent across glibc/emscripten."
+  x_cp_m_from_nose:
+    tol_ulp: 4
+    justification: "CN_alpha-weighted average; libm-equivalent."
+  x_cg_m_from_nose:
+    tol_ulp: 0
+    justification: "Direct copy from spec.xcg_{dry,full}_m — pure arithmetic."
+  static_margin_calibers:
+    tol_ulp: 4
+    justification: "(x_cp - x_cg) / d_ref — libm-equivalent."
+  d_ref_m:
+    tol_ulp: 0
+    justification: "Direct copy from spec.body.diameter_m — pure arithmetic."
+
+notes: |
+  Four axes consume this baseline:
+    1. core_cpp/tests/baselines/static_margin_barrowman/
+         test_baseline_qabthah1_static_margin.cpp (C++ host, gtest)
+    2. py_glue/tests/test_static_margin_baseline_qabthah1.py (pybind)
+    3. web/src/lib/wasm/__tests__/staticMarginBaseline.spec.ts (WASM node)
+    4. web/src/composers/__tests__/draftToDesignSpec.baseline.spec.ts
+       (UI composer — proves the wizard's draftToDesignSpec produces
+       the same spec the catalog tool builds)
+
+  Regeneration:
+    python3 tools/regen_static_margin_qabthah1_baseline.py --write
+  (run after changing the Qabthah1 catalog YAML or _build_design_spec.)

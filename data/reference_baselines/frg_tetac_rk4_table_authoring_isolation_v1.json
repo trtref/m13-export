@@ -1,0 +1,137 @@
+{
+  "candidates": {
+    "former_constant_g0_trapezoidal": {
+      "first": {
+        "candidate_state_deg": -0.494,
+        "error_deg": -0.025999999999999968,
+        "legacy_state_deg": -0.468,
+        "time_s": 1.09
+      },
+      "last": {
+        "candidate_state_deg": -31.56,
+        "error_deg": -0.6849999999999987,
+        "legacy_state_deg": -30.875,
+        "time_s": 79.69
+      },
+      "limit_deg": 0.25,
+      "max_abs_deg": 0.6849999999999987,
+      "pass": false,
+      "rmse_deg": 0.47183344840134334,
+      "samples": 132
+    },
+    "native_j2_left_rule_counterfactual": {
+      "first": {
+        "candidate_state_deg": -0.469,
+        "error_deg": -0.0009999999999999454,
+        "legacy_state_deg": -0.468,
+        "time_s": 1.09
+      },
+      "last": {
+        "candidate_state_deg": -31.386,
+        "error_deg": -0.5109999999999992,
+        "legacy_state_deg": -30.875,
+        "time_s": 79.69
+      },
+      "limit_deg": 0.25,
+      "max_abs_deg": 0.5109999999999992,
+      "pass": false,
+      "rmse_deg": 0.4210505440039956,
+      "samples": 132
+    },
+    "production_native_j2_rk4": {
+      "first": {
+        "candidate_state_deg": -0.476,
+        "error_deg": -0.007999999999999952,
+        "legacy_state_deg": -0.468,
+        "time_s": 1.09
+      },
+      "last": {
+        "candidate_state_deg": -31.369,
+        "error_deg": -0.4939999999999998,
+        "legacy_state_deg": -30.875,
+        "time_s": 79.69
+      },
+      "limit_deg": 0.25,
+      "max_abs_deg": 0.4939999999999998,
+      "pass": false,
+      "rmse_deg": 0.4049709304943437,
+      "samples": 132
+    }
+  },
+  "case_identity": {
+    "case_id": "raj_v4_bl5t1",
+    "launch_index": 5,
+    "rocket_id": "rocket_canard_warhead_raj",
+    "target_index": 1
+  },
+  "claim_class": "phase_2_6a_rk4_only_table_isolation_no_solver_no_gill_no_tuning",
+  "diagnostic_id": "J-FRG-TABLE-AUTHORING-EQUATION-ISOLATION",
+  "equation_sources": {
+    "corrected_modern": "shared native gravity_j2(SnapshotOut.pos_ecef, mass=1) magnitude",
+    "former_modern": "hardcoded standard g0=9.80665",
+    "integration": "system RK4 over fixed 0.01 s history; midpoint raw rate is interpolated from adjacent plant samples",
+    "legacy": "SUBSYS.CPP: Gacc(position)->magg; dy[19]=-magg*cos(tetam)/vm"
+  },
+  "execution": {
+    "history_samples": 8000,
+    "native_runner": {
+      "active_module_path": "/home/yoga/FULL/m13/py_glue/m13_py/jihad_py.cpython-310-x86_64-linux-gnu.so",
+      "active_module_sha256": "24b849dc81e764a4b81ac1a1cfe0d1174770cfa224a69c78863726971e991d34",
+      "active_profile": "frg-optimized-deterministic-v1",
+      "build_evidence_path": "/home/yoga/FULL/m13/data/reference_baselines/frg_fast_native_build_v1.json",
+      "errors": [],
+      "required_profile": "frg-optimized-deterministic-v1",
+      "status": "pass"
+    }
+  },
+  "frozen_inputs": {
+    "acceptance_limits_unchanged": true,
+    "aiming_angle_deg": 0.212743,
+    "base_pitch_deg": 64.550662,
+    "controller_enabled": false,
+    "historical_gill_rerun_performed": false,
+    "integrator": "rk4",
+    "launch_heading_deg": 67.07742277,
+    "launcher_elevation_deg": 66.789558,
+    "solver_enabled": false
+  },
+  "prior_matrix": {
+    "path": "data/reference_baselines/frg_longitudinal_isolation_matrix_v1.json",
+    "pitch_max_abs_deg": 0.8122832938444731,
+    "pitch_rmse_deg": 0.5826459778812607,
+    "sha256": "c35d4b487a24e464a602d3ded2a1626e82c266b2f5763e1cf9e226df56c962ec"
+  },
+  "production_binding": {
+    "first_row": {
+      "bearing_command_deg": 67.08016577000001,
+      "legacy_pitch_state_deg": -0.476,
+      "legacy_relative_heading_deg": 0.21,
+      "pitch_command_deg": 64.074662,
+      "time_s": 1.09
+    },
+    "gravity_source": "native gravity_j2(pos_ecef), matching the ECEF design plant and legacy Gacc/magg state equation",
+    "last_row": {
+      "bearing_command_deg": 67.02016577,
+      "legacy_pitch_state_deg": -31.369,
+      "legacy_relative_heading_deg": 0.27,
+      "pitch_command_deg": 33.181662,
+      "time_s": 79.69
+    },
+    "max_abs_delta_deg": 0.0,
+    "tolerance_deg": 1e-12,
+    "verified": true
+  },
+  "schema_version": 1,
+  "status": "partial",
+  "verdict": {
+    "attribution": "production_rk4_equation_binding_verified_frozen_historical_table_mismatch_remains",
+    "controller_tuning_authorized": false,
+    "gravity_source_fix_improved_parity": true,
+    "historical_gill_rerun_performed": false,
+    "integration_endpoint_sensitivity_bound_deg": 0.01699999999999946,
+    "next_action": "qualify RK4-native numerical budgets and an independent RK4 oracle; do not restore Gill or tune control",
+    "plant_correction_authorized": false,
+    "status": "partial",
+    "table_parity_pass": false
+  }
+}

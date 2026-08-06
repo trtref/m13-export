@@ -1,0 +1,19 @@
+# Shoemake 1985 — Quaternion basis algebra + SLERP fixture
+# Source: Shoemake, K. (1985). Animating Rotation with Quaternion Curves.
+#         SIGGRAPH '85 Conference Proceedings, Vol. 19, No. 3, pp. 245-254.
+#
+# Tests Hamilton product on unit basis quaternions + SLERP endpoint
+# preservation + unit-norm invariant. Scalar-first convention
+# q = [w, x, y, z].
+#
+# DO NOT modify — these are textbook unit-quaternion identities.
+test_name,inputs,expected_w,expected_x,expected_y,expected_z
+hamilton_i_times_j_equals_k,"i=[0,1,0,0] j=[0,0,1,0]",0.0,0.0,0.0,1.0
+hamilton_j_times_k_equals_i,"j=[0,0,1,0] k=[0,0,0,1]",0.0,1.0,0.0,0.0
+hamilton_k_times_i_equals_j,"k=[0,0,0,1] i=[0,1,0,0]",0.0,0.0,1.0,0.0
+hamilton_i_squared_equals_neg_1,"i=[0,1,0,0] i=[0,1,0,0]",-1.0,0.0,0.0,0.0
+hamilton_j_squared_equals_neg_1,"j=[0,0,1,0] j=[0,0,1,0]",-1.0,0.0,0.0,0.0
+hamilton_k_squared_equals_neg_1,"k=[0,0,0,1] k=[0,0,0,1]",-1.0,0.0,0.0,0.0
+slerp_t_0_returns_q1,"q1=[1,0,0,0] q2=[0,1,0,0] t=0.0",1.0,0.0,0.0,0.0
+slerp_t_1_returns_q2,"q1=[1,0,0,0] q2=[0,1,0,0] t=1.0",0.0,1.0,0.0,0.0
+slerp_t_half_midpoint_normalized,"q1=[1,0,0,0] q2=[0,1,0,0] t=0.5",0.7071067811865476,0.7071067811865476,0.0,0.0

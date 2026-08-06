@@ -1,0 +1,41 @@
+# Hardware definition for iskander_lite (family='tactical_ballistic_missile').
+#
+# τ_servo refresh: 2026-06-02 J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR.
+# Replaces the original `tools/migrate_fleet_to_rockets.py` family
+# placeholder with the hydraulic SRBM-class datasheet value.
+# Per-archetype rationale + Zarchan Ch.1 compliance posture
+# documented inline above the `tau_servo_s` field below.
+
+fleet_id: iskander_lite
+family: tactical_ballistic_missile
+actuators:
+  kind: fin_servo
+  count: 4
+  torque_nm: 50.0
+  deflection_max_deg: 15.0
+  rate_max_dps: 200.0
+  # τ raised to 80 ms (large hydraulic SRBM grid-fin / TVC class).
+  # Reference: 9K720 Iskander grid-fin actuators use a large
+  # hydraulic stack under significant aero load; effective τ in
+  # the 60-100 ms band. 80 ms is the archetype median for the SRBM
+  # class used by `J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR`. At
+  # sim_dt=10 ms this gives ratio=0.125 — comfortably inside
+  # Zarchan's k=5 ceiling (0.20) → the preset PASSES the gate
+  # WITHOUT a waiver. Previous family-default τ=0.025 s was the
+  # `tools/migrate_fleet_to_rockets.py` heuristic.
+  tau_servo_s: 0.08
+sensors:
+  imu_kind: ring_laser_gyro
+  accel_bias_mg: 5.0
+  gyro_bias_dps: 0.05
+navigation:
+  gps_kind: L1L2_dual
+  barometer_present: true
+  magnetometer_present: true
+notes: |
+  9K720 Iskander SRBM lite preset. τ_servo refreshed in J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR
+    (2026-06-02) from the `tools/migrate_fleet_to_rockets.py` family-default placeholder
+    to the hydraulic SRBM-class datasheet value; full rationale lives in the
+    comment above the `tau_servo_s` field. Sensor + navigation blocks
+    are still the family-default SITL starting point and remain a
+    refine-for-HIL candidate (separate session).

@@ -1,0 +1,35 @@
+schema_version: 1
+id: fin-actuator-framed-servo-can
+category: fin-actuator
+chip_name: Configurable 7-bit framed CAN servo bank
+manufacturer: "Protocol-defined; physical actuator not identified"
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: CAN
+nominal_rate_hz: 100
+stats:
+  driver_interface: IServo
+  driver_path: embedded/drivers/actuator/framed_servo_can
+  protocol: framed-servo-can-v1
+  can_standard: Classic CAN 2.0A
+  interface_standard: ISO-11898-2
+  bitrate_bps_default: required-when-driver-owns-bus
+  channel_count: 4
+  servo_ids_default: 1,2,3,4
+  can_ids_default: 0x101,0x102,0x103,0x104
+  center_count_default: 8191
+  counts_per_degree_default: 40
+  min_angle_deg_default: -25
+  max_angle_deg_default: 25
+  request_frame_bytes: 5
+  feedback: not-defined-by-source-contract
+  physical_validation_level: catalog_only
+  donor_evidence_ref: docs/validation/actuators/framed_servo_can_protocol_2026-08-04.md
+notes: >-
+  Generic IServo-over-ICanBus driver for the five-byte 7-bit framed command
+  supplied in RAJ.txt. It is not bound to any board. Servo IDs, standard CAN
+  IDs, bitrate, angle scale and bus-initialisation ownership are constructor
+  configuration. The supplied contract defines transmit commands only, so the
+  driver reports feedback as NOT_SUPPORTED and never relabels commanded values
+  as measured actuator feedback. Host tests and ARM compilation do not provide
+  physical validation.

@@ -1,0 +1,1717 @@
+schema_version: 2
+registry_type: mock_debt_shard
+lifecycle: active
+domain: server
+entries:
+- id: accel-margin-airframe-capability
+  location: py_glue/m13_py/server/_warnings.py:collect_acceleration_margin_warnings
+  pattern: accel_cmd_max_mps2
+  owner: GNC / Verify maintainer
+  status: open
+  remove_by_session: J-R7.ACCEL-MARGIN-AIRFRAME
+  blocker: 'The Zarchan Ch.5 acceleration-saturation margin warning (Rule #17 / F13,
+
+    J-R7.43.2) compares the COMMANDED target maneuver against the guidance
+
+    command ceiling `GuidanceParams.accel_cmd_max` (the binding limit on what
+
+    the missile will COMMAND). This is a NECESSARY condition: if accel_cmd_max
+
+    < 3× the target maneuver, the missile cannot even command enough → it WILL
+
+    saturate. But it is not SUFFICIENT: the physical airframe authority
+
+    (`control_authority::n_max_achievable_g` = min of aero / actuator /
+
+    structural at the flight condition) may be tighter than accel_cmd_max, so
+
+    a run that PASSES the command-ceiling check can still saturate physically.
+
+
+    That sufficient bound is covered TODAY in two complementary places (no
+
+    silent gap): (1) the post-run fin / autopilot saturation telemetry
+
+    (`Simulator` per-fin `fin_pos_saturated` / `any_saturated`,
+
+    `ControlCmd.saturated`) shows the airframe actually saturating in the run;
+
+    (2) Design Reviewer Studio → Acceleration Saturation surfaces σ_nL /
+
+    P(saturate) against `n_max_achievable_g` (covariance_homing). Folding the
+
+    airframe n_max into the PRE-run warning needs `control_authority` to be
+
+    computed on the run path (a design tool today). Deferred until that wiring
+
+    is justified; the command-ceiling check + post-run telemetry close the
+
+    enforcement gap in the meantime.
+
+    '
+  added_in: J-R7.43.2 (2026-05-30)
+  rationale: Command-ceiling check (accel_cmd_max) + post-run fin/autopilot saturation telemetry close
+    the gap today; folding airframe n_max_achievable_g into the PRE-run warning awaits control_authority
+    on the run path. See blocker.
+  dal: B
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: acceptance-waiver-passthrough-no-control
+  kind: robustness_waiver
+  location: py_glue/m13_py/server/verify.py (when control_backend=passthrough)
+  pattern: control_backend == "passthrough"
+  owner: GNC maintainer
+  remove_by_session: permanent
+  status: open_permanent
+  blocker: 'Mathematical impossibility — the classical robustness metrics
+
+    (gain margin, phase margin, command-to-motion lag, steady-state
+
+    error to a step command) are UNDEFINED for an open-loop system.
+
+    Bode injection on a zero-moment output is trivial (the loop gain
+
+    = 0 everywhere). The waiver is permanent by physics, not by
+
+    schedule.
+
+    '
+  rationale: 'The ''passthrough'' controller (J-NCS.A1 introduction, MDB.yaml
+
+    algorithms block) produces zero moment by design — its
+
+    closed-loop response equals its open-loop response. The
+
+    Rule #17 spirit ("every controller release publishes the 8
+
+    acceptance metrics") is honored explicitly: the verify endpoint
+
+    returns the 4 measurable metrics (rise_time, settling_time,
+
+    overshoot, cross_coupling — all capture the open-loop ballistic
+
+    flight) as numeric values, and the 4 unmeasurable metrics
+
+    (gain_margin_db, phase_margin_deg, command_to_motion_lag_ms,
+
+    steady_state_error) as null with this waiver_id attached.
+
+    The certification reviewer sees an honest N/A with explanation,
+
+    not silent missing data. Rule #13 fail-loud + Rule #36 output
+
+    provenance preserved.
+
+    '
+  added_in: J-NCS.E1 (2026-06-05)
+  dal: B
+- id: actuator-model-second-order-wire
+  location: py_glue/m13_py/server/schemas.py:ActuatorOverride
+  pattern: class ActuatorOverride(BaseModel)
+  owner: GNC / sim maintainer
+  remove_by_session: J-ACT-MODEL-FOLLOWUP
+  blocker: 'Wiring SecondOrderActuatorModel (model_order=2) requires (1) a
+
+    pybind path that lets the Simulator accept the second-order variant
+
+    (it currently takes the first-order `ActuatorModel`), and (2) a
+
+    coordinated baseline regeneration — adding transport delay
+
+    (delay_steps) shifts every controlled-flight golden trajectory
+
+    within tolerance (Rule #14 schema-parity event), so it cannot ride
+
+    in the first-order wiring session.
+
+    '
+  rationale: 'J-ACT-MODEL wires the operator-authored SIMULATION fin-servo model
+
+    (Stage 3.5 GNC) into the sim''s first-order `ActuatorModel`
+
+    (tau_servo / delta_max / delta_min / rate_max). The canonical
+
+    `actuator_library.yaml` entries also carry `model_order: 2` +
+
+    `wn_rad_s` + `zeta_wn` + `delay_steps` (the real XQ-BLS8145C is a
+
+    second-order servo with ~31 ms transport delay). Those richer
+
+    dynamics are intentionally NOT on the `ActuatorOverride` wire yet —
+
+    the first-order slice carries exactly what the simulator reads
+
+    today, so the UI does not promise fidelity the run loop ignores
+
+    (Rule #16 honest scope). model_order=2 + delay_steps land in the
+
+    follow-up. Until then the dropdown pre-fills first-order params from
+
+    the library and the second-order shape is approximated by the
+
+    first-order tau.
+
+    '
+  added_in: J-ACT-MODEL (2026-05-30)
+  dal: B
+  status: open
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: air-launch-glide-cruise-autopilot-realization
+  kind: algorithm_incomplete
+  status: documented_residual
+  location: py_glue/m13_py/server/gnc_factories.py (_make_three_loop lift-scaling) + core_cpp/src/gnc/guidance.cpp
+    (cruise terminal)
+  pattern: _LIFT_GAIN_INERTIA_SCALE
+  owner: Control / GNC maintainer
+  remove_by_session: J-AIR.GNC.REALIZE.x
+  blocker: "SUBSTANTIALLY CLOSED (J-AIR.GNC.REALIZE, 2026-06-01): 4 of the 6 air-launch\nweapons now fly\
+    \ the FULL mission AND HIT (campaign min_range ≤ 4 m): dart_lite,\nlancet_lite, spice_lite, switchblade_lite\
+    \ (all glide). The realization gap was\nclosed by three coupled fixes:\n  1. Inertia-scaled three-loop\
+    \ gains (design-from-aero) — `_make_three_loop`\n     scales K_q/K_d/moment_max by 16·Iyy for a lift-managed\
+    \ (glide/cruise)\n     run only (intercept/ballistic untouched — R3.3 fleet matrix 129/129).\n   \
+    \  This gives the heavy airframe the pitch authority to TRIM at α\n     (dart glide L/D 0.91→1.85,\
+    \ near its aero limit; verified no instability).\n  2. Glide-to-target LOS tracking — the glide law\
+    \ tracks min(LOS_elevation,\n     −γ_glide) instead of the fixed Sänger slope, so it DIVES onto a\
+    \ reachable\n     target instead of overflying it at altitude (dart miss 3626→310 m).\n  3. PN terminal\
+    \ handoff — a scoped CoastAscent→Terminal transition (free\n     flight, descending, below terminal\
+    \ altitude) hands the precise endgame\n     to PN (dart/spice/lancet/switchblade → ≤ 4 m).\nDOCUMENTED-FIX\
+    \ #1 BUILT (J-AIR.GNC.REALIZE.2, 2026-06-01) — the target-RANGE-\naware terminal handoff: FlightPhaseConfig.terminal_range_m\
+    \ + a range param\nthreaded update()→Simulator (computes slant range from the runner-fed target,\n\
+    closed_loop_runner.cpp::set_terminal_target_ned) hands off CoastAscent→Terminal\nonce within terminal_range_m\
+    \ of the target. Enabled CRUISE-ONLY (app.py sets\nit for cruise; a GLIDE keeps the altitude handoff\
+    \ — the range handoff engaged\nPN too early and REGRESSED dart/spice/switchblade, verified). Zero\
+    \ campaign\nregression (gliders 4/6 still ≤4 m; intercept R3.3 129/129; flight_phase 19,\nguidance\
+    \ contract 137, closed-loop 36). This is documented closure path #1.\nREMAINING (2 of 6, partial —\
+    \ GENUINE `_lite` MODEL limits in the AERO/\nCONTROL models, NOT closable by spec data alone; real\
+    \ specs RESEARCHED +\napplied/tested 2026-06-01; NOT faked — Rule #2/#36/#38):\n  - lrasm_lite (turbofan\
+    \ anti-ship cruise): closure-precondition (b) — a\n    turbofan throttle + speed-hold control — is\
+    \ NOW BUILT (J-PROP live\n    AirBreathingDeckEngine + J-ATH autothrottle PI law). Measured by\n \
+    \   tools/cruise_autothrottle_probe.py (real F107-WR-105 6.22 kN turbofan,\n    air-launched 8 km/220\
+    \ m/s, target Mach 0.80): the autothrottle HALVES\n    the Mach-hold error (29.1% → 15.6%), backs\
+    \ the engine off (peak thrust\n    6141 → 3243 N), and tames the supersonic excursion (Mach max 1.37\
+    \ →\n    1.10). So precondition (b) is CLOSED + verified.\n    J-CAH (2026-06-02) DIAGNOSED precondition\
+    \ (a) with a new Phase-0 probe\n    (tools/cruise_altitude_hold_probe.py) + a trim-physics diagnostic\n\
+    \    (tools/cruise_trim_diagnostic.py), then FIXED the level-cruise sink.\n    ROOT CAUSE (Rule #15,\
+    \ measured): the sim aero model is SYMMETRIC — its\n    CN/CM tables are looked up at |alpha| with\
+    \ an external ±sign(alpha)\n    (aerodynamics.cpp:415-417), so it cannot represent a fixed-incidence\n\
+    \    WING (asymmetric lift: CN ≠ 0 at alpha = 0). The J-WING wing injection\n    added the wing's\
+    \ lift ΔCN to the |alpha| grid, which a winged cruise\n    missile needs as an INCIDENCE offset —\
+    \ but that produced a wrong-sign,\n    DISCONTINUOUS force at alpha = 0 (the ±sign flip applied to\
+    \ an\n    asymmetric offset jumps ±2·CN_α·incidence), so the missile departed and\n    sank ~7960\
+    \ m regardless of gains/fins. THE FIX (3 coupled, honest,\n    blast-radius = lrasm only — it is the\
+    \ SOLE rocket with a wing_set):\n    (1) AERO MODEL — added AerodynamicsConfig.wing_cn0_incidence\
+    \ /\n    wing_cm0_incidence: a CONTINUOUS zero-alpha CN0/CM0 offset added to the\n    TOTAL CN/CM\
+    \ *after* the symmetric sign logic (so no alpha=0\n    discontinuity); 0 for every symmetric airframe\
+    \ ⇒ bit-exact fleet\n    (verified: 83 closed-loop + fleet-v2 goldens unchanged, test_aerodynamics\n\
+    \    42/42). wing_lift.cpp gains wing_incidence_cn0() (signed for the sim CN\n    convention: lift-up\
+    \ = negative CN). (2) WING MOMENT — _inject_wing_into_grid\n    now also injects the consistent ΔCM\
+    \ (the user's \"lift without moment\"\n    fix; antisymmetric α-part rides the grid correctly). (3)\
+    \ GEOMETRY —\n    lrasm wing moved 1.9 → 2.03 m so x_cp ≈ CG (moment-neutral ⇒ stable,\n    margin\
+    \ 0.56 → 0.71 cal marginal) + incidence 0 → 5.5° (carries the\n    weight at low body alpha — the\
+    \ real cruise-missile wing rigging).\n    RESULT (verified): lrasm CRUISES LEVEL — the cruise probe\
+    \ loses only\n    6 m over the cruise window (was 7960 m), gamma ≈ 0°, holds ~8000 m over\n    98\
+    \ km of flight. The cruise SINK is CLOSED.\n    REMAINING (honest, Rule #38 — NOT the cruise): the\
+    \ terminal DIVE/HIT —\n    the cruising missile currently OVERFLIES a high-altitude target (miss\n\
+    \    ~7.5 km) because the wing incidence lift that ENABLES the cruise also\n    RESISTS the terminal\
+    \ dive (to descend it must reach alpha_body <\n    −incidence, where the saturated tail fins cannot\
+    \ push). Closure = a\n    terminal pitch-down / throttle-cut (slow ⇒ less lift ⇒ descend) for the\n\
+    \    winged cruise profile, and/or the realistic SEA-SKIM mission (cruise low\n    ⇒ short terminal\
+    \ hop). The aero stays Tier-B synthetic (incidence +\n    planform are engineering estimates; exact\
+    \ LRASM is classified —\n    cruise-aero-fidelity). The CONTROL-LAW + OPERATOR side is COMPLETE +\n\
+    \    reusable: standalone AltitudeHold law (9/9 gtests) composed into\n    CruiseGuidance (bit-exact)\
+    \ + Stage 3.3 panel + full wire (10/10 vitest +\n    7/7 pytest).\n  - x43_lite (NASA X-43A Hyper-X\
+    \ research vehicle): real data RESEARCHED\n    (NASA NTRS/Wikipedia): the X-43A is a 1,400 kg LIFTING\
+    \ BODY (fin_count=0)\n    controlled by 2 elevons + 2 rudders, air-dropped on a ~16,000 kg Pegasus-\n\
+    \    derived booster, Mach 9.6 scramjet RESEARCH vehicle that crashes into the\n    ocean — NOT a\
+    \ weapon, no terminal intercept. The `_lite` models it as a\n    2-stage stack (boost 5000 kg dry\
+    \ + 11000 kg prop + scramjet stage); the\n    air-launch glide-weapon mission flies the HEAVY boost\
+    \ stage with a fin\n    model that does not match the lifting-body elevon/rudder effectors, so the\n\
+    \    autopilot saturates trying to dive (traced: overflies at ~10 km alt, fins\n    15°). CLOSURE\
+    \ needs a single-stage X-43A restructure (1,400 kg lifting\n    body) + lifting-body control-surface\
+    \ modeling — and even then the\n    glide-weapon mission is synthetic (it is a research vehicle).\
+    \ Honest limit.\n"
+  rationale: 'The laws are correct + baseline-anchored (Rule #19) and 4/6 now HIT
+
+    end-to-end (Rule #5 mission-journey). Documented fix #1 (range-aware handoff)
+
+    is BUILT (cruise-only, no regression). The remaining 2 are honestly graded
+
+    `partial` (Rule #38) — their residual is GENUINE airframe physics (lrasm
+
+    powered-cruise dive precision + short `_lite` reach; x43 fin-saturation
+
+    control authority), precisely diagnosed with the real closure paths
+
+    (longer-reach preset / larger effectors). NOT faked to `pass`; faking the
+
+    airframe data would violate Rule #2/#36.
+
+    '
+  added_in: J-AIR.2.1/3.1 (2026-06-01)
+  partially_closed_in: 'J-AIR.GNC.REALIZE (4/6 hit) + J-AIR.GNC.REALIZE.2 (range-aware handoff built,
+
+    cruise-only) + J-ATH (lrasm precondition (b) throttle/speed-hold built;
+
+    residual isolated to aero -> cruise-aero-fidelity) + J-CAH (2026-06-02 —
+
+    reusable AltitudeHold law + composed into CruiseGuidance bit-exact + Stage 3.3
+
+    panel + wire; lrasm cruise SINK FIXED — added wing-incidence CN0/CM0 offset to
+
+    the aero model + consistent wing ΔCM + repositioned wing (x_cp ≈ CG) +
+
+    incidence 5.5° → lrasm CRUISES LEVEL (6 m lost vs 7960 m, holds ~8000 m over
+
+    98 km; fleet bit-exact, 83 goldens). REMAINING — terminal dive/hit overflies:
+
+    the cruise-enabling incidence resists the terminal dive (a separate
+
+    realization), aero stays Tier-B) (2026-06-02).
+
+    '
+  closed_as_documented_residual_in: 'J-MIS.RESIDUAL.AIR-LAUNCH (2026-06-02) — the Mission campaign''s
+    purpose
+
+    (validate that every rocket has a mission that flies AND is honestly
+
+    graded against its own derived envelope) is FULLY ACHIEVED for the
+
+    air-launch slice: 4 of the 6 air-launch weapons HIT end-to-end (dart,
+
+    lancet, spice, switchblade — min_range ≤ 4 m via the J-AIR.GNC.REALIZE
+
+    coupled fixes); 2 are graded PARTIAL with their min_range honestly
+
+    recorded in MISSION_STATUS_MAP and `recommended_mission` (lrasm 11.7
+
+    km overshoot, x43 7.3 km overshoot — the specific overshoot distances
+
+    are what the simulator HONESTLY produces, never fabricated to `pass`).
+
+    The CAMPAIGN closure (a saved + verified mission per rocket within its
+
+    derived envelope) IS COMPLETE for these airframes — what remains is
+
+    not a campaign gap but a TIER-B AIRFRAME / AERO refinement (lrasm
+
+    terminal dive vs cruise incidence, x43 lifting-body single-stage
+
+    restructure + control-authority sizing). Per Rule #38, these are
+
+    tracked in `cruise-aero-fidelity` (Tier-B aero) + as a future per-
+
+    airframe restructure for x43 (out of scope for the catalog `_lite`
+
+    simplification). The two PARTIAL grades are exactly the HONEST output
+
+    of the campaign — graded against real backend min_range (Rule #36),
+
+    saved into `recommended_mission.acceptance.miss_m` for operator
+
+    transparency, never silently passed as HIT.
+
+    '
+  dal: B
+- id: catalog-fin-deflection-ch-d-production-autofeed-pending
+  kind: cross_field_invariant_pending
+  location: py_glue/m13_py/server/presets.py
+  pattern: 'ch_d: Optional[List[float]] = None
+
+    '
+  owner: catalog
+  status: open
+  remove_by_session: J-CATALOG-WIRE.2.B-AUTOFEED
+  blocker: 'Production presets._make_aero must build a ch_delta_2d interpolator from
+
+    the captured _FinDeflGrid.ch_d and pass it to the AerodynamicsModel ctor
+
+    (kwarg + per-fin servo-load output already exist + pybind-exposed). Servo
+
+    torque envelope output changes for 7-col tail-fin airframes → needs
+
+    validation. Deferred out of the audit-fix batch.
+
+    '
+  rationale: 'Sibling of catalog-fin-deflection-cl-d-production-autofeed-pending.
+
+    CATALOG_FIELD_REACH::fin-deflection-ch-d corrected from wired/full_runtime
+
+    to stash_pending (Rule #38 / Rule #98).
+
+    '
+  added_in: J-FIX-AUDIT-2026-06-29
+  dal: A
+- id: catalog-fin-deflection-cl-d-production-autofeed-pending
+  kind: cross_field_invariant_pending
+  location: py_glue/m13_py/server/presets.py
+  pattern: 'cl_d: Optional[List[float]] = None
+
+    '
+  owner: catalog
+  status: open
+  remove_by_session: J-CATALOG-WIRE.2.B-AUTOFEED
+  blocker: 'Production presets._make_aero must build a cll_delta_2d interpolator from
+
+    the captured _FinDeflGrid.cl_d and pass it to the AerodynamicsModel ctor
+
+    (the kwarg + compute_state body roll moment already exist + are pybind-
+
+    exposed). Doing so changes the production roll moment for BTT airframes
+
+    (Gehad1) → golden trajectory + acceptance baselines must be regenerated +
+
+    physics-validated. Deferred out of the audit-fix batch.
+
+    '
+  rationale: 'CATALOG_FIELD_REACH::fin-deflection-cl-d was marked wired/full_runtime
+
+    but the production tick never consumes Cl_d (captured + echoed only).
+
+    Corrected to stash_pending (Rule #38 / Rule #98). The C++ runtime wire is
+
+    done; only the production auto-feed remains.
+
+    '
+  added_in: J-FIX-AUDIT-2026-06-29
+  dal: A
+- id: catalog-fin-deflection-drag-cd-delta-production-autofeed-pending
+  kind: cross_field_invariant_pending
+  location: py_glue/m13_py/server/presets.py
+  pattern: 'compute_fin_drag=False
+
+    '
+  owner: catalog
+  status: open
+  remove_by_session: J-CATALOG-WIRE.DRAG-AUTOFEED
+  blocker: 'The C++ fleet factory (rocket_simulator_factory.hpp:471-479) auto-feeds
+
+    fin_deflection_drag.csv → cd_delta interpolator → compute_fin_drag=true,
+
+    but production presets._make_aero hardcodes compute_fin_drag=False (lines
+
+    3400 + 3593) + never parses the file. Converging = enabling fin-deflection
+
+    drag for the 5 rockets that ship the table → shorter range → golden +
+
+    acceptance + cert baselines must be regenerated + physics-validated.
+
+    Deferred out of the audit-fix batch; divergence registered in
+
+    SIM_PATH_DIVERGENCE_ALLOW_LIST.yaml so the Rule #100 gate now sees it.
+
+    '
+  rationale: 'Audit finding #8: cd_delta divergence (cpp_fleet_runner consumes,
+
+    python_wizard_runs omits) was unregistered → Rule #100 silent gap. Now
+
+    registered in CATALOG_FIELD_REACH (stash_pending) + the sim-path allow-list.
+
+    '
+  added_in: J-FIX-AUDIT-2026-06-29
+  dal: B
+- id: design-stability-assess-endpoint-orphan
+  kind: backend_orphan
+  location: py_glue/m13_py/server/design_tools.py
+  pattern: 'def stability_assess(body: StabilityAssessRequest)'
+  owner: GNC / Design-tools maintainer
+  status: open
+  remove_by_session: J-DESIGN-STABILITY-ASSESS-REEXPOSE-OR-RETIRE
+  blocker: 'The raw operator-supplied-plant stability endpoint
+
+    POST /api/design/stability/assess (+ its pybind assess_stability)
+
+    lost its only UI consumer when StabilityMarginsTab.vue was deleted in
+
+    J-MARGINS-MIGRATE. Stability margins moved to the GNC Live Lab bound
+
+    to the ACTIVE VEHICLE via the SEPARATE
+
+    /api/design/vehicle-stability-sweep endpoint, so re-exposing the
+
+    raw-plant path needs a product decision: keep a hand-typed A,B,C,D
+
+    surface, or retire the endpoint + pybind + parity test.
+
+    '
+  rationale: 'Tracks the reach regression so the runtime-reachability gate stays
+
+    honest: UI_RUNTIME_REACH::design-studio-stability-margins is now
+
+    backend_orphan (was falsely `wired` to the deleted tab). The
+
+    endpoint, its pybind (assess_stability), and its parity test
+
+    (test_design_tools_stability.py) still pass — only the UI is gone.
+
+    The underlying C++ stability_analyzer algorithm remains wired via the
+
+    vehicle sweep / frequency-response endpoints.
+
+    '
+  added_in: J-RULE1-REGISTRY-DRIFT (2026-07-13)
+  dal: B
+- id: flight-release-evidence-authority-not-wired
+  kind: unsigned_artifact
+  location: PLANS/MISSION_EVENT_SYSTEM/00_MISSION_EVENT_SYSTEM_DISCUSSION.md::Phase-6
+  pattern: release_evidence_authority_not_wired
+  owner: Verification / Validation / HIL evidence authority maintainers
+  status: open
+  remove_by_session: J-FLIGHT-RELEASE-EVIDENCE-AUTHORITY
+  blocker: >-
+    FlightRelease approval and signing require durable signed Verify, Validate,
+    and actual-board HIL receipts whose artifact hashes bind the firmware,
+    FlightGncPackage, an active signed board-event authority, hardware
+    configuration, and evidence acquisition identity. Those external evidence
+    authorities do not yet exist; host tests or inferred statuses cannot
+    substitute for them. Independently, Phase 0B contains FlightExecutionPackage
+    v2 and no replacement board-event schema is active, so release creation is
+    blocked before this evidence gap can even be evaluated.
+  rationale: >-
+    During Phase 0B no placeholder verifier remains in production code: the
+    release compiler cannot create a candidate because the
+    board-event authority leg is absent. After that separate replacement is
+    implemented, it may create an explicitly unverified candidate for
+    inspection, but approve/sign/verify remain fail-closed until the durable
+    receipts exist. The replacement must add a consumed verifier rather than a
+    dead always-false helper. This debt tracks the external gap only; it is
+    not permission to revive FlightExecution v2, restore the deleted
+    mission-bundle authority, or accept client-supplied passed flags.
+  added_in: J-MISSION-AUTHORITY-SEPARATION (2026-08-05)
+  dal: B
+- id: frg-generated-reference-equivalence-unproven
+  kind: baseline_missing
+  location: py_glue/m13_py/server/reference_trajectory.py
+  pattern: generate_reference_trajectory
+  owner: GNC / reference-trajectory maintainer
+  status: open
+  remove_by_session: J-FRG-GENERATED-REFERENCE-EQUIVALENCE
+  blocker: 'The independent modern generator was executed for Raj launch 5 / target
+
+    1 with the official 100-iteration policy. Identity and non-circular
+
+    dependency isolation pass, but launcher geometry bottoms at 3793.875 m
+
+    and base-pitch refinement bottoms at 3338.090 m after 100/100 attempts.
+
+    The final pitch table is already +2.062528 deg wrong at 1.09 s while
+
+    bearing/lateral/burnout-speed slices remain inside their budgets.
+
+    '
+  rationale: 'Oracle isolation is now enforced in producer signatures and verified by
+
+    tests. Closure now requires replaying the adopted old attitude table
+
+    through the modern open-loop/ideal Raj plant, locating the first
+
+    propulsion/aero/atmosphere/frame/integrator divergence, correcting it in
+
+    the owning Phase 1A/Phase 2 source, then rerunning the full comparator.
+
+    '
+  governing_gap: G1
+  closing_gate: J-FRG-GENERATED-REFERENCE-EQUIVALENCE
+  added_in: J-FRG-MODERN-REPLACEMENT-COMPARISON-PLAN-CORRECTION (2026-07-22)
+  dal: B
+- id: gain-artifact-cpp-decode-python-mirror
+  kind: parity_shim
+  location: py_glue/m13_py/server/gain_artifact.py
+  pattern: def unpack_pid_cascade_schedule_from_bytes
+  owner: GNC gain-schedule maintainer
+  status: open
+  remove_by_session: J-GAIN-S6
+  blocker: 'No pybind11 binding exists yet for the C++ decoder
+
+    `load_pid_cascade_gain_table` (core_cpp/include/jihad/control/
+
+    pid_cascade_gain_table.hpp, flight_optional). Session 5 decode-parity
+
+    therefore compares the JPID bytes against a byte-faithful Python
+
+    mirror decoder that is the exact inverse of
+
+    tools/build_gain_schedule.py::pack_pid_cascade_schedule_to_bytes
+
+    (shared format constants: magic 0x4449504A, header/anchor/footer
+
+    layout, CRC32). commit_pid_cascade_bundle / verify_decode_parity
+
+    accept an optional `decoder` hook so the in-process C++ decode can be
+
+    injected in S6 without touching the transaction shape.
+
+    '
+  rationale: 'Founding J-GAIN-S5 (2026-07-14, §9.2). The parity check must exercise
+
+    the SAME decode the flight binary uses; until the C++ decoder is bound
+
+    to Python, the mirror is cross-checked only through the shared packer
+
+    constants. Genuine cross-language byte parity (Rule #14/#21) is proven
+
+    once the pybind binding lands and replaces the default decoder.
+
+    '
+  added_in: J-GAIN-S5 (2026-07-14)
+  dal: B
+- id: gain-artifact-operator-signature-deferred
+  kind: unsigned_artifact
+  location: py_glue/m13_py/server/gain_artifact.py
+  pattern: class ArtifactManifest
+  owner: GNC gain-schedule maintainer
+  status: open
+  remove_by_session: J-GAIN-S6
+  blocker: 'Session 5 produces a content-addressed, dependency-pinned,
+
+    decode-parity-verified artifact (gain_table_artifact.json) but does
+
+    NOT yet carry an operator Ed25519 signature over its bytes. The burn
+
+    pipeline already accepts the JPID magic (burn.py
+
+    _GAIN_TABLE_ACCEPTED_MAGICS, closed §0.8) and owns the Ed25519 signing
+
+    surface (_signature_payload, POST /api/burn/sign); wiring the artifact
+
+    manifest hash into that signed payload is the Session 6 authority step.
+
+    '
+  rationale: 'Founding J-GAIN-S5 (2026-07-14, §9). The atomic transaction closes the
+
+    integrity + provenance half (torn-write, tamper, dependency drift all
+
+    detected by verify_bundle_integrity). Operator authority over the
+
+    artifact (who signed which gains against which vehicle) is the
+
+    remaining half and rides the existing burn-sign chain in S6.
+
+    '
+  added_in: J-GAIN-S5 (2026-07-14)
+  dal: B
+- id: gain-schedule-per-cell-tuning-deferred
+  kind: deferred_feature
+  location: py_glue/m13_py/server/tuning.py
+  pattern: gnc.gain_schedule_per_cell_scale registered but no production scheduler tunes it
+  owner: Tuning / Diagnostic maintainer
+  status: open
+  remove_by_session: J-GS.2.8.followup
+  blocker: 'J-GS.2.8 landed the per-cell knob registry + apply function +
+
+    diagnostic rule + retry helper, all backward-compat (the existing
+
+    `gain_schedule_mach1_scale` scalar knob continues to work). What''s
+
+    deferred is `diagnostic.py` / `retry_orchestrator.py` ACTUALLY
+
+    consuming per-cell scales in the production tuning loop — that
+
+    requires at least one rocket from J-GS.5.x carrying a real schedule
+
+    so the orchestrator can score per-cell deltas. Today there are zero
+
+    rockets with gain_table.json.
+
+    '
+  rationale: 'Operator-side tuning of a schedule is per-cell-by-hand through the
+
+    Page 3.4b cell editor (J-GS.3.3 ✅) NOT through the automatic
+
+    diagnostic/retry orchestrator. Each schedule iteration is manual.
+
+    Unblocks immediately after J-GS.5.1 pilot lands the first 3 real
+
+    schedules — the orchestrator has data to score.
+
+    '
+  added_in: J-GS.6.3 (2026-06-02 — closure aggregation)
+  dal: B
+- id: gain-synthesis-schedule-not-runtime-consumed
+  kind: deferred_feature
+  file: py_glue/m13_py/server/gain_synthesis.py
+  pattern: 'synthesize_schedule() produces a full deterministic gain-schedule artifact
+
+    (per-anchor kp/ki/kd/k_att + constraint evidence + utility + bumpless +
+
+    scheduling-rate hooks) from the local aero-derived plant. But NOTHING
+
+    consumes it at runtime yet: the C++ 6-DOF core still flies the STATIC
+
+    catalog PID-cascade tuning (recommended_gnc.control_tuning). The synthesis
+
+    is a design-time-only artifact — it is NOT encoded (JPID codec = S5), NOT
+
+    loaded by the runtime single-path resolver (S6), and NOT signed. Reading
+
+    "26 ok anchors, runnable=True" must NOT be mistaken for "Qabthah1 flies a
+
+    live gain schedule" — it does not.
+
+    '
+  rationale: "HONEST DEFERRAL (Rule #38), not a hidden fake. The master plan sequences\nthis deliberately:\
+    \ Session 4 = synthesis engine + gates (this session,\nG4 = \U0001F7E2); Session 5 = typed-model →\
+    \ JPID codec + atomic/signed artifact;\nSession 6 = runtime single-path that loads the artifact and\
+    \ fails loud on\nits absence + telemetry proving effective gains. Two concrete gaps remain\nuntil\
+    \ then:\n\n* The synthesized schedule has no serialization/transport/signature yet —\n  it lives only\
+    \ as an in-process dataclass. No file is written to the\n  catalog, so no runtime path can pick it\
+    \ up (by design — S5 owns the\n  immutable content-addressed artifact).\n\n* scheduling_rate_audit(§7.6)\
+    \ is evaluated ONLY on demand against a\n  caller-supplied (times, mach, alt) trace, using a CONSERVATIVE\n\
+    \  nearest-anchor gain trace. It has no SIGNED trace from an actual run\n  (that binding needs the\
+    \ runtime path + telemetry — S6/S8). A freshly\n  built schedule reports scheduling_rate.evaluated=False\
+    \ (honest absence),\n  never a fabricated pass.\n\nZero regression: the module is additive/design-only;\
+    \ the Qabthah1 static\ngolden stays bit-exact (physics_sha256=e81066e8162d3a8a…). Runtime honesty\n\
+    is preserved precisely BECAUSE the synthesized gains are not silently\ninjected anywhere.\n"
+  added_in: J-GNC-GAIN-SCHEDULING-MASTER
+  status: open
+  owner: J-GNC-GAIN-SCHEDULING-MASTER Session 5/6 (codec + runtime single-path)
+  remove_by_session: J-GNC-GAIN-SCHEDULING-MASTER-SESSION-6
+  references:
+  - py_glue/m13_py/server/gain_synthesis.py::synthesize_schedule (design-time artifact)
+  - py_glue/m13_py/server/gain_synthesis.py::scheduling_rate_audit (on-demand, no signed trace)
+  - py_glue/tests/test_gain_synthesis.py::test_scheduling_rate_audit_needs_a_trace
+  - GAIN_SCHEDULING_MASTER_PLAN.md §7 (Session 4 G4 = 🟢) + Sessions 5/6 (codec + runtime)
+  dal: B
+  effort_estimate_h: 0
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: gcs-launch-coords-hardcoded
+  kind: hardcoded_input_derived_physics
+  location: py_glue/m13_py/server/gcs.py:48
+  pattern: _DEFAULT_LAUNCH_LAT = 24.7136
+  owner: team-platform@jihad (Ground Station Lead, TBD)
+  remove_by_session: J-GS.6.1
+  blocker: 'Requires USB GPS module (u-blox NEO-M9N ~$25, COTS) + driver in
+
+    the ground receiver app + auto-override of SimulationScenarioDraft.launch_site
+
+    when GPS lock is acquired. ~2h after the receiver app exists.
+
+    '
+  rationale: 'Rule #37 violation: launch lat/lon is a function of where the
+
+    operator is, not a hardcoded constant. Today the GCS defaults to
+
+    Riyadh''s KAIA (24.7136°N, 46.7456°E, 612m MSL) regardless of
+
+    where the laptop physically is. A USB GPS at $25 closes this and
+
+    lets the operator drive to any range.
+
+    '
+  dal: B
+  status: open
+- id: gcs-telemetry-source-sim-only
+  kind: deferred_feature
+  location: py_glue/m13_py/server/gcs.py:670
+  pattern: async def run_engine(
+  owner: team-platform@jihad (Ground Station Lead, TBD)
+  remove_by_session: J-GS.3.2
+  blocker: 'Requires (a) the SiK driver from gcs-no-radio-modem-driver,
+
+    (b) the ground-side receiver app (apps/ground_station_radio/main.py
+
+    per §8 #3 of the plan), (c) the GroundCommand frame extension to
+
+    bridge_v1 (per §8 #3 of the plan). The endpoint signature stays
+
+    for sim-mode dev; the production path POSTs to the same
+
+    /api/gcs/flights/{id}/telemetry endpoint but from the radio app.
+
+    '
+  rationale: '`run_engine` instantiates the C++ 6-DOF simulator IN-PROCESS with
+
+    the FastAPI server, then writes its own CSV + broadcasts to its
+
+    own WS. The "vehicle" and the "ground station" are the same
+
+    process. The TelemetryFrame.mock=False+silent-sim is the lying
+
+    half of Rule #36 (mock=True is the honest demo button). After
+
+    v1.0: run_engine demoted to sim-only dev, real flights go via
+
+    radio receiver app.
+
+    '
+  dal: B
+  status: open
+- id: j-glb-phase6-tip-off-acceptance-deferred
+  kind: deferred_feature
+  location: py_glue/m13_py/server/acceptance.py
+  pattern: acceptance report does not verify gain/phase margins under per-archetype tip-off envelope
+  owner: J-GLB
+  status: open
+  remove_by_session: <unscheduled — needs deep-thinking on harness design>
+  blocker: "Three open design questions block the harness:\n  (a) per-archetype envelope definition (what\
+    \ counts as \"large tip-off\"\n      vs \"small\" for rail / tube / silo / canister_vls / soft_tube\
+    \ /\n      tel / tower / aircraft_pylon / aircraft_rail / free_body)\n  (b) acceptable-vs-dangerous\
+    \ saturation criterion (transient fin\n      saturation in the first H ticks vs steady-state saturation\
+    \ that\n      violates gain/phase margin per Rule #17)\n  (c) linkage to the existing acceptance metrics\
+    \ (rise_time_s /\n      settling_time_s / overshoot_pct / gain_margin_db / phase_margin_deg)\n   \
+    \   so the harness produces a pass/fail verdict the operator can act on\n"
+  rationale: 'J-GLB Phase 6 was re-scoped 2026-06-21 in the plan header (``PLANS/LAUNCHER_AND_SYSTEM_GAPS/04_GNC_LAUNCHER_BRIDGE.md``)
+    as a ``deferred transient/saturation harness``: testing whether each controller survives the launcher
+    release event (tip-off ω + exit-velocity error) without dangerous saturation in the first critical
+    ticks. This is distinct from the steady-state gain/phase margin acceptance (Rule #17) which is already
+    in production — steady-state margins say "the controller eventually settles"; the tip-off envelope
+    says "the controller does not lose control authority in the transient". The J-GLB architectural finding
+    (Phases 2/3/4 re-scoped as not-applicable for Tier-B feedback controllers) closed the launcher → GNC
+    reference-injection reach hole; Phase 6 is the orthogonal acceptance-under-disturbance verification,
+    which the simulator already applies (``Simulator::state_ += ev.tip_off_omega`` at release transition)
+    but no acceptance harness verifies the controller''s response stays within saturation safety. Backfilled
+    2026-06-27 after a register audit (Rule #38) found the deferral was header-only — the debt was never
+    tracked here, risking it being silently lost.
+
+    '
+  dal: B
+- id: launcher-archetype-reference-trajectory-effect-pending
+  kind: deferred_feature
+  location: 'py_glue/m13_py/server/_warnings.py::collect_launcher_guidance_warnings
+
+    (the qualitative compatibility WARNING ships + is wired to the run
+
+    pipeline). The QUANTITATIVE archetype → initial-reference effect on
+
+    the GNC compile is not yet modelled.
+
+    '
+  pattern: 'Today: a launcher/guidance MISMATCH (e.g. pitch-program on a
+
+    non-vertical aircraft_pylon launcher) raises a sandbox warning /
+
+    strict-422. Target: the launcher archetype QUANTITATIVELY shapes
+
+    the reference trajectory / initial guidance state the guidance law
+
+    is compiled against (not just a warning).
+
+    '
+  owner: J-LGB residual (Launcher→GNC bridge)
+  status: open
+  remove_by_session: J-LGB-ARCHETYPE-TRAJECTORY-EFFECT
+  blocker: 'Blocked on aerodynamic validation (Rule #36): the archetype →
+
+    reference-trajectory mapping is a physical model that needs
+
+    wind-tunnel / CFD-validated launch-transient data before it can
+
+    drive a flight reference without asserting false fidelity.
+
+    '
+  rationale: 'The compatibility-warning scope of J-LGB is CLOSED (11 tests,
+
+    Rule #14 SSOT parity). The quantitative trajectory effect is a
+
+    separate physics deliverable gated on aero data, not on wiring.
+
+    '
+  added_in: J-OOSC closure (2026-06-23)
+  dal: B
+- id: legacy-7pt-default-atmosphere-grid-coarseness
+  kind: model_fidelity
+  location: 'py_glue/m13_py/server/presets.py::_STD_ALTITUDE_M / _STD_DENSITY_KG_M3
+
+    core_cpp/include/jihad/dynamics/us_std_1976_table.hpp (C++ SSOT the
+
+    Python copy mirrors)
+
+    py_glue/m13_py/server/mission_awareness.py (impact_predictor drag column
+
+    — sampled every step from this 7-anchor grid)
+
+    py_glue/m13_py/server/presets.py::_standard_atmosphere (the ISA default
+
+    AtmosphereModel when atmosphere_profile_id is unset)
+
+    '
+  pattern: '7 anchor altitudes {0, 1, 5, 10, 20, 50, 100} km with linear
+
+    interpolation. Between the 20 km and 50 km nodes density drops ~87x;
+
+    between 50 km and 100 km it drops another ~180x. Linear interpolation
+
+    across those cells produces measured errors of +224 % at 30 km and
+
+    +4038 % at 86 km (see APPROXIMATION_REGISTRY.yaml
+
+    ::legacy-7pt-default-atmosphere-grid, measured rows captured
+
+    2026-07-14).
+
+    '
+  owner: Environment / atmosphere maintainer
+  status: open
+  remove_by_session: J-ATM-UNIFY Phase 4 (design-tool and impact_predictor migrate to the densified isa_standard
+    87-row profile OR an MSIS climatology via atmosphere_profile_id) OR Phase 6.3 (evaluate flipping the
+    wire default from None to isa_standard, D7)
+  blocker: "Two consumers currently rely on the 7-anchor default:\n  1. mission_awareness.py::impact_predictor\
+    \ samples this column every\n     step to size ballistic drag. Its declared +/-20 % budget in\n  \
+    \   APPROXIMATION_REGISTRY::mission_awareness_impact is only credible\n     inside [0, ~10 km]; any\
+    \ trajectory above 10 km silently absorbs\n     the far larger coarseness error.\n  2. presets.py::_standard_atmosphere\
+    \ is the ISA default when\n     atmosphere_profile_id is unset. Flipping the wire default to the\n\
+    \     densified 87-row isa_standard profile is a downstream flight-KPI\n     change and gated to Phase\
+    \ 6.3 (D7).\nThis debt closes when both consumers either migrate off the 7-anchor\ngrid or explicitly\
+    \ clamp their applicable regime to [0, 10 km].\n"
+  rationale: 'Founding J-ATM-UNIFY.0b (2026-07-14). The 7-anchor grid was the
+
+    historical ISA default when the atmosphere-profile library was
+
+    introduced (J-ENV-MSIS); its accuracy claim was inherited from the
+
+    truth_source (the same table the sim also flew). Phase 0.5 of the
+
+    J-ATM-UNIFY plan re-measured the coarseness against analytic
+
+    US-Std-1976 and found it does not meet the plan''s declared
+
+    table-fidelity budget (rho <= 1 % below 50 km, <= 2 % above) outside
+
+    the [0, ~10 km] band. Naming the measured error here (Rule #34/#72)
+
+    ends the silent absorption and gives the two consumers a Rule #101
+
+    choice: migrate to the 87-row profile, pick an MSIS climatology, or
+
+    clamp their declared applicable regime.
+
+    '
+  added_in: J-ATM-UNIFY.0b (2026-07-14)
+  dal: B
+- id: lqr-design-from-aero-program-handoff-divergence
+  kind: partial_coverage
+  location: py_glue/m13_py/server/controls_design.py::design_lqr
+  pattern: REGULATOR→TRACKER weighting (q_rate=0.1 ≪ q_attitude=2)
+  blocker: 'J-GNC-PHASE-DECOUPLE (2026-06-12) moved phase gating out of the guidance
+
+    laws into the operator''s flight program (guidance.cpp:877-881 — PN no
+
+    longer self-gates on Burnout(5)). Under the program-owned boost→PN handoff
+
+    the design-from-aero LQR (and, less severely, H∞) DIVERGES numerically:
+
+    Qabthah1 [1500,0,-450], lp=40°, ballistic→PN at t=6 s terminates at
+
+    CPA ≈ 28.6 m with rule-13-controller-divergence (>200 g). The intercept is
+
+    knife-edge in the handoff time (0.7 m ONLY at t=5.5 s; misses 5.0/6.0/6.5).
+
+
+    Root cause (differential diagnosis, 2026-06-12): the divergence is NOT
+
+    navigation (truth nav diverges too) and NOT the LQR gains in isolation —
+
+    it is the accel→attitude bridge. quat_from_body_x points body-x along PN''s
+
+    commanded ACCELERATION, ~⊥ to velocity → an implicit ~90° angle-of-attack
+
+    command. The sluggish PIDCascade outer loop never reached it, but the
+
+    high-bandwidth design-from-aero trackers (LQR/H∞) chase it, drive α past
+
+    stall and depart controlled flight at engagement q̄.
+
+
+    Attempted fix A — designed Mach×altitude LQR gain schedule (design_lqr_
+
+    schedule + LqrScheduler2D, the authored-sidecar consumption path): NO
+
+    EFFECT. The 6-state attitude model (_attitude_state_space) is q̄-INDEPENDENT
+
+    in A (only M_q≈-0.011 enters, negligible) and the moment_max cap is applied
+
+    downstream of K, so re-solving DARE per flight condition yields ~identical
+
+    gains. A schedule helps only if the PLANT varies with q̄ — here it does not.
+
+
+    Attempted fix B — α-limited nose command in AccelToAttitudeAutopilot
+
+    (rotate v̂ toward accel_cmd by ≤ max_aoa, Zarchan Ch.10 / Blakelock §9-6
+
+    trim-α limiting): a NET WASH, reverted. At 20-25° cap it stops the LQR
+
+    divergence (div=False) but LQR still misses 18-28 m (authority-limited,
+
+    cannot close), AND it REGRESSES H∞ from a 1.0 m hit to ~21 m (the cap robs
+
+    the turn authority H∞ needs). linear-mpc stays robust (1.8-2.0 m) either
+
+    way. Trading H∞''s intercept for LQR''s non-divergence is not a real fix.
+
+    '
+  rationale: 'Not a lie/fake: linear-mpc intercepts robustly (1.5-2.0 m across handoff
+
+    5.5-7.0 s) and is the recommended PN/APN tracker; H∞ intercepts at the
+
+    6.0 s handoff (pre-α-limit). LQR is honestly recorded as xfail(strict) in
+
+    test_linear_attitude_controllers_design_from_aero_intercept[lqr] — it flips
+
+    to a visible pass the moment it is fixed. The real fix is controls work,
+
+    not a band-aid: either (a) a velocity-frame / lift-coefficient command in
+
+    the bridge (command achievable lateral g, not a raw attitude) so the
+
+    tracker bandwidth no longer maps to a stall-α command, or (b) an α-feedback
+
+    term in the LQR plant (7-state with α) so the synthesis itself respects the
+
+    aero envelope. Both are a design session, deferred per operator ("نكمل
+
+    لاحقا", 2026-06-12).
+
+    '
+  remove_by_session: J-GNC-PHASE-DECOUPLE.2+ (velocity-frame accel bridge OR α-aware LQR plant)
+  added_in: J-GNC-PHASE-DECOUPLE (2026-06-12)
+  dal: B
+  status: open
+  migration_incomplete_fields:
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+- id: magic-number-python-wider-sweep-pending
+  kind: readability_debt
+  location: py_glue/m13_py/server/*.py (62 files, 345 strict-mode hits)
+  pattern: AST ast.Compare with literal numeric value not in {0,1,-1,2,0.5,0.0,1.0,-1.0,2.0,True,False}
+  owner: Server team
+  remove_by_session: J-R7.14.1.PY-WIDER
+  blocker: '`tools/check_magic_numbers.py --strict` exit-1 surfaces 345
+
+    Python comparison sites whose numeric literal lacks a named
+
+    constant.  Closure path: run the gate, add a Rule #25 named
+
+    constant for each cluster (per-domain — sensor noise thresholds
+
+    group together, validate.py margin thresholds group together,
+
+    etc.), then flip the gate to blocking.
+
+    '
+  rationale: 'Spun out of magic-number-50plus (J-R7.14.1) closure.  The
+
+    original entry pinned the founding C++ debt (Earth radius +
+
+    chi-squared + M_PI/180 in nav/) which IS resolved.  The Python
+
+    server-side hits are a related-but-distinct scope that emerged
+
+    once the gate was running.  Each cluster (validate.py margin
+
+    thresholds, seeker_snr_physics.py SNR thresholds, tuning.py
+
+    improvement-percent thresholds) is a small focused PR.
+
+    '
+  added_in: J-R7.14.1 closure (2026-06-29)
+  dal: B
+  status: open
+- id: margins-indi-discrete-linearization
+  kind: model_fidelity
+  location: py_glue/m13_py/server/controls_design.py::_open_loop_for_backend (dynamic-inversion branch)
+  pattern: vehicle_stability_sweep raises ValueError for control_backend=dynamic-inversion
+  owner: GNC maintainer
+  status: open
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'INDI (incremental dynamic inversion) has no faithful continuous-time
+
+    linearisation: its loop shape depends on the discrete incremental
+
+    update (Δu from measured angular acceleration) + the actuator rate
+
+    path, so the s-domain Bode GM/PM sweep used for pid-cascade /
+
+    three-loop / lqr / sdre / smc would fabricate margins that the real
+
+    discrete loop does not have (Rule #34 — estimate ≠ truth).
+
+    '
+  rationale: 'Fail-loud everywhere the gap surfaces: the sweep endpoint returns 422
+
+    naming this entry, the Stage 3 margins card shows the honest
+
+    "approximate-linearization" note, and the E.2 sign gate records an
+
+    explicit waiver (reason: approximate-linearization) instead of
+
+    silently blocking or silently passing an INDI draft (Rule #13/#17).
+
+    Guards: py_glue/tests/test_vehicle_stability_sweep.py (INDI → 422) +
+
+    py_glue/tests/test_gnc_sign_margin_gate.py (waiver recorded).
+
+    '
+  added_in: J-MARGINS-MIGRATE (2026-07-10)
+  dal: B
+  migration_incomplete_fields:
+  - remove_by_session
+- id: mc-dispersion-framework-extensions
+  kind: model_fidelity
+  location: py_glue/m13_py/server/{schemas.py::MCDispersions, app.py::_apply_mc_dispersions, _mc_sub_rng}
+  pattern: '# J-MC.15-PHASE15 — Gaussian only; Triangular/Beta + correlation matrix deferred'
+  owner: GNC / Sim maintainer
+  remove_by_session: J-MC.15.FRAMEWORK
+  blocker: "The Tier 1 closure (J-MC.15-PHASE15, 2026-06-07) uses Gaussian draws\nexclusively (`random.Random.gauss(mean,\
+    \ sigma)`) on independent\nper-dim sub-RNGs. The full Phase 15 framework — as enumerated in\n`FAULT_INJECTION_MASTER_PLAN.md`\
+    \ Phase 15 — also needs:\n\n  * Triangular distributions (for known-bounded variables like\n    atmospheric\
+    \ density at low altitudes — the empirical envelope is\n    asymmetric, not Gaussian)\n  * Uniform\
+    \ distributions (already partially supported via the\n    launch_heading wrap-mod-360 pattern but\
+    \ not as a first-class\n    dispersion kind)\n  * Beta distributions (for [0, 1] proportional quantities\
+    \ like\n    mass-loss fraction)\n  * Empirical distributions (load a CSV of historical samples,\n\
+    \    resample with replacement)\n  * Correlation matrices via Cholesky decomposition (currently every\n\
+    \    dim is INDEPENDENT — Rule #20 D3-A invariant. Real dispersions\n    are correlated: high atmospheric\
+    \ density ↔ high wind speed,\n    large mass overcharge ↔ aft-shifted CG, etc.)\n  * External `dispersion_spec.yaml`\
+    \ file format that lets operators\n    author the dispersion specification once + reuse across runs\
+    \ +\n    version-control it alongside the catalog YAML\n\nThis is a WIDER framework re-architecture.\
+    \ The Tier 1 wire stays\nbackward-compatible (the existing 6 founding + 7 new sigmas keep\ntheir Gaussian\
+    \ semantics + independence), but adding Triangular +\ncorrelations means the `MCDispersions` schema\
+    \ needs a polymorphic\ndispersion-spec field that's a union over {Gaussian, Triangular,\nUniform,\
+    \ Beta, Empirical} discriminators — that's a breaking wire\nchange tracked separately.\n\nEffort estimate:\
+    \ ~22h across 3 sub-sessions (Triangular + Uniform +\nBeta dist types = 6h; correlation matrix Cholesky\
+    \ + per-trial joint\nsampling = 8h; external dispersion_spec.yaml + Pydantic discriminated\nunion\
+    \ = 8h).\n"
+  rationale: 'The Tier 1 Gaussian-independent design covers the canonical use case
+
+    (Zarchan Ch.7 + most engineering-tolerance modeling) and is the
+
+    foundation for the framework extensions. Deferring the polymorphic
+
+    distribution types + correlation matrix keeps the Tier 1 wire stable
+
+    while preserving the architectural path to the full Phase 15 plan.
+
+    '
+  added_in: J-MC.15-PHASE15 (2026-06-07)
+  dal: B
+  status: open
+- id: nav-control-observability-coupling
+  location: py_glue/m13_py/server/_nav_compat.py
+  pattern: nav-control-observability-coupling
+  owner: NAV team
+  remove_by_session: J-R8.x
+  status: open
+  blocker: 'No shipped controller declares a state-observability need (e.g. a
+
+    wind-feedforward autopilot wanting EKF-22''s wind states) that would
+
+    constrain the estimator choice. By the LQG separation principle the
+
+    estimator↔controller link reduces to (a) shared compute budget — already
+
+    the board `applicable_profiles` dimension — and (b) observability of the
+
+    states the controller consumes. A controller that declares such a need is
+
+    the gate to wire this dimension.
+
+    '
+  rationale: 'Rule #18 asks for board + control + dynamics estimator compatibility.
+
+    Board (`applicable_profiles`) + dynamics (flight regime, `_nav_compat.py`)
+
+    ship in R7.NAV-COMPAT; the control dimension is an honest no-op today
+
+    (separation principle). Recorded here per Rule #7 + Rule #34 rather than
+
+    faking a control→estimator rule (which would violate Rule #36 — no
+
+    fabricated coupling).
+
+    '
+  added_in: R7.NAV-COMPAT (2026-06-01)
+  dal: B
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: nav-estimator-chain-gravity-not-threaded
+  kind: deferred_feature
+  location: py_glue/m13_py/server/gnc_factories.py::build_navigation_backend
+  pattern: 'The _ekf_family() closure applies gravity_ned to the ekf15/ekf22/
+
+    ukf15/ckf15 configs via _apply_gravity(cfg). The EstimatorChainNavigation
+
+    (`_chain` backend) path does NOT receive gravity_ned.
+
+    '
+  owner: Navigation / estimator maintainer
+  status: open
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'EstimatorChainNavigation is a secondary/offline path (multi-estimator
+
+    cross-check), not the primary single-filter run pipeline. Threading
+
+    gravity_ned into it requires exposing a gravity setter on each chained
+
+    member estimator config, then mapping it in the chain factory branch
+
+    the same way _apply_gravity(cfg) does for the single-filter path.
+
+    '
+  rationale: 'F2 (Rule #108) wired the launch-site gravity into the four primary
+
+    single-filter backends (ekf15/ekf22/ukf15/ckf15), which cover the run
+
+    pipeline used by build_chain_for_request. The EstimatorChainNavigation
+
+    composite path was NOT covered in the same pass and is declared here so
+
+    the gap is auditable rather than silent. Until wired, a chain-backend
+
+    run at an authored launch latitude carries the pre-F2 flat-9.80665
+
+    gravity in its member estimators (the same ≤0.27 % latitude bias F2
+
+    fixed for the primary path).
+
+    '
+  added_in: F2-nav-gravity-single-source (Rule
+  dal: B
+  migration_incomplete_fields:
+  - remove_by_session
+- id: nav-filter-altitude-gravity-not-tracked
+  kind: deferred_feature
+  location: 'core_cpp/src/nav/{ekf15,ekf22,ukf15,ckf15}.cpp — the strapdown
+
+    mechanization (acc_ned = R * acc_b + cfg.gravity_ned) uses a STATIC
+
+    gravity vector anchored ONCE to the plant launch-site gravity
+
+    (F2 fix, Rule #108). It does NOT track the altitude-dependent
+
+    decrease g(h) = g0·(Re/(Re+h))² during flight.
+
+    '
+  pattern: 'Today: cfg.gravity_ned is set once by the run factory
+
+    (py_glue/m13_py/server/presets.py::resolve_launch_site_gravity_ned →
+
+    EarthModel.compute_gravity at the launch LLA) and held constant for
+
+    the whole run. The plant, by contrast, re-evaluates gravity per tick
+
+    at the vehicle''s actual altitude.
+
+    Target (if ever needed): thread the plant''s per-tick gravity into the
+
+    filter config each tick, or add an altitude-parameterized gravity
+
+    model to the filter mechanization, single-sourced from EarthModel.
+
+    '
+  owner: Navigation / estimator maintainer
+  status: open
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'Not currently required. The residual is DECLARED and budgeted in
+
+    docs/system/APPROXIMATION_REGISTRY.yaml::nav-filter-static-launch-site-gravity
+
+    (declared_error_budget_pct: 1.0) with a Rule #109 budget-validation
+
+    test (py_glue/tests/test_nav_gravity_single_source.py::
+
+    test_altitude_residual_within_budget). The residual is ≤0.94 % at
+
+    30 km, is OBSERVABLE (corrected by GPS/baro fusion in the closed
+
+    loop), and stays within budget for the whole tactical
+
+    launch-to-apogee band [0, 30 km]. Per-tick tracking would add wire
+
+    surface for no measurable accuracy gain in-regime.
+
+    '
+  rationale: 'F2 fix (Rule #108) anchored filter gravity to the plant launch-site
+
+    gravity, making the latitude component EXACTLY zero (bit-exact at
+
+    t=0). Before F2 the filters flew flat 9.80665 while the plant flew
+
+    latitude-dependent Somigliana gravity → a silent ±0.27 % bias
+
+    absorbed as accelerometer bias. The remaining altitude-during-flight
+
+    residual is the ONLY approximation left and is now declared + budgeted
+
+    + tested rather than silent. Escape hatch for high-apogee profiles is
+
+    documented in the registry entry''s applicable_regimes.
+
+    '
+  added_in: F2-nav-gravity-single-source (Rule
+  dal: B
+  migration_incomplete_fields:
+  - remove_by_session
+- id: phase19-cpp-sensitivity-analyzer-pending
+  kind: deferred_feature
+  file: core_cpp/src/sim/sensitivity_analyzer.cpp
+  location: NEW file — core_cpp/src/sim/sensitivity_analyzer.cpp
+  pattern: 'Phase 19 Sensitivity Analysis is delivered today as a Python endpoint
+
+    (POST /api/runs/sensitivity in app.py::run_sensitivity). The endpoint
+
+    reuses the existing run_sim pipeline trial-by-trial. The original
+
+    Phase 19 plan called for a C++ sensitivity_analyzer.cpp class that
+
+    would compute the same one-at-a-time variance decomposition natively
+
+    (faster for batch / headless workflows like nightly CI). The Python
+
+    endpoint is sufficient for operator-facing interactive ranking and
+
+    ships the same SensitivityReport schema.
+
+    '
+  owner: Phase 19 + C++ sim maintainer
+  status: open
+  remove_by_session: J-FAULT.19.CPP
+  blocker: '~6-8h work: C++ class that wraps Simulator + reads MC sigma map,
+
+    iterates dims, computes CEP per dim, returns native struct. Same
+
+    algorithm as the Python endpoint. Useful for batch tools like
+
+    nightly regression runs that don''t want HTTP overhead.
+
+    '
+  rationale: 'Honest scope (Rule #36): the Python endpoint already delivers the
+
+    operator value (Tornado chart on Page 4.8). The C++ analyzer would
+
+    reduce per-dim trial overhead by ~10-20% (Python ↔ C++ boundary
+
+    crossing per trial) and enable nightly batch sensitivity sweeps
+
+    across the fleet. Not blocking the operator workflow.
+
+    '
+  added_in: J-FAULT.19.x (2026-06-07 — Phase 19 closure)
+  dal: B
+  references:
+  - FAULT_INJECTION_MASTER_PLAN.md v1.26 § Phase 19
+  - docs/system/FAULT_INJECTION_INVENTORY.yaml::SENS.1
+- id: rule-53-scope-coverage-meta-improvement-pending
+  kind: deferred_feature
+  file: tools/check_protocol_response_parity.py
+  pattern: 'Rule #53 lacks a ''coverage report'' mode — there''s no automated way to detect a NEW Pydantic
+    response_model in py_glue/m13_py/server/*.py that was added without a matching PROTOCOL_RESPONSE_SCOPE
+    entry (the exact pattern that produced G7)'
+  owner: Rule
+  blocker: "Rule #53's `PROTOCOL_RESPONSE_SCOPE.yaml` is populated\nMANUALLY: every wire-surface author\
+    \ appends entries when\nthey ship a new REST endpoint with a Pydantic\nresponse_model or a new WS\
+    \ event type. The pattern works\nwhen the author remembers; it fails silently when they\ndon't (G7\
+    \ founding instance: verify.py shipped 5 REST\nendpoints + 4 WS event types in J-13.1 with ZERO entries,\n\
+    gate blind for months).\n\nThe needed meta-improvement is a `--coverage` mode that\niterates `py_glue/m13_py/server/*.py`,\
+    \ parses\n`@router.{get,post,put,patch,delete}(...)` decorators +\n`@router.websocket(...)` handlers\
+    \ + `response_model=...`\nkwargs, and reports any endpoint that ships a Pydantic\nclass without a\
+    \ matching scope entry.\n\nMERGE OPPORTUNITY (Rule #23 — single source of truth):\nG4 + G5 + G7 all\
+    \ proposed the SAME `--coverage` mode for\ntheir respective registry-driven gates:\n  * G4 (Rule #14)\
+    \  — SCHEMA_PAIRS coverage\n  * G5 (Rule #47)  — EXPLICIT_SCOPE_MODULES coverage\n  * G7 (Rule #53)\
+    \  — PROTOCOL_RESPONSE_SCOPE coverage\n\nAll 3 walk the same canonical surface folder\n(`py_glue/m13_py/server/*.py`)\
+    \ and diff against a\nconfigurable registry. The implementation should land as\nONE shared helper\
+    \ (`tools/_scope_coverage.py`) that the\n3 gates each consume — otherwise we ship a 4th drift\nhazard\
+    \ when the next registry-driven gate lands.\n\nEstimated effort: 4-6h for the shared helper + 1h per\n\
+    gate to wire it (3 hours total wire work). Total ~9h to\nclose all 3 meta-improvements in one session.\n"
+  rationale: 'G7 is the FOURTH founding instance of the scope-blind-spot
+
+    pattern in 24 hours (F-G + G4 + G5 + G7). The next time a
+
+    registry-driven gate lands (Rule #41 quantity handoffs?
+
+    Rule #74 cross-field invariants?) it WILL repeat the
+
+    pattern unless we ship the shared helper. The
+
+    MOCK_DEBT::rule-{14,47,53}-scope-coverage-meta-improvement-pending
+
+    family of entries should all reference J-RULE-COVERAGE.SHARED-HELPER
+
+    as their single removal session.
+
+    '
+  added_in: J-PIPELINE.G7 (2026-06-05)
+  status: open
+  remove_by_session: J-RULE-COVERAGE.SHARED-HELPER
+  dal: B
+  effort_estimate_h: 9
+  references:
+  - tools/check_protocol_response_parity.py::RESPONSE_MODELS (1 entry, manual)
+  - tools/check_ts_python_schema_parity.py::SCHEMA_PAIRS (45 entries, manual — same shape, same risk)
+  - tools/check_param_audience.py::EXPLICIT_SCOPE_MODULES (11 entries, manual — same shape, same risk)
+  - py_glue/m13_py/server/*.py (the canonical wire-surface folder to walk)
+  - MOCK_DEBT::rule-14-scope-coverage-meta-improvement-pending (G4 sibling)
+  - MOCK_DEBT::rule-47-scope-coverage-meta-improvement-pending (G5 sibling)
+  - 'AGENTS.md Rule #23 (Reusability — the shared helper)'
+- id: rule-91-backend-stage-events-pending
+  kind: physics_honest_gap
+  location: py_glue/m13_py/server/schemas.py + core_cpp/src/sim/simulator.cpp
+  pattern: "Rule #91 founding session (J-EXPERT-D7.RULE91, 2026-06-05) shipped\na HEURISTIC stage-event\
+    \ detector (`stageEventDetection.ts`) that\nwalks the snapshot stream for mass + thrust discontinuities.\
+    \ The\nheuristic catches every multi-stage discontinuity the operator\ncan see on a chart (cold-staging\
+    \ separation, fairing/drop-tank,\nstage ignition + burnout, dual-thrust boost→sustain step).\n\nThree\
+    \ event kinds the heuristic CANNOT reach without backend\nhelp:\n  1. MIRV / PBV spawn events that\
+    \ happen WITHOUT a corresponding\n     mass drop (PBV spins down its own thrusters before\n     releasing\
+    \ payloads, both stays smooth on mass + thrust).\n  2. Hot-staging overlap onset (stage-2 ignition\
+    \ WHILE stage-1\n     is still firing — the thrust sum keeps both above the on-\n     threshold, no\
+    \ edge to detect).\n  3. Pulse-coast-pulse cycles where the inter-pulse coast is\n     shorter than\
+    \ the history_min_dt sample spacing — the\n     coast disappears into a single sample step.\n\nThe\
+    \ wider sweep adds an AUTHORITATIVE event log:\n  - core_cpp/src/sim/simulator.cpp already calls\n\
+    \    `mass_model_->execute_separation(t_)` at every transition\n    (line 900). Capture into `std::vector<StageEventOut>\n\
+    \    stage_events_` (kind + t_s + stage_idx_before + stage_idx_after).\n  - pybind11 binding exposes\
+    \ `get_stage_events()` getter.\n  - schemas.py::RunResponse gains\n    `stage_events: Optional[List[StageEventReport]]\
+    \ = None`.\n  - app.py::run_sim populates the field from the Simulator.\n  - mapRunResponse uses the\
+    \ backend events when present and\n    falls back to the heuristic when missing (legacy fixtures).\n"
+  owner: GNC / Sim maintainer
+  status: open
+  founding_session: J-EXPERT-D7.RULE91
+  remove_by_session: J-R7.RULE91.BACKEND-EVENTS
+  notes:
+  - The structural primitive (RequiredSampleIndices.stageEvents + meta.stageEventIndices) is already shipped
+    — the wider sweep just swaps the data SOURCE from heuristic to backend authoritative.
+  - 'Test pattern: extend stageEventDetection.spec.ts with the 3 archetype edge cases above (MIRV / hot
+    stage / fast pulse) and assert the heuristic produces the documented under-detection.'
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: rule23-python-exact-duplication-baseline
+  kind: reusability_debt
+  status: open
+  location: py_glue/m13_py/{server,mdb}/**/*.py + tools/*.py
+  pattern: exact-normalized-six-line-block-v1
+  fingerprint_root_sha256: f01c7dafebbb224f78a4f7a633160acefde8ecc2357a04d34eb8f8659fe09b42
+  finding_count: 106
+  owner: Python/backend maintainers
+  remove_by_session: J-RULE23.DEDUP.PYTHON
+  blocker: 'Extract the 106 baseline exact blocks incrementally and update the
+
+    baseline plus this debt record after each reviewed reduction.
+
+    '
+  rationale: 'Complete machine inventory at the blocking flip, using the same fixed
+
+    threshold and cryptographic fingerprint set as the TS/Vue domain.
+
+    New or expanded duplicates are not covered by this debt and fail CI.
+
+    '
+  added_in: J-RULE23.SHARED-HELPER-REUSE (2026-07-26)
+  dal: B
+- id: saturation-control-authority-binding
+  kind: cross_language_mirror
+  location: py_glue/m13_py/server/controls_design.py::vehicle_control_authority
+  pattern: Python mirror of C++ compute_control_authority (control_authority.hpp is WASM-only)
+  owner: GNC maintainer
+  status: open
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'core_cpp control_authority.hpp (n_max_achievable_g / fin-limited
+
+    acceleration authority) is exported to the WASM Design Studio path
+
+    only — no pybind11 binding exists. The Stage 3 Accel Saturation card''s
+
+    backend (POST /api/design/vehicle-acceleration-saturation) therefore
+
+    uses a Python re-derivation of the same trim algebra instead of
+
+    calling the C++ ground truth directly.
+
+    '
+  rationale: 'The Python mirror reuses the same catalog aero/mass inputs and the
+
+    formulae are unit-tested (py_glue/tests/
+
+    test_vehicle_acceleration_saturation.py, 16 tests) against physical
+
+    envelopes; Rule #64 still wants a wire-level ULP parity gate against
+
+    the C++/WASM implementation once a binding exists so the two paths
+
+    cannot drift.
+
+    '
+  added_in: J-MARGINS-MIGRATE (2026-07-10)
+  dal: B
+  migration_incomplete_fields:
+  - remove_by_session
+- id: sdre-online-solve-mcu-wcet
+  kind: deferred_feature
+  location: py_glue/m13_py/server/schemas.py::_sdre_online_solve_requires_capable_profile
+  pattern: SDRE online SD-DARE re-solve gated to linux/accelerated (mcu → 422)
+  owner: GNC maintainer
+  remove_by_session: J-GNC-SDRE-MCU-WCET
+  status: open
+  blocker: 'The SDRE online Path B re-solves the fixed-size 6×6 discrete
+
+    Riccati equation (+ a 3×3 inverse) at the current operating
+
+    point every few ticks. Even with a bounded Kleinman warm-start
+
+    iteration cap, the per-tick cost is NOT WCET-provable on a
+
+    Cortex-M-class MCU (Rule #26). Closing requires a measured
+
+    worst-case execution time on the target board (Pixhawk 6X /
+
+    MicoAir H743 / Badr3 H753) proving the online solve fits the
+
+    1 kHz budget, OR a proof that the Kleinman cap bounds the cost.
+
+    '
+  rationale: 'Until WCET is measured on hardware, the online solve is gated
+
+    to the linux/accelerated profiles by the RunRequest 422 gate
+
+    (SR-CTL-SDRE-006, Rule #8): a caller declaring an `mcu` flight
+
+    target with `sdre_online_solve=true` is rejected with HTTP 422.
+
+    The mcu-safe deployment is Path A — the tabulated gain table
+
+    produced offline by `tools/sdre_design.py` and loaded via
+
+    `SdreController::load_from_table`, which is a bounded
+
+    lookup + interpolation matching the LQR budget. This is a
+
+    documented profile restriction (Rule #8), not a fabricated
+
+    capability: the online path fully works on linux/accelerated.
+
+    '
+  added_in: J-CTRL-SDRE (2026-07)
+  dal: B
+- id: semantic-audience-wider-sweep-pending
+  kind: semantic_audience_drift
+  location: 'py_glue/m13_py/server/gnc_config.py + Rule #47 scope'
+  pattern: "Rule #83 founding (J-D2.RULE83.1, 2026-06-05) reclassified the 3 D2\norphans (`NavigationConfig.q`,\
+    \ `.r`, `.chain`) from `audience(\"operator\")`\nto `audience(\"design_time\")` + populated\n`docs/system/SEMANTIC_AUDIENCE_AUDIT.yaml`\
+    \ with 3 founding entries +\nshipped `tools/check_semantic_audience.py` (advisory).\n\nThe wider sweep\
+    \ (`J-R7.RULE83.WIDER-SWEEP`) audits EVERY\n`audience(\"operator\")` field in the Rule #47 scope\n\
+    (gnc_config.py, schemas.py, vehicles.py, missions.py, scenarios.py,\nburn.py) against the same execution-consumer\
+    \ probe:\n\n  • factory  — gnc_factories.build_*_backend(name, params=value)\n  • run-wire — RunRequest\
+    \ forward from useSimStore::startMockRun\n  • pybind   — py_glue/bindings/jihad_py_module.cpp constructor/setter\n\
+    \  • tick     — core_cpp closed_loop_runner.cpp::tick or callees\n\nEvery orphan discovered gets classified\
+    \ the same way the 3 founding\nentries were:\n\n  • `permanent_design_time`  → retag the Pydantic\
+    \ Field + add entry\n  • `wired_after_followup`   → schedule the wire-up + remove_by_session\n  •\
+    \ `orphan_pending_retag`   → temporarily warn, retag in next session\n\nThe gate flips from `--report`\
+    \ to `--check` blocking AFTER this\nsweep completes (Rule #60 advisory sunset).\n"
+  status: open
+  remove_by_session: J-R7.RULE83.WIDER-SWEEP
+  dal: B
+  rationale: "The current Rule #47 inventory shows 1040 `operator`-tagged fields\nacross the scope. The\
+    \ `check_semantic_audience.py` gate\n(J-D2.RULE83.2) runs `--report` against all of them; we know\
+    \ at\nleast the `gnc_config.GuidanceConfig` advanced tuning knobs\n(impact_angle_n2, clos_kp/kd, bang_bang_*,\
+    \ igc_*, smc_*, etc.) need\nclassification: some are wired through the run-wire `GuidanceParams`\n\
+    mirror, others are persist-only stubs awaiting a C++ backend. The\nwider sweep audits the full surface\
+    \ and lands the correct retag /\nwire-up / debt-acknowledgement for each.\n\nClosing this session:\n\
+    \  1. Run `python3 tools/check_semantic_audience.py --report` and\n     triage every orphan into one\
+    \ of the 3 statuses.\n  2. For each `permanent_design_time` orphan: retag the Pydantic\n     Field\
+    \ + add `SEMANTIC_AUDIENCE_AUDIT.yaml` entry mirroring the\n     D2 founding pattern (NavigationConfig.q/r/chain).\n\
+    \  3. For each `wired_after_followup`: open a per-field session in\n     PENDING_PLAN.md with the\
+    \ wire-up scope + remove_by_session.\n  4. For each `orphan_pending_retag`: add an audit entry with\n\
+    \     `proposed_retag` + `remove_by_session` (typically =\n     J-R7.RULE83.WIDER-SWEEP itself when\
+    \ the wire-up isn't yet\n     scoped).\n  5. Re-run the gate in `--check` mode and assert 0 errors.\n\
+    \  6. Update `.github/workflows/test.yml` to flip the gate to\n     `--check` (Rule #60 advisory sunset).\n\
+    \  7. Close this MOCK_DEBT entry.\n\nAdvisory deadline (Rule #60): 2026-07-15.\n"
+  references:
+  - 'AGENTS.md §1 Rule #83 — Semantic Audience Audit Discipline'
+  - docs/system/SEMANTIC_AUDIENCE_AUDIT.yaml (founding entries + schema)
+  - tools/check_semantic_audience.py (--report mode, runs in CI)
+  - 'tools/check_param_audience.py (Rule #47 sibling — already wired)'
+  - PENDING_PLAN.md — J-R7.RULE83.WIDER-SWEEP scheduled
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: sensitivity-second-order-sobol-pending
+  kind: deferred_feature
+  file: py_glue/m13_py/server/app.py
+  location: py_glue/m13_py/server/app.py::run_sensitivity (extension)
+  pattern: 'The Phase 19 algorithm is one-at-a-time first-order Sobol — measures
+
+    each dim''s variance contribution assuming all dims independent. Real
+
+    dispersions can interact (thrust_misalignment_pitch × cg_offset_lateral
+
+    combine non-linearly through the moment arm). Second-order Sobol
+
+    indices (Si,j interaction terms) need O(N × n_runs_per_dim²) trials =
+
+    26² × 30 = ~20K trials for the current dim set — multiple hours.
+
+    '
+  owner: Phase 19 maintainer + MC compute infrastructure
+  status: open
+  remove_by_session: J-FAULT.19.SECOND-ORDER
+  blocker: '~10h work: extend the analyzer to run pair-wise dim combinations
+
+    (Si,j matrix), add async job queue (since 20K trials is too slow
+
+    for synchronous endpoint), expose new SensitivityReport.interactions
+
+    field with NxN matrix. Add Vue heatmap visualization.
+
+    '
+  rationale: 'Honest scope (Rule #34 + Rule #36): the first-order Sobol is the
+
+    operator-facing dominant indicator. Second-order interactions are
+
+    typically <10% of first-order contributions for well-conditioned
+
+    systems. Useful when first-order says "no single dim dominates" —
+
+    then interactions matter.
+
+    '
+  added_in: J-FAULT.19.x (2026-06-07 — Phase 19 closure)
+  dal: B
+  references:
+  - FAULT_INJECTION_MASTER_PLAN.md v1.26 § Phase 19
+  - py_glue/m13_py/server/schemas.py::SensitivityRequest (docstring)
+- id: server-logger-event-type-narrowing-followup
+  kind: observability_debt
+  location: py_glue/m13_py/server/*.py (~34 files using stdlib `logging`)
+  pattern: logger.X("msg %s", arg) parameterized stdlib pattern → logger.X(event_type=EventType.X, payload={...})
+    structured pattern
+  owner: Server team
+  remove_by_session: J-R7.33.3.WIDER
+  blocker: 'J-R7.33.2 shipped the StructuredLogger infrastructure +
+
+    partition_builder.py is the first migration.  The remaining ~33
+
+    `py_glue/m13_py/server/*.py` files still use stdlib
+
+    `logging.getLogger(__name__)` with parameterized format
+
+    (`logger.warning("chi2 too high: %s", chi2)`).  Each file''s
+
+    migration is mechanical (substitute the stdlib call with the
+
+    StructuredLogger call + pick an EventType — or use
+
+    EventType.SERVER_DIAGNOSTIC as the escape hatch and narrow
+
+    later).
+
+    '
+  rationale: 'Spun out of logger-free-text-15-files (J-R7.33.3) closure.
+
+    That entry''s pattern was specifically the f-string formatter
+
+    pattern (`logger.X(f"...")`) — 0 AST hits today.  The
+
+    parameterized stdlib pattern is a separate (broader) scope
+
+    that becomes the natural next step now that the infrastructure
+
+    lives in shared/observability/.  This entry tracks that broader
+
+    sweep with a remove_by_session that does NOT auto-close on the
+
+    first migrated file — it stays open until every server file
+
+    ships StructuredLogger + an explicit EventType per call site.
+
+    '
+  added_in: J-R7.33.3 closure (2026-06-29)
+  dal: B
+  status: open
+- id: simulator-integrator-dop853-pending
+  kind: silent_fallback
+  file: core_cpp/src/sim/simulator.cpp
+  pattern: 'Same as rk45-pending — DOP853 (8th-order Dormand-Prince) is NOT yet
+
+    implemented in C++ at all (no header-only version exists). The
+
+    endpoint rejects with 422 until both the integrator implementation
+
+    AND the Simulator::step dispatch land.
+
+    '
+  rationale: 'DOP853 is a substantial new C++ integrator (~400 LOC + tests + Stevens
+
+    baseline). Useful for tracking thin-aero high-altitude trajectories
+
+    where RKM4(5) needs sub-µs steps. NOT on the critical path — operators
+
+    tuning controllers / running MC dispersions are well-served by RK4 or
+
+    RKM4(5) once the wire opens.
+
+    '
+  added_in: J-UI-REACH-PH1.1
+  remove_by_session: J-SIM-INTEGRATOR-DOP853
+  references:
+  - py_glue/m13_py/server/schemas.py::RunRequest.integrator
+  - Hairer, Norsett & Wanner 'Solving ODE I' §II.5 (DOP853 coefficients)
+  dal: B
+  effort_estimate_h: 20
+  status: open
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: warning-severity-error-no-blocking
+  kind: sandbox_warning_severity
+  location: py_glue/m13_py/server/_warnings.py:3456
+  pattern: severity == "error"
+  owner: Sandbox Mode maintainer
+  remove_by_session: J-R7.34.x
+  blocker: 'No current rules emit severity=''error'' — reserved for future
+
+    rules that MUST block (e.g. "negative mass", "thrust < 0").
+
+    The strict-mode path is fully wired and unit-tested via
+
+    `test_strict_mode_blocks_error_severity` (synthetic ''error''
+
+    warning + `maybe_raise_on_strict` direct call), but the
+
+    end-to-end live coverage on the REST endpoint will fire only
+
+    when J-R7.34.x adds the first rule that emits ''error'' (planned
+
+    candidates: catastrophic invariants like negative mass,
+
+    negative dry mass, thrust direction inverted, q_max > 1 GPa).
+
+    '
+  rationale: 'J-R7.34.5 introduces `severity=''error''` in the `WarningSeverity`
+
+    Literal as a no-op (no rule emits it yet). Rule #18 + #32
+
+    emit `severity=''warn''` exclusively today, so strict mode
+
+    (`RunRequest.strict_physics_check=true`) currently leaves
+
+    HTTP 422 unreachable via the live endpoint — strict mode''s
+
+    escalation only triggers on ''error'', and ''warn''/''info'' always
+
+    ship in the response untouched even under strict mode. The
+
+    seam exists so a future rule that emits ''error'' automatically
+
+    gets the cert-pipeline-blocks-on-error behaviour without any
+
+    further plumbing in `_warnings.py`. Documented for future
+
+    contributors so the ''error'' branch in `maybe_raise_on_strict`
+
+    is not flagged as dead code by readability tooling — it is
+
+    deliberately reserved capacity for the next-generation rules.
+
+    '
+  added_in: J-R7.34.5 (2026-05-24)
+  dal: B
+  status: open

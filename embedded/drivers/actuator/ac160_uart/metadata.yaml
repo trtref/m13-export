@@ -1,0 +1,55 @@
+schema_version: 1
+id: fin-actuator-ac160
+category: fin-actuator
+chip_name: AC160 rotary fin actuator
+manufacturer: "Undeclared in retained donor evidence"
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: UART
+nominal_rate_hz: 100
+stats:
+  driver_interface: IServo
+  driver_path: embedded/drivers/actuator/ac160_uart
+  protocol: AC160-RS232-v1
+  baud: 115200
+  serial_format: 8-N-1
+  command_bus: UART4
+  feedback_buses: UART4_RX,USART3,UART7
+  channel_count: 4
+  feedback_ports_wired: 3
+  feedback_ports_total: 4
+  fourth_feedback_port: unconnected
+  servo_ids: 1,2,3,4
+  center_count: 8191
+  counts_per_degree: 40
+  min_angle_deg: -25
+  max_angle_deg: 25
+  # Inputs consumed by the canonical actuator-sizing engine. The 80 N·m
+  # value is the retained manufacturer rating (not reproduced by m13). The
+  # loaded-fin donor capture measured wn=44.7 rad/s and reached the installed
+  # command-rate limit at approximately 100 deg/s.
+  torque_max_Nm: 80.0
+  rate_max_dps: 100.0
+  delta_max_deg: 25.0
+  model_order: 2
+  wn_rad_s: 44.7
+  request_frame_bytes: 5
+  response_frame_bytes: 7
+  feedback_timeout_ms: 500
+  failsafe: center-on-command-write-failure
+  voltage_v: 28.0
+  interface_voltage_v: 3.3
+  signal_standard: RS-232-via-ADM3101E
+  current_max_a: 1.43
+  physical_validation_level: catalog_only
+  donor_evidence_ref: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+notes: >-
+  Source-backed DAL-B software driver for the mPilot AC160 UART fabric.
+  Protocol framing and rotary scale are retained from the donor bench record.
+  Sizing capability retains the donor AC160 record: manufacturer-rated 80 N·m
+  torque, a loaded-fin second-order fit of wn=44.7 rad/s, and an installed
+  command-rate limit observed at approximately 100 deg/s. The torque rating
+  was not independently measured by m13 and the rate value is not a free-speed
+  manufacturer rating.
+  Host tests and ARM compilation do not promote m13 physical validation; m13
+  actuator HIL evidence remains not captured.

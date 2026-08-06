@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Detector Pixel Noise Model (shot + read + dark + FPN).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: pixel_noise
+display_name: "Detector Pixel Noise Model (shot + read + dark + FPN)"
+kind: seeker
+category: design_only
+
+sources:
+  - core_cpp/src/gnc/pixel_noise.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-DETNOISE-001
+  - SR-DSN-DETNOISE-002
+  - SR-DSN-DETNOISE-003
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Per-pixel noise budget model: photon shot noise, read noise, dark current, and fixed-pattern noise. Janesick 2007 framework.

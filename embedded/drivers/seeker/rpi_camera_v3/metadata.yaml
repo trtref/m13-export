@@ -1,0 +1,18 @@
+schema_version: 1
+id: seeker-rpi-camera-v3
+category: seeker
+chip_name: Raspberry Pi Camera Module 3
+manufacturer: Raspberry Pi
+mass_g: 4.0
+dimensions_mm: [25.0, 24.0, 11.5]
+interface: CSI
+nominal_rate_hz: 30
+stats:
+  sensor_class: visible
+  horizontal_fov_deg: 66
+  frame_rate_hz: 30
+  runtime_target: linux_companion
+  runtime_backend: mock_only
+  direct_mcu_connection: unsupported
+  required_host_interface: CSI-2/libcamera
+notes: "Design/simulation camera model only. Raspberry Pi Camera Module 3 requires a Linux Raspberry Pi companion and CSI-2/libcamera; it cannot connect directly to the mPilot STM32H753. A real deployment additionally requires a separately implemented and catalogued companion-to-flight-computer LOS-data bridge."

@@ -1,0 +1,344 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "السبب الجذري لفجوة مرجع راجح مع GNC",
+    "generatedAt": "2026-07-30T22:28:52-04:00",
+    "charts": [
+      {
+        "id": "table_influence_chart",
+        "title": "استجابة المسار لتغيير جدول الميل",
+        "subtitle": "تغيير أول أمر بمقدار 20°؛ المسار الحالي لا يستجيب، بينما مسار pitch-program يستجيب بأكثر من 9.1 km.",
+        "type": "bar",
+        "dataset": "table_influence",
+        "sourceId": "diagnostic_evidence",
+        "encodings": {
+          "x": {
+            "field": "execution_mode_label",
+            "type": "nominal",
+            "label": "مسار التنفيذ"
+          },
+          "y": {
+            "field": "max_abs_position_delta_m",
+            "type": "quantitative",
+            "label": "أقصى تغير في الموضع",
+            "unit": "m"
+          },
+          "tooltip": [
+            {
+              "field": "schedule_delta_deg",
+              "type": "quantitative",
+              "label": "تغير جدول الميل",
+              "unit": "°"
+            },
+            {
+              "field": "gnc_trace_rows",
+              "type": "quantitative",
+              "label": "صفوف GNC trace"
+            }
+          ]
+        }
+      },
+      {
+        "id": "terminal_residual_chart",
+        "title": "خطأ المدى عند استهلاك جدول الميل",
+        "subtitle": "القيم الموقعة عند عبور غلاف ارتفاع الهدف؛ الصفر هو الحل المطلوب، والتقاطع قرب إزاحة 10.59° تشخيصي فقط.",
+        "type": "line",
+        "dataset": "terminal_residual",
+        "sourceId": "diagnostic_evidence",
+        "encodings": {
+          "x": {
+            "field": "pitch_offset_deg",
+            "type": "quantitative",
+            "label": "إزاحة جدول الميل",
+            "unit": "°"
+          },
+          "y": {
+            "field": "downrange_error_km",
+            "type": "quantitative",
+            "label": "خطأ المدى الموقّع",
+            "unit": "km"
+          },
+          "color": {
+            "field": "execution_mode_label",
+            "type": "nominal",
+            "label": "مسار التنفيذ"
+          },
+          "tooltip": [
+            {
+              "field": "miss_m",
+              "type": "quantitative",
+              "label": "الخطأ الشعاعي",
+              "unit": "m"
+            }
+          ]
+        }
+      }
+    ],
+    "sources": [
+      {
+        "id": "diagnostic_evidence",
+        "label": "تجارب عزل مرجع راجح وGNC",
+        "path": "docs/audits/evidence/raj_gnc_reference_root_cause_2026-07-30/evidence.json",
+        "query": {
+          "engine": "duckdb",
+          "language": "sql",
+          "sql": "SELECT * FROM read_json_auto('docs/audits/evidence/raj_gnc_reference_root_cause_2026-07-30/evidence.json');",
+          "description": "Loads the saved A/B diagnostic evidence; chart datasets are bounded projections of its named experiment arrays."
+        }
+      },
+      {
+        "id": "reference_generator_source",
+        "label": "مصدر مولد المسار الحديث",
+        "path": "py_glue/m13_py/server/reference_trajectory.py"
+      },
+      {
+        "id": "run_dispatch_source",
+        "label": "مصدر توجيه دورة المحاكاة",
+        "path": "py_glue/m13_py/server/app.py"
+      },
+      {
+        "id": "old_full_run_evidence",
+        "label": "نتيجة تشغيل راجح القديم المعاد بناؤه",
+        "path": ".run/frg_smart_value_experiment/old_baseline/report.json"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# السبب الجذري لفجوة مرجع راجح مع GNC"
+      },
+      {
+        "id": "technical_summary",
+        "type": "markdown",
+        "sourceId": "diagnostic_evidence",
+        "body": "## الخلاصة الفنية\n\n**نعم، المشكلة حقيقية ومثبتة سببيًا.** مرحلة `Teta0 replay` في المولد الحديث لا تعيد تشغيل جدول `tetac` الذي تزعم أنها تقيسه. عند تفعيل `direct_open_physics` تُحذف كل عقد GNC، فيمر الطلب إلى `sim.run()` من دون `ClosedLoopRunner`. لذلك قبل المولد تغييرًا بمقدار **20°** في الجدول بينما بقي الموضع والسرعة والاتجاه متطابقة تمامًا، وبقي `GNC trace = 0`.\n\nعندما أُبقي المصنع الفيزيائي نفسه وأُضيف مستهلك `pitch-program` مع oracle التصميمي الموجود أصلًا، أحدث التغيير نفسه **9,106.14 m** فرقًا في الموضع، وطابق ميل الجسم جدول الاحتراق ضمن **0.00163°** بدل فجوة **11.1146°**. هذه ليست مشكلة tuning ولا مكاسب صفرية؛ إنها وصلة تنفيذ مفقودة داخل دورة توليد المرجع."
+      },
+      {
+        "id": "first_finding",
+        "type": "markdown",
+        "sourceId": "diagnostic_evidence",
+        "body": "## جدول الميل لا يصل إلى المسار الذي يقيّمه المولد\n\nالرسم يقارن تغييرًا غير افتراضي في جدول الميل مع وصلة التنفيذ الوحيدة المتغيرة. العمود الصفري ليس «أثرًا صغيرًا»؛ إنه تطابق بتّي للموضع والسرعة والـquaternion رغم اختلاف الطلب. ظهور الاستجابة فور إنشاء مسار `pitch-program` يعزل السبب عن الأيرو، الدفع، التكامل العددي، أو إعدادات المركبة."
+      },
+      {
+        "id": "table_influence_chart_block",
+        "type": "chart",
+        "chartId": "table_influence_chart",
+        "layout": "full"
+      },
+      {
+        "id": "terminal_finding",
+        "type": "markdown",
+        "sourceId": "diagnostic_evidence",
+        "body": "## القبول المنشور يقيس مسارًا آخر لا مسار الجدول\n\nالمولد نشر خطأ مدى يقارب **99 m**، لكن إعادة تشغيل جدوله الحالي فعليًا على الـoracle نفسه أعطت خطأ مدى **−72.619 km**. أي أن إشارة «converged» صحيحة لمسار ballistic/open-plant الذي قيس، لا للمرجع الجدولي الذي يُسلّم إلى GNC. في تجربة تشخيصية، تحريك الجدول بنحو **+10.5908°** خفّض خطأ المدى إلى **−2.52 m**؛ هذا يثبت أن solver كان سيجد حلًا مختلفًا جذريًا لو كان يقيس مستهلك الجدول الحقيقي."
+      },
+      {
+        "id": "terminal_residual_chart_block",
+        "type": "chart",
+        "chartId": "terminal_residual_chart",
+        "layout": "full"
+      },
+      {
+        "id": "scope_definitions",
+        "type": "markdown",
+        "body": "## ما الذي قيس بالضبط\n\n- **خطأ المدى:** الفرق الموقّع على محور الإطلاق عند عبور المسار هبوطًا غلاف ارتفاع الهدف.\n- **المسار الحالي:** `direct_open_physics=True` كما تستدعيه مرحلة `_solve_generated_reference` الآن.\n- **المسار الموصول:** الطلب الفيزيائي نفسه، لكن مع برنامج `pitch-program` و`ideal_guidance_tracking` التصميمي؛ يبقى controller والallocator والactuator خارج التأثير، لذا يقيس وصول جدول المرجع وحده.\n- **خط الأساس الخارجي:** تشغيل المصدر القديم المعاد بناؤه أعطى نحو **21.02 m**، بينما التشغيل الحديث الحالي أعطى **32.58 km** في وضع التضاريس الآمن. لا تدخل هذه المقارنة في المولد ولا تحكم قبول artifact."
+      },
+      {
+        "id": "methodology",
+        "type": "markdown",
+        "sourceId": "diagnostic_evidence",
+        "body": "## منهج العزل وإثبات السببية\n\nأُجريت ثلاثة فحوص مترابطة: تغيير جدول الميل وحده داخل المسار الحالي، ثم تكرار التغيير بعد توصيل مستهلك الجدول، ثم تمديد التشغيل حتى غلاف الهدف وقياس حساسية residual لإزاحة الجدول. بقيت المركبة، الأيرو، الدفع، موقع الإطلاق، الهدف، التكامل، وoracle التصميمي ثابتة. النتيجة المتوقعة لو كان الجدول حيًا هي تغير المسار؛ عدم التغير التام في المسار الحالي ثم ظهوره في التجربة العكسية يحدد الوصلة المفقودة كسبب جذري."
+      },
+      {
+        "id": "secondary_findings",
+        "type": "markdown",
+        "sourceId": "diagnostic_evidence",
+        "body": "## التقرير السابق: ما الصحيح وما الذي أصبح قديمًا\n\n**صحيح بنيويًا:** فرق زاوية المهمة عن وضع المرجع ليس خطأ تلقائيًا، لكن `launchSetup.elevation_deg` ما زال غير داخل مدخل/هاش تصميم المرجع، في حين يدخل التشغيل الفعلي. كذلك hold قبل أول knot يُشتق من `engagement.teta0_deg` لا من حالة الجسم المحققة في `reference_path`. هذان خرقا استمرارية يجب إصلاحهما بعد وصلة replay الأساسية.\n\n**غير صحيح حاليًا:** المكاسب ليست فارغة عمليًا والزعانف ليست neutral؛ التشغيل الحالي بلغ انحراف زعنفة **19.92°** ومرّ بمراحل FRG الست. لذلك لا يفسر بند المكاسب الصفرية الفجوة الحالية."
+      },
+      {
+        "id": "limitations",
+        "type": "markdown",
+        "body": "## الحدود واختبارات المتانة\n\nالإزاحة `+10.5908°` نتيجة تشخيصية وليست قيمة يجب تثبيتها أو نقلها إلى الكتالوج. التجربة أعادت حل residual الطولي فقط؛ بقي خطأ عرضي يقارب **159.6 m** لأن حل aiming لم يُعد حول المسار المصحح. كما لم يُنشأ artifact مصحح وموقّع ثم يُشغّل عبر FRG الكامل، لذلك يثبت هذا التقرير السبب الجذري في المولد، ولا يدعي أن التطابق end-to-end أُغلق. دليل النظام القديم مبني من المصدر المتاح وليس binary تاريخيًا ذا بصمة مثبتة."
+      },
+      {
+        "id": "recommended_next_steps",
+        "type": "markdown",
+        "body": "## الإصلاح المطلوب التالي\n\n1. إبقاء pass تأليف `tetac/psic/zm` مفتوحًا كما هو، لكن جعل **مرشحي وحل replay النهائي فقط** ينشئون `pitch-program` فعليًا عبر oracle التصميمي.\n2. إضافة اختبار influence غير افتراضي: تغيير الجدول وحده يجب أن يغيّر المسار، ويجب أن يكون `GNC trace` غير فارغًا وأن يطابق ميل الاحتراق الجدول ضمن tolerance عددي.\n3. إعادة حل elevation/aiming/Teta0 كحل مقترن بعد توصيل المستهلك، ثم توليد artifact جديد؛ لا تُستخدم `+10.5908°` كتعويض ثابت.\n4. إدخال `launchSetup.elevation_deg` في هوية طلب المرجع وهاشه، وتعريف hold المبكر من الحالة المرجعية المقبولة أو من انتقال معلن ومختبر.\n5. بعد ذلك فقط، تشغيل FRG الكامل وإعادة المقارنة الخارجية مع نتيجة النظام القديم."
+      },
+      {
+        "id": "further_questions",
+        "type": "markdown",
+        "body": "## أسئلة التحقق بعد الإصلاح\n\n- هل يعيد الحل المقترن خطأ المدى والعرض معًا إلى حدود القبول دون تعويض خاص براجح؟\n- هل يتطابق المسار المصحح مع FRG الواقعي بعد ديناميكيات الزعانف، أم تبقى فجوة tracking مستقلة؟\n- هل تغيير زاوية المهمة يبطل artifact المعتمد ويجبر إعادة التوليد كما يقتضي عقد الهوية؟"
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-07-30T22:28:52-04:00",
+    "status": "ready",
+    "datasets": {
+      "table_influence": [
+        {
+          "execution_mode_label": "حالي بلا مستهلك",
+          "schedule_delta_deg": 20.0,
+          "gnc_trace_rows": 0,
+          "max_abs_position_delta_m": 0.0,
+          "max_abs_velocity_delta_m_s": 0.0
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "schedule_delta_deg": 20.0,
+          "gnc_trace_rows": 375,
+          "max_abs_position_delta_m": 9106.139344684547,
+          "max_abs_velocity_delta_m_s": 643.7870719587268
+        }
+      ],
+      "terminal_residual": [
+        {
+          "execution_mode_label": "حالي بلا مستهلك",
+          "pitch_offset_deg": 0.0,
+          "downrange_error_km": -0.09904585107928142,
+          "miss_m": 99.04902750773313
+        },
+        {
+          "execution_mode_label": "حالي بلا مستهلك",
+          "pitch_offset_deg": 20.0,
+          "downrange_error_km": -0.09904585107928142,
+          "miss_m": 99.04902750773313
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": -5.0,
+          "downrange_error_km": -146.76673851079704,
+          "miss_m": 146767.0626701536
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": -2.0,
+          "downrange_error_km": -99.25798391645332,
+          "miss_m": 99258.04780690373
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 0.0,
+          "downrange_error_km": -72.61901743513385,
+          "miss_m": 72619.01788483032
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 2.0,
+          "downrange_error_km": -50.07791557577317,
+          "miss_m": 50077.97134592636
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 5.0,
+          "downrange_error_km": -23.998568963523488,
+          "miss_m": 23999.078093440723
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 7.5,
+          "downrange_error_km": -9.33396714038693,
+          "miss_m": 9335.759931925246
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 8.0,
+          "downrange_error_km": -7.168094927518861,
+          "miss_m": 7170.443846795527
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 8.5,
+          "downrange_error_km": -5.255451585805509,
+          "miss_m": 5258.617830841807
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 10.0,
+          "downrange_error_km": -1.0403906177355675,
+          "miss_m": 1054.0517111293925
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 10.5908,
+          "downrange_error_km": -0.002524564545485191,
+          "miss_m": 159.6518862587137
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 10.65,
+          "downrange_error_km": 0.08234154721710366,
+          "miss_m": 178.64954437204702
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 10.98,
+          "downrange_error_km": 0.49178353427455296,
+          "miss_m": 514.7390919341959
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 12.0,
+          "downrange_error_km": 1.0789849988691276,
+          "miss_m": 1086.4074576271182
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 15.0,
+          "downrange_error_km": -3.0236911742661614,
+          "miss_m": 3023.697160109819
+        },
+        {
+          "execution_mode_label": "الجدول موصول",
+          "pitch_offset_deg": 20.0,
+          "downrange_error_km": -28.243436070154537,
+          "miss_m": 28245.896158410975
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "diagnostic_evidence",
+      "label": "تجارب عزل مرجع راجح وGNC",
+      "path": "docs/audits/evidence/raj_gnc_reference_root_cause_2026-07-30/evidence.json",
+      "query": {
+        "engine": "duckdb",
+        "language": "sql",
+        "sql": "SELECT * FROM read_json_auto('docs/audits/evidence/raj_gnc_reference_root_cause_2026-07-30/evidence.json');",
+        "description": "Loads the saved A/B runs from the current internal reference-design dispatcher. The bounded chart datasets project the named evidence arrays after holding vehicle and mission inputs fixed while changing only pitch-table reach.",
+        "executed_at": "2026-07-30T22:28:52-04:00",
+        "filters": [
+          "rocket_id = rocket_canard_warhead_raj",
+          "case_id = raj_v4_bl5t1",
+          "design oracle unchanged",
+          "pitch table or its runtime reach changed only"
+        ],
+        "metric_definitions": {
+          "max_abs_position_delta_m": "Maximum absolute component-wise difference between paired position histories for two runs.",
+          "downrange_error_km": "Signed firing-axis terminal residual at the descending target-altitude-shell crossing, divided by 1000.",
+          "body_minus_table_deg": "Reference body Euler pitch minus linearly interpolated table pitch at the burnout confirmation time."
+        }
+      }
+    },
+    {
+      "id": "reference_generator_source",
+      "label": "مصدر مولد المسار الحديث",
+      "path": "py_glue/m13_py/server/reference_trajectory.py"
+    },
+    {
+      "id": "run_dispatch_source",
+      "label": "مصدر توجيه دورة المحاكاة",
+      "path": "py_glue/m13_py/server/app.py"
+    },
+    {
+      "id": "old_full_run_evidence",
+      "label": "نتيجة تشغيل راجح القديم المعاد بناؤه",
+      "path": ".run/frg_smart_value_experiment/old_baseline/report.json"
+    }
+  ]
+}

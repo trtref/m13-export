@@ -1,0 +1,31 @@
+# J-R12.1.1 — Product-card marketing copy for
+# rocket_canard_single_ba_siker_n. Internal JIHAD research vehicle —
+# single-stage canard test article carrying a seeker payload.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Internal single-stage canard-controlled research vehicle equipped
+  with a seeker payload bay. Used to validate seeker integration on
+  a canard-control airframe and to exercise end-to-end terminal
+  homing pipelines.
+
+mission_capabilities:
+  - "Single-stage solid-propellant flight profile"
+  - "Canard-forward aerodynamic control"
+  - "Seeker payload integration testing"
+  - "Terminal-homing pipeline validation"
+  - "Reference vehicle for seeker bench fixtures"
+  - "Compatible with the closed-loop runner test harness"
+
+potential_targets:
+  - "Internal seeker-pipeline regression testing"
+  - "Hardware-in-the-loop seeker bench reference"
+  - "Closed-loop terminal-homing validation"
+  - "Canard-controller and seeker hand-off integration"
+
+notes: |
+  Internal test article — no operational deployment. Used to exercise
+  the seeker stack on a canard-controlled airframe.

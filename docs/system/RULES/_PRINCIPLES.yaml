@@ -1,0 +1,69 @@
+# Seven-principle navigation map for the canonical rule files.
+#
+# This file organizes rules; it does not replace, weaken, merge, renumber, or
+# load them. Rule text remains authoritative in rule_NN_*.md. Path-sensitive
+# loading remains authoritative in _CONTEXT_MAP.yaml.
+
+schema_version: 1
+classification_role: navigation_only
+rule_authority: docs/system/RULES/rule_NN_*.md
+manifest_authority: docs/system/RULES/_MANIFEST.txt
+loading_authority: docs/system/RULES/_CONTEXT_MAP.yaml
+always_load_rules: [11, 13, 15, 20, 120]
+
+invariants:
+  preserve_rule_ids: true
+  every_manifest_rule_exactly_once: true
+  principle_does_not_change_enforcement: true
+  principle_does_not_change_context_loading: true
+  cross_principle_relations_stay_in_rule_files: true
+
+principles:
+  - id: P1
+    title_ar: "الحقيقة والسلطة وقابلية التتبّع"
+    title_en: "Truth, Authority, and Provenance"
+    summary_ar: "يحمي مصدر الحقيقة وهوية المدخلات والمخرجات وسلسلة السلطة والأثر القابل لإعادة الإنتاج."
+    rule_count: 24
+    rules: [3, 34, 35, 36, 37, 51, 54, 66, 67, 68, 72, 73, 75, 76, 78, 80, 89, 90, 92, 102, 108, 110, 112, 117]
+
+  - id: P2
+    title_ar: "الاكتمال الرأسي والوصول التشغيلي"
+    title_en: "End-to-End Reachability and Wiring"
+    summary_ar: "يضمن أن كل قدرة وبيان يعبران الطبقات والأسلاك ويصلان إلى المستهلك التشغيلي الفعلي."
+    rule_count: 20
+    rules: [1, 4, 5, 9, 10, 14, 16, 41, 52, 53, 55, 64, 84, 87, 96, 98, 99, 100, 101, 111]
+
+  - id: P3
+    title_ar: "السلامة الفيزيائية والفشل الصريح"
+    title_en: "Safety, Physical Validity, and Fail-Loud"
+    summary_ar: "يرفض الحالات غير الآمنة أو غير الفيزيائية ويجعل كل فشل مرئياً ومحدداً وقابلاً للتشخيص."
+    rule_count: 16
+    rules: [2, 12, 13, 18, 27, 32, 39, 40, 42, 44, 46, 57, 74, 93, 104, 105]
+
+  - id: P4
+    title_ar: "الحتمية والسلامة العددية والزمنية"
+    title_en: "Determinism, Numerical, and Temporal Integrity"
+    summary_ar: "يحفظ قابلية التكرار وصحة الحساب والحدود الزمنية والأحداث والموارد عبر المنصات."
+    rule_count: 9
+    rules: [20, 21, 26, 43, 91, 109, 116, 118, 119]
+
+  - id: P5
+    title_ar: "العقود المعمارية وقابلية التطور"
+    title_en: "Architecture, Contracts, and Evolvability"
+    summary_ar: "يحافظ على بنية قابلة للصيانة والتوسعة بعقود وأنواع وانتقالات حالة متماسكة."
+    rule_count: 18
+    rules: [6, 8, 22, 23, 24, 25, 28, 30, 45, 62, 70, 71, 77, 79, 81, 86, 115, 120]
+
+  - id: P6
+    title_ar: "صدق واجهة المشغّل والدلالة"
+    title_en: "Operator Truth, Semantics, and Decision Support"
+    summary_ar: "يضمن أن ما يراه المشغّل ويختاره يحمل المعنى والمصدر والتمثيل الصحيح عند موضع القرار."
+    rule_count: 14
+    rules: [47, 49, 50, 56, 63, 82, 83, 85, 88, 94, 103, 106, 113, 114]
+
+  - id: P7
+    title_ar: "التحقق والأدلة وحوكمة القواعد"
+    title_en: "Verification, Evidence, and Rule Governance"
+    summary_ar: "يفرض الاختبارات والأدلة والإغلاق والتدقيق المستمر ويمنع القواعد اليتيمة أو الاستشارية الدائمة."
+    rule_count: 17
+    rules: [7, 11, 15, 17, 19, 29, 31, 33, 38, 48, 58, 59, 60, 61, 65, 95, 107]

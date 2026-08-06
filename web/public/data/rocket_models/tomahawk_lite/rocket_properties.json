@@ -1,0 +1,371 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "enable_high_mach_corrections": true,
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "notes": "Synthetic aero grid scaled from aim9_lite reference with a subsonic\ncruise-missile correction (Hoerner Sec 6.13 + Anderson ch.11). NOT\nCFD; engineering approximation for SITL only. Refine with vehicle-\nspecific aero data before any flight-cert claim.\n",
+    "roll_aero_csv": "roll_aero_coeffs.csv"
+  },
+  "capabilities": {
+    "allocation": [
+      "pseudo-inverse"
+    ],
+    "control": [
+      "pid-cascade",
+      "three-loop",
+      "lqr"
+    ],
+    "guidance": [
+      "pn",
+      "apn",
+      "optimal-pn",
+      "pure-pursuit"
+    ],
+    "navigation": [
+      "ekf15",
+      "ukf15"
+    ]
+  },
+  "envelope": {
+    "apogee_typical_km": 0.1,
+    "burn_time_s": 1200,
+    "cep_m": 5,
+    "range_max_km": 1600,
+    "range_min_km": 50,
+    "reference_source": "US Navy Tomahawk Cruise Missile Fact File (public .mil page) +\nWikipedia BGM-109 + USNI News Block V reporting + Raytheon/RTX\nTomahawk public product page. NO ITAR-restricted data.\n",
+    "speed_max_mach": 0.8,
+    "typical_engagement_km": 800,
+    "typical_target_g": 0.0
+  },
+  "geometry": {
+    "diameter_m": 0.5207,
+    "fin_config_type": "X",
+    "fin_count": 4,
+    "fin_location_kind": "tail",
+    "length_m": 5.56,
+    "ref_area_m2": 0.21294831103682899
+  },
+  "launch": {
+    "altitude_m": 0,
+    "launcher_type": "tel",
+    "mode": "ground"
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      2.78,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      3.2,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 5.0,
+      "Iyy": 2500.0,
+      "Izz": 2500.0
+    },
+    "inertia_full": {
+      "Ixx": 6.5,
+      "Iyy": 3500.0,
+      "Izz": 3500.0
+    },
+    "mass_dry_kg": 1000.0,
+    "mass_propellant_kg": 440.0
+  },
+  "meta": {
+    "applicable_launcher_types": [
+      "tel",
+      "canister_vls"
+    ],
+    "display_name": "BGM-109 Tomahawk (lite)",
+    "family": "cruise_missile",
+    "id": "tomahawk_lite",
+    "nation": "USA",
+    "notes": "Subsonic land-attack cruise missile, BGM-109 family. Modelled here as\na single-stage simplified representation suitable for early-design\nexploration. The launch booster (MK-106) + cruise sustainer (Williams\nF107-WR-402 turbofan) are combined into a single synthetic solid\nthrust profile per the v2 schema. Real Tomahawk variants (Block IV,\nV, V/Va) differ in seeker, datalink, warhead, and range envelope.\nFull air-breathing physics tracked in R10.x (ramjet/turbofan spec).\n",
+    "operator_class": "cruise_missile"
+  },
+  "mission_envelope": {
+    "algorithm_version": 3,
+    "allowed_regimes": [
+      "strike"
+    ],
+    "derived": true,
+    "derived_at": "2026-08-03T06:43:44Z",
+    "derived_by": "tools/compute_rocket_mission_envelope.py",
+    "family": "cruise_missile",
+    "launch_modes": [
+      "ground"
+    ],
+    "note": "ballistic sweep produced no valid flight",
+    "status": "error"
+  },
+  "provenance": {
+    "aero_data_provided": false,
+    "last_modified_iso": "2026-05-19",
+    "notes": "Single-stage simplified model. Real Tomahawk has a 2-stage profile\n(MK-106 solid booster + Williams F107-WR-402 turbofan sustainer);\nR10.x track refines the sustainer to a true air-breathing engine\nwhen classified aero is not required. Aero coefficients + thrust\ncurve are synthetic engineering approximations for SITL only.\n",
+    "source": "Manually authored 2026-05-19 from public open-literature sources:\nWikipedia BGM-109 Tomahawk, US Navy Tomahawk Fact File (.mil),\nRaytheon/RTX Tomahawk product page, USNI News Block V reporting,\nJanes Strategic Weapons (public summaries). NO ITAR-restricted\ndata. Aero grid synthesised from aim9_lite reference via Hoerner\nSec 6.13 + Anderson ch.11 subsonic-cruise scaling; thrust profile\nis a synthetic single-stage combining booster + cruise tail.\n",
+    "thrust_curve_provided": true
+  },
+  "recommended_gnc": {
+    "acceptance": {
+      "gain_margin_db": 40.0,
+      "intercept": "partial",
+      "miss_m": 41.68786406635636,
+      "phase_margin_deg": 51.94368316072649
+    },
+    "allocation": "fins",
+    "control": "pid-cascade",
+    "control_gain_table": {
+      "altitude_axis_m": [
+        0.0,
+        2500.0,
+        5000.0,
+        7500.0,
+        10000.0
+      ],
+      "altitude_count": 5,
+      "anchor_count": 20,
+      "controller_kind": "three-loop-q-normalised",
+      "derived": true,
+      "derived_at": "2026-07-02T03:00:22.299729+00:00",
+      "derived_by": "tools/build_gain_schedule.py",
+      "derived_from": [
+        "aero_coeffs.csv",
+        "fin_deflection_coeffs.csv",
+        "damping_coeffs.csv"
+      ],
+      "design_params": {
+        "delta_max_deg": 20.0,
+        "loop_gain": 2.0,
+        "split_ratio": 2.0,
+        "zeta_inner": 0.6
+      },
+      "failure_count": 0,
+      "json_sidecar_path": "gain_table.json",
+      "mach_axis": [
+        0.3,
+        0.6,
+        0.9,
+        1.2
+      ],
+      "mach_count": 4,
+      "path": "gain_table.bin",
+      "schema_version": 1,
+      "sha256": "8458404c8c6f9693d5e0f51f9ec0f958738e4b593128cb37022b2289ea7aaa70",
+      "success_count": 20
+    },
+    "control_tuning": {
+      "alpha_ff_limit_rad": 0.349,
+      "alpha_trim_ff_gain": 0.0,
+      "att_integrator_clamp_pitch": 1.0,
+      "att_integrator_clamp_roll": 1.0,
+      "att_integrator_clamp_yaw": 1.0,
+      "att_integrator_leak_hz": 0.0,
+      "integral_authority_qbar_coeff": 0.0,
+      "integrator_clamp_pitch": 5.0,
+      "integrator_clamp_roll": 1.0,
+      "integrator_clamp_yaw": 5.0,
+      "k_att_i_pitch": 0.0,
+      "k_att_i_roll": 0.0,
+      "k_att_i_yaw": 0.0,
+      "k_att_pitch": 4.0,
+      "k_att_roll": 0.0,
+      "k_att_yaw": 4.0,
+      "kaw_att_back_calc_pitch": 0.0,
+      "kaw_att_back_calc_roll": 0.0,
+      "kaw_att_back_calc_yaw": 0.0,
+      "kaw_back_calc_pitch": 0.0,
+      "kaw_back_calc_roll": 0.0,
+      "kaw_back_calc_yaw": 0.0,
+      "kd_pitch": 0.005,
+      "kd_roll": 0.0,
+      "kd_yaw": 0.005,
+      "ki_pitch": 0.05,
+      "ki_roll": 0.0,
+      "ki_yaw": 0.05,
+      "kp_pitch": 0.3,
+      "kp_roll": 0.0,
+      "kp_yaw": 0.3,
+      "moment_max_pitch": 5.0,
+      "moment_max_qbar_coeff": 0.0,
+      "moment_max_roll": 0.5,
+      "moment_max_yaw": 5.0,
+      "omega_cmd_max": 5.0,
+      "omega_lpf_alpha": 0.7,
+      "omega_lpf_cutoff_hz": 0.0
+    },
+    "control_tuning_contract": {
+      "campaign_authored": [
+        "k_att_roll",
+        "kd_roll",
+        "ki_roll",
+        "kp_roll"
+      ],
+      "completeness": "full",
+      "controller": "pid-cascade",
+      "expert_policy": {
+        "alpha_auth_aero": {
+          "policy": "expert_excluded",
+          "reason": "catalog-derived at runtime from the airframe aero tables (controls_design.resolve_alpha_auth_aero, Rule #37); operator override via control_params API"
+        },
+        "kaw_att_back_calc": "pinned_zero",
+        "kaw_back_calc": "pinned_zero"
+      },
+      "inherits_cpp_default": [],
+      "materialized_from": {
+        "backend": "PIDCascadeParams",
+        "generated_by": "tools/write_recommended_gnc.py",
+        "source": "campaign_control_params + cpp_defaults_parity_table"
+      }
+    },
+    "derived": true,
+    "derived_at": "2026-07-22T16:35:43Z",
+    "derived_by": "tools/gnc_design_campaign.py",
+    "engagement": {
+      "launch_pitch_deg": 30.0,
+      "success_radius_m": 25.0,
+      "target_ned": [
+        300.0,
+        0.0,
+        -173.20508075688772
+      ]
+    },
+    "guidance": {
+      "program": [
+        {
+          "guard": "burnout",
+          "guard_value": null,
+          "law_id": "pitch-program"
+        },
+        {
+          "guard": "flight_phase_reached",
+          "guard_value": 11,
+          "law_id": "pn"
+        },
+        {
+          "guard": "manual",
+          "guard_value": null,
+          "law_id": "pn"
+        }
+      ]
+    },
+    "navigation": "ekf15",
+    "status": "partial"
+  },
+  "recommended_mission": {
+    "acceptance": {
+      "metric": "cep",
+      "miss_m": 73423.3,
+      "success_radius_m": 50.0,
+      "within_envelope": true
+    },
+    "archetype": "M-C",
+    "derived": true,
+    "derived_at": "2026-07-22T16:53:51Z",
+    "derived_by": "tools/mission_design_campaign.py",
+    "launch": {
+      "azimuth_deg": 0.0,
+      "elevation_deg": 60.0,
+      "launcher_type": "tel",
+      "mode": "ground",
+      "site": {
+        "alt_m": 2250,
+        "country": "YE",
+        "lat_deg": 15.3694,
+        "lon_deg": 44.191,
+        "siteName": "Sanaa reference origin"
+      }
+    },
+    "regime": "ballistic",
+    "simulation": {
+      "dt_s": 0.02,
+      "duration_s": 278.2,
+      "history_min_dt_s": 0.2
+    },
+    "status": "fail",
+    "target": {
+      "altitude_m": 0.0,
+      "cross_m": 0.0,
+      "range_m": 73423.3
+    }
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 1
+  },
+  "seekers": [
+    {
+      "bearing_noise_rad": 0.001,
+      "fov_half_angle_deg": 5,
+      "kind": "optical",
+      "lock_range_m": 50000,
+      "mode": "dsmac",
+      "notes": "Digital Scene Matching Area Correlator (DSMAC) is modelled as an\noptical seeker for the R11.6.3 SceneMatcher scope. Real Tomahawk\nblends GPS/INS cruise navigation with TERCOM mid-course updates +\nDSMAC terminal fix. The v2 schema has a `tercom_dsmac` enum value;\nwe use `optical` here so the R11 visible-light pipeline picks the\nrocket up without additional plumbing. Re-tag as `tercom_dsmac`\nwhen the full TERCOM model lands.\n"
+    }
+  ],
+  "stability": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "algorithm_version": 3,
+    "classification": "marginal",
+    "cm_alpha_reference_per_rad": -3.640436,
+    "cn_alpha_per_rad": 5.079557,
+    "critical_loading": "full",
+    "critical_mach": 0.1,
+    "derived": true,
+    "derived_at": "2026-07-31T01:50:11Z",
+    "derived_by": "tools/compute_rocket_stability.py",
+    "derived_from": [
+      "aero.aero_coeffs.csv (Mach, alpha, CN, CM)",
+      "aero.moment_reference_semantics",
+      "aero.moment_reference_point_m (or runtime wet-CG fallback)",
+      "geometry.diameter_m",
+      "mass.cg_dry_body_m",
+      "mass.cg_full_body_m (when authored)",
+      "mass.cg_propellant_body_m (wet-CG fallback only)"
+    ],
+    "mach_max": 3.0,
+    "mach_min": 0.1,
+    "method": "aero_coefficient_slopes",
+    "moment_reference_point_m": 2.908333,
+    "moment_reference_semantics": "fixed_reference_station",
+    "notes": "CP is derived from the authored CN-alpha and CM-alpha slopes at\nevery Mach using the catalog moment-reference station. The cached\nresult is the worst Mach and wet/dry loading state. No draft\ngeometry heuristic participates. >= 1 cal = stable, [0,1) =\nmarginal, < 0 = unstable.\n",
+    "response_type": "non_minimum_phase",
+    "source": "catalog_aero",
+    "static_margin_calibers": 0.716684,
+    "static_margin_dry_calibers": 0.963147,
+    "static_margin_full_calibers": 0.716684,
+    "x_cg_dry_m_from_nose": 2.78,
+    "x_cg_full_m_from_nose": 2.908333,
+    "x_cp_m_from_nose": 3.28151
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 1000.0,
+        "mass_propellant_kg": 440.0
+      },
+      "notes": "Simplified single-stage thrust profile combining the real MK-106\nlaunch booster (approx 120 kN avg over 12 s, total impulse approx\n1.44 MN s) with a synthetic cruise-tail at 3.1 kN matching the\nWilliams F107-WR-402 turbofan net thrust at sea level for ~1188 s\nof endurance. The combined impulse exceeds what a pure solid with\nIsp 240 s and 440 kg propellant would produce; the inconsistency\nreflects the schema not yet modelling air-breathing propulsion.\nR10.x ramjet/turbofan engine spec will fix this. Engineers using\nthis rocket for SITL should disable the cruise tail if total\nimpulse parity matters; the simulator integrates the CSV directly.\n",
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "burn_time_s": 1200.0,
+        "isp_vacuum_s": 240,
+        "nozzle_exit_area_m2": 0.05,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ],
+  "validation": {
+    "reference_cep_m": 5,
+    "reference_cep_range_km": 1000,
+    "reference_confidence": "spec_sheet",
+    "reference_source": "US Navy Tomahawk Cruise Missile Fact File (public .mil page).\nPublished nominal CEP approx 5 m at 1000 km cruise range.\n"
+  }
+}

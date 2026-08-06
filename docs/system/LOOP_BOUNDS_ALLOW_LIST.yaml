@@ -1,0 +1,24 @@
+# LOOP_BOUNDS_ALLOW_LIST.yaml — Rule #26 / Holzmann Rule 2 (loop bounds)
+#
+# Consumed by tools/check_loop_bounds.py. Each entry whitelists a file
+# whose unbounded-by-construction loops (``while (true)`` / ``for (;;)``)
+# are INTENTIONALLY non-terminating (an RTOS task main loop, the scheduler
+# tick loop, a watchdog loop). Prefer the per-loop inline waiver
+# ``// allow-unbounded-loop: <reason>`` over a file-level entry — it moves
+# with the code and scopes the exemption to the exact loop.
+#
+# Founding: J-FIX-AUDIT-2026-06-29 (v8 — building the gate). EMPTY by
+# design: the flight scope (core_cpp/src/{nav,gnc,dynamics} +
+# embedded/{drivers,runtime,rt}) currently has ZERO unbounded-by-
+# construction loops — every loop is either counted (for i<kMax) or a
+# ``while (cond)`` with a real exit condition. The firmware ``for(;;)``
+# heartbeat lives in embedded/firmware/main.cpp, outside this gate's scope.
+#
+# schema:
+#   entries:
+#     - file: <repo-relative path>
+#       reason: <why every unbounded loop in this file is intentional>
+
+schema_version: 1
+
+entries: []

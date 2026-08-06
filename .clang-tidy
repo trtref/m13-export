@@ -1,0 +1,12 @@
+---
+Checks: >-
+  -*,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-pro-type-member-init
+WarningsAsErrors: >-
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-pro-type-member-init
+HeaderFilterRegex: >-
+  ^.*/(core_cpp/(src|include/jihad)/(nav|gnc|dynamics|estimator|sim|fdir|control|math)|embedded/(drivers|runtime|rt))/.*$
+FormatStyle: file
+...

@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Dependency manifest for launcher plant models used by host/WASM simulation.
+
+algorithm: simulation_launchers
+display_name: "Simulation launcher plant models"
+kind: launcher
+category: design_only
+
+sources:
+  - core_cpp/src/sim/launchers/free_body_launcher.cpp
+  - core_cpp/src/sim/launchers/rail_launcher.cpp
+  - core_cpp/src/sim/launchers/tube_launcher.cpp
+  - core_cpp/src/sim/launchers/soft_launch_tube_launcher.cpp
+  - core_cpp/src/sim/launchers/canister_vls_launcher.cpp
+  - core_cpp/src/sim/launchers/silo_launcher.cpp
+  - core_cpp/src/sim/launchers/tel_launcher.cpp
+  - core_cpp/src/sim/launchers/tower_launcher.cpp
+  - core_cpp/src/sim/launchers/aircraft_pylon_launcher.cpp
+  - core_cpp/src/sim/launchers/aircraft_rail_launcher.cpp
+
+transitive_deps: []
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, eigen_dense]
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-LAUNCH-IFACE-001
+
+owner: Simulation team
+dal: D
+status: design_only
+notes: >
+  Launcher constraint and release dynamics are plant truth for design-time
+  host/WASM simulation. Operational mission events reach the board through
+  the signed OperationalMissionPackage and mission-event sequencer; these
+  plant models and the raw SimulationScenario never enter flight firmware.

@@ -1,0 +1,33 @@
+schema_version: 1
+profile_id: m397_hl2t16_legacy
+model: legacy_m397_atmosp
+evaluator: legacy_layered_raj_v4
+wind_model: none
+wind_is_estimate: false
+date_utc: legacy-reference
+lat_deg: 18.09999967
+lon_deg: 45.04999967
+ground_altitude_m: 1500.0
+f107: null
+f107a: null
+ap: null
+alt_min_m: 0
+alt_max_m: 116000
+row_count: 118
+physical_validation_level: legacy_software_reference
+generator: tools/legacy_m397_harness/convert_m397_legacy_atmosphere.py
+source_atmo_bin_sha256: 2b8be4d1a28787b8edd62a2b7e6468e0b2bdd1eb449d2166232f8cc8051cce31
+source_atmosp_cpp_sha256: 4814d2ba6f03b52e1dbfb79014346bd9573417a7caf06984879312fe659c85cf
+source_m273n_cpp_sha256: 6b32d8d9df064142e13bb0a1e7695eb7030d4bf83f14e17fa9fb170e2499f010
+source_reference_laun_sha256: a2ea627080934019e85c441c5d9adf2e0bb3c7ce025bb6c02dd8e5247141c83b
+legacy_layers_sha256: 200815fea221b7ed48e610030d8aa6c01a73dd9d1f145d2b214f769600ffd61b
+legacy_config_sha256: ea6ddb98d5cd33dc35fef17ceabef0da1186d006f22b112930dde567c126b081
+bundle_sha256: cc78417b6d89bb5b1ebe502eb1eb2595b212d77503b97268f89816e001e25b80
+sha256: 284c083309a3a7eba4086b1db17055d2eda69c84424e56781d0eff19b4f22367
+notes:
+- Exact software-reference port of M397 ATMOSP.CPP + ATMO.BIN table 0.
+- The display CSV is sampled; runtime uses the sealed 158-layer sidecar.
+- 'Launch anchor from M273N.CPP:383-384 launch geodetic override + M273N.CPP:402 Hl
+  assignment: 18.09999967 deg N, 45.04999967 deg E, 1500.0 m.'
+- 'Season row 23 from laun.dat: 2; Temp0 is forced by M273N.CPP to 25.000 deg C; zero
+  wind.'

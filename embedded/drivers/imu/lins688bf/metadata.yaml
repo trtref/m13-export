@@ -1,0 +1,31 @@
+schema_version: 1
+id: imu-lins688bf
+category: imu
+chip_name: LINS688BF
+manufacturer: "Undeclared in donor manual"
+mass_g: 40.0
+dimensions_mm: [27.0, 21.0, 10.2]
+interface: SPI
+nominal_rate_hz: 2000
+stats:
+  accel_range_g: 20
+  accel_format_examples_range_g: 40
+  gyro_range_dps: 450
+  max_rate_hz: 2000
+  voltage_v: 3.3
+  power_typ_w: 0.3
+  current_typ_a: 0.0909090909
+  current_value_kind: manual_power_divided_by_manual_supply_voltage
+  current_operating_point: "0.3 W / 3.3 V from Basic parameters table"
+  source_document: "LINS688BF User Manual EN Rev.A1, Basic parameters"
+  source_evidence: docs/validation/mpilot-h753/catalog_sources_2026-08-02.md
+  protocol_identity: ADIS16470-compatible
+  physical_validation_level: pcb_fabricated
+  evidence_ref: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+notes: >
+  Driver-backed primary IMU for mPilot H753. Donor bench evidence observed
+  PROD_ID 0x4056 and valid 2 kHz bursts; m13 firmware HIL remains pending.
+  The donor manual conflicts internally between a 20 g specification table
+  and 40 g data-format examples; scaling is consistently 1.25 mg/LSB. Mass
+  and dimensions come from LINS688BF User Manual EN Rev.A1, Basic parameters.
+  Typical current is derived transparently from that table's 0.3 W and 3.3 V.

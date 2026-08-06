@@ -1,0 +1,32 @@
+# JIHAD — Interface Contract Test Coverage Exemptions
+#
+# Authority: AGENTS.md Rule #30 (Liskov Discipline) requires every
+# derived class of the 5 GNC base interfaces (NavigationBackend,
+# AutopilotBackend, GuidanceLaw, ActuatorAllocator, ActuatorModel) to
+# be registered in the corresponding TYPED_TEST_SUITE Types<...> list
+# in `core_cpp/tests/interfaces/test_<interface>_contract.cpp`.
+#
+# Enforcement: `tools/check_interface_test_coverage.py` runs as a CI
+# gate; missing registration = blocker. This file carries explicit
+# waivers for derived classes that cannot satisfy the contract today.
+#
+# Schema (per entry):
+#   class           class name as it appears in the C++ header
+#   base            base interface this class derives from
+#   reason          1-3 sentences explaining why the contract is skipped
+#   tracker         link to GitHub issue, MOCK_DEBT entry, or session ID
+#   remove_by_session  the session that closes this exemption (J-RX.Y.Z)
+#
+# Conventions:
+#   - Composite classes (e.g. PhaseDrivenAutopilot, BlendedAllocator)
+#     SHOULD be registered when feasible, not exempt. Exempt them only
+#     when the constructor requires runtime injection that the test
+#     fixture cannot reasonably provide.
+#   - Internal helper classes (private to a translation unit) do NOT
+#     count as "derived" for Rule #30 — they live outside core_cpp/include
+#     and are invisible to the scanner.
+#   - Removing an entry from this file should accompany a session that
+#     adds the contract registration.
+
+schema_version: 1
+exemptions: []

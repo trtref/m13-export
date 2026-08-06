@@ -1,0 +1,616 @@
+# LAUNCHER_TEST_MATRIX.yaml — Rule #29 essential-9 × 10-archetype coverage SSOT
+#
+# Authored: 2026-05-24 by J-R7.21.20 (R7.21 Launch Platform — Verification + Acceptance).
+#
+# This file is the formal mapping between the 10 launcher archetypes and the
+# Rule #29 essential 9 test categories (AGENTS.md §29). It serves three
+# purposes:
+#
+#   1. **Audit SSOT** — anyone can read this file to see, at a glance, which
+#      (archetype × category) cells are covered by which test suite, and
+#      which are deliberately N/A (some categories don't apply to some
+#      archetypes — e.g. FreeBody has no Authority concept).
+#
+#   2. **Closure ledger** — each cell carries a `status` field tracking
+#      passed / partial / missing / n_a, plus a `tests` block naming the
+#      `TEST(suite, name)` pairs that fulfil the cell. New cells can only
+#      transition to `passed` when the corresponding test exists.
+#
+#   3. **CI gate input** — `tools/check_launcher_test_coverage.py` reads
+#      this file + greps the test sources to verify every cell's claimed
+#      tests exist; missing or stale claims fail the gate.
+#
+# Rule #29 essential 9 (AGENTS.md):
+#
+#   1. smoke              — construction + basic state queries
+#   2. numerical          — known-input → known-output physics checks
+#   3. property           — invariants over a range of inputs
+#   4. adversarial        — Rule #12 NaN/Inf/zero/negative guards
+#   5. wire_level         — JSON serialisation + interface integration
+#   6. fault_injection    — deliberate failure-mode tests (e.g. Authority denial)
+#   7. acceptance         — industry-baseline anchors (NAVAIR / Carlucci /
+#                           Falcon-9 user guide / Iskander manual / etc.)
+#   8. reproducibility    — bit-identical replay of same input → same output
+#   9. performance        — step() latency bounded (Rule #11 jitter test)
+#
+# CLOSED-ENUM (Rule #24): adding a category requires updating
+# `tools/check_launcher_test_coverage.py::CATEGORIES` + the schema below +
+# every archetype atomically.
+#
+# @req SR-DSN-RULE29-LAUNCHER-001  SR-LAUNCH-METRICS-001 (partial)
+
+schema_version: 1
+
+# ---------------------------------------------------------------------------
+# 10-archetype coverage table
+# ---------------------------------------------------------------------------
+#
+# Status values:
+#   - passed   : ≥ 1 dedicated test in the test file matches the cell
+#   - partial  : tests exist but cover only a subset (e.g. only smoke
+#                construction, missing the state-query smoke). A `gap` field
+#                describes what's missing; the gap MUST be addressed in a
+#                later session or formally moved to `n_a`.
+#   - missing  : no tests exist for this cell. A `planned_session` field
+#                names the J-R7.21.x session that will close it (`null` if
+#                deferred to a downstream release).
+#   - n_a      : the category does not apply to this archetype. A `reason`
+#                field explains why (the explanation must be specific enough
+#                that a reviewer can validate it without reading the tests).
+#
+# For every `passed` cell, the `tests` block lists `TEST(suite, name)` pairs
+# the CI gate verifies exist. The matrix is intentionally over-specified —
+# adding a new test is a one-line YAML change + a test addition, not a
+# refactor.
+
+archetypes:
+
+  # =========================================================================
+  # 1. free_body — abstract "no constraint" archetype
+  # =========================================================================
+  free_body:
+    test_file: core_cpp/tests/test_launcher_interface_contract.cpp
+    notes: |
+      FreeBody is the degenerate identity launcher. Its tests live in the
+      shared TYPED_TEST_SUITE (test_launcher_interface_contract.cpp) rather
+      than a dedicated test file because the interface itself is what's
+      being asserted (Releasing→Free transitions in zero ticks; no
+      tip-off omega; no exit velocity error; release_event yields zero
+      additive corrections so a single-stage rocket without a launcher is
+      bit-exact identical to the legacy path).
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(FreeBodyLauncher, ArchetypeIdIsCanonical)
+          - TEST(FreeBodyLauncher, InitialPhaseIsAttached)
+      numerical:
+        status: passed
+        tests:
+          - TEST(FreeBodyLauncher, FirstStepReleasesInstantly)
+          - TEST(FreeBodyLauncher, ReleaseEventIsZeroPerturbation)
+      property: { status: n_a, reason: "FreeBody has no per-step physics — invariant is the constant-zero output covered by numerical tests" }
+      adversarial:
+        status: passed
+        tests:
+          - TEST(FreeBodyLauncher, StepDoesNotMutateState)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(LauncherRegistry, FreeBodyIsRegistered)
+          - TEST(LauncherRegistry, CreateFreeBodyReturnsRunnableInstance)
+      fault_injection: { status: n_a, reason: "FreeBody has no Authority / hold-down / abort path — there is nothing to inject into" }
+      acceptance:
+        status: passed
+        tests:
+          - TEST(FreeBodyLauncher, ReleaseEventIsZeroPerturbation)
+          - TEST(LauncherRegistry, MetadataMatchesTaxonomy)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(FreeBodyLauncher, InitializeResetsState)
+          - TEST(FreeBodyLauncher, RepeatedStepAfterFreeIsSafe)
+      performance: { status: n_a, reason: "FreeBody step() is O(1) with no allocations — Rule #11 jitter test inapplicable" }
+
+  # =========================================================================
+  # 2. rail — beam + bipod + apron (NAVAIR LAU-7 / Hellfire ground rail)
+  # =========================================================================
+  rail:
+    test_file: core_cpp/tests/test_rail_launcher.cpp
+    notes: |
+      RailLauncher exercises the 1-DOF rail traversal + chamber-pressure
+      thrust + tip-off omega derivation per Carlucci §10.4. Tests cover
+      every release-trigger kind (Time / ExitVelocity / fallback) and the
+      industry-baseline anchor (NAVAIR LAU-7 + AIM-9 published exit
+      velocity 15 m/s @ 60 ms ±5%).
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(RailLauncherConstruction, DefaultConfigConstructs)
+          - TEST(RailLauncherInit, LevelRailAxisPointsAlongNedX)
+          - TEST(RailLauncherInit, StatusIsAttachedAfterInit)
+      numerical:
+        status: passed
+        tests:
+          - TEST(RailLauncherStep, ThrustAcceleratesAlongRail)
+          - TEST(RailLauncherTipOff, ZeroForLevelRail)
+          - TEST(RailLauncherRelease, TimeTriggerFires)
+          - TEST(RailLauncherRelease, ExitVelocityTriggerFires)
+      property:
+        status: passed
+        tests:
+          - TEST(RailLauncherProperty, ExitVelocityMonotonicInRailLength)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(RailLauncherAdversarial, NaNThrustClampedToZero)
+          - TEST(RailLauncherConstruction, RejectsNegativeFriction)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(RailLauncherJson, ParsesAllFields)
+          - TEST(RailLauncherJson, RegistryFactoryCreatesRail)
+      fault_injection: { status: n_a, reason: "Rail has no Authority concept — release follows physics, not external GO command" }
+      acceptance:
+        status: passed
+        tests:
+          - TEST(RailLauncherBaseline, Aim9LevelRailExitVelocityMatchesEnergyBalance)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(RailLauncherReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "RailLauncher step() is < 100 µs on commodity hardware — Rule #11 covers system-level latency, not per-launcher" }
+
+  # =========================================================================
+  # 3. tube — closed barrel + chamber-pressure pulse (Stinger / RPG-7 / BM-21)
+  # =========================================================================
+  tube:
+    test_file: core_cpp/tests/test_tube_launcher.cpp
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(TubeLauncherConstruction, DefaultConfigConstructs)
+          - TEST(TubeLauncherInit, LevelTubeAxisPointsAlongNedX)
+          - TEST(TubeLauncherInit, BoreAreaMatchesSchemaDefault)
+      numerical:
+        status: passed
+        tests:
+          - TEST(TubeLauncherStep, BarrelPressureDrivesColdLaunch)
+          - TEST(TubeLauncherStep, HotLaunchAddsThrustToPressure)
+          - TEST(TubeLauncherTipOff, NonZeroForLevelTube)
+          - TEST(TubeLauncherRelease, ChamberPressureTriggerFires)
+      property:
+        status: passed
+        tests:
+          - TEST(TubeLauncherProperty, ExitVelocityMonotonicInBarrelPressure)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(TubeLauncherAdversarial, NaNThrustClampedToZero)
+          - TEST(TubeLauncherConstruction, RejectsTooSmallBore)
+          - TEST(TubeLauncherConstruction, RejectsExcessiveBarrelPressure)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(TubeLauncherJson, ParsesAllFields)
+          - TEST(TubeLauncherJson, RegistryFactoryCreatesTube)
+      fault_injection: { status: n_a, reason: "Tube release follows chamber pressure / time, not an external Authority signal" }
+      acceptance:
+        status: passed
+        tests:
+          - TEST(TubeLauncherBaseline, StingerLau26ExitVelocityMatchesEnergyBalance)
+          - TEST(TubeLauncherBaseline, Rpg7BoosterExitVelocityInPublishedEnvelope)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(TubeLauncherReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "step() is allocation-free + < 100 µs — Rule #11 covers system-level latency" }
+
+  # =========================================================================
+  # 4. soft_tube — eject motor + standoff (Javelin FGM-148 / Spike)
+  # =========================================================================
+  soft_tube:
+    test_file: core_cpp/tests/test_soft_launch_tube_launcher.cpp
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(SoftLaunchTubeConstruction, DefaultConfigConstructs)
+          - TEST(SoftLaunchTubeInit, BoreAreaJavelinDefault)
+          - TEST(SoftLaunchTubeInit, LevelTubeAxis)
+      numerical:
+        status: passed
+        tests:
+          - TEST(SoftLaunchTubeLifecycle, FirstStepEntersEjectPhase)
+          - TEST(SoftLaunchTubeLifecycle, FreeFallIntegratorIsBallistic)
+          - TEST(SoftLaunchTubeRelease, TimeTriggerFiresInFreeFall)
+          - TEST(SoftLaunchTubeTipOff, NonZeroForLevelTube)
+      property:
+        status: passed
+        tests:
+          - TEST(SoftLaunchTubeProperty, ExitVelocityMonotonicInEjectPressure)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(SoftLaunchTubeAdversarial, NaNMassFreezes)
+          - TEST(SoftLaunchTubeConstruction, RejectsExcessiveEjectPressure)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(SoftLaunchTubeJson, ParsesAllFields)
+          - TEST(SoftLaunchTubeJson, RegistryFactoryCreatesSoftTube)
+      fault_injection: { status: n_a, reason: "Soft-launch tube has no Authority — eject motor fires on time" }
+      acceptance:
+        status: passed
+        tests:
+          - TEST(SoftLaunchTubeBaseline, JavelinTubeExitVelocityInPublishedEnvelope)
+          - TEST(SoftLaunchTubeBaseline, JavelinFullSequenceCompletes)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(SoftLaunchTubeReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "step() is allocation-free + bounded" }
+
+  # =========================================================================
+  # 5. canister_vls — Mk 41 / Sylver / Patriot ground canister
+  # =========================================================================
+  canister_vls:
+    test_file: core_cpp/tests/test_canister_vls_launcher.cpp
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(CanisterVlsConstruction, DefaultConfigConstructs)
+          - TEST(CanisterVlsInit, VerticalCanisterAxisIsUp)
+          - TEST(CanisterVlsInit, Mk41BoreArea)
+      numerical:
+        status: passed
+        tests:
+          - TEST(CanisterVlsHotLifecycle, LidBlowsAndAcceleratesUnderPressure)
+          - TEST(CanisterVlsColdLifecycle, FirstStepEntersEject)
+          - TEST(CanisterVlsColdLifecycle, ReleasesAtMainIgnitionAltitude)
+          - TEST(CanisterVlsRelease, HotExitVelocityTrigger)
+      property:
+        status: passed
+        tests:
+          - TEST(CanisterVlsProperty, HotExitVelocityMonotonicInChamberPressure)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(CanisterVlsAdversarial, NaNMassFreezes)
+          - TEST(CanisterVlsAdversarial, RejectsExcessiveCanisterPressure)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(CanisterVlsJson, ParsesHotMode)
+          - TEST(CanisterVlsJson, RegistryFactoryCreates)
+      fault_injection: { status: n_a, reason: "VLS canister release follows chamber-pressure or time triggers; Authority lives at the FCS layer above" }
+      acceptance:
+        status: passed
+        tests:
+          - TEST(CanisterVlsBaseline, Mk41HotExitVelocityInEnvelope)
+          - TEST(CanisterVlsBaseline, SylverColdEjectVelocityInEnvelope)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(CanisterVlsReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "step() bounded < 100 µs" }
+
+  # =========================================================================
+  # 6. silo — recessed cylinder + lid + apron (R-36 / Minuteman class)
+  # =========================================================================
+  silo:
+    test_file: core_cpp/tests/test_silo_launcher.cpp
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(SiloConstruction, DefaultConfigConstructs)
+          - TEST(SiloInit, VerticalSiloAxisIsUp)
+          - TEST(SiloInit, R36BoreArea)
+      numerical:
+        status: passed
+        tests:
+          - TEST(SiloIgnition, SiloExitTransitionsToReleasing)
+          - TEST(SiloIgnition, OneDofConstraint)
+          - TEST(SiloReleasing, ReleasesAtMainIgnitionAltitude)
+          - TEST(SiloTipOff, NonZeroForTiltedSilo)
+      property:
+        status: passed
+        tests:
+          - TEST(SiloProperty, ExitVelocityMonotonicInEjectPressure)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(SiloAdversarial, NaNMassFreezes)
+          - TEST(SiloConstruction, RejectsTooShallowSilo)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(SiloJson, ParsesR36Config)
+          - TEST(SiloJson, RegistryFactoryCreatesDalA)
+      fault_injection:
+        status: passed
+        tests:
+          - TEST(SiloAuthority, StaysInAttachedWithoutGo)
+          - TEST(SiloAuthority, GoCommandTriggersErecting)
+      acceptance:
+        status: passed
+        tests:
+          - TEST(SiloBaseline, R36ExitVelocityInEnvelope)
+          - TEST(SiloBaseline, R36FullLifecycleCompletes)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(SiloReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "step() bounded < 100 µs" }
+
+  # =========================================================================
+  # 7. tel — Transporter-Erector-Launcher (Iskander 9P78-1 / SCUD / HIMARS)
+  # =========================================================================
+  tel:
+    test_file: core_cpp/tests/test_tel_launcher.cpp
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(TelConstruction, DefaultConfigConstructs)
+          - TEST(TelInit, StartsHorizontal)
+          - TEST(TelInit, IskanderBoreArea)
+      numerical:
+        status: passed
+        tests:
+          - TEST(TelErecting, BodyRotatesHorizontalToVertical)
+          - TEST(TelAligned, TransitionsToIgnitionAfterAlignmentTime)
+          - TEST(TelIgnition, MainMotorAccelerates)
+          - TEST(TelReleasing, ReleaseEventContainsTipOff)
+          - TEST(TelTipOff, NonZeroForPartialErection)
+      property:
+        status: passed
+        tests:
+          - TEST(TelProperty, ExitVelocityMonotonicInRailLength)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(TelAdversarial, NaNMassFreezes)
+          - TEST(TelConstruction, RejectsTooShortErection)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(TelJson, ParsesIskanderConfig)
+          - TEST(TelJson, RegistryFactoryCreatesDalB)
+      fault_injection:
+        status: passed
+        tests:
+          - TEST(TelAuthority, StaysInAttachedWithoutGo)
+          - TEST(TelAuthority, GoTriggersErecting)
+      acceptance:
+        status: passed
+        tests:
+          - TEST(TelBaseline, IskanderDeployTimeInEnvelope)
+          - TEST(TelBaseline, HimarsClassFasterEnvelope)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(TelReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "step() bounded < 200 µs even during erection (matrix update once per step)" }
+
+  # =========================================================================
+  # 8. tower — Falcon 9 / Saturn V / Atlas V class lattice + swing arms
+  # =========================================================================
+  tower:
+    test_file: core_cpp/tests/test_tower_launcher.cpp
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(TowerConstruction, DefaultConfigConstructs)
+          - TEST(TowerInit, VerticalTowerAxis)
+          - TEST(TowerInit, Falcon9BoreArea)
+      numerical:
+        status: passed
+        tests:
+          - TEST(TowerAligned, TransitionsToIgnitionAfterAlignTime)
+          - TEST(TowerIgnition, MultiEngineChamberPressureScalesWithN)
+          - TEST(TowerIgnition, ANDLogicReleaseRequiresBoth)
+          - TEST(TowerReleasing, ReleasesAtTowerHeight)
+          - TEST(TowerTipOff, NonZeroForEccentricOffset)
+      property:
+        status: passed
+        tests:
+          - TEST(TowerProperty, CombinedPressureMonotonicInEngineCount)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(TowerAdversarial, NaNMassFreezes)
+          - TEST(TowerAdversarial, RejectsExcessivePerEnginePressure)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(TowerJson, ParsesFalcon9Config)
+          - TEST(TowerJson, RegistryFactoryCreatesDalA)
+      fault_injection:
+        status: passed
+        tests:
+          - TEST(TowerAuthority, StaysInAttachedWithoutGo)
+          - TEST(TowerAuthority, GoTriggersAligned)
+      acceptance:
+        status: passed
+        tests:
+          - TEST(TowerBaseline, Falcon9TWMeetsThreshold)
+          - TEST(TowerBaseline, SaturnV5EngineConfig)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(TowerReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "step() bounded — single quaternion update per swing arm" }
+
+  # =========================================================================
+  # 9. aircraft_pylon — fighter / bomber pylon-drop (AIM-120 / AGM-86)
+  # =========================================================================
+  aircraft_pylon:
+    test_file: core_cpp/tests/test_aircraft_pylon_launcher.cpp
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(PylonConstruction, DefaultConfigConstructs)
+          - TEST(PylonInit, CarrierVelocityNorth250mps)
+          - TEST(PylonInit, EjectorAxisLevelFlightIsDown)
+      numerical:
+        status: passed
+        tests:
+          - TEST(PylonIgnition, EjectorProducesDeltaV)
+          - TEST(PylonReleasing, StoreContinuesFalling)
+          - TEST(PylonReleasing, SeparationDistanceIncreases)
+          - TEST(PylonTipOff, ReleaseEventNonZero)
+      property:
+        status: passed
+        tests:
+          - TEST(PylonProperty, SeparationVelocityMonotonicInEjectorVelocity)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(PylonAdversarial, NaNMassFreezes)
+          - TEST(PylonConstruction, RejectsExcessiveCarrierVelocity)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(PylonJson, ParsesAim120Config)
+          - TEST(PylonJson, RegistryFactoryCreatesDalB)
+      fault_injection:
+        status: passed
+        tests:
+          - TEST(PylonAuthority, ExternalGoTriggers)
+          - TEST(PylonAuthority, FallbackAutoAbort)
+      acceptance:
+        status: passed
+        tests:
+          - TEST(PylonBaseline, MilStd8591EjectorEnvelope)
+          - TEST(PylonBaseline, F18WeaponSeparationEnvelope)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(PylonReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "step() bounded < 100 µs" }
+
+  # =========================================================================
+  # 10. aircraft_rail — wing-mounted rail (AIM-9 / R-73 / ASRAAM)
+  # =========================================================================
+  aircraft_rail:
+    test_file: core_cpp/tests/test_aircraft_rail_launcher.cpp
+    cells:
+      smoke:
+        status: passed
+        tests:
+          - TEST(AircraftRailConstruction, DefaultConfigConstructs)
+          - TEST(AircraftRailInit, CarrierVelocityNorth250mps)
+          - TEST(AircraftRailInit, RailAxisForward)
+      numerical:
+        status: passed
+        tests:
+          - TEST(AircraftRailIgnition, AcceleratesAlongRail)
+          - TEST(AircraftRailReleasing, NEDVelocityIsCarrierPlusRail)
+          - TEST(AircraftRailTipOff, FormulaMatchesCarlucci)
+          - TEST(AircraftRailIgnition, ExitVelocityTriggerFires)
+      property:
+        status: passed
+        tests:
+          - TEST(AircraftRailProperty, ExitVelocityMonotonicInRailLength)
+      adversarial:
+        status: passed
+        tests:
+          - TEST(AircraftRailAdversarial, NaNMassFreezes)
+          - TEST(AircraftRailAdversarial, RejectsExcessiveCarrierVelocity)
+      wire_level:
+        status: passed
+        tests:
+          - TEST(AircraftRailJson, ParsesAim9Config)
+          - TEST(AircraftRailJson, RegistryFactoryCreatesDalB)
+      fault_injection:
+        status: passed
+        tests:
+          - TEST(AircraftRailAuthority, ExternalGoTriggers)
+          - TEST(AircraftRailAuthority, FallbackAutoAbort)
+      acceptance:
+        status: passed
+        tests:
+          - TEST(AircraftRailBaseline, Aim9ExitVelocityEnvelope)
+          - TEST(AircraftRailBaseline, R73VympelConfig)
+      reproducibility:
+        status: passed
+        tests:
+          - TEST(AircraftRailReproducibility, BitIdenticalDualRun)
+      performance: { status: n_a, reason: "step() bounded < 100 µs" }
+
+# ---------------------------------------------------------------------------
+# Aggregate roll-up — counted by `tools/check_launcher_test_coverage.py`
+# ---------------------------------------------------------------------------
+#
+# Acceptance gate (J-R7.21.20):
+#   - 90 cells total (10 archetypes × 9 categories)
+#   - missing == 0 OR every missing cell has a `planned_session` field
+#   - n_a cells have a `reason` field that survives reviewer scrutiny
+#   - passed cells reference TEST() pairs the gate verifies exist
+#
+# Drift detection (J-R7.21.20 CI gate):
+#   - Every TEST() pair claimed in this matrix MUST exist in the named
+#     `test_file` (gate greps the file for the suite + name).
+#   - Every TEST() in a launcher's test_file MUST be classified by this
+#     matrix into ≥ 1 cell (no orphan tests — Rule #10 converse).
+#   - Stale claims (test deleted, matrix not updated) fail the gate at
+#     PR time.
+
+acceptance_gate:
+  total_cells: 90
+  closed_in_session: J-R7.21.20
+
+# ---------------------------------------------------------------------------
+# Rule #17 launcher-specific metrics — formal interface contract
+# ---------------------------------------------------------------------------
+#
+# Closes the C++ side of SR-LAUNCH-METRICS-001. The Python `AcceptanceReport`
+# Pydantic model is blocked on J-R7.10.1 (Verify endpoint refactor); a
+# MOCK_DEBT entry tracks the deferred Python surface (see
+# `docs/system/MOCK_DEBT.yaml::sr-launch-metrics-001-python-surface`).
+
+rule17_launcher_metrics:
+  interface:
+    header: core_cpp/include/jihad/sim/launchers/i_launcher_model.hpp
+    struct: LauncherReleaseMetrics
+    method: ILauncherModel::release_metrics() const
+    fields:
+      - name: exit_velocity_mps
+        units: m/s
+        semantics: |
+          Magnitude of the realized absolute `vel_ned` after applying
+          `release_event.exit_velocity_error` at the Releasing→Free transition.
+          Zero before that transition. Bounded by [0, 5000] m/s by
+          construction (PHYSICAL_ENVELOPE-derived).
+      - name: tip_off_omega_rad_s
+        units: rad/s
+        semantics: |
+          Magnitude of the realized absolute `omega_body` after applying
+          `release_event.tip_off_omega_body` at the Releasing→Free transition.
+          This includes a distributed support handoff already integrated into
+          constrained state. Zero for FreeBody / Tower-class (rigid hold-down).
+          Bounded by [0, 10] rad/s.
+      - name: initial_dispersion_cep_m
+        units: m
+        semantics: |
+          Per-archetype CEP contribution from the launcher transient.
+          Derived from the launcher's geometric tolerances (rail-pivot
+          tolerance, bore-to-rocket annular slack, lid-clearance, etc.)
+          NOT a stochastic per-release sample — it is the population
+          1-σ × √(2 ln 2) pinned to the launcher's specification.
+          Zero for FreeBody. Bounded by [0, 10] m.
+      - name: release_time_s
+        units: s
+        semantics: |
+          Simulator time at the Releasing→Free transition. Zero before
+          the transition. Equals `release_event.release_time_s`.
+  test_oracle: TEST(LauncherInterfaceContract, ReleaseMetricsBoundedAndFinite)
+  closes_partial: SR-LAUNCH-METRICS-001
+  python_surface_blocker: J-R7.10.1

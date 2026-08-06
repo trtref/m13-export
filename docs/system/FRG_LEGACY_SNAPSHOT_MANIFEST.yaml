@@ -1,0 +1,131 @@
+schema_version: 1
+snapshot_id: J-FRG-TRUTH-SPEC-GATE-R2
+captured_at: 2026-07-22
+legacy_root:
+  discovery: unique_top_level_directory_with_suffix
+  suffix: simulator_rajeh_v4
+isolation:
+  historical_binary_mode: "0555"
+  historical_binary_read_only: true
+  source_tree_mutation_allowed: false
+  build_in_source_tree_allowed: false
+  note: The historical MEX is evidence only. Phase 0A neither executes nor rebuilds it.
+taxonomy:
+  kind:
+    - historical_binary
+    - historical_source
+    - historical_input
+    - plan_snapshot
+    - current_core_snapshot
+    - catalog_reference
+    - harness_snapshot
+    - recovered_input_bundle
+  verification:
+    - strict_current
+    - snapshot_only
+artifacts:
+  - id: legacy-mex-snapshot
+    kind: historical_binary
+    location: legacy:mex_sim.mexw64
+    sha256: 9333bd7ae177712cf5f6286985a9b8f0650d82e42aa5ba8d10758a59482a43fd
+    size_bytes: 141824
+    mode: "0555"
+    verification: strict_current
+  - id: legacy-mex-entry-source
+    kind: historical_source
+    location: legacy:mex_sim.CPP
+    sha256: e9b4d996e8eb1f449f6aa5fbe7423cf9b115e41ca528ce9ce9a5031b293e53bc
+    size_bytes: 8446
+    mode: "0755"
+    verification: strict_current
+  - id: legacy-main-source
+    kind: historical_source
+    location: legacy:M273N.CPP
+    sha256: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    size_bytes: 50133
+    mode: "0755"
+    verification: strict_current
+  - id: legacy-integrator-source
+    kind: historical_source
+    location: legacy:SUBMATH.CPP
+    sha256: 0fd3e12ff01d94d170607460725ab569e89498302d86c56213a65e4e931096a6
+    size_bytes: 9620
+    mode: "0755"
+    verification: strict_current
+  - id: legacy-plant-output-source
+    kind: historical_source
+    location: legacy:SUBSYS.CPP
+    sha256: 06178eb904de6ceff131cf89444623e653079f9cb72f8916fb6a25d135b1177f
+    size_bytes: 51230
+    mode: "0755"
+    verification: strict_current
+  - id: legacy-guidance-source
+    kind: historical_source
+    location: legacy:GUIDANCE.cpp
+    sha256: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    size_bytes: 30218
+    mode: "0755"
+    verification: strict_current
+  - id: legacy-autopilot-source
+    kind: historical_source
+    location: legacy:PILOT.CPP
+    sha256: 95c08c6ec6710d1edc22b7b28c645a8a07d1288795c83c17edb16b868a4a1d3e
+    size_bytes: 95865
+    mode: "0755"
+    verification: strict_current
+  - id: legacy-aerodynamics-source
+    kind: historical_source
+    location: legacy:AERO.CPP
+    sha256: e61b9ec3809b70ea990b3d1436f12cb9ccca3fde1ec2759e169bad0a284dbaa1
+    size_bytes: 39646
+    mode: "0755"
+    verification: strict_current
+  - id: legacy-atmosphere-table
+    kind: historical_input
+    location: legacy:ATMO.BIN
+    sha256: 2b8be4d1a28787b8edd62a2b7e6468e0b2bdd1eb449d2166232f8cc8051cce31
+    size_bytes: 15168
+    mode: "0755"
+    verification: strict_current
+  - id: frg-plan-at-phase-start
+    kind: plan_snapshot
+    location: repo:PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+    sha256: e68aeb88aae0d5b32ec310c916b38d7ae6b68441f83357a540b8ca424ffb2a6c
+    size_bytes: 81366
+    mode: "0664"
+    verification: snapshot_only
+  - id: current-frg-guidance-at-phase-start
+    kind: current_core_snapshot
+    location: repo:core_cpp/src/gnc_fused/fused_guidance.cpp
+    sha256: 0d1505f866688cd3d3cc548d020b7bd1e5811b7238cc509f3618232385ecb1ae
+    size_bytes: 5428
+    mode: "0664"
+    verification: snapshot_only
+  - id: current-frg-contract-at-phase-start
+    kind: current_core_snapshot
+    location: repo:core_cpp/include/jihad/gnc_fused/fused_gnc.hpp
+    sha256: 966b12c9f6e52de838a75e8c0b083fdd700ab0419235325b8c1e6d301fd7e705
+    size_bytes: 23105
+    mode: "0664"
+    verification: snapshot_only
+  - id: raj-v4-bl5t1-json
+    kind: catalog_reference
+    location: repo:web/public/data/rocket_models/rocket_canard_warhead_raj/reference_trajectories/raj_v4_bl5t1.json
+    sha256: d8ee6f823d8bfad03ed6593c5e1d1265d68417581b22f08c399c27afee303735
+    size_bytes: 107167
+    mode: "0664"
+    verification: strict_current
+  - id: legacy-port-harness-at-phase-start
+    kind: harness_snapshot
+    location: repo:tools/legacy_trace_harness/legacy_trace_main.cpp
+    sha256: 6868251a4f1d3a042cc8f46c5936ca77132d325170d97025963dc5bfbde7aa61
+    size_bytes: 2410
+    mode: "0664"
+    verification: snapshot_only
+  - id: bl5t1-recovered-raw-manifest
+    kind: recovered_input_bundle
+    location: repo:data/reference_oracles/raj_v4_bl5t1/RAW_BUNDLE_MANIFEST.yaml
+    sha256: 9430cb81af9301e26f6082189a9965ea347e4f70f3ae602145de34cd043e9321
+    size_bytes: 3651
+    mode: "0664"
+    verification: strict_current

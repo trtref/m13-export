@@ -1,0 +1,3356 @@
+{
+  "acceptance_eligible": false,
+  "budgets": {
+    "psic_rmse_deg": {
+      "acceptance_eligible": false,
+      "acceptance_limit": null,
+      "components": {
+        "alignment_bound": 0.0,
+        "cross_platform_bound": null,
+        "dt_refinement_bound": 3.502487843200024e-07,
+        "replay_repeatability_bound": 0.0,
+        "source_precision_bound": 0.0005
+      },
+      "composition": "worst_case_sum",
+      "missing_components": [
+        "cross_platform_bound"
+      ]
+    },
+    "tetac_rmse_deg": {
+      "acceptance_eligible": false,
+      "acceptance_limit": null,
+      "components": {
+        "alignment_bound": 0.0,
+        "cross_platform_bound": null,
+        "dt_refinement_bound": 0.0002517456345356624,
+        "replay_repeatability_bound": 0.0,
+        "source_precision_bound": 0.0005
+      },
+      "composition": "worst_case_sum",
+      "missing_components": [
+        "cross_platform_bound"
+      ]
+    },
+    "zm_position_rmse_m": {
+      "acceptance_eligible": false,
+      "acceptance_limit": null,
+      "components": {
+        "alignment_bound": 0.0,
+        "cross_platform_bound": null,
+        "dt_refinement_bound": 0.007790147503858952,
+        "replay_repeatability_bound": 0.0,
+        "source_precision_bound": 0.0005
+      },
+      "composition": "worst_case_sum",
+      "missing_components": [
+        "cross_platform_bound"
+      ]
+    },
+    "zm_velocity_rmse_m_s": {
+      "acceptance_eligible": false,
+      "acceptance_limit": null,
+      "components": {
+        "alignment_bound": 0.0,
+        "cross_platform_bound": null,
+        "dt_refinement_bound": 0.00029916535707654287,
+        "replay_repeatability_bound": 0.0,
+        "source_precision_bound": 0.0005
+      },
+      "composition": "worst_case_sum",
+      "missing_components": [
+        "cross_platform_bound"
+      ]
+    }
+  },
+  "case_hash": "c6b392f942b8bd8862c341431d65b6463edcb1e065d2bb222196c73537064abb",
+  "case_identity": {
+    "baseline_launch_solution_sha256": "e746ed74175d4a3dee5288cae5acb377c3ffaa4465d482fedf34e3d2729125c4",
+    "case_id": "raj_v4_bl5t1",
+    "launch_geometry": {
+      "final_aiming_angle_deg": 0.19907796082774504,
+      "final_launch_heading_deg": 67.09108780917225,
+      "final_launcher_elevation_deg": 68.12819897282853,
+      "final_miss_m": 95.34579351990028
+    },
+    "reference_artifact_sha256": "042e5d5621f4c1abe9f3c681c436d154f3db0a66229967ca8ee6436abdd5aa66",
+    "rocket_id": "rocket_canard_warhead_raj"
+  },
+  "formal_evaluation_status": "not_evaluable",
+  "hybrid_invariance": {
+    "continuous_substeps": [
+      1,
+      2,
+      4
+    ],
+    "event_order_exact": true,
+    "event_sequences": [
+      [
+        "phase:2",
+        "stage:0",
+        "phase:3",
+        "phase:4",
+        "phase:5",
+        "phase:6",
+        "phase:7",
+        "stage:1",
+        "phase:8"
+      ],
+      [
+        "phase:2",
+        "stage:0",
+        "phase:3",
+        "phase:4",
+        "phase:5",
+        "phase:6",
+        "phase:7",
+        "stage:1",
+        "phase:8"
+      ],
+      [
+        "phase:2",
+        "stage:0",
+        "phase:3",
+        "phase:4",
+        "phase:5",
+        "phase:6",
+        "phase:7",
+        "stage:1",
+        "phase:8"
+      ]
+    ],
+    "event_time_differences": [
+      {
+        "event": "phase:2",
+        "maximum_abs_s": 0.0
+      },
+      {
+        "event": "stage:0",
+        "maximum_abs_s": 0.0
+      },
+      {
+        "event": "phase:3",
+        "maximum_abs_s": 0.0
+      },
+      {
+        "event": "phase:4",
+        "maximum_abs_s": 0.0
+      },
+      {
+        "event": "phase:5",
+        "maximum_abs_s": 0.0
+      },
+      {
+        "event": "phase:6",
+        "maximum_abs_s": 0.0
+      },
+      {
+        "event": "phase:7",
+        "maximum_abs_s": 0.0
+      },
+      {
+        "event": "stage:1",
+        "maximum_abs_s": 0.0
+      },
+      {
+        "event": "phase:8",
+        "maximum_abs_s": 0.0
+      }
+    ],
+    "event_timeline_exact": true,
+    "launcher_metrics": [
+      {
+        "exit_velocity_mps": 22.338428356314374,
+        "initial_dispersion_cep_m": 0.5,
+        "release_time_s": 0.49000000000000027,
+        "tip_off_omega_rad_s": 0.0820057969531734
+      },
+      {
+        "exit_velocity_mps": 22.338428356314374,
+        "initial_dispersion_cep_m": 0.5,
+        "release_time_s": 0.49000000000000027,
+        "tip_off_omega_rad_s": 0.0820057969531734
+      },
+      {
+        "exit_velocity_mps": 22.338428356314374,
+        "initial_dispersion_cep_m": 0.5,
+        "release_time_s": 0.49000000000000027,
+        "tip_off_omega_rad_s": 0.0820057969531734
+      }
+    ],
+    "launcher_metrics_exact": true,
+    "outer_dt_s": 0.01,
+    "pass": true
+  },
+  "levels": [
+    {
+      "continuous_substep_dt_s": 0.01,
+      "outer_dt_s": 0.01,
+      "rk4_continuous_substeps": 1,
+      "run": {
+        "authority": {
+          "max_commanded_fin_abs_rad": 0.0,
+          "max_history_actual_fin_abs_rad": 0.0,
+          "max_trace_actual_fin_abs_rad": 0.0,
+          "overall_pass": true
+        },
+        "events": [
+          {
+            "event": "phase:2",
+            "time_s": 0.01
+          },
+          {
+            "event": "stage:0",
+            "time_s": 0.01
+          },
+          {
+            "event": "phase:3",
+            "time_s": 0.05
+          },
+          {
+            "event": "phase:4",
+            "time_s": 0.060000000000000005
+          },
+          {
+            "event": "phase:5",
+            "time_s": 23.760000000000915
+          },
+          {
+            "event": "phase:6",
+            "time_s": 23.770000000000916
+          },
+          {
+            "event": "phase:7",
+            "time_s": 33.11000000000198
+          },
+          {
+            "event": "stage:1",
+            "time_s": 45.71999999999947
+          },
+          {
+            "event": "phase:8",
+            "time_s": 68.9999999999984
+          }
+        ],
+        "history_sha256": "f3bbe44ae3aff9364f409012ec193e479e89a14f6dc6c1a9518cb5cac5641f69",
+        "launcher": {
+          "exit_velocity_mps": 22.338428356314374,
+          "initial_dispersion_cep_m": 0.5,
+          "release_time_s": 0.49000000000000027,
+          "tip_off_omega_rad_s": 0.0820057969531734
+        },
+        "numerical_protocol": {
+          "continuous_substep_dt_s": 0.01,
+          "outer_dt_s": 0.01,
+          "rk4_continuous_substeps": 1
+        },
+        "request_sha256": "99c2b042f9191d4eeb6574feca5ae35dc6d9c6a2325ac02e179a6f7a69eaeb94"
+      },
+      "tables": {
+        "history_first_time_s": 0.01,
+        "history_last_time_s": 80.00000000000402,
+        "history_samples": 8000,
+        "maximum_sample_node_offset_s": 4.121147867408581e-12,
+        "rows": [
+          {
+            "psic_relative_heading_deg": 0.19652823742819653,
+            "tetac_state_deg": -0.4598309798002017,
+            "time_s": 1.09,
+            "zm_position_m": -0.03701096138536153,
+            "zm_velocity_m_s": -0.07420337880030825
+          },
+          {
+            "psic_relative_heading_deg": 0.19604342629595403,
+            "tetac_state_deg": -2.865791532768443,
+            "time_s": 1.69,
+            "zm_position_m": -0.09595540689202409,
+            "zm_velocity_m_s": -0.12292939353176457
+          },
+          {
+            "psic_relative_heading_deg": 0.19676072565030397,
+            "tetac_state_deg": -4.720497012710914,
+            "time_s": 2.29,
+            "zm_position_m": -0.18545647483907501,
+            "zm_velocity_m_s": -0.1762376103883767
+          },
+          {
+            "psic_relative_heading_deg": 0.19879449408758337,
+            "tetac_state_deg": -6.255683288781654,
+            "time_s": 2.8899999999999997,
+            "zm_position_m": -0.30850422524665433,
+            "zm_velocity_m_s": -0.23491445799837862
+          },
+          {
+            "psic_relative_heading_deg": 0.20141724586703472,
+            "tetac_state_deg": -7.553588854463036,
+            "time_s": 3.49,
+            "zm_position_m": -0.468485652293289,
+            "zm_velocity_m_s": -0.299298773677247
+          },
+          {
+            "psic_relative_heading_deg": 0.20337961657955414,
+            "tetac_state_deg": -8.657761620150664,
+            "time_s": 4.09,
+            "zm_position_m": -0.6687262120035911,
+            "zm_velocity_m_s": -0.36897298465486017
+          },
+          {
+            "psic_relative_heading_deg": 0.20414663486226411,
+            "tetac_state_deg": -9.608987846665604,
+            "time_s": 4.6899999999999995,
+            "zm_position_m": -0.9123546595952092,
+            "zm_velocity_m_s": -0.44400485533607537
+          },
+          {
+            "psic_relative_heading_deg": 0.20442194244709594,
+            "tetac_state_deg": -10.444257805162101,
+            "time_s": 5.29,
+            "zm_position_m": -1.2027824347295848,
+            "zm_velocity_m_s": -0.5252687209288709
+          },
+          {
+            "psic_relative_heading_deg": 0.2047415363110461,
+            "tetac_state_deg": -11.186865217144753,
+            "time_s": 5.89,
+            "zm_position_m": -1.544239802818936,
+            "zm_velocity_m_s": -0.6142972439130148
+          },
+          {
+            "psic_relative_heading_deg": 0.2048615800454541,
+            "tetac_state_deg": -11.849109073256686,
+            "time_s": 6.489999999999999,
+            "zm_position_m": -1.9414431122922338,
+            "zm_velocity_m_s": -0.710919774750252
+          },
+          {
+            "psic_relative_heading_deg": 0.20469842983932438,
+            "tetac_state_deg": -12.440229508371404,
+            "time_s": 7.09,
+            "zm_position_m": -2.3987684019472795,
+            "zm_velocity_m_s": -0.8143390325560915
+          },
+          {
+            "psic_relative_heading_deg": 0.2042343483405933,
+            "tetac_state_deg": -12.968980953286895,
+            "time_s": 7.6899999999999995,
+            "zm_position_m": -2.919518852700321,
+            "zm_velocity_m_s": -0.9221808847503183
+          },
+          {
+            "psic_relative_heading_deg": 0.20381175753816536,
+            "tetac_state_deg": -13.4432523005829,
+            "time_s": 8.29,
+            "zm_position_m": -3.506099189067811,
+            "zm_velocity_m_s": -1.0337888537000453
+          },
+          {
+            "psic_relative_heading_deg": 0.2053461154102306,
+            "tetac_state_deg": -13.872614805409409,
+            "time_s": 8.89,
+            "zm_position_m": -4.161480362810664,
+            "zm_velocity_m_s": -1.152807484839073
+          },
+          {
+            "psic_relative_heading_deg": 0.20797463261761184,
+            "tetac_state_deg": -14.26810358830441,
+            "time_s": 9.49,
+            "zm_position_m": -4.892649420545865,
+            "zm_velocity_m_s": -1.2873912778783136
+          },
+          {
+            "psic_relative_heading_deg": 0.20815159501639127,
+            "tetac_state_deg": -14.632299025640414,
+            "time_s": 10.09,
+            "zm_position_m": -5.708840683862718,
+            "zm_velocity_m_s": -1.4342174425263465
+          },
+          {
+            "psic_relative_heading_deg": 0.2089916059977346,
+            "tetac_state_deg": -14.96553195716447,
+            "time_s": 10.69,
+            "zm_position_m": -6.614851814314875,
+            "zm_velocity_m_s": -1.5874524327900303
+          },
+          {
+            "psic_relative_heading_deg": 0.20962347463487704,
+            "tetac_state_deg": -15.27306277462317,
+            "time_s": 11.29,
+            "zm_position_m": -7.615907276602684,
+            "zm_velocity_m_s": -1.7498597646635972
+          },
+          {
+            "psic_relative_heading_deg": 0.21043894355781936,
+            "tetac_state_deg": -15.557600769119873,
+            "time_s": 11.889999999999999,
+            "zm_position_m": -8.714919767784295,
+            "zm_velocity_m_s": -1.9143102266120593
+          },
+          {
+            "psic_relative_heading_deg": 0.21103131564062302,
+            "tetac_state_deg": -15.822554170042745,
+            "time_s": 12.49,
+            "zm_position_m": -9.913870336911486,
+            "zm_velocity_m_s": -2.0827125794521066
+          },
+          {
+            "psic_relative_heading_deg": 0.2117184331469893,
+            "tetac_state_deg": -16.0702395245007,
+            "time_s": 13.09,
+            "zm_position_m": -11.21500944933723,
+            "zm_velocity_m_s": -2.2554228195267285
+          },
+          {
+            "psic_relative_heading_deg": 0.2123807939858975,
+            "tetac_state_deg": -16.302453564171067,
+            "time_s": 13.69,
+            "zm_position_m": -12.621732898060145,
+            "zm_velocity_m_s": -2.434988447599153
+          },
+          {
+            "psic_relative_heading_deg": 0.2130031484058482,
+            "tetac_state_deg": -16.52056746715156,
+            "time_s": 14.29,
+            "zm_position_m": -14.138798868477807,
+            "zm_velocity_m_s": -2.622933248896402
+          },
+          {
+            "psic_relative_heading_deg": 0.21362260877637704,
+            "tetac_state_deg": -16.725833284338268,
+            "time_s": 14.889999999999999,
+            "zm_position_m": -15.770497401729926,
+            "zm_velocity_m_s": -2.8173513416066385
+          },
+          {
+            "psic_relative_heading_deg": 0.2142349138279599,
+            "tetac_state_deg": -16.919350326800455,
+            "time_s": 15.489999999999998,
+            "zm_position_m": -17.521260292641728,
+            "zm_velocity_m_s": -3.0199510381837626
+          },
+          {
+            "psic_relative_heading_deg": 0.2148336542906973,
+            "tetac_state_deg": -17.102028177094947,
+            "time_s": 16.09,
+            "zm_position_m": -19.396264898223535,
+            "zm_velocity_m_s": -3.2317699240655315
+          },
+          {
+            "psic_relative_heading_deg": 0.2154187386991492,
+            "tetac_state_deg": -17.274629740408802,
+            "time_s": 16.69,
+            "zm_position_m": -21.401447218356225,
+            "zm_velocity_m_s": -3.453588661965398
+          },
+          {
+            "psic_relative_heading_deg": 0.21599231015417203,
+            "tetac_state_deg": -17.437899954582363,
+            "time_s": 17.29,
+            "zm_position_m": -23.542268325801615,
+            "zm_velocity_m_s": -3.6840416495759314
+          },
+          {
+            "psic_relative_heading_deg": 0.21655535206016865,
+            "tetac_state_deg": -17.592526893058487,
+            "time_s": 17.89,
+            "zm_position_m": -25.824131577935077,
+            "zm_velocity_m_s": -3.9239423440683936
+          },
+          {
+            "psic_relative_heading_deg": 0.21710789603738045,
+            "tetac_state_deg": -17.73908521310552,
+            "time_s": 18.49,
+            "zm_position_m": -28.253342053355027,
+            "zm_velocity_m_s": -4.1754883806493694
+          },
+          {
+            "psic_relative_heading_deg": 0.2176487010868437,
+            "tetac_state_deg": -17.87805251760518,
+            "time_s": 19.09,
+            "zm_position_m": -30.83730232260541,
+            "zm_velocity_m_s": -4.439708684934317
+          },
+          {
+            "psic_relative_heading_deg": 0.21817385191321625,
+            "tetac_state_deg": -18.009892779630466,
+            "time_s": 19.689999999999998,
+            "zm_position_m": -33.583291278631805,
+            "zm_velocity_m_s": -4.715678420400138
+          },
+          {
+            "psic_relative_heading_deg": 0.21867472136318794,
+            "tetac_state_deg": -18.13502830823953,
+            "time_s": 20.29,
+            "zm_position_m": -36.49892964206265,
+            "zm_velocity_m_s": -5.005512092011884
+          },
+          {
+            "psic_relative_heading_deg": 0.21917276769556382,
+            "tetac_state_deg": -18.25382879986917,
+            "time_s": 20.89,
+            "zm_position_m": -39.5927400241917,
+            "zm_velocity_m_s": -5.309477412513388
+          },
+          {
+            "psic_relative_heading_deg": 0.21963820342379267,
+            "tetac_state_deg": -18.366688903642878,
+            "time_s": 21.49,
+            "zm_position_m": -42.87231590101692,
+            "zm_velocity_m_s": -5.624508399628553
+          },
+          {
+            "psic_relative_heading_deg": 0.22011360749917097,
+            "tetac_state_deg": -18.474007650186362,
+            "time_s": 22.09,
+            "zm_position_m": -46.34406824144844,
+            "zm_velocity_m_s": -5.948057545708366
+          },
+          {
+            "psic_relative_heading_deg": 0.2206613752374664,
+            "tetac_state_deg": -18.576446871537158,
+            "time_s": 22.689999999999998,
+            "zm_position_m": -50.005099403736494,
+            "zm_velocity_m_s": -6.248321068688938
+          },
+          {
+            "psic_relative_heading_deg": 0.22114992018906449,
+            "tetac_state_deg": -18.675406480789082,
+            "time_s": 23.29,
+            "zm_position_m": -53.81927294673187,
+            "zm_velocity_m_s": -6.430802817666972
+          },
+          {
+            "psic_relative_heading_deg": 0.2216200253425857,
+            "tetac_state_deg": -18.77355760099501,
+            "time_s": 23.89,
+            "zm_position_m": -57.68860023271736,
+            "zm_velocity_m_s": -6.446889449467449
+          },
+          {
+            "psic_relative_heading_deg": 0.22213404758701905,
+            "tetac_state_deg": -18.872458111272824,
+            "time_s": 24.49,
+            "zm_position_m": -61.552732827528416,
+            "zm_velocity_m_s": -6.434450688994616
+          },
+          {
+            "psic_relative_heading_deg": 0.22262456075390477,
+            "tetac_state_deg": -18.97213868459651,
+            "time_s": 25.09,
+            "zm_position_m": -65.4109001554616,
+            "zm_velocity_m_s": -6.42680777062003
+          },
+          {
+            "psic_relative_heading_deg": 0.22310358447378392,
+            "tetac_state_deg": -19.072527451543877,
+            "time_s": 25.689999999999998,
+            "zm_position_m": -69.26565143740027,
+            "zm_velocity_m_s": -6.422929292076901
+          },
+          {
+            "psic_relative_heading_deg": 0.22360652865928685,
+            "tetac_state_deg": -19.173576683572264,
+            "time_s": 26.29,
+            "zm_position_m": -73.11902708063644,
+            "zm_velocity_m_s": -6.422089830374944
+          },
+          {
+            "psic_relative_heading_deg": 0.22411148079798768,
+            "tetac_state_deg": -19.275252916306663,
+            "time_s": 26.89,
+            "zm_position_m": -76.97263033532454,
+            "zm_velocity_m_s": -6.42361459031838
+          },
+          {
+            "psic_relative_heading_deg": 0.22460004195549596,
+            "tetac_state_deg": -19.37752091230547,
+            "time_s": 27.49,
+            "zm_position_m": -80.82771605293783,
+            "zm_velocity_m_s": -6.426995614033558
+          },
+          {
+            "psic_relative_heading_deg": 0.22508669248808416,
+            "tetac_state_deg": -19.480347624339004,
+            "time_s": 28.09,
+            "zm_position_m": -84.68537764511075,
+            "zm_velocity_m_s": -6.432128824665597
+          },
+          {
+            "psic_relative_heading_deg": 0.22558533339761994,
+            "tetac_state_deg": -19.58371036085321,
+            "time_s": 28.689999999999998,
+            "zm_position_m": -88.54654922667123,
+            "zm_velocity_m_s": -6.438647886463059
+          },
+          {
+            "psic_relative_heading_deg": 0.22609073436590402,
+            "tetac_state_deg": -19.687593265691298,
+            "time_s": 29.29,
+            "zm_position_m": -92.41197990900946,
+            "zm_velocity_m_s": -6.446295776056559
+          },
+          {
+            "psic_relative_heading_deg": 0.22659141853322168,
+            "tetac_state_deg": -19.791979799040092,
+            "time_s": 29.889999999999997,
+            "zm_position_m": -96.28229725589335,
+            "zm_velocity_m_s": -6.454909523025776
+          },
+          {
+            "psic_relative_heading_deg": 0.2270840395124732,
+            "tetac_state_deg": -19.896852336914954,
+            "time_s": 30.49,
+            "zm_position_m": -100.1580317338703,
+            "zm_velocity_m_s": -6.464315784895007
+          },
+          {
+            "psic_relative_heading_deg": 0.22757375065804608,
+            "tetac_state_deg": -20.002196573571716,
+            "time_s": 31.09,
+            "zm_position_m": -104.03959109653442,
+            "zm_velocity_m_s": -6.474305713393505
+          },
+          {
+            "psic_relative_heading_deg": 0.22806690505029062,
+            "tetac_state_deg": -20.10800276543466,
+            "time_s": 31.689999999999998,
+            "zm_position_m": -107.92729966806473,
+            "zm_velocity_m_s": -6.484802239638611
+          },
+          {
+            "psic_relative_heading_deg": 0.2285658028525671,
+            "tetac_state_deg": -20.214264031794944,
+            "time_s": 32.29,
+            "zm_position_m": -111.82144383941159,
+            "zm_velocity_m_s": -6.495747776507301
+          },
+          {
+            "psic_relative_heading_deg": 0.229068458871362,
+            "tetac_state_deg": -20.32097454927633,
+            "time_s": 32.89,
+            "zm_position_m": -115.72227393699359,
+            "zm_velocity_m_s": -6.507078334450853
+          },
+          {
+            "psic_relative_heading_deg": 0.22957123234115337,
+            "tetac_state_deg": -20.42812830626187,
+            "time_s": 33.49,
+            "zm_position_m": -119.63000172350621,
+            "zm_velocity_m_s": -6.5187279671101805
+          },
+          {
+            "psic_relative_heading_deg": 0.2300714453760697,
+            "tetac_state_deg": -20.535718974174035,
+            "time_s": 34.09,
+            "zm_position_m": -123.54479796182386,
+            "zm_velocity_m_s": -6.530630446724103
+          },
+          {
+            "psic_relative_heading_deg": 0.23056822071550973,
+            "tetac_state_deg": -20.643740321399964,
+            "time_s": 34.690000000000005,
+            "zm_position_m": -127.46679796838362,
+            "zm_velocity_m_s": -6.542728930304406
+          },
+          {
+            "psic_relative_heading_deg": 0.23106232930834156,
+            "tetac_state_deg": -20.752187175429597,
+            "time_s": 35.29,
+            "zm_position_m": -131.3960931373531,
+            "zm_velocity_m_s": -6.554935499417184
+          },
+          {
+            "psic_relative_heading_deg": 0.23155545661125929,
+            "tetac_state_deg": -20.86105588399612,
+            "time_s": 35.89,
+            "zm_position_m": -135.33273545273914,
+            "zm_velocity_m_s": -6.567216347831277
+          },
+          {
+            "psic_relative_heading_deg": 0.2320493141143989,
+            "tetac_state_deg": -20.970343827723344,
+            "time_s": 36.49,
+            "zm_position_m": -139.27676403271107,
+            "zm_velocity_m_s": -6.579553117588716
+          },
+          {
+            "psic_relative_heading_deg": 0.23254501353990098,
+            "tetac_state_deg": -21.08004929578201,
+            "time_s": 37.09,
+            "zm_position_m": -143.22820643776504,
+            "zm_velocity_m_s": -6.591925859748585
+          },
+          {
+            "psic_relative_heading_deg": 0.23304284700346414,
+            "tetac_state_deg": -21.19017123516396,
+            "time_s": 37.690000000000005,
+            "zm_position_m": -147.18707748354063,
+            "zm_velocity_m_s": -6.604306253725554
+          },
+          {
+            "psic_relative_heading_deg": 0.23354240237791857,
+            "tetac_state_deg": -21.300709466459878,
+            "time_s": 38.29,
+            "zm_position_m": -151.1533600016519,
+            "zm_velocity_m_s": -6.616623418241943
+          },
+          {
+            "psic_relative_heading_deg": 0.2340428536229808,
+            "tetac_state_deg": -21.41166425277188,
+            "time_s": 38.89,
+            "zm_position_m": -155.12701167076193,
+            "zm_velocity_m_s": -6.628870886588402
+          },
+          {
+            "psic_relative_heading_deg": 0.2345432765171657,
+            "tetac_state_deg": -21.52303544160209,
+            "time_s": 39.49,
+            "zm_position_m": -159.10799147770376,
+            "zm_velocity_m_s": -6.6410503474961615
+          },
+          {
+            "psic_relative_heading_deg": 0.23504289015185897,
+            "tetac_state_deg": -21.634822509319086,
+            "time_s": 40.09,
+            "zm_position_m": -163.09625798282832,
+            "zm_velocity_m_s": -6.653159268140371
+          },
+          {
+            "psic_relative_heading_deg": 0.2355411880156537,
+            "tetac_state_deg": -21.747024692369173,
+            "time_s": 40.690000000000005,
+            "zm_position_m": -167.09176749325525,
+            "zm_velocity_m_s": -6.665192637726705
+          },
+          {
+            "psic_relative_heading_deg": 0.2360379684104,
+            "tetac_state_deg": -21.85964114563149,
+            "time_s": 41.29,
+            "zm_position_m": -171.09447269659722,
+            "zm_velocity_m_s": -6.677143712791121
+          },
+          {
+            "psic_relative_heading_deg": 0.2365332931128578,
+            "tetac_state_deg": -21.97267107996385,
+            "time_s": 41.89,
+            "zm_position_m": -175.104322128469,
+            "zm_velocity_m_s": -6.689005431169903
+          },
+          {
+            "psic_relative_heading_deg": 0.23702740626643962,
+            "tetac_state_deg": -22.08611388265417,
+            "time_s": 42.49,
+            "zm_position_m": -179.12125944976833,
+            "zm_velocity_m_s": -6.700768243992002
+          },
+          {
+            "psic_relative_heading_deg": 0.23752063487878358,
+            "tetac_state_deg": -22.19996920686173,
+            "time_s": 43.09,
+            "zm_position_m": -183.1452225045814,
+            "zm_velocity_m_s": -6.712423466703854
+          },
+          {
+            "psic_relative_heading_deg": 0.23801332467823902,
+            "tetac_state_deg": -22.314236957973183,
+            "time_s": 43.690000000000005,
+            "zm_position_m": -187.1761447830504,
+            "zm_velocity_m_s": -6.723964611276756
+          },
+          {
+            "psic_relative_heading_deg": 0.2385057910955292,
+            "tetac_state_deg": -22.42891728164396,
+            "time_s": 44.29,
+            "zm_position_m": -191.2139559704665,
+            "zm_velocity_m_s": -6.735385489163377
+          },
+          {
+            "psic_relative_heading_deg": 0.2389982867600881,
+            "tetac_state_deg": -22.544010542724067,
+            "time_s": 44.89,
+            "zm_position_m": -195.2585821375651,
+            "zm_velocity_m_s": -6.746680191189057
+          },
+          {
+            "psic_relative_heading_deg": 0.2394909793801733,
+            "tetac_state_deg": -22.659517302524318,
+            "time_s": 45.49,
+            "zm_position_m": -199.30994555045618,
+            "zm_velocity_m_s": -6.757841905478244
+          },
+          {
+            "psic_relative_heading_deg": 0.2399847357559066,
+            "tetac_state_deg": -22.775332124745972,
+            "time_s": 46.09,
+            "zm_position_m": -203.37168359752104,
+            "zm_velocity_m_s": -6.779156399272324
+          },
+          {
+            "psic_relative_heading_deg": 0.24048237936910855,
+            "tetac_state_deg": -22.891493882220495,
+            "time_s": 46.690000000000005,
+            "zm_position_m": -207.4423968022602,
+            "zm_velocity_m_s": -6.789867212065587
+          },
+          {
+            "psic_relative_heading_deg": 0.24098335081151204,
+            "tetac_state_deg": -23.00807618066578,
+            "time_s": 47.29,
+            "zm_position_m": -211.5194991593271,
+            "zm_velocity_m_s": -6.800452569678214
+          },
+          {
+            "psic_relative_heading_deg": 0.2414864509738217,
+            "tetac_state_deg": -23.125080704386445,
+            "time_s": 47.89,
+            "zm_position_m": -215.60291360256088,
+            "zm_velocity_m_s": -6.81090656364222
+          },
+          {
+            "psic_relative_heading_deg": 0.24199041266138174,
+            "tetac_state_deg": -23.242508687694677,
+            "time_s": 48.49,
+            "zm_position_m": -219.6925596795918,
+            "zm_velocity_m_s": -6.821223841357664
+          },
+          {
+            "psic_relative_heading_deg": 0.2424940864110605,
+            "tetac_state_deg": -23.360360916670583,
+            "time_s": 49.09,
+            "zm_position_m": -223.7883538874412,
+            "zm_velocity_m_s": -6.831399546429907
+          },
+          {
+            "psic_relative_heading_deg": 0.24299654929106726,
+            "tetac_state_deg": -23.478637796601443,
+            "time_s": 49.690000000000005,
+            "zm_position_m": -227.89020993882514,
+            "zm_velocity_m_s": -6.841429252808894
+          },
+          {
+            "psic_relative_heading_deg": 0.24349714776589398,
+            "tetac_state_deg": -23.597339454443027,
+            "time_s": 50.29,
+            "zm_position_m": -231.99803895813238,
+            "zm_velocity_m_s": -6.8513088056738525
+          },
+          {
+            "psic_relative_heading_deg": 0.24399549247940444,
+            "tetac_state_deg": -23.716465848317334,
+            "time_s": 50.89,
+            "zm_position_m": -236.11174972533627,
+            "zm_velocity_m_s": -6.861034369767367
+          },
+          {
+            "psic_relative_heading_deg": 0.24449142198688778,
+            "tetac_state_deg": -23.836016877624353,
+            "time_s": 51.49,
+            "zm_position_m": -240.23124859669042,
+            "zm_velocity_m_s": -6.870601969285758
+          },
+          {
+            "psic_relative_heading_deg": 0.24498495599955242,
+            "tetac_state_deg": -23.955992459536365,
+            "time_s": 52.09,
+            "zm_position_m": -244.3564399616589,
+            "zm_velocity_m_s": -6.880008963631099
+          },
+          {
+            "psic_relative_heading_deg": 0.24547624725703823,
+            "tetac_state_deg": -24.076392583498247,
+            "time_s": 52.690000000000005,
+            "zm_position_m": -248.48722676038597,
+            "zm_velocity_m_s": -6.889253010923653
+          },
+          {
+            "psic_relative_heading_deg": 0.24596553437587557,
+            "tetac_state_deg": -24.197217358189523,
+            "time_s": 53.29,
+            "zm_position_m": -252.62351054551618,
+            "zm_velocity_m_s": -6.898331898683068
+          },
+          {
+            "psic_relative_heading_deg": 0.24645310134722248,
+            "tetac_state_deg": -24.318467037267833,
+            "time_s": 53.89,
+            "zm_position_m": -256.76519161420583,
+            "zm_velocity_m_s": -6.907243648661961
+          },
+          {
+            "psic_relative_heading_deg": 0.2469392452511023,
+            "tetac_state_deg": -24.44014202939239,
+            "time_s": 54.49,
+            "zm_position_m": -260.9121691305736,
+            "zm_velocity_m_s": -6.91598644601811
+          },
+          {
+            "psic_relative_heading_deg": 0.24742425242210334,
+            "tetac_state_deg": -24.562242896435716,
+            "time_s": 55.09,
+            "zm_position_m": -265.064341226891,
+            "zm_velocity_m_s": -6.924558660977937
+          },
+          {
+            "psic_relative_heading_deg": 0.24790838233540588,
+            "tetac_state_deg": -24.68477034273192,
+            "time_s": 55.690000000000005,
+            "zm_position_m": -269.22160510582034,
+            "zm_velocity_m_s": -6.9329587953481
+          },
+          {
+            "psic_relative_heading_deg": 0.2483918586955358,
+            "tetac_state_deg": -24.807725200434284,
+            "time_s": 56.29,
+            "zm_position_m": -273.38385708161513,
+            "zm_velocity_m_s": -6.941185438462412
+          },
+          {
+            "psic_relative_heading_deg": 0.24887486471342077,
+            "tetac_state_deg": -24.931108409480863,
+            "time_s": 56.89,
+            "zm_position_m": -277.5509926998202,
+            "zm_velocity_m_s": -6.949237412972366
+          },
+          {
+            "psic_relative_heading_deg": 0.24935754238460575,
+            "tetac_state_deg": -25.054920997207955,
+            "time_s": 57.49,
+            "zm_position_m": -281.7229068177876,
+            "zm_velocity_m_s": -6.957113599562717
+          },
+          {
+            "psic_relative_heading_deg": 0.2498399947130013,
+            "tetac_state_deg": -25.17916405907992,
+            "time_s": 58.09,
+            "zm_position_m": -285.8994936565323,
+            "zm_velocity_m_s": -6.964812986626725
+          },
+          {
+            "psic_relative_heading_deg": 0.2503222894682457,
+            "tetac_state_deg": -25.30383874045287,
+            "time_s": 58.69,
+            "zm_position_m": -290.08064685782665,
+            "zm_velocity_m_s": -6.9723346583946295
+          },
+          {
+            "psic_relative_heading_deg": 0.25080446370344217,
+            "tetac_state_deg": -25.428946220085958,
+            "time_s": 59.29,
+            "zm_position_m": -294.2662595402617,
+            "zm_velocity_m_s": -6.979677792182088
+          },
+          {
+            "psic_relative_heading_deg": 0.25128652845029936,
+            "tetac_state_deg": -25.554487695687033,
+            "time_s": 59.89,
+            "zm_position_m": -298.45622435289624,
+            "zm_velocity_m_s": -6.986841646734206
+          },
+          {
+            "psic_relative_heading_deg": 0.25176847336202485,
+            "tetac_state_deg": -25.68046437161335,
+            "time_s": 60.49,
+            "zm_position_m": -302.65043352298017,
+            "zm_velocity_m_s": -6.993825543905018
+          },
+          {
+            "psic_relative_heading_deg": 0.2522502713763198,
+            "tetac_state_deg": -25.80687744900454,
+            "time_s": 61.09,
+            "zm_position_m": -306.84877889169366,
+            "zm_velocity_m_s": -7.00062887860679
+          },
+          {
+            "psic_relative_heading_deg": 0.25273188242210587,
+            "tetac_state_deg": -25.933728117478296,
+            "time_s": 61.69,
+            "zm_position_m": -311.0511519577667,
+            "zm_velocity_m_s": -7.007251113221514
+          },
+          {
+            "psic_relative_heading_deg": 0.2532132570059817,
+            "tetac_state_deg": -26.061017548739578,
+            "time_s": 62.29,
+            "zm_position_m": -315.2574439096534,
+            "zm_velocity_m_s": -7.013691756489834
+          },
+          {
+            "psic_relative_heading_deg": 0.2536943390315979,
+            "tetac_state_deg": -26.188746891618308,
+            "time_s": 62.89,
+            "zm_position_m": -319.4675456590121,
+            "zm_velocity_m_s": -7.019950371110099
+          },
+          {
+            "psic_relative_heading_deg": 0.25417506817104474,
+            "tetac_state_deg": -26.31691726841186,
+            "time_s": 63.49,
+            "zm_position_m": -323.68134786849987,
+            "zm_velocity_m_s": -7.02602655961698
+          },
+          {
+            "psic_relative_heading_deg": 0.2546553817088689,
+            "tetac_state_deg": -26.445529772290623,
+            "time_s": 64.09,
+            "zm_position_m": -327.8987409762485,
+            "zm_velocity_m_s": -7.031919975794835
+          },
+          {
+            "psic_relative_heading_deg": 0.2551352164092294,
+            "tetac_state_deg": -26.57458546542269,
+            "time_s": 64.69,
+            "zm_position_m": -332.1196152218581,
+            "zm_velocity_m_s": -7.03763030548032
+          },
+          {
+            "psic_relative_heading_deg": 0.25561450939667824,
+            "tetac_state_deg": -26.704085377818018,
+            "time_s": 65.29,
+            "zm_position_m": -336.34386067383457,
+            "zm_velocity_m_s": -7.0431572929518325
+          },
+          {
+            "psic_relative_heading_deg": 0.2560931983958641,
+            "tetac_state_deg": -26.83403050625637,
+            "time_s": 65.89,
+            "zm_position_m": -340.5713672572201,
+            "zm_velocity_m_s": -7.048500703694913
+          },
+          {
+            "psic_relative_heading_deg": 0.2565712232397238,
+            "tetac_state_deg": -26.964421814319522,
+            "time_s": 66.49,
+            "zm_position_m": -344.80202476154955,
+            "zm_velocity_m_s": -7.053660330208572
+          },
+          {
+            "psic_relative_heading_deg": 0.2570485260728278,
+            "tetac_state_deg": -27.095260232435486,
+            "time_s": 67.09,
+            "zm_position_m": -349.0357228607645,
+            "zm_velocity_m_s": -7.058635992502559
+          },
+          {
+            "psic_relative_heading_deg": 0.25752505160102934,
+            "tetac_state_deg": -27.226546658206153,
+            "time_s": 67.69,
+            "zm_position_m": -353.27235112910057,
+            "zm_velocity_m_s": -7.06342754876448
+          },
+          {
+            "psic_relative_heading_deg": 0.25800074001962076,
+            "tetac_state_deg": -27.358281954384154,
+            "time_s": 68.29,
+            "zm_position_m": -357.51179909208804,
+            "zm_velocity_m_s": -7.068034959498505
+          },
+          {
+            "psic_relative_heading_deg": 0.2584755286897097,
+            "tetac_state_deg": -27.490466945681277,
+            "time_s": 68.89,
+            "zm_position_m": -361.7539562236234,
+            "zm_velocity_m_s": -7.072458085375729
+          },
+          {
+            "psic_relative_heading_deg": 0.2589493611174866,
+            "tetac_state_deg": -27.623102420731737,
+            "time_s": 69.49,
+            "zm_position_m": -365.998711910157,
+            "zm_velocity_m_s": -7.0766967901727185
+          },
+          {
+            "psic_relative_heading_deg": 0.25942218686795193,
+            "tetac_state_deg": -27.756189134286167,
+            "time_s": 70.09,
+            "zm_position_m": -370.24595546555065,
+            "zm_velocity_m_s": -7.080750965473044
+          },
+          {
+            "psic_relative_heading_deg": 0.259893961019338,
+            "tetac_state_deg": -27.88972780919636,
+            "time_s": 70.69,
+            "zm_position_m": -374.4955761457095,
+            "zm_velocity_m_s": -7.084620526493836
+          },
+          {
+            "psic_relative_heading_deg": 0.26036464370540946,
+            "tetac_state_deg": -28.02371913823774,
+            "time_s": 71.29,
+            "zm_position_m": -378.74746316118035,
+            "zm_velocity_m_s": -7.088305407040025
+          },
+          {
+            "psic_relative_heading_deg": 0.26083419961106086,
+            "tetac_state_deg": -28.158163785783337,
+            "time_s": 71.89,
+            "zm_position_m": -383.00150568816025,
+            "zm_velocity_m_s": -7.091805558182955
+          },
+          {
+            "psic_relative_heading_deg": 0.26130259749972423,
+            "tetac_state_deg": -28.293062389304758,
+            "time_s": 72.49,
+            "zm_position_m": -387.2575928781371,
+            "zm_velocity_m_s": -7.095120945616031
+          },
+          {
+            "psic_relative_heading_deg": 0.2617698098490313,
+            "tetac_state_deg": -28.428415560749258,
+            "time_s": 73.09,
+            "zm_position_m": -391.5156138659331,
+            "zm_velocity_m_s": -7.098251548032067
+          },
+          {
+            "psic_relative_heading_deg": 0.26223581253705874,
+            "tetac_state_deg": -28.56422388779348,
+            "time_s": 73.69,
+            "zm_position_m": -395.7754577762571,
+            "zm_velocity_m_s": -7.10119735334024
+          },
+          {
+            "psic_relative_heading_deg": 0.26270058427680576,
+            "tetac_state_deg": -28.700487934942018,
+            "time_s": 74.29,
+            "zm_position_m": -400.0370137306054,
+            "zm_velocity_m_s": -7.103958361662762
+          },
+          {
+            "psic_relative_heading_deg": 0.2631641065745956,
+            "tetac_state_deg": -28.837208244462328,
+            "time_s": 74.89,
+            "zm_position_m": -404.30017085113286,
+            "zm_velocity_m_s": -7.106534574919465
+          },
+          {
+            "psic_relative_heading_deg": 0.2636263636737738,
+            "tetac_state_deg": -28.97438533753796,
+            "time_s": 75.49,
+            "zm_position_m": -408.56481826472736,
+            "zm_velocity_m_s": -7.108926010865957
+          },
+          {
+            "psic_relative_heading_deg": 0.2640873395496913,
+            "tetac_state_deg": -29.11201971426536,
+            "time_s": 76.09,
+            "zm_position_m": -412.83084511466586,
+            "zm_velocity_m_s": -7.1111326990674115
+          },
+          {
+            "psic_relative_heading_deg": 0.26454701971127076,
+            "tetac_state_deg": -29.250111853621608,
+            "time_s": 76.69,
+            "zm_position_m": -417.0981405573766,
+            "zm_velocity_m_s": -7.1131546565302415
+          },
+          {
+            "psic_relative_heading_deg": 0.2650053926496182,
+            "tetac_state_deg": -29.388662214587214,
+            "time_s": 77.29,
+            "zm_position_m": -421.3665937602418,
+            "zm_velocity_m_s": -7.114991903326882
+          },
+          {
+            "psic_relative_heading_deg": 0.2654624499733271,
+            "tetac_state_deg": -29.527671237415973,
+            "time_s": 77.89,
+            "zm_position_m": -425.6360939046572,
+            "zm_velocity_m_s": -7.116644466944649
+          },
+          {
+            "psic_relative_heading_deg": 0.2659181853891994,
+            "tetac_state_deg": -29.66713934462999,
+            "time_s": 78.49,
+            "zm_position_m": -429.9065301907249,
+            "zm_velocity_m_s": -7.118112381504716
+          },
+          {
+            "psic_relative_heading_deg": 0.26637259416777104,
+            "tetac_state_deg": -29.807066941648802,
+            "time_s": 79.09,
+            "zm_position_m": -434.17779184038227,
+            "zm_velocity_m_s": -7.119395685402196
+          },
+          {
+            "psic_relative_heading_deg": 0.2668256731618564,
+            "tetac_state_deg": -29.947454417341397,
+            "time_s": 79.69,
+            "zm_position_m": -438.4497680985951,
+            "zm_velocity_m_s": -7.120494416687848
+          }
+        ],
+        "sha256": "a274bfbd18096b7aa33baf4e88f8235047d788f775ef4d948df5a2a6449b8b1a"
+      }
+    },
+    {
+      "continuous_substep_dt_s": 0.005,
+      "outer_dt_s": 0.01,
+      "rk4_continuous_substeps": 2,
+      "run": {
+        "authority": {
+          "max_commanded_fin_abs_rad": 0.0,
+          "max_history_actual_fin_abs_rad": 0.0,
+          "max_trace_actual_fin_abs_rad": 0.0,
+          "overall_pass": true
+        },
+        "events": [
+          {
+            "event": "phase:2",
+            "time_s": 0.01
+          },
+          {
+            "event": "stage:0",
+            "time_s": 0.01
+          },
+          {
+            "event": "phase:3",
+            "time_s": 0.05
+          },
+          {
+            "event": "phase:4",
+            "time_s": 0.060000000000000005
+          },
+          {
+            "event": "phase:5",
+            "time_s": 23.760000000000915
+          },
+          {
+            "event": "phase:6",
+            "time_s": 23.770000000000916
+          },
+          {
+            "event": "phase:7",
+            "time_s": 33.11000000000198
+          },
+          {
+            "event": "stage:1",
+            "time_s": 45.71999999999947
+          },
+          {
+            "event": "phase:8",
+            "time_s": 68.9999999999984
+          }
+        ],
+        "history_sha256": "4894ab69fb6c5e9e16092ed2825074e65e13073dd66e502159977acaf02fbe55",
+        "launcher": {
+          "exit_velocity_mps": 22.338428356314374,
+          "initial_dispersion_cep_m": 0.5,
+          "release_time_s": 0.49000000000000027,
+          "tip_off_omega_rad_s": 0.0820057969531734
+        },
+        "numerical_protocol": {
+          "continuous_substep_dt_s": 0.005,
+          "outer_dt_s": 0.01,
+          "rk4_continuous_substeps": 2
+        },
+        "request_sha256": "99c2b042f9191d4eeb6574feca5ae35dc6d9c6a2325ac02e179a6f7a69eaeb94"
+      },
+      "tables": {
+        "history_first_time_s": 0.01,
+        "history_last_time_s": 80.00000000000402,
+        "history_samples": 8000,
+        "maximum_sample_node_offset_s": 4.121147867408581e-12,
+        "rows": [
+          {
+            "psic_relative_heading_deg": 0.19652823742304354,
+            "tetac_state_deg": -0.45983097915087295,
+            "time_s": 1.09,
+            "zm_position_m": -0.037010961380690155,
+            "zm_velocity_m_s": -0.07420337876893868
+          },
+          {
+            "psic_relative_heading_deg": 0.19604342651066736,
+            "tetac_state_deg": -2.8657915558810605,
+            "time_s": 1.69,
+            "zm_position_m": -0.09595540583088713,
+            "zm_velocity_m_s": -0.12292935579417552
+          },
+          {
+            "psic_relative_heading_deg": 0.1967607297200689,
+            "tetac_state_deg": -4.720497510394387,
+            "time_s": 2.29,
+            "zm_position_m": -0.18545645100410013,
+            "zm_velocity_m_s": -0.17623757223194403
+          },
+          {
+            "psic_relative_heading_deg": 0.19879449912506458,
+            "tetac_state_deg": -6.255684076885327,
+            "time_s": 2.8899999999999997,
+            "zm_position_m": -0.3085041784817868,
+            "zm_velocity_m_s": -0.23491441984528905
+          },
+          {
+            "psic_relative_heading_deg": 0.20141724926943597,
+            "tetac_state_deg": -7.5535898593190325,
+            "time_s": 3.49,
+            "zm_position_m": -0.46848558288907327,
+            "zm_velocity_m_s": -0.2992987365801554
+          },
+          {
+            "psic_relative_heading_deg": 0.203379617736931,
+            "tetac_state_deg": -8.657762813222158,
+            "time_s": 4.09,
+            "zm_position_m": -0.6687261195634164,
+            "zm_velocity_m_s": -0.3689729322068729
+          },
+          {
+            "psic_relative_heading_deg": 0.2041466344037318,
+            "tetac_state_deg": -9.608989229749483,
+            "time_s": 4.6899999999999995,
+            "zm_position_m": -0.9123545364376042,
+            "zm_velocity_m_s": -0.4440048053361991
+          },
+          {
+            "psic_relative_heading_deg": 0.20442194287547197,
+            "tetac_state_deg": -10.444259334803341,
+            "time_s": 5.29,
+            "zm_position_m": -1.2027822822560665,
+            "zm_velocity_m_s": -0.5252686732459182
+          },
+          {
+            "psic_relative_heading_deg": 0.20474153877477028,
+            "tetac_state_deg": -11.186866906898029,
+            "time_s": 5.89,
+            "zm_position_m": -1.5442395997668825,
+            "zm_velocity_m_s": -0.6142971507401995
+          },
+          {
+            "psic_relative_heading_deg": 0.20486158451431905,
+            "tetac_state_deg": -11.849110897663008,
+            "time_s": 6.489999999999999,
+            "zm_position_m": -1.9414428549203535,
+            "zm_velocity_m_s": -0.7109196872112449
+          },
+          {
+            "psic_relative_heading_deg": 0.20469843720144038,
+            "tetac_state_deg": -12.440231397746851,
+            "time_s": 7.09,
+            "zm_position_m": -2.3987681305528383,
+            "zm_velocity_m_s": -0.8143390155266843
+          },
+          {
+            "psic_relative_heading_deg": 0.20423435845403656,
+            "tetac_state_deg": -12.968982907413965,
+            "time_s": 7.6899999999999995,
+            "zm_position_m": -2.9195185669360626,
+            "zm_velocity_m_s": -0.9221808543815087
+          },
+          {
+            "psic_relative_heading_deg": 0.20381175919597128,
+            "tetac_state_deg": -13.44325430319622,
+            "time_s": 8.29,
+            "zm_position_m": -3.506098893823321,
+            "zm_velocity_m_s": -1.0337889220008947
+          },
+          {
+            "psic_relative_heading_deg": 0.20534611321349833,
+            "tetac_state_deg": -13.87261680489781,
+            "time_s": 8.89,
+            "zm_position_m": -4.161480096439334,
+            "zm_velocity_m_s": -1.1528074200982275
+          },
+          {
+            "psic_relative_heading_deg": 0.20797463796674387,
+            "tetac_state_deg": -14.268105630390371,
+            "time_s": 9.49,
+            "zm_position_m": -4.892649111649803,
+            "zm_velocity_m_s": -1.2873911249522223
+          },
+          {
+            "psic_relative_heading_deg": 0.20815159665230323,
+            "tetac_state_deg": -14.632301131187406,
+            "time_s": 10.09,
+            "zm_position_m": -5.708840275587136,
+            "zm_velocity_m_s": -1.4342171707358773
+          },
+          {
+            "psic_relative_heading_deg": 0.20899160945616038,
+            "tetac_state_deg": -14.965534138130797,
+            "time_s": 10.69,
+            "zm_position_m": -6.614851249516164,
+            "zm_velocity_m_s": -1.587452200347542
+          },
+          {
+            "psic_relative_heading_deg": 0.20962347799875847,
+            "tetac_state_deg": -15.273065012239845,
+            "time_s": 11.29,
+            "zm_position_m": -7.615906585495509,
+            "zm_velocity_m_s": -1.7498595771956786
+          },
+          {
+            "psic_relative_heading_deg": 0.21043894658776396,
+            "tetac_state_deg": -15.557603067293968,
+            "time_s": 11.889999999999999,
+            "zm_position_m": -8.71491891009191,
+            "zm_velocity_m_s": -1.9143099164388104
+          },
+          {
+            "psic_relative_heading_deg": 0.21103131869401137,
+            "tetac_state_deg": -15.82255651527186,
+            "time_s": 12.49,
+            "zm_position_m": -9.913869338889072,
+            "zm_velocity_m_s": -2.082712418460943
+          },
+          {
+            "psic_relative_heading_deg": 0.21171843601148024,
+            "tetac_state_deg": -16.070241914687017,
+            "time_s": 13.09,
+            "zm_position_m": -11.215008292347648,
+            "zm_velocity_m_s": -2.2554223970974476
+          },
+          {
+            "psic_relative_heading_deg": 0.2123807968680034,
+            "tetac_state_deg": -16.302456008461032,
+            "time_s": 13.69,
+            "zm_position_m": -12.62173150149897,
+            "zm_velocity_m_s": -2.434988073817408
+          },
+          {
+            "psic_relative_heading_deg": 0.21300315140799492,
+            "tetac_state_deg": -16.52056996310229,
+            "time_s": 14.29,
+            "zm_position_m": -14.138797207357129,
+            "zm_velocity_m_s": -2.622932877687333
+          },
+          {
+            "psic_relative_heading_deg": 0.21362261170038552,
+            "tetac_state_deg": -16.725835812448793,
+            "time_s": 14.889999999999999,
+            "zm_position_m": -15.770495591289773,
+            "zm_velocity_m_s": -2.8173511874857695
+          },
+          {
+            "psic_relative_heading_deg": 0.21423491670877687,
+            "tetac_state_deg": -16.91935288023101,
+            "time_s": 15.489999999999998,
+            "zm_position_m": -17.521258366074107,
+            "zm_velocity_m_s": -3.019950821613861
+          },
+          {
+            "psic_relative_heading_deg": 0.2148336571311458,
+            "tetac_state_deg": -17.102030761018305,
+            "time_s": 16.09,
+            "zm_position_m": -19.396262778943765,
+            "zm_velocity_m_s": -3.231769590427689
+          },
+          {
+            "psic_relative_heading_deg": 0.21541874152771703,
+            "tetac_state_deg": -17.27463235383624,
+            "time_s": 16.69,
+            "zm_position_m": -21.40144488704709,
+            "zm_velocity_m_s": -3.4535883111605585
+          },
+          {
+            "psic_relative_heading_deg": 0.2159923129465099,
+            "tetac_state_deg": -17.437902596115173,
+            "time_s": 17.29,
+            "zm_position_m": -23.54226576507881,
+            "zm_velocity_m_s": -3.684041217225058
+          },
+          {
+            "psic_relative_heading_deg": 0.21655535482106317,
+            "tetac_state_deg": -17.59252956070566,
+            "time_s": 17.89,
+            "zm_position_m": -25.824128781959644,
+            "zm_velocity_m_s": -3.9239420200868267
+          },
+          {
+            "psic_relative_heading_deg": 0.21710789874806194,
+            "tetac_state_deg": -17.739087902550153,
+            "time_s": 18.49,
+            "zm_position_m": -28.253339055660945,
+            "zm_velocity_m_s": -4.1754880245757136
+          },
+          {
+            "psic_relative_heading_deg": 0.2176487037742725,
+            "tetac_state_deg": -17.87805522813798,
+            "time_s": 19.09,
+            "zm_position_m": -30.83729910307602,
+            "zm_velocity_m_s": -4.43970834063299
+          },
+          {
+            "psic_relative_heading_deg": 0.2181738545990465,
+            "tetac_state_deg": -18.009895508351775,
+            "time_s": 19.689999999999998,
+            "zm_position_m": -33.58328786176344,
+            "zm_velocity_m_s": -4.715678102124912
+          },
+          {
+            "psic_relative_heading_deg": 0.21867472403466331,
+            "tetac_state_deg": -18.13503105289717,
+            "time_s": 20.29,
+            "zm_position_m": -36.49892604719207,
+            "zm_velocity_m_s": -5.00551179185004
+          },
+          {
+            "psic_relative_heading_deg": 0.21917277075973482,
+            "tetac_state_deg": -18.253831561202198,
+            "time_s": 20.89,
+            "zm_position_m": -39.59273618967882,
+            "zm_velocity_m_s": -5.309475988420786
+          },
+          {
+            "psic_relative_heading_deg": 0.21963820605074424,
+            "tetac_state_deg": -18.36669173984075,
+            "time_s": 21.49,
+            "zm_position_m": -42.872310061418375,
+            "zm_velocity_m_s": -5.624503351945805
+          },
+          {
+            "psic_relative_heading_deg": 0.22011360829077467,
+            "tetac_state_deg": -18.474010585466427,
+            "time_s": 22.09,
+            "zm_position_m": -46.34405938247528,
+            "zm_velocity_m_s": -5.948052506865679
+          },
+          {
+            "psic_relative_heading_deg": 0.22066137747958514,
+            "tetac_state_deg": -18.57644989641514,
+            "time_s": 22.689999999999998,
+            "zm_position_m": -50.005087557008665,
+            "zm_velocity_m_s": -6.248316091022957
+          },
+          {
+            "psic_relative_heading_deg": 0.2211499221642389,
+            "tetac_state_deg": -18.67540958985908,
+            "time_s": 23.29,
+            "zm_position_m": -53.81925810681241,
+            "zm_velocity_m_s": -6.430797830845449
+          },
+          {
+            "psic_relative_heading_deg": 0.22162002550651042,
+            "tetac_state_deg": -18.773560093998622,
+            "time_s": 23.89,
+            "zm_position_m": -57.68860935813518,
+            "zm_velocity_m_s": -6.446963678612292
+          },
+          {
+            "psic_relative_heading_deg": 0.22213404433505235,
+            "tetac_state_deg": -18.87245946626709,
+            "time_s": 24.49,
+            "zm_position_m": -61.55278646472016,
+            "zm_velocity_m_s": -6.434524817799456
+          },
+          {
+            "psic_relative_heading_deg": 0.22262455809465131,
+            "tetac_state_deg": -18.972138886502446,
+            "time_s": 25.09,
+            "zm_position_m": -65.4109982605396,
+            "zm_velocity_m_s": -6.426881879426446
+          },
+          {
+            "psic_relative_heading_deg": 0.22310358017645154,
+            "tetac_state_deg": -19.07252648707428,
+            "time_s": 25.689999999999998,
+            "zm_position_m": -69.26579401542222,
+            "zm_velocity_m_s": -6.423003425805405
+          },
+          {
+            "psic_relative_heading_deg": 0.2236065203314373,
+            "tetac_state_deg": -19.173574538949463,
+            "time_s": 26.29,
+            "zm_position_m": -73.11921417105259,
+            "zm_velocity_m_s": -6.422164068991947
+          },
+          {
+            "psic_relative_heading_deg": 0.22411147161153983,
+            "tetac_state_deg": -19.275249577261967,
+            "time_s": 26.89,
+            "zm_position_m": -76.97286199822884,
+            "zm_velocity_m_s": -6.423688943417574
+          },
+          {
+            "psic_relative_heading_deg": 0.2246000323830783,
+            "tetac_state_deg": -19.37751638400196,
+            "time_s": 27.49,
+            "zm_position_m": -80.82799167359735,
+            "zm_velocity_m_s": -6.4270682506301
+          },
+          {
+            "psic_relative_heading_deg": 0.22508668086476938,
+            "tetac_state_deg": -19.48034190528428,
+            "time_s": 28.09,
+            "zm_position_m": -84.68569690380355,
+            "zm_velocity_m_s": -6.432201653134939
+          },
+          {
+            "psic_relative_heading_deg": 0.22558531907884705,
+            "tetac_state_deg": -19.583703438216833,
+            "time_s": 28.689999999999998,
+            "zm_position_m": -88.54691224424914,
+            "zm_velocity_m_s": -6.438720923011601
+          },
+          {
+            "psic_relative_heading_deg": 0.22609071828862998,
+            "tetac_state_deg": -19.687585126349383,
+            "time_s": 29.29,
+            "zm_position_m": -92.41238681671712,
+            "zm_velocity_m_s": -6.446369050320868
+          },
+          {
+            "psic_relative_heading_deg": 0.22659140187538698,
+            "tetac_state_deg": -19.79197043008593,
+            "time_s": 29.889999999999997,
+            "zm_position_m": -96.2827481916338,
+            "zm_velocity_m_s": -6.45498300348379
+          },
+          {
+            "psic_relative_heading_deg": 0.22708402227165553,
+            "tetac_state_deg": -19.89684172631236,
+            "time_s": 30.49,
+            "zm_position_m": -100.15852682806872,
+            "zm_velocity_m_s": -6.464389491596194
+          },
+          {
+            "psic_relative_heading_deg": 0.22757373177834506,
+            "tetac_state_deg": -20.002184709727967,
+            "time_s": 31.09,
+            "zm_position_m": -104.04013047856643,
+            "zm_velocity_m_s": -6.474379635933474
+          },
+          {
+            "psic_relative_heading_deg": 0.22806688347928464,
+            "tetac_state_deg": -20.107989636561005,
+            "time_s": 31.689999999999998,
+            "zm_position_m": -107.92788347505848,
+            "zm_velocity_m_s": -6.48487639690677
+          },
+          {
+            "psic_relative_heading_deg": 0.22856577837215356,
+            "tetac_state_deg": -20.21424962584596,
+            "time_s": 32.29,
+            "zm_position_m": -111.82207221225326,
+            "zm_velocity_m_s": -6.495822172358885
+          },
+          {
+            "psic_relative_heading_deg": 0.22906843212260752,
+            "tetac_state_deg": -20.320958854083134,
+            "time_s": 32.89,
+            "zm_position_m": -115.72294702025647,
+            "zm_velocity_m_s": -6.507152973833968
+          },
+          {
+            "psic_relative_heading_deg": 0.22957120411891516,
+            "tetac_state_deg": -20.428111309669074,
+            "time_s": 33.49,
+            "zm_position_m": -119.63071966803,
+            "zm_velocity_m_s": -6.518802869686056
+          },
+          {
+            "psic_relative_heading_deg": 0.2300714160952007,
+            "tetac_state_deg": -20.53570066403185,
+            "time_s": 34.09,
+            "zm_position_m": -123.54556092589155,
+            "zm_velocity_m_s": -6.530705607533491
+          },
+          {
+            "psic_relative_heading_deg": 0.23056819058476194,
+            "tetac_state_deg": -20.64372068591514,
+            "time_s": 34.690000000000005,
+            "zm_position_m": -127.46760610718775,
+            "zm_velocity_m_s": -6.542804352251437
+          },
+          {
+            "psic_relative_heading_deg": 0.23106229814297857,
+            "tetac_state_deg": -20.752166203099872,
+            "time_s": 35.29,
+            "zm_position_m": -131.39694660438727,
+            "zm_velocity_m_s": -6.55501117127244
+          },
+          {
+            "psic_relative_heading_deg": 0.23155542388272718,
+            "tetac_state_deg": -20.86103356351081,
+            "time_s": 35.89,
+            "zm_position_m": -135.3336343978699,
+            "zm_velocity_m_s": -6.567292273254111
+          },
+          {
+            "psic_relative_heading_deg": 0.23204927918194684,
+            "tetac_state_deg": -20.970320147643967,
+            "time_s": 36.49,
+            "zm_position_m": -139.27770860779492,
+            "zm_velocity_m_s": -6.579629291788478
+          },
+          {
+            "psic_relative_heading_deg": 0.23254497591777132,
+            "tetac_state_deg": -21.08002424453069,
+            "time_s": 37.09,
+            "zm_position_m": -143.22919679339975,
+            "zm_velocity_m_s": -6.592002284520845
+          },
+          {
+            "psic_relative_heading_deg": 0.23304280653865123,
+            "tetac_state_deg": -21.190144801082358,
+            "time_s": 37.690000000000005,
+            "zm_position_m": -147.18811376681697,
+            "zm_velocity_m_s": -6.604382916723125
+          },
+          {
+            "psic_relative_heading_deg": 0.23354235927817635,
+            "tetac_state_deg": -21.30068163799803,
+            "time_s": 38.29,
+            "zm_position_m": -151.1544423516316,
+            "zm_velocity_m_s": -6.616700311445811
+          },
+          {
+            "psic_relative_heading_deg": 0.2340428083641763,
+            "tetac_state_deg": -21.411635018354804,
+            "time_s": 38.89,
+            "zm_position_m": -155.12814022687053,
+            "zm_velocity_m_s": -6.6289480137792225
+          },
+          {
+            "psic_relative_heading_deg": 0.2345432296960883,
+            "tetac_state_deg": -21.523004789723526,
+            "time_s": 39.49,
+            "zm_position_m": -159.1091663801708,
+            "zm_velocity_m_s": -6.6411277082619335
+          },
+          {
+            "psic_relative_heading_deg": 0.23504284233124012,
+            "tetac_state_deg": -21.634790428619816,
+            "time_s": 40.09,
+            "zm_position_m": -163.0974793721689,
+            "zm_velocity_m_s": -6.653236864348742
+          },
+          {
+            "psic_relative_heading_deg": 0.23554113960345419,
+            "tetac_state_deg": -21.746991171642886,
+            "time_s": 40.690000000000005,
+            "zm_position_m": -167.09303551071753,
+            "zm_velocity_m_s": -6.665270469676898
+          },
+          {
+            "psic_relative_heading_deg": 0.2360379195962381,
+            "tetac_state_deg": -21.859606173809706,
+            "time_s": 41.29,
+            "zm_position_m": -171.09578748348758,
+            "zm_velocity_m_s": -6.677221781243247
+          },
+          {
+            "psic_relative_heading_deg": 0.23653324385753752,
+            "tetac_state_deg": -21.97263464604603,
+            "time_s": 41.89,
+            "zm_position_m": -175.10568382651581,
+            "zm_velocity_m_s": -6.689083733125244
+          },
+          {
+            "psic_relative_heading_deg": 0.23702735633249028,
+            "tetac_state_deg": -22.08607597570326,
+            "time_s": 42.49,
+            "zm_position_m": -179.1226681985827,
+            "zm_velocity_m_s": -6.700846777784136
+          },
+          {
+            "psic_relative_heading_deg": 0.2375205838863924,
+            "tetac_state_deg": -22.199929815887966,
+            "time_s": 43.09,
+            "zm_position_m": -183.14667844321957,
+            "zm_velocity_m_s": -6.712502232072666
+          },
+          {
+            "psic_relative_heading_deg": 0.23801327218005458,
+            "tetac_state_deg": -22.314196071881888,
+            "time_s": 43.690000000000005,
+            "zm_position_m": -187.1776480498229,
+            "zm_velocity_m_s": -6.724043606403143
+          },
+          {
+            "psic_relative_heading_deg": 0.23850573663678434,
+            "tetac_state_deg": -22.428874889188968,
+            "time_s": 44.29,
+            "zm_position_m": -191.2155067033109,
+            "zm_velocity_m_s": -6.735464714039949
+          },
+          {
+            "psic_relative_heading_deg": 0.23899822992519193,
+            "tetac_state_deg": -22.54396663248429,
+            "time_s": 44.89,
+            "zm_position_m": -195.26018047425168,
+            "zm_velocity_m_s": -6.746759645644261
+          },
+          {
+            "psic_relative_heading_deg": 0.23949091981807408,
+            "tetac_state_deg": -22.65947186291568,
+            "time_s": 45.49,
+            "zm_position_m": -199.31159162807307,
+            "zm_velocity_m_s": -6.757921587455144
+          },
+          {
+            "psic_relative_heading_deg": 0.2399846732337607,
+            "tetac_state_deg": -22.775284119940135,
+            "time_s": 46.09,
+            "zm_position_m": -203.37341278111126,
+            "zm_velocity_m_s": -6.779355558767065
+          },
+          {
+            "psic_relative_heading_deg": 0.2404823136376978,
+            "tetac_state_deg": -22.89144228068947,
+            "time_s": 46.690000000000005,
+            "zm_position_m": -207.44424560843981,
+            "zm_velocity_m_s": -6.790066795648386
+          },
+          {
+            "psic_relative_heading_deg": 0.2409832812034407,
+            "tetac_state_deg": -23.00802095791549,
+            "time_s": 47.29,
+            "zm_position_m": -211.52146784374418,
+            "zm_velocity_m_s": -6.800652580316864
+          },
+          {
+            "psic_relative_heading_deg": 0.24148637654355168,
+            "tetac_state_deg": -23.125021834927598,
+            "time_s": 47.89,
+            "zm_position_m": -215.60500242184207,
+            "zm_velocity_m_s": -6.811107002732911
+          },
+          {
+            "psic_relative_heading_deg": 0.24199033235811615,
+            "tetac_state_deg": -23.242446144879672,
+            "time_s": 48.49,
+            "zm_position_m": -219.69476889128418,
+            "zm_velocity_m_s": -6.821424710578981
+          },
+          {
+            "psic_relative_heading_deg": 0.24249399922582004,
+            "tetac_state_deg": -23.36029467269462,
+            "time_s": 49.09,
+            "zm_position_m": -223.79068374959388,
+            "zm_velocity_m_s": -6.831600845075286
+          },
+          {
+            "psic_relative_heading_deg": 0.24299645436374262,
+            "tetac_state_deg": -23.478567822634517,
+            "time_s": 49.690000000000005,
+            "zm_position_m": -227.89266070937447,
+            "zm_velocity_m_s": -6.841630982262814
+          },
+          {
+            "psic_relative_heading_deg": 0.24349704444082515,
+            "tetac_state_deg": -23.5972657207916,
+            "time_s": 50.29,
+            "zm_position_m": -232.00061089571318,
+            "zm_velocity_m_s": -6.851510966355704
+          },
+          {
+            "psic_relative_heading_deg": 0.2439953803279078,
+            "tetac_state_deg": -23.716388324661406,
+            "time_s": 50.89,
+            "zm_position_m": -236.1144430887216,
+            "zm_velocity_m_s": -6.8612369614853606
+          },
+          {
+            "psic_relative_heading_deg": 0.2444913007977326,
+            "tetac_state_deg": -23.835935533252048,
+            "time_s": 51.49,
+            "zm_position_m": -240.23406364435505,
+            "zm_velocity_m_s": -6.870804991872319
+          },
+          {
+            "psic_relative_heading_deg": 0.24498482575547448,
+            "tetac_state_deg": -23.95590726353964,
+            "time_s": 52.09,
+            "zm_position_m": -244.3593769520703,
+            "zm_velocity_m_s": -6.880212416735276
+          },
+          {
+            "psic_relative_heading_deg": 0.24547610810064824,
+            "tetac_state_deg": -24.07630350494699,
+            "time_s": 52.690000000000005,
+            "zm_position_m": -248.49028595200798,
+            "zm_velocity_m_s": -6.889456895308399
+          },
+          {
+            "psic_relative_heading_deg": 0.24596538657057002,
+            "tetac_state_deg": -24.197124366260912,
+            "time_s": 53.29,
+            "zm_position_m": -252.6266921970855,
+            "zm_velocity_m_s": -6.898536214279147
+          },
+          {
+            "psic_relative_heading_deg": 0.2464529452373942,
+            "tetac_state_deg": -24.31837010135502,
+            "time_s": 53.89,
+            "zm_position_m": -256.76849598455374,
+            "zm_velocity_m_s": -6.907448395528377
+          },
+          {
+            "psic_relative_heading_deg": 0.2469390812256859,
+            "tetac_state_deg": -24.440041119164476,
+            "time_s": 54.49,
+            "zm_position_m": -260.9155964785459,
+            "zm_velocity_m_s": -6.916191624422481
+          },
+          {
+            "psic_relative_heading_deg": 0.24742408088618192,
+            "tetac_state_deg": -24.56213798187869,
+            "time_s": 55.09,
+            "zm_position_m": -265.06789181109343,
+            "zm_velocity_m_s": -6.9247642699383505
+          },
+          {
+            "psic_relative_heading_deg": 0.24790820368659314,
+            "tetac_state_deg": -24.68466139415506,
+            "time_s": 55.690000000000005,
+            "zm_position_m": -269.2252791846404,
+            "zm_velocity_m_s": -6.933164835006437
+          },
+          {
+            "psic_relative_heading_deg": 0.2483916733045618,
+            "tetac_state_deg": -24.80761218844772,
+            "time_s": 56.29,
+            "zm_position_m": -273.38765491338563,
+            "zm_velocity_m_s": -6.941391908660307
+          },
+          {
+            "psic_relative_heading_deg": 0.24887467291237994,
+            "tetac_state_deg": -24.930991304968718,
+            "time_s": 56.89,
+            "zm_position_m": -277.55491454286675,
+            "zm_velocity_m_s": -6.949444313529625
+          },
+          {
+            "psic_relative_heading_deg": 0.249357344461164,
+            "tetac_state_deg": -25.054799771292355,
+            "time_s": 57.49,
+            "zm_position_m": -281.7269529302175,
+            "zm_velocity_m_s": -6.957320930222636
+          },
+          {
+            "psic_relative_heading_deg": 0.24983979090695244,
+            "tetac_state_deg": -25.17903868307767,
+            "time_s": 58.09,
+            "zm_position_m": -285.9036642963438,
+            "zm_velocity_m_s": -6.965020747187964
+          },
+          {
+            "psic_relative_heading_deg": 0.2503220799719345,
+            "tetac_state_deg": -25.30370918583049,
+            "time_s": 58.69,
+            "zm_position_m": -290.084942282836,
+            "zm_velocity_m_s": -6.972542848554326
+          },
+          {
+            "psic_relative_heading_deg": 0.25080424866357987,
+            "tetac_state_deg": -25.42881245841621,
+            "time_s": 59.29,
+            "zm_position_m": -294.27068000813233,
+            "zm_velocity_m_s": -6.979886411565644
+          },
+          {
+            "psic_relative_heading_deg": 0.2512863079753155,
+            "tetac_state_deg": -25.55434969861034,
+            "time_s": 59.89,
+            "zm_position_m": -298.4607701210516,
+            "zm_velocity_m_s": -6.987050695016933
+          },
+          {
+            "psic_relative_heading_deg": 0.25176824752171306,
+            "tetac_state_deg": -25.680322110797164,
+            "time_s": 60.49,
+            "zm_position_m": -302.65510484875267,
+            "zm_velocity_m_s": -6.994035020929573
+          },
+          {
+            "psic_relative_heading_deg": 0.25225004020753955,
+            "tetac_state_deg": -25.80673089610925,
+            "time_s": 61.09,
+            "zm_position_m": -306.8535760322229,
+            "zm_velocity_m_s": -7.000838784107145
+          },
+          {
+            "psic_relative_heading_deg": 0.25273164593360187,
+            "tetac_state_deg": -25.93357724412813,
+            "time_s": 61.69,
+            "zm_position_m": -311.0560751700323,
+            "zm_velocity_m_s": -7.007461446840807
+          },
+          {
+            "psic_relative_heading_deg": 0.25321301518852846,
+            "tetac_state_deg": -26.060862326501315,
+            "time_s": 62.29,
+            "zm_position_m": -315.262493450482,
+            "zm_velocity_m_s": -7.013902517912584
+          },
+          {
+            "psic_relative_heading_deg": 0.2536940918544502,
+            "tetac_state_deg": -26.188587291977715,
+            "time_s": 62.89,
+            "zm_position_m": -319.4727217850159,
+            "zm_velocity_m_s": -7.02016156021341
+          },
+          {
+            "psic_relative_heading_deg": 0.2541748155902516,
+            "tetac_state_deg": -26.316753262759352,
+            "time_s": 63.49,
+            "zm_position_m": -323.6866508361745,
+            "zm_velocity_m_s": -7.026238175929507
+          },
+          {
+            "psic_relative_heading_deg": 0.2546551236716335,
+            "tetac_state_deg": -26.445361331909723,
+            "time_s": 64.09,
+            "zm_position_m": -327.904171041846,
+            "zm_velocity_m_s": -7.032132019091478
+          },
+          {
+            "psic_relative_heading_deg": 0.2551349528557916,
+            "tetac_state_deg": -26.57441256147912,
+            "time_s": 64.69,
+            "zm_position_m": -332.1251726414739,
+            "zm_velocity_m_s": -7.037842775571789
+          },
+          {
+            "psic_relative_heading_deg": 0.25561424025942037,
+            "tetac_state_deg": -26.703907981351595,
+            "time_s": 65.29,
+            "zm_position_m": -336.3495457035133,
+            "zm_velocity_m_s": -7.043370189733764
+          },
+          {
+            "psic_relative_heading_deg": 0.25609292360384034,
+            "tetac_state_deg": -26.833848588176167,
+            "time_s": 65.89,
+            "zm_position_m": -340.5771801528572,
+            "zm_velocity_m_s": -7.048714026962443
+          },
+          {
+            "psic_relative_heading_deg": 0.2565709427210199,
+            "tetac_state_deg": -26.96423534540221,
+            "time_s": 66.49,
+            "zm_position_m": -344.8079657790222,
+            "zm_velocity_m_s": -7.053874079787306
+          },
+          {
+            "psic_relative_heading_deg": 0.2570482397565568,
+            "tetac_state_deg": -27.09506918332495,
+            "time_s": 67.09,
+            "zm_position_m": -349.0417922558481,
+            "zm_velocity_m_s": -7.058850168258573
+          },
+          {
+            "psic_relative_heading_deg": 0.25752475941426783,
+            "tetac_state_deg": -27.22635099941344,
+            "time_s": 67.69,
+            "zm_position_m": -353.2785491574796,
+            "zm_velocity_m_s": -7.063642150703799
+          },
+          {
+            "psic_relative_heading_deg": 0.25800044187009236,
+            "tetac_state_deg": -27.35808165627991,
+            "time_s": 68.29,
+            "zm_position_m": -357.51812600952326,
+            "zm_velocity_m_s": -7.068249987604872
+          },
+          {
+            "psic_relative_heading_deg": 0.258475224489047,
+            "tetac_state_deg": -27.490261978497237,
+            "time_s": 68.89,
+            "zm_position_m": -361.760412285701,
+            "zm_velocity_m_s": -7.072673539457014
+          },
+          {
+            "psic_relative_heading_deg": 0.25894905078756053,
+            "tetac_state_deg": -27.62289275456828,
+            "time_s": 69.49,
+            "zm_position_m": -366.0052973724378,
+            "zm_velocity_m_s": -7.076912670099773
+          },
+          {
+            "psic_relative_heading_deg": 0.2594218703397075,
+            "tetac_state_deg": -27.755974739119274,
+            "time_s": 70.09,
+            "zm_position_m": -370.25267058348254,
+            "zm_velocity_m_s": -7.080967271121381
+          },
+          {
+            "psic_relative_heading_deg": 0.2598936382327573,
+            "tetac_state_deg": -27.88950865488466,
+            "time_s": 70.69,
+            "zm_position_m": -374.5024211747841,
+            "zm_velocity_m_s": -7.084837257769323
+          },
+          {
+            "psic_relative_heading_deg": 0.2603643146085232,
+            "tetac_state_deg": -28.023495194529385,
+            "time_s": 71.29,
+            "zm_position_m": -378.75443835670376,
+            "zm_velocity_m_s": -7.088522563877177
+          },
+          {
+            "psic_relative_heading_deg": 0.2608338641595771,
+            "tetac_state_deg": -28.15793502232258,
+            "time_s": 71.89,
+            "zm_position_m": -383.0086113053803,
+            "zm_velocity_m_s": -7.092023140538117
+          },
+          {
+            "psic_relative_heading_deg": 0.26130225565641657,
+            "tetac_state_deg": -28.292828775638352,
+            "time_s": 72.49,
+            "zm_position_m": -387.2648291724581,
+            "zm_velocity_m_s": -7.095338953455666
+          },
+          {
+            "psic_relative_heading_deg": 0.26176946158324743,
+            "tetac_state_deg": -28.428177066332875,
+            "time_s": 73.09,
+            "zm_position_m": -391.5229810926394,
+            "zm_velocity_m_s": -7.0984699813399175
+          },
+          {
+            "psic_relative_heading_deg": 0.26223545782433044,
+            "tetac_state_deg": -28.563980481997728,
+            "time_s": 73.69,
+            "zm_position_m": -395.78295619061464,
+            "zm_velocity_m_s": -7.101416212123354
+          },
+          {
+            "psic_relative_heading_deg": 0.2627002230958608,
+            "tetac_state_deg": -28.700239587057418,
+            "time_s": 74.29,
+            "zm_position_m": -400.0446435878912,
+            "zm_velocity_m_s": -7.104177645938876
+          },
+          {
+            "psic_relative_heading_deg": 0.2631637389127889,
+            "tetac_state_deg": -28.836954923705697,
+            "time_s": 74.89,
+            "zm_position_m": -404.3079324065766,
+            "zm_velocity_m_s": -7.106754284700287
+          },
+          {
+            "psic_relative_heading_deg": 0.26362598952005184,
+            "tetac_state_deg": -28.974127013057654,
+            "time_s": 75.49,
+            "zm_position_m": -408.57271177371877,
+            "zm_velocity_m_s": -7.1091461462261805
+          },
+          {
+            "psic_relative_heading_deg": 0.26408695889144573,
+            "tetac_state_deg": -29.111756355143044,
+            "time_s": 76.09,
+            "zm_position_m": -412.83887083258014,
+            "zm_velocity_m_s": -7.1113532600525104
+          },
+          {
+            "psic_relative_heading_deg": 0.2645466325419834,
+            "tetac_state_deg": -29.24984342887741,
+            "time_s": 76.69,
+            "zm_position_m": -417.10629873957805,
+            "zm_velocity_m_s": -7.113375643186828
+          },
+          {
+            "psic_relative_heading_deg": 0.26500499896950075,
+            "tetac_state_deg": -29.388388693185874,
+            "time_s": 77.29,
+            "zm_position_m": -421.37488466223294,
+            "zm_velocity_m_s": -7.115213315699634
+          },
+          {
+            "psic_relative_heading_deg": 0.2654620497891173,
+            "tetac_state_deg": -29.52739258827325,
+            "time_s": 77.89,
+            "zm_position_m": -425.6445177817732,
+            "zm_velocity_m_s": -7.116866305099961
+          },
+          {
+            "psic_relative_heading_deg": 0.26591777871158656,
+            "tetac_state_deg": -29.666855536617625,
+            "time_s": 78.49,
+            "zm_position_m": -429.9150872984974,
+            "zm_velocity_m_s": -7.118334645518189
+          },
+          {
+            "psic_relative_heading_deg": 0.26637218101230276,
+            "tetac_state_deg": -29.806777943599528,
+            "time_s": 79.09,
+            "zm_position_m": -434.18648243435746,
+            "zm_velocity_m_s": -7.119618375347727
+          },
+          {
+            "psic_relative_heading_deg": 0.26682525354662545,
+            "tetac_state_deg": -29.947160198053414,
+            "time_s": 79.69,
+            "zm_position_m": -438.45859243434825,
+            "zm_velocity_m_s": -7.120717532662638
+          }
+        ],
+        "sha256": "64023b139f4acd2657328214e6656007a8252d26864b5f8365fb9d0e8ac58d4f"
+      }
+    },
+    {
+      "continuous_substep_dt_s": 0.0025,
+      "outer_dt_s": 0.01,
+      "rk4_continuous_substeps": 4,
+      "run": {
+        "authority": {
+          "max_commanded_fin_abs_rad": 0.0,
+          "max_history_actual_fin_abs_rad": 0.0,
+          "max_trace_actual_fin_abs_rad": 0.0,
+          "overall_pass": true
+        },
+        "events": [
+          {
+            "event": "phase:2",
+            "time_s": 0.01
+          },
+          {
+            "event": "stage:0",
+            "time_s": 0.01
+          },
+          {
+            "event": "phase:3",
+            "time_s": 0.05
+          },
+          {
+            "event": "phase:4",
+            "time_s": 0.060000000000000005
+          },
+          {
+            "event": "phase:5",
+            "time_s": 23.760000000000915
+          },
+          {
+            "event": "phase:6",
+            "time_s": 23.770000000000916
+          },
+          {
+            "event": "phase:7",
+            "time_s": 33.11000000000198
+          },
+          {
+            "event": "stage:1",
+            "time_s": 45.71999999999947
+          },
+          {
+            "event": "phase:8",
+            "time_s": 68.9999999999984
+          }
+        ],
+        "history_sha256": "eaacc8b21763af4dd4e7918782187b72540c2c3369c1a84b803281e2d707207f",
+        "launcher": {
+          "exit_velocity_mps": 22.338428356314374,
+          "initial_dispersion_cep_m": 0.5,
+          "release_time_s": 0.49000000000000027,
+          "tip_off_omega_rad_s": 0.0820057969531734
+        },
+        "numerical_protocol": {
+          "continuous_substep_dt_s": 0.0025,
+          "outer_dt_s": 0.01,
+          "rk4_continuous_substeps": 4
+        },
+        "request_sha256": "99c2b042f9191d4eeb6574feca5ae35dc6d9c6a2325ac02e179a6f7a69eaeb94"
+      },
+      "tables": {
+        "history_first_time_s": 0.01,
+        "history_last_time_s": 80.00000000000402,
+        "history_samples": 8000,
+        "maximum_sample_node_offset_s": 4.121147867408581e-12,
+        "rows": [
+          {
+            "psic_relative_heading_deg": 0.19652823742316586,
+            "tetac_state_deg": -0.4598309792081635,
+            "time_s": 1.09,
+            "zm_position_m": -0.03701096138111071,
+            "zm_velocity_m_s": -0.0742033787716565
+          },
+          {
+            "psic_relative_heading_deg": 0.1960434265447363,
+            "tetac_state_deg": -2.8657915610245377,
+            "time_s": 1.69,
+            "zm_position_m": -0.09595540568070327,
+            "zm_velocity_m_s": -0.12292934954586876
+          },
+          {
+            "psic_relative_heading_deg": 0.19676073039247102,
+            "tetac_state_deg": -4.720497595893914,
+            "time_s": 2.29,
+            "zm_position_m": -0.1854564470940936,
+            "zm_velocity_m_s": -0.1762375659563169
+          },
+          {
+            "psic_relative_heading_deg": 0.19879449994974327,
+            "tetac_state_deg": -6.255684212054762,
+            "time_s": 2.8899999999999997,
+            "zm_position_m": -0.3085041708147287,
+            "zm_velocity_m_s": -0.23491441362072507
+          },
+          {
+            "psic_relative_heading_deg": 0.20141724983117784,
+            "tetac_state_deg": -7.553590032030823,
+            "time_s": 3.49,
+            "zm_position_m": -0.4684855715478804,
+            "zm_velocity_m_s": -0.29929873059851886
+          },
+          {
+            "psic_relative_heading_deg": 0.20337961832436546,
+            "tetac_state_deg": -8.657763006318929,
+            "time_s": 4.09,
+            "zm_position_m": -0.6687261069216532,
+            "zm_velocity_m_s": -0.3689729531190409
+          },
+          {
+            "psic_relative_heading_deg": 0.20414663669356434,
+            "tetac_state_deg": -9.608989383055453,
+            "time_s": 4.6899999999999995,
+            "zm_position_m": -0.9123545366630168,
+            "zm_velocity_m_s": -0.444004827434064
+          },
+          {
+            "psic_relative_heading_deg": 0.20442194509276113,
+            "tetac_state_deg": -10.444259456058164,
+            "time_s": 5.29,
+            "zm_position_m": -1.2027822961625532,
+            "zm_velocity_m_s": -0.5252686966851314
+          },
+          {
+            "psic_relative_heading_deg": 0.2047415403322502,
+            "tetac_state_deg": -11.186867008412648,
+            "time_s": 5.89,
+            "zm_position_m": -1.5442396241469112,
+            "zm_velocity_m_s": -0.6142971664413679
+          },
+          {
+            "psic_relative_heading_deg": 0.20486158567379417,
+            "tetac_state_deg": -11.849110982889261,
+            "time_s": 6.489999999999999,
+            "zm_position_m": -1.9414428885858968,
+            "zm_velocity_m_s": -0.7109197022743672
+          },
+          {
+            "psic_relative_heading_deg": 0.20469843818777642,
+            "tetac_state_deg": -12.44023146093031,
+            "time_s": 7.09,
+            "zm_position_m": -2.398768178835354,
+            "zm_velocity_m_s": -0.8143390392232561
+          },
+          {
+            "psic_relative_heading_deg": 0.20423435939051923,
+            "tetac_state_deg": -12.968982941544136,
+            "time_s": 7.6899999999999995,
+            "zm_position_m": -2.9195186410599376,
+            "zm_velocity_m_s": -0.9221809173587445
+          },
+          {
+            "psic_relative_heading_deg": 0.20381176412683397,
+            "tetac_state_deg": -13.443254306196273,
+            "time_s": 8.29,
+            "zm_position_m": -3.5060990113357775,
+            "zm_velocity_m_s": -1.03378901142122
+          },
+          {
+            "psic_relative_heading_deg": 0.20534611913893985,
+            "tetac_state_deg": -13.872616786047582,
+            "time_s": 8.89,
+            "zm_position_m": -4.161480269775495,
+            "zm_velocity_m_s": -1.1528075020169837
+          },
+          {
+            "psic_relative_heading_deg": 0.20797464144822023,
+            "tetac_state_deg": -14.26810559823942,
+            "time_s": 9.49,
+            "zm_position_m": -4.892649336732006,
+            "zm_velocity_m_s": -1.2873911999541434
+          },
+          {
+            "psic_relative_heading_deg": 0.20815159930333127,
+            "tetac_state_deg": -14.632301086890656,
+            "time_s": 10.09,
+            "zm_position_m": -5.708840543331007,
+            "zm_velocity_m_s": -1.434217222359564
+          },
+          {
+            "psic_relative_heading_deg": 0.20899161316323014,
+            "tetac_state_deg": -14.96553408951266,
+            "time_s": 10.69,
+            "zm_position_m": -6.614851552003984,
+            "zm_velocity_m_s": -1.587452273190081
+          },
+          {
+            "psic_relative_heading_deg": 0.20962348082133977,
+            "tetac_state_deg": -15.273064960944756,
+            "time_s": 11.29,
+            "zm_position_m": -7.615906916751214,
+            "zm_velocity_m_s": -1.7498595947379556
+          },
+          {
+            "psic_relative_heading_deg": 0.21043894983265266,
+            "tetac_state_deg": -15.557603012116552,
+            "time_s": 11.889999999999999,
+            "zm_position_m": -8.71491928139244,
+            "zm_velocity_m_s": -1.9143100038961904
+          },
+          {
+            "psic_relative_heading_deg": 0.21103132193634375,
+            "tetac_state_deg": -15.822556450919992,
+            "time_s": 12.49,
+            "zm_position_m": -9.913869778860771,
+            "zm_velocity_m_s": -2.08271254570613
+          },
+          {
+            "psic_relative_heading_deg": 0.21171843943199017,
+            "tetac_state_deg": -16.0702418357298,
+            "time_s": 13.09,
+            "zm_position_m": -11.215008838431459,
+            "zm_velocity_m_s": -2.255422580050947
+          },
+          {
+            "psic_relative_heading_deg": 0.21238080020925634,
+            "tetac_state_deg": -16.302455918845855,
+            "time_s": 13.69,
+            "zm_position_m": -12.62173214063614,
+            "zm_velocity_m_s": -2.43498819680147
+          },
+          {
+            "psic_relative_heading_deg": 0.21300315464551695,
+            "tetac_state_deg": -16.520569868223635,
+            "time_s": 14.29,
+            "zm_position_m": -14.138797914259385,
+            "zm_velocity_m_s": -2.622933003148006
+          },
+          {
+            "psic_relative_heading_deg": 0.213622614945731,
+            "tetac_state_deg": -16.725835716568987,
+            "time_s": 14.889999999999999,
+            "zm_position_m": -15.770496338443763,
+            "zm_velocity_m_s": -2.8173512097362163
+          },
+          {
+            "psic_relative_heading_deg": 0.21423491996971572,
+            "tetac_state_deg": -16.919352783424568,
+            "time_s": 15.489999999999998,
+            "zm_position_m": -17.521259156912265,
+            "zm_velocity_m_s": -3.0199509035060714
+          },
+          {
+            "psic_relative_heading_deg": 0.2148336603962107,
+            "tetac_state_deg": -17.1020306595597,
+            "time_s": 16.09,
+            "zm_position_m": -19.396263655382654,
+            "zm_velocity_m_s": -3.2317697523512265
+          },
+          {
+            "psic_relative_heading_deg": 0.2154187447645276,
+            "tetac_state_deg": -17.27463224909928,
+            "time_s": 16.69,
+            "zm_position_m": -21.40144584015752,
+            "zm_velocity_m_s": -3.4535884361599756
+          },
+          {
+            "psic_relative_heading_deg": 0.21599231617570086,
+            "tetac_state_deg": -17.437902486920635,
+            "time_s": 17.29,
+            "zm_position_m": -23.542266818290955,
+            "zm_velocity_m_s": -3.684041425067562
+          },
+          {
+            "psic_relative_heading_deg": 0.21655535803704923,
+            "tetac_state_deg": -17.59252944663256,
+            "time_s": 17.89,
+            "zm_position_m": -25.824129950167844,
+            "zm_velocity_m_s": -3.9239422193442692
+          },
+          {
+            "psic_relative_heading_deg": 0.21710790195068516,
+            "tetac_state_deg": -17.739087784184076,
+            "time_s": 18.49,
+            "zm_position_m": -28.25334034019761,
+            "zm_velocity_m_s": -4.175488209518733
+          },
+          {
+            "psic_relative_heading_deg": 0.2176487069698497,
+            "tetac_state_deg": -17.878055106368322,
+            "time_s": 19.09,
+            "zm_position_m": -30.837300498291825,
+            "zm_velocity_m_s": -4.439708531189126
+          },
+          {
+            "psic_relative_heading_deg": 0.21817385777444076,
+            "tetac_state_deg": -18.00989538320237,
+            "time_s": 19.689999999999998,
+            "zm_position_m": -33.583289377138954,
+            "zm_velocity_m_s": -4.715678310113162
+          },
+          {
+            "psic_relative_heading_deg": 0.21867472720233624,
+            "tetac_state_deg": -18.135030924279256,
+            "time_s": 20.29,
+            "zm_position_m": -36.498927695422935,
+            "zm_velocity_m_s": -5.005512014445742
+          },
+          {
+            "psic_relative_heading_deg": 0.21917277404998675,
+            "tetac_state_deg": -18.253831430521124,
+            "time_s": 20.89,
+            "zm_position_m": -39.59273794025921,
+            "zm_velocity_m_s": -5.3094756473005305
+          },
+          {
+            "psic_relative_heading_deg": 0.21963820966833242,
+            "tetac_state_deg": -18.366691624454813,
+            "time_s": 21.49,
+            "zm_position_m": -42.87231142083965,
+            "zm_velocity_m_s": -5.624502421874581
+          },
+          {
+            "psic_relative_heading_deg": 0.2201136111981682,
+            "tetac_state_deg": -18.47401048888777,
+            "time_s": 22.09,
+            "zm_position_m": -46.344060191760946,
+            "zm_velocity_m_s": -5.948051593844525
+          },
+          {
+            "psic_relative_heading_deg": 0.22066138060031154,
+            "tetac_state_deg": -18.576449818385793,
+            "time_s": 22.689999999999998,
+            "zm_position_m": -50.005087763170195,
+            "zm_velocity_m_s": -6.2483150757199155
+          },
+          {
+            "psic_relative_heading_deg": 0.22114992535202257,
+            "tetac_state_deg": -18.675409529521353,
+            "time_s": 23.29,
+            "zm_position_m": -53.81925770028738,
+            "zm_velocity_m_s": -6.430796800763005
+          },
+          {
+            "psic_relative_heading_deg": 0.2216200278883061,
+            "tetac_state_deg": -18.773559702496886,
+            "time_s": 23.89,
+            "zm_position_m": -57.68862179264397,
+            "zm_velocity_m_s": -6.447002215183147
+          },
+          {
+            "psic_relative_heading_deg": 0.22213404477369095,
+            "tetac_state_deg": -18.872458482795885,
+            "time_s": 24.49,
+            "zm_position_m": -61.552821993312136,
+            "zm_velocity_m_s": -6.4345632828490125
+          },
+          {
+            "psic_relative_heading_deg": 0.22262455892260122,
+            "tetac_state_deg": -18.972137303325844,
+            "time_s": 25.09,
+            "zm_position_m": -65.41105685587718,
+            "zm_velocity_m_s": -6.42692031784577
+          },
+          {
+            "psic_relative_heading_deg": 0.22310358028249788,
+            "tetac_state_deg": -19.07252429738616,
+            "time_s": 25.689999999999998,
+            "zm_position_m": -69.26587568050854,
+            "zm_velocity_m_s": -6.423041903401895
+          },
+          {
+            "psic_relative_heading_deg": 0.22360651829992767,
+            "tetac_state_deg": -19.17357173522669,
+            "time_s": 26.29,
+            "zm_position_m": -73.11931894044301,
+            "zm_velocity_m_s": -6.422202606759811
+          },
+          {
+            "psic_relative_heading_deg": 0.22411146911679755,
+            "tetac_state_deg": -19.27524615186602,
+            "time_s": 26.89,
+            "zm_position_m": -76.97298991030766,
+            "zm_velocity_m_s": -6.423727552476066
+          },
+          {
+            "psic_relative_heading_deg": 0.2246000302820067,
+            "tetac_state_deg": -19.37751232959166,
+            "time_s": 27.49,
+            "zm_position_m": -80.82814279335525,
+            "zm_velocity_m_s": -6.427107250981862
+          },
+          {
+            "psic_relative_heading_deg": 0.22508667791993794,
+            "tetac_state_deg": -19.480337210851303,
+            "time_s": 28.09,
+            "zm_position_m": -84.68587145545916,
+            "zm_velocity_m_s": -6.432240761615617
+          },
+          {
+            "psic_relative_heading_deg": 0.22558531401649082,
+            "tetac_state_deg": -19.58369809678713,
+            "time_s": 28.689999999999998,
+            "zm_position_m": -88.54711029186637,
+            "zm_velocity_m_s": -6.438760134575887
+          },
+          {
+            "psic_relative_heading_deg": 0.22609071175337017,
+            "tetac_state_deg": -19.687579130733447,
+            "time_s": 29.29,
+            "zm_position_m": -92.41260842471092,
+            "zm_velocity_m_s": -6.446408369044775
+          },
+          {
+            "psic_relative_heading_deg": 0.2265913952530535,
+            "tetac_state_deg": -19.79196377349203,
+            "time_s": 29.889999999999997,
+            "zm_position_m": -96.28299342616629,
+            "zm_velocity_m_s": -6.455022440360949
+          },
+          {
+            "psic_relative_heading_deg": 0.22708401599030387,
+            "tetac_state_deg": -19.896834402395434,
+            "time_s": 30.49,
+            "zm_position_m": -100.1587957632928,
+            "zm_velocity_m_s": -6.464429055103551
+          },
+          {
+            "psic_relative_heading_deg": 0.2275737250510059,
+            "tetac_state_deg": -20.002176712291757,
+            "time_s": 31.09,
+            "zm_position_m": -104.04042319317705,
+            "zm_velocity_m_s": -6.474419334607319
+          },
+          {
+            "psic_relative_heading_deg": 0.22806687522147379,
+            "tetac_state_deg": -20.107980959213986,
+            "time_s": 31.689999999999998,
+            "zm_position_m": -107.9282000481544,
+            "zm_velocity_m_s": -6.48491623227369
+          },
+          {
+            "psic_relative_heading_deg": 0.22856576809248969,
+            "tetac_state_deg": -20.214240261799166,
+            "time_s": 32.29,
+            "zm_position_m": -111.82241272648753,
+            "zm_velocity_m_s": -6.495862140835811
+          },
+          {
+            "psic_relative_heading_deg": 0.2290684201660456,
+            "tetac_state_deg": -20.32094879652755,
+            "time_s": 32.89,
+            "zm_position_m": -115.72331155520078,
+            "zm_velocity_m_s": -6.50719307451368
+          },
+          {
+            "psic_relative_heading_deg": 0.22957119119105182,
+            "tetac_state_deg": -20.42810055191385,
+            "time_s": 33.49,
+            "zm_position_m": -119.63110830508049,
+            "zm_velocity_m_s": -6.518843111245815
+          },
+          {
+            "psic_relative_heading_deg": 0.23007140277258384,
+            "tetac_state_deg": -20.535689199537753,
+            "time_s": 34.09,
+            "zm_position_m": -123.54597375071535,
+            "zm_velocity_m_s": -6.530745992514653
+          },
+          {
+            "psic_relative_heading_deg": 0.23056817722490885,
+            "tetac_state_deg": -20.643708508441225,
+            "time_s": 34.690000000000005,
+            "zm_position_m": -127.46804320520823,
+            "zm_velocity_m_s": -6.542844877146763
+          },
+          {
+            "psic_relative_heading_deg": 0.23106228469185816,
+            "tetac_state_deg": -20.75215330668933,
+            "time_s": 35.29,
+            "zm_position_m": -131.3974080580938,
+            "zm_velocity_m_s": -6.555051831794685
+          },
+          {
+            "psic_relative_heading_deg": 0.23155540992052603,
+            "tetac_state_deg": -20.86101994226287,
+            "time_s": 35.89,
+            "zm_position_m": -135.3341202886004,
+            "zm_velocity_m_s": -6.567333067557001
+          },
+          {
+            "psic_relative_heading_deg": 0.2320492641355458,
+            "tetac_state_deg": -20.970305795562265,
+            "time_s": 36.49,
+            "zm_position_m": -139.27821901566858,
+            "zm_velocity_m_s": -6.579670221203855
+          },
+          {
+            "psic_relative_heading_deg": 0.2325449592976401,
+            "tetac_state_deg": -21.080009155417194,
+            "time_s": 37.09,
+            "zm_position_m": -143.22973179837754,
+            "zm_velocity_m_s": -6.592043346612513
+          },
+          {
+            "psic_relative_heading_deg": 0.23304278810001233,
+            "tetac_state_deg": -21.190128968554436,
+            "time_s": 37.690000000000005,
+            "zm_position_m": -147.18867344862701,
+            "zm_velocity_m_s": -6.604424108408921
+          },
+          {
+            "psic_relative_heading_deg": 0.23354233907164923,
+            "tetac_state_deg": -21.300665055657454,
+            "time_s": 38.29,
+            "zm_position_m": -151.15502678644953,
+            "zm_velocity_m_s": -6.616741629443027
+          },
+          {
+            "psic_relative_heading_deg": 0.23404278669067294,
+            "tetac_state_deg": -21.411617679818892,
+            "time_s": 38.89,
+            "zm_position_m": -155.12874948988974,
+            "zm_velocity_m_s": -6.628989456712134
+          },
+          {
+            "psic_relative_heading_deg": 0.23454320699476897,
+            "tetac_state_deg": -21.522986688695095,
+            "time_s": 39.49,
+            "zm_position_m": -159.1098005468084,
+            "zm_velocity_m_s": -6.641169277424751
+          },
+          {
+            "psic_relative_heading_deg": 0.23504281905522376,
+            "tetac_state_deg": -21.63477155893951,
+            "time_s": 40.09,
+            "zm_position_m": -163.09813851834224,
+            "zm_velocity_m_s": -6.6532785603387765
+          },
+          {
+            "psic_relative_heading_deg": 0.23554111611965303,
+            "tetac_state_deg": -21.746971527312944,
+            "time_s": 40.690000000000005,
+            "zm_position_m": -167.09371971246946,
+            "zm_velocity_m_s": -6.665312292164913
+          },
+          {
+            "psic_relative_heading_deg": 0.23603789612436962,
+            "tetac_state_deg": -21.859585748979182,
+            "time_s": 41.29,
+            "zm_position_m": -171.09649681667725,
+            "zm_velocity_m_s": -6.677263729041442
+          },
+          {
+            "psic_relative_heading_deg": 0.23653322045087985,
+            "tetac_state_deg": -21.97261343497314,
+            "time_s": 41.89,
+            "zm_position_m": -175.1064183663093,
+            "zm_velocity_m_s": -6.68912580735639
+          },
+          {
+            "psic_relative_heading_deg": 0.23702733288894937,
+            "tetac_state_deg": -22.086053972660725,
+            "time_s": 42.49,
+            "zm_position_m": -179.1234280206063,
+            "zm_velocity_m_s": -6.70088897758319
+          },
+          {
+            "psic_relative_heading_deg": 0.23752056018512238,
+            "tetac_state_deg": -22.199907015121795,
+            "time_s": 43.09,
+            "zm_position_m": -183.147463622774,
+            "zm_velocity_m_s": -6.712544557291267
+          },
+          {
+            "psic_relative_heading_deg": 0.23801324793060588,
+            "tetac_state_deg": -22.314172467554368,
+            "time_s": 43.690000000000005,
+            "zm_position_m": -187.1784586621361,
+            "zm_velocity_m_s": -6.724086057027307
+          },
+          {
+            "psic_relative_heading_deg": 0.23850571152464897,
+            "tetac_state_deg": -22.428850475350114,
+            "time_s": 44.29,
+            "zm_position_m": -191.2163428234726,
+            "zm_velocity_m_s": -6.735507289587417
+          },
+          {
+            "psic_relative_heading_deg": 0.23899820364947844,
+            "tetac_state_deg": -22.543941403061414,
+            "time_s": 44.89,
+            "zm_position_m": -195.26104217695683,
+            "zm_velocity_m_s": -6.746802344868797
+          },
+          {
+            "psic_relative_heading_deg": 0.2394908921145939,
+            "tetac_state_deg": -22.659445811718665,
+            "time_s": 45.49,
+            "zm_position_m": -199.31247898737274,
+            "zm_velocity_m_s": -6.757964410363115
+          },
+          {
+            "psic_relative_heading_deg": 0.2399846438905548,
+            "tetac_state_deg": -22.775256728737475,
+            "time_s": 46.09,
+            "zm_position_m": -203.374343485375,
+            "zm_velocity_m_s": -6.779458129928571
+          },
+          {
+            "psic_relative_heading_deg": 0.24048228239809197,
+            "tetac_state_deg": -22.89141303328485,
+            "time_s": 46.690000000000005,
+            "zm_position_m": -207.4452379222421,
+            "zm_velocity_m_s": -6.790169589388597
+          },
+          {
+            "psic_relative_heading_deg": 0.24098324765208567,
+            "tetac_state_deg": -23.00798984148589,
+            "time_s": 47.29,
+            "zm_position_m": -211.52252190074068,
+            "zm_velocity_m_s": -6.800755597199554
+          },
+          {
+            "psic_relative_heading_deg": 0.24148634017976325,
+            "tetac_state_deg": -23.124988836125283,
+            "time_s": 47.89,
+            "zm_position_m": -215.606118355965,
+            "zm_velocity_m_s": -6.811210243047071
+          },
+          {
+            "psic_relative_heading_deg": 0.2419902926750339,
+            "tetac_state_deg": -23.242411249772594,
+            "time_s": 48.49,
+            "zm_position_m": -219.69594683686228,
+            "zm_velocity_m_s": -6.821528175218191
+          },
+          {
+            "psic_relative_heading_deg": 0.24249395577143462,
+            "tetac_state_deg": -23.36025786678448,
+            "time_s": 49.09,
+            "zm_position_m": -223.7919238412942,
+            "zm_velocity_m_s": -6.83170453414823
+          },
+          {
+            "psic_relative_heading_deg": 0.24299640678229517,
+            "tetac_state_deg": -23.47852909093471,
+            "time_s": 49.690000000000005,
+            "zm_position_m": -227.893963081955,
+            "zm_velocity_m_s": -6.8417348961542075
+          },
+          {
+            "psic_relative_heading_deg": 0.24349699249040355,
+            "tetac_state_deg": -23.59722504792681,
+            "time_s": 50.29,
+            "zm_position_m": -232.0019756841284,
+            "zm_velocity_m_s": -6.8516151052280065
+          },
+          {
+            "psic_relative_heading_deg": 0.24399532388080775,
+            "tetac_state_deg": -23.716345694993198,
+            "time_s": 50.89,
+            "zm_position_m": -236.11587042768224,
+            "zm_velocity_m_s": -6.861341324659634
+          },
+          {
+            "psic_relative_heading_deg": 0.24449123982959467,
+            "tetac_state_deg": -23.835890930983723,
+            "time_s": 51.49,
+            "zm_position_m": -240.23555366865548,
+            "zm_velocity_m_s": -6.870909579761701
+          },
+          {
+            "psic_relative_heading_deg": 0.24498476032920669,
+            "tetac_state_deg": -23.955860672810694,
+            "time_s": 52.09,
+            "zm_position_m": -244.36092979664318,
+            "zm_velocity_m_s": -6.8803172297042465
+          },
+          {
+            "psic_relative_heading_deg": 0.24547603834570558,
+            "tetac_state_deg": -24.076254909917175,
+            "time_s": 52.690000000000005,
+            "zm_position_m": -248.49190175184413,
+            "zm_velocity_m_s": -6.889561933250775
+          },
+          {
+            "psic_relative_heading_deg": 0.24596531266163946,
+            "tetac_state_deg": -24.197073751176106,
+            "time_s": 53.29,
+            "zm_position_m": -252.62837108721578,
+            "zm_velocity_m_s": -6.898641477043384
+          },
+          {
+            "psic_relative_heading_deg": 0.24645286737512564,
+            "tetac_state_deg": -24.318317450590207,
+            "time_s": 53.89,
+            "zm_position_m": -256.77023809978346,
+            "zm_velocity_m_s": -6.9075538831204994
+          },
+          {
+            "psic_relative_heading_deg": 0.24693899962005347,
+            "tetac_state_deg": -24.439986417248186,
+            "time_s": 54.49,
+            "zm_position_m": -260.9174019537313,
+            "zm_velocity_m_s": -6.916297336678099
+          },
+          {
+            "psic_relative_heading_deg": 0.24742399574297214,
+            "tetac_state_deg": -24.562081213499823,
+            "time_s": 55.09,
+            "zm_position_m": -265.06976078106527,
+            "zm_velocity_m_s": -6.924870206998435
+          },
+          {
+            "psic_relative_heading_deg": 0.2479081151972643,
+            "tetac_state_deg": -24.684602544160352,
+            "time_s": 55.690000000000005,
+            "zm_position_m": -269.22721178414577,
+            "zm_velocity_m_s": -6.933270996547549
+          },
+          {
+            "psic_relative_heading_deg": 0.24839158164108008,
+            "tetac_state_deg": -24.807551241833526,
+            "time_s": 56.29,
+            "zm_position_m": -273.38965127715346,
+            "zm_velocity_m_s": -6.941498294587063
+          },
+          {
+            "psic_relative_heading_deg": 0.24887457822166148,
+            "tetac_state_deg": -24.930928246860123,
+            "time_s": 56.89,
+            "zm_position_m": -277.5569748054768,
+            "zm_velocity_m_s": -6.949550923733341
+          },
+          {
+            "psic_relative_heading_deg": 0.24935724686515928,
+            "tetac_state_deg": -25.05473458692377,
+            "time_s": 57.49,
+            "zm_position_m": -281.72907722614036,
+            "zm_velocity_m_s": -6.95742776444979
+          },
+          {
+            "psic_relative_heading_deg": 0.24983969050122892,
+            "tetac_state_deg": -25.178971357768315,
+            "time_s": 58.09,
+            "zm_position_m": -285.9058527599591,
+            "zm_velocity_m_s": -6.965127805387965
+          },
+          {
+            "psic_relative_heading_deg": 0.25032197682641255,
+            "tetac_state_deg": -25.303639704960194,
+            "time_s": 58.69,
+            "zm_position_m": -290.0871950485234,
+            "zm_velocity_m_s": -6.972650130599732
+          },
+          {
+            "psic_relative_heading_deg": 0.25080414282507646,
+            "tetac_state_deg": -25.42874080740291,
+            "time_s": 59.29,
+            "zm_position_m": -294.2729972101697,
+            "zm_velocity_m_s": -6.979993917254205
+          },
+          {
+            "psic_relative_heading_deg": 0.25128619947014297,
+            "tetac_state_deg": -25.55427586288956,
+            "time_s": 59.89,
+            "zm_position_m": -298.46315189365123,
+            "zm_velocity_m_s": -6.987158424255767
+          },
+          {
+            "psic_relative_heading_deg": 0.25176813635995093,
+            "tetac_state_deg": -25.680246075803982,
+            "time_s": 60.49,
+            "zm_position_m": -302.6575513259122,
+            "zm_velocity_m_s": -6.994142973515977
+          },
+          {
+            "psic_relative_heading_deg": 0.2522499263848853,
+            "tetac_state_deg": -25.80665264726224,
+            "time_s": 61.09,
+            "zm_position_m": -306.8560873478673,
+            "zm_velocity_m_s": -7.000946959833755
+          },
+          {
+            "psic_relative_heading_deg": 0.25273152943555305,
+            "tetac_state_deg": -25.93349676681641,
+            "time_s": 61.69,
+            "zm_position_m": -311.05865145803546,
+            "zm_velocity_m_s": -7.007569845605758
+          },
+          {
+            "psic_relative_heading_deg": 0.2532128959888561,
+            "tetac_state_deg": -26.060779606070938,
+            "time_s": 62.29,
+            "zm_position_m": -315.26513484460884,
+            "zm_velocity_m_s": -7.014011139605941
+          },
+          {
+            "psic_relative_heading_deg": 0.25369396992067383,
+            "tetac_state_deg": -26.188502313723614,
+            "time_s": 62.89,
+            "zm_position_m": -319.47542841902396,
+            "zm_velocity_m_s": -7.020270404657367
+          },
+          {
+            "psic_relative_heading_deg": 0.2541746908852885,
+            "tetac_state_deg": -26.31666601191907,
+            "time_s": 63.49,
+            "zm_position_m": -323.6894228435849,
+            "zm_velocity_m_s": -7.026347242949214
+          },
+          {
+            "psic_relative_heading_deg": 0.25465499615422477,
+            "tetac_state_deg": -26.445271793657092,
+            "time_s": 64.09,
+            "zm_position_m": -327.90700855617615,
+            "zm_velocity_m_s": -7.032241308542439
+          },
+          {
+            "psic_relative_heading_deg": 0.25513482248326996,
+            "tetac_state_deg": -26.574320720920692,
+            "time_s": 64.69,
+            "zm_position_m": -332.12807579614673,
+            "zm_velocity_m_s": -7.037952287353505
+          },
+          {
+            "psic_relative_heading_deg": 0.25561410698732884,
+            "tetac_state_deg": -26.703813823523305,
+            "time_s": 65.29,
+            "zm_position_m": -336.352514631948,
+            "zm_velocity_m_s": -7.043479923787004
+          },
+          {
+            "psic_relative_heading_deg": 0.2560927873872611,
+            "tetac_state_deg": -26.833752098041703,
+            "time_s": 65.89,
+            "zm_position_m": -340.580214988433,
+            "zm_velocity_m_s": -7.0488239831784085
+          },
+          {
+            "psic_relative_heading_deg": 0.2565708035160437,
+            "tetac_state_deg": -26.96413650785294,
+            "time_s": 66.49,
+            "zm_position_m": -344.81106665498737,
+            "zm_velocity_m_s": -7.053984258073115
+          },
+          {
+            "psic_relative_heading_deg": 0.25704809752015884,
+            "tetac_state_deg": -27.09496798318014,
+            "time_s": 67.09,
+            "zm_position_m": -349.0449593054436,
+            "zm_velocity_m_s": -7.05896056855147
+          },
+          {
+            "psic_relative_heading_deg": 0.25752461410380006,
+            "tetac_state_deg": -27.226247421420915,
+            "time_s": 67.69,
+            "zm_position_m": -353.28178251391,
+            "zm_velocity_m_s": -7.063752773006286
+          },
+          {
+            "psic_relative_heading_deg": 0.2580002934333531,
+            "tetac_state_deg": -27.357975685112557,
+            "time_s": 68.29,
+            "zm_position_m": -357.5214258059459,
+            "zm_velocity_m_s": -7.0683608318971665
+          },
+          {
+            "psic_relative_heading_deg": 0.258475072877347,
+            "tetac_state_deg": -27.490153598754514,
+            "time_s": 68.89,
+            "zm_position_m": -361.7637786552514,
+            "zm_velocity_m_s": -7.072784605635775
+          },
+          {
+            "psic_relative_heading_deg": 0.25894889595806253,
+            "tetac_state_deg": -27.62278195078058,
+            "time_s": 69.49,
+            "zm_position_m": -366.0087304482913,
+            "zm_velocity_m_s": -7.077023958092582
+          },
+          {
+            "psic_relative_heading_deg": 0.25942171225512917,
+            "tetac_state_deg": -27.75586149575184,
+            "time_s": 70.09,
+            "zm_position_m": -370.2561704986656,
+            "zm_velocity_m_s": -7.0810787808704845
+          },
+          {
+            "psic_relative_heading_deg": 0.2598934768607589,
+            "tetac_state_deg": -27.889392956341418,
+            "time_s": 70.69,
+            "zm_position_m": -374.505988062323,
+            "zm_velocity_m_s": -7.084948989224699
+          },
+          {
+            "psic_relative_heading_deg": 0.2603641499216478,
+            "tetac_state_deg": -28.023377025156837,
+            "time_s": 71.29,
+            "zm_position_m": -378.7580723496103,
+            "zm_velocity_m_s": -7.088634517000173
+          },
+          {
+            "psic_relative_heading_deg": 0.260833696134026,
+            "tetac_state_deg": -28.157814366413348,
+            "time_s": 71.89,
+            "zm_position_m": -383.012312536659,
+            "zm_velocity_m_s": -7.09213531530861
+          },
+          {
+            "psic_relative_heading_deg": 0.26130208427255713,
+            "tetac_state_deg": -28.292705617434567,
+            "time_s": 72.49,
+            "zm_position_m": -387.2685977751171,
+            "zm_velocity_m_s": -7.095451349856148
+          },
+          {
+            "psic_relative_heading_deg": 0.26176928682506306,
+            "tetac_state_deg": -28.428051390029644,
+            "time_s": 73.09,
+            "zm_position_m": -391.5268171995631,
+            "zm_velocity_m_s": -7.098582599360498
+          },
+          {
+            "psic_relative_heading_deg": 0.2622352796789108,
+            "tetac_state_deg": -28.563852271746313,
+            "time_s": 73.69,
+            "zm_position_m": -395.78685993490944,
+            "zm_velocity_m_s": -7.101529051766647
+          },
+          {
+            "psic_relative_heading_deg": 0.26270004155338056,
+            "tetac_state_deg": -28.700108826968233,
+            "time_s": 74.29,
+            "zm_position_m": -400.04861510234696,
+            "zm_velocity_m_s": -7.104290707213181
+          },
+          {
+            "psic_relative_heading_deg": 0.26316355396657987,
+            "tetac_state_deg": -28.836821597851362,
+            "time_s": 74.89,
+            "zm_position_m": -404.3119718243797,
+            "zm_velocity_m_s": -7.1068675676128805
+          },
+          {
+            "psic_relative_heading_deg": 0.26362580116455553,
+            "tetac_state_deg": -28.973991105475662,
+            "time_s": 75.49,
+            "zm_position_m": -408.5768192277901,
+            "zm_velocity_m_s": -7.109259650819695
+          },
+          {
+            "psic_relative_heading_deg": 0.2640867671204402,
+            "tetac_state_deg": -29.11161784983671,
+            "time_s": 76.09,
+            "zm_position_m": -412.84304645597877,
+            "zm_velocity_m_s": -7.111466986346386
+          },
+          {
+            "psic_relative_heading_deg": 0.26454643735227873,
+            "tetac_state_deg": -29.24970230981862,
+            "time_s": 76.69,
+            "zm_position_m": -417.1105426652575,
+            "zm_velocity_m_s": -7.113489591206417
+          },
+          {
+            "psic_relative_heading_deg": 0.265004800361928,
+            "tetac_state_deg": -29.38824494431835,
+            "time_s": 77.29,
+            "zm_position_m": -421.37919702327054,
+            "zm_velocity_m_s": -7.115327485466878
+          },
+          {
+            "psic_relative_heading_deg": 0.26546184776754594,
+            "tetac_state_deg": -29.527246193515825,
+            "time_s": 77.89,
+            "zm_position_m": -425.648898711268,
+            "zm_velocity_m_s": -7.11698069665033
+          },
+          {
+            "psic_relative_heading_deg": 0.2659175732819519,
+            "tetac_state_deg": -29.666706479866864,
+            "time_s": 78.49,
+            "zm_position_m": -429.91953692952666,
+            "zm_velocity_m_s": -7.118449258891815
+          },
+          {
+            "psic_relative_heading_deg": 0.26637197218164793,
+            "tetac_state_deg": -29.806626208731764,
+            "time_s": 79.09,
+            "zm_position_m": -434.1910008998966,
+            "zm_velocity_m_s": -7.119733210591448
+          },
+          {
+            "psic_relative_heading_deg": 0.2668250413247643,
+            "tetac_state_deg": -29.947005768927227,
+            "time_s": 79.69,
+            "zm_position_m": -438.4631798676419,
+            "zm_velocity_m_s": -7.120832589817724
+          }
+        ],
+        "sha256": "deb8b9792a396ce9e12c03ec8bda54ddd1e2fc7921282b36db8efcbceeb9775b"
+      }
+    }
+  ],
+  "missing_components": [
+    "cross_platform_bound"
+  ],
+  "platform_matrix": {
+    "complete": false,
+    "covered_architectures": [
+      "x86_64"
+    ],
+    "covered_result_hashes": [
+      "a274bfbd18096b7aa33baf4e88f8235047d788f775ef4d948df5a2a6449b8b1a"
+    ],
+    "exact_result_hash_across_platforms": true,
+    "reason": "no second real CPU architecture executed the same RK4 Raj case",
+    "required_distinct_architectures": 2,
+    "required_result_hash": "a274bfbd18096b7aa33baf4e88f8235047d788f775ef4d948df5a2a6449b8b1a",
+    "rows": [
+      {
+        "architecture": "x86_64",
+        "case_coverage": true,
+        "case_hash": "c6b392f942b8bd8862c341431d65b6463edcb1e065d2bb222196c73537064abb",
+        "native_module_sha256": "c74d5a723db599592e040751fd766c7286933f88f612facd95f0d6fe0f63aef6",
+        "os": "linux",
+        "python": "3.10.12",
+        "result_hash": "a274bfbd18096b7aa33baf4e88f8235047d788f775ef4d948df5a2a6449b8b1a"
+      }
+    ]
+  },
+  "predeclared_method": {
+    "composition": "worst_case_sum",
+    "continuous_substep_dt_levels_s": [
+      0.01,
+      0.005,
+      0.0025
+    ],
+    "dt_bound": "Richardson factor 1/(1-2^-p) derived from measured RMS order",
+    "frozen_discrete_owners": [
+      "launcher",
+      "actuator",
+      "phase",
+      "staging",
+      "history"
+    ],
+    "oracle": "pure-Python frame evaluation plus composite Simpson 1/3 with Simpson 3/8 odd tail; no production table helper calls",
+    "outer_dt_s": 0.01,
+    "repeatability_runs_at_h": 2,
+    "required_platform_matrix": "same case on at least two CPU architectures",
+    "rk4_continuous_substeps": [
+      1,
+      2,
+      4
+    ],
+    "rounding": "outward serialization half-ULP",
+    "sample_grid": {
+      "count": 132,
+      "first_s": 1.09,
+      "period_s": 0.6
+    }
+  },
+  "provenance": {
+    "git_head": "2d6403d2a54cacfc97f44c22308ae4e38ce032f9",
+    "native_module_path": "/home/yoga/FULL/m13/py_glue/m13_py/jihad_py.cpython-310-x86_64-linux-gnu.so",
+    "native_module_sha256": "c74d5a723db599592e040751fd766c7286933f88f612facd95f0d6fe0f63aef6",
+    "reference_module": "py_glue/m13_py/server/reference_trajectory.py",
+    "reference_module_sha256": "d171b673aa337ed88f6c79cb62ad68f367ae6512d671161de3699d20c0c46444",
+    "tool": "tools/qualify_frg_rk4_reference.py",
+    "tool_sha256": "bbb3d2e9ae05c5e958927854a9fab7a9dde540600fbdf5363b9b73837a539c6e"
+  },
+  "provisional_candidate_vs_finest_oracle": {
+    "psic_rmse_deg": {
+      "candidate": "independent evaluator over one RK4 continuous substep inside outer dt=0.01",
+      "max_abs": 6.318370920910255e-07,
+      "oracle": "independent evaluator over four RK4 continuous substeps inside the same outer dt=0.01",
+      "rmse": 2.628304380583131e-07
+    },
+    "tetac_rmse_deg": {
+      "candidate": "independent evaluator over one RK4 continuous substep inside outer dt=0.01",
+      "max_abs": 0.0004486484141708047,
+      "oracle": "independent evaluator over four RK4 continuous substeps inside the same outer dt=0.01",
+      "rmse": 0.00018096226580134874
+    },
+    "zm_position_rmse_m": {
+      "candidate": "independent evaluator over one RK4 continuous substep inside outer dt=0.01",
+      "max_abs": 0.013411769046797417,
+      "oracle": "independent evaluator over four RK4 continuous substeps inside the same outer dt=0.01",
+      "rmse": 0.005665796270254906
+    },
+    "zm_velocity_rmse_m_s": {
+      "candidate": "independent evaluator over one RK4 continuous substep inside outer dt=0.01",
+      "max_abs": 0.0003381731298759405,
+      "oracle": "independent evaluator over four RK4 continuous substeps inside the same outer dt=0.01",
+      "rmse": 0.00021923647843694318
+    }
+  },
+  "qualification_id": "J-FRG-RK4-NATIVE-NUMERICAL-BUDGETS",
+  "refinement": {
+    "psic_rmse_deg": {
+      "coarse_medium": {
+        "max_abs": 4.196152309510204e-07,
+        "rmse": 1.752802347190283e-07
+      },
+      "dt_refinement_bound": 3.502487843200024e-07,
+      "errors_decrease": true,
+      "formal_component_evaluable": true,
+      "medium_fine": {
+        "max_abs": 2.1222186114000507e-07,
+        "rmse": 8.756212673813763e-08
+      },
+      "observed_order": 1.0012844206500569,
+      "richardson_factor_from_observed_order": 1.9982217897040484,
+      "signed_leading_error_consistent": true,
+      "successive_error_cosine_similarity": 0.9997958091231061
+    },
+    "tetac_rmse_deg": {
+      "coarse_medium": {
+        "max_abs": 0.0002942192879835659,
+        "rmse": 0.00011826529869105245
+      },
+      "dt_refinement_bound": 0.0002517456345356624,
+      "errors_decrease": true,
+      "formal_component_evaluable": true,
+      "medium_fine": {
+        "max_abs": 0.0001544291261872388,
+        "rmse": 6.270651650886334e-05
+      },
+      "observed_order": 0.9153395394537169,
+      "richardson_factor_from_observed_order": 2.1286517458794414,
+      "signed_leading_error_consistent": true,
+      "successive_error_cosine_similarity": 0.9997669734015247
+    },
+    "zm_position_rmse_m": {
+      "coarse_medium": {
+        "max_abs": 0.008824335753160994,
+        "rmse": 0.0037221285814892833
+      },
+      "dt_refinement_bound": 0.007790147503858952,
+      "errors_decrease": true,
+      "formal_component_evaluable": true,
+      "medium_fine": {
+        "max_abs": 0.004587433293636423,
+        "rmse": 0.0019436974066910468
+      },
+      "observed_order": 0.9373242555978296,
+      "richardson_factor_from_observed_order": 2.092928101033519,
+      "signed_leading_error_consistent": true,
+      "successive_error_cosine_similarity": 0.9999767265613723
+    },
+    "zm_velocity_rmse_m_s": {
+      "coarse_medium": {
+        "max_abs": 0.00022311597479074408,
+        "rmse": 0.0001445334582044266
+      },
+      "dt_refinement_bound": 0.00029916535707654287,
+      "errors_decrease": true,
+      "formal_component_evaluable": true,
+      "medium_fine": {
+        "max_abs": 0.00011505715508519643,
+        "rmse": 7.470612009058896e-05
+      },
+      "observed_order": 0.9521051606644569,
+      "richardson_factor_from_observed_order": 2.069869224698177,
+      "signed_leading_error_consistent": true,
+      "successive_error_cosine_similarity": 0.9999370590748592
+    }
+  },
+  "repeatability": {
+    "bound": 0.0,
+    "history_sha256_equal": true,
+    "request_sha256_equal": true,
+    "table_sha256_equal": true
+  },
+  "schema": "jih-m13-frg-rk4-reference-qualification.v2",
+  "status": "not_qualified",
+  "verdict": {
+    "historical_gill_rerun_performed": false,
+    "phase_2_6a_authorized": false,
+    "phase_2_6b_authorized": false,
+    "reason": "formal qualification remains fail-closed until every \u00a74.3 component is measured",
+    "status": "blocked"
+  }
+}

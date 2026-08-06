@@ -1,0 +1,4024 @@
+{
+  "candidate_id": "frg_modern_fused_reserve_bl5t1_v1",
+  "case_identity": {
+    "launch_index": 5,
+    "modeled_range_m": 565000.015901636,
+    "target_index": 1
+  },
+  "coordinate_mapping": {
+    "crossrange": "legacy target third axis",
+    "downrange": "legacy target firing-plane radial axis",
+    "vertical": "zero at the shared target-altitude shell"
+  },
+  "early_closed_loop_causal_diagnostics": {
+    "aligned_samples": 111,
+    "clock_contract": {
+      "aerodynamic_producer": "legacy time_s == modern gnc_input_time_s; modern actual aero is k1/current-boundary cache on the post-step row",
+      "integrated_actuator_state": "legacy time_s == modern t",
+      "law_and_consumed_state": "legacy time_s == modern gnc_input_time_s"
+    },
+    "first_material_by_field": {
+      "accel_feedback_output_semantics": {
+        "command_time_s": 0.5000000000000002,
+        "delta": 1.0,
+        "legacy": 1.0,
+        "modern": 2.0,
+        "plant_time_s": 0.5100000000000002
+      },
+      "effective_control_pressure_pa": null,
+      "phase": null,
+      "pitch_attitude_deg": null,
+      "pitch_attitude_term_rad": null,
+      "pitch_command_applied_rad": null,
+      "pitch_gain_att": null,
+      "pitch_gain_int": null,
+      "pitch_gain_rate": null,
+      "pitch_guidance_raw_rad": null,
+      "pitch_inner_integrator_term_rad": null,
+      "pitch_integrand_applied_rad": null,
+      "pitch_outer_integrator_rad": null,
+      "pitch_output_pre_rotation_rad": null,
+      "pitch_rate_feedback_rad_s": null,
+      "pitch_rate_term_rad": null,
+      "roll_attitude_deg": null,
+      "yaw_attitude_term_rad": null,
+      "yaw_command_applied_rad": null,
+      "yaw_command_limit_rad": null,
+      "yaw_gain_att": null,
+      "yaw_gain_int": null,
+      "yaw_gain_rate": null,
+      "yaw_guidance_raw_rad": null,
+      "yaw_inner_integrator_term_rad": null,
+      "yaw_integrand_applied_rad": null,
+      "yaw_lateral_accel_reference_g": null,
+      "yaw_lateral_feedback_at_guidance_g": null,
+      "yaw_lateral_gain": null,
+      "yaw_lateral_limit_g": null,
+      "yaw_lateral_pos_cmd_m": null,
+      "yaw_lateral_pos_error_m": null,
+      "yaw_lateral_pos_measured_m": null,
+      "yaw_lateral_vel_cmd_mps": null,
+      "yaw_lateral_vel_error_mps": null,
+      "yaw_lateral_vel_error_weighted_m": null,
+      "yaw_lateral_vel_measured_mps": null,
+      "yaw_outer_integrator_rad": null,
+      "yaw_output_pre_rotation_rad": null,
+      "yaw_rate_feedback_rad_s": null,
+      "yaw_rate_term_rad": null
+    },
+    "first_material_plant_response_by_field": {
+      "alpha_deg": null,
+      "mach": null,
+      "physical_dynamic_pressure_pa": null,
+      "pitch_accel_body_mps2": null,
+      "pitch_actual_fin_max_deg": null,
+      "pitch_aero_force_n": {
+        "command_time_s": 4.849999999999941,
+        "delta": 0.0102735657391122,
+        "legacy": -653.0403843316587,
+        "modern": -653.0301107659196,
+        "plant_time_s": 4.859999999999941
+      },
+      "pitch_cm_control": null,
+      "pitch_cm_damping": null,
+      "pitch_cm_reference_transfer": null,
+      "pitch_cm_static": null,
+      "pitch_cm_total": null,
+      "pitch_moment_nm": null,
+      "pitch_rate_body_rad_s": null,
+      "yaw_accel_body_mps2": null,
+      "yaw_aero_force_n": {
+        "command_time_s": 5.549999999999926,
+        "delta": -0.011297016917730884,
+        "legacy": 1.7292988796995747,
+        "modern": 1.7180018627818439,
+        "plant_time_s": 5.559999999999926
+      },
+      "yaw_moment_nm": null,
+      "yaw_rate_body_rad_s": null
+    },
+    "horizon_s": 6.0,
+    "material_thresholds": {
+      "accel_feedback_output_semantics": 0.0,
+      "effective_control_pressure_pa": 0.5,
+      "phase": 0.0,
+      "pitch_attitude_deg": 0.01,
+      "pitch_attitude_term_rad": 0.0001,
+      "pitch_command_applied_rad": 1e-05,
+      "pitch_gain_att": 0.0001,
+      "pitch_gain_int": 1e-07,
+      "pitch_gain_rate": 1e-05,
+      "pitch_guidance_raw_rad": 1e-05,
+      "pitch_inner_integrator_term_rad": 1e-06,
+      "pitch_integrand_applied_rad": 1e-05,
+      "pitch_outer_integrator_rad": 1e-06,
+      "pitch_output_pre_rotation_rad": 0.0001,
+      "pitch_rate_feedback_rad_s": 0.0001,
+      "pitch_rate_term_rad": 0.0001,
+      "roll_attitude_deg": 0.001,
+      "yaw_attitude_term_rad": 0.0001,
+      "yaw_command_applied_rad": 1e-05,
+      "yaw_command_limit_rad": 1e-05,
+      "yaw_gain_att": 0.0001,
+      "yaw_gain_int": 1e-07,
+      "yaw_gain_rate": 1e-05,
+      "yaw_guidance_raw_rad": 1e-05,
+      "yaw_inner_integrator_term_rad": 1e-06,
+      "yaw_integrand_applied_rad": 1e-05,
+      "yaw_lateral_accel_reference_g": 1e-05,
+      "yaw_lateral_feedback_at_guidance_g": 1e-05,
+      "yaw_lateral_gain": 1e-08,
+      "yaw_lateral_limit_g": 1e-05,
+      "yaw_lateral_pos_cmd_m": 1e-06,
+      "yaw_lateral_pos_error_m": 0.001,
+      "yaw_lateral_pos_measured_m": 0.001,
+      "yaw_lateral_vel_cmd_mps": 1e-06,
+      "yaw_lateral_vel_error_mps": 0.001,
+      "yaw_lateral_vel_error_weighted_m": 0.02,
+      "yaw_lateral_vel_measured_mps": 0.001,
+      "yaw_outer_integrator_rad": 1e-06,
+      "yaw_output_pre_rotation_rad": 0.0001,
+      "yaw_rate_feedback_rad_s": 0.0001,
+      "yaw_rate_term_rad": 0.0001
+    },
+    "plant_response_thresholds": {
+      "alpha_deg": 0.0001,
+      "mach": 1e-05,
+      "physical_dynamic_pressure_pa": 1.0,
+      "pitch_accel_body_mps2": 0.001,
+      "pitch_actual_fin_max_deg": 0.05,
+      "pitch_aero_force_n": 0.01,
+      "pitch_cm_control": 1e-05,
+      "pitch_cm_damping": 1e-05,
+      "pitch_cm_reference_transfer": 1e-05,
+      "pitch_cm_static": 1e-05,
+      "pitch_cm_total": 1e-05,
+      "pitch_moment_nm": 0.25,
+      "pitch_rate_body_rad_s": 1e-05,
+      "yaw_accel_body_mps2": 0.001,
+      "yaw_aero_force_n": 0.01,
+      "yaw_moment_nm": 0.01,
+      "yaw_rate_body_rad_s": 1e-05
+    },
+    "ranked_first_material": [
+      {
+        "command_time_s": 0.5000000000000002,
+        "delta": 1.0,
+        "field": "accel_feedback_output_semantics",
+        "legacy": 1.0,
+        "modern": 2.0,
+        "plant_time_s": 0.5100000000000002
+      }
+    ],
+    "selected_samples": [
+      {
+        "command_time_s": 0.5000000000000002,
+        "legacy_alpha_deg": 0.2346926112941791,
+        "legacy_control_bank_angle_deg": 0.002288444366353195,
+        "legacy_effective_control_pressure_pa": 300.0,
+        "legacy_phase": 1,
+        "legacy_pitch_accel_body_mps2": 0.000189934527068529,
+        "legacy_pitch_cm_control": 1.1658458486801804e-13,
+        "legacy_pitch_cm_damping": 0.11706348448697619,
+        "legacy_pitch_cm_reference_transfer": 0.012229272784776321,
+        "legacy_pitch_cm_static": -0.060629840940237045,
+        "legacy_pitch_cm_total": 0.06866291633163206,
+        "legacy_pitch_equation_residual_rad": 0.0,
+        "legacy_pitch_gain_rate": 3.368241605,
+        "legacy_pitch_guidance_raw_rad": 0.0,
+        "legacy_pitch_moment_nm": 0.7790535511492451,
+        "legacy_pitch_output_pre_rotation_rad": 0.045068629964720955,
+        "legacy_pitch_rate_feedback_rad_s": -0.013380462345046341,
+        "legacy_pitch_rate_term_rad": -0.045068629964720955,
+        "legacy_yaw_accel_body_mps2": -6.770122044023723e-05,
+        "legacy_yaw_aero_force_n": -0.04249597966933661,
+        "legacy_yaw_coefficient_moment_nm": 0.028011191509874057,
+        "legacy_yaw_equation_residual_rad": 0.0,
+        "legacy_yaw_gain_rate": 1.8606673599682753,
+        "legacy_yaw_guidance_raw_rad_canonical": 0.00037237671134416814,
+        "legacy_yaw_lateral_accel_reference_g": 0.00037237671134416814,
+        "legacy_yaw_lateral_feedback_at_guidance_g": 0.0,
+        "legacy_yaw_lateral_pos_measured_m": -0.005070696504844818,
+        "legacy_yaw_lateral_vel_measured_mps": -0.023020009633768268,
+        "legacy_yaw_moment_nm": 0.009087902337743519,
+        "legacy_yaw_output_pre_rotation_rad_canonical": 0.0004888798056422921,
+        "legacy_yaw_rate_body_rad_s": 1.915144819071622e-05,
+        "legacy_yaw_rate_feedback_rad_s_canonical": 4.2534344907033755e-06,
+        "legacy_yaw_rate_term_rad_canonical": 7.914226724615056e-06,
+        "legacy_yaw_reference_transfer_moment_nm": -0.01892328917213054,
+        "max_physical_fin_delta_deg": 2.8433317053263193e-12,
+        "modern_alpha_deg": 0.23469547689721745,
+        "modern_angular_rate_reference": 1,
+        "modern_control_bank_angle_deg": 0.0022884549785036684,
+        "modern_effective_control_pressure_pa": 300.0,
+        "modern_phase": 1,
+        "modern_pitch_accel_body_mps2": 0.0001451517711613058,
+        "modern_pitch_cm_control": 0.0,
+        "modern_pitch_cm_damping": 0.1170636638681054,
+        "modern_pitch_cm_reference_transfer": 0.012229721931373632,
+        "modern_pitch_cm_static": -0.06063057854771614,
+        "modern_pitch_cm_total": 0.0686628072517629,
+        "modern_pitch_equation_residual_rad": 0.0,
+        "modern_pitch_gain_rate": 3.3682416049999993,
+        "modern_pitch_guidance_raw_rad": 0.0,
+        "modern_pitch_moment_nm": 0.7790522975908323,
+        "modern_pitch_output_pre_rotation_rad": 0.04506869326928344,
+        "modern_pitch_rate_feedback_rad_s": -0.013380481139589584,
+        "modern_pitch_rate_term_rad": -0.04506869326928344,
+        "modern_pressure_coordinate_semantics": 1,
+        "modern_roll_attitude_reference": 1,
+        "modern_yaw_accel_body_mps2": -6.52105055041272e-05,
+        "modern_yaw_aero_force_n": -0.042449211511801296,
+        "modern_yaw_equation_residual_rad": 0.0,
+        "modern_yaw_gain_rate": 1.8606673599682753,
+        "modern_yaw_guidance_raw_rad": 0.00037244040246061,
+        "modern_yaw_lateral_accel_reference_g": 0.00037244040246061,
+        "modern_yaw_lateral_feedback_at_guidance_g": 0.0,
+        "modern_yaw_lateral_pos_measured_m": -0.005070756683343225,
+        "modern_yaw_lateral_vel_measured_mps": -0.023023987319620964,
+        "modern_yaw_moment_nm": 0.009077550606749012,
+        "modern_yaw_output_pre_rotation_rad": 0.000488963669612374,
+        "modern_yaw_rate_body_rad_s": 1.915384179941916e-05,
+        "modern_yaw_rate_feedback_rad_s": 4.2540296639167285e-06,
+        "modern_yaw_rate_term_rad": 7.915334143986668e-06,
+        "plant_time_s": 0.5100000000000002
+      },
+      {
+        "command_time_s": 0.5500000000000003,
+        "legacy_alpha_deg": 0.44451131900691265,
+        "legacy_control_bank_angle_deg": 0.0025016512890659913,
+        "legacy_effective_control_pressure_pa": 300.0,
+        "legacy_phase": 1,
+        "legacy_pitch_accel_body_mps2": 0.0021938971636347405,
+        "legacy_pitch_cm_control": 0.2968897521495819,
+        "legacy_pitch_cm_damping": 0.10622183024552495,
+        "legacy_pitch_cm_reference_transfer": 0.05258099765676771,
+        "legacy_pitch_cm_static": -0.11422624439001083,
+        "legacy_pitch_cm_total": 0.34146633566186374,
+        "legacy_pitch_equation_residual_rad": 0.0,
+        "legacy_pitch_gain_rate": 3.368241605,
+        "legacy_pitch_guidance_raw_rad": 0.0,
+        "legacy_pitch_moment_nm": 4.7343552885446165,
+        "legacy_pitch_output_pre_rotation_rad": 0.15613768532496108,
+        "legacy_pitch_rate_feedback_rad_s": -0.04635584486967379,
+        "legacy_pitch_rate_term_rad": -0.15613768532496108,
+        "legacy_yaw_accel_body_mps2": -7.392792373674827e-05,
+        "legacy_yaw_aero_force_n": -0.04610308695814907,
+        "legacy_yaw_coefficient_moment_nm": 0.04114633184781969,
+        "legacy_yaw_equation_residual_rad": 0.0,
+        "legacy_yaw_gain_rate": 1.8606673599682753,
+        "legacy_yaw_guidance_raw_rad_canonical": 0.0004338626089519562,
+        "legacy_yaw_lateral_accel_reference_g": 0.00042834300696431457,
+        "legacy_yaw_lateral_feedback_at_guidance_g": -5.519601987641658e-06,
+        "legacy_yaw_lateral_pos_measured_m": -0.006306530882284278,
+        "legacy_yaw_lateral_vel_measured_mps": -0.026456111391155446,
+        "legacy_yaw_moment_nm": 0.020652575520088742,
+        "legacy_yaw_output_pre_rotation_rad_canonical": 0.0005555549253143536,
+        "legacy_yaw_rate_body_rad_s": 2.0175773146264227e-05,
+        "legacy_yaw_rate_feedback_rad_s_canonical": 1.4231239046925764e-05,
+        "legacy_yaw_rate_term_rad_canonical": 2.6479601986520797e-05,
+        "legacy_yaw_reference_transfer_moment_nm": -0.02049375632773095,
+        "max_physical_fin_delta_deg": 1.534757202659165e-06,
+        "modern_alpha_deg": 0.44451662049811896,
+        "modern_angular_rate_reference": 1,
+        "modern_control_bank_angle_deg": 0.0025016770065609687,
+        "modern_effective_control_pressure_pa": 300.0,
+        "modern_phase": 1,
+        "modern_pitch_accel_body_mps2": 0.002193936219843233,
+        "modern_pitch_cm_control": 0.2968898415565491,
+        "modern_pitch_cm_damping": 0.10622199657067083,
+        "modern_pitch_cm_reference_transfer": 0.05258186685502633,
+        "modern_pitch_cm_static": -0.11422760784626007,
+        "modern_pitch_cm_total": 0.3414660971359862,
+        "modern_pitch_equation_residual_rad": 0.0,
+        "modern_pitch_gain_rate": 3.3682416049999993,
+        "modern_pitch_guidance_raw_rad": 0.0,
+        "modern_pitch_moment_nm": 4.734351621804225,
+        "modern_pitch_output_pre_rotation_rad": 0.15613790507371836,
+        "modern_pitch_rate_feedback_rad_s": -0.04635591011106176,
+        "modern_pitch_rate_term_rad": -0.15613790507371836,
+        "modern_pressure_coordinate_semantics": 1,
+        "modern_roll_attitude_reference": 1,
+        "modern_yaw_accel_body_mps2": -7.384967194386721e-05,
+        "modern_yaw_aero_force_n": -0.04605481404022982,
+        "modern_yaw_equation_residual_rad": 0.0,
+        "modern_yaw_gain_rate": 1.8606673599682753,
+        "modern_yaw_guidance_raw_rad": 0.0004340124602958611,
+        "modern_yaw_lateral_accel_reference_g": 0.00042840661104385505,
+        "modern_yaw_lateral_feedback_at_guidance_g": -5.6058492520060835e-06,
+        "modern_yaw_lateral_pos_measured_m": -0.006306795836206858,
+        "modern_yaw_lateral_vel_measured_mps": -0.026460073398430595,
+        "modern_yaw_moment_nm": 0.020643859555576183,
+        "modern_yaw_output_pre_rotation_rad": 0.000555753054003365,
+        "modern_yaw_rate_body_rad_s": 2.017725733880573e-05,
+        "modern_yaw_rate_feedback_rad_s": 1.4232694657884146e-05,
+        "modern_yaw_rate_term_rad": 2.6482310394319868e-05,
+        "plant_time_s": 0.5600000000000003
+      },
+      {
+        "command_time_s": 0.6000000000000003,
+        "legacy_alpha_deg": 0.6065524215333373,
+        "legacy_control_bank_angle_deg": 0.0027134987632883934,
+        "legacy_effective_control_pressure_pa": 349.4115235595643,
+        "legacy_phase": 1,
+        "legacy_pitch_accel_body_mps2": 0.006713769328110242,
+        "legacy_pitch_cm_control": 0.7884519696235657,
+        "legacy_pitch_cm_damping": 0.09601623068080667,
+        "legacy_pitch_cm_reference_transfer": 0.12614827303834633,
+        "legacy_pitch_cm_static": -0.15502983331680298,
+        "legacy_pitch_cm_total": 0.8555866400259157,
+        "legacy_pitch_equation_residual_rad": 0.0,
+        "legacy_pitch_gain_rate": 2.8931144241670164,
+        "legacy_pitch_guidance_raw_rad": 0.0,
+        "legacy_pitch_moment_nm": 14.254101557109571,
+        "legacy_pitch_output_pre_rotation_rad": 0.1559074391261533,
+        "legacy_pitch_rate_feedback_rad_s": -0.05388913684982994,
+        "legacy_pitch_rate_term_rad": -0.1559074391261533,
+        "legacy_yaw_accel_body_mps2": -7.976440341660048e-05,
+        "legacy_yaw_aero_force_n": -0.0495791416483269,
+        "legacy_yaw_coefficient_moment_nm": 0.04543235916953374,
+        "legacy_yaw_equation_residual_rad": 0.0,
+        "legacy_yaw_gain_rate": 1.5981999538601919,
+        "legacy_yaw_guidance_raw_rad_canonical": 0.0004931549618061218,
+        "legacy_yaw_lateral_accel_reference_g": 0.00048587814544534926,
+        "legacy_yaw_lateral_feedback_at_guidance_g": -7.276816360772605e-06,
+        "legacy_yaw_lateral_pos_measured_m": -0.007717282158409944,
+        "legacy_yaw_lateral_vel_measured_mps": -0.02998151998241383,
+        "legacy_yaw_moment_nm": 0.023432094476342778,
+        "legacy_yaw_output_pre_rotation_rad_canonical": 0.0005432006946746399,
+        "legacy_yaw_rate_body_rad_s": 2.2209031963256447e-05,
+        "legacy_yaw_rate_feedback_rad_s_canonical": 1.7782047270255764e-05,
+        "legacy_yaw_rate_term_rad_canonical": 2.8419267126862514e-05,
+        "legacy_yaw_reference_transfer_moment_nm": -0.02200026469319096,
+        "max_physical_fin_delta_deg": 1.5347572022150757e-06,
+        "modern_alpha_deg": 0.6065597408781513,
+        "modern_angular_rate_reference": 1,
+        "modern_control_bank_angle_deg": 0.002713532515358378,
+        "modern_effective_control_pressure_pa": 349.4114838480606,
+        "modern_phase": 1,
+        "modern_pitch_accel_body_mps2": 0.006713836348445,
+        "modern_pitch_cm_control": 0.7884520292282104,
+        "modern_pitch_cm_damping": 0.0960163858036735,
+        "modern_pitch_cm_reference_transfer": 0.12614949270361994,
+        "modern_pitch_cm_static": -0.1550317108631134,
+        "modern_pitch_cm_total": 0.8555861968723906,
+        "modern_pitch_equation_residual_rad": 0.0,
+        "modern_pitch_gain_rate": 2.893114752022191,
+        "modern_pitch_guidance_raw_rad": 0.0,
+        "modern_pitch_moment_nm": 14.25409245224306,
+        "modern_pitch_output_pre_rotation_rad": 0.15590767815473996,
+        "modern_pitch_rate_feedback_rad_s": -0.05388921336278338,
+        "modern_pitch_rate_term_rad": -0.15590767815473996,
+        "modern_pressure_coordinate_semantics": 1,
+        "modern_roll_attitude_reference": 1,
+        "modern_yaw_accel_body_mps2": -7.968447643301548e-05,
+        "modern_yaw_aero_force_n": -0.049530010202667965,
+        "modern_yaw_equation_residual_rad": 0.0,
+        "modern_yaw_gain_rate": 1.5982001349723254,
+        "modern_yaw_guidance_raw_rad": 0.0004933150934260537,
+        "modern_yaw_lateral_accel_reference_g": 0.00048593761181343784,
+        "modern_yaw_lateral_feedback_at_guidance_g": -7.377481612615819e-06,
+        "modern_yaw_lateral_pos_measured_m": -0.007717738509725791,
+        "modern_yaw_lateral_vel_measured_mps": -0.029985213812853573,
+        "modern_yaw_moment_nm": 0.023423664861114406,
+        "modern_yaw_output_pre_rotation_rad": 0.000543384698432795,
+        "modern_yaw_rate_body_rad_s": 2.2209702796374936e-05,
+        "modern_yaw_rate_feedback_rad_s": 1.7783052413327793e-05,
+        "modern_yaw_rate_term_rad": 2.8420876767200416e-05,
+        "plant_time_s": 0.6100000000000003
+      },
+      {
+        "command_time_s": 1.0000000000000007,
+        "legacy_alpha_deg": 1.2485099881309425,
+        "legacy_control_bank_angle_deg": 0.0035517015645466746,
+        "legacy_effective_control_pressure_pa": 992.8462754895713,
+        "legacy_phase": 1,
+        "legacy_pitch_accel_body_mps2": 0.03669091066522586,
+        "legacy_pitch_cm_control": 0.41102293133735657,
+        "legacy_pitch_cm_damping": 0.04159040361074018,
+        "legacy_pitch_cm_reference_transfer": 0.2142149634729501,
+        "legacy_pitch_cm_static": -0.30590176582336426,
+        "legacy_pitch_cm_total": 0.3609265325976826,
+        "legacy_pitch_equation_residual_rad": 0.0,
+        "legacy_pitch_gain_rate": 1.0236147746424302,
+        "legacy_pitch_guidance_raw_rad": -4.276531392450145e-18,
+        "legacy_pitch_moment_nm": 16.81925641069771,
+        "legacy_pitch_output_pre_rotation_rad": 0.041969781534853576,
+        "legacy_pitch_rate_feedback_rad_s": -0.04100153942142404,
+        "legacy_pitch_rate_term_rad": -0.04196978153485369,
+        "legacy_yaw_accel_body_mps2": -7.525657489811541e-05,
+        "legacy_yaw_aero_force_n": -0.04459029256523913,
+        "legacy_yaw_coefficient_moment_nm": 0.1858893519596651,
+        "legacy_yaw_equation_residual_rad": 0.0,
+        "legacy_yaw_gain_rate": 0.56546020853467,
+        "legacy_yaw_guidance_raw_rad_canonical": 0.0009581081359345789,
+        "legacy_yaw_lateral_accel_reference_g": 0.0009500674968261593,
+        "legacy_yaw_lateral_feedback_at_guidance_g": -8.04063910841962e-06,
+        "legacy_yaw_lateral_pos_measured_m": -0.025343048890135833,
+        "legacy_yaw_lateral_vel_measured_mps": -0.05811206610712816,
+        "legacy_yaw_moment_nm": 0.1663698147787475,
+        "legacy_yaw_output_pre_rotation_rad_canonical": 0.0003590874320285451,
+        "legacy_yaw_rate_body_rad_s": 0.00011118519992453286,
+        "legacy_yaw_rate_feedback_rad_s_canonical": 9.984327221683246e-05,
+        "legacy_yaw_rate_term_rad_canonical": 5.645739752851391e-05,
+        "legacy_yaw_reference_transfer_moment_nm": -0.019519537180917618,
+        "max_physical_fin_delta_deg": 8.465591365691694e-06,
+        "modern_alpha_deg": 1.2485255550743135,
+        "modern_angular_rate_reference": 1,
+        "modern_control_bank_angle_deg": 0.003551843247105475,
+        "modern_effective_control_pressure_pa": 992.8459729599989,
+        "modern_phase": 1,
+        "modern_pitch_accel_body_mps2": 0.03669135276652668,
+        "modern_pitch_cm_control": 0.41102367639541626,
+        "modern_pitch_cm_damping": 0.041590507590099975,
+        "modern_pitch_cm_reference_transfer": 0.21421761442702392,
+        "modern_pitch_cm_static": -0.3059055805206299,
+        "modern_pitch_cm_total": 0.36092621789191026,
+        "modern_pitch_equation_residual_rad": 0.0,
+        "modern_pitch_gain_rate": 1.0236150839881086,
+        "modern_pitch_guidance_raw_rad": -4.276529145401862e-18,
+        "modern_pitch_moment_nm": 16.819236593146368,
+        "modern_pitch_output_pre_rotation_rad": 0.041969874507298714,
+        "modern_pitch_rate_feedback_rad_s": -0.041001617857935345,
+        "modern_pitch_rate_term_rad": -0.041969874507298825,
+        "modern_pressure_coordinate_semantics": 1,
+        "modern_roll_attitude_reference": 1,
+        "modern_yaw_accel_body_mps2": -7.519634773499031e-05,
+        "modern_yaw_aero_force_n": -0.04455449807616618,
+        "modern_yaw_equation_residual_rad": 0.0,
+        "modern_yaw_gain_rate": 0.5654603794218789,
+        "modern_yaw_guidance_raw_rad": 0.0009579794883112366,
+        "modern_yaw_lateral_accel_reference_g": 0.0009500956142473151,
+        "modern_yaw_lateral_feedback_at_guidance_g": -7.8838740639215e-06,
+        "modern_yaw_lateral_pos_measured_m": -0.025344573398233372,
+        "modern_yaw_lateral_vel_measured_mps": -0.05811374722054552,
+        "modern_yaw_moment_nm": 0.16634893621209712,
+        "modern_yaw_output_pre_rotation_rad": 0.0003590383295782701,
+        "modern_yaw_rate_body_rad_s": 0.00011118769132151542,
+        "modern_yaw_rate_feedback_rad_s": 9.984633027839969e-05,
+        "modern_yaw_rate_term_rad": 5.645914380310612e-05,
+        "plant_time_s": 1.0100000000000007
+      },
+      {
+        "command_time_s": 2.0000000000000013,
+        "legacy_alpha_deg": 0.6533525830748862,
+        "legacy_control_bank_angle_deg": 0.000642111919170711,
+        "legacy_effective_control_pressure_pa": 3759.566159725527,
+        "legacy_phase": 1,
+        "legacy_pitch_accel_body_mps2": 0.05874583084846079,
+        "legacy_pitch_cm_control": -0.2807793915271759,
+        "legacy_pitch_cm_damping": 0.0484866559478902,
+        "legacy_pitch_cm_reference_transfer": 0.08104919286528436,
+        "legacy_pitch_cm_static": -0.14387765526771545,
+        "legacy_pitch_cm_total": -0.29512119798171677,
+        "legacy_pitch_equation_residual_rad": 0.0,
+        "legacy_pitch_gain_rate": 0.2765030395924603,
+        "legacy_pitch_guidance_raw_rad": -0.008080320081185827,
+        "legacy_pitch_moment_nm": -51.54347551359837,
+        "legacy_pitch_output_pre_rotation_rad": -0.0316767073201342,
+        "legacy_pitch_rate_feedback_rad_s": -0.08539483940840722,
+        "legacy_pitch_rate_term_rad": -0.023611932661934613,
+        "legacy_yaw_accel_body_mps2": 0.0004344347821681578,
+        "legacy_yaw_aero_force_n": 0.2617489924958963,
+        "legacy_yaw_coefficient_moment_nm": -0.1917997124415895,
+        "legacy_yaw_equation_residual_rad": 0.0,
+        "legacy_yaw_gain_rate": 0.15274444087917693,
+        "legacy_yaw_guidance_raw_rad_canonical": -0.0003977397936636365,
+        "legacy_yaw_lateral_accel_reference_g": -0.00035575561993951387,
+        "legacy_yaw_lateral_feedback_at_guidance_g": 4.1984173724122635e-05,
+        "legacy_yaw_lateral_pos_measured_m": -0.11765184485739155,
+        "legacy_yaw_lateral_vel_measured_mps": -0.12667268151091093,
+        "legacy_yaw_moment_nm": -0.08086783103773057,
+        "legacy_yaw_output_pre_rotation_rad_canonical": -2.0767081146639548e-05,
+        "legacy_yaw_rate_body_rad_s": 4.151960395427563e-05,
+        "legacy_yaw_rate_feedback_rad_s_canonical": 4.591492477364664e-05,
+        "legacy_yaw_rate_term_rad_canonical": 7.013249512560125e-06,
+        "legacy_yaw_reference_transfer_moment_nm": 0.11093188140385893,
+        "max_physical_fin_delta_deg": 1.404280697703264e-05,
+        "modern_alpha_deg": 0.6533712294009416,
+        "modern_angular_rate_reference": 1,
+        "modern_control_bank_angle_deg": 0.0006381150156286136,
+        "modern_effective_control_pressure_pa": 3759.564541309998,
+        "modern_phase": 1,
+        "modern_pitch_accel_body_mps2": 0.05874783335940383,
+        "modern_pitch_cm_control": -0.28077831864356995,
+        "modern_pitch_cm_damping": 0.04848675163761469,
+        "modern_pitch_cm_reference_transfer": 0.08105213955030892,
+        "modern_pitch_cm_static": -0.14388176798820496,
+        "modern_pitch_cm_total": -0.2951211954438513,
+        "modern_pitch_equation_residual_rad": 0.0,
+        "modern_pitch_gain_rate": 0.2765031550054974,
+        "modern_pitch_guidance_raw_rad": -0.008080304824252432,
+        "modern_pitch_moment_nm": -51.54345289689332,
+        "modern_pitch_output_pre_rotation_rad": -0.03167658092627996,
+        "modern_pitch_rate_feedback_rad_s": -0.0853949669614973,
+        "modern_pitch_rate_term_rad": -0.023611977786444215,
+        "modern_pressure_coordinate_semantics": 1,
+        "modern_roll_attitude_reference": 1,
+        "modern_yaw_accel_body_mps2": 0.000433962632443704,
+        "modern_yaw_aero_force_n": 0.2614613709929843,
+        "modern_yaw_equation_residual_rad": 0.0,
+        "modern_yaw_gain_rate": 0.1527445046350758,
+        "modern_yaw_guidance_raw_rad": -0.0003983141780212135,
+        "modern_yaw_lateral_accel_reference_g": -0.00035578324606337067,
+        "modern_yaw_lateral_feedback_at_guidance_g": 4.253093195784281e-05,
+        "modern_yaw_lateral_pos_measured_m": -0.11765300949977764,
+        "modern_yaw_lateral_vel_measured_mps": -0.12667089664605058,
+        "modern_yaw_moment_nm": -0.08090435098793289,
+        "modern_yaw_output_pre_rotation_rad": -2.0818953202979794e-05,
+        "modern_yaw_rate_body_rad_s": 4.1408320030370525e-05,
+        "modern_yaw_rate_feedback_rad_s": 4.5811841357049215e-05,
+        "modern_yaw_rate_term_rad": 6.997507014503161e-06,
+        "plant_time_s": 2.010000000000001
+      },
+      {
+        "command_time_s": 4.999999999999938,
+        "legacy_alpha_deg": -1.8964214120600742,
+        "legacy_control_bank_angle_deg": -0.013190656677275698,
+        "legacy_effective_control_pressure_pa": 24467.260622730217,
+        "legacy_phase": 1,
+        "legacy_pitch_accel_body_mps2": -1.3920934835930696,
+        "legacy_pitch_cm_control": 0.024903737008571625,
+        "legacy_pitch_cm_damping": 0.012651085941474072,
+        "legacy_pitch_cm_reference_transfer": -0.2617461816249272,
+        "legacy_pitch_cm_static": 0.26969704031944275,
+        "legacy_pitch_cm_total": 0.04550568164456126,
+        "legacy_pitch_equation_residual_rad": 0.0,
+        "legacy_pitch_gain_rate": 0.049595577673115954,
+        "legacy_pitch_guidance_raw_rad": 0.00027186652921542366,
+        "legacy_pitch_moment_nm": 51.65975101742731,
+        "legacy_pitch_output_pre_rotation_rad": 0.003256523853903206,
+        "legacy_pitch_rate_feedback_rad_s": -0.0590529702312254,
+        "legacy_pitch_rate_term_rad": -0.0029287661719309436,
+        "legacy_yaw_accel_body_mps2": 0.0006072297473233701,
+        "legacy_yaw_aero_force_n": 0.35260926315621743,
+        "legacy_yaw_coefficient_moment_nm": -0.091235193170989,
+        "legacy_yaw_equation_residual_rad": 0.0,
+        "legacy_yaw_gain_rate": 0.027397343598556435,
+        "legacy_yaw_guidance_raw_rad_canonical": -0.0008647195202642473,
+        "legacy_yaw_lateral_accel_reference_g": -0.000782047131695793,
+        "legacy_yaw_lateral_feedback_at_guidance_g": 8.26723885684543e-05,
+        "legacy_yaw_lateral_pos_measured_m": -0.911852589199043,
+        "legacy_yaw_lateral_vel_measured_mps": -0.4321902581423842,
+        "legacy_yaw_moment_nm": 0.043031194165897055,
+        "legacy_yaw_output_pre_rotation_rad_canonical": 4.052782761410997e-06,
+        "legacy_yaw_rate_body_rad_s": 4.082634018733264e-05,
+        "legacy_yaw_rate_feedback_rad_s_canonical": 5.200055158570401e-05,
+        "legacy_yaw_rate_term_rad_canonical": 1.4246769791079913e-06,
+        "legacy_yaw_reference_transfer_moment_nm": 0.13426638733688606,
+        "max_physical_fin_delta_deg": 5.29563659110166e-06,
+        "modern_alpha_deg": -1.896393818978247,
+        "modern_angular_rate_reference": 1,
+        "modern_control_bank_angle_deg": -0.013196292932831078,
+        "modern_effective_control_pressure_pa": 24467.25082329878,
+        "modern_phase": 1,
+        "modern_pitch_accel_body_mps2": -1.3920726152355716,
+        "modern_pitch_cm_control": 0.02490389160811901,
+        "modern_pitch_cm_damping": 0.012651028071468357,
+        "modern_pitch_cm_reference_transfer": -0.26174232655745766,
+        "modern_pitch_cm_static": 0.26969313621520996,
+        "modern_pitch_cm_total": 0.04550572933733965,
+        "modern_pitch_equation_residual_rad": 0.0,
+        "modern_pitch_gain_rate": 0.04959559417260389,
+        "modern_pitch_guidance_raw_rad": 0.00027188467028407094,
+        "modern_pitch_moment_nm": 51.65978440379554,
+        "modern_pitch_output_pre_rotation_rad": 0.0032565347201029067,
+        "modern_pitch_rate_feedback_rad_s": -0.059052722273988216,
+        "modern_pitch_rate_term_rad": -0.002928754848688206,
+        "modern_pressure_coordinate_semantics": 1,
+        "modern_roll_attitude_reference": 1,
+        "modern_yaw_accel_body_mps2": 0.0006061042922440373,
+        "modern_yaw_aero_force_n": 0.351882560147047,
+        "modern_yaw_equation_residual_rad": 0.0,
+        "modern_yaw_gain_rate": 0.027397352713121912,
+        "modern_yaw_guidance_raw_rad": -0.0008678028041812736,
+        "modern_yaw_lateral_accel_reference_g": -0.0007822089759405737,
+        "modern_yaw_lateral_feedback_at_guidance_g": 8.559382824069989e-05,
+        "modern_yaw_lateral_pos_measured_m": -0.9118507836520848,
+        "modern_yaw_lateral_vel_measured_mps": -0.4321802331544333,
+        "modern_yaw_moment_nm": 0.04259173555186869,
+        "modern_yaw_output_pre_rotation_rad": 4.006360271471813e-06,
+        "modern_yaw_rate_body_rad_s": 4.041238688491188e-05,
+        "modern_yaw_rate_feedback_rad_s": 5.1618091267063086e-05,
+        "modern_yaw_rate_term_rad": 1.4141990528218453e-06,
+        "plant_time_s": 5.009999999999938
+      },
+      {
+        "command_time_s": 5.9999999999999165,
+        "legacy_alpha_deg": -1.049223389510317,
+        "legacy_control_bank_angle_deg": -0.010182738511256912,
+        "legacy_effective_control_pressure_pa": 37730.840305822865,
+        "legacy_phase": 1,
+        "legacy_pitch_accel_body_mps2": -1.2769243970499924,
+        "legacy_pitch_cm_control": -0.0034675607457756996,
+        "legacy_pitch_cm_damping": 0.004902083234281651,
+        "legacy_pitch_cm_reference_transfer": -0.1437311385336822,
+        "legacy_pitch_cm_static": 0.12355940788984299,
+        "legacy_pitch_cm_total": -0.01873720815533325,
+        "legacy_pitch_equation_residual_rad": 0.0,
+        "legacy_pitch_gain_rate": 0.03511389473831909,
+        "legacy_pitch_guidance_raw_rad": -0.0010645046451036534,
+        "legacy_pitch_moment_nm": -32.8379834322607,
+        "legacy_pitch_output_pre_rotation_rad": -0.00010035783602722274,
+        "legacy_pitch_rate_feedback_rad_s": -0.02318992163733628,
+        "legacy_pitch_rate_term_rad": -0.0008142884673632945,
+        "legacy_yaw_accel_body_mps2": 0.007497752941254293,
+        "legacy_yaw_aero_force_n": 4.120500495345452,
+        "legacy_yaw_coefficient_moment_nm": -1.4059005674527578,
+        "legacy_yaw_equation_residual_rad": 0.0,
+        "legacy_yaw_gain_rate": 0.01939744397312974,
+        "legacy_yaw_guidance_raw_rad_canonical": -0.001668158488210456,
+        "legacy_yaw_lateral_accel_reference_g": -0.0009323668382990043,
+        "legacy_yaw_lateral_feedback_at_guidance_g": 0.0007357916499114518,
+        "legacy_yaw_lateral_pos_measured_m": -1.4116841925133485,
+        "legacy_yaw_lateral_vel_measured_mps": -0.5682920296472957,
+        "legacy_yaw_moment_nm": 0.09525037768332134,
+        "legacy_yaw_output_pre_rotation_rad_canonical": -3.308172501966905e-06,
+        "legacy_yaw_rate_body_rad_s": 0.00017753583767772692,
+        "legacy_yaw_rate_feedback_rad_s_canonical": 0.00017585770498465306,
+        "legacy_yaw_rate_term_rad_canonical": 3.411189979682986e-06,
+        "legacy_yaw_reference_transfer_moment_nm": 1.5011509451360792,
+        "max_physical_fin_delta_deg": 8.838607257501824e-06,
+        "modern_alpha_deg": -1.0491934617415852,
+        "modern_angular_rate_reference": 1,
+        "modern_control_bank_angle_deg": -0.010224475078097144,
+        "modern_effective_control_pressure_pa": 37730.82684595547,
+        "modern_phase": 1,
+        "modern_pitch_accel_body_mps2": -1.276888362129545,
+        "modern_pitch_cm_control": -0.0034681723918765783,
+        "modern_pitch_cm_damping": 0.0049020802200158975,
+        "modern_pitch_cm_reference_transfer": -0.14372711466192678,
+        "modern_pitch_cm_static": 0.12355589121580124,
+        "modern_pitch_cm_total": -0.018737315617986222,
+        "modern_pitch_equation_residual_rad": 0.0,
+        "modern_pitch_gain_rate": 0.035113904268213536,
+        "modern_pitch_guidance_raw_rad": -0.0010645682040206718,
+        "modern_pitch_moment_nm": -32.838159975793815,
+        "modern_pitch_output_pre_rotation_rad": -0.00010041347893697454,
+        "modern_pitch_rate_feedback_rad_s": -0.023189888440558516,
+        "modern_pitch_rate_term_rad": -0.0008142875226923234,
+        "modern_pressure_coordinate_semantics": 1,
+        "modern_roll_attitude_reference": 1,
+        "modern_yaw_accel_body_mps2": 0.007433749759950216,
+        "modern_yaw_aero_force_n": 4.085110507438633,
+        "modern_yaw_equation_residual_rad": 0.0,
+        "modern_yaw_gain_rate": 0.019397449237586874,
+        "modern_yaw_guidance_raw_rad": -0.0016745365904699424,
+        "modern_yaw_lateral_accel_reference_g": -0.0009318339838451046,
+        "modern_yaw_lateral_feedback_at_guidance_g": 0.0007427026066248379,
+        "modern_yaw_lateral_pos_measured_m": -1.4116833667938806,
+        "modern_yaw_lateral_vel_measured_mps": -0.5683253743366379,
+        "modern_yaw_moment_nm": 0.0932984383967413,
+        "modern_yaw_output_pre_rotation_rad": -3.348154871723785e-06,
+        "modern_yaw_rate_body_rad_s": 0.00017528461596155032,
+        "modern_yaw_rate_feedback_rad_s": 0.0001737336146526294,
+        "modern_yaw_rate_term_rad": 3.3699889710868584e-06,
+        "plant_time_s": 6.009999999999916
+      }
+    ],
+    "status": "evaluated"
+  },
+  "execution": {
+    "bearing_table_offset_deg": 0.0,
+    "case_id": "raj_v4_bl5t1",
+    "dt_s": 0.01,
+    "flight_workflow_eligible": false,
+    "gnc_mode": "fused_reserve",
+    "pitch_table_offset_deg": 0.0,
+    "public_run_path": "POST /api/runs",
+    "rocket_id": "rocket_canard_warhead_raj",
+    "run_purpose": "gnc_design",
+    "run_request_sha256": "93f1b5465c35645a3242fd0a8636268b820b1ee155ed0ae3adb7000fca46b30b",
+    "run_steps": 8015,
+    "termination_contract": {
+      "does_not_mean": "operational terrain-impact policy",
+      "ground_impact_enabled": false,
+      "means": "first complete post-apogee tick below the historical target-altitude shell",
+      "minimum_time_s": 100.0,
+      "semantic_role": "replacement_reference_evaluation_surface",
+      "target_altitude_shell_hae_m": 39.99998926091939
+    },
+    "wall_time_s": 59.79939036499991
+  },
+  "flight_diagnostics": {
+    "final_ground_clearance_m": -2160.2370413721346,
+    "final_time_s": 400.6399999997806,
+    "first_saturation_time_s": 0.5600000000000003,
+    "history_rows": 8015,
+    "impact_event": {
+      "altitude_m": -27185.17813539103,
+      "geodetic_altitude_hae_m": 35.05381719209254,
+      "ground_clearance_m": -2160.2370413721346,
+      "ground_surface_kind": "constant_hae_compatibility",
+      "kind": "horizon",
+      "reason": null,
+      "t_s": 400.6399999997806
+    },
+    "legacy_burnout_probe": {
+      "altitude_m": 16159.599455551857,
+      "current_stage": 0,
+      "sample_time_s": 23.61000000000089,
+      "speed_mps": 2313.1152696919653
+    },
+    "max_abs_fin_deflection_rad": 0.15679811344224573,
+    "max_abs_pitch_rate_rad_s": 0.3683940001989352,
+    "max_abs_roll_rate_rad_s": 0.01828623669099452,
+    "max_abs_yaw_rate_rad_s": 0.03090454061711293,
+    "max_body_rate_rad_s": 0.368671958562684,
+    "peak_lateral_g": 19.28865255797969,
+    "phase_stats": {
+      "1": {
+        "first_plant_time_s": 0.01,
+        "first_time_s": 0.0,
+        "last_plant_time_s": 23.560000000000883,
+        "last_time_s": 23.550000000000882,
+        "max_abs_pitch_rate_rad_s": 0.14545616580750906,
+        "max_abs_yaw_rate_rad_s": 0.022296198503528153,
+        "max_body_rate_rad_s": 0.1471552067970768,
+        "max_k_rate": 3.3682416049999993,
+        "max_virtual_fin_rad": 0.15613792919045466,
+        "pitch_rate_feedback_modes": [
+          0
+        ],
+        "samples": 472,
+        "saturated_samples": 2,
+        "terminal_bias_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_forward_velocity_mps_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_pitch_gate_blocked_samples": 0,
+        "terminal_pitch_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_signed_downrange_m_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_yaw_gate_blocked_samples": 0,
+        "terminal_yaw_laws": [
+          0
+        ],
+        "terminal_yaw_limit_g_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "2": {
+        "first_plant_time_s": 23.61000000000089,
+        "first_time_s": 23.60000000000089,
+        "last_plant_time_s": 45.009999999999614,
+        "last_time_s": 44.999999999999616,
+        "max_abs_pitch_rate_rad_s": 0.37020577088564466,
+        "max_abs_yaw_rate_rad_s": 0.03095665117040464,
+        "max_body_rate_rad_s": 0.37042138404697733,
+        "max_k_rate": 39.69069767411106,
+        "max_virtual_fin_rad": 0.07245938996015744,
+        "pitch_rate_feedback_modes": [
+          0
+        ],
+        "samples": 429,
+        "saturated_samples": 0,
+        "terminal_bias_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_forward_velocity_mps_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_pitch_gate_blocked_samples": 0,
+        "terminal_pitch_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_signed_downrange_m_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_yaw_gate_blocked_samples": 0,
+        "terminal_yaw_laws": [
+          0
+        ],
+        "terminal_yaw_limit_g_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "3": {
+        "first_plant_time_s": 45.059999999999604,
+        "first_time_s": 45.049999999999606,
+        "last_plant_time_s": 72.81000000000034,
+        "last_time_s": 72.80000000000034,
+        "max_abs_pitch_rate_rad_s": 0.0046364826246853555,
+        "max_abs_yaw_rate_rad_s": 0.002166908580799833,
+        "max_body_rate_rad_s": 0.004702975977986409,
+        "max_k_rate": 99.18653964568534,
+        "max_virtual_fin_rad": 0.004601354834272391,
+        "pitch_rate_feedback_modes": [
+          1
+        ],
+        "samples": 556,
+        "saturated_samples": 0,
+        "terminal_bias_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_forward_velocity_mps_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_pitch_gate_blocked_samples": 0,
+        "terminal_pitch_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_signed_downrange_m_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_yaw_gate_blocked_samples": 0,
+        "terminal_yaw_laws": [
+          0
+        ],
+        "terminal_yaw_limit_g_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "4": {
+        "first_plant_time_s": 72.86000000000037,
+        "first_time_s": 72.85000000000036,
+        "last_plant_time_s": 308.6599999998643,
+        "last_time_s": 308.6499999998643,
+        "max_abs_pitch_rate_rad_s": 0.009961164476727485,
+        "max_abs_yaw_rate_rad_s": 3.0196763789713486e-05,
+        "max_body_rate_rad_s": 0.009961429308394592,
+        "max_k_rate": 0.0,
+        "max_virtual_fin_rad": 0.002118544395163663,
+        "pitch_rate_feedback_modes": [
+          0
+        ],
+        "samples": 4717,
+        "saturated_samples": 0,
+        "terminal_bias_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_forward_velocity_mps_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_pitch_gate_blocked_samples": 0,
+        "terminal_pitch_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_signed_downrange_m_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_yaw_gate_blocked_samples": 0,
+        "terminal_yaw_laws": [
+          0
+        ],
+        "terminal_yaw_limit_g_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "5": {
+        "first_plant_time_s": 308.70999999986424,
+        "first_time_s": 308.69999999986425,
+        "last_plant_time_s": 344.159999999832,
+        "last_time_s": 344.149999999832,
+        "max_abs_pitch_rate_rad_s": 0.014864391441841865,
+        "max_abs_yaw_rate_rad_s": 3.0251168383825277e-05,
+        "max_body_rate_rad_s": 0.014864431008936233,
+        "max_k_rate": 20.0,
+        "max_virtual_fin_rad": 0.11146525680283964,
+        "pitch_rate_feedback_modes": [
+          1
+        ],
+        "samples": 710,
+        "saturated_samples": 1,
+        "terminal_bias_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_forward_velocity_mps_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_pitch_gate_blocked_samples": 0,
+        "terminal_pitch_limit_g_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_signed_downrange_m_range": [
+          0.0,
+          0.0
+        ],
+        "terminal_yaw_gate_blocked_samples": 0,
+        "terminal_yaw_laws": [
+          0
+        ],
+        "terminal_yaw_limit_g_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "6": {
+        "first_plant_time_s": 344.20999999983195,
+        "first_time_s": 344.19999999983196,
+        "last_plant_time_s": 400.60999999978065,
+        "last_time_s": 400.59999999978066,
+        "max_abs_pitch_rate_rad_s": 0.249824003943716,
+        "max_abs_yaw_rate_rad_s": 0.03042130972985087,
+        "max_body_rate_rad_s": 0.2498282578283344,
+        "max_k_rate": 0.40001471741250905,
+        "max_virtual_fin_rad": 0.15367220326750175,
+        "pitch_rate_feedback_modes": [
+          0
+        ],
+        "samples": 1129,
+        "saturated_samples": 0,
+        "terminal_bias_limit_g_range": [
+          0.9353970830877125,
+          17.38496279448851
+        ],
+        "terminal_forward_velocity_mps_range": [
+          143.95150026707836,
+          1487.6749535874703
+        ],
+        "terminal_pitch_gate_blocked_samples": 0,
+        "terminal_pitch_limit_g_range": [
+          1.1692463538596407,
+          21.715899795402525
+        ],
+        "terminal_signed_downrange_m_range": [
+          3.4842246193053565,
+          47235.48459737877
+        ],
+        "terminal_yaw_gate_blocked_samples": 0,
+        "terminal_yaw_laws": [
+          1
+        ],
+        "terminal_yaw_limit_g_range": [
+          0.2865544630446024,
+          5.325800955226954
+        ]
+      }
+    },
+    "saturated_history_rows": 3
+  },
+  "full_closed_loop_checkpoint_diagnostics": {
+    "aligned_samples": 397,
+    "checkpoints": [
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 8.866295878167188e-06,
+          "alpha_deg": 2.919621688035612e-05,
+          "altitude_m": 0.0010959987721435027,
+          "cm_control": -5.979090929031372e-07,
+          "cm_damping": 3.827805389496064e-09,
+          "cm_static": -3.4123659133911133e-06,
+          "dynamic_pressure_pa": -0.013174621803045738,
+          "mass_kg": -1.4779288903810084e-12,
+          "pitch_accel_feedback_g": 3.7357585447872488e-06,
+          "pitch_attitude_deg": 6.068992135510598e-06,
+          "pitch_inertia_kg_m2": -7.958078640513122e-13,
+          "pitch_moment_nm": -0.0001939871311193997,
+          "pitch_output_pre_rotation_rad": -5.361078842674744e-08,
+          "pitch_rate_feedback_rad_s": -5.4539386860896766e-09,
+          "speed_mps": -5.709556580768549e-05,
+          "thrust_n": -0.00021767760335933417
+        },
+        "legacy_phase": 1,
+        "modern_phase": 1,
+        "time_s": 6.099999999999914
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 4.99438849785646e-05,
+          "alpha_deg": 7.352416029393627e-06,
+          "altitude_m": 0.001507222392319818,
+          "cm_control": 6.897607818245888e-08,
+          "cm_damping": 2.957386985313632e-09,
+          "cm_static": -7.59027898311615e-07,
+          "dynamic_pressure_pa": -0.01835340668912977,
+          "mass_kg": -2.4442670110147446e-12,
+          "pitch_accel_feedback_g": 3.630055897700657e-06,
+          "pitch_attitude_deg": -2.2200169524921876e-06,
+          "pitch_inertia_kg_m2": -1.3642420526593924e-12,
+          "pitch_moment_nm": -8.109523940724728e-05,
+          "pitch_output_pre_rotation_rad": 1.1313496774516805e-08,
+          "pitch_rate_feedback_rad_s": -2.136564458471088e-08,
+          "speed_mps": -6.379292506153433e-05,
+          "thrust_n": -0.00042802544339792803
+        },
+        "legacy_phase": 1,
+        "modern_phase": 1,
+        "time_s": 10.09999999999983
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 9.410340171857323e-06,
+          "alpha_deg": 2.410951814038609e-06,
+          "altitude_m": 0.007454030886947294,
+          "cm_control": -1.0244548320770264e-08,
+          "cm_damping": 1.0889644959692028e-10,
+          "cm_static": -1.8044374883174896e-08,
+          "dynamic_pressure_pa": 0.25184456520946696,
+          "mass_kg": -2.7853275241795927e-12,
+          "pitch_accel_feedback_g": 4.322598992217985e-06,
+          "pitch_attitude_deg": -1.6064687713424064e-07,
+          "pitch_inertia_kg_m2": -1.5916157281026244e-12,
+          "pitch_moment_nm": -5.0642233316189333e-05,
+          "pitch_output_pre_rotation_rad": -1.204785925277424e-08,
+          "pitch_rate_feedback_rad_s": -8.648228463220553e-09,
+          "speed_mps": 0.0003489012899535737,
+          "thrust_n": -0.00021663263760274276
+        },
+        "legacy_phase": 1,
+        "modern_phase": 1,
+        "time_s": 20.100000000000342
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.016120264081866398,
+          "alpha_deg": 3.882186859627268e-05,
+          "altitude_m": 0.04503850985202007,
+          "cm_control": -9.359791874885559e-07,
+          "cm_damping": -1.373029119843027e-07,
+          "cm_static": 3.0812807381153107e-06,
+          "dynamic_pressure_pa": 70.0241660795873,
+          "mass_kg": -2.3874235921539366e-12,
+          "pitch_accel_feedback_g": 0.0005825389622184929,
+          "pitch_attitude_deg": 0.00020268227880393397,
+          "pitch_inertia_kg_m2": -1.2505552149377763e-12,
+          "pitch_moment_nm": 0.02268744061551331,
+          "pitch_output_pre_rotation_rad": -5.409876878598868e-06,
+          "pitch_rate_feedback_rad_s": 1.4872568166179878e-05,
+          "speed_mps": 0.20325956678243529,
+          "thrust_n": 0.0034467560581106227
+        },
+        "legacy_phase": 1,
+        "modern_phase": 1,
+        "time_s": 23.10000000000081
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.002339389155722793,
+          "alpha_deg": -7.675247608490698e-05,
+          "altitude_m": 0.1707611491146963,
+          "cm_control": -5.974899977445602e-06,
+          "cm_damping": 1.5242935356247697e-07,
+          "cm_static": -1.955544576048851e-06,
+          "dynamic_pressure_pa": 127.21981760946801,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": 0.0005070598216805888,
+          "pitch_attitude_deg": 0.0005195885950328716,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.16270655227033615,
+          "pitch_output_pre_rotation_rad": -1.2131458438528753e-05,
+          "pitch_rate_feedback_rad_s": -9.822044324148127e-06,
+          "speed_mps": 0.4575936190244647,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 23.60000000000089
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.027829248440618404,
+          "alpha_deg": -0.004820995522051952,
+          "altitude_m": 0.3730664092290681,
+          "cm_control": -4.500150680541992e-05,
+          "cm_damping": 1.1237666089982962e-06,
+          "cm_static": 4.8786401748657227e-05,
+          "dynamic_pressure_pa": 137.615330991277,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.012022340847220647,
+          "pitch_attitude_deg": -0.005250421444443987,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.2358626511984312,
+          "pitch_output_pre_rotation_rad": -8.278680394440546e-05,
+          "pitch_rate_feedback_rad_s": -0.0001647839062861034,
+          "speed_mps": 0.6222908176937381,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 24.100000000000968
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.02736069623166215,
+          "alpha_deg": -0.0095659713790468,
+          "altitude_m": 0.7594087912875693,
+          "cm_control": -0.000298062339425087,
+          "cm_damping": -5.7327421802456416e-06,
+          "cm_static": 0.00021163560450077057,
+          "dynamic_pressure_pa": 83.31717813655268,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.01827089707768348,
+          "pitch_attitude_deg": -0.013769633503393663,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.9374733720921142,
+          "pitch_output_pre_rotation_rad": -0.0005546144062197646,
+          "pitch_rate_feedback_rad_s": 0.0006219014278917197,
+          "speed_mps": 0.6035551403360842,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 25.100000000001124
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.03240780697584511,
+          "alpha_deg": -0.021085064881853022,
+          "altitude_m": 1.0121919742960017,
+          "cm_control": -0.00026081688702106476,
+          "cm_damping": 1.3346753108202825e-06,
+          "cm_static": 0.00025468505918979645,
+          "dynamic_pressure_pa": 51.78936164814513,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.02001500047901139,
+          "pitch_attitude_deg": -0.02864490287895194,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.03634339749087567,
+          "pitch_output_pre_rotation_rad": -0.0003841616461464116,
+          "pitch_rate_feedback_rad_s": -0.00016516957471246659,
+          "speed_mps": 0.5605227172072773,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 26.10000000000128
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.03728026274131069,
+          "alpha_deg": -0.026377901941294635,
+          "altitude_m": 1.101466177700786,
+          "cm_control": -0.00037072598934173584,
+          "cm_damping": 1.3420615587940001e-06,
+          "cm_static": 0.0003700554370880127,
+          "dynamic_pressure_pa": 34.082778140495066,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.01938989868307317,
+          "pitch_attitude_deg": -0.03872698753401238,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.004173796691977261,
+          "pitch_output_pre_rotation_rad": -0.0005248779516155606,
+          "pitch_rate_feedback_rad_s": -0.00016674525411625,
+          "speed_mps": 0.5179494934718605,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 27.100000000001437
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.04217994669025826,
+          "alpha_deg": -0.030922656047632113,
+          "altitude_m": 1.0267914791766088,
+          "cm_control": -0.00048048049211502075,
+          "cm_damping": 1.2178055143216217e-06,
+          "cm_static": 0.0004804953932762146,
+          "dynamic_pressure_pa": 24.712180461210664,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.01773910092543729,
+          "pitch_attitude_deg": -0.04771995459476841,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.00571080625432685,
+          "pitch_output_pre_rotation_rad": -0.0006695290825999636,
+          "pitch_rate_feedback_rad_s": -0.00014665252983264406,
+          "speed_mps": 0.4784830771927773,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 28.100000000001593
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.05564516665677599,
+          "alpha_deg": -0.03473691850850491,
+          "altitude_m": 0.8026644622150343,
+          "cm_control": -0.0005824193358421326,
+          "cm_damping": 1.0423481993727227e-06,
+          "cm_static": 0.0005831960588693619,
+          "dynamic_pressure_pa": 20.086610038997605,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.015634568343565247,
+          "pitch_attitude_deg": -0.05553174109258663,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.006474113935061587,
+          "pitch_output_pre_rotation_rad": -0.0008020457685206876,
+          "pitch_rate_feedback_rad_s": -0.00012797859855999557,
+          "speed_mps": 0.44650441631210924,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 29.10000000000175
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.05952209951862919,
+          "alpha_deg": -0.03777233265399094,
+          "altitude_m": 0.44767637431505136,
+          "cm_control": -0.0006737764924764633,
+          "cm_damping": 8.712227929591673e-07,
+          "cm_static": 0.000675196060910821,
+          "dynamic_pressure_pa": 17.827641388423217,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.013557796676368361,
+          "pitch_attitude_deg": -0.06234377713486339,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.006358229507561708,
+          "pitch_output_pre_rotation_rad": -0.0009173166304875056,
+          "pitch_rate_feedback_rad_s": -0.00011021780108008293,
+          "speed_mps": 0.42129436038203494,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 30.100000000001906
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.05889987299465735,
+          "alpha_deg": -0.04022787926239957,
+          "altitude_m": -0.019563414418371394,
+          "cm_control": -0.0007560357917100191,
+          "cm_damping": 7.077821146223256e-07,
+          "cm_static": 0.0007582053076475859,
+          "dynamic_pressure_pa": 16.841918915823044,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.011565083332117088,
+          "pitch_attitude_deg": -0.06801103307829948,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.006269831648607727,
+          "pitch_output_pre_rotation_rad": -0.0010194701331291056,
+          "pitch_rate_feedback_rad_s": -8.835402879707703e-05,
+          "speed_mps": 0.40710331038280856,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 31.100000000002062
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.013463802173030656,
+          "alpha_deg": -0.06795057078291444,
+          "altitude_m": -0.5707430488255341,
+          "cm_control": 0.00011473044287413359,
+          "cm_damping": 3.755828248403117e-06,
+          "cm_static": -5.579809658229351e-05,
+          "dynamic_pressure_pa": 16.33048462607985,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.011050750759395211,
+          "pitch_attitude_deg": -0.09801572834877703,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.10806796055129353,
+          "pitch_output_pre_rotation_rad": 0.0001440316973562849,
+          "pitch_rate_feedback_rad_s": -0.0004886468984762211,
+          "speed_mps": 0.40502708933126996,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 32.10000000000218
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.013209075603952581,
+          "alpha_deg": -0.08383454512471467,
+          "altitude_m": -1.2033164960121212,
+          "cm_control": 0.00010131745511898771,
+          "cm_damping": 1.2988577588789058e-06,
+          "cm_static": -3.122515045106411e-05,
+          "dynamic_pressure_pa": 15.641196688942728,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.011091375969203981,
+          "pitch_attitude_deg": -0.11695272592416472,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.09799775323982043,
+          "pitch_output_pre_rotation_rad": 0.00013056459415278828,
+          "pitch_rate_feedback_rad_s": -0.00018367622468185192,
+          "speed_mps": 0.4014852361447083,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 33.100000000001984
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.005504051013505901,
+          "alpha_deg": -0.08272298451490556,
+          "altitude_m": -1.916054599249037,
+          "cm_control": 3.3639720641076565e-05,
+          "cm_damping": -8.370478436679912e-07,
+          "cm_static": 2.916069934144616e-05,
+          "dynamic_pressure_pa": 14.948651327784319,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.008974066925697632,
+          "pitch_attitude_deg": -0.1186890303695165,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.06791687618325448,
+          "pitch_output_pre_rotation_rad": 3.9518921899346464e-05,
+          "pitch_rate_feedback_rad_s": 9.096032342736015e-05,
+          "speed_mps": 0.4021178755933761,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 34.100000000001785
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.002859216637038378,
+          "alpha_deg": -0.06989329044758547,
+          "altitude_m": -2.692975148820551,
+          "cm_control": -3.662705421447754e-05,
+          "cm_damping": -2.030709772027197e-06,
+          "cm_static": 7.114617619663477e-05,
+          "dynamic_pressure_pa": 14.133623632766103,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.006247926427685693,
+          "pitch_attitude_deg": -0.10799262218677796,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.028241820481461954,
+          "pitch_output_pre_rotation_rad": -5.188781118686814e-05,
+          "pitch_rate_feedback_rad_s": 0.00025157579427041797,
+          "speed_mps": 0.4041696268986925,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 35.100000000001586
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.008210190557662533,
+          "alpha_deg": -0.05243644053227131,
+          "altitude_m": -3.5146258559834678,
+          "cm_control": -9.058509021997452e-05,
+          "cm_damping": -2.28728042559436e-06,
+          "cm_static": 8.533283835276961e-05,
+          "dynamic_pressure_pa": 13.201997339394438,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.003887571357064582,
+          "pitch_attitude_deg": -0.0918760220265753,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.006145310308358076,
+          "pitch_output_pre_rotation_rad": -0.00012039844202585762,
+          "pitch_rate_feedback_rad_s": 0.00028999189030050505,
+          "speed_mps": 0.40698701187284314,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 36.10000000000139
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.010101195568218063,
+          "alpha_deg": -0.03638294589422997,
+          "altitude_m": -4.364150923938723,
+          "cm_control": -0.00012304040137678385,
+          "cm_damping": -1.8461087418720156e-06,
+          "cm_static": 7.878831820562482e-05,
+          "dynamic_pressure_pa": 12.19121303373322,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.0022563955205544446,
+          "pitch_attitude_deg": -0.07657113278515482,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.027619543811994995,
+          "pitch_output_pre_rotation_rad": -0.00016028132170162798,
+          "pitch_rate_feedback_rad_s": 0.00023560289974278604,
+          "speed_mps": 0.41018924413901914,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 37.10000000000119
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.011169152992577938,
+          "alpha_deg": -0.025454086359812944,
+          "altitude_m": -5.229911867791088,
+          "cm_control": -0.0001375421416014433,
+          "cm_damping": -1.0309828116125517e-06,
+          "cm_static": 6.646837573498487e-05,
+          "dynamic_pressure_pa": 11.136087756487541,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.001329200277791747,
+          "pitch_attitude_deg": -0.0660657266521838,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.0348531833499196,
+          "pitch_output_pre_rotation_rad": -0.00017694471288200002,
+          "pitch_rate_feedback_rad_s": 0.00013303600694338814,
+          "speed_mps": 0.4136314254269564,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 38.10000000000099
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.013952301936452222,
+          "alpha_deg": -0.020876078479858395,
+          "altitude_m": -6.105225322098704,
+          "cm_control": -0.00014057778753340244,
+          "cm_damping": -1.588797284851826e-07,
+          "cm_static": 6.286404095590115e-05,
+          "dynamic_pressure_pa": 10.09841287171912,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.0009140262353745758,
+          "pitch_attitude_deg": -0.061787322696169156,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.03060716612892625,
+          "pitch_output_pre_rotation_rad": -0.00017922236623475578,
+          "pitch_rate_feedback_rad_s": 2.4860060418187627e-05,
+          "speed_mps": 0.4174017244549759,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 39.10000000000079
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.01672111407838278,
+          "alpha_deg": -0.021867964164807407,
+          "altitude_m": -6.986897184775444,
+          "cm_control": -0.00013835704885423183,
+          "cm_damping": 5.254498025637183e-07,
+          "cm_static": 7.643178105354309e-05,
+          "dynamic_pressure_pa": 9.097966826597258,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.0007887607025029025,
+          "pitch_attitude_deg": -0.06306267029633972,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.01960027542134074,
+          "pitch_output_pre_rotation_rad": -0.00017526783689142747,
+          "pitch_rate_feedback_rad_s": -5.854589482656974e-05,
+          "speed_mps": 0.42149562085569414,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 40.10000000000059
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.019295922475786792,
+          "alpha_deg": -0.026456961389782152,
+          "altitude_m": -7.8739527671423275,
+          "cm_control": -0.0001353379338979721,
+          "cm_damping": 8.914056929689129e-07,
+          "cm_static": 0.00010770768858492374,
+          "dynamic_pressure_pa": 8.156126394219427,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.0007806521041150635,
+          "pitch_attitude_deg": -0.06795604943767586,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": -0.006724511144503231,
+          "pitch_output_pre_rotation_rad": -0.0001707192013688276,
+          "pitch_rate_feedback_rad_s": -0.00010267649656143726,
+          "speed_mps": 0.4256222932071978,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 41.10000000000039
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.021703640659458817,
+          "alpha_deg": -0.032333979790270306,
+          "altitude_m": -8.766317956411513,
+          "cm_control": -0.00013479962944984436,
+          "cm_damping": 9.282011599859179e-07,
+          "cm_static": 0.0001507038250565529,
+          "dynamic_pressure_pa": 7.286377267955686,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.0007850655788875713,
+          "pitch_attitude_deg": -0.07415604372001638,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.004176082814375093,
+          "pitch_output_pre_rotation_rad": -0.00016962659083526177,
+          "pitch_rate_feedback_rad_s": -0.00010750896304849737,
+          "speed_mps": 0.4298106870705851,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 42.10000000000019
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.027426703512550332,
+          "alpha_deg": -0.037535057301091634,
+          "altitude_m": -9.664008920342894,
+          "cm_control": -0.0001398043241351843,
+          "cm_damping": 7.161677170972374e-07,
+          "cm_static": 0.00019620312377810478,
+          "dynamic_pressure_pa": 6.493546706185043,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.0007567533001085862,
+          "pitch_attitude_deg": -0.07968067968436543,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.01088429433811719,
+          "pitch_output_pre_rotation_rad": -0.0001756342083853689,
+          "pitch_rate_feedback_rad_s": -8.308289804928853e-05,
+          "speed_mps": 0.4340913366118002,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 43.099999999999994
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.0262199271061134,
+          "alpha_deg": -0.04083683298007024,
+          "altitude_m": -10.566802836285206,
+          "cm_control": -0.00015362771227955818,
+          "cm_damping": 3.792182789912235e-07,
+          "cm_static": 0.00023581087589263916,
+          "dynamic_pressure_pa": 5.516191501137655,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": -0.0006888535675719752,
+          "pitch_attitude_deg": -0.08328818114975434,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.012892148776900546,
+          "pitch_output_pre_rotation_rad": -0.0001933472653574686,
+          "pitch_rate_feedback_rad_s": -4.396920318322853e-05,
+          "speed_mps": 0.4384880016191346,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 2,
+        "modern_phase": 2,
+        "time_s": 44.099999999999795
+      },
+      {
+        "deltas": {
+          "actual_fin_max_delta_deg": 0.004516530114202402,
+          "alpha_deg": -0.041860229727606835,
+          "altitude_m": -11.47418959744391,
+          "cm_control": 4.5893306378275156e-05,
+          "cm_damping": 1.0469034559284265e-08,
+          "cm_static": 0.0002504142466932535,
+          "dynamic_pressure_pa": 4.982672251916938,
+          "mass_kg": 0.0,
+          "pitch_accel_feedback_g": 0.008691326213242388,
+          "pitch_attitude_deg": -37.56955274609475,
+          "pitch_inertia_kg_m2": 0.0,
+          "pitch_moment_nm": 0.0399403040403597,
+          "pitch_output_pre_rotation_rad": 4.3472297628577294e-05,
+          "pitch_rate_feedback_rad_s": -8.015297499726695e-05,
+          "speed_mps": 0.44303765128233863,
+          "thrust_n": 0.0
+        },
+        "legacy_phase": 3,
+        "modern_phase": 3,
+        "time_s": 45.099999999999596
+      }
+    ],
+    "clock_contract": "legacy time_s == modern gnc_input_time_s",
+    "first_material_by_field": {
+      "actual_fin_max_delta_deg": null,
+      "alpha_deg": {
+        "delta": -0.05053996597622845,
+        "legacy": -1.875171293004644,
+        "legacy_phase": 2,
+        "modern": -1.9257112589808725,
+        "modern_phase": 2,
+        "threshold": 0.05,
+        "time_s": 31.500000000002125
+      },
+      "altitude_m": {
+        "delta": 0.10907390221836977,
+        "legacy": 18018.759487165138,
+        "legacy_phase": 1,
+        "modern": 18018.868561067356,
+        "modern_phase": 1,
+        "threshold": 0.1,
+        "time_s": 23.40000000000086
+      },
+      "cm_control": null,
+      "cm_damping": null,
+      "cm_static": null,
+      "dynamic_pressure_pa": {
+        "delta": 54.28118363558315,
+        "legacy": 411782.8321484532,
+        "legacy_phase": 1,
+        "modern": 411837.1133320888,
+        "modern_phase": 1,
+        "threshold": 50.0,
+        "time_s": 23.000000000000796
+      },
+      "mass_kg": null,
+      "pitch_accel_feedback_g": {
+        "delta": -0.012022340847220647,
+        "legacy": -8.825074414873225,
+        "legacy_phase": 2,
+        "modern": -8.837096755720445,
+        "modern_phase": 2,
+        "threshold": 0.01,
+        "time_s": 24.100000000000968
+      },
+      "pitch_attitude_deg": {
+        "delta": -0.05017767715146704,
+        "legacy": 39.33147952784681,
+        "legacy_phase": 2,
+        "modern": 39.28130185069534,
+        "modern_phase": 2,
+        "threshold": 0.05,
+        "time_s": 28.40000000000164
+      },
+      "pitch_inertia_kg_m2": null,
+      "pitch_moment_nm": null,
+      "pitch_output_pre_rotation_rad": null,
+      "pitch_rate_feedback_rad_s": null,
+      "speed_mps": {
+        "delta": 0.10246087683754013,
+        "legacy": 2284.8075936706173,
+        "legacy_phase": 1,
+        "modern": 2284.910054547455,
+        "modern_phase": 1,
+        "threshold": 0.1,
+        "time_s": 22.90000000000078
+      },
+      "thrust_n": null
+    },
+    "intentional_difference_budget_boundary_s": 6.0,
+    "material_thresholds": {
+      "actual_fin_max_delta_deg": 0.1,
+      "alpha_deg": 0.05,
+      "altitude_m": 0.1,
+      "cm_control": 0.01,
+      "cm_damping": 0.01,
+      "cm_static": 0.01,
+      "dynamic_pressure_pa": 50.0,
+      "mass_kg": 0.01,
+      "pitch_accel_feedback_g": 0.01,
+      "pitch_attitude_deg": 0.05,
+      "pitch_inertia_kg_m2": 0.01,
+      "pitch_moment_nm": 5.0,
+      "pitch_output_pre_rotation_rad": 0.005,
+      "pitch_rate_feedback_rad_s": 0.005,
+      "speed_mps": 0.1,
+      "thrust_n": 1.0
+    },
+    "ranked_first_material": [
+      {
+        "delta": 0.10246087683754013,
+        "field": "speed_mps",
+        "legacy": 2284.8075936706173,
+        "legacy_phase": 1,
+        "modern": 2284.910054547455,
+        "modern_phase": 1,
+        "threshold": 0.1,
+        "time_s": 22.90000000000078
+      },
+      {
+        "delta": 54.28118363558315,
+        "field": "dynamic_pressure_pa",
+        "legacy": 411782.8321484532,
+        "legacy_phase": 1,
+        "modern": 411837.1133320888,
+        "modern_phase": 1,
+        "threshold": 50.0,
+        "time_s": 23.000000000000796
+      },
+      {
+        "delta": 0.10907390221836977,
+        "field": "altitude_m",
+        "legacy": 18018.759487165138,
+        "legacy_phase": 1,
+        "modern": 18018.868561067356,
+        "modern_phase": 1,
+        "threshold": 0.1,
+        "time_s": 23.40000000000086
+      },
+      {
+        "delta": -0.012022340847220647,
+        "field": "pitch_accel_feedback_g",
+        "legacy": -8.825074414873225,
+        "legacy_phase": 2,
+        "modern": -8.837096755720445,
+        "modern_phase": 2,
+        "threshold": 0.01,
+        "time_s": 24.100000000000968
+      },
+      {
+        "delta": -0.05017767715146704,
+        "field": "pitch_attitude_deg",
+        "legacy": 39.33147952784681,
+        "legacy_phase": 2,
+        "modern": 39.28130185069534,
+        "modern_phase": 2,
+        "threshold": 0.05,
+        "time_s": 28.40000000000164
+      },
+      {
+        "delta": -0.05053996597622845,
+        "field": "alpha_deg",
+        "legacy": -1.875171293004644,
+        "legacy_phase": 2,
+        "modern": -1.9257112589808725,
+        "modern_phase": 2,
+        "threshold": 0.05,
+        "time_s": 31.500000000002125
+      }
+    ],
+    "reason": null,
+    "status": "evaluated"
+  },
+  "legacy_same_state_aero_diagnostics": {
+    "axis_map": "legacy_forward_up_right_to_modern_forward_right_down",
+    "channels": {
+      "cm_control": {
+        "first_material": null,
+        "material_threshold": 1e-06,
+        "max_abs": 1.071267239054283e-18,
+        "max_abs_sample": {
+          "delta": 1.071267239054283e-18,
+          "legacy": 0.0,
+          "modern_same_state": 1.071267239054283e-18,
+          "time_s": 191.89999999997045
+        }
+      },
+      "cm_damping": {
+        "first_material": null,
+        "material_threshold": 1e-06,
+        "max_abs": 4.163336342344337e-17,
+        "max_abs_sample": {
+          "delta": -4.163336342344337e-17,
+          "legacy": 0.03328340611857905,
+          "modern_same_state": 0.03328340611857901,
+          "time_s": 2.99999999999998
+        }
+      },
+      "cm_reference_transfer": {
+        "first_material": null,
+        "material_threshold": 1e-06,
+        "max_abs": 3.0165931863557205e-08,
+        "max_abs_sample": {
+          "delta": -3.0165931863557205e-08,
+          "legacy": -0.3268193250434804,
+          "modern_same_state": -0.32681935520941224,
+          "time_s": 3.5999999999999672
+        }
+      },
+      "cm_static": {
+        "first_material": null,
+        "material_threshold": 1e-06,
+        "max_abs": 2.2351741790771484e-08,
+        "max_abs_sample": {
+          "delta": -2.2351741790771484e-08,
+          "legacy": 0.07396283000707626,
+          "modern_same_state": 0.07396280765533447,
+          "time_s": 2.299999999999995
+        }
+      },
+      "cm_total": {
+        "first_material": null,
+        "material_threshold": 2e-06,
+        "max_abs": 3.0165931863557205e-08,
+        "max_abs_sample": {
+          "delta": -3.0165931863557205e-08,
+          "legacy": 0.0768738066859449,
+          "modern_same_state": 0.07687377652001304,
+          "time_s": 3.5999999999999672
+        }
+      },
+      "pitch_cn_control_body": {
+        "first_material": null,
+        "material_threshold": 1e-06,
+        "max_abs": 1.0570069554865985e-18,
+        "max_abs_sample": {
+          "delta": 1.0570069554865985e-18,
+          "legacy": -0.0,
+          "modern_same_state": 1.0570069554865985e-18,
+          "time_s": 191.89999999997045
+        }
+      },
+      "pitch_cn_damping_body": {
+        "first_material": null,
+        "material_threshold": 1e-06,
+        "max_abs": 2.6663393715153916e-11,
+        "max_abs_sample": {
+          "delta": 2.6663393715153916e-11,
+          "legacy": -0.0003155218288046213,
+          "modern_same_state": -0.0003155218021412276,
+          "time_s": 24.200000000000983
+        }
+      },
+      "pitch_cn_static_body": {
+        "first_material": null,
+        "material_threshold": 1e-06,
+        "max_abs": 1.1920928955078125e-07,
+        "max_abs_sample": {
+          "delta": 1.1920928955078125e-07,
+          "legacy": 1.9750605821609497,
+          "modern_same_state": 1.9750607013702393,
+          "time_s": 357.39999999981995
+        }
+      },
+      "pitch_cn_total_body": {
+        "first_material": null,
+        "material_threshold": 2e-06,
+        "max_abs": 1.1920928999487046e-07,
+        "max_abs_sample": {
+          "delta": 1.1920928999487046e-07,
+          "legacy": 2.025471489305584,
+          "modern_same_state": 2.025471608514874,
+          "time_s": 357.39999999981995
+        }
+      },
+      "pitch_effective_moment_nm": {
+        "first_material": null,
+        "material_threshold": 0.02,
+        "max_abs": 0.00012031661204714439,
+        "max_abs_sample": {
+          "delta": -0.00012031661204714439,
+          "legacy": 2.8977449309171988,
+          "modern_same_state": 2.8976246143051516,
+          "time_s": 12.799999999999772
+        }
+      },
+      "pitch_normal_force_body_n": {
+        "first_material": null,
+        "material_threshold": 0.02,
+        "max_abs": 0.0010716685465013143,
+        "max_abs_sample": {
+          "delta": 0.0010716685465013143,
+          "legacy": 16936.67851644352,
+          "modern_same_state": 16936.679588112067,
+          "time_s": 24.100000000000968
+        }
+      },
+      "yaw_effective_moment_nm": {
+        "first_material": null,
+        "material_threshold": 0.02,
+        "max_abs": 1.2079226507921703e-13,
+        "max_abs_sample": {
+          "delta": -1.2079226507921703e-13,
+          "legacy": 11.198224623675012,
+          "modern_same_state": 11.198224623674891,
+          "time_s": 22.90000000000078
+        }
+      },
+      "yaw_side_force_body_n": {
+        "first_material": null,
+        "material_threshold": 0.02,
+        "max_abs": 4.547473508864641e-13,
+        "max_abs_sample": {
+          "delta": -4.547473508864641e-13,
+          "legacy": 1324.17166553396,
+          "modern_same_state": 1324.1716655339596,
+          "time_s": 23.700000000000905
+        }
+      }
+    },
+    "checkpoints": [],
+    "effective_pitch_moment_contract_closed": true,
+    "effective_yaw_moment_contract_closed": true,
+    "evaluated_samples": 4291,
+    "method": "production_aero_on_complete_executed_legacy_boundary_state",
+    "normal_force_axis_contract_closed": true,
+    "signed_control_table_contract_closed": true,
+    "status": "pass",
+    "yaw_side_force_contract_closed": true
+  },
+  "legacy_same_state_gain_diagnostics": {
+    "evaluated_samples": 2215,
+    "first_material_by_field": {
+      "effective_control_pressure_pa": null,
+      "pitch_attitude_term_rad": null,
+      "pitch_command_applied_rad": null,
+      "pitch_gain_att": null,
+      "pitch_gain_int": null,
+      "pitch_gain_rate": null,
+      "pitch_guidance_raw_rad": null,
+      "pitch_inner_integrator_term_rad": null,
+      "pitch_integrand_applied_rad": null,
+      "pitch_outer_integrator_rad": null,
+      "pitch_output_pre_rotation_rad": null,
+      "pitch_rate_feedback_rad_s": null,
+      "pitch_rate_term_rad": null,
+      "pressure_peak_latched": null,
+      "pressure_regime": null,
+      "roll_output_pre_rotation_rad": null,
+      "yaw_attitude_term_rad": null,
+      "yaw_command_applied_rad": {
+        "delta": -1.0069184046156707e-05,
+        "legacy": -0.001436657828756453,
+        "modern": -0.0014467270128026097,
+        "time_s": 5.83999999999992
+      },
+      "yaw_command_limit_rad": null,
+      "yaw_gain_att": null,
+      "yaw_gain_int": null,
+      "yaw_gain_rate": null,
+      "yaw_guidance_raw_rad": {
+        "delta": -1.0069184046156707e-05,
+        "legacy": -0.001436657828756453,
+        "modern": -0.0014467270128026097,
+        "time_s": 5.83999999999992
+      },
+      "yaw_inner_integrator_term_rad": null,
+      "yaw_integrand_applied_rad": {
+        "delta": -1.0069184046156707e-05,
+        "legacy": -0.001436657828756453,
+        "modern": -0.0014467270128026097,
+        "time_s": 5.83999999999992
+      },
+      "yaw_lateral_accel_reference_g": null,
+      "yaw_lateral_feedback_at_guidance_g": {
+        "delta": 1.0069184046270548e-05,
+        "legacy": 0.0005539515447369472,
+        "modern": 0.0005640207287832177,
+        "time_s": 5.83999999999992
+      },
+      "yaw_lateral_gain": null,
+      "yaw_lateral_limit_g": null,
+      "yaw_lateral_pos_cmd_m": null,
+      "yaw_lateral_pos_error_m": null,
+      "yaw_lateral_pos_measured_m": null,
+      "yaw_lateral_vel_cmd_mps": null,
+      "yaw_lateral_vel_error_mps": null,
+      "yaw_lateral_vel_error_weighted_m": null,
+      "yaw_lateral_vel_measured_mps": null,
+      "yaw_outer_integrator_rad": {
+        "delta": -1.0316940393227889e-06,
+        "legacy": 2.987365114851629e-05,
+        "modern": 2.8841957109193502e-05,
+        "time_s": 20.940000000000474
+      },
+      "yaw_output_pre_rotation_rad": null,
+      "yaw_rate_feedback_rad_s": null,
+      "yaw_rate_term_rad": null
+    },
+    "method": "modern FRG law replayed on exact executed Raj states",
+    "ranked_first_material": [
+      {
+        "delta": -1.0069184046156707e-05,
+        "field": "yaw_command_applied_rad",
+        "legacy": -0.001436657828756453,
+        "modern": -0.0014467270128026097,
+        "time_s": 5.83999999999992
+      },
+      {
+        "delta": -1.0069184046156707e-05,
+        "field": "yaw_guidance_raw_rad",
+        "legacy": -0.001436657828756453,
+        "modern": -0.0014467270128026097,
+        "time_s": 5.83999999999992
+      },
+      {
+        "delta": -1.0069184046156707e-05,
+        "field": "yaw_integrand_applied_rad",
+        "legacy": -0.001436657828756453,
+        "modern": -0.0014467270128026097,
+        "time_s": 5.83999999999992
+      },
+      {
+        "delta": 1.0069184046270548e-05,
+        "field": "yaw_lateral_feedback_at_guidance_g",
+        "legacy": 0.0005539515447369472,
+        "modern": 0.0005640207287832177,
+        "time_s": 5.83999999999992
+      },
+      {
+        "delta": -1.0316940393227889e-06,
+        "field": "yaw_outer_integrator_rad",
+        "legacy": 2.987365114851629e-05,
+        "modern": 2.8841957109193502e-05,
+        "time_s": 20.940000000000474
+      }
+    ],
+    "selected_samples": [
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_command_applied_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_gain_att": {
+            "legacy": 83.5055928,
+            "modern": 83.5055928
+          },
+          "pitch_gain_int": {
+            "legacy": 8.144811969456888e-05,
+            "modern": 8.144811969456888e-05
+          },
+          "pitch_gain_rate": {
+            "legacy": 3.368241605,
+            "modern": 3.3682416049999993
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": 0.045068629964720955,
+            "modern": 0.04506862996472094
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.013380462345046341,
+            "modern": -0.013380462345046341
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.045068629964720955,
+            "modern": -0.04506862996472094
+          },
+          "roll_output_pre_rotation_rad": {
+            "legacy": -0.001939931666174148,
+            "modern": -0.0019399316661650443
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": 0.0004961919678661041,
+            "modern": 0.000496191967866104
+          },
+          "yaw_command_applied_rad": {
+            "legacy": 0.00037237671134416814,
+            "modern": 0.00037237671134416814
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 1.3325,
+            "modern": 1.3324999999999998
+          },
+          "yaw_gain_int": {
+            "legacy": 0.1616815666666667,
+            "modern": 0.16168156666666667
+          },
+          "yaw_gain_rate": {
+            "legacy": 1.8606673599682753,
+            "modern": 1.8606673599682753
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": 0.00037237671134416814,
+            "modern": 0.00037237671134416814
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -0.0,
+            "modern": 0.0
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": 0.00037237671134416814,
+            "modern": 0.00037237671134416814
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": 0.00037237671134416814,
+            "modern": 0.00037237671134416814
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0008,
+            "modern": 0.0008
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 0.044117647058823525,
+            "modern": 0.04411764705882353
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": 0.005070696504844818,
+            "modern": 0.005070696504844818
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -0.005070696504844818,
+            "modern": -0.005070696504844818
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": 0.023020009633768268,
+            "modern": 0.023020009633768268
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": 0.46040019267536536,
+            "modern": 0.46040019267536536
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -0.023020009633768268,
+            "modern": -0.023020009633768268
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": 6.020645008030622e-07,
+            "modern": 6.020645008030592e-07
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": 0.0004888798056422921,
+            "modern": 0.0004888798056422869
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": 4.2534344907033755e-06,
+            "modern": 4.253434490706071e-06
+          },
+          "yaw_rate_term_rad": {
+            "legacy": 7.914226724615056e-06,
+            "modern": 7.91422672462007e-06
+          }
+        },
+        "legacy_control_pressure_pa": 300.0,
+        "legacy_pitch_gains": [
+          83.5055928,
+          3.368241605,
+          8.144811969456888e-05
+        ],
+        "legacy_pressure_regime": 2,
+        "legacy_yaw_gains": [
+          1.3325,
+          1.8606673599682753,
+          0.1616815666666667
+        ],
+        "modern_control_pressure_pa": 300.0,
+        "modern_pitch_gains": [
+          83.5055928,
+          3.3682416049999993,
+          8.144811969456888e-05
+        ],
+        "modern_pressure_regime": 2,
+        "modern_yaw_gains": [
+          1.3324999999999998,
+          1.8606673599682753,
+          0.16168156666666667
+        ],
+        "time_s": 0.5000000000000002
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_command_applied_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_gain_att": {
+            "legacy": 83.5055928,
+            "modern": 83.5055928
+          },
+          "pitch_gain_int": {
+            "legacy": 8.144811969456888e-05,
+            "modern": 8.144811969456888e-05
+          },
+          "pitch_gain_rate": {
+            "legacy": 3.368241605,
+            "modern": 3.3682416049999993
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": 0.08150821865797088,
+            "modern": 0.08150821865797085
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.024199041582104938,
+            "modern": -0.024199041582104938
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.08150821865797088,
+            "modern": -0.08150821865797085
+          },
+          "roll_output_pre_rotation_rad": {
+            "legacy": -0.0020808416736381526,
+            "modern": -0.002080841673648835
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": 0.0005127356068303685,
+            "modern": 0.0005127849337941158
+          },
+          "yaw_command_applied_rad": {
+            "legacy": 0.00038479220024793126,
+            "modern": 0.0003848292186072164
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 1.3325,
+            "modern": 1.3324999999999998
+          },
+          "yaw_gain_int": {
+            "legacy": 0.1616815666666667,
+            "modern": 0.16168156666666667
+          },
+          "yaw_gain_rate": {
+            "legacy": 1.8606673599682753,
+            "modern": 1.8606673599682753
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": 0.00038479220024793126,
+            "modern": 0.0003848292186072164
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -0.0,
+            "modern": 0.0
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": 0.00038479220024793126,
+            "modern": 0.0003848292186072164
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": 0.0003830670821482272,
+            "modern": 0.0003830670821482201
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": -1.7251180997040368e-06,
+            "modern": -1.7621364589963152e-06
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0008,
+            "modern": 0.0008
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 0.044117647058823525,
+            "modern": 0.04411764705882353
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": 0.005304017144226236,
+            "modern": 0.005304017144226236
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -0.005304017144226236,
+            "modern": -0.005304017144226236
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": 0.023676491777052888,
+            "modern": 0.023676491777052444
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": 0.47352983554105776,
+            "modern": 0.4735298355410489
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -0.023676491777052888,
+            "modern": -0.023676491777052444
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": 1.2242025585750547e-06,
+            "modern": 1.224262410438299e-06
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": 0.0005001296770574545,
+            "modern": 0.0005001790638730758
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": 7.4328881287651636e-06,
+            "modern": 7.432888128759425e-06
+          },
+          "yaw_rate_term_rad": {
+            "legacy": 1.3830132331489011e-05,
+            "modern": 1.3830132331478333e-05
+          }
+        },
+        "legacy_control_pressure_pa": 300.0,
+        "legacy_pitch_gains": [
+          83.5055928,
+          3.368241605,
+          8.144811969456888e-05
+        ],
+        "legacy_pressure_regime": 2,
+        "legacy_yaw_gains": [
+          1.3325,
+          1.8606673599682753,
+          0.1616815666666667
+        ],
+        "modern_control_pressure_pa": 300.0,
+        "modern_pitch_gains": [
+          83.5055928,
+          3.3682416049999993,
+          8.144811969456888e-05
+        ],
+        "modern_pressure_regime": 2,
+        "modern_yaw_gains": [
+          1.3324999999999998,
+          1.8606673599682753,
+          0.16168156666666667
+        ],
+        "time_s": 0.5100000000000002
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_command_applied_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_gain_att": {
+            "legacy": 83.5055928,
+            "modern": 83.5055928
+          },
+          "pitch_gain_int": {
+            "legacy": 8.144811969456888e-05,
+            "modern": 8.144811969456888e-05
+          },
+          "pitch_gain_rate": {
+            "legacy": 3.368241605,
+            "modern": 3.3682416049999993
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": 0.10882569341813031,
+            "modern": 0.10882569341813027
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.03230934896611441,
+            "modern": -0.03230934896611441
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.10882569341813031,
+            "modern": -0.10882569341813027
+          },
+          "roll_output_pre_rotation_rad": {
+            "legacy": -0.0021966350537066448,
+            "modern": -0.0021966350537056746
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": 0.0005294974928614584,
+            "modern": 0.000529576601595539
+          },
+          "yaw_command_applied_rad": {
+            "legacy": 0.0003973714768191058,
+            "modern": 0.0003974308454750763
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 1.3325,
+            "modern": 1.3324999999999998
+          },
+          "yaw_gain_int": {
+            "legacy": 0.1616815666666667,
+            "modern": 0.16168156666666667
+          },
+          "yaw_gain_rate": {
+            "legacy": 1.8606673599682753,
+            "modern": 1.8606673599682753
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": 0.0003973714768191058,
+            "modern": 0.0003974308454750763
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -0.0,
+            "modern": 0.0
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": 0.0003973714768191058,
+            "modern": 0.0003974308454750763
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": 0.00039431550178533145,
+            "modern": 0.00039431550178533145
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": -3.0559750337743457e-06,
+            "modern": -3.115343689744831e-06
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0008,
+            "modern": 0.0008
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 0.044117647058823525,
+            "modern": 0.04411764705882353
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": 0.0055442349785153056,
+            "modern": 0.0055442349785153056
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -0.0055442349785153056,
+            "modern": -0.0055442349785153056
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": 0.02436750711265745,
+            "modern": 0.02436750711265745
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": 0.487350142253149,
+            "modern": 0.487350142253149
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -0.02436750711265745,
+            "modern": -0.02436750711265745
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": 1.866678987782655e-06,
+            "modern": 1.866834827818982e-06
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": 0.0005130417269898625,
+            "modern": 0.0005131209915639781
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": 9.847243657614856e-06,
+            "modern": 9.84724365761555e-06
+          },
+          "yaw_rate_term_rad": {
+            "legacy": 1.8322444859378577e-05,
+            "modern": 1.832244485937987e-05
+          }
+        },
+        "legacy_control_pressure_pa": 300.0,
+        "legacy_pitch_gains": [
+          83.5055928,
+          3.368241605,
+          8.144811969456888e-05
+        ],
+        "legacy_pressure_regime": 2,
+        "legacy_yaw_gains": [
+          1.3325,
+          1.8606673599682753,
+          0.1616815666666667
+        ],
+        "modern_control_pressure_pa": 300.0,
+        "modern_pitch_gains": [
+          83.5055928,
+          3.3682416049999993,
+          8.144811969456888e-05
+        ],
+        "modern_pressure_regime": 2,
+        "modern_yaw_gains": [
+          1.3324999999999998,
+          1.8606673599682753,
+          0.16168156666666667
+        ],
+        "time_s": 0.5200000000000002
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": -0.0008547169673591604,
+            "modern": -0.0008547212061617854
+          },
+          "pitch_command_applied_rad": {
+            "legacy": -0.0009443459579824501,
+            "modern": -0.0009443506412826282
+          },
+          "pitch_gain_att": {
+            "legacy": 0.9050888184931953,
+            "modern": 0.9050888184931954
+          },
+          "pitch_gain_int": {
+            "legacy": 0.0003193695062016485,
+            "modern": 0.0003193695062016485
+          },
+          "pitch_gain_rate": {
+            "legacy": 0.03706113348796098,
+            "modern": 0.03706113348796098
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": -0.0009443459579824501,
+            "modern": -0.0009443506412826282
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": -0.0009443459579824501,
+            "modern": -0.0009443506412826282
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": -2.510664792451978e-06,
+            "modern": -2.5106672092344883e-06
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": -0.00046323643300297664,
+            "modern": -0.0004632406742223842
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.010630845904284623,
+            "modern": -0.010630845904284623
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.0003939911991486357,
+            "modern": -0.0003939911991486357
+          },
+          "roll_output_pre_rotation_rad": {
+            "legacy": -3.208972724668843e-06,
+            "modern": -3.2089727248237174e-06
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": -1.6202559986819988e-05,
+            "modern": -1.6315280160421265e-05
+          },
+          "yaw_command_applied_rad": {
+            "legacy": -0.0014253972872097379,
+            "modern": -0.0014353136849762492
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 0.011367048423767546,
+            "modern": 0.011367048423767548
+          },
+          "yaw_gain_int": {
+            "legacy": 0.001379243675445104,
+            "modern": 0.001379243675445104
+          },
+          "yaw_gain_rate": {
+            "legacy": 0.020473127967456536,
+            "modern": 0.02047312796745654
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": -0.0014253972872097379,
+            "modern": -0.0014353136849762492
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -0.0,
+            "modern": 0.0
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": -0.0014253972872097379,
+            "modern": -0.0014353136849762492
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": -0.0008813621402391841,
+            "modern": -0.0008813621402392996
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": 0.0005440351469705537,
+            "modern": 0.0005539515447369497
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0008,
+            "modern": 0.0008
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 2.3,
+            "modern": 2.3
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": -1.4735999999999556,
+            "modern": -1.4735999999999556
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": -0.15654926436824534,
+            "modern": -0.15654926436824534
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -1.3170507356317103,
+            "modern": -1.3170507356317103
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": -0.5922999999999884,
+            "modern": -0.5922999999999885
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": -0.047257670546536734,
+            "modern": -0.04725767054654395
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": -0.9451534109307347,
+            "modern": -0.945153410930879
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -0.5450423294534517,
+            "modern": -0.5450423294534446
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": 1.8125499136447848e-05,
+            "modern": 1.810873584020447e-05
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": -9.536711289824385e-07,
+            "modern": -1.0831545988270793e-06
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": 0.00014050663304517372,
+            "modern": 0.00014050663304517296
+          },
+          "yaw_rate_term_rad": {
+            "legacy": 2.8766102786102986e-06,
+            "modern": 2.8766102786102838e-06
+          }
+        },
+        "legacy_control_pressure_pa": 35167.44057887149,
+        "legacy_pitch_gains": [
+          0.9050888184931953,
+          0.03706113348796098,
+          0.0003193695062016485
+        ],
+        "legacy_pressure_regime": 2,
+        "legacy_yaw_gains": [
+          0.011367048423767546,
+          0.020473127967456536,
+          0.001379243675445104
+        ],
+        "modern_control_pressure_pa": 35167.44057887148,
+        "modern_pitch_gains": [
+          0.9050888184931954,
+          0.03706113348796098,
+          0.0003193695062016485
+        ],
+        "modern_pressure_regime": 2,
+        "modern_yaw_gains": [
+          0.011367048423767548,
+          0.02047312796745654,
+          0.001379243675445104
+        ],
+        "time_s": 5.82999999999992
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": -0.0007342688182822948,
+            "modern": -0.0007342718808402244
+          },
+          "pitch_command_applied_rad": {
+            "legacy": -0.0020922720987540666,
+            "modern": -0.002092280825400694
+          },
+          "pitch_gain_att": {
+            "legacy": 0.3509432729708276,
+            "modern": 0.35094327297082767
+          },
+          "pitch_gain_int": {
+            "legacy": 0.0007361687898278386,
+            "modern": 0.0007361687898278385
+          },
+          "pitch_gain_rate": {
+            "legacy": 0.014713100114789508,
+            "modern": 0.014713100114789508
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": -0.0020922720987540666,
+            "modern": -0.002092280825400694
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": -0.0020922720987540666,
+            "modern": -0.002092280825400694
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": -3.0154132505279196e-06,
+            "modern": -3.0154338346677327e-06
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": -0.0005072122219223555,
+            "modern": -0.0005072153050644249
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.015637221783001427,
+            "modern": -0.015637221783001427
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.0002300720096104673,
+            "modern": -0.0002300720096104673
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": -1.553397283958836e-05,
+            "modern": -1.53967657006652e-05
+          },
+          "yaw_command_applied_rad": {
+            "legacy": -0.006203893441695101,
+            "modern": -0.006149096225418926
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 0.002503907100529435,
+            "modern": 0.002503907100529435
+          },
+          "yaw_gain_int": {
+            "legacy": 0.000303816602477591,
+            "modern": 0.0003038166024775909
+          },
+          "yaw_gain_rate": {
+            "legacy": 0.008127737958849399,
+            "modern": 0.008127737958849397
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": -0.006203893441695101,
+            "modern": -0.006149096225418926
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -0.0,
+            "modern": 0.0
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": -0.006203893441695101,
+            "modern": -0.006149096225418926
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": -0.0056501135622195504,
+            "modern": -0.005654295542904669
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": 0.0005537798794755509,
+            "modern": 0.0004948006825142568
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0010106166646333026,
+            "modern": 0.0010106166646333026
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 2.3,
+            "modern": 2.3
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": -6.167699999999737,
+            "modern": -6.167699999999737
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": -0.901105782511646,
+            "modern": -0.9011057825115323
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -5.266594217488091,
+            "modern": -5.266594217488205
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": -1.4984999999999553,
+            "modern": -1.4984999999999553
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": -0.23468953108062407,
+            "modern": -0.23468953108062407
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": -4.693790621612481,
+            "modern": -4.693790621612481
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -1.2638104689193312,
+            "modern": -1.2638104689193312
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": 4.682187975831374e-06,
+            "modern": 4.6469851141281185e-06
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": -9.189998082240162e-06,
+            "modern": -9.08799380502026e-06
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": -0.00020445870547628668,
+            "modern": -0.00020445870547628628
+          },
+          "yaw_rate_term_rad": {
+            "legacy": -1.6617867815168247e-06,
+            "modern": -1.661786781516821e-06
+          }
+        },
+        "legacy_control_pressure_pa": 159650.4917915986,
+        "legacy_pitch_gains": [
+          0.3509432729708276,
+          0.014713100114789508,
+          0.0007361687898278386
+        ],
+        "legacy_pressure_regime": 2,
+        "legacy_yaw_gains": [
+          0.002503907100529435,
+          0.008127737958849399,
+          0.000303816602477591
+        ],
+        "modern_control_pressure_pa": 159650.49179159856,
+        "modern_pitch_gains": [
+          0.35094327297082767,
+          0.014713100114789508,
+          0.0007361687898278385
+        ],
+        "modern_pressure_regime": 2,
+        "modern_yaw_gains": [
+          0.002503907100529435,
+          0.008127737958849397,
+          0.0003038166024775909
+        ],
+        "time_s": 10.49999999999982
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": -0.0002278847774947495,
+            "modern": -0.0002278857673161351
+          },
+          "pitch_command_applied_rad": {
+            "legacy": -0.002009119854904595,
+            "modern": -0.0020091285815506676
+          },
+          "pitch_gain_att": {
+            "legacy": 0.11342517816368443,
+            "modern": 0.11342517816368446
+          },
+          "pitch_gain_int": {
+            "legacy": 1.9689439121844428,
+            "modern": 1.9689439121844436
+          },
+          "pitch_gain_rate": {
+            "legacy": 0.10872205917867092,
+            "modern": 0.1087220591786709
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": -0.002009119854904595,
+            "modern": -0.0020091285815506676
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": -0.002009119854904595,
+            "modern": -0.0020091285815506676
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": -4.257385632216086e-05,
+            "modern": -4.2574048729066425e-05
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": 0.001497783507665004,
+            "modern": 0.0014977823254367123
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.016263876483207814,
+            "modern": -0.016263876483207814
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.0017682421414819142,
+            "modern": -0.0017682421414819138
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": -6.0610944447399475e-05,
+            "modern": -6.003922849434324e-05
+          },
+          "yaw_command_applied_rad": {
+            "legacy": -0.006158840124075899,
+            "modern": -0.006100746537457846
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 0.00984129206576763,
+            "modern": 0.009841292065767629
+          },
+          "yaw_gain_int": {
+            "legacy": 0.005294596386064766,
+            "modern": 0.005294596386064764
+          },
+          "yaw_gain_rate": {
+            "legacy": 0.08697764734293674,
+            "modern": 0.08697764734293673
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": -0.006158840124075899,
+            "modern": -0.006100746537457846
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -0.0,
+            "modern": 0.0
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": -0.006158840124075899,
+            "modern": -0.006100746537457846
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": -0.005664039441561643,
+            "modern": -0.005668232155867956
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": 0.0004948006825142565,
+            "modern": 0.0004325143815898905
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0010113647574020483,
+            "modern": 0.0010113647574020483
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 2.3,
+            "modern": 2.3
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": -6.1823999999997366,
+            "modern": -6.1823999999997366
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": -0.9031570847092123,
+            "modern": -0.9031570847090986
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -5.279242915290524,
+            "modern": -5.279242915290638
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": -1.5009999999999553,
+            "modern": -1.5009999999999553
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": -0.2350690428549813,
+            "modern": -0.2350690428549813
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": -4.701380857099626,
+            "modern": -4.701380857099626
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -1.265930957144974,
+            "modern": -1.265930957144974
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": 4.356102249198544e-06,
+            "modern": 4.323975208432911e-06
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": -3.750269924840368e-05,
+            "modern": -3.6963110336113135e-05
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": -0.00021559726576485827,
+            "modern": -0.0002155972657648576
+          },
+          "yaw_rate_term_rad": {
+            "legacy": -1.8752142949797252e-05,
+            "modern": -1.8752142949797188e-05
+          }
+        },
+        "legacy_control_pressure_pa": 160039.96116308213,
+        "legacy_pitch_gains": [
+          0.11342517816368443,
+          0.10872205917867092,
+          1.9689439121844428
+        ],
+        "legacy_pressure_regime": 3,
+        "legacy_yaw_gains": [
+          0.00984129206576763,
+          0.08697764734293674,
+          0.005294596386064766
+        ],
+        "modern_control_pressure_pa": 160039.96116308216,
+        "modern_pitch_gains": [
+          0.11342517816368446,
+          0.1087220591786709,
+          1.9689439121844436
+        ],
+        "modern_pressure_regime": 3,
+        "modern_yaw_gains": [
+          0.009841292065767629,
+          0.08697764734293673,
+          0.005294596386064764
+        ],
+        "time_s": 10.50999999999982
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": 1.8947769288133907e-06,
+            "modern": 1.8937871073900846e-06
+          },
+          "pitch_command_applied_rad": {
+            "legacy": 1.6705082235612956e-05,
+            "modern": 1.6696355589207457e-05
+          },
+          "pitch_gain_att": {
+            "legacy": 0.11342517816368443,
+            "modern": 0.11342517816368446
+          },
+          "pitch_gain_int": {
+            "legacy": 2.17939260465086,
+            "modern": 2.179392604650859
+          },
+          "pitch_gain_rate": {
+            "legacy": 0.07903251342301654,
+            "modern": 0.07903251342301654
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": 1.6705082235612956e-05,
+            "modern": 1.6696355589207457e-05
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": 1.6705082235612956e-05,
+            "modern": 1.6696355589207457e-05
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": -0.0003641789627921047,
+            "modern": -0.00036432262601957856
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": -2.388078671949624e-05,
+            "modern": -2.402543976839336e-05
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.004281825093079253,
+            "modern": -0.004281825093079253
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.0003384033991437951,
+            "modern": -0.0003384033991437951
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": 1.1030589409523946e-05,
+            "modern": 1.1028672562897244e-05
+          },
+          "yaw_command_applied_rad": {
+            "legacy": 0.0023175357668827512,
+            "modern": 0.002317133035854329
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 0.004759619923519396,
+            "modern": 0.004759619923519395
+          },
+          "yaw_gain_int": {
+            "legacy": 3.3146673093092435e-07,
+            "modern": 3.314667309309243e-07
+          },
+          "yaw_gain_rate": {
+            "legacy": 0.06322601073841323,
+            "modern": 0.06322601073841322
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": 0.0023175357668827512,
+            "modern": 0.002317133035854329
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -0.0,
+            "modern": 0.0
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": 0.0023175357668827512,
+            "modern": 0.002317133035854329
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": -0.0024579427025185527,
+            "modern": -0.002458690171180526
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": -0.004775478469401304,
+            "modern": -0.004775823207034855
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0015514394342438552,
+            "modern": 0.0015514394342438557
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 2.3,
+            "modern": 2.3
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": -26.22760000000015,
+            "modern": -26.22760000000015
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": -1.9541986626827423,
+            "modern": -1.9541986626827423
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -24.27340133731741,
+            "modern": -24.27340133731741
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": -3.944033333333349,
+            "modern": -3.944033333333349
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": 0.018470933631137942,
+            "modern": 0.01847093363110952
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": 0.36941867262275885,
+            "modern": 0.3694186726221904
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -3.962504266964487,
+            "modern": -3.9625042669644586
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": -3.1283114937410845e-05,
+            "modern": -3.114511498485145e-05
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": -1.7518894809026727e-05,
+            "modern": -1.7382811703094e-05
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": -4.323585636566728e-05,
+            "modern": -4.3235856365667766e-05
+          },
+          "yaw_rate_term_rad": {
+            "legacy": -2.7336307188601715e-06,
+            "modern": -2.7336307188602016e-06
+          }
+        },
+        "legacy_control_pressure_pa": 441211.7004601496,
+        "legacy_pitch_gains": [
+          0.11342517816368443,
+          0.07903251342301654,
+          2.17939260465086
+        ],
+        "legacy_pressure_regime": 3,
+        "legacy_yaw_gains": [
+          0.004759619923519396,
+          0.06322601073841323,
+          3.3146673093092435e-07
+        ],
+        "modern_control_pressure_pa": 441211.7004601497,
+        "modern_pitch_gains": [
+          0.11342517816368446,
+          0.07903251342301654,
+          2.179392604650859
+        ],
+        "modern_pressure_regime": 3,
+        "modern_yaw_gains": [
+          0.004759619923519395,
+          0.06322601073841322,
+          3.314667309309243e-07
+        ],
+        "time_s": 18.150000000000038
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": 8.065680097103442e-07,
+            "modern": 8.055781882995972e-07
+          },
+          "pitch_command_applied_rad": {
+            "legacy": 7.111013822225232e-06,
+            "modern": 7.102287175930755e-06
+          },
+          "pitch_gain_att": {
+            "legacy": 0.11342517816368443,
+            "modern": 0.11342517816368446
+          },
+          "pitch_gain_int": {
+            "legacy": 2.1835173904740155,
+            "modern": 2.183517390474015
+          },
+          "pitch_gain_rate": {
+            "legacy": 0.07872725751200808,
+            "modern": 0.07872725751200808
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": 7.111013822225232e-06,
+            "modern": 7.102287175930755e-06
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": 7.111013822225232e-06,
+            "modern": 7.102287175930755e-06
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": -0.0003526095097006143,
+            "modern": -0.0003527625037825298
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": -3.208241785440907e-05,
+            "modern": -3.2236401757735364e-05
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.004061115983720488,
+            "modern": -0.004061115983720488
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.00031972052383649486,
+            "modern": -0.00031972052383649486
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": 1.626207647252205e-05,
+            "modern": 1.628334456793036e-05
+          },
+          "yaw_command_applied_rad": {
+            "legacy": 0.0034795281605215595,
+            "modern": 0.003484078805515692
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 0.004673644161593583,
+            "modern": 0.004673644161593583
+          },
+          "yaw_gain_int": {
+            "legacy": 3.2547925604789376e-07,
+            "modern": 3.2547925604789376e-07
+          },
+          "yaw_gain_rate": {
+            "legacy": 0.06298180600960647,
+            "modern": 0.06298180600960646
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": 0.0034795281605215595,
+            "modern": 0.003484078805515692
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -0.0,
+            "modern": 0.0
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": 0.0034795281605215595,
+            "modern": 0.003484078805515692
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": -0.0015854617003399551,
+            "modern": -0.0015854543919473928
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": -0.005064989860861515,
+            "modern": -0.005069533197463085
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0015670295578297144,
+            "modern": 0.0015670295578297142
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 2.3,
+            "modern": 2.3
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": -28.20575000000049,
+            "modern": -28.20575000000049
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": -1.9342079563316013,
+            "modern": -1.9342079563311465
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -26.271542043668887,
+            "modern": -26.271542043669342
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": -4.14900000000005,
+            "modern": -4.14900000000005
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": 0.04612250737046342,
+            "modern": 0.046122507370406574
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": 0.9224501474092683,
+            "modern": 0.9224501474081315
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -4.195122507370513,
+            "modern": -4.195122507370456
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": -3.12826508041827e-05,
+            "modern": -3.114464996228531e-05
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": -1.19618669965218e-05,
+            "modern": -1.1802598059216106e-05
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": -4.8564935319135054e-05,
+            "modern": -4.856493531913501e-05
+          },
+          "yaw_rate_term_rad": {
+            "legacy": -3.0587073351388495e-06,
+            "modern": -3.0587073351388466e-06
+          }
+        },
+        "legacy_control_pressure_pa": 449328.17463021365,
+        "legacy_pitch_gains": [
+          0.11342517816368443,
+          0.07872725751200808,
+          2.1835173904740155
+        ],
+        "legacy_pressure_regime": 3,
+        "legacy_yaw_gains": [
+          0.004673644161593583,
+          0.06298180600960647,
+          3.2547925604789376e-07
+        ],
+        "modern_control_pressure_pa": 449328.1746302136,
+        "modern_pitch_gains": [
+          0.11342517816368446,
+          0.07872725751200808,
+          2.183517390474015
+        ],
+        "modern_pressure_regime": 3,
+        "modern_yaw_gains": [
+          0.004673644161593583,
+          0.06298180600960646,
+          3.2547925604789376e-07
+        ],
+        "time_s": 18.640000000000114
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": 3.315768036928155e-08,
+            "modern": 3.3119374280659954e-08
+          },
+          "pitch_command_applied_rad": {
+            "legacy": 7.553769104107211e-06,
+            "modern": 7.545042457812734e-06
+          },
+          "pitch_gain_att": {
+            "legacy": 0.004389554394934587,
+            "modern": 0.004389554394934588
+          },
+          "pitch_gain_int": {
+            "legacy": 2.554715346854598,
+            "modern": 2.5547153468545973
+          },
+          "pitch_gain_rate": {
+            "legacy": 0.2361774964650325,
+            "modern": 0.2361774964650325
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": 7.553769104107211e-06,
+            "modern": 7.545042457812734e-06
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": -3.564624638400402e-07,
+            "modern": -3.5646246384009595e-07
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": 7.553769104107211e-06,
+            "modern": 7.545042457812734e-06
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": -0.00035241653240204566,
+            "modern": -0.00035256974942493336
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": 0.0006069361705399158,
+            "modern": 0.0006067829152109395
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.0040603490897776215,
+            "modern": -0.0040603490897776215
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.0009589630827977521,
+            "modern": -0.0009589630827977521
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": 8.179972554063299e-06,
+            "modern": 8.190209390415373e-06
+          },
+          "yaw_command_applied_rad": {
+            "legacy": 0.003500468701183341,
+            "modern": 0.0035048493668900704
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 0.0023368220807967917,
+            "modern": 0.0023368220807967917
+          },
+          "yaw_gain_int": {
+            "legacy": 2.4658264110495393e-05,
+            "modern": 2.4658264110495393e-05
+          },
+          "yaw_gain_rate": {
+            "legacy": 0.06305403356249181,
+            "modern": 0.0630540335624918
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": 0.003500468701183341,
+            "modern": 0.0035048493668900704
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -2.550011441211031e-09,
+            "modern": -2.5500114412113694e-09
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": 0.003500468701183341,
+            "modern": 0.0035048493668900704
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": -0.0015690644962797443,
+            "modern": -0.0015690556857238015
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": -0.005069533197463085,
+            "modern": -0.005073905052613872
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0015670207587002868,
+            "modern": 0.0015670207587002868
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 2.3,
+            "modern": 2.3
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": -28.24786666666716,
+            "modern": -28.24786666666716
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": -1.9343490851830403,
+            "modern": -1.9343490851830403
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -26.31351758148412,
+            "modern": -26.31351758148412
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": -4.153333333333384,
+            "modern": -4.153333333333384
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": 0.04665252445486523,
+            "modern": 0.04665252445486523
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": 0.9330504890973046,
+            "modern": 0.9330504890973046
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -4.199985857788249,
+            "modern": -4.199985857788249
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": -3.128178764936525e-05,
+            "modern": -3.114378572727175e-05
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": -2.0046781609600356e-05,
+            "modern": -1.989854285115485e-05
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": -4.841059805056118e-05,
+            "modern": -4.841059805056002e-05
+          },
+          "yaw_rate_term_rad": {
+            "legacy": -3.0524834742603855e-06,
+            "modern": -3.052483474260312e-06
+          }
+        },
+        "legacy_control_pressure_pa": 449323.5936590414,
+        "legacy_pitch_gains": [
+          0.004389554394934587,
+          0.2361774964650325,
+          2.554715346854598
+        ],
+        "legacy_pressure_regime": 4,
+        "legacy_yaw_gains": [
+          0.0023368220807967917,
+          0.06305403356249181,
+          2.4658264110495393e-05
+        ],
+        "modern_control_pressure_pa": 449323.5936590414,
+        "modern_pitch_gains": [
+          0.004389554394934588,
+          0.2361774964650325,
+          2.5547153468545973
+        ],
+        "modern_pressure_regime": 4,
+        "modern_yaw_gains": [
+          0.0023368220807967917,
+          0.0630540335624918,
+          2.4658264110495393e-05
+        ],
+        "time_s": 18.650000000000116
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": 3.505614254835582e-08,
+            "modern": 3.501783645830288e-08
+          },
+          "pitch_command_applied_rad": {
+            "legacy": 7.986264525805531e-06,
+            "modern": 7.977537879177987e-06
+          },
+          "pitch_gain_att": {
+            "legacy": 0.004389554394934587,
+            "modern": 0.004389554394934588
+          },
+          "pitch_gain_int": {
+            "legacy": 2.554715346854598,
+            "modern": 2.5547153468545973
+          },
+          "pitch_gain_rate": {
+            "legacy": 0.2361774964650325,
+            "modern": 0.2361774964650325
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": 7.986264525805531e-06,
+            "modern": 7.977537879177987e-06
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": -7.128500504791721e-07,
+            "modern": -7.128500504792836e-07
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": 7.986264525805531e-06,
+            "modern": 7.977537879177987e-06
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": -0.0003522125060765645,
+            "modern": -0.00035236594604043283
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": 0.0006072970466377533,
+            "modern": 0.0006071435683677951
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": -0.004059496187704068,
+            "modern": -0.004059496187704068
+          },
+          "pitch_rate_term_rad": {
+            "legacy": -0.0009587616465212903,
+            "modern": -0.0009587616465212903
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": 8.229039898742459e-06,
+            "modern": 8.238940270289743e-06
+          },
+          "yaw_command_applied_rad": {
+            "legacy": 0.0035214661682487114,
+            "modern": 0.003525702850034904
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 0.0023368220807967917,
+            "modern": 0.0023368220807967917
+          },
+          "yaw_gain_int": {
+            "legacy": 4.8991633945589585e-05,
+            "modern": 4.89916339455896e-05
+          },
+          "yaw_gain_rate": {
+            "legacy": 0.06312626325555025,
+            "modern": 0.06312626325555024
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": 0.0035214661682487114,
+            "modern": 0.003525702850034904
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -5.093375644419412e-09,
+            "modern": -5.093375644420115e-09
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": 0.0035214661682487114,
+            "modern": 0.003525702850034904
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": -0.0015524388843651594,
+            "modern": -0.0015524286067090953
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": -0.005073905052613871,
+            "modern": -0.005078131456743999
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0015670103845081373,
+            "modern": 0.0015670103845081373
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 2.3,
+            "modern": 2.3
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": -28.289983333333833,
+            "modern": -28.289983333333833
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": -1.934441556475388,
+            "modern": -1.9344415564749333
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -26.355541776858445,
+            "modern": -26.3555417768589
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": -4.157666666666718,
+            "modern": -4.157666666666718
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": 0.04718735163249743,
+            "modern": 0.04718735163249743
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": 0.9437470326499486,
+            "modern": 0.9437470326499486
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -4.204854018299216,
+            "modern": -4.204854018299216
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": -3.128006242555059e-05,
+            "modern": -3.114205842783745e-05
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": -1.9997915165360118e-05,
+            "modern": -1.985001079609974e-05
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": -4.828440380613854e-05,
+            "modern": -4.828440380613791e-05
+          },
+          "yaw_rate_term_rad": {
+            "legacy": -3.048013985803594e-06,
+            "modern": -3.0480139858035536e-06
+          }
+        },
+        "legacy_control_pressure_pa": 449318.19268436974,
+        "legacy_pitch_gains": [
+          0.004389554394934587,
+          0.2361774964650325,
+          2.554715346854598
+        ],
+        "legacy_pressure_regime": 4,
+        "legacy_yaw_gains": [
+          0.0023368220807967917,
+          0.06312626325555025,
+          4.8991633945589585e-05
+        ],
+        "modern_control_pressure_pa": 449318.1926843697,
+        "modern_pitch_gains": [
+          0.004389554394934588,
+          0.2361774964650325,
+          2.5547153468545973
+        ],
+        "modern_pressure_regime": 4,
+        "modern_yaw_gains": [
+          0.0023368220807967917,
+          0.06312626325555024,
+          4.89916339455896e-05
+        ],
+        "time_s": 18.660000000000117
+      },
+      {
+        "law_values": {
+          "pitch_attitude_term_rad": {
+            "legacy": -1.232929221866609e-05,
+            "modern": -1.2329330524756804e-05
+          },
+          "pitch_command_applied_rad": {
+            "legacy": -0.0028087799146293557,
+            "modern": -0.0028087886412763163
+          },
+          "pitch_gain_att": {
+            "legacy": 0.004389554394934587,
+            "modern": 0.004389554394934588
+          },
+          "pitch_gain_int": {
+            "legacy": 2.554715346854598,
+            "modern": 2.5547153468545973
+          },
+          "pitch_gain_rate": {
+            "legacy": 0.2361774964650325,
+            "modern": 0.2361774964650325
+          },
+          "pitch_guidance_raw_rad": {
+            "legacy": -0.0028087799146293557,
+            "modern": -0.0028087886412763163
+          },
+          "pitch_inner_integrator_term_rad": {
+            "legacy": -0.00010928813330792113,
+            "modern": -0.00010928813330793828
+          },
+          "pitch_integrand_applied_rad": {
+            "legacy": -0.0028087799146293557,
+            "modern": -0.0028087886412763163
+          },
+          "pitch_outer_integrator_rad": {
+            "legacy": 0.012643470458825672,
+            "modern": 0.012643228288357039
+          },
+          "pitch_output_pre_rotation_rad": {
+            "legacy": -0.0012335620750088868,
+            "modern": -0.0012338042837835936
+          },
+          "pitch_rate_feedback_rad_s": {
+            "legacy": 0.059167327895664895,
+            "modern": 0.059167327895664895
+          },
+          "pitch_rate_term_rad": {
+            "legacy": 0.013973991374923814,
+            "modern": 0.013973991374923814
+          },
+          "yaw_attitude_term_rad": {
+            "legacy": 0.0007009707687176247,
+            "modern": 0.0007129237123396185
+          },
+          "yaw_command_applied_rad": {
+            "legacy": 0.2999675390257409,
+            "modern": 0.30508258125348214
+          },
+          "yaw_command_limit_rad": {
+            "legacy": 0.0,
+            "modern": 0.0
+          },
+          "yaw_gain_att": {
+            "legacy": 0.0023368220807967917,
+            "modern": 0.0023368220807967917
+          },
+          "yaw_gain_int": {
+            "legacy": 0.00884803593354134,
+            "modern": 0.008848035933541347
+          },
+          "yaw_gain_rate": {
+            "legacy": 0.09031302918478593,
+            "modern": 0.09031302918478593
+          },
+          "yaw_guidance_raw_rad": {
+            "legacy": 0.2999675390257409,
+            "modern": 0.30508258125348214
+          },
+          "yaw_inner_integrator_term_rad": {
+            "legacy": -1.589623116321976e-05,
+            "modern": -1.5896231163222253e-05
+          },
+          "yaw_integrand_applied_rad": {
+            "legacy": 0.2999675390257409,
+            "modern": 0.30508258125348214
+          },
+          "yaw_lateral_accel_reference_g": {
+            "legacy": 0.01196900550479576,
+            "modern": 0.011961437991984418
+          },
+          "yaw_lateral_feedback_at_guidance_g": {
+            "legacy": -0.2879985335209452,
+            "modern": -0.29312114326149774
+          },
+          "yaw_lateral_gain": {
+            "legacy": 0.0014160318395321759,
+            "modern": 0.0014160318395321757
+          },
+          "yaw_lateral_limit_g": {
+            "legacy": 2.3,
+            "modern": 2.3
+          },
+          "yaw_lateral_pos_cmd_m": {
+            "legacy": -48.575916666671084,
+            "modern": -48.575916666671084
+          },
+          "yaw_lateral_pos_error_m": {
+            "legacy": -1.680233089408695,
+            "modern": -1.680233089408695
+          },
+          "yaw_lateral_pos_measured_m": {
+            "legacy": -46.89568357726239,
+            "modern": -46.89568357726239
+          },
+          "yaw_lateral_vel_cmd_mps": {
+            "legacy": -6.101250000000366,
+            "modern": -6.101250000000366
+          },
+          "yaw_lateral_vel_error_mps": {
+            "legacy": 0.5063693182619566,
+            "modern": 0.5063693182619566
+          },
+          "yaw_lateral_vel_error_weighted_m": {
+            "legacy": 10.127386365239133,
+            "modern": 10.127386365239133
+          },
+          "yaw_lateral_vel_measured_mps": {
+            "legacy": -6.607619318262323,
+            "modern": -6.607619318262323
+          },
+          "yaw_outer_integrator_rad": {
+            "legacy": 0.00016229391586611405,
+            "modern": 0.000188373305269097
+          },
+          "yaw_output_pre_rotation_rad": {
+            "legacy": 0.0015028609623966244,
+            "modern": 0.0015408932954216028
+          },
+          "yaw_rate_feedback_rad_s": {
+            "legacy": -0.0069059808122872044,
+            "modern": -0.006905980812287194
+          },
+          "yaw_rate_term_rad": {
+            "legacy": -0.0006237000466496659,
+            "modern": -0.000623700046649665
+          }
+        },
+        "legacy_control_pressure_pa": 370716.28463774256,
+        "legacy_pitch_gains": [
+          0.004389554394934587,
+          0.2361774964650325,
+          2.554715346854598
+        ],
+        "legacy_pressure_regime": 4,
+        "legacy_yaw_gains": [
+          0.0023368220807967917,
+          0.09031302918478593,
+          0.00884803593354134
+        ],
+        "modern_control_pressure_pa": 370716.2846377424,
+        "modern_pitch_gains": [
+          0.004389554394934588,
+          0.2361774964650325,
+          2.5547153468545973
+        ],
+        "modern_pressure_regime": 4,
+        "modern_yaw_gains": [
+          0.0023368220807967917,
+          0.09031302918478593,
+          0.008848035933541347
+        ],
+        "time_s": 22.64000000000074
+      }
+    ],
+    "source_window_samples": 2266,
+    "status": "mismatch",
+    "thresholds": {
+      "effective_control_pressure_pa": 1e-06,
+      "pitch_attitude_term_rad": 0.0001,
+      "pitch_command_applied_rad": 1e-05,
+      "pitch_gain_att": 1e-09,
+      "pitch_gain_int": 1e-09,
+      "pitch_gain_rate": 1e-09,
+      "pitch_guidance_raw_rad": 1e-05,
+      "pitch_inner_integrator_term_rad": 1e-06,
+      "pitch_integrand_applied_rad": 1e-05,
+      "pitch_outer_integrator_rad": 1e-06,
+      "pitch_output_pre_rotation_rad": 0.0001,
+      "pitch_rate_feedback_rad_s": 0.0001,
+      "pitch_rate_term_rad": 0.0001,
+      "pressure_peak_latched": 0.0,
+      "pressure_regime": 0.0,
+      "roll_output_pre_rotation_rad": 0.0001,
+      "yaw_attitude_term_rad": 0.0001,
+      "yaw_command_applied_rad": 1e-05,
+      "yaw_command_limit_rad": 1e-09,
+      "yaw_gain_att": 1e-09,
+      "yaw_gain_int": 1e-09,
+      "yaw_gain_rate": 1e-09,
+      "yaw_guidance_raw_rad": 1e-05,
+      "yaw_inner_integrator_term_rad": 1e-06,
+      "yaw_integrand_applied_rad": 1e-05,
+      "yaw_lateral_accel_reference_g": 1e-05,
+      "yaw_lateral_feedback_at_guidance_g": 1e-05,
+      "yaw_lateral_gain": 1e-12,
+      "yaw_lateral_limit_g": 1e-09,
+      "yaw_lateral_pos_cmd_m": 1e-06,
+      "yaw_lateral_pos_error_m": 1e-06,
+      "yaw_lateral_pos_measured_m": 1e-06,
+      "yaw_lateral_vel_cmd_mps": 1e-06,
+      "yaw_lateral_vel_error_mps": 1e-06,
+      "yaw_lateral_vel_error_weighted_m": 2e-05,
+      "yaw_lateral_vel_measured_mps": 1e-06,
+      "yaw_outer_integrator_rad": 1e-06,
+      "yaw_output_pre_rotation_rad": 0.0001,
+      "yaw_rate_feedback_rad_s": 0.0001,
+      "yaw_rate_term_rad": 0.0001
+    }
+  },
+  "modern_terminal_event": {
+    "altitude_hae_m": 39.27812660764903,
+    "apogee_time_s": 190.76999999997147,
+    "azimuth_deg": 67.29077332067322,
+    "azimuth_error_deg": 0.000607550673237256,
+    "candidate_crossrange_m": 5.976639673986938,
+    "candidate_downrange_m": 564266.1176867243,
+    "crossrange_error_m": 5.993160479818471,
+    "downrange_error_m": 2.4044538848102093,
+    "evaluation_frame": "legacy_launch_firing_frame_ned",
+    "evaluation_status": "evaluated",
+    "event": "descending_target_altitude_shell_full_tick",
+    "interpolation_fraction": 1.0,
+    "latitude_deg": 17.24895148546555,
+    "longitude_deg": 49.08396754327018,
+    "miss_m": 6.457505015177059,
+    "surface_range_m": 565002.605055902,
+    "target_crossrange_m": -0.016520805831532925,
+    "target_downrange_m": 564263.7132328395,
+    "termination_dependency": "first_full_tick_below_shell_after_apogee",
+    "time_s": 400.6399999997806
+  },
+  "reference_id": "frg_reconstructed_legacy_v1",
+  "result": {
+    "impact_measurement": "descending_target_altitude_shell_full_tick",
+    "simulated_impact_time_s": 400.6399999997806,
+    "target_position_m": [
+      564263.71323284,
+      -27184.709072055,
+      -0.016520806
+    ],
+    "terminal_error_3d_m": 6.457505015177059,
+    "terminal_position_m": [
+      564266.11490114,
+      -27184.824777978476,
+      5.976639673818471
+    ]
+  },
+  "schema_version": 1
+}

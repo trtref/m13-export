@@ -1,0 +1,17 @@
+schema_version: 1
+id: storage-24lc64
+category: storage
+name: 24LC64 EEPROM
+manufacturer: Microchip Technology
+mass_g: 0.0
+catalog_status: prototyped
+physical_validation_level: catalog_only
+evidence_ref: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+stats:
+  interface: I2C
+  board_bus: I2C3
+  observed_address: "0x51"
+  capacity_kb: 8
+notes: >-
+  Bench ACK/read confirms the populated EEPROM and corrected address 0x51.
+  No m13 storage driver exists yet.

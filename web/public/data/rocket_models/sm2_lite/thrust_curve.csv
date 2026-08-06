@@ -1,0 +1,7 @@
+# Synthetic thrust for sm2_lite, burn=15.00s, Isp=240s
+# Method: F = m_p*Isp*g0 / t_burn with 10% tail-off ramp.
+t_s,thrust_n,mdot_kg_s
+0.0,32636.531,13.867
+13.5,32636.531,13.867
+15.0,0.0,0.0
+15.05,0.0,0.0

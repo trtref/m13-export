@@ -1,0 +1,22 @@
+schema_version: 1
+id: baro-dps310
+category: baro
+chip_name: DPS310
+manufacturer: Infineon Technologies
+mass_g: 0.02
+dimensions_mm: [2.0, 2.5, 1.0]
+interface: I2C
+nominal_rate_hz: 50
+stats:
+  default_address: "0x76"
+  pressure_min_hpa: 300
+  pressure_max_hpa: 1200
+  max_rate_hz: 128
+  voltage_v: 3.3
+  current_typ_a: 0.000345
+  current_value_kind: datasheet_typical_peak_pressure_measurement
+  current_operating_point: "VDD/VDDIO 1.8 V, 25 C, pressure-conversion peak"
+  source_document: Infineon-DPS310-DataSheet-v01_02-EN
+  source_url: https://www.infineon.com/assets/row/public/documents/24/49/infineon-dps310-datasheet-en.pdf
+  source_evidence: docs/validation/micoair-h743/catalog_sources_2026-08-02.md
+notes: "Driver-backed barometer for MicoAir H743."

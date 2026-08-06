@@ -1,0 +1,23 @@
+schema_version: 1
+id: storage-fm25v05
+category: storage
+chip_name: FM25V05 serial F-RAM
+manufacturer: Cypress/Infineon
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: SPI
+stats:
+  capacity_kb: 64
+  driver_interface: IStorage
+  voltage_v: 3.3
+  operating_voltage_min_v: 2.0
+  operating_voltage_max_v: 3.6
+  current_max_a: 0.003
+  current_value_kind: datasheet_maximum_active_at_40_mhz
+  current_operating_point: "40 MHz SCK worst-case; mPilot runtime uses 10 MHz"
+  max_bus_hz: 40000000
+  source_document: "Infineon FM25V05 datasheet 001-84497 rev H, DC electrical characteristics"
+  source_url: https://www.infineon.com/assets/row/public/documents/10/49/infineon-fm25v05-512-kbit-64-k-8-serial-spi-f-ram-datasheet-en.pdf
+  source_evidence: docs/validation/mpilot-h753/catalog_sources_2026-08-02.md
+  physical_validation_level: catalog_only
+notes: "Driver-backed 512-Kbit F-RAM used by Badr3 and mPilot H753. The 3 mA load is the manufacturer maximum at 40 MHz and therefore conservatively bounds the board's 10 MHz runtime. Package mass remains undeclared."

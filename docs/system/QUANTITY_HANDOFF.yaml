@@ -1,0 +1,1573 @@
+# JIHAD — Operator-Commanded Quantity Handoff Registry (Rule #41)
+#
+# Authority: AGENTS.md §1 Rule #41 (Operator-Commanded Quantity Handoff
+# Continuity — physical OR UX-state).
+#
+# Each entry describes a single OPERATOR-COMMANDED quantity that is ESTABLISHED
+# by one feature/stage (it sets the quantity's value) and COMMANDED or CONSUMED
+# by another connected feature/stage (it re-asserts or depends on the same
+# quantity). Rule #41 exists because each side can be independently "wired"
+# (Rule #16) and pass its own single-page round-trip inspection (Rule #31)
+# while the HANDOFF between them is unowned — the commander silently overrides
+# the operator-set value with a hardcoded default, OR an incompatible choice on
+# page M silently makes feature X on page N inert, producing a discontinuity
+# nobody checks (the founding launch-angle → pitch-program gap, F36).
+#
+# J-STAGE3-CONSISTENCY.RULE41-EXT (2026-06-04) widened the scope from
+# "physical quantity only" to "any operator-commanded quantity" via Rule #24
+# open-closed extension. The optional `kind:` field classifies each entry; the
+# default when omitted is `physical_quantity` so every pre-extension entry
+# stays valid without edit.
+#
+# The gate `tools/check_quantity_handoff.py` enforces:
+#   1. Schema completeness (every required key present).
+#   2. Anti-drift — the declared establisher/commander files + symbols exist
+#      (grep), so a refactor that moves either endpoint trips the gate.
+#   3. status: discontinuous  ⇒ requires `tracker` (MOCK_DEBT id) +
+#      `remove_by_session` (no SILENT discontinuity allowed).
+#   4. status: continuous     ⇒ requires `handoff_evidence` (the link / test
+#      that proves the establisher's value flows into the commander).
+#   5. kind (optional)        ⇒ when present, must be one of the 3 enum values
+#      below; missing ⇒ treated as `physical_quantity` (backward-compatible).
+#
+# Schema (per entry):
+#   id                 kebab-case unique identifier
+#   kind               OPTIONAL (defaults to physical_quantity). One of:
+#                        physical_quantity              — F36 founding pattern
+#                                                         (attitude, mass,
+#                                                         velocity, target,
+#                                                         position, thrust)
+#                        ux_state_handoff               — operator decision on
+#                                                         page N silently
+#                                                         inerts feature on
+#                                                         page M (sensor
+#                                                         matrix ↔ nav
+#                                                         backend)
+#                        physical_architecture_coupling — architecture choice
+#                                                         (propulsion /
+#                                                         controller /
+#                                                         actuator) nullifies
+#                                                         a commanded value
+#                                                         (cruise altitude ↔
+#                                                         rocket propulsion)
+#   quantity           the quantity + unit (human text)
+#   establisher:       who SETS the quantity
+#     stage            human label (e.g. "Stage 2.3 (mission launch platform)")
+#     ui               Vue file path (existence-checked)
+#     wire_field       the RunRequest / schema / UI-state field carrying it
+#     consumer         file::symbol of the runtime consumer (existence-checked)
+#   commander:         who RE-COMMANDS the same quantity (or whose architecture
+#                      choice makes the operator-set value inert)
+#     stage            human label
+#     ui               Vue file path (existence-checked)
+#     backend          file::symbol of the commanding backend (existence-checked)
+#     commanded        the parameter / field it commands / depends on
+#   status             continuous | discontinuous
+#   handoff_evidence   required when status == continuous (test / code link)
+#   tracker            MOCK_DEBT id; required when status == discontinuous
+#   remove_by_session  J-RX.Y.Z; required when status == discontinuous
+#   notes              free text (why / how to fix)
+
+handoffs:
+  # ─── J-MISSION-NO-WIND-SSOT — manual wind override ↔ reference authority ───
+  - id: mission-manual-wind-to-reference-authority
+    kind: physical_quantity
+    quantity: operator-authored manual wind profile (m/s, meteorological FROM heading)
+    establisher:
+      stage: "Stage 2.7 (Environment — manual wind layers)"
+      ui: web/src/views/stage2/Page27Environment.vue
+      wire_field: mission.draft.environment.windLayers
+      consumer: web/src/api/mission.ts::missionEnvironmentFromDraft
+    commander:
+      stage: "Stage 2.9/2.10 (reference generation + mission authority gates)"
+      ui: web/src/views/stage2/Page210Review.vue
+      backend: py_glue/m13_py/server/reference_trajectory.py::generate_reference_trajectory
+      commanded: sealed reference-generation input env.wind_ned
+    status: continuous
+    handoff_evidence: |
+      web/src/api/__tests__/mission.spec.ts proves explicit windLayers=[] maps
+      to exact [0,0,0] in the sealed reference input, while
+      a genuinely absent legacy field retains the documented smart default.
+      py_glue/tests/test_reference_trajectory_generation.py proves generation
+      persists the input identity and adoption rejects a mismatched mission.
+    tracker: null
+    remove_by_session: null
+    notes: |
+      `windLayers` is the MANUAL override channel. Empty means no manual
+      override; for the reported `isa_standard` profile this is total calm.
+      Other climatology profiles may still contain their own sealed wind
+      columns when the manual override is empty; those belong to the separate
+      `run-wind-profile` / atmosphere-provenance path and must not be confused
+      with the former fabricated 3.000 m/s manual layer.
+
+  # ─── Founding instance (F36) — J-R7.RULE41.1 founded, J-R7.RULE41.2 closed ──
+  - id: launch-attitude-to-boost-guidance
+    quantity: vehicle pitch attitude during powered ascent (deg from horizon)
+    establisher:
+      stage: "Stage 2.3 (mission launch platform)"
+      ui: web/src/views/stage2/Page23LaunchSetup.vue
+      wire_field: launch_pitch_deg
+      consumer: py_glue/m13_py/server/app.py::_quat_from_launch_angles
+    commander:
+      stage: "Stage 3.3 (GNC guidance — boost phase)"
+      ui: web/src/views/stage3/Page33Guidance.vue
+      backend: core_cpp/src/gnc/guidance.cpp::PitchProgramGuidance
+      commanded: launch_flight_path_angle_deg
+    status: continuous
+    handoff_evidence: |
+      J-R7.RULE41.2 closed the discontinuity. app.py passes
+      RunRequest.launch_pitch_deg → build_chain_for_request(
+      launch_flight_path_angle_deg=...) → gnc_factories._make_pitch_program_config
+      → PitchProgramConfig.launch_flight_path_angle_deg (γ₀). The boost pitch
+      program now CONTINUES from the operator's launch angle instead of a
+      hardcoded 45° (the legacy fixed attitude was removed). Both modes are seeded
+      from γ₀: GravityTurn holds γ₀ until airspeed develops then tracks velocity
+      (Zarchan Ch.12); Programmed ramps γ₀ → burnout over the rocket burn time.
+      Proof:
+        * core_cpp/tests/test_pitch_program_baseline.cpp::
+          PitchProgramBaseline.GravityTurnMode_HoldsLaunchAngleBeforeAirspeed
+          (commanded pitch == γ₀ at zero airspeed, for γ₀ ∈ {30,60,85}).
+        * core_cpp/tests/test_pitch_program_baseline.cpp::
+          GravityTurnMode_CommandsVelocityAlignedAttitude (the gravity-turn
+          condition vs the Zarchan Ch.12 frozen baseline).
+        * py_glue/tests/test_run_endpoint_pitch_program.py (wire-level: launch_pitch
+          flows into PitchProgramConfig.launch_flight_path_angle_deg).
+    tracker: null
+    remove_by_session: null
+    notes: |
+      BEFORE (F36): the launch angle seeded ONLY the t=0 initial-condition
+      quaternion; the boost pitch program held a FIXED 45° (PitchProgramGuidance()
+      default ctor) and ignored launch_pitch_deg, so the commanded attitude jumped
+      from the launch angle to 45° at the Launch/PoweredAscent phase. Each side
+      passed its own single-page Rule #31 + Rule #16 reach; the cross-stage handoff
+      was unowned. AFTER (J-R7.RULE41.2): the legacy fixed-45° "pitch program" was
+      replaced by a real, reference-grounded ascent law (Zarchan Ch.12 gravity turn
+      + Ch.24 θ(t) schedule) seeded from γ₀ = launch_pitch_deg — the founding
+      Rule #41 continuity restored.
+
+  # ─── Stage 4 sim authoring → scenario replay / Compare ────────────────────
+  # Registered J-R7.34.SIM-DRAFT-PERSIST (the user's "Finding #4", 2026-06-04).
+  # kind: ux_state_handoff — operator-commanded UX state (Stage 4 authoring)
+  # established on Page 4.1 (Run config + overrides) must persist across
+  # scenario save → re-open → Compare consumption. Pre-fix the scenario
+  # triplet did NOT carry simDraft, so the handoff was silently DISCONTINUOUS:
+  # save discarded everything Stage 4 authored, Compare ran with server
+  # Pydantic defaults, two scenarios that differed only in Stage 4 produced
+  # identical comparison rows. Post-fix the simDraft slice is CONTINUOUS:
+  # save captures + persistence round-trips + open restores + backend
+  # scenario replay consumes through the server-side builder.
+  - id: stage4-sim-config-to-scenario-replay
+    kind: ux_state_handoff
+    quantity: |
+      Saved Stage-4 run configuration plus legacy scenario overrides
+      (gLoadMax + successRadiusM + successTofS + strictPhysicsCheck)
+    establisher:
+      stage: "Scenario snapshot/import compatibility"
+      ui: web/src/stores/useScenarioStore.ts
+      wire_field: useSimStore.draft.config + useSimStore.draft.runOverrides
+      consumer: web/src/stores/useSimStore.ts::startMockRun
+    commander:
+      stage: "Scenario Library replay"
+      ui: web/src/stores/useScenarioStore.ts
+      backend: py_glue/m13_py/server/scenario_run_builder.py::build_run_request via POST /api/scenarios/{id}/run
+      commanded: RunRequest.dt + duration + integrator + g_load_max + success_radius_m + success_tof_s + strict_physics_check
+    status: continuous
+    handoff_evidence: |
+      J-R7.34.SIM-DRAFT-PERSIST closed the original simDraft
+      discontinuity; J-CAT-SCEN.10 moved replay onto the backend scenario
+      builder. The simDraft slice flows establisher → commander via:
+
+        useSimStore.draft   (restored scenario configuration)
+          → useScenarioStore.save → _snapshotSimDraft (Rule #36: clears
+            verdict + visual-mode + timestamps)
+          → ScenarioCreate.simDraft (TS, web/src/api/scenarios.ts)
+          → POST /api/scenarios body
+          → ScenarioCreate.sim_draft (Python passthrough Dict, same as
+            gnc_draft, scenarios.py:create_scenario)
+          → Scenario.sim_draft (in-memory store + GET response)
+          → Scenario.simDraft (TS, useScenarioStore.open + Compare)
+          → useScenarioStore.open → _simDraftRestoreShape (Rule #36:
+            clears verdict + visual-mode)
+          → useSimStore.update → useSimStore.draft (config + runOverrides
+            restored)
+          → useScenarioStore.run(id) → api/scenarios.runScenario(id)
+          → POST /api/scenarios/{id}/run
+          → scenario_run_builder.build_run_request (forwards Stage 4
+            fields into RunRequest dt + duration + integrator +
+            g_load_max + success_radius_m + success_tof_s +
+            strict_physics_check)
+          → /api/runs dispatcher service (per-Compare-row)
+          → C++ Simulator honors the operator's Stage 4 authoring
+
+      Proof (Rule #29 essential 9):
+        * py_glue/tests/test_scenarios.py (4 new tests: round-trip
+          verbatim, default null backward compat, PUT overwrite vs
+          omit semantics, explicit null clears)
+        * web/src/stores/__tests__/useScenarioStore.spec.ts (5 new
+          tests: save captures simDraft with verdict cleared per Rule
+          #36, open restores config + runOverrides + clears verdict,
+          null leaves sim store alone per Rule #20, duplicate deep-
+          clones, empty save forwards null spec)
+        * J-CAT-SCEN.10 tests:
+          `py_glue/tests/test_scenarios.py` plus
+          `py_glue/tests/test_scenarios_run_fidelity.py` prove the
+          server-side replay builder consumes the persisted scenario.
+    tracker: null
+    remove_by_session: null
+    notes: |
+      BEFORE (Finding #4 pre-fix): Scenario type had vehicleDraft +
+      missionDraft + gncDraft but NO simDraft. The save flow read 3 of
+      the 4 Pinia stores; useSimStore was orphan. So saving lost
+      RunConfigSpec (preset / integrator / dt_s / end_time_s /
+      monteCarloCount / seed / injectNoise / mcDispersions) and
+      RunOverridesSpec (gLoadMax / successRadiusM / successTofS /
+      strictPhysicsCheck). An operator who configured MC=200 + seed=42
+      + tight success gates + strict_physics_check ⇒ saved a scenario
+      ⇒ re-opened a week later ⇒ found every Stage 4 input back at
+      defaults. Compare consumed the defaults too, so two scenarios
+      that differed only in Stage 4 produced identical comparison rows
+      (Rule #36 output-provenance lie + Rule #38 consistency-≠-
+      completeness gap).
+
+      AFTER (J-R7.34.SIM-DRAFT-PERSIST): the simDraft slice round-trips
+      end-to-end. Restore is selective per Rule #36 — `verdict` and the
+      `charts`/`map`/`cinema` reserved slots are CLEARED on both save
+      and open because they belong to the LAST RUN, not the re-runnable
+      spec. The 4 vitest + 4 pytest tests pin the round-trip + the
+      Rule #20 backward compat (pre-fix scenarios with simDraft=null
+      load without 422 + leave the live useSimStore.draft untouched).
+
+      J-CAT-SCEN.10 UPDATE (2026-06-10): replay uses the backend endpoint
+      and receives the full `runResponse`. Monte-Carlo remains a separate
+      API capability and is not claimed by this handoff.
+
+
+  - id: mass-override-page-16-to-multistage-runtime
+    quantity: "rocket-level wet/dry mass (kg) authored on Page 1.6 (Mass)"
+    establisher:
+      stage: "Stage 1.6 (Mass — rocket-level wet/dry anchors)"
+      ui: web/src/views/stage1/Page16Mass.vue
+      wire_field: mass_override
+      consumer: web/src/stores/useSimStore.ts::startMockRun
+    commander:
+      stage: "Run pipeline (presets.build_simulator_with_aero_report — mass apply block)"
+      ui: web/src/views/stage4/Page41Run.vue
+      backend: py_glue/m13_py/server/presets.py::build_simulator_with_aero_report
+      commanded: "preset.mass_dry + preset.mass_propellant + xcg_* + inertia_* + stages[0].mass_dry/mass_propellant (single-stage only — multi-stage uses per-stage)"
+    status: continuous
+    handoff_evidence: |
+      J-R-MASS-1 closes the F36-class discontinuity for the multi-stage path.
+      Two defences in depth:
+
+        * Wizard half (`web/src/stores/useSimStore.ts:1801-1815` — pre-existing):
+          `mass_override` is set to `null` whenever `vehicle.draft.stages.length >= 2`,
+          so the wire never carries the rocket-level mirror on multi-stage.
+        * Backend half (`py_glue/m13_py/server/presets.py::build_simulator_with_aero_report`
+          — J-R-MASS-1): the `mass_override` apply block is gated on
+          `len(preset.stages) < 2`. When a caller bypasses the wizard contract
+          (direct API call, regression test, legacy script), the apply is
+          SKIPPED + a structured warning fires
+          (`rule-16-mass-override-multistage`, severity `warn`, surfaced by
+          `_warnings.collect_mass_override_multistage_warnings`).
+        * Per-stage path on multi-stage: `stages_override[].mass_properties`
+          rebuilds `preset.stages` via `_apply_stage_overrides`; the C++
+          MassPropertiesModel reads from `preset.stages[*]` exclusively, so
+          the operator's authored per-stage masses reach the runtime by the
+          single legitimate channel.
+
+      Proof:
+        * py_glue/tests/test_run_endpoint_mass_override_multistage.py
+          (15 wire-level tests: both-present warning + per-stage-wins +
+          catalog-only branch + single-stage regression + reproducibility +
+          adversarial Pydantic envelope + Rule #14 schema parity).
+        * py_glue/tests/test_run_endpoint_mass_override.py (single-stage
+          path remains bit-exact).
+        * py_glue/tests/test_run_endpoint_stages_override.py
+          (per-stage takeoff mass = sum-of-stages on multi-stage,
+          unchanged).
+    tracker: null
+    remove_by_session: null
+    notes: |
+      BEFORE (pre-J-R-MASS-1): the `mass_override` apply ran UNCONDITIONALLY.
+      On a multi-stage preset (whether built from `stages_override` or from a
+      multi-stage catalog), `_sync_single_stage_mass` rewrote `stages[0]`
+      only — `stages[1..N]` kept their per-stage values. The operator's
+      authored stage 0 mass was silently destroyed and replaced with the
+      rocket-level mirror; the wizard's one-sided gate was the only thing
+      keeping the wizard path bit-exact, but direct API callers bypassed it.
+      Each side passed its own single-page Rule #31 + Rule #16 reach; the
+      cross-stage handoff (Rule #41) was unowned.
+
+      AFTER (J-R-MASS-1, 2026-06-02): the per-stage path is authoritative for
+      multi-stage runs; rocket-level mass_override is honoured only for
+      single-stage drafts (bit-exact legacy). The warning collector surfaces
+      the drop to direct API callers so the precedence policy is visible,
+      not silent. The mass quantity now reaches MassPropertiesModel by
+      exactly one path on each rocket shape — single-stage from
+      `mass_override` (+ `_sync_single_stage_mass`), multi-stage from
+      `stages_override[]` (+ `_apply_stage_overrides`).
+
+  # ─── J-GS Gain Scheduling Campaign (J-GS.2.7 founding seed) ─────────────
+  # The runtime scheduler queries (Mach, altitude_m) from the NavState at the
+  # start of each controller tick and interpolates a gain matrix bilinearly
+  # from the per-airframe gain table. The scheduler source (lqr_scheduler_2d
+  # / three_loop_scheduler / hinf_scheduler) landed in parallel J-GS Phase 1
+  # ahead of this Phase 2.7 documentation seed; the controller-side wire
+  # that calls `gain_at`/`params_at` with (Mach, altitude_m) from the
+  # NavState lands in J-GS.1.6. The handoff is registered as
+  # `discontinuous` (semantically: the controller does not YET subscribe to
+  # the air-data tuple at the start of each tick; mirrors the F36
+  # launch-angle → pitch-program pattern in the planned direction). The
+  # Stage 3.4b UI is planned J-GS.3.4 — the gate's anti-drift check WILL
+  # fail `commander.ui: file not found` until then; documented in the
+  # J-GS.2.7 closure note (Rule #38).
+  - id: mach-altitude-to-scheduler
+    quantity: "(Mach, altitude_m) tuple — air-data state consumed by the gain-table scheduler at each controller tick"
+    establisher:
+      stage: "nav air-data layer (NavState producer at the start of each controller tick)"
+      ui: web/src/components/gnc/GncNavigationCard.vue
+      wire_field: "NavState.alt (m) + AirData.mach (dimensionless) — computed in air_data.cpp from pitot + baro + EKF"
+      consumer: core_cpp/src/nav/air_data.cpp::compute_air_data
+    commander:
+      stage: "GNC controller scheduler tick (Mach × altitude → interpolated gain matrix → controller)"
+      ui: web/src/views/stage3/Page34bGainSchedule.vue
+      backend: core_cpp/src/gnc/lqr_scheduler_2d.cpp::LqrScheduler2D
+      commanded: "K (gain matrix) — bilinear interpolation from the 4 bracketing anchors in gain_table.json"
+    status: continuous
+    handoff_evidence: |
+      J-GS.1.6 (scheduler runtime wire) + J-GS.INDI-LMPC-WIRE (2026-06-29,
+      Python install-path closure for INDI + Linear-MPC). The handoff is now
+      CONTINUOUS for all 6 schedulable controllers: each `compute()` derives
+      (Mach, altitude) from the live NavState via
+      `core_cpp/include/jihad/gnc/scheduler_air_data.hpp::derive_scheduler_air_data`
+      and queries `scheduler_.gain_at(mach, altitude_m)` each tick, instead of a
+      single-point static gain. The shared inner is `LqrScheduler2D` (bilinear
+      interpolation + envelope-edge clamp); the per-family schedulers
+      (ThreeLoop / Hinf / Smc / PidCascade / Indi / LinearMpc Scheduler2D) wrap
+      it.
+
+      Proof:
+        * core_cpp/src/gnc/indi_autopilot.cpp:99-109 +
+          core_cpp/src/gnc/linear_mpc_controller.cpp:269-278 — compute()
+          derives the air-data tuple and swaps the interpolated gains in.
+        * py_glue/tests/test_input_influence_indi_schedule.py +
+          test_input_influence_linear_mpc_schedule.py +
+          test_input_influence_pid_cascade_schedule.py +
+          test_input_influence_smc_schedule.py — Rule #99 differential tests:
+          two schedules built from the gain_table.json shape, installed via the
+          loader → controller path, move the per-tick moment command
+          (the (Mach, altitude) → gain_at → controller chain is exercised).
+        * py_glue/m13_py/server/gain_schedule_loader.py +
+          gnc_factories.py::_install_gain_schedule_if_available — the Python
+          install path now reaches set_schedule for every supports_scheduling
+          controller (loader builders + factory wraps; the gap that left
+          INDI/Linear-MPC schedules orphaned at the install layer is closed).
+    tracker: null
+    remove_by_session: null
+    notes: |
+      Founding registration was J-GS.2.7 (documentation seed). Runtime wire
+      landed in J-GS.1.6 (LQR/three-loop/H∞/SMC/PID) and the INDI + Linear-MPC
+      install-path closure in J-GS.INDI-LMPC-WIRE (2026-06-29). Envelope-edge
+      clamping (PHYSICAL_ENVELOPE: gain-schedule-mach-axis + altitude-axis) is
+      logged via EventType.GAIN_INTERP_CLAMPED (Rule #33).
+
+  # ─── G2 closure (Rule #31 deep inspection of vehicle/entry, 2026-06-03) ─────
+  # Page 1.0 family picker → run-pipeline launch-pitch-deg fallback.
+  #
+  # The operator picks `vehicle.draft.family` on Page 1.0 (Identity). When the
+  # operator does NOT visit Stage 2.3 (manual tower attitude), the run must
+  # still launch at a sensible angle. The family default (`_familyLaunchAngle`
+  # → `getDefaultLaunchAngleDeg` → `PROFILE_TO_LAUNCH_ANGLE_DEG`) provides
+  # that fallback:
+  #
+  #   vertical    → 90°  (TBM, sounding-class boost)
+  #   glide       → 90°  (HGV boost-phase preview)
+  #   high-angle  → 60°  (SAM family)
+  #   mid-angle   → 45°  (single-stage tactical, artillery rocket)
+  #   horizontal  →  5°  (ATGM, cruise, AAM, ASM)
+  #
+  # The upstream `launch-attitude-to-boost-guidance` entry covers the case
+  # where the operator explicitly chooses an angle; this entry covers the
+  # blank fallback that ships every draft that
+  # never touches Stage 2 — the most common operator path and the one most
+  # exposed to silent regression (a future subagent refactoring
+  # `_familyLaunchAngle` away or hardcoding a constant in `effLaunchPitchDeg`
+  # would not be caught by either upstream entry).
+  - id: vehicle-family-to-launch-pitch-default
+    quantity: "launch pitch angle default (deg from horizon) derived from canonical family — fallback when Stage 2.3 is absent"
+    establisher:
+      stage: "Stage 1.0 (Identity — family picker)"
+      ui: web/src/views/stage1/identity/IdentityFamilyPicker.vue
+      # The family is UI-state on `vehicle.draft.family`. It is not POSTed
+      # as a stand-alone wire field; the runtime consumer reads the draft
+      # via `_familyLaunchAngle(vehicle.draft.family)` and converts it
+      # into a numeric `launch_pitch_deg`. The naming convention here
+      # mirrors `mach-altitude-to-scheduler` above (the wire field carries
+      # both the UI-state path and the runtime semantics).
+      wire_field: "vehicle.draft.family (UI state) → getDefaultLaunchAngleDeg(family) → PROFILE_TO_LAUNCH_ANGLE_DEG[profile]"
+      consumer: web/src/composers/familyDesignProfile.ts::getDefaultLaunchAngleDeg
+    commander:
+      stage: "Stage 4.1 (Run — launch initial condition fallback)"
+      ui: web/src/views/stage4/Page41Run.vue
+      backend: web/src/stores/useSimStore.ts::_familyLaunchAngle
+      commanded: "launch_pitch_deg (used iff Stage 2.3 launchSetup is absent)"
+    status: continuous
+    handoff_evidence: |
+      G2 closure (Rule #31 vehicle/entry deep inspection, 2026-06-03).
+      `useSimStore.startMockRun` (line ~1091) resolves `effLaunchPitchDeg`
+      in strict priority order:
+        1. `setupPitchDeg !== undefined` (Stage 2.3 manual tower attitude)
+           → `90 - launchSetup.attitude_deg`
+        2. **`_familyLaunchAngle(vehicle.draft.family)`** — THIS handoff.
+           → `getDefaultLaunchAngleDeg(family)` (familyDesignProfile.ts:291)
+           → `PROFILE_TO_LAUNCH_ANGLE_DEG[missionProfileFor(family)]`
+      Then `buildRunRequestPayload` writes `launch_pitch_deg` into the
+      `POST /api/runs` body, where `app.py::_quat_from_launch_angles`
+      converts it to the t=0 quaternion (which is in turn handed off to
+      `PitchProgramGuidance.launch_flight_path_angle_deg` via the upstream
+      `launch-attitude-to-boost-guidance` entry — that one is OWNED by
+      Stage 2.3 + Stage 2.6, but its INPUT can come from this Page 1.0
+      fallback when those two stages are absent).
+
+      Proof:
+        * web/src/composers/__tests__/familyDesignProfile.spec.ts —
+          locks PROFILE_TO_LAUNCH_ANGLE_DEG values for every canonical
+          family (ATGM=5°, SAM=60°, artillery=45°, TBM=90°, HGV=90°,
+          cruise=5°). Founding suite — protects the angle map itself.
+        * web/src/stores/__tests__/sim_family_launch_angle_fallback.spec.ts —
+          wire-level coverage of the handoff: mounts `useSimStore`,
+          mutates `vehicle.draft.family` across all five mission profiles,
+          spies the `/api/runs` POST body, and asserts the family default
+          actually reaches `RunRequest.launch_pitch_deg` when Stage 2.3 is
+          absent. Also locks the "family is fallback
+          ONLY" semantics (Stage 2.3 manual entry must win).
+        * web/src/stores/__tests__/launch_setup_attitude_wireup.spec.ts ::
+          "null launchSetup ⇒ family default + heading 90 (bit-exact pre-fix)"
+          — pre-existing minimal coverage of the null-family branch.
+    tracker: null
+    remove_by_session: null
+    notes: |
+      Founded 2026-06-03 during the Rule #31 deep inspection of
+      `/stage/vehicle/entry` (Page 1.0). The handoff was operating
+      correctly but unregistered — the Rule #41 anti-drift gate could
+      not protect it. Registering it here means a future refactor that
+      renames `_familyLaunchAngle`, hardcodes a constant in
+      `effLaunchPitchDeg`, or deletes any entry from
+      PROFILE_TO_LAUNCH_ANGLE_DEG will trip the gate (the
+      establisher.consumer or commander.backend anchor will no longer
+      resolve) and the failing wire-level test in
+      `sim_family_launch_angle_fallback.spec.ts` will name the broken
+      profile by canonical family.
+
+      Why this is a distinct handoff from the existing
+      launch_pitch_deg entries:
+        * `launch-attitude-to-boost-guidance` (Stage 2.3) protects
+          OPERATOR-SET angles flowing into the boost pitch program.
+        * THIS entry protects the SILENT DEFAULT that ships every blank
+          / clone draft that never visits Stage 2.3 — exactly the F36
+          pattern Rule #41 was founded to prevent (a hardcoded default
+          silently overriding the operator's intent, this time the
+          operator's family pick on Page 1.0).
+
+  # ─── J-STAGE3-CONSISTENCY.G9 (2026-06-04) — cruise altitude ↔ propulsion ──
+  # First `kind: physical_architecture_coupling` entry under RULE41-EXT.
+  #
+  # The operator sets cruise_altitude_m / sea_skim_altitude_m on Page 3.3
+  # (Stage 3.3 Guidance — cruise altitude-hold panel). The C++ CruiseGuidance
+  # law CONSUMES the field cleanly (Rule #16 forward direction passes), but
+  # the lift-managed altitude hold REQUIRES sustained thrust to balance drag
+  # at level cruise — only an air-breathing engine (turbofan / turbojet /
+  # ramjet / scramjet) throttles continuously at the duty cycle a level hold
+  # demands. A rocket (solid / liquid / hybrid) burns its charge in one shot
+  # and CANNOT sustain a level cruise; pre-G9, the CruiseGuidance law degraded
+  # to the captured-handoff altitude silently and nothing surfaced.
+  #
+  # The handoff is "continuous" via a TWO-LAYER gate:
+  #   * UI (Page 3.3) — `useIsAirBreathing()` composable; slider hidden +
+  #     "air-breathing only" badge + advisory when the vehicle propulsion
+  #     is not air-breathing.
+  #   * Backend (_warnings) — `collect_cruise_altitude_applicability_warnings`
+  #     ships a RunWarning(rule=rule-18-cruise-altitude-propulsion,
+  #     severity=error) in sandbox (run proceeds); strict_physics_check
+  #     escalates to HTTP 422 via `maybe_raise_on_strict`.
+  #
+  # Distinct from the autothrottle handoff (which already had a similar
+  # gate via `collect_autothrottle_applicability_warnings` since J-ATH):
+  # autothrottle commands THROTTLE to hold a Mach; cruise altitude commands
+  # ANGLE OF ATTACK / LIFT to hold an altitude. Both depend on air-breathing
+  # propulsion for the same root cause (sustained thrust to balance drag).
+  - id: cruise-altitude-to-propulsion-kind
+    kind: physical_architecture_coupling
+    quantity: cruise altitude-hold band (m AGL) — commanded by CruiseGuidance / GlideGuidance, sustained by air-breathing propulsion throttle
+    establisher:
+      stage: "Stage 3.3 (GNC guidance — cruise altitude-hold panel)"
+      ui: web/src/views/stage3/Page33Guidance.vue
+      wire_field: "guidance_params.cruise_altitude_m + guidance_params.sea_skim_altitude_m (POST /api/runs)"
+      consumer: web/src/composables/useIsAirBreathing.ts::useIsAirBreathing
+    commander:
+      stage: "Stage 1.3 (Vehicle propulsion picker) → run-time CruiseGuidance"
+      ui: web/src/views/stage1/Page13Stages.vue
+      backend: core_cpp/src/gnc/guidance.cpp::CruiseGuidance
+      commanded: "vehicle.draft.stages[*].propulsion.kind (Stage 1.3 authored) OR rocket.propertiesById[id].propulsion_type (catalog fallback) — must be in {turbofan,turbojet,ramjet,scramjet} for the altitude-hold to physically realise"
+    status: continuous
+    handoff_evidence: |
+      J-STAGE3-CONSISTENCY.G9 (2026-06-04) closed the discontinuity in two
+      layers (Rule #1 backend-first):
+
+        * Backend — `py_glue/m13_py/server/_warnings.py::collect_cruise_altitude_applicability_warnings`
+          inspects (cruise_altitude_m | sea_skim_altitude_m) × propulsion_kind
+          and emits a RunWarning(rule=rule-18-cruise-altitude-propulsion,
+          severity=error) on a non-air-breathing engine. Wired into the
+          /api/runs warning chain at `app.py::run_sim` (after the
+          collect_autothrottle_applicability_warnings call). Strict mode
+          escalates to HTTP 422 via `maybe_raise_on_strict` (cert pipeline).
+
+        * UI — `web/src/composables/useIsAirBreathing.ts` (NEW, Rule #23
+          extraction shared with the autothrottle gate) returns a reactive
+          `Ref<boolean>` reading vehicle.draft.stages first, catalog
+          propulsion_type as fallback. Page 3.3 renders an "air-breathing
+          only" badge + an honest advisory + hides the slider when the gate
+          fires; mirrors the autothrottle panel pattern (J-ATH).
+
+      Proof:
+        * py_glue/tests/test_cruise_altitude_applicability.py — 20 tests
+          (collector unit + sandbox + strict 422 + air-breathing silent +
+          determinism + non-numeric defensive).
+        * web/src/views/stage3/__tests__/page33_cruise_altitude_gating.spec.ts
+          — 5 mount tests covering the (cruise × air-breathing) disable
+          matrix + reactive transition rocket → turbofan via Stage 1.3.
+        * web/src/views/stage3/__tests__/page33_cruise_altitude.spec.ts —
+          existing 10 mount tests + 1 wire-up test (the pre-G9 reach
+          contract; updated rocket-store mock to advertise turbofan so they
+          continue exercising the compatible case).
+    tracker: null
+    remove_by_session: null
+    notes: |
+      BEFORE (pre-G9): cruise_altitude_m / sea_skim_altitude_m reached
+      CruiseConfig cleanly; the C++ law degraded silently to the captured-
+      handoff altitude on a rocket (insufficient thrust to balance drag at
+      level cruise). The slider stayed enabled, the operator authored a
+      value, the run produced the wrong trajectory, nothing in the
+      RunResponse.warnings[] or the UI surface explained why.
+
+      AFTER (G9, 2026-06-04): the UI greys out the slider with an
+      "air-breathing only" badge + an honest advisory naming the 4
+      compatible kinds (Page 3.3); the backend emits a RunWarning
+      (severity=error) in sandbox and 422s under strict_physics_check. The
+      cruise altitude reaches the C++ law via exactly ONE path
+      (air-breathing propulsion); on rocket propulsion the operator is
+      told, not silently lied to (Rule #36 + Rule #13).
+
+      Mirrors the autothrottle handoff pattern (J-ATH) — both commanded
+      quantities depend on the SAME architecture choice (air-breathing
+      propulsion), so they share `useIsAirBreathing()` (Rule #23) and both
+      emit through `maybe_raise_on_strict` (Rule #18 strict-mode policy
+      centralised in `_warnings.py`).
+
+  # ─── J-STAGE3-CONSISTENCY.G7 (2026-06-04) — sensor matrix ↔ nav backend ──
+  # First `kind: ux_state_handoff` entry under RULE41-EXT.
+  #
+  # The operator picks per-phase aiding-sensor enablement on Page 3.1 (the
+  # GPS/Baro/Mag matrix) and the navigation backend on Page 3.2. Pre-G7,
+  # Page 3.1 disclosed the inertness when (matrix gap × non-fusing backend)
+  # — but only in the forward direction (operator visits 3.1 + sees the
+  # backend pick already in place). The converse direction (operator visits
+  # 3.2 first, picks truth/noisy, navigates to 3.1) left Page 3.2 silent
+  # while the matrix tuning on 3.1 was inert. F36-on-UX-state instance.
+  #
+  # G7 closes the symmetric direction: the same `useNavSensorGateInert()`
+  # composable now drives the warning on BOTH pages so the boolean is
+  # SAME on each side; the warning text mirrors. Both sides reference the
+  # other ("disabled cells on page 3.1 / nav backend on page 3.2") so the
+  # operator knows where to navigate to fix the combo.
+  #
+  # This is a pure UX-state handoff (no physical quantity at the wire) —
+  # the perPhase matrix never reaches the C++ truth/noisy navigation
+  # backends (they don't fuse measurements; the matrix is a no-op for
+  # them — see MOCK_DEBT::sensors-per-phase-gate-scope for the deferred
+  # faithful per-phase model for those backends).
+  - id: sensor-phase-gate-to-navigation-backend
+    kind: ux_state_handoff
+    quantity: per-phase aiding-sensor enablement set (GPS/Baro/Mag × {boost, coast, terminal}) — fused by EKF-family estimators, inert for truth/noisy backends
+    establisher:
+      stage: "Stage 3.1 (Sensor Suite — per-phase matrix)"
+      ui: web/src/views/stage3/Page31Sensors.vue
+      wire_field: "sensors.perPhase[phase].{gps,baro,mag} (GncDraft / GncConfig)"
+      consumer: web/src/composables/useNavSensorGateInert.ts::useNavSensorGateInert
+    commander:
+      stage: "Stage 3.2 (Navigation backend) — non-fusing backends (truth, noisy) ignore the matrix"
+      ui: web/src/views/stage3/Page32Navigation.vue
+      backend: web/src/composables/useNavSensorGateInert.ts::useNavSensorGateBackendName
+      commanded: "navigation.backend ∈ {truth, noisy} — the 2 non-fusing backends that emit a full state every tick"
+    status: continuous
+    handoff_evidence: |
+      J-STAGE3-CONSISTENCY.G7 (2026-06-04) closed the asymmetric disclosure.
+      The `useNavSensorGateInert()` composable
+      (`web/src/composables/useNavSensorGateInert.ts`) is the single source
+      of truth for the (matrix-gap × non-fusing-backend) boolean. Both
+      pages mount the composable:
+        * Page 3.1 (Page31Sensors.vue) — pre-G7 warning preserved with
+          updated symmetric wording.
+        * Page 3.2 (Page32Navigation.vue) — NEW G7 warning under the
+          active navigation selector, drives the SAME boolean, mirrors the wording.
+
+      Proof:
+        * web/src/views/stage3/__tests__/page32_phase_matrix_warning.spec.ts
+          (7 mount tests covering the 4 quadrants of (matrix-gap ×
+           backend) + a reactive backend-flip transition + a defensive
+           sensors==null case).
+        * web/src/views/stage3/__tests__/page31_sensors.spec.ts
+          (the existing Page 3.1 source-text contract test updated to
+           assert the new composable import + the wording).
+        * Both pages share the canonical sets (`NAV_NON_FUSING_BACKENDS`
+          + `NAV_GATEABLE_SENSORS`) re-exported from the composable —
+          drift between the two pages would require editing both at once,
+          which is what Rule #23 (and this Rule #41 entry) prevents.
+    tracker: null
+    remove_by_session: null
+    notes: |
+      BEFORE (pre-G7): Page 3.1 disclosed the combo since J-R7.9.4 but only
+      from one direction. An operator who visited Page 3.2 first, picked
+      truth or noisy, and then either never returned to Page 3.1 OR returned
+      and tuned the matrix saw nothing on Page 3.2 telling them the matrix
+      was inert. 10 minutes of sensor-noise tuning could be silently inert.
+
+      AFTER (G7, 2026-06-04): both pages render the same disclosure on the
+      same boolean. The composable centralises the heuristic so the
+      symmetric copy + the canonical sets stay in sync (Rule #23 / Rule #14
+      tooling parity). The full F36-on-UX-state pattern is now disclosed
+      in both directions of the handoff.
+
+      Cross-ref: `MOCK_DEBT.yaml::sensors-per-phase-gate-scope` (the
+      deferred faithful per-phase model for the noisy/truth path) +
+      `UI_RUNTIME_REACH.yaml::gnc-sensors-per-phase-gate` (the per-phase
+      gate's primary runtime-reach entry).
+
+  # ─── J-R7.D1-NOISE-MULT (2026-06-05) — noise multipliers ↔ nav backend ──
+  # Second `kind: ux_state_handoff` entry under RULE41-EXT (sibling of the
+  # G7 sensor-matrix handoff above). Founded by the user's D1 "Schrödinger
+  # backend" audit: the 4 Page 3.1 "Quick stress sweep" sliders (imu / gps
+  # / baro / mag) silently inert under the Page 3.2 backend choice. Each
+  # backend consumes a different subset of the multipliers:
+  #
+  #   * noisy backend           — imu / gps / mag (mag is the proxy on
+  #                               sig_quat_noise). The `baro` slider is
+  #                               INERT — NoisyTruthConfig has no
+  #                               sig_baro_noise field (grep-confirmed
+  #                               in core_cpp/src/gnc/truth_navigation.cpp).
+  #   * ekf15/22, ukf15, ckf15  — `baro` alone via _apply_baro_chip_sigma.
+  #                               imu / gps / mag are INERT — the EKF
+  #                               wrappers never call
+  #                               _apply_noisy_truth_multipliers.
+  #   * truth                   — NOTHING (no noise model at all).
+  #
+  # Pre-fix an operator who set `mag = 5x` with the default `ekf15` got
+  # NO indication. The slider moved, the run completed with `mag = 1x`
+  # effectively, and the audit row claimed a GNC tuning sensitivity sweep.
+  # F36-on-UX-state instance, parallel to G7.
+  #
+  # D1 closes the symmetric direction (both pages): the same
+  # `useNoiseMultiplierInert()` composable drives the per-slider `:disabled`
+  # tag + the warning summary block on Page 3.1, AND the mirror warning
+  # block under the active navigation selector on Page 3.2. The server-side
+  # `collect_multiplier_inert_warnings()` ships a `warn`-severity entry per
+  # backend-class so the same disclosure reaches `RunResponse.warnings[]`
+  # for the certification audit trail. Severity `warn` (sandbox); strict
+  # mode does NOT escalate (a tuning no-op is not a flight blocker — the
+  # cert pipeline rejects only `severity='error'`).
+  - id: sensor-noise-multipliers-to-navigation-backend
+    kind: ux_state_handoff
+    quantity: |
+      per-sensor noise multipliers — Page 3.1 sliders (imu / gps / baro /
+      mag, 1.0-10.0) project into 6 NavigationParams.sensor_noise_multipliers
+      keys (imu_accel, imu_gyro, gps_pos, gps_vel, baro, mag) consumed by
+      different backend wrappers: the noisy backend scales NoisyTruthConfig
+      sigmas (imu/gps/mag only — baro inert); the EKF-family wrappers scale
+      baro_sigma_m alone via _apply_baro_chip_sigma; the truth backend
+      ignores all four.
+    establisher:
+      stage: "Stage 3.1 (Sensor Suite — Quick stress sweep sliders)"
+      ui: web/src/views/stage3/Page31Sensors.vue
+      wire_field: "sensors.noiseMultipliers[{imu,gps,baro,mag}] → NavigationParams.sensor_noise_multipliers[{imu_accel, imu_gyro, gps_pos, gps_vel, baro, mag}]"
+      consumer: web/src/composables/useNoiseMultiplierInert.ts::useNoiseMultiplierInert
+    commander:
+      stage: "Stage 3.2 (Navigation backend) — backend choice silently selects which sliders actually scale runtime sigmas"
+      ui: web/src/views/stage3/Page32Navigation.vue
+      backend: py_glue/m13_py/server/_warnings.py::collect_multiplier_inert_warnings
+      commanded: "navigation.backend → effective multiplier set (noisy: {imu, gps, mag}; ekf-family: {baro}; truth: {})"
+    status: continuous
+    handoff_evidence: |
+      J-R7.D1-NOISE-MULT (2026-06-05) closed the silent-inert handoff in
+      both directions of the Page 3.1 ↔ Page 3.2 surface. The
+      `useNoiseMultiplierInert()` composable
+      (`web/src/composables/useNoiseMultiplierInert.ts`) is the single
+      source of truth for the (slider × backend → inert) decision. Both
+      pages mount it:
+        * Page 3.1 (Page31Sensors.vue) — each slider row carries an `inert
+          · <backend>` tag + tooltip when the picked backend ignores it;
+          the warning summary block at the bottom lists the inert set + the
+          recommended backends. data-testid="noise-multiplier-inert-warning".
+        * Page 3.2 (Page32Navigation.vue) — under the navigation selector, a
+          mirror warning drives the SAME boolean, mirrors the wording from
+          the converse direction. data-testid="nav-multiplier-inert-warning".
+
+      Server-side parity (Rule #14 + Rule #16 + Rule #41):
+      `py_glue/m13_py/server/_warnings.py::collect_multiplier_inert_warnings()`
+      emits one `warn`-severity entry per backend-class (rule ids
+      `rule-16-multiplier-inert-{noisy,ekf,truth}`) so the same disclosure
+      reaches `RunResponse.warnings[]`. The wire matrix is pinned by
+      `py_glue/tests/test_run_endpoint_multiplier_inert.py` (4 sliders × 6
+      backends with the inert + consumed combos exercised through POST
+      /api/runs via FastAPI TestClient — Rule #14, no schema mock).
+
+      Severity = `warn` (sandbox philosophy): strict_physics_check does NOT
+      escalate — a tuning no-op is not a flight blocker (only `severity=
+      'error'` reaches `maybe_raise_on_strict`). The `check_warning_not_
+      block_rules.py` gate continues to pass (the collector raises NO
+      `HTTPException(422)` — it just adds to `warnings[]`).
+
+      Proof artefacts:
+        * py_glue/tests/test_warnings_multiplier_inert.py
+          (collector unit logic — the 4×6 matrix + identity + non-finite
+           + truth + None + empty defensive cases)
+        * py_glue/tests/test_run_endpoint_multiplier_inert.py
+          (wire-level: the 9 representative combos through POST /api/runs
+           + 1 strict_physics_check NON-escalation test pinning Rule #34
+           sandbox semantics for the warn severity)
+        * web/src/composables/__tests__/useNoiseMultiplierInert.spec.ts
+          (composable unit: the 4 quadrants of the matrix + reactive
+           backend flip + the ideal-mode short-circuit + sensors==null
+           defensive guard + the identity-multiplier short-circuit)
+        * web/src/views/stage3/__tests__/page31_noise_multiplier_inert.spec.ts
+          (Page 3.1 mount: per-slider `inert · <backend>` tag visibility
+           + the warning summary block on the inert cases + reactive
+           backend flip + the all-consumed combo stays silent)
+        * web/src/views/stage3/__tests__/page32_noise_multiplier_inert.spec.ts
+          (Page 3.2 mount: the mirror warning block on the same combos +
+           reactive flip + visibility = false when every moved slider is
+           consumed by the picked backend)
+
+      Both pages share the canonical sets (`STRESS_SWEEP_SLIDERS` +
+      `BACKEND_CONSUMED`) re-exported from the composable so drift
+      between the two surfaces would require editing both at once —
+      which is exactly what Rule #23 (and this Rule #41 entry) prevents.
+    tracker: null
+    remove_by_session: null
+    notes: |
+      BEFORE (pre-D1): the slider stayed editable in non-ideal modes, the
+      run completed, the audit row claimed a sensitivity sweep, and the
+      certification reviewer had no signal that a 5x mag multiplier had
+      zero runtime effect with the default `ekf15` backend. The slider was
+      effectively `mag = 1x`, but neither the wizard nor the response told
+      the operator. Identical pattern for `baro` on `noisy`, and `imu/gps`
+      on any EKF-family backend. The `truth` backend turned EVERY slider
+      into a no-op silently.
+
+      AFTER (D1, 2026-06-05): both pages render the same disclosure on the
+      same boolean, the server `warnings[]` carries one row per backend-
+      class for the cert audit, and the per-slider `inert · <backend>` tag
+      on Page 3.1 tells the operator before they finish moving the slider.
+      The composable centralises the heuristic so the symmetric copy + the
+      canonical sets stay in sync (Rule #23 / Rule #14 tooling parity).
+      The full F36-on-UX-state pattern is now disclosed in both directions
+      of the multiplier ↔ backend handoff — sibling closure to G7.
+
+      Cross-ref: `MOCK_DEBT.yaml::sensors-per-phase-gate-scope` (G7
+      sibling, the perPhase / nav-backend gate) +
+      `UI_RUNTIME_REACH.yaml::gnc-sensors-stress-sweep-multipliers` (the
+      stress-sweep slider's primary runtime-reach entry).
+
+
+  # ─── J-LAUNCH-PREVIEW-ATTITUDE (Rule #41 ux_state_handoff) ───────────────
+  # Founding instance founded + closed 2026-06-05 in one session.
+  # The operator types a launch attitude on Stage 2.3 (e.g. "40°"
+  # measured from vertical for an MLRS / Hellfire / RPG-style tilted
+  # launch). Pre-fix the run pipeline DID consume the value (via
+  # RunRequest.launch_pitch_deg → PitchProgramGuidance — that path
+  # is the `launch-attitude-to-boost-guidance` entry above), but the
+  # 3D launcher preview on the SAME page ignored it: the tube/rail
+  # mesh stayed vertical regardless of the form value. The operator
+  # saw "Attitude: 40°" in the form + "89°" in the recommended-launch
+  # advisory + a stubbornly vertical launcher in the 3D viewport.
+  # Three numbers, three different positions, no explanation.
+  #
+  # Rule #38 (consistency ≠ completeness) — the run pipeline was
+  # consistent, the preview was complete (rendered a launcher),
+  # neither was a Rule #16 reach gap, neither was a Rule #36
+  # provenance gap. The gap was *between* the form and the preview:
+  # the launch_setup field had two consumers (the run + the preview)
+  # and only one of them honoured the operator's intent.
+  - id: launch-setup-attitude-to-3d-launcher-preview
+    kind: ux_state_handoff
+    quantity: |
+      Launcher mount tilt (° from vertical) for the Stage 2.3 3D
+      preview. Operator authors `attitude_deg` on the form (0 =
+      vertical, 89 = near-horizontal); the preview mesh must rotate
+      to match for the tiltable archetypes (tube / soft_tube / rail /
+      tel / aircraft_rail / aircraft_pylon / free_body). Vertical-only
+      archetypes (canister_vls / silo / tower) are exempt — they are
+      vertical by physical design (VLS bay, ICBM silo, Saturn-V
+      gantry), so the form attitude reaches the run pipeline but the
+      mesh stays vertical.
+    establisher:
+      stage: "Stage 2.3 (Launch Setup — operator attitude/azimuth form)"
+      ui: web/src/views/stage2/Page23LaunchSetup.vue
+      wire_field: mission.draft.launchSetup.attitude_deg
+      consumer: web/src/stores/useSimulationScenarioStore.ts (Pinia reactive draft)
+    commander:
+      stage: "Stage 2.3 launcher preview rail (same page, right column)"
+      ui: web/src/components/wizard/launchers/LaunchPlatformPreviewRail.vue
+      backend: web/src/composers/buildLauncher.ts::buildLauncher
+      commanded: |
+        Per-archetype elevation routing in `launcherConfig` computed:
+          * rail               → rail_elevation_deg            (legacy field, buildRail internal)
+          * tel                → target_erection_angle_deg     (legacy field, buildTel internal)
+          * tube/soft_tube/
+            aircraft_rail/
+            aircraft_pylon/
+            free_body          → pose_elevation_deg            (universal group rotation)
+          * canister_vls/
+            silo/tower         → (ignored — vertical by design)
+        Conversion: elevation_deg = 90 - attitude_deg (form measures
+        from vertical, mesh measures from horizontal).
+    status: continuous
+    handoff_evidence: |
+      J-LAUNCH-PREVIEW-ATTITUDE closure (2026-06-05):
+        * Universal pose pipeline added to `buildLauncher.ts`:
+          `pose_elevation_deg` + `pose_azimuth_deg` in LauncherConfig
+          + POSE_TILTABLE_ARCHETYPES set + group rotation applied
+          after the per-archetype builder runs. Default elevation=90
+          → rotation.x=0 → canonical vertical pose (bit-equal to
+          pre-fix builds, so all 10 archetypes still mount cleanly
+          on null launchSetup).
+        * Per-archetype routing in `LaunchPlatformPreviewRail.vue`:
+          `launcherConfig` computed maps the form value into the
+          field the active archetype's builder reads, with the
+          conversion `elevation = 90 - attitude` applied at the
+          wire boundary (form keeps the operator-facing "° from
+          vertical" semantics; the mesh gets "° above horizontal"
+          ready to consume).
+      Tests pinning the contract:
+        * `web/src/components/wizard/launchers/__tests__/
+          launch_platform_preview_rail.spec.ts` (Rule #41 wire suite,
+          9 cases): empty draft → no override, each pose archetype →
+          pose_elevation_deg=50 on attitude=40, rail → rail_elevation
+          _deg=60 on attitude=30, tel → target_erection_angle_deg=85
+          on attitude=5, each vertical-only archetype → no override
+          regardless of attitude, boundaries (attitude=0 → elev=90,
+          attitude=89 → elev=1), reactive update.
+        * `web/src/composers/__tests__/buildLauncher_pose.spec.ts`
+          (8 cases): default = identity rotation, elevation=90 →
+          rotation.x=0, elevation=0 → rotation.x=-π/2, elevation=50
+          → rotation.x=-40° rad (the user's 40° scenario), azimuth=45
+          → rotation.y=π/4, combined elevation+azimuth, vertical-only
+          ignores pose, legacy archetypes ignore pose, every archetype
+          stays at identity on empty config (backward-compat).
+      The two suites together cover both halves of the wire: the rail
+      computes the right config, the composer rotates the right group.
+    notes: |
+      Why this is `ux_state_handoff` and not `physical_quantity`:
+      the form value DOES reach the run pipeline as a physical
+      quantity (the `launch-attitude-to-boost-guidance` entry above
+      tracks that). This entry tracks the OPERATOR-AWARENESS handoff
+      that happens within the same page: the value the operator set
+      must be visible in the preview rendered next to the form, or
+      the operator loses trust in the wizard ("the form says 40°
+      but the picture says 90° — which one is real?").
+
+      Why the pose pipeline is universal (single `pose_elevation_deg`
+      field) rather than per-archetype (`tube_elevation_deg`,
+      `soft_tube_elevation_deg`, etc.): the user-facing concept is
+      ONE concept (the launcher mount tilts to match the rocket exit
+      vector). The mesh implementation differs per archetype (a tube
+      tilts as a whole group; a rail tilts its beam within a fixed
+      mount), but the operator's intent is the same. Per-archetype
+      fields would force the wire layer to know archetype-specific
+      mesh internals; the universal field hides that detail behind
+      the builder.
+
+      Why `rail` + `tel` keep their legacy per-archetype fields: their
+      builders already consumed `rail_elevation_deg` /
+      `target_erection_angle_deg` for the internal per-mesh rotation
+      (the rail beam tilts within a stationary mount; the TEL erector
+      pivots within a stationary truck). Migrating those to the
+      universal pose would double-rotate the meshes (group rotation
+      + per-mesh rotation), and the result would not match the real-
+      world hardware (a Hellfire rail launcher's mount does NOT
+      rotate, only its rail beam does). The wire layer routes the
+      form value into the right per-archetype field, so the operator's
+      experience is identical (the rail beam tilts with the form
+      value, the operator doesn't care which builder field carries
+      the value).
+
+      The vertical-only archetypes (VLS / silo / tower) are exempt
+      because their real-world hardware IS vertical regardless of
+      the rocket's intended exit vector. A Mk 41 VLS cell doesn't
+      tilt; the rocket exits vertically, then a pitch-over maneuver
+      (handled by PitchProgramGuidance via the
+      `launch-attitude-to-boost-guidance` handoff) rotates to the
+      operator's commanded attitude. The 3D preview honours that:
+      the launcher mesh stays vertical, the operator's attitude
+      reaches the simulator, the resulting trajectory bends after
+      launch as the real rocket would.
+
+      F36 catastrophic check (the scenario that founded this entry):
+      pre-fix, an operator who typed "Attitude: 40°" could still see a
+      vertical (= 90°) launcher in the 3D viewport because the preview
+      ignored the authored form value. Post-fix, the form value is the
+      authoritative source and the 3D viewport tracks it. The operator
+      sees one authored attitude consistently.
+
+  # ─── J-MIS-TARGET-QUICK-PICK — Launch coordinates → target quick-pick ─
+  # The user's 2026-06-05 request: "I want a dropdown of ready
+  # coordinates at 2/3/5/50 km from the launch site, scaled to the
+  # selected rocket's range capability." Page 2.5 historically
+  # accepted only raw lat/lon — the operator had to compute the
+  # target coordinate by hand (or via an external tool) before
+  # entering it. The Quick-Pick menu uses TWO Page 2.3 quantities as
+  # establishers (launch site lat/lon + launch heading azimuth_deg)
+  # and the rocket's mission_envelope.max_range_m as the upper bound,
+  # to render a ladder of canonical distances. Clicking an option
+  # writes lat_deg + lon_deg straight into the active target shape
+  # (stationary lat/lon, moving initial lat/lon, area-circle centre).
+  #
+  # Rule #41 classifies this as a `physical_quantity` handoff: the
+  # launch site geographic origin + the launch heading bearing are
+  # both physical quantities that the operator sets on Stage 2.3 and
+  # the Stage 2.5 picker depends on. A live change to either (the
+  # operator edits launchSite.lat_deg or launchSetup.azimuth_deg on
+  # Page 2.3) reactively regenerates the option set — the menu never
+  # shows stale coordinates relative to the current establisher
+  # values (pinned by test #13 in the mount spec).
+  #
+  # WHY THIS IS NOT a Rule #34 approximation: the math is closed-form
+  # sphere geodesic (`destinationOnSphere` in `@/lib/geo-projection`),
+  # accurate to < 0.2 % out to ICBM ranges. No estimate label needed
+  # on the menu options themselves. The downstream advisory
+  # `exceedsReach` (already on Page 2.5) keeps Rule #18 envelope
+  # honesty separate from this quick-pick — the helper caps at
+  # max_range_m so a picked option is always in-envelope, but a
+  # manually-typed coordinate beyond the rocket's reach still
+  # surfaces the existing amber warning (Rule #34 sandbox).
+  - id: launch-site-to-target-quick-pick
+    kind: physical_quantity
+    quantity: |
+      Launch geographic origin (lat_deg + lon_deg + alt_m on Page 2.2)
+      and launch heading bearing (azimuth_deg on Page 2.3) — together
+      they seed the Stage 2.5 Quick-Pick menu of ready-to-apply
+      target coordinates at canonical distances.
+    establisher:
+      stage: "Stage 2.2 + 2.3 (Launch site + launch setup)"
+      ui: web/src/views/stage2/Page23LaunchSetup.vue
+      wire_field: mission.draft.launchSite.{lat_deg,lon_deg} + mission.draft.launchSetup.azimuth_deg
+      consumer: web/src/lib/targetQuickPick.ts::buildQuickPickOptions
+    commander:
+      stage: "Stage 2.5 (Target details — Quick-Pick menu)"
+      ui: web/src/views/stage2/Page25TargetDetails.vue
+      backend: web/src/lib/targetQuickPick.ts::buildQuickPickOptions
+      commanded: |
+        target.lat_deg + target.lon_deg (stationary), or
+        target.initial_lat_deg + target.initial_lon_deg (moving), or
+        target.geometry[0] + target.geometry[1] (area-circle centre)
+    status: continuous
+    handoff_evidence: |
+      J-MIS-TARGET-QUICK-PICK closure (2026-06-05):
+        * Pure helper `@/lib/targetQuickPick.ts::buildQuickPickOptions`
+          accepts (launchSite, maxRangeM, bearingDeg) and returns the
+          ladder of canonical distance × bearing options. The bearing
+          defaults to 0° / N when launchSetup is null; the menu's
+          label spells out the bearing so this defaulting is visible.
+        * Page 2.5 binds launchSite + launchSetup.azimuth_deg through
+          `launchOrigin` + `launchAzimuthDeg` computeds + watches the
+          rocket's `mission_envelope.max_range_m` via `propertiesFor`.
+          Clicking an option routes through `applyQuickPick(opt)` which
+          dispatches to `patchStationary` / `patchMoving` /
+          `patchAreaGeometry` — the same patchers the raw inputs use,
+          so the signed-draft guard + type guard are shared.
+        * Tests pin both sides of the handoff:
+          - `web/src/lib/__tests__/targetQuickPick.spec.ts` (29 tests:
+            launch-site null returns [], canonical % steps surface,
+            round-km steps clip at max_range_m so a 4 km Qabthah1
+            never shows 50 km, bearing default vs honoured, label
+            format, antimeridian wrap).
+          - `web/src/views/stage2/__tests__/page25_target_quick_pick.spec.ts`
+            (14 tests, including #13 "changing launchSetup.azimuth_deg
+            regenerates option lat/lon (same distance)" which is the
+            explicit live-handoff regression guard).
+    tracker: null
+    remove_by_session: null
+    notes: |
+      Why not a NEW Rule #41 entry kind: the existing
+      `physical_quantity` kind already covers "operator sets value A
+      on page X, commander depends on it on page Y". Pre-existing
+      precedent: the `mass-override-page-16-to-multistage-runtime`
+      entry treats mass authoring as a physical quantity even though
+      they're not commanded back into the simulator runtime — they're
+      consumed by a downstream picker. The Quick-Pick fits the same
+      mould: the launch coordinates are consumed by the geographic
+      destination math (a deterministic function), not re-commanded
+      to a physical model in the C++ simulator.
+
+      Why the helper accepts a nullable bearing instead of falling
+      back to 0° silently inside `buildQuickPickOptions`: the
+      Rule #41 default is VISIBLE (the menu's hint says "000°
+      (default — set Page 2.3 launch heading to change)") so the
+      operator knows the default fired and can change it. Silent
+      defaulting would be a Rule #36 trap (the coordinates would
+      look intentional even when the operator never set a heading).
+
+      Why the menu also surfaces `quickPickRangeSource`
+      ("measured envelope" vs "verified mission reach"): the
+      `mission_envelope.max_range_m` block is only populated for
+      rockets that ran `tools/compute_rocket_mission_envelope.py`
+      (J-AIR.6); legacy rockets fall back to the verified campaign
+      `recommended_mission.target.range_m`. The label tells the
+      operator WHICH source is in use so the upper bound's
+      provenance is visible (Rule #38 honest scope).
+
+  # ─── J-FAULT.4.1 — Separation event → recontact tracking state ─────────
+  # Registered 2026-06-07 alongside the Phase 4 D.1 recontact tracking
+  # session. SIBLING of fin_loss + Pogo permanent-physics handoffs in
+  # pattern but unique in shape: the operator does NOT directly establish
+  # the upper-stage world position + velocity that seed the separated body
+  # — those are AUTO-CAPTURED by the Simulator at schedule time. The
+  # operator establishes the SEPARATION EVENT (t_separation_s + Δv + mass
+  # + cd_a + threshold + horizon) via the wizard. The Simulator's
+  # set_recontact_tracking_event method captures the current upper-stage
+  # state + uses it to seed the separated body's initial position +
+  # velocity. The model then commands per-tick CPA computation against
+  # the upper stage's evolving state.
+  #
+  # The Rule #41 invariant here: the separation event in the simulator
+  # (mass_model_->execute_separation) MUST happen at the same time as the
+  # operator-authored t_separation_s (or close to it — the operator may
+  # arm the recontact-tracking event slightly before the actual separation
+  # for sandbox exploration). If they DIVERGE significantly (e.g. operator
+  # sets t_separation_s = 5.0 but the actual mass_model separation fires
+  # at t = 8.0 due to a stage burn time mismatch), the recontact tracker
+  # seeds the separated body's initial state at t=5.0 from the upper
+  # stage's PRE-separation position — which is a non-physical scenario
+  # because the bodies were still attached at t=5.0. The Rule #41 entry
+  # documents this responsibility + the operator-side guidance: arm the
+  # recontact event AT (or just before) the expected separation time.
+  - id: recontact-separation-to-tracking-state
+    kind: physical_quantity
+    quantity: |
+      Upper-stage world position + velocity at the moment of
+      lower-stage separation (NED frame). The operator authors the
+      SEPARATION EVENT (t_separation_s + Δv + mass + cd_a +
+      threshold + horizon); the Simulator AUTO-CAPTURES the
+      upper-stage world state at the schedule time. The captured
+      state seeds the separated body's initial position + velocity
+      in the SeparatedBodyDynamics ballistic integration.
+    establisher:
+      stage: "Stage 3 (GNC Live Lab — Fault Injection panel)"
+      ui: web/src/components/gnc/GncFaultInjectionPanel.vue
+      wire_field: recontact_fault
+      consumer: py_glue/m13_py/server/recontact_resolver.py::apply_recontact_to_simulator
+    commander:
+      stage: "Stage 4 (Run — simulator integration)"
+      ui: web/src/views/stage4/Page41Run.vue
+      backend: core_cpp/src/dynamics/separated_body_dynamics.cpp::SeparatedBodyDynamics::update
+      commanded: separated_body_position_m + separated_body_velocity_m_s (per-tick CPA against the upper stage)
+    status: continuous
+    handoff_evidence: |
+      J-FAULT.4.1 (Phase 4 D.1, 2026-06-07) wired the handoff via the
+      Simulator's `set_recontact_tracking_event` AUTO-CAPTURE pattern.
+      The method captures the Simulator's current `state_.segment<3>(0)`
+      (NED position) + `state_.segment<3>(3)` (NED velocity) at the
+      schedule time + passes them to
+      `SeparatedBodyDynamics::schedule(event, upper_pos, upper_vel)`.
+      The model then seeds:
+        * separated_pos_m_ = upper_pos (bodies co-located at separation)
+        * separated_vel_m_s_ = upper_vel + event.initial_delta_v_body_m_s
+      Each subsequent step() call passes the upper stage's CURRENT
+      world state to the model's update() so the CPA is computed
+      against the evolving upper-stage trajectory.
+
+      Proof:
+        * core_cpp/src/sim/simulator.cpp::Simulator::set_recontact_tracking_event
+          (auto-capture from `state_`).
+        * core_cpp/src/sim/simulator.cpp::Simulator::step
+          (per-tick `recontact_tracker_->update(t_, dt, world_pos,
+          world_vel, snap.density)` call).
+        * core_cpp/tests/test_recontact_tracking.cpp::
+          SeparatedBodyDynamics_InitializesAtSeparationEvent (verifies
+          the seed: bodies co-located at separation, first CPA tick
+          tiny + finite).
+        * core_cpp/tests/test_recontact_tracking.cpp::
+          SeparatedBodyDynamics_BallisticPropagationWithoutDragMatchesAnalytical
+          (verifies the integration: relative position matches
+          analytical Δv * t within Euler error budget).
+
+      Operator-side guidance: the operator should arm the recontact-
+      tracking event AT (or just before) the expected separation time.
+      Arming far earlier captures a pre-separation upper-stage state
+      that does not reflect the actual staging dynamics; arming far
+      later misses the early CPA history. The wizard's default seed
+      (t_separation_s = 5.0 s) matches a typical tactical 2-stage
+      staging time + the operator can adjust to match the catalog
+      rocket's expected staging time.
+    tracker: null
+    remove_by_session: null
+    notes: |
+      Rule #41 + Rule #34 coupling: the SeparatedBodyDynamics
+      integration is an APPROXIMATION (explicit Euler, constant CD,
+      zero wind) per APPROXIMATION_REGISTRY.yaml::
+      recontact_tracking_ballistic_propagation. The Rule #41 handoff
+      is CONTINUOUS within the approximation's domain of validity:
+      the seeded state matches the upper stage's state at the
+      schedule time exactly (the auto-capture is bit-exact, no
+      approximation in the capture itself). The downstream
+      integration is approximate, captured by the Rule #34 contract.
+
+      Wider sweep (J-FAULT.4.1.WIDER-SWEEP): replace the auto-
+      capture-at-schedule-time with a separation-event-triggered
+      capture (auto-arm the recontact tracker when
+      mass_model_->execute_separation fires) so the operator doesn't
+      need to coordinate the t_separation_s value with the actual
+      catalog rocket's staging time. Today's pattern requires the
+      operator to know the staging time; the wider sweep makes the
+      arming automatic.
+
+  # ─── J-FAULT.5 — Separation event → asymmetric kick state ──────────────
+  # Registered 2026-06-07 alongside the Phase 5 D.4 asymmetric_separation
+  # injector. The operator authors the TIMING + the resulting body-frame
+  # angular kick (3-vector); the Simulator's execute_separation event is
+  # the establisher. The C++ injector mutates the state vector's omega
+  # slot at the first separation event past t_start_s.
+  - id: asymmetric-separation-event-to-angular-kick
+    kind: physical_quantity
+    quantity: |
+      Body-frame angular rate of the upper stage immediately after a
+      successful separation event. Operator authors the resulting kick
+      (delta_omega_body_{x,y,z}_rad_s); the Simulator's
+      `mass_model_->execute_separation` event is the timing
+      establisher. The AsymmetricSeparationFaultInjector applies the
+      operator-authored kick to `state_(10..12)` AT the first
+      separation event past t_start_s. The flight FCS must then
+      stabilize the body inside the rate-loop envelope before the
+      guidance loses target.
+    establisher:
+      stage: "Stage 3 (GNC Live Lab — Fault Injection panel)"
+      ui: web/src/components/gnc/GncFaultInjectionPanel.vue
+      wire_field: separation_fault.asymmetric
+      consumer: py_glue/m13_py/server/separation_resolver.py::apply_separation_to_simulator
+    commander:
+      stage: "Stage 4 (Run — simulator integration)"
+      ui: web/src/views/stage4/SimWizardLayout.vue
+      backend: core_cpp/src/sim/simulator.cpp::Simulator::step
+      commanded: state_(10..12) += delta_omega_body (rad/s) via separation_fault_manager_->apply_post_separation_kick after execute_separation succeeds
+    status: continuous
+    handoff_evidence: |
+      J-FAULT.5 (Phase 5 D.4, 2026-06-07) wired the handoff via the
+      SeparationFaultManager's `apply_post_separation_kick` hook (b).
+      The Simulator calls it immediately after `mass_model_->execute_
+      separation(t_)` returns true, passing the live state_ + mass.
+      The injector's `armed_` flag guarantees the kick is applied at
+      most ONCE per Monte Carlo trial (the first separation event
+      past t_start_s); the manager's `reset()` clears the flag so
+      the next trial re-arms cleanly. Bit-exact baseline preserved
+      when the operator does NOT arm D.4 (the manager's hook is a
+      no-op when asymmetric_ is null).
+
+      Proof:
+        * core_cpp/src/sim/simulator.cpp::Simulator::step
+          (post-execute_separation `separation_fault_manager_->
+          apply_post_separation_kick(t_, state_, state_(13))` call).
+        * core_cpp/tests/test_separation_fault_injection.cpp::
+          SeparationFault_D4_Asymmetric_ActivatesAtOrAfterTStart
+          (verifies the kick lands on the right state slots).
+        * core_cpp/tests/test_separation_fault_injection.cpp::
+          SeparationFaultManager_DispatchesPostSeparationKickForD4Only
+          (verifies the manager fans out only to D.4, not to D.5/D.6/D.7).
+    tracker: null
+    remove_by_session: null
+    notes: |
+      Rule #41 + Rule #18 coupling: the operator authors the kick
+      MAGNITUDE; the FCS controller must absorb it. The flight
+      controller's rate-loop envelope (typically ±10 deg/s tip-off)
+      is the implicit ceiling — kicks beyond the rate-loop bandwidth
+      saturate the actuators and produce a red qualification verdict.
+
+      Wider sweep (J-FAULT.5.WIDER-SWEEP): allow the operator to
+      schedule multiple D.4 kicks across multi-event separations
+      (today the first event consumes the kick; subsequent events
+      pass through). Requires a list-of-kicks representation +
+      armed_-per-event tracking.
+
+  # ─── J-FAULT.5 — Separation suppression handoff (D.5/D.6/D.7) ──────────
+  # Registered 2026-06-07. The operator authors the suppression
+  # WINDOW (t_start_s + scope); the Simulator's `mass_model_->execute_
+  # separation` event is the suppression target. The manager's hook (a)
+  # returns true to make the Simulator SKIP the upcoming event.
+  - id: separation-suppression-event-skipped
+    kind: physical_quantity
+    quantity: |
+      Suppression of the next pending mass_model_ separation event
+      when it scope-matches an armed D.5/D.6/D.7 injector. D.5
+      suppresses Cold/Hot/MIRV/Parallel (hung-stage condition); D.6
+      suppresses Fairing; D.7 suppresses DropTank. The upper stage's
+      mass timeline does NOT step down by the expected dry-mass /
+      fairing-mass / drop-tank-mass at the scheduled time.
+    establisher:
+      stage: "Stage 3 (GNC Live Lab — Fault Injection panel)"
+      ui: web/src/components/gnc/GncFaultInjectionPanel.vue
+      wire_field: separation_fault.{boltFailure,fairingFailure,dropTankFailure}
+      consumer: py_glue/m13_py/server/separation_resolver.py::apply_separation_to_simulator
+    commander:
+      stage: "Stage 4 (Run — simulator integration)"
+      ui: web/src/views/stage4/SimWizardLayout.vue
+      backend: core_cpp/src/sim/simulator.cpp::Simulator::step
+      commanded: skipped mass_model_->execute_separation call via separation_fault_manager_->should_suppress_next_separation short-circuit
+    status: continuous
+    handoff_evidence: |
+      J-FAULT.5 (Phase 5 D.5/D.6/D.7, 2026-06-07) wired the handoff
+      via the SeparationFaultManager's `should_suppress_next_
+      separation` hook (a). The Simulator calls it BEFORE
+      `mass_model_->execute_separation(t_)`; when true is returned,
+      the Simulator skips the execute_separation call entirely, the
+      mass timeline does not advance, and the stage stays attached.
+      Each injector's `suppress_count_` increments per call so tests
+      + diagnostics can observe how many events were suppressed across
+      the run.
+
+      Proof:
+        * core_cpp/src/sim/simulator.cpp::Simulator::step
+          (pre-execute_separation `separation_fault_manager_->should_
+          suppress_next_separation(t_, pending_mode)` short-circuit).
+        * core_cpp/tests/test_separation_fault_injection.cpp::
+          SeparationFault_D5_BoltFailure_SuppressesColdHotMirvParallel
+          (verifies D.5 scope-match).
+        * core_cpp/tests/test_separation_fault_injection.cpp::
+          SeparationFault_D6_FairingFailure_SuppressesOnlyFairing
+          (verifies D.6 scope-match).
+        * core_cpp/tests/test_separation_fault_injection.cpp::
+          SeparationFault_D7_DropTankFailure_SuppressesOnlyDropTank
+          (verifies D.7 scope-match).
+    tracker: null
+    remove_by_session: null
+    notes: |
+      Rule #41 + Rule #18 coupling: the test surface is the flight
+      FDIR. Does the on-board acceleration estimator detect that the
+      separation did not occur (measured ≈ pre-separation expected,
+      not post-separation expected)? Does the FDIR escalate to range-
+      safety / self-destruct in time? D.6 + D.7 (mass-jettison
+      failures) are softer — the FCS feels the extra mass + drag but
+      may continue flying; the test is whether the guidance can still
+      reach the target with the degraded delta-V budget.
+
+  # ─── J-GNC-LIVE-LAB.SEEKER-TARGET-BRIDGE (2026-06-08) — Mission target
+  # → GNC seeker pairing (Stage 2 → Stage 3 ux/physical handoff) ──
+  #
+  # FOUNDING incident: the GNC Live Comparison Lab (`GncFlowView`, slice
+  # 2.A onwards) shipped a parallel `buildCurrentRequest` that forwarded
+  # `seeker_override` from `useGncStore.draft.seeker.config` but NEVER
+  # built `target_pose` from `useSimulationScenarioStore.draft.target` — the
+  # composer's mission-target import wasn't carried over from
+  # `useSimStore.startMockRun`. The server's
+  # `RunRequest._seeker_requires_target` validator (`schemas.py:4944-
+  # 4955`) then deterministically rejected every live re-run with HTTP
+  # 422 the moment the operator enabled the seeker on Page 3.3b. The
+  # operator saw nothing but a generic "Could not refresh the
+  # comparison" toast — the actual Pydantic message was discarded by
+  # the lab's catch block, deepening the diagnostic dead-end.
+  #
+  # ARCHITECTURAL fix (Rule #23): the (seeker, target_pose) pair was
+  # ALREADY one contract inside `useSimStore.startMockRun` (~50 LOC of
+  # mission-target → NED + seeker-fail-safe logic). When the new Flow
+  # View was authored, that contract walked out of the room with the
+  # original code path — a textbook copy-loss pattern Rule #23 is here
+  # to prevent. The fix EXTRACTS the contract into a shared composer
+  # (`web/src/composers/buildTargetPoseForRun.ts`) so every present and
+  # future run-wire consumer (legacy `useSimStore`, the new
+  # `GncFlowView`, the Monte-Carlo panel, scenario replay, …) calls
+  # the SAME helper and inherits the SAME guarantees.
+  #
+  # SEEKER FAIL-SAFE: when no official Mission target survives, the composer drops
+  # `seeker_override` to `null` so the wire NEVER emits the invalid
+  # pair. The seeker config stays on the GNC draft — the next live re-
+  # run will re-engage the seeker automatically once a target is
+  # authored. The target_pose itself stays decoupled — a target with
+  # no seeker is a perfectly valid closed-loop guidance run.
+  #
+  # SECONDARY fix (Rule #13 client-side at DAL D): the lab's
+  # `useGncLiveComparison.runCurrent` catch block previously stored
+  # `e.message` only, hiding the FastAPI detail envelope. The new
+  # shared `formatRunError` helper (`web/src/lib/runErrorMessage.ts`,
+  # extracted from `useSimStore.simErrorMessage` — Rule #23 again)
+  # unpacks `e.response.data.detail` so the operator sees the actual
+  # Pydantic message ("target_pose must be supplied when
+  # seeker_override is set") instead of the generic Axios shell. Even
+  # with the primary fix in place, this layer keeps any future 422
+  # diagnostic-friendly.
+  - id: mission-target-to-gnc-live-seeker
+    kind: physical_quantity
+    quantity: |
+      Engagement target (catalog-native NED pose or authoritative geodetic
+      Mission target) — the operator
+      authors it geodetically on Stage 2.4/2.5 (`mission.draft.
+      target` + `mission.draft.launchSite`); both the legacy Stage 4
+      run path AND the new Stage 3 GNC Live Comparison Lab consume
+      it as `RunRequest.target_pose` or `target_geodetic`. The seeker override on the
+      GNC draft (`gnc.draft.seeker.config`) is gated on this
+      quantity — without a target, the seeker is dropped client-side
+      to keep the server's `_seeker_requires_target` invariant
+      satisfied.
+    establisher:
+      stage: "Stage 2 (Mission — target details + launch site)"
+      ui: web/src/views/stage2/Page25TargetDetails.vue
+      wire_field: target_pose | target_geodetic (built only from Mission authority)
+      consumer: web/src/composers/buildTargetPoseForRun.ts::buildTargetPoseForRun
+    commander:
+      stage: "Stage 3 (GNC Live Comparison Lab — seeker pairing)"
+      ui: web/src/views/stage3/GncFlowView.vue
+      backend: web/src/composers/buildTargetPoseForRun.ts::buildTargetPoseForRun
+      commanded: |
+        RunRequest.seeker_override + RunRequest.target_pose/target_geodetic + RunRequest.
+        seeker_los_noise — the three fields the server pairs by the
+        `_seeker_requires_target` validator. The composer either emits
+        all three (target present ⇒ seeker forwarded verbatim) or none
+        (no target ⇒ seeker dropped silently, seeker_los_noise dropped
+        with it).
+    status: continuous
+    handoff_evidence: |
+      J-GNC-LIVE-LAB.SEEKER-TARGET-BRIDGE (2026-06-08) closes the
+      handoff via the shared `buildTargetPoseForRun` composer
+      (`web/src/composers/buildTargetPoseForRun.ts`). Both run-wire
+      consumers route through it:
+        * `web/src/stores/useSimStore.ts::startMockRun` (the legacy
+          Stage 4 wizard run path — refactored from the inline
+          mission→target_pose + seeker-fail-safe block bit-exact via
+          Rule #20).
+        * `web/src/views/stage3/GncFlowView.vue::buildCurrentRequest`
+          (the new Stage 3 Live Comparison Lab — the founding fix:
+          previously had no `useSimulationScenarioStore` import and never built
+          `target_pose`, producing HTTP 422 every live re-run with
+          the seeker enabled).
+
+      Proof:
+        * web/src/composers/__tests__/buildTargetPoseForRun.spec.ts
+          (10 tests — catalog-native/mission target authority, historical
+          components ignored, open-loop fall-through, seeker fail-safe,
+          and purity/determinism invariants).
+        * web/src/views/stage3/__tests__/GncFlowView.spec.ts:
+          - "Rule #36 — seeker enabled + no target anywhere ⇒ DROPS
+            seeker_override (no 422)" — the exact pre-fix screenshot
+            scenario reproduced + locked.
+          - "Rule #41 — seeker enabled + mission target ⇒ BOTH
+            seeker_override + target_pose forwarded".
+          - "Rule #36 — seeker enabled + historical components target
+            ⇒ hidden target and seeker are both ignored".
+          - Plus source-text contract test asserting the
+            `buildTargetPoseForRun` + `useSimulationScenarioStore` imports.
+        * web/src/stores/__tests__/mission_target_wireup.spec.ts
+          (12 tests — unchanged after refactor, proving bit-exact
+          behaviour on the legacy `useSimStore` path).
+        * web/src/lib/__tests__/runErrorMessage.spec.ts (14 tests for
+          the secondary Rule #13 fix — the FastAPI detail envelope
+          unpacker the lab now uses on 4xx).
+        * web/src/stores/__tests__/useGncLiveComparison.spec.ts:
+          "REGRESSION (J-GNC-LIVE-LAB.SEEKER-TARGET-BRIDGE) — unpacks
+          the FastAPI detail envelope from a 422" — asserts the
+          operator sees "target_pose must be supplied when
+          seeker_override is set" instead of the generic Axios shell.
+    tracker: null
+    remove_by_session: null
+    notes: |
+      Cross-ref:
+        * `MOCK_DEBT.yaml::ui-orphan-gnc-flow-view-mission-target`
+          (closed by this session — was the placeholder tracking the
+          missing import).
+        * `BOARD_PAYLOAD_INVENTORY.yaml::cat_2_mission` (Rule #96 —
+          the target_pose payload still needs to reach the on-board
+          mission loader; this Rule #41 handoff is the server-side
+          half).
+        * Rule #84 dispatch agreement: GncFlowView's
+          `buildCurrentRequest` + `useSimStore.startMockRun` now
+          dispatch the same (seeker, target_pose) pair through the
+          same composer — no parallel validation, no drift surface.
+
+      Future-proofing: any third run-wire consumer (the planned
+      Monte-Carlo panel `buildRequest` prop, scenario replay,
+      fault-injection batch) MUST consume `buildTargetPoseForRun` the
+      same way. The composer is a Rule #23 single-source-of-truth —
+      copy-pasting the pair instead of importing the helper would
+      re-introduce the founding fault on whatever the third consumer
+      is. This pattern is the canonical example for the Rule #94
+      operator-decision-support principle that "the wizard never
+      surfaces a server error the client can deterministically
+      prevent" — the seeker UI knob persists on the GNC draft + the
+      live re-run silently degrades to open-loop when the mission
+      target is missing, instead of 422-ing on every keystroke.
+
+  # ─────────────────────────────────────────────────────────────────────
+  # J-LIVE-LAB.REF-SLICE-2 (2026-06-08) — the operator's vehicle +
+  # mission edits MUST reach the GNC Live Lab's reference trajectory.
+  # ─────────────────────────────────────────────────────────────────────
+  #
+  # Founding instance: the operator authoring a Qabthah1 anti-tank
+  # mission in the wizard (~5° elevation east from the Sa'ada plateau)
+  # opened Stage 3 GNC Live Lab and saw the reference trajectory loft
+  # near-vertical to ~2.5 km altitude with ~250 m range — IDENTICAL to
+  # the reference trajectory of every other mission they had ever set
+  # up, regardless of vehicle type or launch site. The "live
+  # comparison" reduced to comparing their tuned GNC against an
+  # unrelated baseline.
+  #
+  # Root cause: `useGncLiveComparison.buildReferenceRequestImpl()`
+  # (Slice 1 implementation) forwarded only the vehicle's
+  # `cloneSource` + the 4 passthrough backends + `stop_on_ground_impact`.
+  # Every other field — launch attitude, launch site, vehicle
+  # overrides, mass, payload, target — fell back to the server's
+  # Pydantic defaults, which default `launch_pitch_deg=90` (vertical).
+  # The wizard's `useSimulationScenarioStore.draft.launchSetup.attitude_deg` (5°
+  # elevation = 85° from vertical) was silently dropped, breaking the
+  # Rule #41 quantity handoff at the worst possible commander surface
+  # (the operator's only diagnostic anchor while tuning GNC).
+  #
+  # Slice 1 explicitly deferred this: the inline docblock said
+  # "Slice 2+ extends with launch site / target / overrides as the
+  # wizard surfaces them." Slice 2 (J-LIVE-LAB.REF-SLICE-2)
+  # implements that follow-up.
+  - id: mission-vehicle-to-gnc-live-reference
+    kind: physical_quantity
+    quantity: |
+      Launch attitude + launch site + vehicle overrides — the operator
+      authors them across Stage 1 (vehicle wizard: frame, mass,
+      stages, payload, propulsion) + Stage 2 (mission wizard: launch
+      site coordinates, launch elevation/heading, launch mode for
+      air/ship, target pose). The Stage 4 Sim wizard consumes them all
+      via `useSimStore.startMockRun()`; the Stage 3 GNC Live
+      Comparison Lab's REFERENCE trajectory must consume the same set
+      so the operator sees a meaningful comparison ("how my tuned GNC
+      flies vs. how MY vehicle flies passively") instead of an
+      unrelated default baseline.
+    establisher:
+      stage: "Stage 1 + Stage 2 (Vehicle + Mission wizards)"
+      ui: web/src/views/stage2/Page23LaunchSetup.vue
+      wire_field: |
+        Multiple — `frame`, `massProperties`, `payloadMassKg`,
+        `stages` on `useVehicleStore.draft` (Pages 1.2/1.3/1.6);
+        `launchSite`, `launchSetup`, `launchMode`, `target` on
+        `useSimulationScenarioStore.draft` (Pages 2.2/2.3/2.4/2.5). Persisted
+        via the standard wizard flush → PATCH /api/{vehicles,missions}/{id}/draft.
+      consumer: web/src/stores/useGncLiveComparison.ts::buildReferenceRequestImpl
+    commander:
+      stage: "Stage 3 (GNC Live Comparison Lab — reference trajectory)"
+      ui: web/src/components/gnc/GncLiveComparisonPanel.vue
+      backend: web/src/stores/useGncLiveComparison.ts::buildReferenceRequest
+      commanded: |
+        RunRequest fields populated from the wizard stores:
+          - vehicle_id (Rule #75 + #80 cert chain pin)
+          - preset (catalog identity)
+          - geometry_override, wing_override, mass_override,
+            payload_mass_kg, stages_override (Stage 1 vehicle edits)
+          - launch_pitch_deg (converted via attitudeDegToElevation
+            from Stage 2.3 attitude_deg, AGENTS.md §6.5),
+            launch_heading_deg, launch_altitude_m,
+            launch_latitude_deg, launch_mode
+          - target_pose (via the shared buildTargetPoseForRun composer,
+            same as the mission-target-to-gnc-live-seeker handoff)
+        With GNC stack switched OFF (navigation_backend=truth +
+        guidance_backend=passthrough + control_backend=passthrough +
+        allocation_backend=ballistic-passthrough) so the result is the
+        operator's vehicle + mission flying PASSIVELY — the canonical
+        "no-control" baseline against which the operator's tuned GNC
+        is compared.
+    status: continuous
+    handoff_evidence: |
+      J-LIVE-LAB.REF-SLICE-2 (2026-06-08) extends
+      `buildReferenceRequestImpl()` to read both `useVehicleStore` +
+      `useSimulationScenarioStore` and forward every trajectory-shaping field,
+      mirroring `useSimStore.startMockRun()`'s projection (the only
+      differentiator is the GNC contract — passthrough × 3 here vs.
+      the operator's tuned stack there).
+
+      Proof:
+        * web/src/stores/__tests__/useGncLiveComparison.spec.ts
+          "J-LIVE-LAB.REF-SLICE-2 — operator's vehicle + mission edits
+          MUST reach the reference RunRequest" describe block (10 new
+          tests):
+          - "forwards vehicle.serverId as vehicle_id (Rule #75 + #80
+            cert chain pin)"
+          - "forwards vehicle.draft.frame as geometry_override (Page
+            1.2 reaches reference)"
+          - "forwards single-stage mass_override (Page 1.6 → run
+            baseline)"
+          - "forwards payloadMassKg (Page 1.3) when authored"
+          - "forwards launchSetup.attitude_deg as launch_pitch_deg
+            (converts ° from vertical → ° from horizontal)" — pins
+            the AGENTS.md §6.5 angle conversion contract.
+          - "forwards launchSite.alt_m as launch_altitude_m + lat_deg
+            as launch_latitude_deg"
+          - "defaults launch_altitude_m to 0 when launchSite is
+            absent (bit-exact legacy)"
+          - "forwards air-launch mode block (Page 2.2 → reference)"
+          - "omits launch_mode for default ground + free_body
+            (bit-exact legacy)"
+          - "the Qabthah1 anti-tank scenario: operator-authored
+            5°-from-horizontal launch reaches the reference" — the
+            full operator-screenshot reproduction.
+        * 32 pre-existing buildReferenceRequest + referenceKey + state
+          machine + telemetry + MCAP-import + reset tests stay green
+          (no regression on Slice 1 contract).
+        * Live in-process FastAPI TestClient verification
+          (J-LIVE-LAB.REF-SLICE-2 closure log):
+            POST /api/runs {preset: 'Qabthah1', launch_pitch_deg: 5,
+                            launch_heading_deg: 90, ...}
+              → max_altitude=0, end_pos=NED(0,7.9,0.6) (eastward)
+            POST /api/runs {preset: 'Qabthah1', stop_on_ground_impact: True}
+              → max_altitude=2568, end_pos=NED(18.7,0,-35.1) (vertical loft)
+            POST /api/runs {preset: 'Qabthah1', launch_pitch_deg: 60,
+                            launch_heading_deg: 90}
+              → max_altitude=1506, end_pos=NED(0,4138,-5) (mid-angle)
+          Three calls, three trajectories — the wire IS shaped by
+          launch_pitch_deg + launch_heading_deg bit-for-bit.
+    tracker: null
+    remove_by_session: null
+    notes: |
+      Cross-references:
+        * `useSimStore.startMockRun()` is the canonical projection
+          this Slice 2 mirrors. The two builders share the SAME
+          translations (`attitudeDegToElevation`,
+          `buildTargetPoseForRun`, single-stage `mass_override` gate,
+          `forwardedLaunchMode` predicate) — Rule #23 reuse without
+          extracting a shared composer (the GNC contract differs by
+          design, so a wrapper would be premature abstraction). If a
+          third trajectory consumer ever appears (Monte-Carlo
+          baseline, scenario replay), THAT is the trigger to extract
+          a shared `buildBaselineRunRequest()` helper.
+
+        * `deriveReferenceKey()` (the watcher trigger) already reads
+          `vehicle.serverVersion` + `mission.serverVersion` — Rule
+          #71 OCC versions bump on saved edits, which automatically
+          re-runs the reference when the operator commits a wizard
+          change. Unsaved (transient) edits do NOT trigger a fresh
+          reference run; if a future slice wants live re-baselining
+          (deep-watch the drafts), it's a one-line extension to
+          `deriveReferenceKey`.
+
+        * The 10 fault-injection fields stripped by
+          `stripNavigationRunWireFields` (J-GNC-PERSIST-NORMALISE,
+          2026-06-08) are NOT propagated into the reference run
+          either — they are GNC-side knobs (autopilot fault, fcs
+          fault, comms fault…) that have no effect in a passthrough
+          × 3 reference. The reference is the "vehicle + mission"
+          baseline; the operator's "vehicle + mission + GNC + faults"
+          live trajectory goes through `useSimStore.startMockRun()`
+          and lands on Stage 4 — that's where fault injection lives,
+          not the lab reference.
+
+        * Future Slice 3+ extensions (deferred — file a follow-up if
+          needed):
+            - aero_override + propulsion_override (Stage 1.7 + 1.3
+              advanced authoring). Currently the reference uses the
+              catalog's on-disk CSVs; if the operator uploads a
+              custom thrust curve, Slice 3 should mirror that into
+              the reference too.
+            - rcs_override + actuator_override are intentionally
+              skipped (passthrough × 3 ⇒ no allocator calls them).
+            - surface_temperature_c / surface_pressure_hpa /
+              humidity_pct (Stage 2.7 surface conditions) — atmospheric
+              fidelity for the reference baseline.

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Gravity Model (J2 / J4 + centrifugal).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: gravity
+display_name: "Gravity Model (J2 / J4 + centrifugal)"
+kind: navigation
+category: flight_essential
+
+sources:
+  - core_cpp/src/math/gravity.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/geodesy.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 3
+
+requirements: []
+
+owner: NAV team
+dal: B
+status: production
+notes: >
+  J2/J4 gravity model with centrifugal correction. Bit-exact port of Python EarthModel.gravity_* methods.

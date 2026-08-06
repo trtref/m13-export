@@ -1,0 +1,13 @@
+schema_version: 1
+id: motor-jbr-3000
+category: motor
+name: JBR-3000
+manufacturer: JIHAD
+mass_g: 2900
+dimensions_mm: [640, 124, 124]
+stats:
+  total_impulse_ns: 3000
+  burn_time_s: 3.6
+  isp_s: 230
+  catalog_kind: design_only
+notes: "JIHAD reference motor design; non-driver entry retained by Phase 14.4 decision."

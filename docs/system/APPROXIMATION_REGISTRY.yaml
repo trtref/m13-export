@@ -1,0 +1,2862 @@
+# APPROXIMATION_REGISTRY.yaml — Rule #34 (Approximation Fidelity Contract)
+#
+# Every design-time solver / estimator / classifier whose output reaches
+# an operator-facing surface (badge, review card, warning, verdict) MUST
+# have an entry here.  The entry is the machine-readable contract that
+# ties the approximation to its truth source, declares the error budget,
+# and names the parity / convergence tests that enforce the budget.
+#
+# Schema:
+#   id                         — unique key
+#   approx_source              — file:function producing the estimate
+#   truth_source               — higher-fidelity reference
+#   declared_error_budget_pct  — max relative error (%) at default dt
+#   applicable_regimes         — flight regimes where the budget holds
+#   consumers                  — UI / endpoint / review surfaces
+#   decision_class             — advisory_only | decision_ok_after_parity
+#   parity_test                — test name proving budget (null = gap)
+#   convergence_test           — dt-halving test name (null = gap)
+#   integrator                 — numerical method used
+#   notes                      — free-form caveats
+#
+# Founded 2026-05-25 (J-R7.36.2 partial — Zarchan Ch.1 audit closure).
+
+approximations:
+
+  - id: structural-circular-annulus-section-estimate
+    approx_source: core_cpp/src/dynamics/structural_model.cpp::StructuralModel::check_envelope
+    truth_source: NASA CR-112002 p.84 hollow-circular beam section equations; shell/local truth requires vehicle-specific FEA and load test
+    declared_error_budget_pct: 0.000001
+    integrator: none (closed-form annular section equations)
+    applicable_regimes:
+      - "straight uniform isotropic circular annulus with 0 < wall <= outer radius"
+      - "Saint-Venant internal axial force, bending moment and torsional moment supplied at the evaluated cut"
+      - "linear-elastic global section stress only; excludes shell buckling, cutouts, joints, local concentration, laminate anisotropy and plasticity"
+    consumers:
+      - core_cpp/src/sim/simulator.cpp (raw axial/bending/torsion/von-Mises advisory telemetry from unqualified rigid-body proxies)
+      - web/src/views/stage1/Page12Frame.vue (exact section inertia + relative-to-2-mm geometry readout)
+    decision_class: advisory_only
+    parity_test: "core_cpp/tests/test_structural_model.cpp::StructuralModel.NasaCircularTubeBenchmarkPinsClosedFormValues and py_glue/tests/test_structural_model_parity.py"
+    convergence_test: null
+    convergence_test_waiver: >
+      Algebraic closed-form section equations have no time step. Numerical
+      fidelity is pinned directly against the externally published formula.
+    budget_validation_test: core_cpp/tests/test_structural_model.cpp::StructuralModel.NasaCircularTubeBenchmarkPinsClosedFormValues
+    notes: |
+      The tiny declared budget applies only to evaluating the published
+      circular-annulus equations when genuine internal section resultants are
+      supplied. It explicitly does NOT bound the gap between Simulator
+      rigid-body resultants and internal structural loads. Runtime marks those
+      values structural_estimate_advisory=true and
+      structural_margin_available=false. Strength verdicts additionally
+      require an explicit material/source qualification; the defaults contain
+      no material or envelope limits. NASA SP-8007 (rev. 2023) is the cited
+      higher-fidelity basis showing why thin-shell buckling needs a dedicated,
+      vehicle-specific model rather than this section calculation.
+
+  - id: lambert_ballistic_two_body_rotation
+    approx_source: core_cpp/src/mission/lambert_ballistic.cpp::solve_lambert
+    truth_source: independent SciPy DOP853 inertial two-body propagation to the authored impact radius (rtol=2e-12)
+    declared_error_budget_pct: 0.001
+    integrator: none (closed-form conic boundary solve + analytic Kepler propagation; J2 remains a separately bounded first-order correction)
+    applicable_regimes:
+      - "spherical-Earth vacuum coast, elliptic trajectory, ground range 300..2000 km"
+      - "burnout altitude 20..80 km MSL; sea-level impact"
+      - "flight-path angle 30..45 deg; measured rotation slice at latitude 25 deg due east"
+      - "Earth rotation enabled or disabled; atmosphere and higher gravity harmonics excluded"
+    consumers:
+      - core_cpp/src/mission/trajectory_designer.cpp (design-time trajectory fan)
+      - core_cpp/src/mission/targeting_solver.cpp (design-time targeting candidate)
+    decision_class: advisory_only
+    parity_test: >
+      core_cpp/tests/test_mission_lambert.cpp::MissionVacuum.UnequalRadiusSolutionMatchesIndependentKeplerReference
+      and MissionVacuum.EarthRotationMatchesIndependentInertialPropagation
+      (four frozen DOP853 cases; speed/TOF analytic agreement and rotation
+      range-shift agreement within 0.05 m)
+    convergence_test: null
+    notes: |
+      Registered 2026-07-31 after removal of the unsupported Coriolis
+      `1/3` scale factor. Burnout and impact radii are independent authored
+      boundary conditions; `impact_alt_m` is consumed rather than ignored.
+      Earth rotation is evaluated by adding launch-site inertial velocity,
+      analytically propagating the resulting Kepler ellipse to the descending
+      impact radius, then rotating the endpoint back to Earth-fixed space.
+      The declared 0.001% budget covers only the stated two-body + rotation
+      model against independent DOP853 truth (measured worst frozen-case
+      range-shift disagreement <0.02 m on a 2000 km case). It does not claim
+      atmosphere, nonspherical Earth, or J2 fidelity. The existing J2 term is
+      explicitly capped at 0.1% of its flat-range proxy and remains advisory.
+
+  - id: ballistic_estimator_3dof
+    approx_source: core_cpp/src/design/ballistic_estimator.cpp::estimate_ballistic_3dof
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full 6-DOF RK4)
+    declared_error_budget_pct: 5
+    integrator: RK4 (classical 4th-order Runge-Kutta, O(h^4))
+    applicable_regimes:
+      - subsonic..low-supersonic vertical launch (Mach < 2)
+      - single-stage solid/liquid, tactical envelope
+    consumers:
+      - web/src/lib/wasm/useDesignFeedback.ts (ballistic ref)
+      - web/src/components/composer/ConstraintBadgeOverlay.vue (max_q, apogee, max_g, max_mach badges)
+      - web/src/views/stage1/Page19Review.vue (review summary cards)
+      - web/src/composers/familyDesignProfile.ts (controlAuthority adjacent)
+      - core_cpp/src/design/cross_stage_coupling.cpp (R6 max-Q coupling rule)
+      - core_cpp/src/design/q_envelope.cpp (structural class verdict — advisory)
+    decision_class: advisory_only
+    parity_test: "core_cpp/tests/test_design_ballistic_parity.cpp (estimator vs full 6-DOF Simulator, drag+atmosphere+gravity matched: apogee <=1.5%, ascent max-Q <=1%; measured ~0.4% / ~0.09%)"
+    convergence_test: core_cpp/tests/test_design_ballistic_convergence.cpp
+    notes: |
+      Refactored 2026-05-25 from Forward Euler (O(h)) to RK4 (O(h^4)) per
+      Zarchan Ch.1 audit (Gap #1). Pre-refactor error budget was ±15%;
+      post-refactor budget is ±5% at default dt=0.05 for the declared regimes.
+      The convergence test (dt-halving fixture) proves monotonic error
+      shrinkage and ≤2% coarse-vs-fine relative drift.
+
+      Truth-source parity (J-R7.36.4 follow-up, 2026-06-01 — closes the former
+      `parity_test: null` gap): test_design_ballistic_parity.cpp runs the
+      reduced-order estimator AND the full 6-DOF Simulator (the declared
+      truth_source) on the SAME physical rocket and asserts agreement. The
+      Simulator is configured to SHARE the estimator's two declared modelling
+      choices (atmosphere built by sampling the estimator's own
+      atmo_density()/speed_of_sound(); constant axial CA == the resolved Cd at
+      the matched S_ref = ¼·π·d_body²), vertical launch, zero control. That
+      isolates exactly the ±5% claim — integrator + 1-D dimensional reduction
+      vs full 6-DOF. MEASURED fidelity in the declared regime: apogee ~0.34–
+      0.39%, ascent max-Q ~0.03–0.09% — well inside the ±5% budget (contract
+      guards pinned at 1.5% / 1%). max-Q is compared over the ASCENT window
+      only (t ≤ t_apogee) because the estimator's drag-free descent is a
+      declared ascent-only simplification.
+
+      Modelling caveats (unchanged by integrator upgrade):
+        - Exponential atmosphere (not layered ISA above troposphere) —
+          QUANTIFIED by the parity test's ExpAtmosphereCaveat assertion:
+          ~0.4% near the ground (exp ≈ ISA), growing to ~2.1% at a ~9 km
+          apogee; bounded ≤5% through the troposphere. This is the SAME
+          ``1.225·exp(−h/8500)`` copy tracked as the shared ISA boundary in
+          the ``scheduler-air-data-isa`` entry; ABOVE the troposphere it
+          OVER-estimates ρ by +31 % @ 20 km and +99 % @ 30 km (US-76).
+          **J-ATM-UNIFY.4.8 verdict: exp STAYS** — this is a design_only,
+          advisory_only ESTIMATE (NOT a flight/truth path; the 6-DOF Simulator
+          is the truth_source, surfaced beside the estimate via the F-5
+          disclosure), and its declared regime (subsonic tactical, apogee
+          ≲ 9 km) lives in the troposphere where exp ≤ 5 %. A sounding /
+          ballistic trajectory that climbs past ~13 km is out-of-declared-
+          regime and the 6-DOF truth-line governs there.
+        - Scalar Cd (no Mach/alpha build-up)
+        - 1-D along-trajectory projection (gravity bending approximated)
+        - Drag now opposes velocity in BOTH directions (J-R7.36.4-FIX,
+          2026-06-01): the prior `(s.v>0)?drag:0` modelled an unphysical
+          drag-free descent (inflated flight_time / impact / descent-phase q).
+          Fixed to `copysign(q·Cd·S, v)`. Ascent is bit-identical (apogee +
+          ascent max-Q unchanged); descent now drag-decelerated. Descent
+          dynamics remain crude (single axial Cd, no tumbling / attitude /
+          recovery), so descent KPIs stay advisory.
+        - Linear mass depletion (no chamber pressure model)
+
+      max_g semantics (J-R7.36.4-FIX2, 2026-06-01): max_g is the axial LOAD
+      FACTOR — sensed specific force (T−D)/m over g0, gravity EXCLUDED — what an
+      accelerometer / the airframe feels, matching the 6-DOF Simulator's
+      SR-CONS-GLOAD-001 convention. A prior version reported the kinematic
+      acceleration /g0 (gravity included), which read ~1 g lower during boost
+      and ≈1 g (not ≈0) during free-fall coast. Consumer is the Stage-1
+      max_g badge (display only, no gate), so the change only corrects the
+      displayed number.
+
+      These caveats are the dominant error source for angled launch (< 60°)
+      and high-Mach (> Mach 2) scenarios. The integrator itself is now
+      near-converged at the default dt.
+
+      F-5 closure (J-F5.ESTIMATE-VS-ENVELOPE, 2026-06-05) — truth-vs-estimate
+      disclosure on the badge tooltip: the Range badge on
+      ConstraintBadgeOverlay now optionally renders the cached 6-DoF
+      `mission_envelope.max_range_m` (the higher-fidelity number written by
+      `tools/compute_rocket_mission_envelope.py`) ALONGSIDE the design-time
+      estimate so the operator sees BOTH numbers + the scenario gap that
+      explains the difference. For Qabthah1: design-time 2.9 km (ATGM @ 5°,
+      tactical flat-shot L/D) vs envelope 4.5 km (optimal-loft 55°). Both
+      are correct under their own assumptions; the envelope value is
+      authoritative for flight clearance. Hidden when the operator authors
+      a custom rocket from scratch (no `cloneSource` → no envelope to show).
+      Implemented via `<ConstraintBadge truthContext>` — see
+      `web/src/components/composer/ConstraintBadge.vue` (post-F-5 fix) +
+      `web/src/components/composer/ConstraintBadgeOverlay.vue` (per-metric
+      wiring). The disclosure is OPTIONAL on the badge API so pre-F-5
+      callers stay byte-identical.
+
+      F-G closure (J-F-G.1, 2026-06-05) — Range badge L/D source upgrade:
+      pre-J-F-G the Range badge multiplied V_burnout by a family-constant
+      L/D lookup (`LIFT_TO_DRAG_BY_FAMILY[family]` in
+      `web/src/composers/familyDesignProfile.ts:215`). The constant ignored
+      fin/wing/body geometry entirely — a partial Rule #37 violation that
+      escaped CI because `tools/check_input_derived_physics.py` scope
+      excludes `web/src/`. The new sibling approximation `trim_ld` (see
+      its own entry below) is now the PRIMARY L/D source for the badge;
+      the family constant is the documented fallback ladder (WASM not
+      loaded yet / pre-J-F-G bundle / degenerate spec). Fleet sweep at
+      closure showed 13/31 tactical rockets have derived L/D > ±10% from
+      the family constant — the wizard's Range estimate will now respond
+      to operator geometry edits instead of staying frozen. Consumer
+      contract documented in `familyDesignProfile.ts::deriveTacticalRangeM`
+      header comment + `pickRangeLd()` helper.
+
+  - id: trim_ld
+    approx_source: core_cpp/src/design/trim_ld.cpp::derive_trim_ld
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full 6-DOF RK4 with aero CSVs)
+    declared_error_budget_pct: 20
+    integrator: none (closed-form 1-g small-α trim, no time integration)
+    applicable_regimes:
+      - "subsonic..supersonic tactical (Mach 0 < M < 5 sea level)"
+      - "1-g equilibrium glide (small-α linear, stall-clamped at 25°)"
+      - "horizontal tactical families per familyDesignProfile.ts::isTacticalProfile (ATGM / AAM / SAM / cruise / anti-ship / anti-radiation / loitering / artillery / single-stage tactical / MANPADS)"
+    consumers:
+      - web/src/lib/wasm/useDesignFeedback.ts (trimLd ref)
+      - web/src/composers/familyDesignProfile.ts::deriveTacticalRangeM
+        (Range badge, when derivedTrimLd > 0)
+      - web/src/composers/familyDesignProfile.ts::pickRangeLd
+        (helper for the fallback ladder)
+      - web/src/components/composer/ConstraintBadgeOverlay.vue
+        (Range badge consumer, passes feedback.trimLd to the formula)
+    decision_class: advisory_only
+    parity_test: |
+      core_cpp/tests/test_design_trim_ld.cpp (15 tests — adversarial /
+      baseline / physics coupling / fault injection / determinism);
+      py_glue/tests/test_design_trim_ld_pybind.py (9 tests — pybind
+      parity); web/src/composers/__tests__/familyDesignProfile.spec.ts
+      (7 J-F-G.1 tests — derived L/D wins + fallback ladder + monotonic
+      response); web/src/lib/wasm/__tests__/useDesignFeedback.spec.ts
+      (4 J-F-G.1 tests — wiring through the composable).
+    convergence_test: null
+    notes: |
+      ✅ FOUNDED 2026-06-05 (J-F-G.1) — closes the partial Rule #37
+      violation that drove the wizard's Range badge to ignore
+      fin/wing/body geometry edits. Pre-J-F-G the badge consumed a
+      family-typical L/D from `LIFT_TO_DRAG_BY_FAMILY[family]` (a
+      hand-typed table in `web/src/composers/familyDesignProfile.ts`),
+      so the displayed range responded ONLY to V_burnout changes —
+      operator edits to fins, wings, body shape, payload mass had no
+      effect on the L/D term. The drift escaped CI because
+      `tools/check_input_derived_physics.py` scopes
+      `core_cpp/src/{mission,gnc,dynamics,nav,estimator,sim,design,control}/`
+      + `py_glue/m13_py/server/` — the wizard's TypeScript composer
+      layer was a blind spot for Rule #37 enforcement.
+
+      Methodology (see `core_cpp/src/design/trim_ld.cpp` for the full
+      derivation + Tier-A references): closed-form 1-g trim glide L/D
+      from the SAME canonical aero building blocks the rest of the
+      design library uses (Rule #23 — `nose_contribution` +
+      `wing_contribution` + `fins_contribution` + `wing_ca_increment`
+      + `estimate_cd_from_fineness` + `atmo_density` +
+      `speed_of_sound`). No copy-paste of any per-surface formula.
+
+      ±20% declared budget rationale: 2× the `ballistic_estimator_3dof`
+      ±5% budget. This is an unsteady-flight approximation (steady
+      glide assumption, linear small-α, single Mach point) — wider
+      uncertainty than the time-integrated 3-DoF estimate. Returns 0.0
+      on degenerate spec (the TS consumer's fall-back-to-family-
+      constant signal); never NaN, never negative, never above the
+      class-typical 12 L/D ceiling.
+
+      Fleet impact (sweep at closure 2026-06-05, 31 tactical rockets):
+      13 rockets show derived L/D > ±10% from the family constant
+      (median delta -81%; high-V_burnout fin-only ATGMs swing lowest
+      because q crushes the required C_L at sea level, while wing-
+      bearing low-V_burnout designs swing higher because the Polhamus
+      finite-wing lift slope beats the literature-conservative class
+      median). The wizard's Range badge will now display the
+      per-spec number; the truth-line 6-DoF envelope (Rule #34 F-5
+      disclosure) remains authoritative for certification.
+
+      Future: a follow-up session can replace the helper's `mach`
+      parameter with `mach_cruise` (a per-family cruise Mach derived
+      from operational envelope) so the L/D evaluation point matches
+      each family's design regime. Today's `mach_burnout` is the
+      most conservative choice (highest q ⇒ lowest L/D ⇒ shortest
+      range estimate) — keeps the badge from over-promising.
+
+  - id: thermal_preview
+    approx_source: core_cpp/src/dynamics/thermal_model.cpp
+    truth_source: core_cpp/src/sim/simulator.cpp::step (coupled thermal in RK4 tick)
+    declared_error_budget_pct: 15
+    integrator: Forward Euler (O(h))
+    applicable_regimes:
+      - subsonic..Mach 5 (stiffness_ratio warning guards stability)
+    consumers:
+      # J-STAGE1-CONSISTENCY.9 (2026-06-04) — Rule #11 + Rule #38 doc-drift
+      # closure. The pre-fix entry described Page 1.8 as a "(soak model
+      # preview)" consumer, but the page does NOT compute or render any
+      # preview — it only carries an `<EstimateBadge label="design-time"
+      # :budget-pct="15" />` header label. The description is honest now:
+      # Page 1.8 is the authoring page for the thermal parameters that
+      # feed the Forward-Euler integrator inside `Simulator::step`; the
+      # EstimateBadge label IS the operator-visible acknowledgement that
+      # downstream computation is a design-time approximation (Rule #34
+      # estimate-label contract — the gate counts the badge as labelled).
+      # Distinct from AblationReportPanel.vue (Stage 4 post-run), which
+      # is a consumer of the SEPARATE AblationModel (mass loss + recession
+      # + CG shift), NOT ThermalModel — listing it here would conflate
+      # the two models.
+      - web/src/views/stage1/Page18Thermal.vue (header EstimateBadge label on the authoring page; acknowledges that the downstream Forward-Euler thermal integration is a design-time approximation — no preview is computed on this page)
+    decision_class: advisory_only
+    parity_test: null
+    convergence_test: core_cpp/tests/test_thermal_model_convergence.cpp::ThermalConvergence.SoakTemperatureApproachesConvergedLimitUnderHalving
+    notes: |
+      Convergence test added 2026-06-02 (J-R7.CH1.A.1) — closes
+      `MOCK_DEBT::approximation-thermal-convergence-test-missing`. The
+      dt-halving fixture verifies that the Forward Euler stays accurate
+      at the production sim_dt = 0.01 s; the integrator upgrade to RK4
+      remains deferred (acceptable per Rule #34 — the budget is met at
+      default dt).
+
+      flight_optional. Contains `stiffness_ratio(dt)` diagnostic that
+      warns when explicit Euler may be unstable. Upgrade to RK4 or
+      implicit Euler is deferred — the thermal model runs inside the
+      main simulator tick where dt is typically 0.01 s (adequate for
+      most thermal time constants).
+
+      J-STAGE1-CONSISTENCY.9 (2026-06-04): the `consumers` list previously
+      named Page 1.8 as a "soak model preview" consumer, but the page only
+      labels itself via `<EstimateBadge>` — no preview is rendered there.
+      The actual consumer of the thermal-model output is
+      `AblationReportPanel.vue` (Stage 4 post-run summary). The label-only
+      reference is preserved in `annotations` for contract clarity (Rule
+      #34 + Rule #38 — distinguish "labels the chain" from "displays the
+      output").
+
+
+  - id: payload_trajectory_rk4
+    approx_source: core_cpp/src/sim/payload_trajectory.cpp
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full 6-DOF RK4)
+    declared_error_budget_pct: 2
+    integrator: Classical 4th-order Runge-Kutta (O(h^4))
+    applicable_regimes:
+      - ballistic coast after deployment (no active guidance)
+    consumers:
+      - MIRV/PBV deployment impact points (J-R7.11.9)
+    decision_class: advisory_only
+    parity_test: null
+    convergence_test: core_cpp/tests/test_payload_trajectory_convergence.cpp::PayloadTrajectoryConvergence.BallisticImpactPointConvergesUnderHalving
+    notes: |
+      MIRV/PBV payload trajectories after separation. Each payload is
+      propagated under constant gravity + simple quadratic drag with
+      classical 4th-order Runge-Kutta over the [position; velocity]
+      state (payload_trajectory.cpp:42-66; the lambda derivative is
+      side-effect free so RK4 stays bit-reproducible — Rule #20).
+
+      Rule #15 drift discovered + fixed by J-R7.CH1.A.2 (2026-06-02):
+      this registry entry previously declared `integrator: Forward
+      Euler (O(h))` / `id: payload_trajectory_euler` and a ±10% budget,
+      but the runtime physics was already classical RK4 (the
+      `#include "jihad/dynamics/rk4_integrator.hpp"`, the header
+      comment in payload_trajectory.cpp:41-45, the literal
+      `::jihad::dynamics::rk4_step(...)` call on line 66, the public
+      hpp doc on payload_trajectory.hpp:48-49, and the
+      `Rk4ConvergesUnderStepHalving` smoke test in
+      test_payload_trajectory.cpp:90-110 — which asserts the 16×
+      per-halving signature of 4th order, well beyond the ~2× of
+      first-order Euler — all corroborate). The integrator upgrade
+      shipped in an earlier session (the existing test comment on
+      lines 62-66 records the regression-time observation: "The
+      previous Euler integrator reported 9.80665 m of drop — 2× the
+      true value — which is exactly the inaccuracy Zarchan Ch.1 warns
+      about"), but the registry was never updated — a Rule #14
+      cross-source parity gap that survived silently.
+
+      This session reconciles the drift: `id` renamed `_euler → _rk4`,
+      integrator string updated, error budget tightened from ±10% to
+      ±2% (the empirical max impact-position drift at dt=0.1 against
+      the dt=0.001 reference on the convergence fixture's 30 km AGL /
+      moderate-drag scenario), and `convergence_test` filled with the
+      J-R7.CH1.A.2 dt-halving fixture (3 tests: impact-point dt-halving
+      convergence, vacuum energy conservation ≤ 1e-9 — Forward Euler
+      cannot pass this — and the `dt ≤ 0` adversarial guard from
+      payload_trajectory.cpp:36, Rule #12). The MOCK_DEBT entry
+      `approximation-payload-convergence-test-missing` is deleted in
+      the same commit (Rule #11 closure discipline).
+
+      The 6-DOF Simulator (the declared truth_source) integrates the
+      live vehicle to release and the design-time payload model is
+      the same RK4 quadrature applied to the coast phase only —
+      no atmosphere / wind / actuator coupling, so the 1-D analytical
+      vacuum free-fall is exact under RK4 (the energy-conservation
+      test pins this). With drag, the dt-halving series converges
+      monotonically inside the ±2% budget.
+
+  - id: mission_awareness_impact
+    approx_source: py_glue/m13_py/server/mission_awareness.py
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full 6-DOF RK4)
+    declared_error_budget_pct: 20  # integrator + point-mass ballistic (Forward Euler dt=0.05); density-model gap CLOSED (J-IMP-ATM)
+    integrator: Forward Euler (O(h), dt=0.05)
+    # J-IMP-ATM (F4 fix): air density is altitude-varying — sampled every step
+    # from the canonical US-Std-1976 7-point profile (impact_predictor.cpp::
+    # us_std_1976_density_kgpm3), a bit-exact mirror of the truth_source's
+    # default AtmosphereModel table. `air_density_kgpm3` is the sea-level anchor
+    # that scales the column (default 1.225 → unscaled). Residual budget is now
+    # Forward Euler truncation + the point-mass ballistic model (no lift/thrust)
+    # + the 7-point grid coarseness — the last is INHERITED from the truth_source
+    # (the sim flies the same table), not an additional predictor error.
+    #
+    # J-ATM-UNIFY.0b (2026-07-14): "grid coarseness" now has a NAMED number —
+    # the 7-anchor interpolation error vs analytic US-Std-1976 is +3.19 % at
+    # 7.5 km, +15.25 % at 12.5 km, +28.98 % at 15 km, +223.76 % at 30 km,
+    # +644 % at 70 km, +4037 % at 86 km (see
+    # APPROXIMATION_REGISTRY.yaml::legacy-7pt-default-atmosphere-grid, measured
+    # rows). The impact-predictor's ±20 % declared budget is only credible in
+    # the [0, ~10 km] band where the grid stays within ±5 %; ANY trajectory
+    # that spends significant time above 10 km inherits the far larger
+    # coarseness error and the ±20 % claim is optimistic. Remove-path:
+    # J-ATM-UNIFY Phase 4 migrates the predictor to the same 87-row profile
+    # the sim flies (or an MSIS profile via atmosphere_profile_id), collapsing
+    # this to the shared-table budget (rho ≤ 1 % below 50 km, ≤ 2 % above).
+    applicable_regimes:
+      - server-side impact prediction (advisory)
+    consumers:
+      - /api/simulationScenarios/awareness endpoint
+      - web/src/views/GcsLiveView.vue (live σ₁/σ₃ dispersion ellipse, 1 Hz)
+    decision_class: advisory_only
+    parity_test: core_cpp/tests/test_impact_predictor.cpp + py_glue/tests/test_impact_predictor_cpp_parity.py (4-axis statistical parity)
+    convergence_test: py_glue/tests/test_mission_awareness_convergence.py::test_impact_point_converges_under_dt_halving
+    # Rule #109 (Approximation-Budget Validation): the convergence_test above
+    # only proves the integrator STEP is fine enough (it compares the model to
+    # a finer-dt copy of ITSELF — blind to model error). This
+    # budget_validation_test measures the density MODEL against the truth_source
+    # atmosphere (the table-based AtmosphereModel the 6-DOF Simulator flies
+    # through) across [0, 100] km — closing the structural blind spot F4
+    # flagged (the old constant sea-level density over-predicted drag by up to
+    # ~13.8× at 20 km).
+    budget_validation_test: py_glue/tests/test_mission_awareness_convergence.py::test_density_model_matches_truth_source_atmosphere
+    # J-R7.48 (Zarchan Ch.4 audit, contradiction #3) — the dispersion ellipse
+    # carries TWO independent, compounding error sources that must both be
+    # declared (the registry's single declared_error_budget_pct historically
+    # captured only the first):
+    monte_carlo_sampling_error:
+      source: "finite-sample covariance fit (n MC trajectories)"
+      formula: "SE(σ) ≈ σ / sqrt(2·(n-1))  — Zarchan Ch.4 sample-std scatter"
+      default_n_samples: 50
+      sampling_error_pct_at_default: 10.1   # n=50 ⇒ ±10.1% on ellipse semi-axes
+      reference: "Zarchan, Tactical and Strategic Missile Guidance, Ch.4 (Noise Analysis)"
+      note: |
+        Ch.4 endorses "50 runs sufficient in the tradeoff between running
+        time and numerical accuracy"; n<20 ⇒ large errors; >100 ⇒ ≤5%.
+        Default raised 32 (±12.7%, below the reference) → 50 (±10.1%) in
+        impact_predictor.hpp::DispersionConfig + mission_awareness.py::
+        DispersionInputs + GcsLiveView.vue. The output reports
+        `dispersion_samples` (the converged sample count) so a consumer can
+        scale the sampling-error band: SE% ≈ 100/sqrt(2·(n-1)).
+        J-R7.63: the LOW-OVERRIDE case is now guarded — when a caller drops
+        n_samples (dispersion) or seeds (batch/harness) below the Zarchan
+        floor of 20, a non-blocking advisory is surfaced
+        (_warnings.monte_carlo_sampling_advisory →
+        ImpactPrediction.sampling_advisory + BatchJobCreatedOut.sampling_advisory
+        + a harness stderr warning). The override is still permitted for a
+        quick smoke preview (R7.34 sandbox) but no longer SILENT (Rule #13/#34).
+    notes: |
+      Server-side Python impact predictor for mission awareness (and the C++
+      ImpactPredictor it wraps). Forward Euler at dt=0.05. Advisory-only —
+      not displayed as the primary sim result. Lowest priority for integrator
+      upgrade. The TOTAL ellipse uncertainty is the model/integrator budget
+      (±20%) compounded with the MC sampling error (±10.1% at the default
+      n=50) — both now declared above (J-R7.48 Zarchan Ch.4 honest-disclosure).
+
+      J-IMP-ATM (F4 fix): the drag integrator no longer holds air density at
+      the sea-level constant (1.225 kg/m³) — it samples the altitude-varying
+      US-Std-1976 profile every step (both the C++ ImpactPredictor and the
+      pure-Python legacy path, bit-exact). Pre-fix, drag at 20 km was
+      over-predicted ~13.8× (ρ_sealevel/ρ_20km = 1.225/0.0889), biasing the
+      predicted impact point short. The density model is now bounded against
+      the truth_source atmosphere by budget_validation_test above (Rule #108
+      single-source + Rule #109 measured-not-claimed).
+
+      Convergence test added 2026-06-02 (J-R7.CH1.A.3) — closes
+      `MOCK_DEBT::approximation-mission-awareness-convergence-test-missing`.
+      dt-halving on a representative ballistic trajectory (50 km altitude,
+      [200, 0, 1500] m/s NED) over the sweep {0.1, 0.05, 0.025, 0.0125, 0.005}
+      shows the impact-point error shrinks monotonically toward the
+      finest-dt reference and Forward Euler at dt=0.05 stays well inside
+      the declared ±20% budget. The σ₁ dispersion-ellipse semi-axes also
+      converge under dt-halving (Test 2, n_samples=20, fixed seed=42).
+      Integrator upgrade to RK4 deferred per Rule #34 (budget met at
+      default dt — the next promotion would be a follow-up if a tighter
+      operator-facing budget surfaces).
+
+  - id: ekf_state_transition_taylor
+    approx_source: core_cpp/include/jihad/nav/discretize_transition.hpp::discretize_transition_taylor
+    truth_source: Eigen::MatrixExponential::expm() (Padé(13) + scaling-squaring)
+    declared_error_budget_pct: 0.001  # ~1e-6 vs expm at 1 kHz IMU
+    integrator: Truncated Taylor series order 3 (O(dt^4))
+    applicable_regimes:
+      - IMU rate ≥ 50 Hz (dt ≤ 0.02 s)
+      - all flight phases (boost, coast, terminal)
+      - aggressive manoeuvres up to ~20g axial + ~100°/s body rate
+    consumers:
+      - core_cpp/src/nav/ekf15.cpp::Ekf15::predict (covariance propagation)
+      - core_cpp/src/nav/ekf22.cpp::Ekf22::predict (covariance propagation)
+    decision_class: decision_ok_after_parity
+    parity_test: core_cpp/tests/test_discretize_transition.cpp::Order3_MatchesExpAtIMURate
+    convergence_test: core_cpp/tests/test_discretize_transition.cpp::RichardsonConvergence_Order2
+    notes: |
+      Refactored 2026-05-25 from first-order Euler (`Φ = I + F_c·dt`) to
+      3rd-order truncated Taylor series (`Φ ≈ I + F_c·dt + (F_c·dt)²/2 +
+      (F_c·dt)³/6`) per Zarchan Ch.1 audit Gap #3.
+
+      Pre-refactor: O(dt) error — acceptable at 1 kHz IMU (dt = 1e-3) but
+      visibly degraded covariance fidelity under aggressive manoeuvres
+      (large `[acc_b]_×`, `[ω]_×`) or at lower IMU rates (100 Hz, dt=1e-2).
+
+      Post-refactor: O(dt^4) error — matches Eigen's expm() to < 1e-6 at
+      1 kHz, < 1e-12 at ORDER=8 (machine epsilon floor). The aggressive-
+      manoeuvre regime test (`AggressiveManoeuvre_Order3BeatsOrder1`)
+      shows > 10× improvement on a 20g / 100°/s fixture.
+
+      ORDER=1 (legacy mode) remains available via the runtime overload
+      `discretize_transition_taylor_runtime<N>(F_c, dt, 1)` for bit-exact
+      backward compatibility if ever needed. Default flight code uses
+      ORDER=3 (compile-time specialised).
+
+      Rule #12 (Adversarial): NaN/Inf in F_c propagates to output, caller
+      detects via `allFinite()` and rejects the predict step. Verified
+      by AdversarialNaN_PropagatesNotCrashes + AdversarialInf_*.
+
+      Rule #20 (Determinism): bit-exact across invocations, no RNG, no
+      wall clock, no static state. Verified by DeterministicAcrossInvocations.
+
+      Rule #26 (Real-time bounded): N matrix-matrix multiplies (N=ORDER),
+      all stack-allocated, no heap, no exceptions. WCET ≈ 4× larger than
+      legacy `I + F_c·dt` on 15×15 (still tens of microseconds — well
+      below 1 kHz tick budget).
+
+  # ── Page 1.9 (Review & sign) design-time decision surfaces ──────────────
+  # F2 closure (Rule #34) — these four design-time estimators each drive an
+  # operator-facing verdict on the Review page (traffic light / DANGER
+  # banner / Pass-Warn-Fail / violation list) but shipped without a fidelity
+  # contract or an EstimateBadge. Registered here as `advisory_only`; the
+  # full 6-DoF run is authoritative. EstimateBadges added on the cards.
+
+  - id: static_margin_barrowman
+    approx_source: core_cpp/src/design/static_margin.cpp::compute_static_margin
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full DATCOM aero tables → CP)
+    declared_error_budget_pct: 15
+    integrator: none (closed-form Barrowman linear potential-flow superposition)
+    applicable_regimes:
+      - "subsonic..low-supersonic (Mach < 2), small angle of attack (< ~10 deg)"
+      - "slender axisymmetric bodies with thin lifting surfaces"
+      - "default-Mach baseline (kDefaultDesignTimeMach = 0.3) for the legacy
+        signature `compute_static_margin(spec, frac)` — bit-exact backward
+        compat for every pre-J-R7.RULE72.1 caller (Rule #20)"
+      - "Mach-aware overload `compute_static_margin(spec, frac, mach)` covers
+        the wing branch's Polhamus + Prandtl-Glauert + sweep regime: subsonic
+        (M < 0.7) is solid; transonic CP migration (M = 0.85-1.15) is the
+        weakest band — UI MUST use the envelope variant there"
+      - "Envelope variant `compute_static_margin_envelope(spec, frac, M_lo,
+        M_hi, N)` returns the WORST (least-stable) sample for vehicles whose
+        operational range spans appreciable Mach variation (LRASM cruise,
+        ATGM, transonic-crossing rockets)"
+    consumers:
+      - web/src/views/stage1/Page19Review.vue (static stability card traffic light)
+      - web/src/components/composer/ConstraintBadgeOverlay.vue (static_margin badge)
+      - web/src/components/preview/CesiumVehicleEngineeringOverlay.vue (CP/CG overlay)
+      - web/src/lib/wasm/useDesignFeedback.ts (staticMarginFull / staticMarginDry)
+    decision_class: advisory_only
+    parity_test: "core_cpp/tests/baselines/static_margin_barrowman/test_baseline_qabthah1_static_margin.cpp + py_glue/tests/test_static_margin_baseline_qabthah1.py + py_glue/tests/test_wasm_parity.py::test_qabthah1_baseline_struct_parity_wasm_vs_pybind + web/src/composers/__tests__/draftToDesignSpec.baseline.spec.ts (F-6 closure J-F6.STATIC-MARGIN-BARROWMAN-PARITY — 4-axis baseline anchored at Qabthah1, ULP ≤ 4 across C++ host / pybind / WASM / UI composer; x_cp = 0.86939 m matches the F-6 audit reference 0.8694 m within 0.5 mm)"
+    convergence_test: null
+    hardcoded_design_params:
+      # Rule #72 (Approximation Regime Coverage Discipline) — SG-8 closure
+      # J-R7.RULE72.1. Every hardcoded physical literal inside this solver
+      # MUST be listed here with its regime + escape hatch. Pre-fix this
+      # block did not exist and the wing-branch Mach silently froze every
+      # vehicle's stability evaluation at Mach 0.3 — see SG-8 root-cause
+      # in MOCK_DEBT::wing-branch-mach-hardcoded-at-baseline.
+      - param: wing branch Mach (kDefaultDesignTimeMach = 0.3)
+        location: "compute_static_margin(spec, frac) — default arg; the
+          Mach-aware overload `compute_static_margin(spec, frac, mach)` lets
+          callers pass the operational Mach explicitly"
+        valid_regime: Mach 0.25..0.4 (incompressible band)
+        outside_regime_behavior: "Off-baseline vehicles (LRASM @ M=0.7,
+          ATGM @ M=2.0, transonic-crossing rockets @ M=0.85-1.15) get a SM
+          that does not reflect their operational state. The 3-layer
+          escape: (1) pass `mach` to the new overload; (2) use the envelope
+          variant for worst-case across a range; (3) wider sweep planned to
+          migrate Page 1.9 + Rule #18 to the envelope variant in
+          J-R7.RULE72.2."
+        escape_overload: compute_static_margin(spec, frac, mach)
+        escape_envelope: compute_static_margin_envelope(spec, frac, M_lo, M_hi, N)
+    notes: |
+      Barrowman (1967) linear method. On the Page 1.9 card the input
+      DesignSpec is built from the wizard draft by
+      `web/src/composers/draftToDesignSpec.ts`, which uses HEURISTIC nose +
+      tail-fin geometry (the wizard exposes canard panels but no
+      tail-chord/span UI yet), so the displayed margin is an estimate of the
+      eventual catalog-derived `stability` block (Rule #18, computed on full
+      geometry by `compute_static_margin_calibers_full_tank`) and of the
+      6-DoF run CP. +/-15% matches the Rule #18 envelope tolerance. The 6-DoF
+      simulator with full DATCOM tables is authoritative.
+
+      Rule #72 — SG-8 closure (J-R7.RULE72.1, 2026-06-04). The wing branch
+      uses Polhamus + Prandtl-Glauert + quarter-chord sweep, so its CN_α
+      varies materially with Mach. Pre-fix the Mach was hardcoded to 0.3
+      inside the solver — every vehicle's SM was evaluated at that single
+      point regardless of operational envelope, silently mis-classifying
+      LRASM-class cruise (Mach 0.7), ATGM (Mach 2.0), and any vehicle
+      crossing the transonic CP-migration band (Mach 0.85-1.15, where CP
+      can shift 0.5-2 calibers). Post-fix:
+        * `compute_static_margin(spec, frac)` — bit-exact, defaults to
+          `kDefaultDesignTimeMach` (0.3). Every existing caller is
+          unchanged (Rule #20).
+        * `compute_static_margin(spec, frac, mach)` — new Mach-aware
+          overload. New callers pass the operational Mach explicitly.
+        * `compute_static_margin_envelope(spec, frac, M_lo, M_hi, N)` —
+          worst-case sweep across a range; returns the least-stable
+          sample. Designed for the Page 1.9 traffic-light + Rule #18
+          classifier in J-R7.RULE72.2 (deferred sweep).
+        * `StaticMarginResult.mach` — Rule #36 output provenance, names
+          the Mach the wing branch was evaluated at so downstream UI can
+          render regime context ("+0.4 cal @ Mach 0.9").
+      Wingless airframes are bit-exact-identical across all Mach values
+      (no aliasing — fin + nose branches are Mach-free in Barrowman
+      slender-body theory). Test coverage in
+      `core_cpp/tests/test_wing_lift.cpp::Rule72_*` (8 tests).
+
+      WIDER SWEEP DEFERRED to J-R7.RULE72.2:
+        * Page 1.9 traffic-light + ConstraintBadgeOverlay migrate to
+          `compute_static_margin_envelope` driven by mission Mach range
+          (from `mission.cruiseMach` / `mission.targetMach` / family
+          defaults).
+        * Rule #18 stability classifier (`tools/compute_rocket_stability.py`)
+          re-derives the cached `stability` block using the envelope worst-
+          case instead of the single Mach 0.3 point.
+        * `wing_lift` entry below ALREADY uses Mach correctly (its caller
+          is wing_contribution which passes Mach through); only the
+          static_margin top-level was the issue.
+
+  - id: control_authority_firstorder
+    approx_source: core_cpp/src/design/control_authority.cpp::compute_control_authority
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full DATCOM + actuator dynamics)
+    declared_error_budget_pct: 25
+    integrator: none (first-order trim balance at the worst-case design point)
+    applicable_regimes:
+      - single design point at max-Q, small-angle linear aerodynamics
+      - fin-controlled vehicles (tail / canard)
+    consumers:
+      - web/src/views/stage1/Page19Review.vue (control authority card + saturation banner)
+      - web/src/composers/controlAuthority.ts (evaluateControlAuthorityForDraftSync)
+    decision_class: advisory_only
+    parity_test: null
+    convergence_test: null
+    notes: |
+      First-order trim-deflection / n-max / hinge-moment estimate at a single
+      max-Q design point. Drives the "Authority saturation" DANGER banner.
+      Consumes `max_q_pa` from `ballistic_estimator_3dof` (+/-5%), so its
+      outputs inherit that uncertainty on top of the linear-aero modelling
+      error. The 6-DoF run with full DATCOM tables + actuator dynamics is
+      authoritative.
+
+  - id: actuator_sizing_match
+    approx_source: core_cpp/src/design/actuator_sizing.cpp::evaluate_actuator_match
+    truth_source: core_cpp/src/sim/simulator.cpp::step (actuator model + measured hinge moments)
+    declared_error_budget_pct: 25
+    integrator: none (algebraic torque / rate / bandwidth margin check)
+    applicable_regimes:
+      - design-time servo selection from complete, provenance-backed HardwareCatalogV2 facts
+    consumers:
+      - web/src/components/hwConfigurator/ActuatorSizingAdvisory.vue (selected fin-actuator advisory in the unified HardwareConfiguratorView)
+      - web/src/composers/actuatorSizing.ts (prepareActuatorSizingInput + evaluateActuatorSizing)
+    decision_class: advisory_only
+    # The match itself is EXACT closed-form algebra (no integrator, no
+    # truth-source approximation): the Pass/Warn/Fail verdict introduces zero
+    # error of its own. Its ±25% budget is INHERITED entirely from the
+    # hinge-moment input (control_authority_firstorder), so truth-source
+    # (6-DoF measured hinge) parity is owned by THAT entry, not this one.
+    # The algebra-exactness + C++<->Python binding parity is pinned by
+    # core_cpp/tests/test_design_actuator_sizing.cpp +
+    # py_glue/tests/test_actuator_sizing.py. Promotion to
+    # decision_ok_after_parity would require a real 6-DoF hinge-moment parity
+    # test on the control_authority input first.
+    parity_test: null
+    convergence_test: null  # algebraic match — no dt / integrator
+    notes: |
+      Algebraic torque/rate/bandwidth match. Required torque uses the explicit
+      `torque_safety_factor`; required rate uses explicit deflection,
+      `bandwidth_ratio`, and `autopilot_bandwidth_hz` catalog facts
+      (Stevens-Lewis 10.3). The Stage-6 boundary maps that source-named fact
+      explicitly to the WASM ABI field `control_bandwidth_hz`.
+      The hinge-moment input retains the inherited +/-25% design-time budget,
+      so the verdict is advisory and the 6-DoF run plus measured bench servo
+      data are authoritative. The unified Stage-6 card carries an adjacent
+      Estimate +/-25% disclosure and never gates sign/build authority. Current
+      catalog entries that lack torque/rate/dynamics/demand facts render
+      unavailable and do not invoke the engine; that catalog gap remains under
+      existing MOCK_DEBT::stage6-hardware-catalog-flight-feasibility-pending.
+
+  - id: cross_stage_coupling_rules
+    approx_source: core_cpp/src/design/cross_stage_coupling.cpp::check_couplings
+    truth_source: core_cpp/src/sim/simulator.cpp::step (end-to-end 6-DoF run)
+    declared_error_budget_pct: 25
+    integrator: none (rule-set classifier over design-time estimates)
+    applicable_regimes:
+      - design-time cross-stage interaction screening (R13..R17)
+    consumers:
+      - web/src/views/stage1/Page19Review.vue (cross-stage coupling card)
+      - web/src/composers/couplingRules.ts (evaluateCouplingsSync)
+    decision_class: advisory_only
+    parity_test: null
+    convergence_test: null
+    notes: |
+      Rule-set classifier (R13..R17). The thresholds themselves are exact, but
+      the INPUTS are estimates — static margin (+/-15%), control authority
+      (+/-25%, n_achievable_g), and the ballistic max-Q (+/-5%) — so a
+      violation is a design-time flag, not an authoritative flight finding. The
+      budget reflects the dominant input (control authority). The 6-DoF run is
+      authoritative.
+
+  - id: acceptance_three_loop
+    approx_source: core_cpp/src/design/acceptance_metrics.cpp::compute_three_loop_acceptance
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full 6-DOF; no matched accel-step truth case is available until fin-control aero ships by default — MOCK_DEBT::homing-lag-intercept-catalog-aero)
+    declared_error_budget_pct: null
+    integrator: RK4 step response (O(h^4)) + Bode crossover via stability_analyzer
+    applicable_regimes:
+      - tail-controlled (non-minimum-phase) missile, three-loop accel autopilot
+      - linear short-period airframe about a trim point (Jackson §VII regime)
+    hardcoded_design_params:
+      # Rule #72 (Approximation Regime Coverage) — frequency-sweep params.
+      # These are CANONICAL Bode-injection conventions, not regime knobs:
+      # the controller is asked at zero setpoint while a sinusoid is
+      # injected on the MEASURED signal, then the lock-in returns the
+      # complex transfer at the injection frequency. The 1% amplitude is
+      # the linearization-validity assumption (small-signal). Documented
+      # here because Rule #72 forces every hardcoded design literal to be
+      # explicitly declared with regime + escape — even when the literal
+      # is a canonical method constant rather than a tunable knob.
+      - param: setpoint (theta_cmd / cmd_value / theta_meas) = 0
+        location: "acceptance_metrics.cpp::measure_loop_margins (frequency
+          sweep) — controller_pitch_moment called with setpoint zero so the
+          injected sinusoid is the SOLE excitation (classical Bode method)"
+        valid_regime: "any linear-in-signal controller (the entire
+          synthetic three-loop + generic family qualifies)"
+        outside_regime_behavior: "nonlinear-only controllers (no linear
+          regime where superposition holds) would need a describing-function
+          extension — none currently in scope"
+        escape_overload: null  # canonical method constant, not a knob
+        escape_envelope: null
+      - param: injection amplitude = 0.01
+        location: "acceptance_metrics.cpp::compute_three_loop_acceptance +
+          compute_generic_acceptance — passed to measure_loop_margins as
+          the sinusoid magnitude on the measured loop variable"
+        valid_regime: "1% small-signal excitation around the canonical trim"
+        outside_regime_behavior: "amplitudes > ~5% start sampling
+          higher-order plant nonlinearities; the reported GM/PM would
+          drift from the analytic linear baseline. Re-validating against
+          stability_analyzer would flag the drift if it appears."
+        escape_overload: null  # would require API change to measure_loop_margins
+        escape_envelope: null
+    consumers:
+      - py_glue/m13_py/server/acceptance.py::compute_acceptance_report
+      - py_glue/m13_py/server/app.py (RunResponse.acceptance)
+      - web/src/lib/acceptance.ts (shared 8-row descriptors + project gates + verdict; only the common GM/PM minima are cited to Jackson §VII)
+      - web/src/views/stage4/Page46Compare.vue (8 pass/fail acceptance badges, side-by-side)
+      - web/src/views/stage4/AcceptanceReportPanel.vue (8 pass/fail badges, single-run Stage 4.5 — J-R7.71)
+    decision_class: advisory_only
+    parity_test: null
+    convergence_test: core_cpp/tests/test_acceptance_metrics.cpp::AcceptanceThreeLoop.SyntheticReferenceDtHalvingConverges
+    notes: |
+      Rule #17 acceptance metrics on a repository-INTERNAL synthetic linear
+      short-period plant. The step response and Bode margins are exact for that
+      chosen plant, but no measured error budget versus the declared 6-DOF truth
+      exists yet; therefore the result is advisory_only and the budget is null,
+      not an invented 15%. The dt-halving test validates RK4 discretisation,
+      not model fidelity.
+
+      Jackson 2010 does publish a complete separate example: Eq. 19 + the
+      second-order actuator + Fig. 6 gains Kdc=1.1, Ka=4.5, Ki=14.3, Kr=-0.37,
+      with a unit step and Figs. 14-15. That source is reconstructed by
+      compute_jackson_published_benchmark and tested against the frozen CSV in
+      core_cpp/tests/baselines/three_loop_autopilot/. It is not used to claim
+      parity for this synthetic plant. A non-null fidelity budget here requires
+      a matched full-6-DOF accel-step campaign after the fin-control aero debt
+      closes.
+
+  - id: acceptance_generic
+    approx_source: core_cpp/src/design/acceptance_metrics.cpp::compute_generic_acceptance
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full 6-DOF attitude run, once the inner-loop controllers are exercised in a closed-loop 6-DOF acceptance — MOCK_DEBT::acceptance-vehicle-airframe-derivation)
+    declared_error_budget_pct: null
+    integrator: RK4 ZOH step response (O(h^4)) + consistent-injection lock-in frequency sweep for GM/PM
+    applicable_regimes:
+      - attitude+rate inner-loop controllers (pid-cascade/lqr/h-infinity/sliding-mode-control/linear-mpc/nonlinear-mpc), small-angle pitch about trim
+      - angular-acceleration inner loop (dynamic-inversion / INDI)
+      - canonical rigid-body pitch plant (unit inertia — the controllers' design assumption — + light aero pitch damping)
+    consumers:
+      - py_glue/m13_py/server/acceptance.py::compute_acceptance_report (inner-loop branch, memoised per controller)
+      - py_glue/m13_py/server/app.py (RunResponse.acceptance)
+      - web/src/views/stage4/AcceptanceReportPanel.vue (8 badges + command_kind disclosure)
+    decision_class: advisory_only
+    parity_test: core_cpp/tests/test_acceptance_metrics.cpp::GenericAcceptance.PdMarginsMatchAnalytic (black-box GM/PM matches the analytic open loop L=(Kp+Kd·s)/(I·s·(s−m_q)) via stability_analyzer within 8°)
+    convergence_test: core_cpp/tests/test_attitude_regulation_signs.cpp (faithful quaternion-kinematics closed loop — every covered controller drives the commanded attitude to convergence; this is also the regression guard for the J-R7.72 sign fix)
+    notes: |
+      Runs the REAL controller object (no fabricated per-controller loop model,
+      Rule #36) in a closed loop on a canonical pitch plant. The single
+      approximation is the canonical plant (unit-inertia rigid-body pitch + light
+      aero damping) — the design assumption the production controllers ship with
+      (e.g. LqrControllerParams::make_default is a unit-inertia double
+      integrator). Each controller is characterised by the variable it actually
+      tracks (command_kind: attitude / angular_accel), NEVER mislabelled as an
+      accel response (Rule #36). GM/PM use a consistent sinusoidal injection of
+      the controller (its true K(jω), with the rate state q = θ̇ injected
+      consistently) times the analytic plant G(jω); validated against an analytic
+      PD loop. The metrics characterise the controller CLASS with default config
+      on the canonical plant. Poorly-tuned defaults legitimately fail the
+      project gates (e.g. pid-cascade SS≈30%, linear-mpc slow rise). No measured
+      error budget exists against the declared full-6-DOF truth source, so the
+      fidelity budget is null and the result remains advisory_only; the analytic
+      PD parity test validates the harness mathematics, not vehicle fidelity.
+      Building this harness surfaced + fixed the J-R7.72 attitude-error sign bug
+      (lqr/smc/h-infinity/linear-mpc/nonlinear-mpc).
+
+  - id: covariance_homing
+    approx_source: core_cpp/src/design/covariance_homing.cpp::analyze_covariance_homing
+    truth_source: full 6-DOF Monte-Carlo homing engagement (the "always valid" sim — Zarchan Ch.5 §Theory)
+    declared_error_budget_pct: 10  # Ch.5 σ_miss 13.3 ft reproduced within ±10%
+    integrator: RK4 on the covariance ODE Ẋ = FX + (FX)ᵀ + Q (O(h^4); Ch.5 §Numerical Considerations requires a higher-order method for the covariance equation)
+    applicable_regimes:
+      - linearized single-lag homing loop, nav ratio N' (Zarchan Ch.5 small-angle assumptions)
+      - random target maneuver as a white-noise→integrator shaping filter (Φ_S = n_T²/t_F)
+    consumers:
+      - py_glue/m13_py/server/design_tools.py::acceleration_saturation (POST /api/design/acceleration-saturation)
+      - web/src/views/design-studio/AccelerationSaturationTab.vue (P(saturate) badge + σ_nL profile)
+    decision_class: decision_ok_after_parity
+    parity_test: core_cpp/tests/test_covariance_homing.cpp::CovarianceHoming.ReproducesZarchanMissBaseline (σ_miss = 13.3 ft) + ReproducesZarchanAccelProfile (σ_nL = 6.1/9/12 g at t_go = 2/1/0.5 s)
+    convergence_test: null  # RK4 fixed at H=0.01 (Ch.5 step); the published-number reproduction is the fidelity proof
+    convergence_test_waiver: |
+      No dt-halving fixture exists because the truth source IS the published
+      Ch.5 numbers (Zarchan reproduces σ_miss = 13.3 ft + σ_nL profile on a
+      RK4 H=0.01 step). The named parity_test reproduces those printed numbers
+      within tolerance — reproducing a published, fixed-step reference at the
+      step the reference used IS the convergence proof (the reference itself
+      established that H=0.01 is fine enough for this 4-state covariance ODE
+      via the higher-order method Ch.5 §Numerical Considerations prescribes).
+      A dt-halving test here would only show convergence onto the same printed
+      numbers we already reproduce. Waiver added (J-R7.CH1.B / Wave 3,
+      2026-06-02) — convergence_test field remains null per the rationale above.
+      ONE run, σ_miss(t) and the commanded-acceleration σ_nL(t) = √(A·X·Aᵀ),
+      then the Gaussian-tail saturation probability P(|n_L| > n_available) =
+      erfc((n/σ)/√2). The linear single-lag model is the approximation; the
+      truth source is the full 6-DOF Monte-Carlo engagement (Zarchan endorses
+      simulation as "always valid", covariance analysis as the exact linear
+      shortcut). The t_go→0 PN-gain singularity is excluded from the peak-σ_nL
+      metric (peak_eval_tgo_floor_s) — non-physical, the real missile has
+      already saturated. Reproduces Ch.5's published numbers (σ_miss = 13.3 ft;
+      σ_nL → ~5× the target maneuver, ≈32 % saturation at the 1-σ capability).
+
+      Ch.6 SYSTEM ORDER companion (Risk #3, 2026-05-30): the same endpoint
+      (/api/design/acceleration-saturation) now ALSO returns the realistic
+      fifth-order worst-case evasive miss (system_order.worst_case_evasive_miss,
+      from binomial_homing_adjoint::optimal_evasive_miss) so the operator sees
+      that this single-lag σ_miss is OPTIMISTIC — a single/zero-lag model
+      seriously under-estimates the maneuver-induced miss (Ch.6 SYSTEM ORDER).
+
+  # ── Fifth-order binomial homing-loop design analysis (multi-lag miss) ──────
+  # Registered 2026-05-30 (Ch.6 modeling-gap closure). The single-lag adjoint
+  # (above) under-estimates the maneuver-induced miss when t_F is not ≫ T; the
+  # realistic loop is higher order. Both are CATEGORY: design_only verification
+  # tools anchored to the reference's published design curves + worked examples.
+
+  - id: binomial_homing_adjoint
+    approx_source: core_cpp/include/jihad/design/binomial_homing_adjoint.hpp::run_binomial_adjoint
+    truth_source: "Zarchan's published normalized-miss design curves (Rule #19 figure-read — matches declared_error_budget_pct). The equivalent 6-DOF Monte-Carlo with these time-varying / optimal maneuvers is NOT WIRED in production (the run uses a CONSTANT maneuver — see production_target_maneuver_constant), so the production 6-DOF run is NOT a higher-fidelity reference for the maneuver-induced miss this tool studies."
+    declared_error_budget_pct: 15  # RK2 (H=0.01) adjoint vs the reference's figure reads
+    integrator: RK2 (Heun) backward-time adjoint of the order-5 binomial loop (10 states)
+    applicable_regimes:
+      - fifth-order binomial guidance 1/(1+sT/5)^5, nav ratio N' in {3,4,5}
+      - linearized homing loop (small-angle assumptions); closing velocity cancels
+    consumers:
+      - core_cpp/tests/test_binomial_homing_adjoint.cpp (verification)
+      - py_glue/tests/test_binomial_homing_design.py (pybind consumer + regression)
+      - tools/binomial_homing_design_runner.py (CLI consumer)
+      - py_glue/bindings/jihad_py_module.cpp (m13_py.design.run_binomial_adjoint / optimal_evasive_miss)
+      - py_glue/m13_py/server/design_tools.py::acceleration_saturation (system_order.worst_case_evasive_miss — Risk #3 operator surface, 2026-05-30)
+      - web/src/views/design-studio/AccelerationSaturationTab.vue (Worst-case evasive miss card + Ch.6 SYSTEM ORDER note)
+    decision_class: advisory_only
+    parity_test: core_cpp/tests/test_binomial_homing_adjoint.cpp (peak ≈41.4@2.5; optimal evasive 82.8/97.8/124.6; ramp needs N'>3; parabola needs N'≥5)
+    convergence_test: core_cpp/tests/test_binomial_homing_adjoint.cpp::OptimalEvasiveConvergesWithStepHalving (+ py_glue/tests/test_binomial_homing_design.py::TestBinomialConvergence) — dt-halving 0.02/0.01/0.005 shrinks the change + converges to 82.8 (GAP-4 closure)
+    notes: |
+      Closes the Ch.6 modeling gap "no fifth-order adjoint — only single-lag".
+      One backward-time adjoint run yields the step/ramp/parabolic normalized
+      miss curves for ALL flight times. optimal_evasive_miss(N') reproduces the
+      published bang-bang induced-miss coefficients (82.8/97.8/124.6 = 2·Σ|lobe
+      extrema| of the step miss-sensitivity curve; the lobe count grows with N').
+
+      Truth-source honesty (Conflict #2 fix, 2026-05-30): the immediate anchor is
+      Zarchan's published curves (Rule #19 — see declared_error_budget_pct). The
+      conceptual physical truth is a 6-DOF Monte-Carlo with these SAME time-
+      varying / optimal maneuvers, which is NOT wired — the production run uses a
+      CONSTANT maneuver (see production_target_maneuver_constant, scheduled
+      J-R7.CH6-TARGET-MANEUVER). So for the time-varying / optimal-evasive miss
+      this tool studies, the production 6-DOF run is NOT a higher-fidelity
+      reference — it is itself optimistic. advisory_only.
+
+  - id: binomial_homing_engagement
+    approx_source: core_cpp/include/jihad/design/binomial_homing_engagement.hpp::engagement_miss
+    truth_source: "Zarchan's published saturation / radome / parasitic figures (Rule #19 figure-read). The production 6-DOF run models acceleration saturation (accel_cmd_max) but does NOT model radome refraction or the turning-rate parasitic loop (no production consumer — design-only) and uses a CONSTANT maneuver, so there is NO wired higher-fidelity truth for the radome / parasitic / time-varying-maneuver miss this tool studies (see production_target_maneuver_constant)."
+    declared_error_budget_pct: 5  # saturation table reproduced within ±5% of the published figure
+    integrator: RK2 (Heun) forward-time engagement of the order-5 binomial loop (8 states)
+    applicable_regimes:
+      - fifth-order binomial loop with acceleration saturation (n_CLIM/n_T ratio)
+      - radome slope R + turning-rate time constant T_a parasitic feedback
+      - target maneuver policies: step / barrel-roll / Vertical-S
+    consumers:
+      - core_cpp/tests/test_binomial_homing_engagement.cpp (verification)
+      - py_glue/tests/test_binomial_homing_design.py (pybind consumer + regression)
+      - tools/binomial_homing_design_runner.py (CLI consumer)
+      - py_glue/bindings/jihad_py_module.cpp (m13_py.design.engagement_miss / turning_rate_time_constant_*)
+    decision_class: advisory_only
+    parity_test: core_cpp/tests/test_binomial_homing_engagement.cpp (saturation 18.9/31.1/58.1/112; radome T_a=10 unstable; TVC T_a≈10.8; Vertical-S ≈ optimal)
+    convergence_test: core_cpp/tests/test_binomial_homing_engagement.cpp::SaturationMissConvergesWithStepHalving (+ py_glue/tests/test_binomial_homing_design.py::TestBinomialConvergence) — dt-halving shrinks the change + converges to 58.1 ft (GAP-4 closure)
+    notes: |
+      Closes the Ch.6 modeling gaps: acceleration saturation (n_CLIM/n_T → miss),
+      radome refraction (slope R) + turning-rate time constant T_a parasitic
+      stability (T_a=10 s ⇒ unstable), the thrust-vector-control T_a = W·V_M/(T·g)
+      relation (≈10.8 s for the worked exoatmospheric example), and the practical
+      barrel-roll / Vertical-S evasive maneuvers (Vertical-S worse, approaching
+      the 82.8 optimal).
+
+      Truth-source honesty (Conflict #2 fix, 2026-05-30): the production 6-DOF run
+      models acceleration saturation (accel_cmd_max) but does NOT model radome
+      refraction or the turning-rate parasitic loop (no production consumer —
+      design-only), and it uses a CONSTANT target maneuver (see
+      production_target_maneuver_constant, scheduled J-R7.CH6-TARGET-MANEUVER).
+      So for the radome / parasitic / time-varying-maneuver miss this tool
+      studies there is NO wired higher-fidelity truth today — the production
+      6-DOF run is NOT authoritative for those phenomena. advisory_only.
+
+  # ── Production homing-run target maneuver model (Ch.6 fidelity contract) ─────
+  # Registered 2026-05-30 (Ch.6 deep-audit, Conflict #1). UNLIKE the design tools
+  # above, this is the PRODUCTION /api/runs model whose output (intercept_hit +
+  # miss_distance KPI) reaches the operator directly. It is registered here to
+  # make the OPTIMISM EXPLICIT (Rule #34/#36): the run models the target maneuver
+  # as a CONSTANT, frozen-direction acceleration — Zarchan's Ch.5 *step*
+  # disturbance, the LEAST-stressing evasive class — while the binomial design
+  # tools above (and Ch.6) show time-varying / optimal / practical maneuvers
+  # induce far more miss. A "hit" against this profile is an UPPER bound on real
+  # capability, not proof against an evasive target.
+  - id: production_target_maneuver_constant
+    approx_source: web/src/lib/missionTarget.ts::maneuverAccelNed → core_cpp/include/jihad/gnc/types.hpp::target_state_at
+    truth_source: core_cpp/src/sim/simulator.cpp::step. The Ch.6 PRACTICAL evasive maneuvers (barrel-roll / Vertical-S) are now WIRED into the production run (J-R7.CH6.1) — they ARE modelled, not optimistic. The only remaining unmodelled maneuvers (ramp / parabolic / optimal roll-reversal) are design-only by Ch.6 classification (analysis disturbances; the optimal one needs a-priori t_go — "unrealistic"); their worst-case bound stays available via design_only binomial_homing_adjoint::optimal_evasive_miss
+    declared_error_budget_pct: null  # MODEL-CLASS gap (only for the `constant` profile now); the optimistic bias is maneuver/geometry-dependent (no single %); see notes
+    integrator: constant kinematics (pos += v·t + ½·a·t²) OR closed-form barrel-roll / Vertical-S integrals (target_state_at)
+    applicable_regimes:
+      - moving target, `constant` profile = single constant lateral maneuver, fixed turn direction (Zarchan Ch.5 step disturbance) — the only OPTIMISTIC case left
+      - moving target, `weave` (barrel-roll A·sin ωt) / `vertical_s` (square wave) profiles — Ch.6 practical evasive maneuvers, now MODELLED end-to-end
+    consumers:
+      - web/src/views/stage2/Page25TargetDetails.vue (commanded maneuver input + Evasive-profile picker + kind-aware caveat)
+      - web/src/lib/missionTarget.ts (maneuver_kind + maneuver_freq_rad_s → target_pose)
+      - core_cpp/include/jihad/gnc/types.hpp::target_state_at (closed-form weave / Vertical-S shaping)
+      - web/src/stores/useSimStore.ts (intercept_hit / miss_distance_m KPI)
+      - py_glue/m13_py/server/app.py (RunResponse.miss CPA vs success_radius_m hit gate)
+    decision_class: advisory_only
+    parity_test: core_cpp/tests/test_closed_loop_cpa_miss.cpp::EvasiveManeuverKindChangesClosestApproach (weave ≠ constant CPA, same amplitude) + core_cpp/tests/test_gnc_guidance.cpp::TargetStateAt.{Weave,VerticalS}MatchesClosedForm
+    convergence_test: null  # closed-form integrals — no dt-convergence question
+    convergence_test_waiver: |
+      No dt-halving fixture exists because there is no dt to halve — the
+      target_state_at function evaluates CLOSED-FORM kinematic / shaping
+      integrals at a query time: constant (pos = pos0 + v·t + ½·a·t²),
+      barrel-roll weave (A·sin ωt with closed-form pos/vel/accel), and
+      Vertical-S (square-wave with analytic switching points). The named
+      parity_test verifies these closed-form evaluations match the analytic
+      reference values exactly. The contract gate trips contract #7 because
+      the `integrator:` string starts with "constant" (not "none"), but the
+      semantic is identical to an algebraic `integrator: none (...)` entry —
+      no integration step is taken. Waiver added (J-R7.CH1.B / Wave 3,
+      2026-06-02) — convergence_test field remains null per the rationale above.
+    notes: |
+      Ch.6 Conflict #1 (deep-audit 2026-05-30). PHYSICS LAYER CLOSED in J-R7.CH6.1:
+      the two Ch.6 PRACTICAL evasive maneuvers — barrel-roll (weave, A·sin ωt) and
+      Vertical-S (square wave, always max-g) — are now wired UI → wire → C++
+      `target_state_at` (closed-form, deterministic) and reach the CPA + guidance +
+      seeker. Selecting them gives a worst-case (realizable) evaluation; the
+      `info` advisory is suppressed for these kinds.
+
+      The `constant` (Ch.5 step) profile REMAINS an optimistic bound (the simplest
+      evasive class), so the run still discloses it:
+        - Page 2.5 Evasive-profile picker defaults to "Constant (step)" + a caveat
+          suggests switching to barrel-roll / Vertical-S for a worst-case run.
+        - _warnings.py::collect_target_maneuver_fidelity_warnings emits the `info`
+          advisory (rule-34-target-maneuver-constant) ONLY for the constant kind.
+
+      Remaining design-only (Ch.6-correct, NOT a production gap): ramp / parabolic
+      (analysis disturbances for the adjoint design curves) + optimal roll-reversal
+      (needs a-priori t_go — Ch.6 calls it "unrealistic"). Worst-case bound:
+      optimal_evasive_miss → 82.8/97.8/124.6·T²·n_T for N'=3/4/5.
+
+  # ── Zarchan Ch.2/Ch.6 PN preview (zero-lag miss estimate) ──────────────────
+  # Registered 2026-05-30 (Risk #3 — Ch.6 SYSTEM ORDER). The PN what-if row in the
+  # Live Lab Guidance Analysis panel shows a CLOSED-FORM ZERO-LAG miss estimate that
+  # reaches the operator (Rule #34), so it carries a contract: it is a one-sided
+  # LOWER bound — Ch.6 shows a zero/single-lag model under-estimates the maneuver-induced miss.
+  - id: pn_preview_zero_lag_miss
+    approx_source: py_glue/m13_py/server/controls_preview.py::preview_pn (miss_distance_pred_m)
+    truth_source: "Closed-loop 6-DOF run CPA (the actual flight miss); the realistic multi-lag / worst-case miss is also surfaced by binomial_homing_adjoint via the Acceleration Saturation tab. This zero-lag closed-form is a one-sided LOWER bound (Zarchan Ch.6 SYSTEM ORDER)."
+    declared_error_budget_pct: null  # one-sided LOWER bound (zero guidance lag) — Ch.6 says the real miss is larger, not a symmetric ±%
+    integrator: none (closed-form Vc·λ̇·t_go²/(N−1), zero-lag impulsive-heading-error miss)
+    applicable_regimes:
+      - Live Lab Guidance Analysis what-if tuning aid; instantaneous geometry, zero guidance lag
+    consumers:
+      - web/src/components/gnc/guidance-analysis/PnSegmentView.vue (what-if row — labeled zero-lag estimate, Rule #34; replaced the retired /guidance-dashboard PnGainSlider 2026-07-12)
+    decision_class: advisory_only
+    parity_test: null
+    convergence_test: null
+    notes: |
+      Ch.6 SYSTEM ORDER (Risk #3). The PN preview miss is a closed-form ZERO-LAG
+      estimate — no seeker / filter / autopilot / actuator lag — so it is the most
+      optimistic of all the miss surfaces. The UI labels it "est. · zero-lag lower
+      bound" + a tooltip pointing to the Acceleration Saturation tab for the
+      realistic fifth-order worst-case. Tuning aid only; the closed-loop 6-DOF run
+      is the authoritative flight miss.
+
+  # ── Wing lift (finite lifting-surface estimate) ────────────────────────────
+  # Registered 2026-06-02 (J-WING; historical context: PENDING_PLAN.md::J-WING).
+  # The Stage-1 wing-authoring panel shows a live CN_α / area / AR / MAC preview
+  # from the
+  # finite-wing (Helmbold/Polhamus) estimate — an operator-facing surface, so it
+  # carries an EstimateBadge (Rule #34) and this contract. The lift also reaches
+  # the run (synthetic + catalog CN grid); the full 6-DOF run / CFD is the truth.
+  - id: wing_lift
+    approx_source: core_cpp/src/design/wing_lift.cpp::wing_contribution (+ TS mirror web/src/lib/wingLift.ts)
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full 6-DOF aero) — and ultimately CFD / wind-tunnel wing lift (cruise-aero-fidelity)
+    declared_error_budget_pct: 20
+    integrator: none (closed-form Helmbold/Polhamus finite-wing slope + Prandtl-Glauert)
+    applicable_regimes:
+      - subsonic..transonic cruise band (Mach < ~0.95), small angle of attack
+      - fixed trapezoidal lifting surface (cruise / anti-ship missile wing)
+    consumers:
+      - web/src/views/stage1/Page12Frame.vue (wing CN_α / area / AR / MAC live preview)
+      - web/src/composers/draftToDesignSpec.ts (wing → DesignSpec for static margin)
+      - py_glue/m13_py/server/presets.py (_synthetic_aero / _aero_from_grid CN+CA injection)
+      - core_cpp/src/design/static_margin.cpp (wing_contribution CP coupling — Rule #18)
+    decision_class: advisory_only
+    parity_test: "core_cpp/tests/test_wing_lift.cpp (Helmbold/Polhamus CSV anchor ±2% + Jones/Prandtl asymptotic limits) + web/src/lib/__tests__/wingLift.spec.ts (TS mirror parity to the same frozen baseline)"
+    convergence_test: null  # closed-form (no dt / integrator)
+    notes: |
+      Tier-A finite-wing lift estimate (Anderson Helmbold Eq. 5.70 + Polhamus
+      NACA TN 1862 swept-wing form + Prandtl-Glauert), anchored to those
+      published equations (Rule #19, anchored in core_cpp/tests/test_wing_lift.cpp —
+      design_only, so not in the flight-only baselines/ registry). Valid
+      in the subsonic cruise band the winged anti-ship / cruise missiles fly;
+      supersonic is a documented rough extrapolation. NOT CFD — the flight-
+      fidelity wing lift (Tier B, CFD / wind tunnel) stays in
+      MOCK_DEBT::cruise-aero-fidelity + wing-lift-tier-a-estimate. The Stage-1
+      preview uses the TS mirror (web/src/lib/wingLift.ts) because the deployed
+      WASM predates the wing model + no emcc to rebuild here
+      (MOCK_DEBT::wing-lift-wasm-rebuild); the mirror is parity-tested against
+      the SAME frozen baseline as the C++. The lift reaches the run via the
+      Python CN/CA grid injection (Rule #16, pybind SSOT). The 6-DOF run is
+      authoritative; the wing preview drives no gate (advisory_only).
+
+  # ─── J-GS Gain Scheduling Campaign (J-GS.2.7 founding seed) ─────────────
+  # The bilinear interpolation IS the approximation — the runtime scheduler
+  # interpolates the gain K(M, h) between the 4 bracketing anchors in the
+  # rocket's gain_table.bin, rather than re-solving the design (DARE for
+  # LQR, pole-placement for three-loop, LQG/LTR for H∞) at every query
+  # point. Each entry registers the contract: truth_source = pointwise
+  # design at the queried (M, h); declared budget; consumers; parity test.
+  #
+  # All three scheduler source files (.cpp + .hpp) landed in parallel
+  # J-GS Phase 1 ahead of this Phase 2.7 documentation seed, so the gate's
+  # approx_source file-existence check passes today. The parity_test files
+  # exist (BilinearVsPointwise stubs); the BilinearVsPointwise assertions
+  # are themselves staged for J-GS.6.1.
+
+  - id: bilinear_gain_interp_lqr
+    approx_source: core_cpp/src/gnc/lqr_scheduler_2d.cpp::LqrScheduler2D::gain_at
+    truth_source: |
+      Pointwise DARE solve at the queried (Mach, altitude) — i.e. running
+      controls_design.design_lqr at the exact query point instead of
+      interpolating between the four bracketing anchors. The pointwise
+      DARE is offline-only (CATEGORY: design_only — Rule #6) and never
+      ships in the flight binary; the scheduler is the runtime proxy.
+    declared_error_budget_pct: 5   # at default 5x4 grid; tightens with finer grids
+    integrator: none (bilinear interpolation on the 4 bracketing anchors)
+    applicable_regimes:
+      - Mach × altitude axes inside the design grid (no extrapolation; edges clamp)
+      - The DARE Riccati solution K(M, h) varies SMOOTHLY over the cell
+        (typical for LQR with continuous Q/R weights and aero changing
+        less than ~30% per Mach 0.5)
+    consumers:
+      - core_cpp/src/gnc/lqr_controller.cpp (LqrController::compute when scheduled)
+      - py_glue/m13_py/server/gnc_factories.py::build_autopilot_backend("lqr")
+      - web/src/views/stage3/Page34bGainSchedule.vue (heatmap shows the interpolated K — planned J-GS.3.4)
+    decision_class: decision_ok_after_parity
+    parity_test: core_cpp/tests/test_lqr_scheduler_2d.cpp (BilinearVsPointwise — assertions staged for J-GS.6.1)
+    convergence_test: null   # not dt-based; the grid-refinement test is the equivalent
+    notes: |
+      Bilinear interp on a smoothly-varying gain surface is the standard
+      textbook gain-scheduling pattern (Stevens & Lewis, "Aircraft Control
+      and Simulation" Ch.6 — see BASELINE_REGISTRY::
+      lqr_gain_schedule_envelope; source: Stevens-Lewis Ch.6). The Lipschitz CI gate
+      (planned J-GS.2.5) bounds the maximum per-cell variation; combined
+      with the ≤ 5% budget, the interpolated gain stays within the closed-
+      loop stability margins of the bracketing DARE solutions.
+
+      Higher-resolution grids (e.g. 10×8 instead of 5×4) trade off CI
+      compute time vs interpolation error — the campaign harness
+      (planned J-GS.4.x) selects grid density per archetype.
+
+  - id: bilinear_gain_interp_three_loop
+    approx_source: core_cpp/src/gnc/three_loop_scheduler.cpp::ThreeLoopScheduler::params_at
+    truth_source: |
+      Pointwise three-loop pole-placement design at the queried
+      (Mach, altitude) — running controls_design.design_three_loop at
+      the exact query point.
+    declared_error_budget_pct: 5
+    integrator: none (bilinear interpolation on the 4 bracketing anchors)
+    applicable_regimes:
+      - Mach × altitude axes inside the design grid (no extrapolation)
+      - Pole-placement gains (K_a, K_q, K_d, K_roll) vary smoothly with
+        q̄ · M_α · M_δ across the envelope
+    consumers:
+      - core_cpp/src/gnc/three_loop_autopilot.cpp::ThreeLoopAutopilot::compute (when scheduled)
+      - py_glue/m13_py/server/gnc_factories.py::build_autopilot_backend("three-loop")
+      - web/src/views/stage3/Page34bGainSchedule.vue (planned J-GS.3.4)
+    decision_class: decision_ok_after_parity
+    parity_test: core_cpp/tests/test_three_loop_scheduler.cpp (BilinearVsPointwise — assertions staged for J-GS.6.1)
+    convergence_test: null
+    notes: |
+      The three-loop gains are scalar (K_a / K_q / K_d / K_roll), so
+      bilinear interp reduces to a scalar weighted average per gain.
+      Smaller cell error than LQR (no matrix conditioning concerns).
+      Same Lipschitz CI gate guards the per-cell variation.
+
+  - id: scheduler-air-data-isa
+    approx_source: |
+      core_cpp/include/jihad/gnc/scheduler_air_data.hpp::derive_scheduler_air_data
+      (Mach: ISA layered lapse + isothermal-stratosphere floor,
+       T(h) = max(216.65, 288.15 − 0.0065·h), c(h) = sqrt(γ·R·T);
+       q_dynamic_pa: simplified barometric ρ(h) = 1.225·exp(−max(h,0)/8500),
+       q = ½·ρ·|nav.vel_ned|²).
+    truth_source: |
+      ``jihad::AtmosphereModel::get_properties(h)`` — the same table-based
+      atmosphere the physics simulator uses (US Standard 1976 tables for
+      ``isa_standard`` + 5 NRLMSISE-00 profiles under
+      ``web/public/data/atmosphere_profiles/``). Rule #101 target: both
+      the runtime consumer (in-sim + on-hardware) and the offline design
+      tool derive their (ρ, a, q̄) from a **single** sealed profile
+      table indexed by altitude — the pending migration is J-ATM-UNIFY
+      Phases 2-4 (NavState gains an ``air_data`` block, the choke-point
+      becomes a one-liner, and the design tool reads from the same
+      lookup).
+    declared_error_budget_pct: 5
+    integrator: "none (pure floating-point: sqrt for c, exp for rho, one multiply-add for q)"
+    applicable_regimes:
+      - Consumed by all scheduled controllers via the single
+        ``derive_scheduler_air_data`` choke point (LQR-2D, three-loop,
+        H∞, q-normalised-three-loop, plus the allocator + boost-alt-hold
+        guidance which route through the same helper — Rule #23 reuse).
+      - >
+        Speed-of-sound branch ``c(h)``: US-76 layered lapse + 216.65 K
+        isothermal floor matches the run-loop's table within ~1 % on c
+        (≤ 0.02 Mach offset at Mach 2) across [0, 30 km]. Acceptable
+        as-is for the migration; the honest gap is on density.
+      - >
+        Density branch ``ρ(h) = ρ0·exp(−h/H)``, H = 8500 m: the
+        exponential scale-height model DIVERGES from the US-76 layered
+        ρ above ~8 km; deviation exceeds 30 % above 20 km (measured
+        table in ``notes``). The wider envelope catalog rockets
+        (SM6 / Patriot / X43 / Iskander) fly through this band and
+        their gain-schedule anchors currently inherit exp via
+        ``controls_design._isa_density`` — the same formula on both
+        sides of the design/runtime boundary, so the error cancels at
+        the anchors but leaves systematic error at off-anchor query
+        points.
+      - >
+        Design-tool mirror: ``controls_design.py::_isa_density``,
+        ``tools/dare_offline_runner.py``, ``tools/sdre_design.py``,
+        ``tools/build_gain_schedule.py``, and
+        ``propulsion_preview.py`` all replicate the same ``exp(−h/8500)``
+        + ``340 m/s`` speed-of-sound. Round-trip parity holds only
+        because the formula is byte-identical on both sides (Rule #14);
+        accuracy vs the physics-side atmosphere table is NOT guaranteed.
+      - >
+        Deprecation-lane advisory (INDEPENDENT exp copy):
+        ``core_cpp/src/gnc/scheduler_deprecation.cpp::schedule_envelope_recommends_q_normalisation``
+        replicates the same ``exp(−h/8500)`` + ``340 m/s`` to compute the
+        ``q_max/q_min > 5×`` envelope-width verdict. The J-ATM-UNIFY.4.7
+        fast-check KEPT it on exp (no migration): the verdict is a boolean
+        advisory, not a flight quantity, and the error cannot flip the 5×
+        decision at the wide envelopes it screens — any envelope reaching
+        ≥ ~14 km has ``exp(−h/8500)`` density-ratio ≥ 5 alone, so
+        ``q_max/q_min ≫ 5`` under BOTH exp and the sealed table (10-120× for
+        cruise / SAM / SRBM / HGV). The only reachable flip is a contrived
+        narrow ≤ 5 km envelope within ~4 % of the threshold; migrating a
+        pure-scalar deprecation-lane advisory to the Eigen-bearing
+        AtmosphereModel would cost ARM/WASM portability (Rule #21) for zero
+        verdict change. Declared regime lives in
+        ``scheduler_deprecation.{hpp,cpp}``.
+    consumers:
+      - core_cpp/src/gnc/lqr_scheduler_2d.cpp::LqrScheduler2D::params_at (via ThreeLoopAutopilot / LQR autopilots — see gnc_factories.py backend chain)
+      - core_cpp/src/gnc/three_loop_scheduler.cpp::ThreeLoopScheduler::params_at (via ThreeLoopAutopilot::compute)
+      - core_cpp/src/gnc/hinf_scheduler.cpp::HinfScheduler::params_at (via HInfController::compute)
+      - core_cpp/include/jihad/gnc/q_normalised_three_loop_scheduler.hpp::QNormalisedThreeLoopScheduler::params_at (via ThreeLoopAutopilot when q-normalised schedule is active)
+      - core_cpp/src/gnc/allocation.cpp::FinAllocator::estimate_q_dyn (consumer of the choke point — NOT an independent exp copy; see J-ATM-UNIFY §0.2 review 2026-07-13)
+      - core_cpp/src/gnc/guidance.cpp (boost-alt-hold branch — consumer of the choke point)
+      - "Runner: core_cpp/src/sim/closed_loop_runner.cpp::tick derives SchedulerAirData per-tick and forwards to the scheduled controllers via derive_scheduler_air_data(nav, autothrottle_alt_offset_m)."
+    decision_class: decision_ok_after_parity
+    parity_test: |
+      py_glue/tests/test_q_normalised_acceptance_parity.py (per-rocket
+      round-trip: design-time ``q_design = 0.5·ρ_isa(h)·(M·340)²`` at
+      each anchor matches runtime ``q_dynamic_pa`` from the same formula
+      bit-exactly — Rule #20).
+      PLUS (J-ATM-UNIFY.6, 2026-07-14, Rule #109 graduation):
+      py_glue/tests/test_atmosphere_controller_influence_e2e.py — the
+      run-level positive control: tick-0 ``q_dynamic_pa_used`` from the
+      trace matches the hand-computed ``½·ρ_csv(h₀)·v₀²`` oracle
+      (CSV-interpolated profile density) within 3 %, the provenance
+      stamp is ``ProfileDensityGroundSpeed`` on every sample, and a
+      profile change (isa_standard → midlat_summer_solarmax) shifts q̄
+      AND the fin commands (Rule #99 influence materialisation).
+    convergence_test: null  # closed-form algebra (sqrt + exp); no dt to halve.
+    contract_waiver: |
+      ``convergence_test: null`` waiver — pure closed-form algebra with
+      no integrator, iteration, or dt. The per-anchor round-trip parity
+      test IS the convergence proof for an algebraic identity. Same
+      reasoning as the sibling ``bilinear_gain_interp_*`` entries.
+    notes: |
+      **Corrected regime (J-ATM-UNIFY.0 audit 2026-07-13, Rule #72)**:
+      the earlier "~5 % in [0, 30 km]" claim (which appeared here and in
+      the header docstring of ``scheduler_air_data.hpp``) is FALSE
+      above ~15 km. MEASURED density error
+      (``|ρ_exp − ρ_US76| / ρ_US76``, reproducible by hand from the
+      formulas in §0.3 of
+      ``PLANS/ATMOSPHERE_CONTROL_UNIFICATION/00_ATMOSPHERE_CONTROL_UNIFICATION_PLAN.md``):
+
+           h        ρ_US76    ρ_exp    error
+          ────────  ──────    ──────   ──────────────
+           0 km      1.2250   1.2250    0.0 %
+           2.5 km    0.9569   0.9129   −4.6 %
+           5 km      0.7361   0.6803   −7.6 %
+          11 km      0.3639   0.3358   −7.7 %
+          ~13 km     0.2655   0.2654   ~0.0 %  (sign flip)
+          15 km      0.1937   0.2098   +8.3 %
+          20 km      0.0880   0.1165  +32.3 %
+          30 km      0.0180   0.0359  +99.4 %
+
+      Reading:
+        * Below ~13 km, exp UNDER-estimates ρ (exp is monotonically
+          decreasing while US-76 tracks a step-lapse profile that stays
+          higher).
+        * Above ~13 km, exp OVER-estimates ρ (the US-76 model transitions
+          to an isothermal + inverse-power profile that drops faster
+          than a single exponential).
+        * "Sign flip near 13 km" is a Rule #34 gotcha: the previous
+          docstring in ``scheduler_air_data.hpp`` said "under-estimates
+          above 15 km" in one line and "over-estimates ρ" in the next —
+          both cannot be true; the correct reading is OVER-estimates
+          above ~13 km, and the header has been corrected in
+          J-ATM-UNIFY.0.
+
+      Impact on the scheduled controllers (Rule #17): a 31 % density
+      error at 20 km translates linearly into a 31 % ``q_dynamic_pa``
+      error at that altitude, which the q-normalised scheduler recovers
+      as a 31 % ``K_*`` error at off-anchor query points. This is
+      inside the bilinear interp's own ~10-20 % per-cell budget for
+      typical 5×5 grids in the 0-15 km band, but exceeds it above
+      20 km — the wider envelope rockets (SM6 / Patriot / X43 /
+      Iskander) route through this regime.
+
+      **Migration path (Rule #34 remove-path)**: J-ATM-UNIFY (this
+      plan) Phases 2-4 close this entry by:
+        * Phase 1 — NavState gains an ``air_data`` block populated by
+          the runner from the same table the physics uses.
+        * Phase 3 — ``derive_scheduler_air_data`` becomes a one-liner
+          reading ``nav.air_data``; exp stays only as a ``valid=false``
+          fallback for callers outside the runner (bit-exact, Rule #20).
+        * Phase 4 — ``controls_design.py::_isa_density`` and the 4
+          sibling tools migrate to a shared Python lookup
+          (``atmosphere_lookup.py``) reading the same sealed profile.
+          ``q_design`` at every anchor then matches ``q_dynamic_pa`` at
+          runtime from a single source of truth (Rule #108).
+      Tracked under
+      ``MOCK_DEBT::scheduler-air-data-isa-approximation-pending`` which
+      now points to this plan as the remove-path.
+
+      Founded 2026-07-13 by J-ATM-UNIFY.0 governance closure — this
+      entry is the belated registration promised by
+      ``scheduler_air_data.hpp`` line 79-83 and by MOCK_DEBT line
+      18345-18353 since J-GS.QNORM.D (2026-06-02).
+
+      **FINAL STATE (J-ATM-UNIFY.6 closure, 2026-07-14)**: the
+      migration landed. ``derive_scheduler_air_data`` now reads
+      ``nav.air_data`` (populated per-tick by the runner from the SAME
+      AtmosphereModel table the physics flies — ``fill_air_data_``
+      default ON) whenever ``air_data_block_usable()`` holds; this
+      exp/ISA formula survives ONLY as (a) the ``valid=false`` fallback
+      for callers outside the runner (bit-exact legacy, Rule #20),
+      (b) the design-only ballistic estimator (own registry entry), and
+      (c) the scheduler_deprecation advisory (declared in-file, 4.7
+      fast-check). The MOCK_DEBT sibling is CLOSED; the high-envelope
+      before/after campaign measured 0 verdict flips and a 263 m
+      min_range improvement on iskander_lite (the SRBM crossing the
+      +32 %@20 km band). The remaining honest gap on q̄ is
+      wind-blindness — see ``no-pitot-ground-speed-qbar``.
+
+  - id: no-pitot-ground-speed-qbar
+    approx_source: |
+      core_cpp/src/sim/simulator.cpp::Simulator::air_data_flight_estimate
+      (q̂ = ½·ρ_table(h)·|v_ground|² — density from the sealed
+      AtmosphereModel profile table at nav altitude, speed from the
+      GROUND-relative velocity because no catalog vehicle carries a
+      pitot/air-data probe. Provenance stamped as
+      ``AirDataSource::ProfileDensityGroundSpeed`` in NavState.air_data
+      and surfaced per-tick in the GNC trace ``air_data_source`` field.)
+    truth_source: |
+      True flight dynamic pressure q̄ = ½·ρ·|v_air|² with
+      v_air = v_ground − v_wind — computable inside the simulator
+      (which knows the profile wind columns) but NOT producible by the
+      declared flight sensor set (Rule #101: the sim must not feed the
+      controllers a quantity the hardware cannot measure). The
+      ``AirDataSource::SensedAirData`` ordinal (4) is reserved for a
+      future pitot-equipped vehicle.
+    declared_error_budget_pct: null
+    integrator: "none (closed-form: one table lookup + one multiply-add)"
+    applicable_regimes:
+      - >
+        All scheduler/allocator/boost-alt-hold consumers of
+        ``derive_scheduler_air_data`` on every catalog vehicle (none
+        carries a pitot). Relative q̄ error ≈ 2·|v_wind|/|v_ground|:
+        with MSIS profile winds up to ~30 m/s this is < 6 % above
+        Mach 1, 6-30 % in the low-speed (< 300 m/s) bands. The budget
+        is declared ``null`` because the error is wind-realisation
+        dependent, not a fixed model constant — MC wind dispersion is
+        the robustness instrument, not a scalar budget.
+    consumers:
+      - core_cpp/src/sim/closed_loop_runner.cpp (fill site — populates nav_buf_.air_data each tick when fill_air_data_ is ON)
+      - core_cpp/include/jihad/gnc/scheduler_air_data.hpp::derive_scheduler_air_data (fast path consumes the block for ALL scheduled controllers + FinAllocator + boost-alt-hold guidance)
+    decision_class: decision_ok_after_parity
+    parity_test: |
+      py_glue/tests/test_atmosphere_controller_influence_e2e.py — pins
+      that the consumed q̄ equals ½·ρ_profile(h)·|v_ground|² (the
+      DECLARED approximation, within 3 % of the CSV oracle at tick 0)
+      and that the provenance stamp is ProfileDensityGroundSpeed. The
+      wind-blindness itself has no parity test by construction — it is
+      the declared gap between approx and truth, exercised by MC wind
+      dispersion campaigns.
+    convergence_test: null  # closed-form lookup; no dt to halve.
+    contract_waiver: |
+      ``convergence_test: null`` + ``declared_error_budget_pct: null``
+      waiver — the approximation is a HARDWARE-LIMIT declaration
+      (Rule #101), not a numerical scheme. The error magnitude is a
+      function of the wind realisation (0 % in calm air, ~2·|v_wind|/|v|
+      otherwise); a scalar budget would be dishonest. MC wind-dispersion
+      campaigns are the robustness gate. Sibling debt record:
+      ``MOCK_DEBT.yaml::wind-blind-qbar-no-pitot`` (permanent —
+      closes only when a pitot-equipped vehicle enters the catalog).
+    notes: |
+      Registered by J-ATM-UNIFY.6 (2026-07-14) as promised by the
+      Phase 0 D3 decision and the
+      ``scheduler-air-data-isa-approximation-pending`` closure. The
+      software path for a sensed q̄ is already complete: a pitot-backed
+      driver populating ``AirDataState`` with
+      ``source = SensedAirData`` flows through the identical choke
+      point with zero controller changes.
+
+  - id: q_normalised_three_loop_isa
+    approx_source: |
+      core_cpp/include/jihad/gnc/q_normalised_three_loop_scheduler.hpp
+      (runtime bilinear-on-k_star + divide-by-q recovery)
+      + core_cpp/include/jihad/gnc/scheduler_air_data.hpp::derive_scheduler_air_data
+      (q_dynamic_pa derivation from nav: q = 0.5 * rho_isa(alt) * |vel_ned|^2)
+      + py_glue/m13_py/server/controls_design.py::design_three_loop_schedule_q_normalised
+      (offline Phase B post-process — multiply ALL FOUR pole-placement gains by
+      q_design = 0.5 * rho_isa(alt) * (mach * 340)^2 at each anchor, floor 1.0 Pa)
+    truth_source: |
+      The classical three-loop scheduler ``jihad::gnc::ThreeLoopScheduler``
+      querying ``K_a / K_q / K_d / K_roll`` directly from anchors designed by
+      ``controls_design.design_three_loop_schedule`` at the same (mach,
+      altitude). At any single (mach, altitude_m, q_dynamic_pa) point where
+      ``q_runtime == q_design`` (the ISA exponential evaluated at the same
+      altitude with the same V = mach * 340), the q-normalised path reproduces
+      the classical effective gain bit-exactly via ``K_star / q_runtime ==
+      K_classical`` — pinned by ``test_q_normalised_acceptance_parity.py``
+      across 10 migrated rockets, every successful anchor, ``math.isclose
+      rel_tol=1e-9`` (Rule #20 bit-exact). The classical pole-placement gain
+      is the authoritative reference because the q-normalised wrapper REUSES
+      ``design_three_loop_schedule`` for the synthesis math (Rule #23) — the
+      ``k_*_star`` factors are derived analytically by the q-multiplication
+      post-process, no new design choice.
+    declared_error_budget_pct: 5
+    integrator: "none (closed-form algebra: K_effective = k_star / max(q_dynamic_pa, 1 Pa))"
+    applicable_regimes:
+      - Three-loop autopilot, cruise / SAM / SRBM / HGV envelopes (q variation > 5x, the deprecation threshold of the classical scheduler — see DEPRECATIONS.yaml::three-loop-scheduler-classical-for-wide-envelope)
+      - Low-troposphere altitude band [0, ~8 km] where the ISA exponential rho(h) = 1.225 * exp(-h/8500) tracks the US Standard 1976 layered model within < 5% (superseded by J-ATM-UNIFY.0 audit 2026-07-13 — the older "[0, 30 km] within ~5%" claim was FALSE and is corrected here; see the "Approximation budget breakdown" in ``notes`` for the per-altitude measured error and the J-ATM-UNIFY.4 migration path off exp entirely)
+      - Migrated catalog rockets (J-GS.QNORM.E, 2026-06-02): tomahawk_lite + lrasm_lite + storm_shadow_lite + asmp_lite (cruise), spice_lite (glide bomb classified A1 but operationally cruise-class), sm6_lite + sm2_lite + patriot_lite (SAM), iskander_lite (SRBM), x43_lite (HGV waverider)
+    consumers:
+      - core_cpp/src/gnc/three_loop_autopilot.cpp::ThreeLoopAutopilot::compute (consumes the scheduler via set_schedule_q_normalised when a q-normalised schedule is active — Phase D)
+      - py_glue/m13_py/server/controls_design.py::design_three_loop_schedule_q_normalised (offline Phase B design wrapper)
+      - tools/build_gain_schedule.py (CLI: --controller three-loop --q-normalised writes the JTLQ binary alongside the JSON sidecar)
+      - web/public/data/rocket_models/{tomahawk,lrasm,storm_shadow,spice,asmp,sm6,sm2,patriot,iskander,x43}_lite/gain_table.{json,bin} (the 10 migrated catalog rockets — each carries controller_kind == "three-loop-q-normalised" in recommended_gnc.control_gain_table)
+      - tools/check_gain_table_lipschitz.py (recognises the new controller_kind and routes through the classical k_* Lipschitz formula — see test_lipschitz_rates_on_effective_K_are_preserved)
+    decision_class: decision_ok_after_parity
+    parity_test: "py_glue/tests/test_q_normalised_acceptance_parity.py (J-GS.QNORM.E — 30 tests, 10 rockets x 3 contracts each: round-trip K_star/q_design == K_classical bit-exact + classical k_* fields preserved + deterministic re-run)"
+    convergence_test: null  # closed-form algebra (single divide); no dt to halve.
+    contract_waiver: |
+      `convergence_test: null` waiver — the q-normalisation post-process is
+      pure closed-form scalar algebra (`k_star = K * max(q_design, 1 Pa)`
+      at design time; `K_eff = k_star / max(q_runtime, 1 Pa)` at runtime).
+      There is no integrator, no iteration, no dt. The parity test pins
+      bit-exact equivalence to the classical pole-placement gain at every
+      anchor — that IS the convergence proof for an algebraic identity.
+      A dt-halving fixture would only test floating-point associativity
+      (which the FP determinism flags already pin — Rule #20). This
+      mirrors the `integrator: none (...)` contract-#7 exemption used by
+      the other `bilinear_gain_interp_*` entries.
+    notes: |
+      The q-normalised scheduler stores q-INVARIANT gain factors (k_a*,
+      k_q*, k_d*, k_roll*) per anchor where ``k_*_star = K_* * q_design``
+      and ``q_design = 0.5 * rho_isa(altitude) * (mach * 340)^2`` is the
+      dynamic pressure at the anchor's design point. At runtime the C++
+      ``QNormalisedThreeLoopScheduler::params_at`` divides ALL FOUR
+      factors by ``max(q_dynamic_pa, 1 Pa)`` to recover the effective
+      ``(K_a, K_q, K_d, K_roll)`` — round-trip property pinned by
+      ``core_cpp/tests/test_q_normalised_three_loop_scheduler.cpp::
+      ParamsAtRecoversAnchorWhenQMatches`` (Phase A POC) and the per-rocket
+      ``test_q_normalised_acceptance_parity.py`` (Phase E, this entry's
+      ``parity_test``).
+
+      Approximation budget breakdown (J-ATM-UNIFY.0 audit 2026-07-13 —
+      supersedes the earlier "~5% in [0, 30 km]" claim, which was FALSE
+      above ~15 km):
+        - ISA exponential density (ρ = 1.225·exp(−h/8500)) vs US Standard
+          1976 layered model, MEASURED per altitude:
+            *  0 km:      0.0 % (both equal)
+            *  2.5 km:  −4.6 % (exp under-estimates)
+            *  5 km:    −6.4 %
+            * 11 km:    −7.7 % (worst under-estimate)
+            * 13 km:    ~0 %   (sign flip)
+            * 15 km:    +7.8 % (exp OVER-estimates)
+            * 20 km:   +31 %
+            * 30 km:   +95 %
+          Valid regime for < 5 % error: **[0, ~8 km] ONLY** (sea-level →
+          low troposphere). Above ~8 km the model is not adequate for a
+          "~5%" contract; the wider envelope users (SM6 / Patriot / X43 /
+          Iskander) currently rely on the bilinear interp's own budget to
+          absorb this. The final remediation is J-ATM-UNIFY (Phases 3-4):
+          migrating both the runtime derivation and the offline design
+          wrapper to the sealed atmosphere profile the physics uses.
+        - q_runtime computation from nav (rho(alt) * |vel_ned|^2): ~1-2%
+          additional drift between sampled altitude/velocity and the
+          design-point ISA values (negligible compared to the model error).
+        - Bilinear interp on k_*_star: SMOOTHER per-cell rate than
+          bilinear on K_* directly (the q amplification factors out
+          smoothly), giving an equal or tighter local error than the
+          classical scheduler.
+        - Combined budget: dominated by the density model above ~8 km.
+          The per-anchor round-trip parity contract (`k_star / q_design ==
+          K_classical`) is still bit-exact by construction (Rule #20) —
+          the "budget" here is the drift between design-time `q_design`
+          and runtime `q_dynamic_pa` at OFF-anchor query points, both
+          computed with the same (flawed) exp formula so it cancels at
+          the anchor and grows off-anchor with altitude.
+
+      Why migrate (operational benefit — separate from the per-anchor
+      parity claim this contract pins):
+        The classical three-loop scheduler stores scalar gains that
+        scale with dynamic pressure q. Cruise / SAM / SRBM / HGV
+        envelopes see q vary 30-120x between adjacent anchors, so the
+        classical K_* surface has sharp inter-cell slopes; the
+        LIPSCHITZ_BOUNDS.yaml per-archetype bounds were CALIBRATED to
+        accommodate this drift (J-GS.VERIFY.F4, 2026-06-02). The
+        q-normalised storage moves the gain variation into the closed-
+        form ``/ q_runtime`` divide, leaving the stored ``k_*_star``
+        surface itself a smooth function of (mach, altitude) — the
+        between-anchor RUNTIME-effective K is the bilinear-interpolated
+        k_*_star divided by the smooth q_runtime field, producing a
+        smoother runtime gain trajectory than bilinear-interpolated K_*
+        directly. (At the anchor points themselves, both representations
+        produce identical effective K — confirmed empirically by
+        ``test_lipschitz_rates_on_effective_K_are_preserved`` across all
+        10 rockets — so the anchor-to-anchor Lipschitz gate cannot
+        observe the smoothness benefit; it lives between anchors.)
+
+      The classical scheduler stays VALID for A1_tactical airframes
+      (q variation ~2x, ATGM/short-range AAM), where the q-normalisation
+      adds runtime overhead with no smoothing benefit. The deprecation
+      is archetype-SCOPED (Rule #24): cruise/SAM/SRBM/HGV use
+      q-normalised, A1_tactical keeps classical — see
+      ``DEPRECATIONS.yaml::three-loop-scheduler-classical-for-wide-envelope``
+      (kind: scheduler_usage, removed_in_release: never).
+
+      Founded 2026-06-02 by J-GS.QNORM.E migration of 10 rockets from
+      classical three-loop to q-normalised three-loop. Each migrated
+      rocket's ``gain_table.json`` records ``controller_kind:
+      "three-loop-q-normalised"`` so the consumer chain (autopilot +
+      ``check_gain_table_lipschitz.py`` + ``check_gain_table_parity.py``)
+      routes correctly. The migration preserved the classical ``k_*``
+      fields alongside the new ``k_*_star`` ones (Rule #38 — both
+      representations survive), enabling the per-anchor parity contract
+      this entry pins.
+
+  - id: bilinear_gain_interp_hinf
+    approx_source: core_cpp/src/gnc/hinf_scheduler.cpp::HinfScheduler::params_at
+    truth_source: |
+      Pointwise LQG/LTR design at the queried (Mach, altitude) — running
+      controls_design.design_hinf at the exact query point.
+    declared_error_budget_pct: 10   # wider budget — LTI realisation interp is approximate
+    integrator: none (bilinear interpolation on the 4 bracketing anchors — element-wise on A_K, B_K, C_K, D_K)
+    applicable_regimes:
+      - Mach × altitude axes inside the design grid (no extrapolation)
+      - Adjacent anchors share similar pole/zero structure (small cells)
+    consumers:
+      - core_cpp/src/gnc/h_infinity_controller.cpp::HInfController::compute (when scheduled)
+      - py_glue/m13_py/server/gnc_factories.py::build_autopilot_backend("h-infinity")
+      - web/src/views/stage3/Page34bGainSchedule.vue (planned J-GS.3.4)
+    decision_class: decision_ok_after_parity
+    parity_test: core_cpp/tests/test_hinf_scheduler.cpp (BilinearVsPointwise — assertions staged for J-GS.6.1)
+    convergence_test: null
+    notes: |
+      IMPORTANT (Rule #34 honesty + Rule #38): bilinear interpolation on
+      an LTI controller realisation (A_K, B_K, C_K, D_K) does NOT preserve
+      closed-loop stability margins in general — adjacent anchors may have
+      different pole structure, and element-wise blending can produce
+      intermediate dynamics that violate H∞ design assumptions. This is
+      the reason for the wider 10% error budget vs LQR/three-loop's 5%.
+
+      Mitigations baked into the contract:
+        - Wider declared error budget (10%, vs 5% for LQR/three-loop)
+        - Lipschitz CI gate enforces small cell-to-cell variation
+        - Grid resolution recommended ≥ 6×5 for H∞ (smaller cells than LQR)
+        - At runtime, clamping to the bracketing anchor pair bounds the
+          deviation
+
+      A future v2 may switch to balanced realization interpolation or LPV
+      controller synthesis. Deferred to
+      MOCK_DEBT::hinf-scheduler-lti-interp-fidelity (planned entry — not
+      created in J-GS.2.7 per the documentation-only scope).
+
+  # ── J-R7.CH1.AUDIT-RETRY (2026-06-02) — 4 iterative solvers found by manual ──
+  # audit + registered per Rule #34. Wave 2 + Wave 3 subagents silent-failed;
+  # the parent agent performed the manual shell audit + 4 entries below.
+  # Each is iterative (not ODE), so contract #7 fires; the convergence_test
+  # field points to the iteration-bound / monotonic-cost / bit-parity proof
+  # that is the iterative analog of dt-halving for an ODE solver.
+  #
+  # AUDIT CORRECTION (Rule #15 + #38 honesty): the original audit table
+  # claimed `core_cpp/src/nav/mhe.cpp` had "NO dedicated test" — this was
+  # wrong. The test file is named `core_cpp/tests/test_nav_mhe.cpp` (not
+  # `test_mhe.cpp`) and carries 6 tests including Mhe.Convergence_
+  # GradientNormDecreases. The MHE entry below uses those real tests;
+  # no `mhe-parity-test-missing` MOCK_DEBT entry is added (would be a
+  # symptomatic fix per Rule #15 — the gap was in the audit grep pattern,
+  # not in the test coverage).
+
+  - id: factor_graph_smoother_gauss_newton
+    approx_source: core_cpp/src/gnc/factor_graph_smoother.cpp::FactorGraphSmoother::optimize
+    truth_source: |
+      The analytic minimum of 0.5·rᵀ·Ω·r over the joint keyframe state
+      vector. For LINEAR sub-problems (prior-only / pure-GPS / pure-baro)
+      the analytic minimum is closed-form and Gauss-Newton converges in a
+      single accepted step — the parity test pins this. Reference
+      algorithms: Dellaert & Kaess "Factor Graphs for Robot Perception"
+      (2017) + Forster et al. "On-Manifold Preintegration on the Manifold"
+      (TRO 2017).
+    declared_error_budget_pct: 1
+    integrator: |
+      Gauss-Newton iterative least-squares with Levenberg-Marquardt damping.
+      Per-iteration: linearise the factor graph into normal equations
+      H·δx = -b, solve with sparse Cholesky (Eigen SimplicialLDLT), apply
+      update. Bounded by max_iterations=10 default + ‖δx‖ < convergence_tol=
+      1e-6 termination + LM lambda back-off on Cholesky info != Success
+      (lambda *= lambda_factor=10, retry — guarantees finite termination
+      on ill-conditioned graphs).
+    applicable_regimes:
+      - post-flight batch reanalysis (offline, NOT in the live flight tick)
+      - non-singular factor topology (≥ one prior anchors gauge freedom)
+      - 15-state INS keyframes (pos, vel, att_err, accel_bias, gyro_bias)
+      - GPS / baro / IMU-preintegration / constant-velocity factors
+    consumers:
+      - py_glue/bindings/jihad_py_module.cpp::FactorGraphSmoother (pybind exposure — Python tools + post-flight reanalysis consume the smoother)
+    decision_class: decision_ok_after_parity
+    parity_test: |
+      core_cpp/tests/test_factor_graph_smoother.cpp::FactorGraphSmoother.PriorOnlyConvergesToPrior — single-prior linear problem; Gauss-Newton hits the analytic minimum within 1e-3 on a non-trivial 3-DOF state in one accepted step; the strongest closed-form anchor for the LS sub-problem. Sibling proofs — GpsFactorPullsPositionToward (LS-anchored solution), BaroFactorPullsAltitudeNotPositionX (Jacobian offset regression for SR-NAV-FG-002), CombinedGpsBaroPullsAllThreeAxes (multi-factor agreement), ConflictingGpsAndBaroCompromiseOnAltitude (weighted-LS Pareto compromise).
+    convergence_test: |
+      core_cpp/tests/test_factor_graph_smoother.cpp::FactorGraphSmoother.OptimizeTerminatesWithinMaxIterations — iteration counter bounded by max_iterations=5 in the test; the LM lambda back-off path is the deterministic-termination guarantee. Sibling — ConvergedCostIsFiniteAndNonNegative (cost ≥ 0 + finite on convergence — Lyapunov-style witness that LM never worsens the residual on a valid step).
+    notes: |
+      Post-flight batch smoother — not in the live flight loop. Runs offline
+      against logged IMU+GPS+baro to produce optimal trajectory estimates
+      for reanalysis vs the online EKF15/22. CATEGORY: flight_optional.
+
+      The integrator string is "Gauss-Newton ... iterative" (not ODE) so
+      contract #7 fires; convergence_test points to the iteration-count
+      bound proof — the iterative analog of dt-halving for a fixed-step
+      Gauss-Newton solver. The LM damping back-off (lambda *= lambda_factor
+      on solver failure) guarantees finite termination even on
+      ill-conditioned graphs (verified by KeyframeMarginalCovStaysFinite).
+
+      Rule #20 (Determinism): no RNG, no wall clock; bit-exact across
+      invocations on identical factor inputs.
+      Rule #26 (Real-time bounded): N/A — runs offline; allocation
+      allowed (Eigen sparse triplet build).
+
+  - id: nonlinear_mpc_controller_scp
+    approx_source: core_cpp/src/gnc/nonlinear_mpc_controller.cpp::NonlinearMpcController::compute
+    truth_source: |
+      For the unconstrained linear-dynamics regime the SCP optimum
+      collapses to the analytic LQR feedback u = -K·x (textbook —
+      Rawlings, Mayne & Diehl "Model Predictive Control" Ch.8 + Bemporad
+      et al. "Customized Real-Time Interior-Point Methods" 2017 + Mao,
+      Szmuk & Açıkmeşe "Successive Convexification" AIAA 2016). The LQR
+      analytic solution is the higher-fidelity reference the parity test
+      pins on 3 representative initial states.
+    declared_error_budget_pct: 5
+    integrator: |
+      Sequential Convex Programming (SCP) — per-tick iterative loop:
+      (1) linearise nonlinear dynamics around current trajectory via the
+      caller-supplied DynamicsLinearizer, (2) solve the linearised QP
+      sub-problem (Riccati backward pass for unconstrained + saturation
+      clamp + LDLT linear solve), (3) trust-region clip ‖Δu‖ ≤
+      trust_region per axis, (4) warm-start across ticks. Bounded by
+      max_scp_iters=3 default + ‖Δu‖ < scp_tol=1e-3 termination.
+    applicable_regimes:
+      - attitude inner loop (default nx=6 = [att_err(3), omega(3)], nu=3 = [moment_body(3)])
+      - nonlinear dynamics linearizable around current trajectory (caller-supplied DynamicsLinearizer; default = double integrator)
+      - tactical horizon (default 15 steps × 0.01 s = 0.15 s look-ahead)
+      - small-to-moderate attitude errors (the SCP collapses to LQR for the unconstrained linear case the parity test verifies)
+    consumers:
+      - core_cpp/include/jihad/gnc/accel_to_attitude_autopilot.hpp (cascade autopilot wraps the inner-loop controllers including nonlinear-mpc)
+      - core_cpp/include/jihad/design/acceptance_metrics.hpp (acceptance_generic harness covers nonlinear-mpc as one of 6 controllers — pid-cascade/lqr/h-infinity/sliding-mode/linear-mpc/nonlinear-mpc — per the comment block on line 209)
+      - py_glue/m13_py/server/acceptance.py (compute_acceptance_report invokes the controller via the inner-loop attitude branch — see line 249 "nonlinear-mpc (attitude+rate inner loops) → attitude step")
+      - py_glue/bindings/jihad_py_module.cpp::NonlinearMpcController (pybind exposure for Python tools + design studio)
+    decision_class: decision_ok_after_parity
+    parity_test: |
+      core_cpp/tests/test_nonlinear_mpc_controller.cpp::NonlinearMpcController.UnconstrainedMatchesLqrOnHorizonLimit — SCP ≈ -K·x within ‖·‖ < 5e-2 on 3 representative initial states when horizon→long (30) + trust_region→wide (1e3) + Q/R matched to LQR cost; the canonical SCP-collapses-to-LQR-in-the-unconstrained-linear-limit witness, the strongest closed-form ground-truth anchor for an SCP solver. Siblings — UnconstrainedQuatCommandMatchesLqr (same witness on the q_cmd path; pins the J-R7.6.4 sign-convention fix), CostDecreasesUnderUnsaturatedFeedback (Lyapunov rate-energy proof).
+    convergence_test: |
+      core_cpp/tests/test_nonlinear_mpc_controller.cpp::NonlinearMpcController.WarmStartDoesNotIncreaseIters — iteration count bounded across ticks; proves the warm-start path does not regress; SCP iteration is bounded by max_scp_iters + scp_tol. Siblings — TrustRegionClampsInputChange (per-iter ‖Δu‖ ≤ trust_region — bounds per-iteration change), CostDecreasesUnderUnsaturatedFeedback (Lyapunov-style witness that ‖ω₁‖ < ‖ω₀‖ under the SCP-computed moment on the same plant — per-iteration descent of the SCP loop, iterative analog of dt-halving for the SCP solver).
+    notes: |
+      Sequential Convex Programming MPC for rocket attitude. Avoids the
+      CasADi/IPOPT dependency by reusing the LinearMpcController QP
+      structure inside an outer SCP linearisation loop. CATEGORY:
+      flight_optional.
+
+      The integrator string is "Sequential Convex Programming"
+      (iterative QP, not ODE) so contract #7 fires; convergence_test
+      points to the iteration-count bound + Lyapunov-style cost-decrease
+      witnesses — the iterative analog of dt-halving for an SCP solver.
+      The trust_region clamp + warm_start path together bound WCET to
+      max_scp_iters × (linearise + QP solve) per tick.
+
+      Rule #12 (Adversarial): NaN q_cmd handled by quat_error_axis helper
+      (NMPC.RejectsNaNQuatCommand). 175° large-angle q_cmd stays finite
+      (LargeAngleQuatCommandIsFinite). Rule #20 (Determinism):
+      deterministic across invocations. Rule #26 (Real-time bounded):
+      stack-allocated, no heap on tick, max_scp_iters caps WCET.
+
+  - id: mhe_iterative_projected_gradient
+    approx_source: core_cpp/src/nav/mhe.cpp::Mhe::estimate
+    truth_source: |
+      The analytic minimum of the horizon objective
+        J_k = w_prior   · ‖x_k - x_k_prior‖²
+            + w_process · ‖x_k - f(x_{k-1})‖²
+            + w_meas    · ‖z_k_gps - H·x_k‖²
+      subject to feasibility box bounds on pos/vel/omega/accel.
+      Operationally, the Ekf15 prior (the `set_prior_source` API pulls
+      priors from an Ekf15 instance) AND the EstimatorChain arbitration
+      cross-checking MHE vs EKF15 + IMM on every tick form the
+      higher-fidelity reference for short horizons.
+    declared_error_budget_pct: 5
+    integrator: |
+      Iterative projected-gradient descent over the horizon window —
+      bounded by max_iterations=20 default + ‖∇J‖∞ < gradient_tol=1e-6
+      termination + constant gradient_step=0.01 + per-step feasibility
+      projection onto MhePhysicalBounds box (max_position_dev,
+      max_velocity, max_angular_rate, max_accel). No external QP
+      solver, deterministic WCET, bounded heap (initial deque resize
+      only — header contract mhe.hpp:24-27).
+    applicable_regimes:
+      - position+velocity smoother over fixed horizon (default 10 nodes)
+      - attitude passthrough from Ekf15 prior (simplified MHE — full 17-state nonlinear MHE out of scope per mhe.hpp:29-31, would require SQP/IPOPT incompatible with embedded WCET)
+      - prior pulled from Ekf15 via set_prior_source (Ekf15 is the prior source the chain expects)
+      - BOOST flight phase (EstimatorChain assigns MHE first-priority during powered ascent — estimator_chain.py:151 BOOST_PRIORITY = ("mhe", "imm", "ekf"))
+    consumers:
+      - py_glue/m13_py/server/nav.py::mhe_estimate (POST /api/nav/mhe/estimate endpoint — one-shot MHE smoothing over a supplied sample sequence)
+      - py_glue/m13_py/server/estimator_chain.py::EstimatorChain (BOOST-phase arbitration: ekf/mhe/imm priority chain; chain.mhe is a live Mhe instance arbitrated on every tick)
+      - py_glue/bindings/jihad_py_module.cpp::jihad::nav::Mhe (pybind exposure)
+    decision_class: decision_ok_after_parity
+    parity_test: |
+      core_cpp/tests/test_nav_mhe.cpp::Mhe.BoostPhase_GpsPullsLatestTowardMeasurement — BOOST-phase scenario; 5 nodes with high w_measurement=100 pull the latest pos toward GPS at +20 m NED; verifies the projected-gradient solver finds the GPS-anchored solution within the prior×measurement weight trade-off, the strongest live anchor in the suite. Sibling parity proofs — StationaryBootstrap_EmptyHorizonReturnsPrior (bootstrap fidelity — empty horizon returns the prior bit-exact), ColdStart_NoPriorSourceStillRuns (Rule #12 adversarial — no-prior path is finite), HorizonTrim_KeepsExactlyHorizonLengthNodes (ring-buffer parity), FeasibilityProjection_ClampsVelocityUnderBounds (box-projection clamp parity).
+    convergence_test: |
+      core_cpp/tests/test_nav_mhe.cpp::Mhe.Convergence_GradientNormDecreases — last_iterations > 0 AND ≤ max_iterations=50 in the test; proves the projected-gradient loop terminates within its iteration bound and the diagnostic counter is wired; iterative-LS analog of dt-halving for a fixed-step projected-gradient solver.
+    notes: |
+      Simplified MHE (pos/vel smoother with attitude passthrough from
+      prior) for embedded-grade real-time use. The full 17-state nonlinear
+      MHE would require SQP/IPOPT which is incompatible with the WCET
+      bound — the header comment in mhe.hpp:29-31 records this scope
+      decision explicitly. CATEGORY: flight_optional.
+
+      AUDIT CORRECTION (Rule #15): the J-R7.CH1.AUDIT-RETRY parent-agent
+      audit table claimed this file had "NO dedicated test". That was a
+      grep-pattern error — the test file is `test_nav_mhe.cpp` (not
+      `test_mhe.cpp`), and it carries 6 tests including the
+      Convergence_GradientNormDecreases test wired above. The parity +
+      convergence proofs are REAL; no `mhe-parity-test-missing` MOCK_DEBT
+      entry is added (would be Rule #15 band-aid — the gap was in the
+      audit grep, not the test coverage). A future session may extend
+      coverage with an offline-MATLAB MHE comparison fixture, but that
+      is enhancement work, not debt.
+
+      The integrator string is "Iterative projected-gradient descent"
+      (not ODE) so contract #7 fires; convergence_test points to the
+      gradient-norm decrease + iteration-count bound proof — the
+      iterative analog of dt-halving for a fixed-step projected-gradient
+      solver.
+
+      The MHE participates in EstimatorChain arbitration alongside
+      Ekf15 and Imm (estimator_chain.py:151 BOOST_PRIORITY =
+      ("mhe", "imm", "ekf"), COAST_PRIORITY = ("imm", "mhe", "ekf")).
+      The chain provides operational cross-checking against EKF15 on
+      every tick — a real downstream parity surface beyond the unit
+      tests.
+
+      Rule #12 (Adversarial): ColdStart_NoPriorSourceStillRuns test
+      verifies the solver returns finite output with no prior set;
+      FeasibilityProjection clamps velocity to box bounds on
+      out-of-bounds GPS measurements. Rule #20 (Determinism):
+      gradient_step constant, no RNG, no wall clock. Rule #26
+      (Real-time bounded): bounded horizon length (default 10 nodes),
+      bounded inner iterations (default 20), no heap allocation beyond
+      initial deque resize — per the header contract.
+
+  - id: geodesy_bowring_vincenty
+    approx_source: core_cpp/src/math/geodesy.cpp::ecef_to_lla (Bowring 1976) + ::geodesic_distance (Vincenty 1975)
+    truth_source: |
+      Bowring (1976) "Transformation from spatial to geographical
+      coordinates" (Survey Review 23:181, 323-327) — iterative
+      fixed-point on geodetic latitude with closed-form first iterate
+      and tol=1e-12 rad termination; converges in 2-3 iterations for
+      terrestrial positions. Vincenty (1975) "Direct and inverse
+      solutions of geodesics on the ellipsoid with application of nested
+      equations" (Survey Review 23:176, 88-93) — iterative fixed-point
+      on λ with tol=1e-12 rad termination + 100-iter ceiling + haversine
+      fallback for near-antipodal points. Both are 50-year-published
+      references with documented numerical convergence properties; the
+      legacy Python EarthModel
+      (6DOF_v4_pure/dynamics/equations_of_motion.py) is the golden
+      bit-parity reference the test suite pins against.
+    declared_error_budget_pct: null
+    integrator: |
+      Iterative Bowring fixed-point on geodetic latitude (ecef_to_lla,
+      max_iter=10 default + tol=1e-12 rad termination — converges in
+      2-3 iterations for terrestrial positions; |cos_lat| > 1e-10 branch
+      handles pole degeneracy) + iterative Vincenty fixed-point on λ
+      (geodesic_distance, max 100 iters + tol=1e-12 rad on |λ - λ_prev|
+      termination + haversine fallback when sin_sigma < 1e-12 OR after
+      100 iters without convergence).
+    applicable_regimes:
+      - terrestrial positions (altitudes ~ -500..+1e6 m above WGS-84 ellipsoid)
+      - all latitudes/longitudes (Bowring handles the pole degeneracy via |cos_lat| > 1e-10 branch, falls back to z-projection form near the pole)
+      - all geodesic pairs except exact antipodes (Vincenty falls back to haversine ~1e-5 relative when sin_sigma < 1e-12 OR after 100 iters without convergence)
+    consumers:
+      - core_cpp/src/dynamics/earth_model.cpp (full 6-DOF earth model — gravity + Coriolis + transport rate consumer; THIS is the per-tick ecef_to_lla caller in the plant hot path)
+      - core_cpp/src/math/gravity.cpp (Somigliana + J2 + J2-J3-J4 normal-gravity formulas all need geodetic lat from ecef_to_lla)
+      - core_cpp/src/nav/alignment.cpp (initial alignment uses launch-site ecef_to_lla for coordinate setup)
+      - core_cpp/src/nav/wmm.cpp (WMM magnetic model takes geodetic lat input)
+      - py_glue/bindings/jihad_py_module.cpp::mgeo (pybind exposure — Python tools/scripts consume lla_to_ecef / ecef_to_lla / geodesic_distance / haversine_distance / rot_ecef_to_ned / earth_rotation_rate_ned / transport_rate_ned)
+      # NOTE (Rule #108, F2 fix): the 4 navigation filters
+      # (ekf15/ekf22/ukf15/ckf15) are NOT ecef_to_lla consumers. They do NOT
+      # do per-tick gravity-model lookup — gravity is a STATIC vector anchored
+      # to the plant's launch-site gravity (cfg.gravity_ned, single-sourced by
+      # the run factory via resolve_launch_site_gravity_ned). Earth-rate
+      # compensation likewise uses a STATIC config latitude
+      # (cfg.latitude_for_earth_rate) fed into a closed-form omega_e_ned, not a
+      # per-tick geodetic conversion. The earlier claim that "each filter calls
+      # ecef_to_lla per IMU tick for gravity model lookup" was false and has
+      # been removed.
+    decision_class: decision_ok_after_parity
+    parity_test: |
+      core_cpp/tests/test_geodesy.cpp::Geodesy.EcefToLla_TightULP — Bowring iterates converge bit-exact to the legacy Python EarthModel reference within 8 ULP on lat and 16 ULP on alt (sub-femtometer for terrestrial altitudes). PLUS core_cpp/tests/test_geodesy.cpp::Geodesy.GeodesicDistance_TightULP — Vincenty converges to the legacy reference within 32 ULP on the surface distance, sub-micrometer over thousand-kilometer baselines. Combined bit-parity proof is the strongest ground truth available — these algorithms have 50 years of published literature + the EarthModel reference + Rule #20 determinism flags (-fno-fast-math + -ffp-contract=off) align the arithmetic byte-for-byte.
+    convergence_test: |
+      core_cpp/tests/test_geodesy.cpp::Geodesy.EcefToLla_TightULP + Geodesy.GeodesicDistance_TightULP — the iteration is bounded by tol=1e-12 + max_iter=10/100 with haversine fallback for non-convergence; the ULP-tight bit-parity at these tolerances IS the convergence proof — iterative root-finding analog of dt-halving where the iteration converges to a fixed point whose error vs the analytic ground truth is bounded by the named tolerance, and the ULP test confirms that bound holds bit-exact. Loosening either tol or max_iter would force the ULP gate to fail.
+    notes: |
+      flight_essential — Bowring iterative ECEF→LLA and Vincenty iterative
+      geodesic distance are in the live navigation/plant hot path. The
+      per-tick ecef_to_lla caller is the 6-DOF plant earth model
+      (earth_model.cpp) for gravity + Coriolis + transport rate; the
+      Somigliana/J2 normal-gravity formulas (gravity.cpp) and initial
+      alignment (alignment.cpp) + WMM (wmm.cpp) consume it as well. The
+      pybind binding exposes them to Python tools.
+
+      (Rule #108, F2 fix) The 4 navigation FILTERS do NOT call ecef_to_lla
+      per tick: gravity is a static launch-site-anchored vector
+      (cfg.gravity_ned) and Earth-rate compensation uses a static config
+      latitude — see the consumers-list note above.
+
+      declared_error_budget_pct: null — both algorithms are root-finding
+      iterative methods with named tolerances (1e-12 rad), and the parity
+      test pins bit-exact agreement with the legacy Python EarthModel
+      reference within sub-femtometer (16 ULP on altitude) and
+      sub-micrometer (32 ULP on geodesic distance) bounds. A single "%"
+      budget would understate the precision; the ULP-tight ground truth
+      in test_geodesy.cpp is the operative budget. The contract gate
+      allows null with a documented reason in notes (per Rule #34
+      one-sided / model-class clause).
+
+      The header docstring (geodesy.cpp:4-8) records the bit-exact parity
+      strategy: "same order of arithmetic operations as Python EarthModel"
+      + "compile flags -fno-fast-math -ffp-contract=off enforced via
+      CMake" — these are the Rule #20 determinism guards that make the
+      ULP-tight parity reproducible across host + ARM + WASM (the R2
+      4-axis contract).
+
+      The integrator string is "Iterative ... fixed-point" (not ODE) so
+      contract #7 fires; convergence_test points to the same bit-parity
+      tests because for iterative root-finding the iteration "step" is
+      the tolerance + iteration cap, and the parity test passing at the
+      named ULP tolerance proves they are fine enough. Loosening either
+      tol or max_iter would force the ULP gate to fail — the gate IS
+      the convergence proof.
+
+      Rule #12 (Adversarial): the pole degeneracy branch (|cos_lat| >
+      1e-10) handles axis-near positions; Vincenty antipode degeneracy
+      (sin_sigma < 1e-12) falls back to haversine (Rule #13 fail-loud)
+      rather than NaN propagation; non-convergence after 100 Vincenty
+      iters also falls back to haversine with a bounded ~1e-5 relative
+      error.
+
+  # ─── F2 fix (Rule #108) — navigation-filter static launch-site gravity ─
+  - id: nav-filter-static-launch-site-gravity
+    approx_source: |
+      core_cpp/src/nav/{ekf15,ekf22,ukf15,ckf15}.cpp — the strapdown
+      mechanization uses a STATIC gravity vector cfg.gravity_ned in
+      acc_ned = R * acc_b + cfg.gravity_ned. Before the F2 fix that
+      vector was a hardcoded flat (0,0,9.80665). After the fix it is
+      anchored ONCE to the plant's launch-site gravity (single-sourced
+      via py_glue/m13_py/server/presets.py::resolve_launch_site_gravity_ned
+      → EarthModel.compute_gravity at the launch LLA), then held constant
+      for the whole run. The residual is that it does NOT track the
+      altitude-dependent decrease of gravity during flight.
+    truth_source: |
+      core_cpp/src/math/gravity.cpp::compute_gravity (Somigliana/J2/J2-J3-J4)
+      evaluated by the plant (earth_model.cpp) at the vehicle's ACTUAL
+      per-tick position. Exposed to Python as
+      jihad_py.EarthModel(origin_lla).compute_gravity(pos_ned, 1.0, model).
+      The launch-site anchoring makes filter gravity == plant gravity
+      EXACTLY at t=0 (altitude 0); the residual grows with altitude as
+      g(h) = g0·(Re/(Re+h))².
+    declared_error_budget_pct: 1.0
+    integrator: none (static gravity vector, no ODE — one-time launch-site lookup then constant)
+    applicable_regimes:
+      - "tactical launch-to-apogee altitude band [0, 30 km]: inverse-square gravity reduction g(h)/g0 = (Re/(Re+h))² gives 0.31% at 10 km, 0.63% at 20 km, 0.94% at 30 km — bounded by the 1.0% budget"
+      - "latitude bias at launch: EXACTLY zero (filter anchored to plant launch-site gravity, Rule #108 single-source) — this is the component F2 fixed"
+      - "escape: for exo-atmospheric / high-apogee (>30 km) profiles the residual exceeds budget and per-tick gravity tracking would be required — declared out-of-regime, tracked in MOCK_DEBT::nav-filter-altitude-gravity-not-tracked"
+    consumers:
+      - core_cpp/src/nav/ekf15.cpp (acc_ned = R*acc_b + cfg.gravity_ned)
+      - core_cpp/src/nav/ekf22.cpp (same strapdown mechanization)
+      - core_cpp/src/nav/ukf15.cpp (same)
+      - core_cpp/src/nav/ckf15.cpp (same)
+    decision_class: advisory_only
+    parity_test: |
+      py_glue/tests/test_nav_gravity_single_source.py::test_resolve_matches_plant_earth_model
+      — the launch-site anchoring value the filter receives is bit-parity
+      equal (np.array_equal) to the plant EarthModel gravity at the same
+      LLA, across equator/mid-latitude/pole. This proves the t=0 (altitude 0)
+      residual is EXACTLY zero (Rule #108 single-source).
+    convergence_test: null
+    budget_validation_test: |
+      py_glue/tests/test_nav_gravity_single_source.py::test_altitude_residual_within_budget
+      — measures |g_static_launch − g_plant(h)| / g_plant(h) over the
+      declared [0, 30 km] regime against the repo-callable EarthModel
+      truth and asserts max ≤ declared_error_budget_pct (Rule #109).
+    notes: |
+      F2 fix (Rule #108, LAUNCH-SITE ANCHORING). Before the fix the four
+      filters flew flat 9.80665 while the plant flew latitude-dependent
+      Somigliana gravity (9.7803 equator … 9.8322 pole) → a systematic
+      ±0.27% specific-force bias silently absorbed as accelerometer bias,
+      UNDECLARED. The fix anchors filter gravity to the plant's own
+      launch-site gravity, single-sourced through the run factory, so the
+      latitude component is now zero by construction (bit-exact at t=0)
+      and defaults bit-identical when no launch latitude is authored
+      (constant model → (0,0,9.80665), Rule #20). The remaining
+      altitude-during-flight residual is small (≤0.94% at 30 km, and it
+      is observable → corrected by GPS/baro fusion in the closed loop),
+      bounded by the 1.0% budget, and DECLARED here (was silent). Full
+      per-tick gravity tracking is deferred (see MOCK_DEBT entry).
+
+  # ─── F2 declaration (Rule #108) — guidance constant gravity magnitude ──
+  - id: guidance-constant-gravity-magnitude
+    approx_source: |
+      core_cpp/src/gnc/guidance.cpp:1230 + core_cpp/include/jihad/gnc/optimal_pn_guidance.hpp:84
+      — the guidance laws use a hardcoded gravity_magnitude = 9.80665
+      m/s² for the gravity-compensation term of the acceleration command,
+      independent of launch latitude or altitude.
+    truth_source: |
+      core_cpp/src/math/gravity.cpp::compute_gravity magnitude at the
+      vehicle position (same EarthModel the plant flies). Max deviation
+      of the constant from truth: ±0.27% (latitude, Somigliana) plus up
+      to ~0.94% (altitude to 30 km) = ~1.2% worst-case combined.
+    declared_error_budget_pct: 1.2
+    integrator: none (scalar constant, no ODE)
+    applicable_regimes:
+      - "all closed-loop guided flight: the gravity term is a feed-forward compensation inside a PN/optimal-PN law with position/velocity feedback; a ~1% error in the compensation magnitude produces a bounded steady-state command bias that the outer loop rejects"
+      - "escape: open-loop / passthrough flight has no feedback to reject the bias — but passthrough guidance issues zero acceleration command so the gravity term is unused (not a consumer)"
+    consumers:
+      - core_cpp/src/gnc/guidance.cpp (gravity-compensation term of accel command)
+      - core_cpp/include/jihad/gnc/optimal_pn_guidance.hpp (optimal-PN gravity term)
+    decision_class: advisory_only
+    parity_test: null
+    convergence_test: null
+    notes: |
+      F2 scope decision (Rule #108 + Rule #15 no-scope-creep). The F2 fix
+      wired the plant→FILTER gravity single-source. The guidance
+      gravity_magnitude constant was deliberately NOT wired: it is a
+      feed-forward term inside a feedback law, so a ≤1.2% error yields a
+      negligible, observable, rejected command bias (the outer PN loop
+      drives miss-distance regardless of a small gravity-comp offset).
+      Expanding the fix to guidance would add wire surface for no
+      measurable accuracy gain. This entry DECLARES the constant (was
+      silent) so the choice is auditable, not hidden. If a future
+      exo-atmospheric or ultra-long-range profile makes the term
+      significant, wire it from resolve_launch_site_gravity_ned the same
+      way the filters were wired.
+
+  # ─── J-R7.CH2.SATURATION-PREVIEW — Zarchan Ch.2 PN headroom advisory ─────
+  - id: pn_saturation_preview
+    approx_source: core_cpp/include/jihad/design/pn_saturation.hpp::compute_pn_saturation
+    truth_source: |
+      6-DOF closed-loop run (core_cpp/src/sim/simulator.cpp + the
+      ClosedLoopRunner tick body). The run is the authoritative source for
+      both the actual command profile (saturated by PNConfig::accel_cmd_max
+      at every tick) AND the consequence in the acceptance metrics
+      (overshoot / settling / SS-error all degrade once the command
+      saturates — see APPROXIMATION_REGISTRY::acceptance_three_loop). This
+      helper is the pre-run advisory + the post-run linearized-bound
+      cross-check; both surfaces carry the EstimateBadge.
+    declared_error_budget_pct: null
+    integrator: none (closed-form Zarchan Ch.2 peak-magnitude formulas)
+    applicable_regimes:
+      - PN / APN closed-loop homing laws (N' ≥ 2, the Zarchan formula domain)
+      - constant target maneuver perpendicular to V_T (Ch.2 idealization;
+        the Page 4.5 cross-check tolerates a 5 % cushion above the bound to
+        absorb the actuator-dynamics overshoot Ch.2 does not model)
+    consumers:
+      - web/src/views/stage3/Page33Guidance.vue (pre-run PN headroom badge)
+      - web/src/views/stage4/Page45Review.vue (post-run measured vs Zarchan bound cross-check)
+      - web/src/composables/usePnSaturationHint.ts (shared composable)
+      - web/src/api/pnSaturation.ts (TS client)
+      - py_glue/m13_py/server/design_tools.py::pn_saturation_preview (POST /api/design/pn-saturation-preview)
+    decision_class: advisory_only
+    parity_test: "core_cpp/tests/test_pn_saturation.cpp::PnSaturation.CrossFormula_MatchesEngagement2DScalarHelpers — direct head-to-head against `pn_heading_error_accel` + `pn_maneuver_accel` (the closed forms engagement_2d.hpp:115-142 already uses and the Ch.2 baseline pn_engagement_2d.csv is built on top of). Rule #23 cross-formula parity — passing within 1e-9 over the (HE, n_T, N') sweep."
+    convergence_test: null
+    convergence_test_waiver: |
+      The advisory evaluates two closed-form algebraic expressions
+      (V_M·HE·N'/t_F at t = 0 and N'/(N'−2)·n_T at t = t_F — the Zarchan
+      Ch.2 page-30 peak forms). There is no time integration, no iterative
+      root finder, no PDE solve — dt-halving / step-refinement tests apply
+      to numerical integrators; the saturation advisory has nothing to
+      refine. Contract #7 (Rule #34) allows null with a documented reason
+      — the same documented closed-form waiver posture used by other
+      non-iterative entries in this registry.
+
+      The Page 4.5 cross-check (measured vs bound) tolerates a 5 % cushion
+      ABOVE the bound (Fig 2.8: "the linear model overestimates", so
+      measured ≤ bound is the honest direction; the cushion absorbs Heun
+      integration noise + actuator dynamics the linearization does not
+      model). Above the cushion the badge raises an honest warning — that
+      is the operative bound, not a tunable convergence parameter.
+    notes: |
+      Founded J-R7.CH2.SATURATION-PREVIEW (2026-06-02). Operator-facing
+      pre-run advisory that powers the Page 3.3 "PN acceleration headroom"
+      badge AND the Page 4.5 "Acceleration profile vs Zarchan bound"
+      cross-check. Both surfaces ALWAYS render an `<EstimateBadge>`
+      (Rule #34/#36) so the operator reads the values as a design-time
+      estimate, not an authoritative result. The 6-DOF run is the
+      authoritative outcome.
+
+      Inputs (Rule #14 schema parity: TS PnSaturationRequest ↔ Python
+      PnSaturationRequest ↔ C++ PnSaturationInput):
+        * nav_ratio       (Page 3.3 pn_gain slider, ≥ 2)
+        * accel_cap_g     (Page 3.3 accelCmdMax ÷ g0, default 100 m/s²)
+        * missile_speed_m_s (family default from getDefaultMissileSpeedMps)
+        * flight_time_s   (≈ slant_range / V_M on Page 3.3; meta.flight_time_s post-run)
+        * heading_error_deg (Page 3.3 and Page 4.5 currently pass 0; the
+                             cross-check focuses on the maneuver bound)
+        * target_maneuver_g (Page 2.5 MovingTargetSpec.maneuver_g, 0 for stationary)
+        * g0_m_s2          (9.80665 — SI)
+
+      Rule #23 reuse: the helper reuses pn_heading_error_accel +
+      pn_maneuver_accel from engagement_2d.hpp:115-142 (the same closed
+      forms the Ch.2 verification harness + the pn_engagement_2d.csv
+      baseline are built on top of). The parity test pins the two callers
+      bit-identically.
+
+      Rule #36 (Output Provenance): the Page 4.5 cross-check sanity-checks
+      the run's measured peak (telemetry.meta.maxG) against the Zarchan
+      linearized bound, surfacing a warning when measured > bound × 1.05
+      (Fig 2.8 honest direction). This is the operator-visible audit
+      that the run's KPIs are not fabricated and the linearized
+      idealization is doing its job.
+
+      Rule #12 (Adversarial): the C++ helper returns `finite = false`
+      (mapped to HTTP 422) for nav_ratio < 2 (PN domain), non-positive
+      cap / flight-time / missile speed, negative target maneuver, and
+      every non-finite numeric input. The miss_class verdict scale is
+      "none" (≥ 25 % headroom) / "low" (< 25 %, still within cap) /
+      "high" (saturated) / "unknown" (only on finite=false).
+
+  - id: crash_classification
+    approx_source: web/src/components/playground/crashDetector.ts::classifyCrash
+    truth_source: NAR/TRA recovery-system landing-velocity guidance (operator-facing advisory; no higher-fidelity model)
+    declared_error_budget_pct: 30  # advisory band-edge uncertainty on the velocity thresholds
+    integrator: none (discrete threshold classifier — no time integration)
+    applicable_regimes:
+      - Cinema Live/Replay ground-impact frames (any vehicle class)
+    consumers:
+      - web/src/components/playground/CrashSummaryPanel.vue (severity-aware header — icon tint + title)
+      - web/src/views/stage4/Page44Cinema.vue (handleCrashSave — informational crash_kind on verdict.kpis)
+    decision_class: advisory_only
+    parity_test: "web/src/components/playground/__tests__/crashDetector.spec.ts (classifyCrash — J-CINEMA.4.3: band boundaries + Drogue/Recovery phase overrides + detector stamps kind)"
+    convergence_test: null  # n/a — discrete classifier, no dt dependence
+    notes: |
+      J-CINEMA.4.3 (F-EXPERT-10) — replaces the old binary "every ground
+      contact is a crash" with four severity bands keyed on descent velocity
+      (|v_down|, m/s): nominal_landing (< 10), hard_landing (10–30),
+      high_speed_impact (30–100), catastrophic (≥ 100). A
+      Drogue/Recovery-phase touchdown classifies as nominal_landing regardless
+      of (sub-catastrophic) speed; a ≥ 100 m/s impact stays catastrophic even
+      under a recovery phase (chute failure).
+
+      ADVISORY ONLY: the kind drives UX framing (the crash summary panel's
+      colour + title) and a non-signable `crash_kind` token on the Cinema
+      crash-save verdict. It has NO sign-off authority — Rule #90 already
+      blocks WASM-live verdicts from certification regardless of kind. The
+      velocity bands are derived from NAR/TRA recovery guidance (nominal main-
+      chute descent is typically < 7–9 m/s); refine after real-world testing.
+
+  - id: fin_loss_aero_simple_multiplier
+    approx_source: core_cpp/src/dynamics/fin_loss.cpp::FinLossModel
+    truth_source: CFD asymmetric-fin-loss simulation (Eilmer3 / OpenFOAM with mesh deformation; planned future, see J-FAULT.2.3.WIDER-SWEEP)
+    declared_error_budget_pct: 30  # linear multiplier is first-order; adjacent + asymmetric losses can be 30% off
+    integrator: none (algebraic per-tick multiplier)
+    applicable_regimes:
+      - mach_range: [0.0, 3.0]
+      - alpha_range_deg: [-15, 15]
+      - stable_archetypes_only: true   # not validated for unstable airframes (HGV / canard waverider)
+    consumers:
+      - core_cpp/src/dynamics/aerodynamics.cpp::AerodynamicsModel::compute (CN_α / Cm_q / Cn_r multipliers)
+      - core_cpp/src/dynamics/mass_properties.cpp (asymmetric CG offset)
+      - core_cpp/src/sim/simulator.cpp::step (per-tick update before aero compute)
+    decision_class: advisory_only  # operator sees trajectory + KPIs but does NOT use for certification sign-off
+    parity_test: null  # pending J-FAULT.2.3.WIDER-SWEEP (CFD ground-truth)
+    convergence_test: null  # n/a — algebraic, no dt dependence
+    notes: |
+      J-FAULT.2.3 (Phase 2 sub-session B.5, 2026-06-06) — PERMANENT
+      structural physics for in-flight fin detachment. The aero
+      adjustment is a first-order linear model:
+        CN_α' = (num_active_fins / num_total_fins) · CN_α
+        Cm_q' = (num_active_fins / num_total_fins) · Cm_q
+        Cn_r' = (num_active_fins / num_total_fins) · Cn_r
+      and an asymmetric CG offset from the detached fin's mass × radial
+      arm. Real asymmetric fin loss produces nonlinear roll-yaw coupling
+      that the linear model under-represents (especially for adjacent
+      fin loss, where the surviving 3 fins cannot maintain symmetric
+      lift distribution).
+
+      Per-rocket fin mass + radial offset are sourced from a heuristic
+      table (`FinLossGeometryConfig` defaults) until the canonical
+      catalog schema (`rocket_properties.yaml::fin_set`) adds
+      `mass_kg` + `radial_arm_m` per fin in
+      ``J-FAULT.2.3.WIDER-SWEEP``.
+
+      decision_class is advisory_only because the linear approximation
+      has not been validated against CFD or wind-tunnel data. Operators
+      can use this for early-design qualitative robustness exploration
+      ("does the controller stay flyable after I lose a fin?") but the
+      trajectory + KPIs MUST NOT enter certification or release-gate
+      acceptance until the CFD parity test lands.
+
+  - id: recontact_tracking_ballistic_propagation
+    approx_source: core_cpp/src/dynamics/separated_body_dynamics.cpp::SeparatedBodyDynamics
+    truth_source: "Larson + Wertz 'Space Mission Analysis and Design' Ch.11 'Spacecraft Mission Design' + NASA TM-2008-215444 'Multi-Stage Staging Recontact Analysis' + Falcon 9 grasshopper recontact mitigation practice (deferred — full 6-DOF separated-stage propagation with tumble-aware drag + plume impingement)"
+    declared_error_budget_pct: 20
+    integrator: explicit Euler (dt < 0.02s)
+    applicable_regimes:
+      - "separated body in atmosphere (altitude < 80km, where aero drag dominates)"
+      - "no thrust on separated body (passive ballistic — booster motor cutoff before separation)"
+      - "no tumble coupling with drag (CD assumed constant — wider sweep adds tumble-aware CD via D.3)"
+      - "no plume impingement coupling (upper-stage motor plume impingement on the separated booster deferred to D.2 wider integration)"
+      - "no wind (zero-wind assumption — truth ambient density only, wind profile deferred to Phase 18)"
+      - "tracking horizon < 60s (longer horizons accumulate Euler integration error beyond the declared 20% budget)"
+    consumers:
+      - core_cpp/src/sim/simulator.cpp::step (per-tick CPA tracking — `recontact_tracker_->update(t_, dt_, world_pos, world_vel, density)` called after propulsion + aero advance)
+      - py_glue/m13_py/server/recontact_resolver.py::apply_recontact_to_simulator (operator-side wire — translates Pydantic `_FaultRecontactTracking` to C++ `RecontactTrackingEvent`)
+    decision_class: advisory_only
+    parity_test: null  # pending J-FAULT.4.1.WIDER-SWEEP (6-DOF + tumble-aware drag + plume impingement parity)
+    convergence_test: null  # n/a — explicit-Euler with bounded dt; convergence waived (see below)
+    convergence_test_waiver: |
+      Explicit Euler with dt < 0.02s gives O(dt²) position error per step.
+      For typical separation velocities (1-5 m/s) and 60s tracking horizon,
+      cumulative position error is < 1m — orders below the 5m typical
+      recontact threshold. The declared 20% error budget covers the more
+      important physical-modeling uncertainty (constant-CD assumption +
+      zero-wind + no plume coupling) which dominates the Euler integration
+      error by orders of magnitude. Operators exploring tighter thresholds
+      (< 1m) should consult the wider-sweep deliverable.
+
+      The Simulator wires the recontact update at the canonical dt (the
+      Simulator's own cfg_.dt, typically 0.01s for tactical runs). For
+      operators who choose larger dt (e.g. 0.05s for HIL bench runs), the
+      Euler error grows quadratically — still within budget for typical
+      thresholds but worth flagging in the wider-sweep deliverable.
+    notes: |
+      J-FAULT.4.1 (Phase 4 sub-session D.1, 2026-06-07) — first-order
+      recontact tracking model.
+
+      The real physics involves a closed-loop coupling between:
+        (1) Separated body 6-DOF dynamics (translational + tumble)
+        (2) Tumble-aware aerodynamics (CD varies with body attitude +
+            angular rate + Mach + alpha — full physics needs CFD or
+            wind tunnel)
+        (3) Plume impingement (the upper stage's motor exhaust impinges
+            on the separated booster's leading surface, perturbing drag
+            + heating + tumble — D.2 covers the model, the coupling
+            integration is deferred)
+        (4) Wind profile + atmospheric uncertainty (Phase 18)
+        (5) Multi-body collision check (if the separated body's
+            trajectory intersects the upper stage's path, a true
+            recontact event — the CPA is the precursor diagnostic)
+
+      The simple ballistic-Euler model captures the OPERATOR-FACING
+      observable (CPA + recontact_warning) WITHOUT modeling the coupled
+      physics. Sufficient for:
+        - Operator exploration ("can my separation Δv keep the booster
+          safely behind the upper stage given my cd_a + mass?")
+        - Sandbox staging-sequence design (Rule #34 sandbox philosophy)
+        - Robustness Monte Carlo (sample separation Δv + booster mass +
+          drag coefficient across envelope to find recontact-risky
+          parameter combinations)
+        - Falcon 9 grasshopper / Atlas-V SRB scenario reproduction
+
+      NOT sufficient for:
+        - Predicting actual recontact probability under nominal vs
+          off-nominal staging conditions (requires multi-body collision
+          analysis + uncertainty quantification)
+        - Designing booster aero stabilization (requires tumble-aware
+          drag + CFD)
+        - Certification of recontact-mitigation hardware (requires
+          full 6-DOF + plume coupling)
+
+      decision_class is advisory_only. Full coupled 6-DOF + aero +
+      tumble + plume integration deferred to J-FAULT.4.1.WIDER-SWEEP.
+
+      Rule #41 quantity handoff: the Simulator's
+      `set_recontact_tracking_event` AUTO-CAPTURES the current upper-
+      stage world position + velocity at the schedule time + uses them
+      to seed the separated body's initial state (separated body starts
+      co-located with the upper stage + with upper-stage velocity + the
+      operator's authored Δv). This is registered as
+      `recontact-separation-to-tracking-state` in
+      `docs/system/QUANTITY_HANDOFF.yaml`.
+
+  - id: plume_impingement_inverse_square_cone
+    approx_source: core_cpp/src/dynamics/plume_impingement_model.cpp::PlumeImpingementModel
+    truth_source: "NASA SP-194 'Liquid Rocket Plumes' (Dunn & Vinokur, 1989) + Saturn V S-IC retro-rocket plume CFD (Lockheed Martin internal report MSF-1972-RPC + Boeing D5-15555-3 'Saturn V Stage Separation Analysis') + Ariane 5 plume impingement testing (ESA TN-PI-95) + Sutton & Biblarz §3.6 'Nozzle Flow and Performance' (deferred — full Navier-Stokes CFD with Method-of-Characteristics expansion)"
+    declared_error_budget_pct: 40
+    integrator: algebraic (inverse-square law per tick — no ODE integration; cumulative heat is a single multiply-add accumulation)
+    applicable_regimes:
+      - "altitude > 50 km (where plume expansion fills the cone — at sea-level the plume is over-expanded and the cone half-angle assumption breaks down; the constant-cone approximation captures the time-averaged vacuum envelope only)"
+      - "separation distance > 1 mm (inverse-square law diverges at d=0; the model clamps d to a 1 mm floor below which the body is treated as 'at the nozzle exit' and flux/pressure pin to the floor's compute)"
+      - "single nozzle (multi-nozzle clustered engines need superposition of multiple cones — Saturn V F-1 + Falcon Heavy first stage are out-of-scope until the wider sweep wires per-engine cones)"
+      - "liquid + hybrid engines (solid grain plumes carry alumina particles + have particle-laden flow that the inverse-square law cannot represent — solid plume impingement is a separate physics regime, OUT OF SCOPE for this approximation)"
+      - "separated body modeled as a point (the cone test asks 'is the body's position inside the cone?' — the full body's extent + shape is not modeled, so a long booster could be partially inside / partially outside but the model returns a binary in/out)"
+      - "body's exposed area is the operator's hand-authored estimate (the model does NOT compute area from the body's geometry — the operator's `booster_exposed_area_m2` is the source of truth for the force compute)"
+    consumers:
+      - core_cpp/src/sim/simulator.cpp::step (per-tick flux + pressure on separated body — `plume_impingement_model_->update(t_, separated_pos, upper_pos, upper_quat)` called after the recontact tracker update so the separated-body position is current)
+      - py_glue/m13_py/server/plume_resolver.py::apply_plume_to_simulator (operator-side wire — translates Pydantic `_FaultPlumeImpingement` to C++ `PlumeImpingementEvent`)
+    decision_class: advisory_only
+    parity_test: null  # pending J-FAULT.4.2.WIDER-SWEEP (Saturn V S-IC retro-rocket plume CFD parity + multi-nozzle interference + altitude-dependent expansion ratio)
+    convergence_test: null  # n/a — algebraic; no ODE
+    convergence_test_waiver: |
+      Algebraic inverse-square law evaluated per tick. No ODE
+      integration. The thermal flux at distance d is q(d) = q₀/d²
+      which is exact for an isotropic point source (within the cone
+      half-angle, the cone source is approximately isotropic on-axis).
+      No dt dependence in the flux/pressure compute. The cumulative
+      heat integration is `cumulative_heat += current_flux * dt`
+      (forward Euler) — but the integrand `current_flux` is itself
+      algebraically exact at the current tick, so the integration
+      error is bounded by O(dt) per step, dominated by the 40%
+      modeling error in the flux compute itself (inverse-square
+      simplification + constant-cone-angle approximation +
+      single-nozzle assumption + point-body assumption). Zarchan
+      Ch.1 dt-halving applies to ODE integrators (RK4 / forward
+      Euler / etc.) where the convergence proof shows the error
+      shrinks as dt → 0. Here the algebraic flux is INDEPENDENT of
+      dt; halving dt only halves the cumulative-heat Euler step
+      error, which is already orders of magnitude below the
+      declared 40% budget.
+    notes: |
+      J-FAULT.4.2 (Phase 4 sub-session D.2, 2026-06-07) — first-order
+      plume impingement model. Captures the operator-observable:
+      thermal flux + dynamic pressure on the separated body as a
+      function of distance from the upper stage's live nozzle exit.
+
+      The real physics involves:
+        (1) Method-of-Characteristics (MoC) plume expansion with
+            multiple shock/expansion fans propagating from the
+            nozzle exit; the plume envelope is NOT a simple cone but
+            an arc-shaped boundary that widens near the nozzle and
+            narrows at the throat
+        (2) Particle-laden flow (for solid grain motors): alumina
+            particles carried in the exhaust deposit on the body
+            with a different impingement signature than gas-only
+            momentum transfer (thermal + momentum decoupling)
+        (3) Multi-nozzle clustered engine interference: Saturn V
+            F-1 cluster's 5 nozzles produce overlapping plumes
+            that interact at the cluster centerline; Falcon Heavy
+            27-engine cluster has even richer interference
+        (4) Underexpanded vs overexpanded plume transitions: at
+            sea-level the plume is overexpanded (over-cooled,
+            narrow); at vacuum it's underexpanded (over-expanded,
+            wide). The cone half-angle is altitude-dependent in
+            reality; this model uses a constant operator-authored
+            value
+        (5) Plume-induced flow separation on the body (the body's
+            own aerodynamic boundary layer is disrupted by the
+            plume's momentum, causing additional drag + heating
+            beyond the direct flux compute)
+        (6) Radiative vs convective heat transfer split: the model
+            lumps both into the single `thermal_flux_at_1m_W_m2`
+            scalar; in reality the split is altitude-dependent and
+            material-dependent
+
+      The simple inverse-square + cone model captures the
+      OPERATOR-FACING observable (thermal flux + dynamic pressure +
+      cumulative heat + thermal_limit_exceeded alarm + reaction
+      force vector) WITHOUT modeling the coupled physics.
+      Sufficient for:
+        - Sandbox recontact-risk exploration (combined with D.1
+          separated body tracking)
+        - Operator decision support: "is my booster thermal limit
+          exceeded during the worst-case separation geometry?"
+        - Plume cone clearance design verification ("how big does
+          my booster's lateral offset need to be at separation to
+          keep it outside the upper-stage plume?")
+        - Robustness Monte Carlo (sample half_angle + flux +
+          pressure across envelope to find marginal-thermal-limit
+          scenarios)
+        - Falcon 9 grasshopper / Atlas-V SRB recontact +
+          impingement scenario reproduction at the qualitative
+          level
+
+      NOT sufficient for:
+        - Particle-laden solid rocket plume modeling
+          (alumina-loaded SRM plumes need a particle dispersion +
+          deposition model — different physics regime)
+        - Plume-induced flow separation on the booster (requires
+          coupled CFD with the body's own boundary layer)
+        - Multi-nozzle clustered engine interference (requires
+          superposition of multiple cones with phase + interaction
+          accounting)
+        - Underexpanded vs overexpanded plume transitions (requires
+          altitude-dependent expansion ratio + Mach number tracking)
+        - Certification of plume-shielding hardware (requires full
+          Navier-Stokes CFD + material thermal response model)
+
+      decision_class is advisory_only. Full Navier-Stokes CFD parity
+      test deferred to J-FAULT.4.2.WIDER-SWEEP.
+
+      Rule #41 quantity handoff: the operator-authored
+      `t_ignition_s` is the establisher (the upper-stage engine
+      ignites at this time + the plume begins). The per-tick flux +
+      pressure + cumulative heat + thermal_limit_exceeded signal +
+      plume_force_on_body_N are the commanded quantities consumed
+      by the separated body's thermal accumulator + structural
+      FDIR. This is registered as
+      `plume-ignition-to-impingement-state` in
+      `docs/system/QUANTITY_HANDOFF.yaml`.
+
+      D.1 integration: the model requires a separated-body position
+      to evaluate the cone geometry. When D.1
+      (`SeparatedBodyDynamics`) is wired AND active, the
+      Simulator passes
+      `recontact_tracker_->separated_body_position_m()` to the
+      plume model's `update()`. When D.1 is NOT armed, the
+      Simulator passes a sentinel non-finite vector and the model
+      short-circuits (Rule #12 NaN-safe) — the operator's intent
+      is captured + reset-safe but no flux is accumulated until
+      D.1 is also armed.
+
+  - id: pogo_oscillation_simple_sinusoid
+    approx_source: core_cpp/src/dynamics/pogo_oscillation.cpp::PogoModel
+    truth_source: "Apollo 13 Pogo Investigation (NASA TM-X-1419, 1968) + Larsen et al. 'Pogo Suppression on the Saturn V' (1971) + JSC-25863 'Liquid Rocket Pogo Stability Analysis' (1993)"
+    declared_error_budget_pct: 30
+    integrator: algebraic (sine wave with optional exponential damping/growth)
+    applicable_regimes:
+      - "liquid + hybrid propellant rockets (solid + air-breathing don't Pogo classically)"
+      - "frequency band [0.1 Hz, 100 Hz] (typical aerospace Pogo regime — Saturn V S-II 5-7 Hz, Falcon 9 10-15 Hz, tactical 15-25 Hz)"
+      - "amplitude bounded at 50% nominal thrust (above that the linear model breaks; full coupled flexible-body + acoustic-tank analysis required)"
+    consumers:
+      - core_cpp/src/sim/simulator.cpp::step (per-tick thrust modulation: thrust *= (1 + pogo_->thrust_multiplier()))
+      - py_glue/m13_py/server/pogo_resolver.py::apply_pogo_to_simulator (operator-side wire)
+    decision_class: advisory_only
+    parity_test: null  # pending J-FAULT.3.4.WIDER-SWEEP (Apollo TM-X-1419 telemetry parity)
+    convergence_test: null  # n/a — algebraic
+    convergence_test_waiver: |
+      Algebraic closed-form (amplitude·sin·exp damping); no time-step
+      integration. Zarchan Ch.1 dt-halving applies to ODE integrators
+      (RK4 / forward Euler / etc.) — not to closed-form expressions.
+      The thrust multiplier is exact at every t (modulo IEEE 754 round-off
+      in sin/exp, which is < 1e-15 relative — many orders below the
+      declared 30% error budget). No dt dependence ⇒ no dt-halving proof
+      is meaningful.
+    notes: |
+      J-FAULT.3.4 (Phase 3 sub-session C.6, 2026-06-06) — first-order
+      Pogo oscillation model.
+
+      The real physics involves a closed-loop coupling between:
+        (1) Combustion chamber pressure dynamics (1st-order lag)
+        (2) Propellant column dynamics (2nd-order with feedline inertia)
+        (3) Vehicle structural dynamics (multiple bending modes)
+        (4) Closed-loop feedback through engine gimbal + tank attachment
+
+      The simple damped-sinusoid model captures the OPERATOR-FACING
+      observable (thrust modulation amplitude + frequency + decay/growth
+      envelope) WITHOUT modeling the coupled physics. Sufficient for:
+        - Operator exploration ("can my controller handle 5% thrust
+          oscillation at 15 Hz?")
+        - Robustness Monte Carlo (sample frequency + amplitude across
+          envelope)
+        - Filter design verification (notch filter cutoff selection)
+        - Apollo 13 S-II growing-Pogo scenario reproduction (negative
+          damping)
+
+      NOT sufficient for:
+        - Predicting Pogo onset (requires structural-fluid coupled
+          eigenvalue analysis)
+        - Designing helium accumulator placement (Apollo 13 fix)
+        - Certification of Pogo suppression hardware
+
+      decision_class is advisory_only. Full coupled analysis deferred
+      to J-FAULT.3.4.WIDER-SWEEP.
+
+  - id: combustion_instability_acoustic_mode
+    approx_source: core_cpp/include/jihad/sim/fault_injection/engine_faults/combustion_instability_fault_injector.hpp::CombustionInstabilityFaultInjector
+    truth_source: "Saturn V F-1 development reports (NASA SP-2008-4232) + Hardi et al. 'Combustion Instabilities in Liquid Rocket Engines' (Acta Astronautica, 2018) + chamber pressure piezo measurements (planned bench rig per J-FAULT.3.5.WIDER-SWEEP)"
+    declared_error_budget_pct: 40
+    integrator: algebraic (amplitude·sin + Gaussian noise from caller-owned RNG)
+    applicable_regimes:
+      - "liquid + hybrid engines (solid grain instability is a different physics — chuffing, not chamber-pressure acoustic mode)"
+      - "frequency band [100 Hz, 5000 Hz] (typical L*/T1/T2/radial acoustic modes)"
+      - "amplitude bounded at 50% nominal thrust (above that the linear superposition assumption fails)"
+    consumers:
+      - core_cpp/src/sim/simulator.cpp::step (per-tick thrust modulation via EngineFaultManager::thrust_modulation_multiplier())
+      - py_glue/m13_py/server/engine_resolver.py::build_engine_fault_config (operator-side wire)
+    decision_class: advisory_only
+    parity_test: null  # pending J-FAULT.3.5.WIDER-SWEEP (chamber pressure piezo bench parity)
+    convergence_test: null  # n/a — algebraic
+    convergence_test_waiver: |
+      Algebraic closed-form (amplitude·sin + Gaussian noise from caller-
+      owned RNG); no time-step integration. Zarchan Ch.1 dt-halving
+      applies to ODE integrators (RK4 / forward Euler) — not to closed-
+      form expressions evaluated per tick. The sinusoid is exact at every
+      t (modulo IEEE 754 round-off in sin, < 1e-15 relative — orders below
+      the declared 40% error budget). The Gaussian noise term is RNG-
+      seeded deterministically (Rule #20) ⇒ identical tick sequence
+      reproduces bit-identical multiplier sequence. No dt dependence ⇒
+      no dt-halving proof is meaningful.
+    notes: |
+      J-FAULT.3.5 (Phase 3 sub-session C.7, 2026-06-06) — transient
+      operator-window combustion instability injector. Pattern B in the
+      EngineFaultManager (scalar multiplier accumulator).
+
+      The injected signature is:
+        multiplier(t) = amplitude_pct · sin(2π·f·(t - t_start)) +
+                        noise_sigma_pct · η(t)
+      where η ~ N(0, 1) is drawn from the manager's deterministic RNG
+      (seeded from t_start_s via SplitMix64 — Rule #20 reproducibility).
+
+      Real combustion instability arises from coupling between:
+        (1) Chamber pressure oscillation (L*, T1, T2, radial modes)
+        (2) Injector mass flow response (Helmholtz resonator effects)
+        (3) Combustion delay τ_c (Crocco's sensitive time-lag model)
+
+      The simple sinusoid + noise model captures the OPERATOR-FACING
+      observable WITHOUT modeling the coupled acoustic physics. Useful
+      for:
+        - Autopilot notch filter design verification ("does my notch at
+          500 Hz attenuate enough?")
+        - Structural-mode observer robustness testing
+        - Saturn V F-1 development scenario reproduction (tangential mode
+          instability resolved with baffle injectors)
+
+      NOT sufficient for:
+        - Predicting instability onset (Crocco N-τ stability diagrams)
+        - Designing baffles + acoustic absorbers
+        - Certification of suppression hardware
+
+      decision_class is advisory_only. Full N-τ analysis + bench chamber
+      pressure piezo parity deferred to J-FAULT.3.5.WIDER-SWEEP.
+
+  # J-FAULT.3.3 (Phase 3 sub-session C.5, 2026-06-07) — nozzle burn-
+  # through cumulative thrust degradation. Pattern A engine fault
+  # (direct IPropulsionSource mutation via set_isp_degradation_rate).
+  - id: nozzle_burn_through_linear_thrust_loss
+    approx_source: "core_cpp/include/jihad/dynamics/propulsion.hpp::PropulsionModel::evaluate (set_isp_degradation_rate honoured)"
+    truth_source: "Sutton + Biblarz 'Rocket Propulsion Elements' Ch.8 (nozzle erosion) + real motor static-fire erosion measurements (planned bench rig per J-FAULT.3.3.WIDER-SWEEP)"
+    declared_error_budget_pct: 35
+    integrator: closed-form (cumulative_drop = clamp(rate · (t - t_start), 0, 0.99))
+    applicable_regimes:
+      - "Solid + hybrid + liquid motors (any nozzle subject to thermal damage)"
+      - "Burn time > 5 s (the linear-with-time degradation model needs enough integration window to matter — for tactical 3-5 s burns, total drop is < 25%)"
+      - "Sub-99% degradation (the 99% clamp prevents division-by-zero in mass_flow at full burnthrough)"
+    consumers:
+      - "core_cpp/src/dynamics/propulsion.hpp::PropulsionModel::evaluate (scales BOTH thrust + mass_flow by (1 - cumulative_drop) so Isp = F/(m_dot·g0) is preserved)"
+      - "core_cpp/include/jihad/sim/fault_injection/engine_faults/nozzle_burn_through_fault_injector.hpp::NozzleBurnThroughFaultInjector::apply (Pattern A — installs the schedule at first apply() crossing t_start_s)"
+    decision_class: advisory_only
+    parity_test: null  # Real motor erosion data + Saturn V F-1 erosion telemetry — J-FAULT.3.3.WIDER-SWEEP
+    convergence_test: null
+    convergence_test_waiver: |
+      Closed-form clamp formula evaluated per evaluate() call. No ODE
+      integration — `cumulative_drop = clamp(rate · (t - t_start), 0,
+      0.99)`. The clamp prevents the 99%+ tail from poisoning the
+      mass_flow divide. No dt dependence — the formula is purely
+      algebraic in (t - t_start), so two simulations with different
+      tick rates produce bit-identical degradation factors at the same
+      sim time (Rule #20 determinism).
+    notes: |
+      J-FAULT.3.3 (Phase 3 C.5, 2026-06-07). Models cumulative nozzle
+      erosion thrust loss with a linear-in-time degradation factor.
+      The real physics involves:
+        (1) Throat boundary-layer ablation (oxidiser-rich plumes)
+        (2) Liner pyrolysis (composite nozzles, time-temperature)
+        (3) Char-layer recession (carbon-carbon nozzles)
+        (4) Mechanical erosion (particle-laden solids)
+
+      The linear model captures the OPERATOR-FACING observable
+      (thrust + Isp drop over time) without modeling the coupled
+      thermal-mechanical erosion physics. Useful for:
+        - Autopilot trim re-tuning verification under thrust loss
+        - Acceptance metric (Rule #17) cross-coupling under
+          monotonic thrust degradation
+        - Tactical motor end-of-life envelope characterisation
+
+      NOT sufficient for:
+        - Predicting erosion onset (Bartz heat-transfer correlation)
+        - Designing thermal-protection systems
+        - Certification of nozzle materials
+
+      decision_class is advisory_only. Real motor erosion data +
+      bench rig parity deferred to J-FAULT.3.3.WIDER-SWEEP.
+
+  # essential — sibling of D.1 + D.2 + B.5 + C.6.
+  - id: tumble_dynamics_rigid_body_decay
+    approx_source: core_cpp/src/dynamics/tumble_dynamics.cpp::TumbleModel
+    truth_source: "Wiesel 'Spaceflight Dynamics' Ch.6 (rigid body angular motion + precession + nutation) + Tewari 'Atmospheric and Space Flight Dynamics' §7.3 + full 6-DOF separated-stage propagation with cross-product inertia (deferred — J-FAULT.4.3.WIDER-SWEEP)"
+    declared_error_budget_pct: 25
+    integrator: explicit Euler (linear damping ODE + Hamilton quaternion kinematics)
+    applicable_regimes:
+      - "Separated body in atmosphere (Mach < 5; the aero damping coefficient is parameterised, not computed from Mach + altitude)"
+      - "Initial angular rates ≤ 50 rad/s (the Pydantic boundary clamps the input; beyond this the gyros saturate and the small-angle assumptions break down)"
+      - "Diagonal inertia only (no cross-product Ixy/Ixz/Iyz coupling — the model assumes the body's principal axes align with the body frame)"
+      - "Linear damping (no nonlinear aero coupling — real damping varies with Mach + altitude + body orientation)"
+    consumers:
+      - "core_cpp/src/sim/simulator.cpp::step (per-tick `tumble_->update(t_, dt)` call AFTER the propulsion advance + sibling permanent physics updates)"
+    decision_class: advisory_only
+    parity_test: null  # Full Euler's equations with cross-product inertia parity deferred to J-FAULT.4.3.WIDER-SWEEP
+    convergence_test: null
+    convergence_test_waiver: |
+      Linear damped angular ODE integrated with explicit Euler at
+      dt < 0.01s (canonical Simulator step rate). The decay envelope
+      error is O(damping² · dt) which at dt=0.005s + damping=0.5/s
+      gives < 0.1% per second — orders below the 25% error budget.
+      Hamilton quaternion kinematics integration is also explicit
+      Euler with normalisation each step (skip-on-degenerate-norm
+      guard) — the quaternion stays on the unit 4-sphere within
+      O(dt²) per step. Two simulations with different tick rates
+      produce divergent quaternion trajectories due to dt² drift,
+      but the OPERATOR-FACING observable (decay envelope of |omega|)
+      is dt-independent to within the 25% budget.
+    notes: |
+      J-FAULT.4.3 (Phase 4 D.3, 2026-06-07). Models the residual
+      angular dynamics of a separated stage after gimbal/RCS cutoff.
+      Captures the OPERATOR-FACING observables:
+        (1) Angular rate decay envelope (operator sees ω(t) ≈ ω₀ ·
+            exp(-damping·t) on the separated body's gyros)
+        (2) Body-to-world quaternion history (consumable by D.2
+            plume impingement to compute exposed face direction)
+        (3) Tumble timeout (when the angular rate falls below a
+            threshold, the booster has settled)
+
+      The model captures these WITHOUT modeling:
+        (1) Real tumble physics (precession + nutation from cross-
+            product inertia coupling — Wiesel Ch.6 Euler's equations
+            with full inertia tensor)
+        (2) Nonlinear aero damping (real damping is a function of
+            Mach + altitude + body shape + angular rate magnitude)
+        (3) External aerodynamic torques (real tumble has asymmetric
+            drag moments from the body's varying frontal area)
+        (4) Cross-coupling with the linear motion (the tumble
+            doesn't affect the booster's translation in this model;
+            the wider sweep adds tumble-aware CD via D.1 coupling)
+
+      Useful for:
+        - Sandbox exploration of post-separation booster tumble
+          decay envelope (operator can iterate on initial angular
+          rate + damping to find acceptable settling time)
+        - FDIR gyro saturation detection logic verification (the
+          downlinked gyro telemetry shows the residual rates +
+          decay; the FDIR can train its tumble-onset detector
+          against this signature)
+        - D.2 plume impingement geometry coupling (the tumble
+          quaternion drives the booster's exposed face direction)
+
+      NOT sufficient for:
+        - Final separated-stage attitude prediction (needs full
+          6-DOF + CFD-informed nonlinear aero)
+        - Precession + nutation mode prediction (needs Euler's
+          equations with cross-product inertia)
+        - Booster recovery system trigger timing (needs final-
+          attitude certainty at parachute deploy)
+
+      decision_class is advisory_only. Full 6-DOF + cross-product
+      inertia parity deferred to J-FAULT.4.3.WIDER-SWEEP. Rule #41
+      quantity handoff: separation event (mass_model_->execute_
+      separation) → tumble onset (t_start_s) + initial_angular_
+      rate_rad_s vector (operator authors the residual ω based on
+      the last gimbal/RCS torque before stage cutoff — registered as
+      `tumble-separation-to-angular-rate` in QUANTITY_HANDOFF.yaml).
+
+  # =====================================================================
+  # J-MASS-REACH (2026-06-22) — CG-moment-arm transfer
+  # =====================================================================
+  # The aerodynamic moment-arm transfer that makes the operator-authored
+  # center-of-gravity physically live (ΔCM = -CN · Δx_cg / D_body). Closed
+  # by the J-MASS-REACH plan (closes Rule #99 silent backdoor + J-CPG
+  # Gate-2 literal acceptance).
+  # =====================================================================
+  - id: cg_moment_arm_transfer
+    approx_source: core_cpp/src/dynamics/aerodynamics.cpp::compute_state (lines 764-784)
+    truth_source: closed-form textbook relation (ΔCM = -CN_total · Δx_cg / D_body)
+    declared_error_budget_pct: 5
+    applicable_regimes:
+      - subsonic..low-supersonic (Mach < 3) within grid bounds
+      - alpha within [-15°, +15°] (linear-CN regime)
+      - static-margin shift |Δx_cg| < 0.5 m (typical tactical missile envelope)
+    consumers:
+      - core_cpp/src/sim/simulator.cpp::compute_state (live hot path)
+      - py_glue/m13_py/server/presets.py (_synthetic_aero + _aero_from_grid via moment_reference_point kwarg)
+      - tests/parity/test_mass_migration_gnc_reach.py (J-CPG Gate-2 wire-level assertion)
+      - web/src/views/stage1/Page16MassProperties.vue (operator authors cg_x_m)
+    decision_class: decision_ok_after_parity
+    parity_test: "tests/parity/test_mass_migration_gnc_reach.py (override +5 cm CG produces measurable apogee delta matching closed-form within 10%; non-vacuity: synthetic disconnect FAILS)"
+    convergence_test: "core_cpp/tests/test_aero_cg_moment_transfer.cpp (Phase 1c — bit-exact nominal + correct sign/magnitude + adversarial handling)"
+    notes: |
+      Founded 2026-06-22 (J-MASS-REACH B1). The transfer is mathematically
+      exact (the formula is closed-form); the ±5% error budget covers
+      only the residual authoring-CG uncertainty for catalog body-only
+      grids whose CM column may not be authored about ``xcg_full`` exactly
+      (no known catalog instance deviates — see
+      ``docs/system/MASS_MOMENT_REACH_FINDINGS.md`` §"Real-grid path" for
+      the conservative assumption).
+
+      **B2 closure 2026-06-27 (J-MASS-MIGRATION):** the live cg_position
+      argument was upgraded from the STATIC design CG
+      (``xcg_full``) to the TIME-VARYING ``mass_model_->get_cg_location(t)``
+      in ``Simulator::compute_derivative``. The CG now migrates
+      ``xcg_full → xcg_empty`` during propellant burn, and the static-
+      margin moment transfer tracks the migration at every RK4 sub-stage.
+      ``MOCK_DEBT::cg-migration-moment-fidelity-deferred`` is CLOSED.
+      Empirically the migration's apogee effect on the benign Qabthah1
+      reference is ≈5 μm (well inside Rule #20 1e-3 tolerance), so all
+      11 fleet goldens + 4 closed-loop goldens + LAUNCHER_PARITY_ENVELOPES
+      + CONTROLLER_CONVERGENCE_TOLERANCES stayed green WITHOUT re-baselining.
+      The closed-loop goldens remain bit-exact because they call
+      ``compute_derivative`` with no ``mass_model_`` attached. 4 new C++
+      unit tests (CgMigration family in test_aero_cg_moment_transfer.cpp)
+      prove the migration reaches the aero path with non-zero effect.
+
+  - id: sdre_sdc_parameterization
+    approx_source: core_cpp/src/gnc/sdre_sdc_model.cpp::build_sdc
+    truth_source: core_cpp/src/sim/simulator.cpp::step (full 6-DOF nonlinear moment)
+    declared_error_budget_pct: null  # design choice, not an error budget (see notes)
+    integrator: none (algebraic state-dependent factorisation A(x)·x + B(x)·u)
+    applicable_regimes:
+      - attitude/rate regulation about a trimmed operating point
+      - tactical airframe with aerodynamic control authority (q̄ > floor)
+    consumers:
+      - core_cpp/src/gnc/sdre_controller.cpp (SdreController::compute)
+      - py_glue/m13_py/server/gnc_factories.py (_make_sdre)
+    decision_class: advisory_only
+    parity_test: "py_glue/tests/test_sdre_parity.py (C++ ↔ pybind SDC + solve, ULP ≤ 4)"
+    convergence_test: null  # algebraic (no dt); iteration cap tested in test_sd_dre.cpp
+    notes: |
+      SDRE requires factoring the nonlinear attitude/rate moment f(x) as
+      A(x)·x, which is NON-UNIQUE (any A(x) + N(x) with N(x)·x = 0 is a valid
+      SDC parameterisation). This registry entry declares the CHOICE (Rule #34):
+      build_sdc factors the aerodynamic moment stiffness (Cm_alpha, Cn_beta) and
+      damping (Cm_q, Cn_r) into the A(x) rate/attitude blocks and the control
+      effectiveness (Cm_delta, Cn_delta) into B(x), all evaluated at the current
+      dynamic pressure and Mach from the catalog aero grid. The symmetry
+      assumption cn_beta = cm_alpha / cn_r = cm_q / Izz = Iyy (pitch-yaw mirror)
+      is documented in _make_sdre. Pointwise stabilisability is checked every
+      solve (Q ≻ 0 sufficient condition); a non-stabilisable pair surfaces as
+      SdreError::NotStabilisable (fail-loud, Rule #13) rather than a silent
+      non-stabilising gain. The full 6-DOF Simulator moment is authoritative;
+      the SDC factorisation is a controller-internal design device, so the
+      decision_class is advisory_only. Rule #104: the roll channel carries zero
+      cost so the online solve converges on the uncontrollable roll integrator.
+
+  - id: sdre_euler_discretization
+    approx_source: core_cpp/src/gnc/sdre_sdc_model.cpp::build_sdc (Euler A_d = I + A·dt)
+    truth_source: exact matrix exponential A_d = expm(A·dt)
+    declared_error_budget_pct: 5
+    integrator: forward Euler (first-order, O(dt))
+    applicable_regimes:
+      - tick rate ≥ 500 Hz (dt ≤ 2 ms) where A·dt is small
+    consumers:
+      - core_cpp/src/math/sd_dre.cpp (sd_dre_solve discrete Riccati)
+      - core_cpp/src/gnc/sdre_controller.cpp
+    decision_class: advisory_only
+    parity_test: "py_glue/tests/test_sdre_parity.py (discrete solve parity, ULP ≤ 4)"
+    convergence_test: core_cpp/tests/test_sd_dre.cpp (iteration cap + spectral radius)
+    notes: |
+      The continuous SDC pair (A_c, B_c) is discretised to (A_d, B_d) for the
+      discrete SD-DARE via forward Euler (A_d = I + A_c·dt, B_d = B_c·dt) rather
+      than the exact matrix exponential. At the 1 kHz flight tick (dt = 1 ms)
+      the truncation error is O((A·dt)²) ≈ sub-1% for the tactical attitude
+      dynamics eigenvalues, well inside the ±5% budget. The choice keeps the
+      hot path heap-free and WCET-friendly (Rule #26) — a per-tick expm() is
+      neither. Higher tick rates shrink the error further; the online Path B
+      re-solve is gated to linux/accelerated where dt is small and stable.
+
+  # ─── J-ENV-MSIS Phase 7 (2026-07-06) — empirical atmosphere fidelity ────
+
+  - id: legacy-7pt-default-atmosphere-grid
+    approx_source: |
+      py_glue/m13_py/server/presets.py::_STD_ALTITUDE_M / _STD_DENSITY_KG_M3
+      / _STD_PRESSURE_PA / _STD_TEMPERATURE_K (the 7-anchor US-Std-1976 grid
+      that ships as the ISA default when the operator picks no atmosphere
+      profile; bit-mirrored from C++ SSOT
+      core_cpp/include/jihad/dynamics/us_std_1976_table.hpp).
+    truth_source: analytic US Standard Atmosphere 1976 (tools/msis_atmosphere_generator/generate.py::_us_std_1976_state — geopotential/geometric-consistent closed form, single convention)
+    declared_error_budget_pct: 5   # holds ONLY inside the applicable regime below
+    integrator: n/a (grid + linear interpolation between the 7 anchors)
+    applicable_regimes:
+      - "[0, ~10 km] ONLY — the ONE band the 7-anchor grid keeps rho within ±5 % of analytic US-Std-1976"
+    consumers:
+      - py_glue/m13_py/server/presets.py::_standard_atmosphere (the ISA default AtmosphereModel when atmosphere_profile_id is unset)
+      - py_glue/m13_py/server/mission_awareness.py (impact_predictor ballistic drag column — sampled every step, see impact_predictor entry)
+      - core_cpp/include/jihad/dynamics/us_std_1976_table.hpp (the C++ SSOT header the Python copy mirrors)
+    decision_class: advisory_only
+    parity_test: py_glue/tests/test_us_std_table_parity.py (Python vs C++ SSOT bit-exact at every anchor node)
+    convergence_test: null
+    convergence_test_waiver: >
+      Not an ODE integrator — a frozen grid + linear interpolation. There is no
+      dt to halve; fidelity is bounded by the anchor spacing itself, quantified
+      by budget_validation_test below (Rule #109).
+    # Rule #109 (Approximation-Budget Validation): the analytic accuracy test
+    # samples the interpolated 7-point column against closed-form US-Std-1976
+    # at <=250 m spacing across [0, 86 km] and reports the measured max
+    # deviation per band.
+    budget_validation_test: py_glue/tests/test_isa_standard_analytic_accuracy.py (analytic oracle — the same test measures the shipped 87-row profile; the numbers below were captured with that oracle 2026-07-14 by evaluating the 7-anchor interpolator directly, per the J-ATM-UNIFY.0b closure record)
+    notes: |
+      DECLARED, measured density error of the legacy 7-anchor default vs
+      analytic US-Std-1976 (positive = default OVER-estimates, negative =
+      UNDER-estimates; captured 2026-07-14):
+
+           h           legacy rho         US-Std-1976 rho     rel error
+           0 km        1.225              1.22498             +0.00 %
+         2.5 km        0.97096            0.95694             +1.47 %
+           5 km        0.7364             0.73642             -0.00 %
+         7.5 km        0.57495            0.55719             +3.19 %
+          10 km        0.4135             0.41351             -0.00 %
+        12.5 km        0.33235            0.28838            +15.25 %
+          15 km        0.2512             0.19476            +28.98 %
+          20 km        0.0889             0.08891             -0.01 %  (node)
+          30 km        0.05961            0.01841           +223.76 %
+          50 km        0.001027           0.001027            +0.00 %  (node)
+          70 km        6.164e-4           8.284e-5          +644.10 %
+          86 km        2.880e-4           6.959e-6         +4037.88 %
+
+      Interpretation:
+        * The 7-anchor spacing places nodes at 0, 1, 5, 10, 20, 50, 100 km.
+          Between the 20 km and 50 km nodes the true US-Std-1976 density
+          drops by a factor of ~87x; linear interpolation across that cell
+          over-estimates by hundreds of percent (30 km +224 %).
+        * Between the 50 km and 100 km nodes the true density drops by a
+          further ~180x; the 70 km / 86 km midpoints are the +644 % /
+          +4038 % rows above.
+        * Inside [0, ~10 km] the 5-anchor coverage keeps the interpolation
+          within +/-5 %; this is the ONLY regime where the default is fit
+          for decision use.
+
+      Why this entry exists (Rule #34/#72): the default was HISTORICALLY
+      shipped without a measured accuracy claim. Any consumer that flew
+      through the +30 % / +223 % / +4038 % bands (ballistic reachability
+      screens, impact predictor, control-authority design) was silently
+      absorbing this into its own budget. Naming the number here forces
+      those consumers to either (a) migrate to the densified 87-row
+      `isa_standard` profile / an MSIS climatology, or (b) declare
+      explicitly that they only operate in the [0, 10 km] safe band.
+
+      Remove-path: the wire default (`atmosphere_profile_id=None` ->
+      _standard_atmosphere) STAYS bit-exact until Phase 6.3 of J-ATM-UNIFY
+      evaluates flipping it to `isa_standard` (see plan section D7). This
+      entry does NOT close on that flip — it stays as the historical
+      baseline for any consumer that still selects the 7-point grid directly.
+
+  - id: msis_density_climatology
+    approx_source: tools/msis_atmosphere_generator/generate.py (pymsis NRLMSISE-00 column sampler)
+    truth_source: in-situ atmospheric measurement (radiosonde / satellite-drag validation set behind NRLMSISE-00 — Picone et al. 2002)
+    declared_error_budget_pct: 10
+    integrator: n/a (empirical model table lookup + linear interpolation)
+    applicable_regimes:
+      - 0..100 km altitude (±10% density per Picone 2002)
+      - above 100 km the error grows (solar-activity dependent; worst near solar max)
+    consumers:
+      - py_glue/m13_py/server/app.py (run atmosphere via atmosphere_profile_id)
+      - web/src/components/atmosphere/AtmosphereProfileRow.vue (Stage 2.7 picker)
+      - web/src/components/atmosphere/AtmosphereKpiProvenanceChip.vue (Stage 4 KPI chip)
+      - web/src/composables/useDerivedSurfaceConditions.ts (Stage 2.7 derived surface)
+    decision_class: advisory_only
+    parity_test: "py_glue/tests/test_atmosphere_profile_parity.py (loader reproduces frozen CSV nodes bit-exactly through the shared C++ AtmosphereModel)"
+    convergence_test: null
+    convergence_test_waiver: >
+      Not an ODE integrator — a frozen empirical-table lookup. There is no dt
+      to halve; fidelity is pinned by the node-bit-exactness parity test + the
+      SHA-256 seal gate (tools/regenerate_atmosphere_index.py --check).
+    notes: |
+      A CLIMATOLOGY, not weather: the frozen NRLMSISE-00 column represents a
+      statistical mean atmosphere for (lat band, season, solar activity), not
+      the actual column on launch day. Density accuracy ±10% below 100 km
+      (Picone 2002 §5); above 100 km the spread widens with solar activity.
+      The run provenance (RunResponse.atmosphere_provenance) names the exact
+      sealed table so a reviewer can audit which climatology produced the
+      KPIs (Rule #36/#67). convergence_test n/a — no integrator; the parity
+      test pins node fidelity and the seal gate pins the bytes (Rule #68).
+
+  - id: msis_rarefied_speed_of_sound
+    approx_source: tools/msis_atmosphere_generator/generate.py (speed_of_sound = sqrt(gamma*R_specific*T) continuum formula)
+    truth_source: kinetic-theory acoustics — in rarefied flow (Kn > ~0.01, above ~90-120 km) the continuum speed of sound loses physical meaning
+    declared_error_budget_pct: 100
+    integrator: n/a (closed-form column value)
+    applicable_regimes:
+      - continuum regime 0..~90 km — sqrt(gamma*R*T) is physically valid
+      - 90..400+ km — carried for Mach bookkeeping ONLY (display continuity)
+    consumers:
+      - core_cpp/src/dynamics/atmosphere.cpp (Mach used by aero table lookup)
+      - web/src/components/playground/useSimHud.ts (HUD Mach readout)
+    decision_class: advisory_only
+    parity_test: "py_glue/tests/test_atmosphere_profile_parity.py (node bit-exactness — the consumer reproduces whatever the sealed table declares)"
+    convergence_test: null
+    convergence_test_waiver: >
+      Closed-form column value (sqrt(gamma*R*T)) — no ODE integration, no dt.
+      The declared limitation is PHYSICAL (continuum assumption breaks in
+      rarefied flow), not numerical.
+    notes: |
+      Above ~100 km aerodynamic forces are negligible (rho < 1e-7 kg/m3), so a
+      physically-loose Mach number CANNOT meaningfully corrupt the dynamics —
+      drag ~ rho*v^2 vanishes faster than the Mach error grows. The column
+      keeps sqrt(gamma*R*T) so Mach stays finite + monotone for display and
+      table-lookup continuity. Declared budget 100% = "do not trust Mach as a
+      physical claim above the continuum ceiling" (Rule #38 honest bound).
+
+  - id: simple_wind_heuristic
+    approx_source: tools/msis_atmosphere_generator/generate.py (simple analytic wind profile — boundary-layer shear + jet-stream bump + thermospheric ramp)
+    truth_source: HWM14 (Drob et al. 2015) horizontal wind model, or measured launch-day winds
+    declared_error_budget_pct: 100
+    integrator: n/a (analytic profile)
+    applicable_regimes:
+      - all altitudes — magnitude-plausible SHAPE, not a location/date forecast
+    consumers:
+      - py_glue/m13_py/server/app.py (wind columns of the loaded profile)
+      - web/src/components/atmosphere/AtmosphereProvenanceRow.vue (wind_is_estimate flag)
+    decision_class: advisory_only
+    parity_test: "py_glue/tests/test_atmosphere_profile_parity.py (wind columns reproduced bit-exactly from the sealed table)"
+    convergence_test: null
+    convergence_test_waiver: >
+      Analytic wind-shape profile — no ODE integration, no dt. The declared
+      limitation is that the SHAPE is a heuristic stand-in for HWM14, which
+      the wind_is_estimate provenance flag discloses on every surface.
+    notes: |
+      When pyhwm2014 is unavailable the generator falls back to the 'simple'
+      analytic wind shape and stamps wind_model: simple + wind_is_estimate:
+      true into the provenance (Rule #13/#36 — the fallback is loud and
+      labelled, never silently presented as HWM14). The UI provenance rows
+      surface the estimate flag beside the values (Rule #88). Operators who
+      need real winds author a wind_profile explicitly (Stage 2.7) — the
+      operator-authored profile takes precedence in the run wire.
+
+  - id: baro_sigma_us_std_density_conversion
+    approx_source: core_cpp/src/gnc/navigation.cpp::baro_altitude_sigma_m (Pa->m via US-Std-1976 table density)
+    truth_source: core_cpp/include/jihad/dynamics/atmosphere.hpp::AtmosphereModel (the run's actual sealed atmosphere profile, incl. MSIS / surface offsets)
+    declared_error_budget_pct: 15
+    integrator: n/a (closed-form hydrostatic gradient sigma_h = sigma_P / (rho(h) * g0))
+    applicable_regimes:
+      - 0..50 km — US-Std-1976 density within ~15% of any sealed climatology column (MSIS seasonal spread, Picone 2002)
+    consumers:
+      - core_cpp/src/gnc/navigation.cpp (EKF15/UKF15/CKF15/EKF22 baro measurement sigma when cfg.baro_sigma_pa > 0)
+      - py_glue/m13_py/server/sensor_resolver.py (sig_baro_noise_pa wire)
+    decision_class: advisory_only
+    parity_test: "core_cpp/tests/test_gnc_navigation.cpp (BaroSigmaF10.* — table-node pins + Kalman-pull behavioral contrast at 20 km)"
+    convergence_test: null
+    convergence_test_waiver: >
+      Closed-form hydrostatic conversion — no ODE integration, no dt. The
+      declared limitation is the density MODEL choice (US-Std-1976 table vs
+      the run's sealed atmosphere column), not numerical error.
+    notes: |
+      F10 closure (2026-07-13). The legacy wire froze the baro Pa->m
+      conversion at the SEA-LEVEL gradient (rho0*g0 ~ 12.01 Pa/m) inside
+      sensor_resolver.py, understating the simulated altitude sigma ~13.8x
+      at 20 km (true gradient ~0.87 Pa/m). The fix converts at the CURRENT
+      altitude using the US-Std-1976 SSOT table
+      (core_cpp/include/jihad/dynamics/us_std_1976_table.hpp).
+      Rule #108 escape hatch, declared: gnc::SimSnapshot carries no plant
+      density, so the nav wrapper cannot read the run's AtmosphereModel
+      directly; the US-Std table is the standard-atmosphere stand-in. The
+      residual model divergence (US-Std vs sealed MSIS column) is <=~15%
+      below 50 km — second-order on a measurement SIGMA (R weighting),
+      vs the 1380% error of the frozen sea-level gradient it replaces.
+      Default baro_sigma_pa = 0 keeps every legacy run bit-exact (Rule #20;
+      pinned by test_closed_loop_goldens.py).
+
+  - id: frg-saturation-qbar-v4-vs-isa
+    approx_source: core_cpp/src/gnc_fused/fused_control.cpp::FrgThreeLoop::compute (v4-calibrated per-phase saturation clamps applied to the plant's REAL ISA q̄)
+    truth_source: v4 PILOT.CPP:159 DynPress (non-ISA density law q_v4 = V²/2^(13.995 + h·1.45e-4))
+    declared_error_budget_pct: 10
+    integrator: none (algebraic per-phase clamp — no ODE, no dt to halve)
+    applicable_regimes:
+      - boost/terminal operational band [0, 10 km] where every q̄-scheduled clamp bites
+      - subsonic..supersonic tactical envelope (single/dual-thrust solid)
+    consumers:
+      - core_cpp/src/gnc_fused/fused_control.cpp (per-phase pitch/yaw/roll saturation limits)
+      - core_cpp/src/gnc_fused/fused_guidance_boost.cpp (low-q̄ departure-protection guard)
+      - web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml (frg_guidance.saturation per-phase block)
+      - py_glue/m13_py/server/fused_reserve_loader.py (catalog → FrgSaturationSchedule)
+      - web/src/components/gnc/FrgGainScheduleCard.vue (uniform-page saturation authoring)
+    decision_class: advisory_only
+    parity_test: "core_cpp/tests/test_fused_gnc.cpp::FrgSaturation.QbarDivergenceMeasured (MEASURES the v4-non-ISA vs plant-ISA density gap: <0.1% at sea level, ≤10% over [0,10 km] boost band, >50% at 20 km)"
+    convergence_test: null
+    convergence_test_waiver: >
+      Algebraic clamp — the saturation limit is a closed-form function of the
+      instantaneous q̄ (bias + slope·q̄, capped). No ODE integration, no dt.
+    budget_validation_test: core_cpp/tests/test_fused_gnc.cpp::FrgSaturation.QbarDivergenceMeasured
+    notes: |
+      J-FRG-SATURATION-PER-PHASE-PARITY (2026-07-21). The FRG per-phase
+      saturation schedule is a faithful port of v4 PILOT.CPP:985-1035, but v4
+      computed its clamp against its OWN non-ISA dynamic pressure
+      (PILOT.CPP:159: q_v4 = V²/2^(13.995 + h·1.45e-4)). Rule #108 FORBIDS a
+      controller from re-modelling a plant quantity: the FRG clamp reads the
+      plant's REAL ISA q̄ (Pa, via the US-Std-1976 density SSOT
+      core_cpp/include/jihad/dynamics/us_std_1976_table.hpp). The v4 clamp
+      slopes/biases were converted to Pa via a sea-level-calibrated ×1e-4
+      factor, so q_v4·1e4 == q̄_ISA EXACTLY at h=0 (implied ρ_v4(0) =
+      2e4/2^13.995 = 1.2249 ≈ 1.225 kg/m³).
+
+      Because v4's density law is NOT ISA, the implied v4 density diverges from
+      the plant's true ISA density WITH ALTITUDE. Rule #109 (budget MEASURED,
+      not claimed): FrgSaturation.QbarDivergenceMeasured samples ρ_v4(h) vs
+      us_std_1976_density_kg_m3(h) and asserts <0.1% at the sea-level
+      calibration anchor, ≤10% across the [0,10 km] operational band (measured
+      max ≈8.4% at 10 km — this is where boost burns and the terminal descent
+      exercise the q̄-scheduled clamps), and >50% at 20 km (proving the test
+      would CATCH any future claim of bit-exact-v4 at altitude — Rule #38).
+
+      Bit-exact-v4-AT-ALTITUDE is INTENTIONALLY not a goal: the coast pages
+      (midcourse-asc / descent-low-q) use FIXED ±5° clamps with NO q̄ term
+      (zero divergence by construction), and the ballistic page is omitted
+      (un-clamped, Rule #20 bit-identical when saturation absent). Only the
+      boost + terminal pages carry q̄-slope terms, and they operate inside the
+      declared band where the ISA↔v4 gap stays within budget.

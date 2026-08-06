@@ -1,0 +1,2 @@
+# Minimal dependency set for release-policy scripts.
+pyyaml==6.0.3

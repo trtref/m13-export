@@ -1,0 +1,5655 @@
+{
+  "acceptance": {
+    "acceptance_eligible": false,
+    "checks": [
+      {
+        "evaluation_status": "evaluated",
+        "limit": 0.0,
+        "metric": "time_max_abs_s",
+        "passed": true,
+        "value": 0.0
+      },
+      {
+        "evaluation_status": "evaluated",
+        "limit": 0.25,
+        "metric": "tetac_rmse_deg",
+        "passed": true,
+        "value": 0.181782170676218
+      },
+      {
+        "evaluation_status": "evaluated",
+        "limit": 0.1,
+        "metric": "psic_rmse_deg",
+        "passed": true,
+        "value": 0.0023435921664027286
+      },
+      {
+        "evaluation_status": "evaluated",
+        "limit": 100.0,
+        "metric": "zm_position_rmse_m",
+        "passed": true,
+        "value": 3.0944808946858555
+      },
+      {
+        "evaluation_status": "evaluated",
+        "limit": 5.0,
+        "metric": "zm_velocity_rmse_m_s",
+        "passed": true,
+        "value": 0.0689488721423126
+      }
+    ],
+    "diagnostic_overall_pass": true,
+    "display_tone": "amber",
+    "formal_numerical_parity_status": "not_evaluable",
+    "overall_pass": false,
+    "policy": "Phase 2.6A cannot pass while the \u00a74.3 numerical limits are not qualified; diagnostic checks remain visible but cannot authorize adoption or control",
+    "qualification_status": "not_qualified",
+    "semantic_role": "frozen_diagnostic_limits",
+    "status": "failed"
+  },
+  "actuator_authority_and_events": {
+    "command_path": {
+      "allocation_backend": "ballistic-passthrough",
+      "control_backend": "passthrough",
+      "semantic_contract": "passthrough controller emits zero moment and the ballistic allocator emits a fixed-zero four-fin command",
+      "zero_surface_mode": true
+    },
+    "events": {
+      "history_time_monotonic": true,
+      "impact_event": {
+        "altitude_m": 94301.56368909065,
+        "geodetic_altitude_hae_m": 97261.22555781901,
+        "ground_clearance_m": 95061.22555781901,
+        "ground_surface_kind": "constant_hae_compatibility",
+        "kind": "horizon",
+        "reason": null,
+        "t_s": 80.00000000000402
+      },
+      "phase_transitions": [
+        {
+          "from": null,
+          "history_index": 0,
+          "time_s": 0.01,
+          "to": 2
+        },
+        {
+          "from": 2,
+          "history_index": 4,
+          "time_s": 0.05,
+          "to": 3
+        },
+        {
+          "from": 3,
+          "history_index": 5,
+          "time_s": 0.060000000000000005,
+          "to": 4
+        },
+        {
+          "from": 4,
+          "history_index": 2375,
+          "time_s": 23.760000000000915,
+          "to": 5
+        },
+        {
+          "from": 5,
+          "history_index": 2376,
+          "time_s": 23.770000000000916,
+          "to": 6
+        },
+        {
+          "from": 6,
+          "history_index": 3310,
+          "time_s": 33.11000000000198,
+          "to": 7
+        },
+        {
+          "from": 7,
+          "history_index": 6899,
+          "time_s": 68.9999999999984,
+          "to": 8
+        }
+      ],
+      "stage_and_separation_events": [
+        {
+          "from": null,
+          "history_index": 0,
+          "separation_flag": false,
+          "time_s": 0.01,
+          "to": 0
+        },
+        {
+          "from": 0,
+          "history_index": 4571,
+          "separation_flag": true,
+          "time_s": 45.71999999999947,
+          "to": 1
+        }
+      ],
+      "timing_acceptance": {
+        "evaluation_status": "not_evaluable",
+        "passed": false,
+        "reason": "the frozen Aim=2 oracle has no qualified per-event timing budgets; observed ordering is retained as evidence"
+      }
+    },
+    "legacy_m_flag_equivalent": 0,
+    "observations": {
+      "command_observability": "full_rate_gnc_trace",
+      "command_values": 32000,
+      "gnc_trace_samples": 8000,
+      "history_fin_values": 32000,
+      "history_samples": 8000,
+      "max_commanded_fin_abs_rad": 0.0,
+      "max_history_actual_fin_abs_rad": 0.0,
+      "max_trace_actual_fin_abs_rad": 0.0,
+      "trace_actual_values": 32000
+    },
+    "overall_pass": true,
+    "status": "passed"
+  },
+  "all_row_evaluations": {
+    "complete_132_row_contract": true,
+    "evaluated_rows": 132,
+    "rows": [
+      {
+        "index": 0,
+        "psic_deg": {
+          "candidate": 0.197,
+          "delta": -0.0020000000000095497,
+          "oracle": 0.199
+        },
+        "tetac_deg": {
+          "candidate": -0.451,
+          "delta": 0.0050000000000000044,
+          "oracle": -0.456
+        },
+        "time_s": {
+          "candidate": 1.09,
+          "delta": 0.0,
+          "oracle": 1.09
+        },
+        "zm_position_m": {
+          "candidate": -0.037,
+          "delta": -0.001999999999999995,
+          "oracle": -0.035
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.074,
+          "delta": -0.0010000000000000009,
+          "oracle": -0.073
+        }
+      },
+      {
+        "index": 1,
+        "psic_deg": {
+          "candidate": 0.196,
+          "delta": 0.0,
+          "oracle": 0.196
+        },
+        "tetac_deg": {
+          "candidate": -2.857,
+          "delta": -0.0030000000000001137,
+          "oracle": -2.854
+        },
+        "time_s": {
+          "candidate": 1.69,
+          "delta": 0.0,
+          "oracle": 1.69
+        },
+        "zm_position_m": {
+          "candidate": -0.096,
+          "delta": -0.0030000000000000027,
+          "oracle": -0.093
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.123,
+          "delta": -0.0020000000000000018,
+          "oracle": -0.121
+        }
+      },
+      {
+        "index": 2,
+        "psic_deg": {
+          "candidate": 0.197,
+          "delta": 0.002999999999985903,
+          "oracle": 0.194
+        },
+        "tetac_deg": {
+          "candidate": -4.712,
+          "delta": -0.03200000000000003,
+          "oracle": -4.68
+        },
+        "time_s": {
+          "candidate": 2.29,
+          "delta": 0.0,
+          "oracle": 2.29
+        },
+        "zm_position_m": {
+          "candidate": -0.185,
+          "delta": -0.0040000000000000036,
+          "oracle": -0.181
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.176,
+          "delta": -0.0030000000000000027,
+          "oracle": -0.173
+        }
+      },
+      {
+        "index": 3,
+        "psic_deg": {
+          "candidate": 0.199,
+          "delta": 0.0049999999999954525,
+          "oracle": 0.194
+        },
+        "tetac_deg": {
+          "candidate": -6.247,
+          "delta": -0.052999999999999936,
+          "oracle": -6.194
+        },
+        "time_s": {
+          "candidate": 2.89,
+          "delta": 0.0,
+          "oracle": 2.89
+        },
+        "zm_position_m": {
+          "candidate": -0.309,
+          "delta": -0.008000000000000007,
+          "oracle": -0.301
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.235,
+          "delta": -0.005999999999999978,
+          "oracle": -0.229
+        }
+      },
+      {
+        "index": 4,
+        "psic_deg": {
+          "candidate": 0.201,
+          "delta": 0.0049999999999954525,
+          "oracle": 0.196
+        },
+        "tetac_deg": {
+          "candidate": -7.545,
+          "delta": -0.05900000000000016,
+          "oracle": -7.486
+        },
+        "time_s": {
+          "candidate": 3.49,
+          "delta": 0.0,
+          "oracle": 3.49
+        },
+        "zm_position_m": {
+          "candidate": -0.468,
+          "delta": -0.01100000000000001,
+          "oracle": -0.457
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.299,
+          "delta": -0.008000000000000007,
+          "oracle": -0.291
+        }
+      },
+      {
+        "index": 5,
+        "psic_deg": {
+          "candidate": 0.203,
+          "delta": 0.003999999999990678,
+          "oracle": 0.199
+        },
+        "tetac_deg": {
+          "candidate": -8.649,
+          "delta": -0.053999999999998494,
+          "oracle": -8.595
+        },
+        "time_s": {
+          "candidate": 4.09,
+          "delta": 0.0,
+          "oracle": 4.09
+        },
+        "zm_position_m": {
+          "candidate": -0.669,
+          "delta": -0.017000000000000015,
+          "oracle": -0.652
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.369,
+          "delta": -0.010000000000000009,
+          "oracle": -0.359
+        }
+      },
+      {
+        "index": 6,
+        "psic_deg": {
+          "candidate": 0.204,
+          "delta": 0.002999999999985903,
+          "oracle": 0.201
+        },
+        "tetac_deg": {
+          "candidate": -9.601,
+          "delta": -0.051000000000000156,
+          "oracle": -9.55
+        },
+        "time_s": {
+          "candidate": 4.69,
+          "delta": 0.0,
+          "oracle": 4.69
+        },
+        "zm_position_m": {
+          "candidate": -0.912,
+          "delta": -0.02200000000000002,
+          "oracle": -0.89
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.444,
+          "delta": -0.01100000000000001,
+          "oracle": -0.433
+        }
+      },
+      {
+        "index": 7,
+        "psic_deg": {
+          "candidate": 0.204,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.202
+        },
+        "tetac_deg": {
+          "candidate": -10.436,
+          "delta": -0.0519999999999996,
+          "oracle": -10.384
+        },
+        "time_s": {
+          "candidate": 5.29,
+          "delta": 0.0,
+          "oracle": 5.29
+        },
+        "zm_position_m": {
+          "candidate": -1.203,
+          "delta": -0.030000000000000027,
+          "oracle": -1.173
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.525,
+          "delta": -0.01100000000000001,
+          "oracle": -0.514
+        }
+      },
+      {
+        "index": 8,
+        "psic_deg": {
+          "candidate": 0.205,
+          "delta": 0.002999999999985903,
+          "oracle": 0.202
+        },
+        "tetac_deg": {
+          "candidate": -11.178,
+          "delta": -0.05500000000000149,
+          "oracle": -11.123
+        },
+        "time_s": {
+          "candidate": 5.89,
+          "delta": 0.0,
+          "oracle": 5.89
+        },
+        "zm_position_m": {
+          "candidate": -1.544,
+          "delta": -0.037000000000000144,
+          "oracle": -1.507
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.614,
+          "delta": -0.013000000000000012,
+          "oracle": -0.601
+        }
+      },
+      {
+        "index": 9,
+        "psic_deg": {
+          "candidate": 0.205,
+          "delta": 0.002999999999985903,
+          "oracle": 0.202
+        },
+        "tetac_deg": {
+          "candidate": -11.841,
+          "delta": -0.06099999999999994,
+          "oracle": -11.78
+        },
+        "time_s": {
+          "candidate": 6.49,
+          "delta": 0.0,
+          "oracle": 6.49
+        },
+        "zm_position_m": {
+          "candidate": -1.941,
+          "delta": -0.04500000000000015,
+          "oracle": -1.896
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.711,
+          "delta": -0.016000000000000014,
+          "oracle": -0.695
+        }
+      },
+      {
+        "index": 10,
+        "psic_deg": {
+          "candidate": 0.205,
+          "delta": 0.003999999999990678,
+          "oracle": 0.201
+        },
+        "tetac_deg": {
+          "candidate": -12.432,
+          "delta": -0.06600000000000072,
+          "oracle": -12.366
+        },
+        "time_s": {
+          "candidate": 7.09,
+          "delta": 0.0,
+          "oracle": 7.09
+        },
+        "zm_position_m": {
+          "candidate": -2.399,
+          "delta": -0.05699999999999994,
+          "oracle": -2.342
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.814,
+          "delta": -0.018999999999999906,
+          "oracle": -0.795
+        }
+      },
+      {
+        "index": 11,
+        "psic_deg": {
+          "candidate": 0.204,
+          "delta": 0.002999999999985903,
+          "oracle": 0.201
+        },
+        "tetac_deg": {
+          "candidate": -12.961,
+          "delta": -0.07200000000000095,
+          "oracle": -12.889
+        },
+        "time_s": {
+          "candidate": 7.69,
+          "delta": 0.0,
+          "oracle": 7.69
+        },
+        "zm_position_m": {
+          "candidate": -2.92,
+          "delta": -0.06899999999999995,
+          "oracle": -2.851
+        },
+        "zm_velocity_m_s": {
+          "candidate": -0.922,
+          "delta": -0.02300000000000002,
+          "oracle": -0.899
+        }
+      },
+      {
+        "index": 12,
+        "psic_deg": {
+          "candidate": 0.204,
+          "delta": 0.003999999999990678,
+          "oracle": 0.2
+        },
+        "tetac_deg": {
+          "candidate": -13.435,
+          "delta": -0.07900000000000063,
+          "oracle": -13.356
+        },
+        "time_s": {
+          "candidate": 8.29,
+          "delta": 0.0,
+          "oracle": 8.29
+        },
+        "zm_position_m": {
+          "candidate": -3.506,
+          "delta": -0.08399999999999963,
+          "oracle": -3.422
+        },
+        "zm_velocity_m_s": {
+          "candidate": -1.034,
+          "delta": -0.027000000000000135,
+          "oracle": -1.007
+        }
+      },
+      {
+        "index": 13,
+        "psic_deg": {
+          "candidate": 0.205,
+          "delta": 0.002999999999985903,
+          "oracle": 0.202
+        },
+        "tetac_deg": {
+          "candidate": -13.864,
+          "delta": -0.0840000000000014,
+          "oracle": -13.78
+        },
+        "time_s": {
+          "candidate": 8.89,
+          "delta": 0.0,
+          "oracle": 8.89
+        },
+        "zm_position_m": {
+          "candidate": -4.161,
+          "delta": -0.10099999999999998,
+          "oracle": -4.06
+        },
+        "zm_velocity_m_s": {
+          "candidate": -1.153,
+          "delta": -0.03200000000000003,
+          "oracle": -1.121
+        }
+      },
+      {
+        "index": 14,
+        "psic_deg": {
+          "candidate": 0.208,
+          "delta": 0.002999999999985903,
+          "oracle": 0.205
+        },
+        "tetac_deg": {
+          "candidate": -14.26,
+          "delta": -0.08900000000000041,
+          "oracle": -14.171
+        },
+        "time_s": {
+          "candidate": 9.49,
+          "delta": 0.0,
+          "oracle": 9.49
+        },
+        "zm_position_m": {
+          "candidate": -4.893,
+          "delta": -0.12199999999999989,
+          "oracle": -4.771
+        },
+        "zm_velocity_m_s": {
+          "candidate": -1.287,
+          "delta": -0.03499999999999992,
+          "oracle": -1.252
+        }
+      },
+      {
+        "index": 15,
+        "psic_deg": {
+          "candidate": 0.208,
+          "delta": 0.002999999999985903,
+          "oracle": 0.205
+        },
+        "tetac_deg": {
+          "candidate": -14.624,
+          "delta": -0.09200000000000053,
+          "oracle": -14.532
+        },
+        "time_s": {
+          "candidate": 10.09,
+          "delta": 0.0,
+          "oracle": 10.09
+        },
+        "zm_position_m": {
+          "candidate": -5.709,
+          "delta": -0.14399999999999924,
+          "oracle": -5.565
+        },
+        "zm_velocity_m_s": {
+          "candidate": -1.434,
+          "delta": -0.038000000000000034,
+          "oracle": -1.396
+        }
+      },
+      {
+        "index": 16,
+        "psic_deg": {
+          "candidate": 0.209,
+          "delta": 0.002999999999985903,
+          "oracle": 0.206
+        },
+        "tetac_deg": {
+          "candidate": -14.957,
+          "delta": -0.09600000000000009,
+          "oracle": -14.861
+        },
+        "time_s": {
+          "candidate": 10.69,
+          "delta": 0.0,
+          "oracle": 10.69
+        },
+        "zm_position_m": {
+          "candidate": -6.615,
+          "delta": -0.16800000000000015,
+          "oracle": -6.447
+        },
+        "zm_velocity_m_s": {
+          "candidate": -1.587,
+          "delta": -0.040999999999999925,
+          "oracle": -1.546
+        }
+      },
+      {
+        "index": 17,
+        "psic_deg": {
+          "candidate": 0.21,
+          "delta": 0.003999999999990678,
+          "oracle": 0.206
+        },
+        "tetac_deg": {
+          "candidate": -15.265,
+          "delta": -0.0990000000000002,
+          "oracle": -15.166
+        },
+        "time_s": {
+          "candidate": 11.29,
+          "delta": 0.0,
+          "oracle": 11.29
+        },
+        "zm_position_m": {
+          "candidate": -7.616,
+          "delta": -0.19399999999999995,
+          "oracle": -7.422
+        },
+        "zm_velocity_m_s": {
+          "candidate": -1.75,
+          "delta": -0.04499999999999993,
+          "oracle": -1.705
+        }
+      },
+      {
+        "index": 18,
+        "psic_deg": {
+          "candidate": 0.21,
+          "delta": 0.002999999999985903,
+          "oracle": 0.207
+        },
+        "tetac_deg": {
+          "candidate": -15.549,
+          "delta": -0.10099999999999909,
+          "oracle": -15.448
+        },
+        "time_s": {
+          "candidate": 11.89,
+          "delta": 0.0,
+          "oracle": 11.89
+        },
+        "zm_position_m": {
+          "candidate": -8.715,
+          "delta": -0.22199999999999953,
+          "oracle": -8.493
+        },
+        "zm_velocity_m_s": {
+          "candidate": -1.914,
+          "delta": -0.04899999999999993,
+          "oracle": -1.865
+        }
+      },
+      {
+        "index": 19,
+        "psic_deg": {
+          "candidate": 0.211,
+          "delta": 0.002999999999985903,
+          "oracle": 0.208
+        },
+        "tetac_deg": {
+          "candidate": -15.814,
+          "delta": -0.1039999999999992,
+          "oracle": -15.71
+        },
+        "time_s": {
+          "candidate": 12.49,
+          "delta": 0.0,
+          "oracle": 12.49
+        },
+        "zm_position_m": {
+          "candidate": -9.914,
+          "delta": -0.2519999999999989,
+          "oracle": -9.662
+        },
+        "zm_velocity_m_s": {
+          "candidate": -2.083,
+          "delta": -0.05300000000000038,
+          "oracle": -2.03
+        }
+      },
+      {
+        "index": 20,
+        "psic_deg": {
+          "candidate": 0.212,
+          "delta": 0.002999999999985903,
+          "oracle": 0.209
+        },
+        "tetac_deg": {
+          "candidate": -16.062,
+          "delta": -0.1070000000000011,
+          "oracle": -15.955
+        },
+        "time_s": {
+          "candidate": 13.09,
+          "delta": 0.0,
+          "oracle": 13.09
+        },
+        "zm_position_m": {
+          "candidate": -11.215,
+          "delta": -0.28500000000000014,
+          "oracle": -10.93
+        },
+        "zm_velocity_m_s": {
+          "candidate": -2.255,
+          "delta": -0.054999999999999716,
+          "oracle": -2.2
+        }
+      },
+      {
+        "index": 21,
+        "psic_deg": {
+          "candidate": 0.212,
+          "delta": 0.002999999999985903,
+          "oracle": 0.209
+        },
+        "tetac_deg": {
+          "candidate": -16.294,
+          "delta": -0.10900000000000176,
+          "oracle": -16.185
+        },
+        "time_s": {
+          "candidate": 13.69,
+          "delta": 0.0,
+          "oracle": 13.69
+        },
+        "zm_position_m": {
+          "candidate": -12.622,
+          "delta": -0.3200000000000003,
+          "oracle": -12.302
+        },
+        "zm_velocity_m_s": {
+          "candidate": -2.435,
+          "delta": -0.06000000000000005,
+          "oracle": -2.375
+        }
+      },
+      {
+        "index": 22,
+        "psic_deg": {
+          "candidate": 0.213,
+          "delta": 0.002999999999985903,
+          "oracle": 0.21
+        },
+        "tetac_deg": {
+          "candidate": -16.512,
+          "delta": -0.11200000000000188,
+          "oracle": -16.4
+        },
+        "time_s": {
+          "candidate": 14.29,
+          "delta": 0.0,
+          "oracle": 14.29
+        },
+        "zm_position_m": {
+          "candidate": -14.139,
+          "delta": -0.3569999999999993,
+          "oracle": -13.782
+        },
+        "zm_velocity_m_s": {
+          "candidate": -2.623,
+          "delta": -0.06300000000000017,
+          "oracle": -2.56
+        }
+      },
+      {
+        "index": 23,
+        "psic_deg": {
+          "candidate": 0.214,
+          "delta": 0.002999999999985903,
+          "oracle": 0.211
+        },
+        "tetac_deg": {
+          "candidate": -16.717,
+          "delta": -0.11299999999999955,
+          "oracle": -16.604
+        },
+        "time_s": {
+          "candidate": 14.89,
+          "delta": 0.0,
+          "oracle": 14.89
+        },
+        "zm_position_m": {
+          "candidate": -15.77,
+          "delta": -0.3949999999999996,
+          "oracle": -15.375
+        },
+        "zm_velocity_m_s": {
+          "candidate": -2.817,
+          "delta": -0.06700000000000017,
+          "oracle": -2.75
+        }
+      },
+      {
+        "index": 24,
+        "psic_deg": {
+          "candidate": 0.214,
+          "delta": 0.002999999999985903,
+          "oracle": 0.211
+        },
+        "tetac_deg": {
+          "candidate": -16.911,
+          "delta": -0.11599999999999966,
+          "oracle": -16.795
+        },
+        "time_s": {
+          "candidate": 15.49,
+          "delta": 0.0,
+          "oracle": 15.49
+        },
+        "zm_position_m": {
+          "candidate": -17.521,
+          "delta": -0.43700000000000117,
+          "oracle": -17.084
+        },
+        "zm_velocity_m_s": {
+          "candidate": -3.02,
+          "delta": -0.07100000000000017,
+          "oracle": -2.949
+        }
+      },
+      {
+        "index": 25,
+        "psic_deg": {
+          "candidate": 0.215,
+          "delta": 0.002999999999985903,
+          "oracle": 0.212
+        },
+        "tetac_deg": {
+          "candidate": -17.094,
+          "delta": -0.1180000000000021,
+          "oracle": -16.976
+        },
+        "time_s": {
+          "candidate": 16.09,
+          "delta": 0.0,
+          "oracle": 16.09
+        },
+        "zm_position_m": {
+          "candidate": -19.396,
+          "delta": -0.4800000000000004,
+          "oracle": -18.916
+        },
+        "zm_velocity_m_s": {
+          "candidate": -3.232,
+          "delta": -0.07500000000000018,
+          "oracle": -3.157
+        }
+      },
+      {
+        "index": 26,
+        "psic_deg": {
+          "candidate": 0.215,
+          "delta": 0.002999999999985903,
+          "oracle": 0.212
+        },
+        "tetac_deg": {
+          "candidate": -17.266,
+          "delta": -0.11899999999999977,
+          "oracle": -17.147
+        },
+        "time_s": {
+          "candidate": 16.69,
+          "delta": 0.0,
+          "oracle": 16.69
+        },
+        "zm_position_m": {
+          "candidate": -21.401,
+          "delta": -0.5259999999999998,
+          "oracle": -20.875
+        },
+        "zm_velocity_m_s": {
+          "candidate": -3.454,
+          "delta": -0.07900000000000018,
+          "oracle": -3.375
+        }
+      },
+      {
+        "index": 27,
+        "psic_deg": {
+          "candidate": 0.216,
+          "delta": 0.002999999999985903,
+          "oracle": 0.213
+        },
+        "tetac_deg": {
+          "candidate": -17.429,
+          "delta": -0.12099999999999866,
+          "oracle": -17.308
+        },
+        "time_s": {
+          "candidate": 17.29,
+          "delta": 0.0,
+          "oracle": 17.29
+        },
+        "zm_position_m": {
+          "candidate": -23.542,
+          "delta": -0.5750000000000028,
+          "oracle": -22.967
+        },
+        "zm_velocity_m_s": {
+          "candidate": -3.684,
+          "delta": -0.08300000000000018,
+          "oracle": -3.601
+        }
+      },
+      {
+        "index": 28,
+        "psic_deg": {
+          "candidate": 0.217,
+          "delta": 0.002999999999985903,
+          "oracle": 0.214
+        },
+        "tetac_deg": {
+          "candidate": -17.584,
+          "delta": -0.12300000000000111,
+          "oracle": -17.461
+        },
+        "time_s": {
+          "candidate": 17.89,
+          "delta": 0.0,
+          "oracle": 17.89
+        },
+        "zm_position_m": {
+          "candidate": -25.824,
+          "delta": -0.6260000000000012,
+          "oracle": -25.198
+        },
+        "zm_velocity_m_s": {
+          "candidate": -3.924,
+          "delta": -0.08699999999999974,
+          "oracle": -3.837
+        }
+      },
+      {
+        "index": 29,
+        "psic_deg": {
+          "candidate": 0.217,
+          "delta": 0.002999999999985903,
+          "oracle": 0.214
+        },
+        "tetac_deg": {
+          "candidate": -17.731,
+          "delta": -0.125,
+          "oracle": -17.606
+        },
+        "time_s": {
+          "candidate": 18.49,
+          "delta": 0.0,
+          "oracle": 18.49
+        },
+        "zm_position_m": {
+          "candidate": -28.253,
+          "delta": -0.6789999999999985,
+          "oracle": -27.574
+        },
+        "zm_velocity_m_s": {
+          "candidate": -4.175,
+          "delta": -0.09100000000000019,
+          "oracle": -4.084
+        }
+      },
+      {
+        "index": 30,
+        "psic_deg": {
+          "candidate": 0.218,
+          "delta": 0.002999999999985903,
+          "oracle": 0.215
+        },
+        "tetac_deg": {
+          "candidate": -17.87,
+          "delta": -0.12600000000000122,
+          "oracle": -17.744
+        },
+        "time_s": {
+          "candidate": 19.09,
+          "delta": 0.0,
+          "oracle": 19.09
+        },
+        "zm_position_m": {
+          "candidate": -30.837,
+          "delta": -0.7360000000000007,
+          "oracle": -30.101
+        },
+        "zm_velocity_m_s": {
+          "candidate": -4.44,
+          "delta": -0.09600000000000009,
+          "oracle": -4.344
+        }
+      },
+      {
+        "index": 31,
+        "psic_deg": {
+          "candidate": 0.218,
+          "delta": 0.002999999999985903,
+          "oracle": 0.215
+        },
+        "tetac_deg": {
+          "candidate": -18.001,
+          "delta": -0.12700000000000244,
+          "oracle": -17.874
+        },
+        "time_s": {
+          "candidate": 19.69,
+          "delta": 0.0,
+          "oracle": 19.69
+        },
+        "zm_position_m": {
+          "candidate": -33.583,
+          "delta": -0.7939999999999969,
+          "oracle": -32.789
+        },
+        "zm_velocity_m_s": {
+          "candidate": -4.716,
+          "delta": -0.10099999999999998,
+          "oracle": -4.615
+        }
+      },
+      {
+        "index": 32,
+        "psic_deg": {
+          "candidate": 0.219,
+          "delta": 0.002999999999985903,
+          "oracle": 0.216
+        },
+        "tetac_deg": {
+          "candidate": -18.127,
+          "delta": -0.12899999999999778,
+          "oracle": -17.998
+        },
+        "time_s": {
+          "candidate": 20.29,
+          "delta": 0.0,
+          "oracle": 20.29
+        },
+        "zm_position_m": {
+          "candidate": -36.499,
+          "delta": -0.8560000000000016,
+          "oracle": -35.643
+        },
+        "zm_velocity_m_s": {
+          "candidate": -5.006,
+          "delta": -0.10500000000000043,
+          "oracle": -4.901
+        }
+      },
+      {
+        "index": 33,
+        "psic_deg": {
+          "candidate": 0.219,
+          "delta": 0.002999999999985903,
+          "oracle": 0.216
+        },
+        "tetac_deg": {
+          "candidate": -18.245,
+          "delta": -0.13000000000000256,
+          "oracle": -18.115
+        },
+        "time_s": {
+          "candidate": 20.89,
+          "delta": 0.0,
+          "oracle": 20.89
+        },
+        "zm_position_m": {
+          "candidate": -39.593,
+          "delta": -0.9210000000000065,
+          "oracle": -38.672
+        },
+        "zm_velocity_m_s": {
+          "candidate": -5.309,
+          "delta": -0.10899999999999999,
+          "oracle": -5.2
+        }
+      },
+      {
+        "index": 34,
+        "psic_deg": {
+          "candidate": 0.22,
+          "delta": 0.002999999999985903,
+          "oracle": 0.217
+        },
+        "tetac_deg": {
+          "candidate": -18.358,
+          "delta": -0.13100000000000023,
+          "oracle": -18.227
+        },
+        "time_s": {
+          "candidate": 21.49,
+          "delta": 0.0,
+          "oracle": 21.49
+        },
+        "zm_position_m": {
+          "candidate": -42.872,
+          "delta": -0.9870000000000019,
+          "oracle": -41.885
+        },
+        "zm_velocity_m_s": {
+          "candidate": -5.625,
+          "delta": -0.11500000000000021,
+          "oracle": -5.51
+        }
+      },
+      {
+        "index": 35,
+        "psic_deg": {
+          "candidate": 0.22,
+          "delta": 0.002999999999985903,
+          "oracle": 0.217
+        },
+        "tetac_deg": {
+          "candidate": -18.466,
+          "delta": -0.13300000000000267,
+          "oracle": -18.333
+        },
+        "time_s": {
+          "candidate": 22.09,
+          "delta": 0.0,
+          "oracle": 22.09
+        },
+        "zm_position_m": {
+          "candidate": -46.344,
+          "delta": -1.0579999999999998,
+          "oracle": -45.286
+        },
+        "zm_velocity_m_s": {
+          "candidate": -5.948,
+          "delta": -0.11900000000000066,
+          "oracle": -5.829
+        }
+      },
+      {
+        "index": 36,
+        "psic_deg": {
+          "candidate": 0.221,
+          "delta": 0.002999999999985903,
+          "oracle": 0.218
+        },
+        "tetac_deg": {
+          "candidate": -18.568,
+          "delta": -0.13400000000000034,
+          "oracle": -18.434
+        },
+        "time_s": {
+          "candidate": 22.69,
+          "delta": 0.0,
+          "oracle": 22.69
+        },
+        "zm_position_m": {
+          "candidate": -50.005,
+          "delta": -1.1300000000000026,
+          "oracle": -48.875
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.248,
+          "delta": -0.12199999999999989,
+          "oracle": -6.126
+        }
+      },
+      {
+        "index": 37,
+        "psic_deg": {
+          "candidate": 0.221,
+          "delta": 0.002999999999985903,
+          "oracle": 0.218
+        },
+        "tetac_deg": {
+          "candidate": -18.667,
+          "delta": -0.13500000000000156,
+          "oracle": -18.532
+        },
+        "time_s": {
+          "candidate": 23.29,
+          "delta": 0.0,
+          "oracle": 23.29
+        },
+        "zm_position_m": {
+          "candidate": -53.819,
+          "delta": -1.203000000000003,
+          "oracle": -52.616
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.431,
+          "delta": -0.12199999999999989,
+          "oracle": -6.309
+        }
+      },
+      {
+        "index": 38,
+        "psic_deg": {
+          "candidate": 0.222,
+          "delta": 0.002999999999985903,
+          "oracle": 0.219
+        },
+        "tetac_deg": {
+          "candidate": -18.765,
+          "delta": -0.13599999999999923,
+          "oracle": -18.629
+        },
+        "time_s": {
+          "candidate": 23.89,
+          "delta": 0.0,
+          "oracle": 23.89
+        },
+        "zm_position_m": {
+          "candidate": -57.689,
+          "delta": -1.2760000000000034,
+          "oracle": -56.413
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.447,
+          "delta": -0.11899999999999977,
+          "oracle": -6.328
+        }
+      },
+      {
+        "index": 39,
+        "psic_deg": {
+          "candidate": 0.222,
+          "delta": 0.002999999999985903,
+          "oracle": 0.219
+        },
+        "tetac_deg": {
+          "candidate": -18.864,
+          "delta": -0.13700000000000045,
+          "oracle": -18.727
+        },
+        "time_s": {
+          "candidate": 24.49,
+          "delta": 0.0,
+          "oracle": 24.49
+        },
+        "zm_position_m": {
+          "candidate": -61.553,
+          "delta": -1.3459999999999965,
+          "oracle": -60.207
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.434,
+          "delta": -0.11600000000000055,
+          "oracle": -6.318
+        }
+      },
+      {
+        "index": 40,
+        "psic_deg": {
+          "candidate": 0.223,
+          "delta": 0.002999999999985903,
+          "oracle": 0.22
+        },
+        "tetac_deg": {
+          "candidate": -18.964,
+          "delta": -0.13899999999999935,
+          "oracle": -18.825
+        },
+        "time_s": {
+          "candidate": 25.09,
+          "delta": 0.0,
+          "oracle": 25.09
+        },
+        "zm_position_m": {
+          "candidate": -65.411,
+          "delta": -1.416000000000004,
+          "oracle": -63.995
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.427,
+          "delta": -0.11499999999999932,
+          "oracle": -6.312
+        }
+      },
+      {
+        "index": 41,
+        "psic_deg": {
+          "candidate": 0.223,
+          "delta": 0.002999999999985903,
+          "oracle": 0.22
+        },
+        "tetac_deg": {
+          "candidate": -19.064,
+          "delta": -0.14000000000000057,
+          "oracle": -18.924
+        },
+        "time_s": {
+          "candidate": 25.69,
+          "delta": 0.0,
+          "oracle": 25.69
+        },
+        "zm_position_m": {
+          "candidate": -69.266,
+          "delta": -1.4840000000000089,
+          "oracle": -67.782
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.423,
+          "delta": -0.11300000000000043,
+          "oracle": -6.31
+        }
+      },
+      {
+        "index": 42,
+        "psic_deg": {
+          "candidate": 0.224,
+          "delta": 0.002999999999985903,
+          "oracle": 0.221
+        },
+        "tetac_deg": {
+          "candidate": -19.165,
+          "delta": -0.14099999999999824,
+          "oracle": -19.024
+        },
+        "time_s": {
+          "candidate": 26.29,
+          "delta": 0.0,
+          "oracle": 26.29
+        },
+        "zm_position_m": {
+          "candidate": -73.119,
+          "delta": -1.551000000000002,
+          "oracle": -71.568
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.422,
+          "delta": -0.11099999999999977,
+          "oracle": -6.311
+        }
+      },
+      {
+        "index": 43,
+        "psic_deg": {
+          "candidate": 0.224,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.222
+        },
+        "tetac_deg": {
+          "candidate": -19.267,
+          "delta": -0.14300000000000068,
+          "oracle": -19.124
+        },
+        "time_s": {
+          "candidate": 26.89,
+          "delta": 0.0,
+          "oracle": 26.89
+        },
+        "zm_position_m": {
+          "candidate": -76.973,
+          "delta": -1.6170000000000044,
+          "oracle": -75.356
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.424,
+          "delta": -0.11000000000000032,
+          "oracle": -6.314
+        }
+      },
+      {
+        "index": 44,
+        "psic_deg": {
+          "candidate": 0.225,
+          "delta": 0.002999999999985903,
+          "oracle": 0.222
+        },
+        "tetac_deg": {
+          "candidate": -19.369,
+          "delta": -0.14399999999999835,
+          "oracle": -19.225
+        },
+        "time_s": {
+          "candidate": 27.49,
+          "delta": 0.0,
+          "oracle": 27.49
+        },
+        "zm_position_m": {
+          "candidate": -80.828,
+          "delta": -1.6820000000000022,
+          "oracle": -79.146
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.427,
+          "delta": -0.10799999999999965,
+          "oracle": -6.319
+        }
+      },
+      {
+        "index": 45,
+        "psic_deg": {
+          "candidate": 0.225,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.223
+        },
+        "tetac_deg": {
+          "candidate": -19.472,
+          "delta": -0.14499999999999957,
+          "oracle": -19.327
+        },
+        "time_s": {
+          "candidate": 28.09,
+          "delta": 0.0,
+          "oracle": 28.09
+        },
+        "zm_position_m": {
+          "candidate": -84.685,
+          "delta": -1.7460000000000093,
+          "oracle": -82.939
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.432,
+          "delta": -0.10600000000000076,
+          "oracle": -6.326
+        }
+      },
+      {
+        "index": 46,
+        "psic_deg": {
+          "candidate": 0.226,
+          "delta": 0.002999999999985903,
+          "oracle": 0.223
+        },
+        "tetac_deg": {
+          "candidate": -19.575,
+          "delta": -0.1460000000000008,
+          "oracle": -19.429
+        },
+        "time_s": {
+          "candidate": 28.69,
+          "delta": 0.0,
+          "oracle": 28.69
+        },
+        "zm_position_m": {
+          "candidate": -88.547,
+          "delta": -1.8100000000000023,
+          "oracle": -86.737
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.439,
+          "delta": -0.10500000000000043,
+          "oracle": -6.334
+        }
+      },
+      {
+        "index": 47,
+        "psic_deg": {
+          "candidate": 0.226,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.224
+        },
+        "tetac_deg": {
+          "candidate": -19.679,
+          "delta": -0.1479999999999997,
+          "oracle": -19.531
+        },
+        "time_s": {
+          "candidate": 29.29,
+          "delta": 0.0,
+          "oracle": 29.29
+        },
+        "zm_position_m": {
+          "candidate": -92.412,
+          "delta": -1.8719999999999999,
+          "oracle": -90.54
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.446,
+          "delta": -0.10299999999999976,
+          "oracle": -6.343
+        }
+      },
+      {
+        "index": 48,
+        "psic_deg": {
+          "candidate": 0.227,
+          "delta": 0.002999999999985903,
+          "oracle": 0.224
+        },
+        "tetac_deg": {
+          "candidate": -19.784,
+          "delta": -0.14999999999999858,
+          "oracle": -19.634
+        },
+        "time_s": {
+          "candidate": 29.89,
+          "delta": 0.0,
+          "oracle": 29.89
+        },
+        "zm_position_m": {
+          "candidate": -96.282,
+          "delta": -1.9329999999999927,
+          "oracle": -94.349
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.455,
+          "delta": -0.10200000000000031,
+          "oracle": -6.353
+        }
+      },
+      {
+        "index": 49,
+        "psic_deg": {
+          "candidate": 0.227,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.225
+        },
+        "tetac_deg": {
+          "candidate": -19.888,
+          "delta": -0.15000000000000213,
+          "oracle": -19.738
+        },
+        "time_s": {
+          "candidate": 30.49,
+          "delta": 0.0,
+          "oracle": 30.49
+        },
+        "zm_position_m": {
+          "candidate": -100.158,
+          "delta": -1.9939999999999998,
+          "oracle": -98.164
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.464,
+          "delta": -0.10000000000000053,
+          "oracle": -6.364
+        }
+      },
+      {
+        "index": 50,
+        "psic_deg": {
+          "candidate": 0.228,
+          "delta": 0.002999999999985903,
+          "oracle": 0.225
+        },
+        "tetac_deg": {
+          "candidate": -19.994,
+          "delta": -0.15200000000000102,
+          "oracle": -19.842
+        },
+        "time_s": {
+          "candidate": 31.09,
+          "delta": 0.0,
+          "oracle": 31.09
+        },
+        "zm_position_m": {
+          "candidate": -104.04,
+          "delta": -2.054000000000002,
+          "oracle": -101.986
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.474,
+          "delta": -0.0990000000000002,
+          "oracle": -6.375
+        }
+      },
+      {
+        "index": 51,
+        "psic_deg": {
+          "candidate": 0.228,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.226
+        },
+        "tetac_deg": {
+          "candidate": -20.1,
+          "delta": -0.15399999999999991,
+          "oracle": -19.946
+        },
+        "time_s": {
+          "candidate": 31.69,
+          "delta": 0.0,
+          "oracle": 31.69
+        },
+        "zm_position_m": {
+          "candidate": -107.927,
+          "delta": -2.1130000000000138,
+          "oracle": -105.814
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.485,
+          "delta": -0.09800000000000075,
+          "oracle": -6.387
+        }
+      },
+      {
+        "index": 52,
+        "psic_deg": {
+          "candidate": 0.229,
+          "delta": 0.002999999999985903,
+          "oracle": 0.226
+        },
+        "tetac_deg": {
+          "candidate": -20.206,
+          "delta": -0.15500000000000114,
+          "oracle": -20.051
+        },
+        "time_s": {
+          "candidate": 32.29,
+          "delta": 0.0,
+          "oracle": 32.29
+        },
+        "zm_position_m": {
+          "candidate": -111.821,
+          "delta": -2.1709999999999923,
+          "oracle": -109.65
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.496,
+          "delta": -0.09700000000000042,
+          "oracle": -6.399
+        }
+      },
+      {
+        "index": 53,
+        "psic_deg": {
+          "candidate": 0.229,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.227
+        },
+        "tetac_deg": {
+          "candidate": -20.313,
+          "delta": -0.15700000000000003,
+          "oracle": -20.156
+        },
+        "time_s": {
+          "candidate": 32.89,
+          "delta": 0.0,
+          "oracle": 32.89
+        },
+        "zm_position_m": {
+          "candidate": -115.722,
+          "delta": -2.228999999999999,
+          "oracle": -113.493
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.507,
+          "delta": -0.09600000000000009,
+          "oracle": -6.411
+        }
+      },
+      {
+        "index": 54,
+        "psic_deg": {
+          "candidate": 0.23,
+          "delta": 0.002999999999985903,
+          "oracle": 0.227
+        },
+        "tetac_deg": {
+          "candidate": -20.42,
+          "delta": -0.15800000000000125,
+          "oracle": -20.262
+        },
+        "time_s": {
+          "candidate": 33.49,
+          "delta": 0.0,
+          "oracle": 33.49
+        },
+        "zm_position_m": {
+          "candidate": -119.63,
+          "delta": -2.286999999999992,
+          "oracle": -117.343
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.519,
+          "delta": -0.09499999999999975,
+          "oracle": -6.424
+        }
+      },
+      {
+        "index": 55,
+        "psic_deg": {
+          "candidate": 0.23,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.228
+        },
+        "tetac_deg": {
+          "candidate": -20.527,
+          "delta": -0.15900000000000247,
+          "oracle": -20.368
+        },
+        "time_s": {
+          "candidate": 34.09,
+          "delta": 0.0,
+          "oracle": 34.09
+        },
+        "zm_position_m": {
+          "candidate": -123.545,
+          "delta": -2.3430000000000035,
+          "oracle": -121.202
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.531,
+          "delta": -0.09399999999999942,
+          "oracle": -6.437
+        }
+      },
+      {
+        "index": 56,
+        "psic_deg": {
+          "candidate": 0.231,
+          "delta": 0.002999999999985903,
+          "oracle": 0.228
+        },
+        "tetac_deg": {
+          "candidate": -20.635,
+          "delta": -0.16000000000000014,
+          "oracle": -20.475
+        },
+        "time_s": {
+          "candidate": 34.69,
+          "delta": 0.0,
+          "oracle": 34.69
+        },
+        "zm_position_m": {
+          "candidate": -127.467,
+          "delta": -2.399000000000001,
+          "oracle": -125.068
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.543,
+          "delta": -0.09299999999999997,
+          "oracle": -6.45
+        }
+      },
+      {
+        "index": 57,
+        "psic_deg": {
+          "candidate": 0.231,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.229
+        },
+        "tetac_deg": {
+          "candidate": -20.744,
+          "delta": -0.16199999999999903,
+          "oracle": -20.582
+        },
+        "time_s": {
+          "candidate": 35.29,
+          "delta": 0.0,
+          "oracle": 35.29
+        },
+        "zm_position_m": {
+          "candidate": -131.396,
+          "delta": -2.4539999999999793,
+          "oracle": -128.942
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.555,
+          "delta": -0.0909999999999993,
+          "oracle": -6.464
+        }
+      },
+      {
+        "index": 58,
+        "psic_deg": {
+          "candidate": 0.232,
+          "delta": 0.002999999999985903,
+          "oracle": 0.229
+        },
+        "tetac_deg": {
+          "candidate": -20.853,
+          "delta": -0.16400000000000148,
+          "oracle": -20.689
+        },
+        "time_s": {
+          "candidate": 35.89,
+          "delta": 0.0,
+          "oracle": 35.89
+        },
+        "zm_position_m": {
+          "candidate": -135.333,
+          "delta": -2.508999999999986,
+          "oracle": -132.824
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.567,
+          "delta": -0.08999999999999986,
+          "oracle": -6.477
+        }
+      },
+      {
+        "index": 59,
+        "psic_deg": {
+          "candidate": 0.232,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.23
+        },
+        "tetac_deg": {
+          "candidate": -20.962,
+          "delta": -0.16499999999999915,
+          "oracle": -20.797
+        },
+        "time_s": {
+          "candidate": 36.49,
+          "delta": 0.0,
+          "oracle": 36.49
+        },
+        "zm_position_m": {
+          "candidate": -139.277,
+          "delta": -2.5619999999999834,
+          "oracle": -136.715
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.58,
+          "delta": -0.08900000000000041,
+          "oracle": -6.491
+        }
+      },
+      {
+        "index": 60,
+        "psic_deg": {
+          "candidate": 0.233,
+          "delta": 0.002999999999985903,
+          "oracle": 0.23
+        },
+        "tetac_deg": {
+          "candidate": -21.072,
+          "delta": -0.16699999999999804,
+          "oracle": -20.905
+        },
+        "time_s": {
+          "candidate": 37.09,
+          "delta": 0.0,
+          "oracle": 37.09
+        },
+        "zm_position_m": {
+          "candidate": -143.228,
+          "delta": -2.615000000000009,
+          "oracle": -140.613
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.592,
+          "delta": -0.08800000000000008,
+          "oracle": -6.504
+        }
+      },
+      {
+        "index": 61,
+        "psic_deg": {
+          "candidate": 0.233,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.231
+        },
+        "tetac_deg": {
+          "candidate": -21.182,
+          "delta": -0.16799999999999926,
+          "oracle": -21.014
+        },
+        "time_s": {
+          "candidate": 37.69,
+          "delta": 0.0,
+          "oracle": 37.69
+        },
+        "zm_position_m": {
+          "candidate": -147.187,
+          "delta": -2.6670000000000016,
+          "oracle": -144.52
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.604,
+          "delta": -0.08699999999999974,
+          "oracle": -6.517
+        }
+      },
+      {
+        "index": 62,
+        "psic_deg": {
+          "candidate": 0.234,
+          "delta": 0.002999999999985903,
+          "oracle": 0.231
+        },
+        "tetac_deg": {
+          "candidate": -21.292,
+          "delta": -0.16900000000000048,
+          "oracle": -21.123
+        },
+        "time_s": {
+          "candidate": 38.29,
+          "delta": 0.0,
+          "oracle": 38.29
+        },
+        "zm_position_m": {
+          "candidate": -151.153,
+          "delta": -2.718999999999994,
+          "oracle": -148.434
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.617,
+          "delta": -0.0860000000000003,
+          "oracle": -6.531
+        }
+      },
+      {
+        "index": 63,
+        "psic_deg": {
+          "candidate": 0.234,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.232
+        },
+        "tetac_deg": {
+          "candidate": -21.403,
+          "delta": -0.16999999999999815,
+          "oracle": -21.233
+        },
+        "time_s": {
+          "candidate": 38.89,
+          "delta": 0.0,
+          "oracle": 38.89
+        },
+        "zm_position_m": {
+          "candidate": -155.127,
+          "delta": -2.7700000000000102,
+          "oracle": -152.357
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.629,
+          "delta": -0.08499999999999996,
+          "oracle": -6.544
+        }
+      },
+      {
+        "index": 64,
+        "psic_deg": {
+          "candidate": 0.235,
+          "delta": 0.002999999999985903,
+          "oracle": 0.232
+        },
+        "tetac_deg": {
+          "candidate": -21.515,
+          "delta": -0.1720000000000006,
+          "oracle": -21.343
+        },
+        "time_s": {
+          "candidate": 39.49,
+          "delta": 0.0,
+          "oracle": 39.49
+        },
+        "zm_position_m": {
+          "candidate": -159.108,
+          "delta": -2.820999999999998,
+          "oracle": -156.287
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.641,
+          "delta": -0.08399999999999963,
+          "oracle": -6.557
+        }
+      },
+      {
+        "index": 65,
+        "psic_deg": {
+          "candidate": 0.235,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.233
+        },
+        "tetac_deg": {
+          "candidate": -21.626,
+          "delta": -0.17300000000000182,
+          "oracle": -21.453
+        },
+        "time_s": {
+          "candidate": 40.09,
+          "delta": 0.0,
+          "oracle": 40.09
+        },
+        "zm_position_m": {
+          "candidate": -163.096,
+          "delta": -2.8710000000000093,
+          "oracle": -160.225
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.653,
+          "delta": -0.0829999999999993,
+          "oracle": -6.57
+        }
+      },
+      {
+        "index": 66,
+        "psic_deg": {
+          "candidate": 0.236,
+          "delta": 0.002999999999985903,
+          "oracle": 0.233
+        },
+        "tetac_deg": {
+          "candidate": -21.739,
+          "delta": -0.1750000000000007,
+          "oracle": -21.564
+        },
+        "time_s": {
+          "candidate": 40.69,
+          "delta": 0.0,
+          "oracle": 40.69
+        },
+        "zm_position_m": {
+          "candidate": -167.092,
+          "delta": -2.920000000000016,
+          "oracle": -164.172
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.665,
+          "delta": -0.0810000000000004,
+          "oracle": -6.584
+        }
+      },
+      {
+        "index": 67,
+        "psic_deg": {
+          "candidate": 0.236,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.234
+        },
+        "tetac_deg": {
+          "candidate": -21.851,
+          "delta": -0.17599999999999838,
+          "oracle": -21.675
+        },
+        "time_s": {
+          "candidate": 41.29,
+          "delta": 0.0,
+          "oracle": 41.29
+        },
+        "zm_position_m": {
+          "candidate": -171.094,
+          "delta": -2.9679999999999893,
+          "oracle": -168.126
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.677,
+          "delta": -0.07999999999999918,
+          "oracle": -6.597
+        }
+      },
+      {
+        "index": 68,
+        "psic_deg": {
+          "candidate": 0.237,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.235
+        },
+        "tetac_deg": {
+          "candidate": -21.964,
+          "delta": -0.1769999999999996,
+          "oracle": -21.787
+        },
+        "time_s": {
+          "candidate": 41.89,
+          "delta": 0.0,
+          "oracle": 41.89
+        },
+        "zm_position_m": {
+          "candidate": -175.104,
+          "delta": -3.0170000000000243,
+          "oracle": -172.087
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.689,
+          "delta": -0.08000000000000007,
+          "oracle": -6.609
+        }
+      },
+      {
+        "index": 69,
+        "psic_deg": {
+          "candidate": 0.237,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.235
+        },
+        "tetac_deg": {
+          "candidate": -22.078,
+          "delta": -0.1789999999999985,
+          "oracle": -21.899
+        },
+        "time_s": {
+          "candidate": 42.49,
+          "delta": 0.0,
+          "oracle": 42.49
+        },
+        "zm_position_m": {
+          "candidate": -179.121,
+          "delta": -3.0640000000000214,
+          "oracle": -176.057
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.701,
+          "delta": -0.07899999999999974,
+          "oracle": -6.622
+        }
+      },
+      {
+        "index": 70,
+        "psic_deg": {
+          "candidate": 0.238,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.236
+        },
+        "tetac_deg": {
+          "candidate": -22.192,
+          "delta": -0.18100000000000094,
+          "oracle": -22.011
+        },
+        "time_s": {
+          "candidate": 43.09,
+          "delta": 0.0,
+          "oracle": 43.09
+        },
+        "zm_position_m": {
+          "candidate": -183.145,
+          "delta": -3.1110000000000184,
+          "oracle": -180.034
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.712,
+          "delta": -0.07699999999999996,
+          "oracle": -6.635
+        }
+      },
+      {
+        "index": 71,
+        "psic_deg": {
+          "candidate": 0.238,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.236
+        },
+        "tetac_deg": {
+          "candidate": -22.306,
+          "delta": -0.18200000000000216,
+          "oracle": -22.124
+        },
+        "time_s": {
+          "candidate": 43.69,
+          "delta": 0.0,
+          "oracle": 43.69
+        },
+        "zm_position_m": {
+          "candidate": -187.176,
+          "delta": -3.1569999999999823,
+          "oracle": -184.019
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.724,
+          "delta": -0.07699999999999996,
+          "oracle": -6.647
+        }
+      },
+      {
+        "index": 72,
+        "psic_deg": {
+          "candidate": 0.239,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.237
+        },
+        "tetac_deg": {
+          "candidate": -22.42,
+          "delta": -0.18300000000000338,
+          "oracle": -22.237
+        },
+        "time_s": {
+          "candidate": 44.29,
+          "delta": 0.0,
+          "oracle": 44.29
+        },
+        "zm_position_m": {
+          "candidate": -191.214,
+          "delta": -3.203000000000003,
+          "oracle": -188.011
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.735,
+          "delta": -0.07500000000000018,
+          "oracle": -6.66
+        }
+      },
+      {
+        "index": 73,
+        "psic_deg": {
+          "candidate": 0.239,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.237
+        },
+        "tetac_deg": {
+          "candidate": -22.536,
+          "delta": -0.18500000000000227,
+          "oracle": -22.351
+        },
+        "time_s": {
+          "candidate": 44.89,
+          "delta": 0.0,
+          "oracle": 44.89
+        },
+        "zm_position_m": {
+          "candidate": -195.259,
+          "delta": -3.2479999999999905,
+          "oracle": -192.011
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.747,
+          "delta": -0.07500000000000018,
+          "oracle": -6.672
+        }
+      },
+      {
+        "index": 74,
+        "psic_deg": {
+          "candidate": 0.239,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.238
+        },
+        "tetac_deg": {
+          "candidate": -22.651,
+          "delta": -0.18599999999999994,
+          "oracle": -22.465
+        },
+        "time_s": {
+          "candidate": 45.49,
+          "delta": 0.0,
+          "oracle": 45.49
+        },
+        "zm_position_m": {
+          "candidate": -199.31,
+          "delta": -3.2920000000000016,
+          "oracle": -196.018
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.758,
+          "delta": -0.07399999999999984,
+          "oracle": -6.684
+        }
+      },
+      {
+        "index": 75,
+        "psic_deg": {
+          "candidate": 0.24,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.238
+        },
+        "tetac_deg": {
+          "candidate": -22.767,
+          "delta": -0.18799999999999883,
+          "oracle": -22.579
+        },
+        "time_s": {
+          "candidate": 46.09,
+          "delta": 0.0,
+          "oracle": 46.09
+        },
+        "zm_position_m": {
+          "candidate": -203.372,
+          "delta": -3.3360000000000127,
+          "oracle": -200.036
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.779,
+          "delta": -0.07200000000000006,
+          "oracle": -6.707
+        }
+      },
+      {
+        "index": 76,
+        "psic_deg": {
+          "candidate": 0.24,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.239
+        },
+        "tetac_deg": {
+          "candidate": -22.883,
+          "delta": -0.18900000000000006,
+          "oracle": -22.694
+        },
+        "time_s": {
+          "candidate": 46.69,
+          "delta": 0.0,
+          "oracle": 46.69
+        },
+        "zm_position_m": {
+          "candidate": -207.442,
+          "delta": -3.379000000000019,
+          "oracle": -204.063
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.79,
+          "delta": -0.07099999999999973,
+          "oracle": -6.719
+        }
+      },
+      {
+        "index": 77,
+        "psic_deg": {
+          "candidate": 0.241,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.239
+        },
+        "tetac_deg": {
+          "candidate": -23.0,
+          "delta": -0.19099999999999895,
+          "oracle": -22.809
+        },
+        "time_s": {
+          "candidate": 47.29,
+          "delta": 0.0,
+          "oracle": 47.29
+        },
+        "zm_position_m": {
+          "candidate": -211.519,
+          "delta": -3.4209999999999923,
+          "oracle": -208.098
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.8,
+          "delta": -0.0699999999999994,
+          "oracle": -6.73
+        }
+      },
+      {
+        "index": 78,
+        "psic_deg": {
+          "candidate": 0.241,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.24
+        },
+        "tetac_deg": {
+          "candidate": -23.117,
+          "delta": -0.19200000000000017,
+          "oracle": -22.925
+        },
+        "time_s": {
+          "candidate": 47.89,
+          "delta": 0.0,
+          "oracle": 47.89
+        },
+        "zm_position_m": {
+          "candidate": -215.603,
+          "delta": -3.4639999999999986,
+          "oracle": -212.139
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.811,
+          "delta": -0.06899999999999995,
+          "oracle": -6.742
+        }
+      },
+      {
+        "index": 79,
+        "psic_deg": {
+          "candidate": 0.242,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.24
+        },
+        "tetac_deg": {
+          "candidate": -23.234,
+          "delta": -0.19400000000000261,
+          "oracle": -23.04
+        },
+        "time_s": {
+          "candidate": 48.49,
+          "delta": 0.0,
+          "oracle": 48.49
+        },
+        "zm_position_m": {
+          "candidate": -219.693,
+          "delta": -3.505000000000024,
+          "oracle": -216.188
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.821,
+          "delta": -0.06799999999999962,
+          "oracle": -6.753
+        }
+      },
+      {
+        "index": 80,
+        "psic_deg": {
+          "candidate": 0.242,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.241
+        },
+        "tetac_deg": {
+          "candidate": -23.352,
+          "delta": -0.19500000000000028,
+          "oracle": -23.157
+        },
+        "time_s": {
+          "candidate": 49.09,
+          "delta": 0.0,
+          "oracle": 49.09
+        },
+        "zm_position_m": {
+          "candidate": -223.788,
+          "delta": -3.545000000000016,
+          "oracle": -220.243
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.831,
+          "delta": -0.06700000000000017,
+          "oracle": -6.764
+        }
+      },
+      {
+        "index": 81,
+        "psic_deg": {
+          "candidate": 0.243,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.241
+        },
+        "tetac_deg": {
+          "candidate": -23.47,
+          "delta": -0.19599999999999795,
+          "oracle": -23.274
+        },
+        "time_s": {
+          "candidate": 49.69,
+          "delta": 0.0,
+          "oracle": 49.69
+        },
+        "zm_position_m": {
+          "candidate": -227.89,
+          "delta": -3.5849999999999795,
+          "oracle": -224.305
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.841,
+          "delta": -0.06599999999999984,
+          "oracle": -6.775
+        }
+      },
+      {
+        "index": 82,
+        "psic_deg": {
+          "candidate": 0.243,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.242
+        },
+        "tetac_deg": {
+          "candidate": -23.589,
+          "delta": -0.1980000000000004,
+          "oracle": -23.391
+        },
+        "time_s": {
+          "candidate": 50.29,
+          "delta": 0.0,
+          "oracle": 50.29
+        },
+        "zm_position_m": {
+          "candidate": -231.998,
+          "delta": -3.625,
+          "oracle": -228.373
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.851,
+          "delta": -0.06500000000000039,
+          "oracle": -6.786
+        }
+      },
+      {
+        "index": 83,
+        "psic_deg": {
+          "candidate": 0.244,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.242
+        },
+        "tetac_deg": {
+          "candidate": -23.708,
+          "delta": -0.19899999999999807,
+          "oracle": -23.509
+        },
+        "time_s": {
+          "candidate": 50.89,
+          "delta": 0.0,
+          "oracle": 50.89
+        },
+        "zm_position_m": {
+          "candidate": -236.112,
+          "delta": -3.6639999999999873,
+          "oracle": -232.448
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.861,
+          "delta": -0.06400000000000006,
+          "oracle": -6.797
+        }
+      },
+      {
+        "index": 84,
+        "psic_deg": {
+          "candidate": 0.244,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.243
+        },
+        "tetac_deg": {
+          "candidate": -23.828,
+          "delta": -0.2010000000000005,
+          "oracle": -23.627
+        },
+        "time_s": {
+          "candidate": 51.49,
+          "delta": 0.0,
+          "oracle": 51.49
+        },
+        "zm_position_m": {
+          "candidate": -240.231,
+          "delta": -3.701999999999998,
+          "oracle": -236.529
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.871,
+          "delta": -0.06400000000000006,
+          "oracle": -6.807
+        }
+      },
+      {
+        "index": 85,
+        "psic_deg": {
+          "candidate": 0.245,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.243
+        },
+        "tetac_deg": {
+          "candidate": -23.948,
+          "delta": -0.2029999999999994,
+          "oracle": -23.745
+        },
+        "time_s": {
+          "candidate": 52.09,
+          "delta": 0.0,
+          "oracle": 52.09
+        },
+        "zm_position_m": {
+          "candidate": -244.356,
+          "delta": -3.7390000000000043,
+          "oracle": -240.617
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.88,
+          "delta": -0.06200000000000028,
+          "oracle": -6.818
+        }
+      },
+      {
+        "index": 86,
+        "psic_deg": {
+          "candidate": 0.245,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.244
+        },
+        "tetac_deg": {
+          "candidate": -24.068,
+          "delta": -0.20400000000000063,
+          "oracle": -23.864
+        },
+        "time_s": {
+          "candidate": 52.69,
+          "delta": 0.0,
+          "oracle": 52.69
+        },
+        "zm_position_m": {
+          "candidate": -248.487,
+          "delta": -3.776999999999987,
+          "oracle": -244.71
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.889,
+          "delta": -0.06099999999999994,
+          "oracle": -6.828
+        }
+      },
+      {
+        "index": 87,
+        "psic_deg": {
+          "candidate": 0.246,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.244
+        },
+        "tetac_deg": {
+          "candidate": -24.189,
+          "delta": -0.20599999999999952,
+          "oracle": -23.983
+        },
+        "time_s": {
+          "candidate": 53.29,
+          "delta": 0.0,
+          "oracle": 53.29
+        },
+        "zm_position_m": {
+          "candidate": -252.624,
+          "delta": -3.813999999999993,
+          "oracle": -248.81
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.898,
+          "delta": -0.05999999999999961,
+          "oracle": -6.838
+        }
+      },
+      {
+        "index": 88,
+        "psic_deg": {
+          "candidate": 0.246,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.245
+        },
+        "tetac_deg": {
+          "candidate": -24.31,
+          "delta": -0.2069999999999972,
+          "oracle": -24.103
+        },
+        "time_s": {
+          "candidate": 53.89,
+          "delta": 0.0,
+          "oracle": 53.89
+        },
+        "zm_position_m": {
+          "candidate": -256.765,
+          "delta": -3.8489999999999895,
+          "oracle": -252.916
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.907,
+          "delta": -0.05900000000000016,
+          "oracle": -6.848
+        }
+      },
+      {
+        "index": 89,
+        "psic_deg": {
+          "candidate": 0.247,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.245
+        },
+        "tetac_deg": {
+          "candidate": -24.432,
+          "delta": -0.20899999999999963,
+          "oracle": -24.223
+        },
+        "time_s": {
+          "candidate": 54.49,
+          "delta": 0.0,
+          "oracle": 54.49
+        },
+        "zm_position_m": {
+          "candidate": -260.912,
+          "delta": -3.8839999999999577,
+          "oracle": -257.028
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.916,
+          "delta": -0.05800000000000072,
+          "oracle": -6.858
+        }
+      },
+      {
+        "index": 90,
+        "psic_deg": {
+          "candidate": 0.247,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.246
+        },
+        "tetac_deg": {
+          "candidate": -24.554,
+          "delta": -0.2099999999999973,
+          "oracle": -24.344
+        },
+        "time_s": {
+          "candidate": 55.09,
+          "delta": 0.0,
+          "oracle": 55.09
+        },
+        "zm_position_m": {
+          "candidate": -265.064,
+          "delta": -3.9190000000000396,
+          "oracle": -261.145
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.925,
+          "delta": -0.05799999999999983,
+          "oracle": -6.867
+        }
+      },
+      {
+        "index": 91,
+        "psic_deg": {
+          "candidate": 0.248,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.246
+        },
+        "tetac_deg": {
+          "candidate": -24.676,
+          "delta": -0.21099999999999852,
+          "oracle": -24.465
+        },
+        "time_s": {
+          "candidate": 55.69,
+          "delta": 0.0,
+          "oracle": 55.69
+        },
+        "zm_position_m": {
+          "candidate": -269.222,
+          "delta": -3.9540000000000077,
+          "oracle": -265.268
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.933,
+          "delta": -0.05600000000000005,
+          "oracle": -6.877
+        }
+      },
+      {
+        "index": 92,
+        "psic_deg": {
+          "candidate": 0.248,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.247
+        },
+        "tetac_deg": {
+          "candidate": -24.799,
+          "delta": -0.21199999999999974,
+          "oracle": -24.587
+        },
+        "time_s": {
+          "candidate": 56.29,
+          "delta": 0.0,
+          "oracle": 56.29
+        },
+        "zm_position_m": {
+          "candidate": -273.384,
+          "delta": -3.987000000000023,
+          "oracle": -269.397
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.941,
+          "delta": -0.054999999999999716,
+          "oracle": -6.886
+        }
+      },
+      {
+        "index": 93,
+        "psic_deg": {
+          "candidate": 0.249,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.247
+        },
+        "tetac_deg": {
+          "candidate": -24.923,
+          "delta": -0.21499999999999986,
+          "oracle": -24.708
+        },
+        "time_s": {
+          "candidate": 56.89,
+          "delta": 0.0,
+          "oracle": 56.89
+        },
+        "zm_position_m": {
+          "candidate": -277.551,
+          "delta": -4.019999999999982,
+          "oracle": -273.531
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.949,
+          "delta": -0.05400000000000027,
+          "oracle": -6.895
+        }
+      },
+      {
+        "index": 94,
+        "psic_deg": {
+          "candidate": 0.249,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.248
+        },
+        "tetac_deg": {
+          "candidate": -25.046,
+          "delta": -0.21499999999999986,
+          "oracle": -24.831
+        },
+        "time_s": {
+          "candidate": 57.49,
+          "delta": 0.0,
+          "oracle": 57.49
+        },
+        "zm_position_m": {
+          "candidate": -281.723,
+          "delta": -4.052000000000021,
+          "oracle": -277.671
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.957,
+          "delta": -0.052999999999999936,
+          "oracle": -6.904
+        }
+      },
+      {
+        "index": 95,
+        "psic_deg": {
+          "candidate": 0.25,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.248
+        },
+        "tetac_deg": {
+          "candidate": -25.171,
+          "delta": -0.21699999999999875,
+          "oracle": -24.954
+        },
+        "time_s": {
+          "candidate": 58.09,
+          "delta": 0.0,
+          "oracle": 58.09
+        },
+        "zm_position_m": {
+          "candidate": -285.899,
+          "delta": -4.083000000000027,
+          "oracle": -281.816
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.965,
+          "delta": -0.052999999999999936,
+          "oracle": -6.912
+        }
+      },
+      {
+        "index": 96,
+        "psic_deg": {
+          "candidate": 0.25,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.249
+        },
+        "tetac_deg": {
+          "candidate": -25.295,
+          "delta": -0.21799999999999997,
+          "oracle": -25.077
+        },
+        "time_s": {
+          "candidate": 58.69,
+          "delta": 0.0,
+          "oracle": 58.69
+        },
+        "zm_position_m": {
+          "candidate": -290.081,
+          "delta": -4.115000000000009,
+          "oracle": -285.966
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.972,
+          "delta": -0.051000000000000156,
+          "oracle": -6.921
+        }
+      },
+      {
+        "index": 97,
+        "psic_deg": {
+          "candidate": 0.251,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.249
+        },
+        "tetac_deg": {
+          "candidate": -25.42,
+          "delta": -0.22000000000000242,
+          "oracle": -25.2
+        },
+        "time_s": {
+          "candidate": 59.29,
+          "delta": 0.0,
+          "oracle": 59.29
+        },
+        "zm_position_m": {
+          "candidate": -294.266,
+          "delta": -4.145000000000039,
+          "oracle": -290.121
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.98,
+          "delta": -0.051000000000000156,
+          "oracle": -6.929
+        }
+      },
+      {
+        "index": 98,
+        "psic_deg": {
+          "candidate": 0.251,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.25
+        },
+        "tetac_deg": {
+          "candidate": -25.546,
+          "delta": -0.22199999999999775,
+          "oracle": -25.324
+        },
+        "time_s": {
+          "candidate": 59.89,
+          "delta": 0.0,
+          "oracle": 59.89
+        },
+        "zm_position_m": {
+          "candidate": -298.456,
+          "delta": -4.175000000000011,
+          "oracle": -294.281
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.987,
+          "delta": -0.04999999999999982,
+          "oracle": -6.937
+        }
+      },
+      {
+        "index": 99,
+        "psic_deg": {
+          "candidate": 0.252,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.25
+        },
+        "tetac_deg": {
+          "candidate": -25.672,
+          "delta": -0.22299999999999898,
+          "oracle": -25.449
+        },
+        "time_s": {
+          "candidate": 60.49,
+          "delta": 0.0,
+          "oracle": 60.49
+        },
+        "zm_position_m": {
+          "candidate": -302.65,
+          "delta": -4.204999999999984,
+          "oracle": -298.445
+        },
+        "zm_velocity_m_s": {
+          "candidate": -6.994,
+          "delta": -0.04899999999999949,
+          "oracle": -6.945
+        }
+      },
+      {
+        "index": 100,
+        "psic_deg": {
+          "candidate": 0.252,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.251
+        },
+        "tetac_deg": {
+          "candidate": -25.798,
+          "delta": -0.22399999999999665,
+          "oracle": -25.574
+        },
+        "time_s": {
+          "candidate": 61.09,
+          "delta": 0.0,
+          "oracle": 61.09
+        },
+        "zm_position_m": {
+          "candidate": -306.849,
+          "delta": -4.2339999999999804,
+          "oracle": -302.615
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.001,
+          "delta": -0.04800000000000004,
+          "oracle": -6.953
+        }
+      },
+      {
+        "index": 101,
+        "psic_deg": {
+          "candidate": 0.253,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.251
+        },
+        "tetac_deg": {
+          "candidate": -25.925,
+          "delta": -0.2259999999999991,
+          "oracle": -25.699
+        },
+        "time_s": {
+          "candidate": 61.69,
+          "delta": 0.0,
+          "oracle": 61.69
+        },
+        "zm_position_m": {
+          "candidate": -311.051,
+          "delta": -4.2620000000000005,
+          "oracle": -306.789
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.007,
+          "delta": -0.045999999999999375,
+          "oracle": -6.961
+        }
+      },
+      {
+        "index": 102,
+        "psic_deg": {
+          "candidate": 0.253,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.252
+        },
+        "tetac_deg": {
+          "candidate": -26.053,
+          "delta": -0.22800000000000153,
+          "oracle": -25.825
+        },
+        "time_s": {
+          "candidate": 62.29,
+          "delta": 0.0,
+          "oracle": 62.29
+        },
+        "zm_position_m": {
+          "candidate": -315.257,
+          "delta": -4.288999999999987,
+          "oracle": -310.968
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.014,
+          "delta": -0.04600000000000026,
+          "oracle": -6.968
+        }
+      },
+      {
+        "index": 103,
+        "psic_deg": {
+          "candidate": 0.254,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.252
+        },
+        "tetac_deg": {
+          "candidate": -26.18,
+          "delta": -0.2289999999999992,
+          "oracle": -25.951
+        },
+        "time_s": {
+          "candidate": 62.89,
+          "delta": 0.0,
+          "oracle": 62.89
+        },
+        "zm_position_m": {
+          "candidate": -319.468,
+          "delta": -4.317000000000007,
+          "oracle": -315.151
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.02,
+          "delta": -0.04499999999999993,
+          "oracle": -6.975
+        }
+      },
+      {
+        "index": 104,
+        "psic_deg": {
+          "candidate": 0.254,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.253
+        },
+        "tetac_deg": {
+          "candidate": -26.308,
+          "delta": -0.23000000000000043,
+          "oracle": -26.078
+        },
+        "time_s": {
+          "candidate": 63.49,
+          "delta": 0.0,
+          "oracle": 63.49
+        },
+        "zm_position_m": {
+          "candidate": -323.681,
+          "delta": -4.342999999999961,
+          "oracle": -319.338
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.026,
+          "delta": -0.043999999999999595,
+          "oracle": -6.982
+        }
+      },
+      {
+        "index": 105,
+        "psic_deg": {
+          "candidate": 0.255,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.253
+        },
+        "tetac_deg": {
+          "candidate": -26.437,
+          "delta": -0.23200000000000287,
+          "oracle": -26.205
+        },
+        "time_s": {
+          "candidate": 64.09,
+          "delta": 0.0,
+          "oracle": 64.09
+        },
+        "zm_position_m": {
+          "candidate": -327.899,
+          "delta": -4.369000000000028,
+          "oracle": -323.53
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.032,
+          "delta": -0.04300000000000015,
+          "oracle": -6.989
+        }
+      },
+      {
+        "index": 106,
+        "psic_deg": {
+          "candidate": 0.255,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.254
+        },
+        "tetac_deg": {
+          "candidate": -26.566,
+          "delta": -0.23300000000000054,
+          "oracle": -26.333
+        },
+        "time_s": {
+          "candidate": 64.69,
+          "delta": 0.0,
+          "oracle": 64.69
+        },
+        "zm_position_m": {
+          "candidate": -332.12,
+          "delta": -4.394999999999982,
+          "oracle": -327.725
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.038,
+          "delta": -0.041999999999999815,
+          "oracle": -6.996
+        }
+      },
+      {
+        "index": 107,
+        "psic_deg": {
+          "candidate": 0.256,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.254
+        },
+        "tetac_deg": {
+          "candidate": -26.696,
+          "delta": -0.23500000000000298,
+          "oracle": -26.461
+        },
+        "time_s": {
+          "candidate": 65.29,
+          "delta": 0.0,
+          "oracle": 65.29
+        },
+        "zm_position_m": {
+          "candidate": -336.344,
+          "delta": -4.418999999999983,
+          "oracle": -331.925
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.043,
+          "delta": -0.04100000000000037,
+          "oracle": -7.002
+        }
+      },
+      {
+        "index": 108,
+        "psic_deg": {
+          "candidate": 0.256,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.255
+        },
+        "tetac_deg": {
+          "candidate": -26.826,
+          "delta": -0.23700000000000188,
+          "oracle": -26.589
+        },
+        "time_s": {
+          "candidate": 65.89,
+          "delta": 0.0,
+          "oracle": 65.89
+        },
+        "zm_position_m": {
+          "candidate": -340.571,
+          "delta": -4.4430000000000405,
+          "oracle": -336.128
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.049,
+          "delta": -0.040000000000000036,
+          "oracle": -7.009
+        }
+      },
+      {
+        "index": 109,
+        "psic_deg": {
+          "candidate": 0.257,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.255
+        },
+        "tetac_deg": {
+          "candidate": -26.956,
+          "delta": -0.23799999999999955,
+          "oracle": -26.718
+        },
+        "time_s": {
+          "candidate": 66.49,
+          "delta": 0.0,
+          "oracle": 66.49
+        },
+        "zm_position_m": {
+          "candidate": -344.802,
+          "delta": -4.467000000000041,
+          "oracle": -340.335
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.054,
+          "delta": -0.03900000000000059,
+          "oracle": -7.015
+        }
+      },
+      {
+        "index": 110,
+        "psic_deg": {
+          "candidate": 0.257,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.256
+        },
+        "tetac_deg": {
+          "candidate": -27.087,
+          "delta": -0.23900000000000077,
+          "oracle": -26.848
+        },
+        "time_s": {
+          "candidate": 67.09,
+          "delta": 0.0,
+          "oracle": 67.09
+        },
+        "zm_position_m": {
+          "candidate": -349.036,
+          "delta": -4.490000000000009,
+          "oracle": -344.546
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.059,
+          "delta": -0.038000000000000256,
+          "oracle": -7.021
+        }
+      },
+      {
+        "index": 111,
+        "psic_deg": {
+          "candidate": 0.258,
+          "delta": 0.0020000000000095497,
+          "oracle": 0.256
+        },
+        "tetac_deg": {
+          "candidate": -27.218,
+          "delta": -0.24099999999999966,
+          "oracle": -26.977
+        },
+        "time_s": {
+          "candidate": 67.69,
+          "delta": 0.0,
+          "oracle": 67.69
+        },
+        "zm_position_m": {
+          "candidate": -353.272,
+          "delta": -4.5120000000000005,
+          "oracle": -348.76
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.063,
+          "delta": -0.03599999999999959,
+          "oracle": -7.027
+        }
+      },
+      {
+        "index": 112,
+        "psic_deg": {
+          "candidate": 0.258,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.257
+        },
+        "tetac_deg": {
+          "candidate": -27.35,
+          "delta": -0.24200000000000088,
+          "oracle": -27.108
+        },
+        "time_s": {
+          "candidate": 68.29,
+          "delta": 0.0,
+          "oracle": 68.29
+        },
+        "zm_position_m": {
+          "candidate": -357.512,
+          "delta": -4.533999999999992,
+          "oracle": -352.978
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.068,
+          "delta": -0.03599999999999959,
+          "oracle": -7.032
+        }
+      },
+      {
+        "index": 113,
+        "psic_deg": {
+          "candidate": 0.258,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.257
+        },
+        "tetac_deg": {
+          "candidate": -27.482,
+          "delta": -0.24399999999999977,
+          "oracle": -27.238
+        },
+        "time_s": {
+          "candidate": 68.89,
+          "delta": 0.0,
+          "oracle": 68.89
+        },
+        "zm_position_m": {
+          "candidate": -361.754,
+          "delta": -4.555000000000007,
+          "oracle": -357.199
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.072,
+          "delta": -0.03399999999999981,
+          "oracle": -7.038
+        }
+      },
+      {
+        "index": 114,
+        "psic_deg": {
+          "candidate": 0.259,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.258
+        },
+        "tetac_deg": {
+          "candidate": -27.615,
+          "delta": -0.24599999999999866,
+          "oracle": -27.369
+        },
+        "time_s": {
+          "candidate": 69.49,
+          "delta": 0.0,
+          "oracle": 69.49
+        },
+        "zm_position_m": {
+          "candidate": -365.999,
+          "delta": -4.576000000000022,
+          "oracle": -361.423
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.077,
+          "delta": -0.03399999999999981,
+          "oracle": -7.043
+        }
+      },
+      {
+        "index": 115,
+        "psic_deg": {
+          "candidate": 0.259,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.258
+        },
+        "tetac_deg": {
+          "candidate": -27.748,
+          "delta": -0.2469999999999999,
+          "oracle": -27.501
+        },
+        "time_s": {
+          "candidate": 70.09,
+          "delta": 0.0,
+          "oracle": 70.09
+        },
+        "zm_position_m": {
+          "candidate": -370.246,
+          "delta": -4.596000000000004,
+          "oracle": -365.65
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.081,
+          "delta": -0.03300000000000036,
+          "oracle": -7.048
+        }
+      },
+      {
+        "index": 116,
+        "psic_deg": {
+          "candidate": 0.26,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.259
+        },
+        "tetac_deg": {
+          "candidate": -27.881,
+          "delta": -0.2480000000000011,
+          "oracle": -27.633
+        },
+        "time_s": {
+          "candidate": 70.69,
+          "delta": 0.0,
+          "oracle": 70.69
+        },
+        "zm_position_m": {
+          "candidate": -374.496,
+          "delta": -4.615000000000009,
+          "oracle": -369.881
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.085,
+          "delta": -0.03200000000000003,
+          "oracle": -7.053
+        }
+      },
+      {
+        "index": 117,
+        "psic_deg": {
+          "candidate": 0.26,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.259
+        },
+        "tetac_deg": {
+          "candidate": -28.015,
+          "delta": -0.24900000000000233,
+          "oracle": -27.766
+        },
+        "time_s": {
+          "candidate": 71.29,
+          "delta": 0.0,
+          "oracle": 71.29
+        },
+        "zm_position_m": {
+          "candidate": -378.747,
+          "delta": -4.633000000000038,
+          "oracle": -374.114
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.088,
+          "delta": -0.030999999999999694,
+          "oracle": -7.057
+        }
+      },
+      {
+        "index": 118,
+        "psic_deg": {
+          "candidate": 0.261,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.26
+        },
+        "tetac_deg": {
+          "candidate": -28.15,
+          "delta": -0.25099999999999767,
+          "oracle": -27.899
+        },
+        "time_s": {
+          "candidate": 71.89,
+          "delta": 0.0,
+          "oracle": 71.89
+        },
+        "zm_position_m": {
+          "candidate": -383.002,
+          "delta": -4.65300000000002,
+          "oracle": -378.349
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.092,
+          "delta": -0.02999999999999936,
+          "oracle": -7.062
+        }
+      },
+      {
+        "index": 119,
+        "psic_deg": {
+          "candidate": 0.261,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.26
+        },
+        "tetac_deg": {
+          "candidate": -28.285,
+          "delta": -0.2530000000000001,
+          "oracle": -28.032
+        },
+        "time_s": {
+          "candidate": 72.49,
+          "delta": 0.0,
+          "oracle": 72.49
+        },
+        "zm_position_m": {
+          "candidate": -387.258,
+          "delta": -4.669999999999959,
+          "oracle": -382.588
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.095,
+          "delta": -0.028999999999999915,
+          "oracle": -7.066
+        }
+      },
+      {
+        "index": 120,
+        "psic_deg": {
+          "candidate": 0.262,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.261
+        },
+        "tetac_deg": {
+          "candidate": -28.42,
+          "delta": -0.25400000000000134,
+          "oracle": -28.166
+        },
+        "time_s": {
+          "candidate": 73.09,
+          "delta": 0.0,
+          "oracle": 73.09
+        },
+        "zm_position_m": {
+          "candidate": -391.516,
+          "delta": -4.687000000000012,
+          "oracle": -386.829
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.098,
+          "delta": -0.02799999999999958,
+          "oracle": -7.07
+        }
+      },
+      {
+        "index": 121,
+        "psic_deg": {
+          "candidate": 0.262,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.261
+        },
+        "tetac_deg": {
+          "candidate": -28.556,
+          "delta": -0.2560000000000002,
+          "oracle": -28.3
+        },
+        "time_s": {
+          "candidate": 73.69,
+          "delta": 0.0,
+          "oracle": 73.69
+        },
+        "zm_position_m": {
+          "candidate": -395.775,
+          "delta": -4.7029999999999745,
+          "oracle": -391.072
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.101,
+          "delta": -0.027000000000000135,
+          "oracle": -7.074
+        }
+      },
+      {
+        "index": 122,
+        "psic_deg": {
+          "candidate": 0.263,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.262
+        },
+        "tetac_deg": {
+          "candidate": -28.692,
+          "delta": -0.25700000000000145,
+          "oracle": -28.435
+        },
+        "time_s": {
+          "candidate": 74.29,
+          "delta": 0.0,
+          "oracle": 74.29
+        },
+        "zm_position_m": {
+          "candidate": -400.037,
+          "delta": -4.718999999999994,
+          "oracle": -395.318
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.104,
+          "delta": -0.0259999999999998,
+          "oracle": -7.078
+        }
+      },
+      {
+        "index": 123,
+        "psic_deg": {
+          "candidate": 0.263,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.262
+        },
+        "tetac_deg": {
+          "candidate": -28.829,
+          "delta": -0.25900000000000034,
+          "oracle": -28.57
+        },
+        "time_s": {
+          "candidate": 74.89,
+          "delta": 0.0,
+          "oracle": 74.89
+        },
+        "zm_position_m": {
+          "candidate": -404.3,
+          "delta": -4.735000000000014,
+          "oracle": -399.565
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.107,
+          "delta": -0.0259999999999998,
+          "oracle": -7.081
+        }
+      },
+      {
+        "index": 124,
+        "psic_deg": {
+          "candidate": 0.264,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.263
+        },
+        "tetac_deg": {
+          "candidate": -28.966,
+          "delta": -0.26000000000000156,
+          "oracle": -28.706
+        },
+        "time_s": {
+          "candidate": 75.49,
+          "delta": 0.0,
+          "oracle": 75.49
+        },
+        "zm_position_m": {
+          "candidate": -408.565,
+          "delta": -4.75,
+          "oracle": -403.815
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.109,
+          "delta": -0.02400000000000002,
+          "oracle": -7.085
+        }
+      },
+      {
+        "index": 125,
+        "psic_deg": {
+          "candidate": 0.264,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.263
+        },
+        "tetac_deg": {
+          "candidate": -29.104,
+          "delta": -0.26200000000000045,
+          "oracle": -28.842
+        },
+        "time_s": {
+          "candidate": 76.09,
+          "delta": 0.0,
+          "oracle": 76.09
+        },
+        "zm_position_m": {
+          "candidate": -412.831,
+          "delta": -4.76400000000001,
+          "oracle": -408.067
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.111,
+          "delta": -0.022999999999999687,
+          "oracle": -7.088
+        }
+      },
+      {
+        "index": 126,
+        "psic_deg": {
+          "candidate": 0.265,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.264
+        },
+        "tetac_deg": {
+          "candidate": -29.242,
+          "delta": -0.2630000000000017,
+          "oracle": -28.979
+        },
+        "time_s": {
+          "candidate": 76.69,
+          "delta": 0.0,
+          "oracle": 76.69
+        },
+        "zm_position_m": {
+          "candidate": -417.098,
+          "delta": -4.776999999999987,
+          "oracle": -412.321
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.113,
+          "delta": -0.02200000000000024,
+          "oracle": -7.091
+        }
+      },
+      {
+        "index": 127,
+        "psic_deg": {
+          "candidate": 0.265,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.264
+        },
+        "tetac_deg": {
+          "candidate": -29.38,
+          "delta": -0.26399999999999935,
+          "oracle": -29.116
+        },
+        "time_s": {
+          "candidate": 77.29,
+          "delta": 0.0,
+          "oracle": 77.29
+        },
+        "zm_position_m": {
+          "candidate": -421.367,
+          "delta": -4.790999999999997,
+          "oracle": -416.576
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.115,
+          "delta": -0.020999999999999908,
+          "oracle": -7.094
+        }
+      },
+      {
+        "index": 128,
+        "psic_deg": {
+          "candidate": 0.265,
+          "delta": 0.0,
+          "oracle": 0.265
+        },
+        "tetac_deg": {
+          "candidate": -29.519,
+          "delta": -0.26599999999999824,
+          "oracle": -29.253
+        },
+        "time_s": {
+          "candidate": 77.89,
+          "delta": 0.0,
+          "oracle": 77.89
+        },
+        "zm_position_m": {
+          "candidate": -425.636,
+          "delta": -4.802999999999997,
+          "oracle": -420.833
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.117,
+          "delta": -0.020999999999999908,
+          "oracle": -7.096
+        }
+      },
+      {
+        "index": 129,
+        "psic_deg": {
+          "candidate": 0.266,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.265
+        },
+        "tetac_deg": {
+          "candidate": -29.659,
+          "delta": -0.2680000000000007,
+          "oracle": -29.391
+        },
+        "time_s": {
+          "candidate": 78.49,
+          "delta": 0.0,
+          "oracle": 78.49
+        },
+        "zm_position_m": {
+          "candidate": -429.907,
+          "delta": -4.814999999999998,
+          "oracle": -425.092
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.118,
+          "delta": -0.019000000000000128,
+          "oracle": -7.099
+        }
+      },
+      {
+        "index": 130,
+        "psic_deg": {
+          "candidate": 0.266,
+          "delta": 0.0,
+          "oracle": 0.266
+        },
+        "tetac_deg": {
+          "candidate": -29.799,
+          "delta": -0.26899999999999835,
+          "oracle": -29.53
+        },
+        "time_s": {
+          "candidate": 79.09,
+          "delta": 0.0,
+          "oracle": 79.09
+        },
+        "zm_position_m": {
+          "candidate": -434.178,
+          "delta": -4.826000000000022,
+          "oracle": -429.352
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.119,
+          "delta": -0.017999999999999794,
+          "oracle": -7.101
+        }
+      },
+      {
+        "index": 131,
+        "psic_deg": {
+          "candidate": 0.267,
+          "delta": 0.0010000000000047748,
+          "oracle": 0.266
+        },
+        "tetac_deg": {
+          "candidate": -29.939,
+          "delta": -0.2699999999999996,
+          "oracle": -29.669
+        },
+        "time_s": {
+          "candidate": 79.69,
+          "delta": 0.0,
+          "oracle": 79.69
+        },
+        "zm_position_m": {
+          "candidate": -438.45,
+          "delta": -4.836999999999989,
+          "oracle": -433.613
+        },
+        "zm_velocity_m_s": {
+          "candidate": -7.12,
+          "delta": -0.017000000000000348,
+          "oracle": -7.103
+        }
+      }
+    ],
+    "rows_sha256": "af02f67a2a0928dec4c7327195d7c4942a20aef83265679ecdc4c3a5d65ad624"
+  },
+  "authoring_pass_sequence": {
+    "algorithm": "choice3_independent_launcher_then_aim2_tables",
+    "passes": [
+      "launcher_geometry_with_authored_laun_dat_teta0",
+      "tetac_psic_zm_table_generation_with_same_teta0"
+    ],
+    "persistent_input_teta0_deg": 65.225262,
+    "source": "M273N.CPP::main1 Choice 3",
+    "stopped_before": "m_flag=1 / Guidance_parameter"
+  },
+  "case_identity": {
+    "case_id": "raj_v4_bl5t1",
+    "expected_case_id": "raj_v4_bl5t1",
+    "expected_rocket_id": "rocket_canard_warhead_raj",
+    "legacy_case": "BL5T1",
+    "pass": true,
+    "rocket_id": "rocket_canard_warhead_raj"
+  },
+  "catalog_locked_vs_untouched_ui_fork": {
+    "fork_launch_solution": {
+      "acceptance_metric": "euclidean_terminal_miss_m",
+      "algorithm": "choice3_seeded_safeguarded_secant_launcher_elevation_and_aiming",
+      "best_terminal_event": {
+        "acceptance_error_m": 96.93258085685815,
+        "altitude_hae_m": 109.02360960748047,
+        "apogee_time_s": 201.71999999996152,
+        "azimuth_deg": 67.28974889329866,
+        "azimuth_error_deg": -0.0004173159311449126,
+        "crossrange_error_m": -4.115151929041811,
+        "downrange_error_m": -96.84518963878509,
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_crossing",
+        "interpolation_fraction": 0.7265841483656873,
+        "latitude_deg": 17.248688483375865,
+        "legacy_acceptance_error_m": 96.84518963878509,
+        "longitude_deg": 49.083006042056105,
+        "miss_m": 96.93258085685815,
+        "surface_range_m": 564896.7723423623,
+        "termination_dependency": "descending_crossing_after_apogee",
+        "time_s": 401.7708608901652
+      },
+      "final_acceptance_error_m": 96.93258085685815,
+      "final_aiming_angle_deg": 0.20998751065267926,
+      "final_launch_heading_deg": 67.08017869857711,
+      "final_launcher_elevation_deg": 66.89024855803824,
+      "final_legacy_acceptance_error_m": 96.84518963878509,
+      "final_miss_m": 96.93258085685815,
+      "generation_policy": {
+        "acceptance_radius_m": 100.0,
+        "base_pitch_ceiling_deg": 80.0,
+        "base_pitch_gain_at_or_above_2200_km": 40.0,
+        "base_pitch_gain_below_1500_km": 15.0,
+        "base_pitch_gain_below_1700_km": 20.0,
+        "base_pitch_gain_below_1900_km": 30.0,
+        "base_pitch_gain_below_2200_km": 55.0,
+        "base_pitch_initial_deg": 55.0,
+        "base_pitch_range_breaks_m": [
+          1500001.0,
+          1700001.0,
+          1900001.0,
+          2200001.0
+        ],
+        "base_pitch_stage1_gain": 7.0,
+        "launcher_elevation_ceiling_deg": 90.0,
+        "launcher_far_aiming_gain": 20.0,
+        "launcher_far_pitch_gain": 15.0,
+        "launcher_initial_aiming_deg": 0.0,
+        "launcher_initial_elevation_deg": 65.0,
+        "launcher_near_aiming_gain": 15.0,
+        "launcher_near_pitch_gain": 5.0,
+        "launcher_near_range_threshold_m": 450000.0,
+        "linearization_delay_from_burn_s": 35.0,
+        "max_iterations": 100,
+        "source": "M273N.CPP::main1/Guidance_parameter",
+        "stage1_max_range_m": 1050000.0
+      },
+      "iterations": [
+        {
+          "acceptance_error_m": 14644.345933233508,
+          "aiming_angle_deg": 0.0,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 188.71999999997334,
+          "azimuth_deg": 67.51009248080655,
+          "azimuth_error_deg": 0.21992627157675315,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "recovered_choice3_bootstrap",
+            "next_aiming_angle_deg": 0.07676856249974894,
+            "next_launcher_elevation_deg": 65.38450544472124,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": 2168.687391973234,
+          "downrange_error_m": -14482.874811587273,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 0,
+          "interpolation_fraction": 0.9736043772039314,
+          "latitude_deg": 17.183550494719892,
+          "launch_heading_deg": 67.2901662092298,
+          "launcher_elevation_deg": 65.0,
+          "legacy_acceptance_error_m": 14482.874811587273,
+          "longitude_deg": 48.96423934848752,
+          "miss_m": 14644.345933233508,
+          "surface_range_m": 550510.7427204138,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 378.45020328270374
+        },
+        {
+          "acceptance_error_m": 10798.298146868983,
+          "aiming_angle_deg": 0.07676856249974894,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 191.7199999999706,
+          "azimuth_deg": 67.4315838919349,
+          "azimuth_error_deg": 0.1414176827051108,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.21505249004167737,
+            "next_launcher_elevation_deg": 66.4751636467178,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": 1394.5181946723824,
+          "downrange_error_m": -10707.873825993738,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 1,
+          "interpolation_fraction": 0.9540184300584131,
+          "latitude_deg": 17.202246592827777,
+          "launch_heading_deg": 67.21339764673004,
+          "launcher_elevation_deg": 65.38450544472124,
+          "legacy_acceptance_error_m": 10707.873825993738,
+          "longitude_deg": 48.99475997712098,
+          "miss_m": 10798.298146868983,
+          "surface_range_m": 554285.7437060074,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 383.2542503206291
+        },
+        {
+          "acceptance_error_m": 2351.5039035851764,
+          "aiming_angle_deg": 0.21505249004167737,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 198.71999999996424,
+          "azimuth_deg": 67.28719772532551,
+          "azimuth_error_deg": -0.002968483904282948,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.21220946130277288,
+            "next_launcher_elevation_deg": 66.72486434728762,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": -29.2722164384388,
+          "downrange_error_m": -2351.321701920242,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 2,
+          "interpolation_fraction": 0.9962853656268508,
+          "latitude_deg": 17.241486659800355,
+          "launch_heading_deg": 67.07511371918812,
+          "launcher_elevation_deg": 66.4751636467178,
+          "legacy_acceptance_error_m": 2351.321701920242,
+          "longitude_deg": 49.063174323598496,
+          "miss_m": 2351.5039035851764,
+          "surface_range_m": 562642.2958300809,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 396.71628536541107
+        },
+        {
+          "acceptance_error_m": 933.061569996363,
+          "aiming_angle_deg": 0.21220946130277288,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 200.71999999996243,
+          "azimuth_deg": 67.28857362385989,
+          "azimuth_error_deg": -0.001592585369905919,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.2099857926371432,
+            "next_launcher_elevation_deg": 66.82393761497515,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": -15.704482544833313,
+          "downrange_error_m": -932.9293985249242,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 3,
+          "interpolation_fraction": 0.7018515558815179,
+          "latitude_deg": 17.24603703760289,
+          "launch_heading_deg": 67.07795674792702,
+          "launcher_elevation_deg": 66.72486434728762,
+          "legacy_acceptance_error_m": 932.9293985249242,
+          "longitude_deg": 49.07564338024164,
+          "miss_m": 933.061569996363,
+          "surface_range_m": 564060.6881334762,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 399.7621110931343
+        },
+        {
+          "acceptance_error_m": 422.9404138950774,
+          "aiming_angle_deg": 0.2099857926371432,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 200.71999999996243,
+          "azimuth_deg": 67.29018624108878,
+          "azimuth_error_deg": 2.003185898047377e-05,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.21001341494970252,
+            "next_launcher_elevation_deg": 66.86885214370346,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": 0.1975341389444635,
+          "downrange_error_m": -422.9403677659575,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 4,
+          "interpolation_fraction": 0.911930172806685,
+          "latitude_deg": 17.24758022685134,
+          "launch_heading_deg": 67.08018041659265,
+          "launcher_elevation_deg": 66.82393761497515,
+          "legacy_acceptance_error_m": 422.9403677659575,
+          "longitude_deg": 49.08016452596149,
+          "miss_m": 422.9404138950774,
+          "surface_range_m": 564570.6771642352,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 400.96622114643816
+        },
+        {
+          "acceptance_error_m": 201.50263900209123,
+          "aiming_angle_deg": 0.21001341494970252,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 201.71999999996152,
+          "azimuth_deg": 67.28986416817484,
+          "azimuth_error_deg": -0.0003020410549652297,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.20998751065267926,
+            "next_launcher_elevation_deg": 66.89024855803824,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": -2.9784265043157667,
+          "downrange_error_m": -201.48062562034465,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 5,
+          "interpolation_fraction": 0.9770854147913173,
+          "latitude_deg": 17.2483349488934,
+          "launch_heading_deg": 67.0801527942801,
+          "launcher_elevation_deg": 66.86885214370346,
+          "legacy_acceptance_error_m": 201.48062562034465,
+          "longitude_deg": 49.0820934278773,
+          "miss_m": 201.50263900209123,
+          "surface_range_m": 564792.1369063808,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 401.5114391857608
+        },
+        {
+          "acceptance_error_m": 96.93258085685815,
+          "aiming_angle_deg": 0.20998751065267926,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 201.71999999996152,
+          "azimuth_deg": 67.28974889329866,
+          "azimuth_error_deg": -0.0004173159311449126,
+          "crossrange_error_m": -4.115151929041811,
+          "downrange_error_m": -96.84518963878509,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 6,
+          "interpolation_fraction": 0.7265841483656873,
+          "latitude_deg": 17.248688483375865,
+          "launch_heading_deg": 67.08017869857711,
+          "launcher_elevation_deg": 66.89024855803824,
+          "legacy_acceptance_error_m": 96.84518963878509,
+          "longitude_deg": 49.083006042056105,
+          "miss_m": 96.93258085685815,
+          "surface_range_m": 564896.7723423623,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 401.7708608901652
+        }
+      ],
+      "legacy_comparison_metric": "max_abs_downrange_crossrange_error_m",
+      "max_iterations": 100,
+      "requested_max_iterations": 100,
+      "search_initial_steps_deg": null,
+      "seed_source": "recovered Choice 3 algorithm seeds (not solved answers)",
+      "status": "converged",
+      "tolerance_m": 100.0,
+      "update_law": "recovered Choice 3 range-normalized bootstrap followed by direction-preserving, 4x-bounded two-run secant updates; every candidate is measured by the active physical plant"
+    },
+    "fork_mode": "catalog-customized",
+    "fork_response_sha256": "5d62e60ae287f44849d2bf56cd8fd793a513ac90560ca8a8d9caf99bd0e91244",
+    "fork_unmodified": true,
+    "fork_verdict": {
+      "acceptance_eligible": false,
+      "checks": [
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.0,
+          "metric": "time_max_abs_s",
+          "passed": true,
+          "value": 0.0
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.25,
+          "metric": "tetac_rmse_deg",
+          "passed": false,
+          "value": 1.0967325265754115
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.1,
+          "metric": "psic_rmse_deg",
+          "passed": true,
+          "value": 0.00886985019175874
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 100.0,
+          "metric": "zm_position_rmse_m",
+          "passed": true,
+          "value": 13.098173865027327
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 5.0,
+          "metric": "zm_velocity_rmse_m_s",
+          "passed": true,
+          "value": 0.290163054996408
+        }
+      ],
+      "diagnostic_overall_pass": false,
+      "display_tone": "amber",
+      "formal_numerical_parity_status": "not_evaluable",
+      "overall_pass": false,
+      "policy": "Phase 2.6A cannot pass while the \u00a74.3 numerical limits are not qualified; diagnostic checks remain visible but cannot authorize adoption or control",
+      "qualification_status": "not_qualified",
+      "semantic_role": "frozen_diagnostic_limits",
+      "status": "failed"
+    },
+    "launch_solution_exact": true,
+    "production_scenario_compiler": "catalog_scenarios.build_catalog_scenario -> scenario_run_builder.build_run_request",
+    "reference_generation_inputs_exact": true,
+    "reference_generation_request_sha256": "7c9a9b044dc4e3415a2fda8fcb3e099936ea77998ee5755de86f0eb2dbb2f2c1",
+    "reference_launch_solution": {
+      "acceptance_metric": "euclidean_terminal_miss_m",
+      "algorithm": "choice3_seeded_safeguarded_secant_launcher_elevation_and_aiming",
+      "best_terminal_event": {
+        "acceptance_error_m": 96.93258085685815,
+        "altitude_hae_m": 109.02360960748047,
+        "apogee_time_s": 201.71999999996152,
+        "azimuth_deg": 67.28974889329866,
+        "azimuth_error_deg": -0.0004173159311449126,
+        "crossrange_error_m": -4.115151929041811,
+        "downrange_error_m": -96.84518963878509,
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_crossing",
+        "interpolation_fraction": 0.7265841483656873,
+        "latitude_deg": 17.248688483375865,
+        "legacy_acceptance_error_m": 96.84518963878509,
+        "longitude_deg": 49.083006042056105,
+        "miss_m": 96.93258085685815,
+        "surface_range_m": 564896.7723423623,
+        "termination_dependency": "descending_crossing_after_apogee",
+        "time_s": 401.7708608901652
+      },
+      "final_acceptance_error_m": 96.93258085685815,
+      "final_aiming_angle_deg": 0.20998751065267926,
+      "final_launch_heading_deg": 67.08017869857711,
+      "final_launcher_elevation_deg": 66.89024855803824,
+      "final_legacy_acceptance_error_m": 96.84518963878509,
+      "final_miss_m": 96.93258085685815,
+      "generation_policy": {
+        "acceptance_radius_m": 100.0,
+        "base_pitch_ceiling_deg": 80.0,
+        "base_pitch_gain_at_or_above_2200_km": 40.0,
+        "base_pitch_gain_below_1500_km": 15.0,
+        "base_pitch_gain_below_1700_km": 20.0,
+        "base_pitch_gain_below_1900_km": 30.0,
+        "base_pitch_gain_below_2200_km": 55.0,
+        "base_pitch_initial_deg": 55.0,
+        "base_pitch_range_breaks_m": [
+          1500001.0,
+          1700001.0,
+          1900001.0,
+          2200001.0
+        ],
+        "base_pitch_stage1_gain": 7.0,
+        "launcher_elevation_ceiling_deg": 90.0,
+        "launcher_far_aiming_gain": 20.0,
+        "launcher_far_pitch_gain": 15.0,
+        "launcher_initial_aiming_deg": 0.0,
+        "launcher_initial_elevation_deg": 65.0,
+        "launcher_near_aiming_gain": 15.0,
+        "launcher_near_pitch_gain": 5.0,
+        "launcher_near_range_threshold_m": 450000.0,
+        "linearization_delay_from_burn_s": 35.0,
+        "max_iterations": 100,
+        "source": "M273N.CPP::main1/Guidance_parameter",
+        "stage1_max_range_m": 1050000.0
+      },
+      "iterations": [
+        {
+          "acceptance_error_m": 14644.345933233508,
+          "aiming_angle_deg": 0.0,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 188.71999999997334,
+          "azimuth_deg": 67.51009248080655,
+          "azimuth_error_deg": 0.21992627157675315,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "recovered_choice3_bootstrap",
+            "next_aiming_angle_deg": 0.07676856249974894,
+            "next_launcher_elevation_deg": 65.38450544472124,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": 2168.687391973234,
+          "downrange_error_m": -14482.874811587273,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 0,
+          "interpolation_fraction": 0.9736043772039314,
+          "latitude_deg": 17.183550494719892,
+          "launch_heading_deg": 67.2901662092298,
+          "launcher_elevation_deg": 65.0,
+          "legacy_acceptance_error_m": 14482.874811587273,
+          "longitude_deg": 48.96423934848752,
+          "miss_m": 14644.345933233508,
+          "surface_range_m": 550510.7427204138,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 378.45020328270374
+        },
+        {
+          "acceptance_error_m": 10798.298146868983,
+          "aiming_angle_deg": 0.07676856249974894,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 191.7199999999706,
+          "azimuth_deg": 67.4315838919349,
+          "azimuth_error_deg": 0.1414176827051108,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.21505249004167737,
+            "next_launcher_elevation_deg": 66.4751636467178,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": 1394.5181946723824,
+          "downrange_error_m": -10707.873825993738,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 1,
+          "interpolation_fraction": 0.9540184300584131,
+          "latitude_deg": 17.202246592827777,
+          "launch_heading_deg": 67.21339764673004,
+          "launcher_elevation_deg": 65.38450544472124,
+          "legacy_acceptance_error_m": 10707.873825993738,
+          "longitude_deg": 48.99475997712098,
+          "miss_m": 10798.298146868983,
+          "surface_range_m": 554285.7437060074,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 383.2542503206291
+        },
+        {
+          "acceptance_error_m": 2351.5039035851764,
+          "aiming_angle_deg": 0.21505249004167737,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 198.71999999996424,
+          "azimuth_deg": 67.28719772532551,
+          "azimuth_error_deg": -0.002968483904282948,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.21220946130277288,
+            "next_launcher_elevation_deg": 66.72486434728762,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": -29.2722164384388,
+          "downrange_error_m": -2351.321701920242,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 2,
+          "interpolation_fraction": 0.9962853656268508,
+          "latitude_deg": 17.241486659800355,
+          "launch_heading_deg": 67.07511371918812,
+          "launcher_elevation_deg": 66.4751636467178,
+          "legacy_acceptance_error_m": 2351.321701920242,
+          "longitude_deg": 49.063174323598496,
+          "miss_m": 2351.5039035851764,
+          "surface_range_m": 562642.2958300809,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 396.71628536541107
+        },
+        {
+          "acceptance_error_m": 933.061569996363,
+          "aiming_angle_deg": 0.21220946130277288,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 200.71999999996243,
+          "azimuth_deg": 67.28857362385989,
+          "azimuth_error_deg": -0.001592585369905919,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.2099857926371432,
+            "next_launcher_elevation_deg": 66.82393761497515,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": -15.704482544833313,
+          "downrange_error_m": -932.9293985249242,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 3,
+          "interpolation_fraction": 0.7018515558815179,
+          "latitude_deg": 17.24603703760289,
+          "launch_heading_deg": 67.07795674792702,
+          "launcher_elevation_deg": 66.72486434728762,
+          "legacy_acceptance_error_m": 932.9293985249242,
+          "longitude_deg": 49.07564338024164,
+          "miss_m": 933.061569996363,
+          "surface_range_m": 564060.6881334762,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 399.7621110931343
+        },
+        {
+          "acceptance_error_m": 422.9404138950774,
+          "aiming_angle_deg": 0.2099857926371432,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 200.71999999996243,
+          "azimuth_deg": 67.29018624108878,
+          "azimuth_error_deg": 2.003185898047377e-05,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.21001341494970252,
+            "next_launcher_elevation_deg": 66.86885214370346,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": 0.1975341389444635,
+          "downrange_error_m": -422.9403677659575,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 4,
+          "interpolation_fraction": 0.911930172806685,
+          "latitude_deg": 17.24758022685134,
+          "launch_heading_deg": 67.08018041659265,
+          "launcher_elevation_deg": 66.82393761497515,
+          "legacy_acceptance_error_m": 422.9403677659575,
+          "longitude_deg": 49.08016452596149,
+          "miss_m": 422.9404138950774,
+          "surface_range_m": 564570.6771642352,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 400.96622114643816
+        },
+        {
+          "acceptance_error_m": 201.50263900209123,
+          "aiming_angle_deg": 0.21001341494970252,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 201.71999999996152,
+          "azimuth_deg": 67.28986416817484,
+          "azimuth_error_deg": -0.0003020410549652297,
+          "choice3_update": {
+            "aiming_gain": 20.0,
+            "gain_band": "far",
+            "method": "choice3_direction_safeguarded_secant",
+            "next_aiming_angle_deg": 0.20998751065267926,
+            "next_launcher_elevation_deg": 66.89024855803824,
+            "pitch_gain": 15.0,
+            "range_m": 564993.6175320011
+          },
+          "crossrange_error_m": -2.9784265043157667,
+          "downrange_error_m": -201.48062562034465,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 5,
+          "interpolation_fraction": 0.9770854147913173,
+          "latitude_deg": 17.2483349488934,
+          "launch_heading_deg": 67.0801527942801,
+          "launcher_elevation_deg": 66.86885214370346,
+          "legacy_acceptance_error_m": 201.48062562034465,
+          "longitude_deg": 49.0820934278773,
+          "miss_m": 201.50263900209123,
+          "surface_range_m": 564792.1369063808,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 401.5114391857608
+        },
+        {
+          "acceptance_error_m": 96.93258085685815,
+          "aiming_angle_deg": 0.20998751065267926,
+          "altitude_hae_m": 109.02360960748047,
+          "apogee_time_s": 201.71999999996152,
+          "azimuth_deg": 67.28974889329866,
+          "azimuth_error_deg": -0.0004173159311449126,
+          "crossrange_error_m": -4.115151929041811,
+          "downrange_error_m": -96.84518963878509,
+          "evaluation_status": "evaluated",
+          "event": "descending_target_altitude_shell_crossing",
+          "index": 6,
+          "interpolation_fraction": 0.7265841483656873,
+          "latitude_deg": 17.248688483375865,
+          "launch_heading_deg": 67.08017869857711,
+          "launcher_elevation_deg": 66.89024855803824,
+          "legacy_acceptance_error_m": 96.84518963878509,
+          "longitude_deg": 49.083006042056105,
+          "miss_m": 96.93258085685815,
+          "surface_range_m": 564896.7723423623,
+          "termination_dependency": "descending_crossing_after_apogee",
+          "time_s": 401.7708608901652
+        }
+      ],
+      "legacy_comparison_metric": "max_abs_downrange_crossrange_error_m",
+      "max_iterations": 100,
+      "requested_max_iterations": 100,
+      "search_initial_steps_deg": null,
+      "seed_source": "recovered Choice 3 algorithm seeds (not solved answers)",
+      "status": "converged",
+      "tolerance_m": 100.0,
+      "update_law": "recovered Choice 3 range-normalized bootstrap followed by direction-preserving, 4x-bounded two-run secant updates; every candidate is measured by the active physical plant"
+    },
+    "reference_mode": "catalog-reference",
+    "reference_response_sha256": "5d62e60ae287f44849d2bf56cd8fd793a513ac90560ca8a8d9caf99bd0e91244",
+    "reference_verdict": {
+      "acceptance_eligible": false,
+      "checks": [
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.0,
+          "metric": "time_max_abs_s",
+          "passed": true,
+          "value": 0.0
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.25,
+          "metric": "tetac_rmse_deg",
+          "passed": false,
+          "value": 1.0967325265754115
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.1,
+          "metric": "psic_rmse_deg",
+          "passed": true,
+          "value": 0.00886985019175874
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 100.0,
+          "metric": "zm_position_rmse_m",
+          "passed": true,
+          "value": 13.098173865027327
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 5.0,
+          "metric": "zm_velocity_rmse_m_s",
+          "passed": true,
+          "value": 0.290163054996408
+        }
+      ],
+      "diagnostic_overall_pass": false,
+      "display_tone": "amber",
+      "formal_numerical_parity_status": "not_evaluable",
+      "overall_pass": false,
+      "policy": "Phase 2.6A cannot pass while the \u00a74.3 numerical limits are not qualified; diagnostic checks remain visible but cannot authorize adoption or control",
+      "qualification_status": "not_qualified",
+      "semantic_role": "frozen_diagnostic_limits",
+      "status": "failed"
+    },
+    "responses_exact": true,
+    "run_request_differences": [],
+    "run_request_sha256": "ce7c0d2683483380c99e636dcf2a2aa2e8da29c8becac937ce557fe298dd5024",
+    "status": "pass",
+    "tables_exact": true,
+    "verdict_exact": true
+  },
+  "component_first_differences": {
+    "attitude_schedule": {
+      "candidate_samples": 132,
+      "compared_samples": 132,
+      "fields": {
+        "psic_deg": {
+          "first_difference": {
+            "candidate": 0.197,
+            "delta": -0.0020000000000000018,
+            "index": 0,
+            "oracle": 0.199,
+            "time_s": 1.09
+          },
+          "first_limit_exceedance": null,
+          "limit": 0.1,
+          "max_abs": 0.0050000000000000044,
+          "rmse": 0.0023435921664027286
+        },
+        "tetac_deg": {
+          "first_difference": {
+            "candidate": -0.451,
+            "delta": 0.0050000000000000044,
+            "index": 0,
+            "oracle": -0.456,
+            "time_s": 1.09
+          },
+          "first_limit_exceedance": {
+            "candidate": -28.15,
+            "delta": -0.25099999999999767,
+            "index": 118,
+            "oracle": -27.899,
+            "time_s": 71.89
+          },
+          "limit": 0.25,
+          "max_abs": 0.2699999999999996,
+          "rmse": 0.181782170676218
+        },
+        "time_s": {
+          "first_difference": null,
+          "first_limit_exceedance": null,
+          "limit": 0.0,
+          "max_abs": 0.0,
+          "rmse": 0.0
+        }
+      },
+      "first_missing_or_extra_index": null,
+      "oracle_samples": 132,
+      "sample_count_match": true
+    },
+    "lateral_reference": {
+      "candidate_samples": 132,
+      "compared_samples": 132,
+      "fields": {
+        "crossrange_position_m": {
+          "first_difference": {
+            "candidate": -0.037,
+            "delta": -0.001999999999999995,
+            "index": 0,
+            "oracle": -0.035,
+            "time_s": 1.09
+          },
+          "first_limit_exceedance": null,
+          "limit": 100.0,
+          "max_abs": 4.836999999999989,
+          "rmse": 3.0944808946858555
+        },
+        "crossrange_velocity_m_s": {
+          "first_difference": {
+            "candidate": -0.074,
+            "delta": -0.0010000000000000009,
+            "index": 0,
+            "oracle": -0.073,
+            "time_s": 1.09
+          },
+          "first_limit_exceedance": null,
+          "limit": 5.0,
+          "max_abs": 0.12199999999999989,
+          "rmse": 0.0689488721423126
+        },
+        "time_s": {
+          "first_difference": null,
+          "first_limit_exceedance": null,
+          "limit": 0.0,
+          "max_abs": 0.0,
+          "rmse": 0.0
+        }
+      },
+      "first_missing_or_extra_index": null,
+      "oracle_samples": 132,
+      "sample_count_match": true
+    }
+  },
+  "deferred_closed_loop": {
+    "components": [
+      "Teta0 refinement",
+      "position.dat",
+      "BurnOutVelocity.dat",
+      "guidance.dat",
+      "PID/PilotGain/AutoPilot",
+      "fin/servo actuation"
+    ],
+    "source": {
+      "components": [
+        "Teta0 refinement",
+        "position.dat",
+        "BurnOutVelocity.dat",
+        "guidance.dat",
+        "PID/PilotGain/AutoPilot",
+        "fin/servo actuation"
+      ],
+      "reason": "Discuss and understand the old closed-loop authoring phase only after independent reference parity.",
+      "status": "deferred_by_operator"
+    },
+    "status": "excluded_from_this_gate"
+  },
+  "dependency_boundary": {
+    "policy": "candidate producers receive ReferenceCaseInputs; saved legacy arrays enter only the post-generation comparator",
+    "producers": [
+      {
+        "forbidden_oracle_accesses": [],
+        "parameters": [
+          "req",
+          "inputs",
+          "context",
+          "dispatcher"
+        ],
+        "producer": "_solve_launch_geometry",
+        "receives_case_inputs_only": true
+      },
+      {
+        "forbidden_oracle_accesses": [],
+        "parameters": [
+          "req",
+          "inputs",
+          "context",
+          "launch_geometry",
+          "dispatcher",
+          "diagnostic_run_duration_s",
+          "sample_count"
+        ],
+        "producer": "_generate_attitude_tables",
+        "receives_case_inputs_only": true
+      }
+    ],
+    "status": "pass"
+  },
+  "execution": {
+    "generator": "POST /api/reference-trajectories/generate implementation",
+    "requested_max_iterations": 100,
+    "total_physical_generations": 3,
+    "wall_clock_fields": "excluded_for_byte_reproducible_evidence"
+  },
+  "fast_native_runner": {
+    "active_module_path": "/home/yoga/FULL/m13/py_glue/m13_py/jihad_py.cpython-310-x86_64-linux-gnu.so",
+    "active_module_sha256": "c74d5a723db599592e040751fd766c7286933f88f612facd95f0d6fe0f63aef6",
+    "active_profile": "frg-optimized-deterministic-v1",
+    "build_evidence_path": "/home/yoga/FULL/m13/data/reference_baselines/frg_fast_native_build_v1.json",
+    "errors": [],
+    "required_profile": "frg-optimized-deterministic-v1",
+    "status": "pass"
+  },
+  "gate_id": "J-FRG-INDEPENDENT-REFERENCE-EQUIVALENCE",
+  "generation_status": "independent_reference_diagnostic_limits_passed",
+  "launch_geometry_solution": {
+    "acceptance_metric": "euclidean_terminal_miss_m",
+    "algorithm": "choice3_seeded_safeguarded_secant_launcher_elevation_and_aiming",
+    "best_terminal_event": {
+      "acceptance_error_m": 95.34579351990028,
+      "altitude_hae_m": 36.81329735647887,
+      "apogee_time_s": 208.71999999995515,
+      "azimuth_deg": 67.29003315949565,
+      "azimuth_error_deg": -0.00013261050435176003,
+      "candidate_crossrange_m": -1.312889198656194,
+      "candidate_downrange_m": 564168.3762527587,
+      "crossrange_error_m": -1.296368392824661,
+      "downrange_error_m": -95.3369800808141,
+      "evaluation_frame": "legacy_launch_firing_frame_ned",
+      "evaluation_status": "evaluated",
+      "event": "descending_target_altitude_shell_full_tick",
+      "interpolation_fraction": 1.0,
+      "latitude_deg": 17.248689610355164,
+      "legacy_acceptance_error_m": 95.3369800808141,
+      "longitude_deg": 49.08308138851081,
+      "miss_m": 95.34579351990028,
+      "surface_range_m": 564904.2812844861,
+      "target_crossrange_m": -0.016520805831532925,
+      "target_downrange_m": 564263.7132328395,
+      "termination_dependency": "first_full_tick_below_shell_after_apogee",
+      "time_s": 415.01999999976755
+    },
+    "final_acceptance_error_m": 95.34579351990028,
+    "final_aiming_angle_deg": 0.19907796082774504,
+    "final_launch_heading_deg": 67.09108780917225,
+    "final_launcher_elevation_deg": 68.12819897282853,
+    "final_legacy_acceptance_error_m": 95.3369800808141,
+    "final_miss_m": 95.34579351990028,
+    "generation_policy": {
+      "acceptance_radius_m": 100.0,
+      "base_pitch_ceiling_deg": 80.0,
+      "base_pitch_gain_at_or_above_2200_km": 40.0,
+      "base_pitch_gain_below_1500_km": 15.0,
+      "base_pitch_gain_below_1700_km": 20.0,
+      "base_pitch_gain_below_1900_km": 30.0,
+      "base_pitch_gain_below_2200_km": 55.0,
+      "base_pitch_initial_deg": 55.0,
+      "base_pitch_range_breaks_m": [
+        1500001.0,
+        1700001.0,
+        1900001.0,
+        2200001.0
+      ],
+      "base_pitch_stage1_gain": 7.0,
+      "launcher_elevation_ceiling_deg": 90.0,
+      "launcher_far_aiming_gain": 20.0,
+      "launcher_far_pitch_gain": 15.0,
+      "launcher_initial_aiming_deg": 0.0,
+      "launcher_initial_elevation_deg": 65.0,
+      "launcher_near_aiming_gain": 15.0,
+      "launcher_near_pitch_gain": 5.0,
+      "launcher_near_range_threshold_m": 450000.0,
+      "linearization_delay_from_burn_s": 35.0,
+      "max_iterations": 100,
+      "source": "M273N.CPP::main1/Guidance_parameter",
+      "stage1_max_range_m": 1050000.0
+    },
+    "iterations": [
+      {
+        "acceptance_error_m": 18995.036438230694,
+        "aiming_angle_deg": 0.0,
+        "altitude_hae_m": 37.99968141876161,
+        "apogee_time_s": 187.71999999997425,
+        "azimuth_deg": 67.50905377714527,
+        "azimuth_error_deg": 0.21888800714526724,
+        "candidate_crossrange_m": 2083.539833806688,
+        "candidate_downrange_m": 545383.2947468295,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "recovered_choice3_bootstrap",
+          "next_aiming_angle_deg": 0.07375420516714666,
+          "next_launcher_elevation_deg": 65.50125003419372,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": 2083.5563546125195,
+        "downrange_error_m": -18880.418486009934,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 0,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.169091740779173,
+        "launch_heading_deg": 67.29016577,
+        "launcher_elevation_deg": 65.0,
+        "legacy_acceptance_error_m": 18880.418486009934,
+        "longitude_deg": 48.92511635127743,
+        "miss_m": 18995.036438230694,
+        "surface_range_m": 546051.6217115609,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 376.8099999998023
+      },
+      {
+        "acceptance_error_m": 14007.501300497515,
+        "aiming_angle_deg": 0.07375420516714666,
+        "altitude_hae_m": 39.81119146477431,
+        "apogee_time_s": 191.7199999999706,
+        "azimuth_deg": 67.4332482026344,
+        "azimuth_error_deg": 0.1430824326344009,
+        "candidate_crossrange_m": 1374.2967308066145,
+        "candidate_downrange_m": 550323.7937291306,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.2166690690475252,
+          "next_launcher_elevation_deg": 66.91555760776542,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": 1374.313251612446,
+        "downrange_error_m": -13939.919503708836,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 1,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.191390051549266,
+        "launch_heading_deg": 67.21641156483285,
+        "launcher_elevation_deg": 65.50125003419372,
+        "legacy_acceptance_error_m": 13939.919503708836,
+        "longitude_deg": 48.966091239564996,
+        "miss_m": 14007.501300497515,
+        "surface_range_m": 551008.0179712514,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 383.0699999997966
+      },
+      {
+        "acceptance_error_m": 3938.738985750601,
+        "aiming_angle_deg": 0.2166690690475252,
+        "altitude_hae_m": 39.452385211363435,
+        "apogee_time_s": 200.71999999996243,
+        "azimuth_deg": 67.28203260830564,
+        "azimuth_error_deg": -0.00813316169436007,
+        "candidate_crossrange_m": -79.54607985852635,
+        "candidate_downrange_m": 560325.7772446461,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20885119766342253,
+          "next_launcher_elevation_deg": 67.33374548854725,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -79.52955905269482,
+        "downrange_error_m": -3937.935988193378,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 2,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.236663041111722,
+        "launch_heading_deg": 67.07349670095248,
+        "launcher_elevation_deg": 66.91555760776542,
+        "legacy_acceptance_error_m": 3937.935988193378,
+        "longitude_deg": 49.049025122751004,
+        "miss_m": 3938.738985750601,
+        "surface_range_m": 561046.4427731067,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 400.4699999997808
+      },
+      {
+        "acceptance_error_m": 2111.7740891814356,
+        "aiming_angle_deg": 0.20885119766342253,
+        "altitude_hae_m": 38.59909436944872,
+        "apogee_time_s": 203.7199999999597,
+        "azimuth_deg": 67.28696808670176,
+        "azimuth_error_deg": -0.0031976832982536507,
+        "candidate_crossrange_m": -31.38121335709002,
+        "candidate_downrange_m": 562152.1720753436,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20441017937407524,
+          "next_launcher_elevation_deg": 67.5579799414394,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -31.364692551258486,
+        "downrange_error_m": -2111.541157495929,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 3,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.242287395956733,
+        "launch_heading_deg": 67.08131457233658,
+        "launcher_elevation_deg": 67.33374548854725,
+        "legacy_acceptance_error_m": 2111.541157495929,
+        "longitude_deg": 49.06524861413351,
+        "miss_m": 2111.7740891814356,
+        "surface_range_m": 562880.0170718969,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 405.5299999997762
+      },
+      {
+        "acceptance_error_m": 1350.5965326116936,
+        "aiming_angle_deg": 0.20441017937407524,
+        "altitude_hae_m": 39.597105332650244,
+        "apogee_time_s": 204.7199999999588,
+        "azimuth_deg": 67.28969205244375,
+        "azimuth_error_deg": -0.000473717556246811,
+        "candidate_crossrange_m": -4.66176971339155,
+        "candidate_downrange_m": 562913.1246886983,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20375244503399426,
+          "next_launcher_elevation_deg": 67.70140526952395,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -4.645248907560017,
+        "downrange_error_m": -1350.588544141152,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 4,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.244574015258028,
+        "launch_heading_deg": 67.08575559062592,
+        "launcher_elevation_deg": 67.5579799414394,
+        "legacy_acceptance_error_m": 1350.588544141152,
+        "longitude_deg": 49.07203012097435,
+        "miss_m": 1350.5965326116936,
+        "surface_range_m": 563643.8559300473,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 408.21999999977373
+      },
+      {
+        "acceptance_error_m": 941.8028577845708,
+        "aiming_angle_deg": 0.20375244503399426,
+        "altitude_hae_m": 38.322457645088434,
+        "apogee_time_s": 205.71999999995788,
+        "azimuth_deg": 67.28916585135555,
+        "azimuth_error_deg": -0.000999918644453146,
+        "candidate_crossrange_m": -9.838428138697054,
+        "candidate_downrange_m": 563321.9615919768,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20340476690810283,
+          "next_launcher_elevation_deg": 67.80141429051767,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -9.821907332865521,
+        "downrange_error_m": -941.7516408626689,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 5,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.245967384469203,
+        "launch_heading_deg": 67.086413324966,
+        "launcher_elevation_deg": 67.70140526952395,
+        "legacy_acceptance_error_m": 941.7516408626689,
+        "longitude_deg": 49.07560829898297,
+        "miss_m": 941.8028577845708,
+        "surface_range_m": 564054.4081810644,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 409.93999999977217
+      },
+      {
+        "acceptance_error_m": 695.5914022980166,
+        "aiming_angle_deg": 0.20340476690810283,
+        "altitude_hae_m": 39.38432355970144,
+        "apogee_time_s": 206.71999999995697,
+        "azimuth_deg": 67.28865406040157,
+        "azimuth_error_deg": -0.0015117095984464868,
+        "candidate_crossrange_m": -14.876971278368728,
+        "candidate_downrange_m": 563568.2805862355,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.2028787332778622,
+          "next_launcher_elevation_deg": 67.87526554294578,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -14.860450472537195,
+        "downrange_error_m": -695.432646604022,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 6,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.246822464569835,
+        "launch_heading_deg": 67.0867610030919,
+        "launcher_elevation_deg": 67.80141429051767,
+        "legacy_acceptance_error_m": 695.432646604022,
+        "longitude_deg": 49.07775615300914,
+        "miss_m": 695.5914022980166,
+        "surface_range_m": 564301.5995388854,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 411.1299999997711
+      },
+      {
+        "acceptance_error_m": 532.9662010746935,
+        "aiming_angle_deg": 0.2028787332778622,
+        "altitude_hae_m": 39.23051939625293,
+        "apogee_time_s": 206.71999999995697,
+        "azimuth_deg": 67.28853259992316,
+        "azimuth_error_deg": -0.001633170076843271,
+        "candidate_crossrange_m": -16.07628204539651,
+        "candidate_downrange_m": 563730.9890494604,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20231024617033758,
+          "next_launcher_elevation_deg": 67.93183802100445,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -16.059761239564978,
+        "downrange_error_m": -532.7241833790904,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 7,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.247369617879418,
+        "launch_heading_deg": 67.08728703672215,
+        "launcher_elevation_deg": 67.87526554294578,
+        "legacy_acceptance_error_m": 532.7241833790904,
+        "longitude_deg": 49.07918290180372,
+        "miss_m": 532.9662010746935,
+        "surface_range_m": 564464.9605403406,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 412.0099999997703
+      },
+      {
+        "acceptance_error_m": 417.6730422947052,
+        "aiming_angle_deg": 0.20231024617033758,
+        "altitude_hae_m": 36.93597901798785,
+        "apogee_time_s": 207.71999999995606,
+        "azimuth_deg": 67.28859949616628,
+        "azimuth_error_deg": -0.0015662738337027804,
+        "candidate_crossrange_m": -15.42080838853144,
+        "candidate_downrange_m": 563846.3243515983,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20012910816691754,
+          "next_launcher_elevation_deg": 67.97616250272063,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -15.404287582699908,
+        "downrange_error_m": -417.3888812412042,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 8,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.247745429917238,
+        "launch_heading_deg": 67.08785552382966,
+        "launcher_elevation_deg": 67.93183802100445,
+        "legacy_acceptance_error_m": 417.3888812412042,
+        "longitude_deg": 49.08020110388174,
+        "miss_m": 417.6730422947052,
+        "surface_range_m": 564580.952645803,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 412.68999999976967
+      },
+      {
+        "acceptance_error_m": 336.51800670244495,
+        "aiming_angle_deg": 0.20012910816691754,
+        "altitude_hae_m": 39.10005870740861,
+        "apogee_time_s": 207.71999999995606,
+        "azimuth_deg": 67.29039669749386,
+        "azimuth_error_deg": 0.00023092749387387812,
+        "candidate_crossrange_m": 2.2653165380470455,
+        "candidate_downrange_m": 563927.2029624861,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20041051532473295,
+          "next_launcher_elevation_deg": 68.0118981056462,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": 2.2818373438785784,
+        "downrange_error_m": -336.51027035340667,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 9,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.24786287091689,
+        "launch_heading_deg": 67.09003666183308,
+        "launcher_elevation_deg": 67.97616250272063,
+        "legacy_acceptance_error_m": 336.51027035340667,
+        "longitude_deg": 49.08097111945321,
+        "miss_m": 336.51800670244495,
+        "surface_range_m": 564661.9564983195,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 413.2099999997692
+      },
+      {
+        "acceptance_error_m": 273.1833395388185,
+        "aiming_angle_deg": 0.20041051532473295,
+        "altitude_hae_m": 37.17315565980971,
+        "apogee_time_s": 207.71999999995606,
+        "azimuth_deg": 67.28978371332602,
+        "azimuth_error_deg": -0.00038205667397051,
+        "candidate_crossrange_m": -3.767965686827665,
+        "candidate_downrange_m": 563990.5556525623,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20023553868642655,
+          "next_launcher_elevation_deg": 68.040905989461,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -3.7514448809961323,
+        "downrange_error_m": -273.157580277184,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 10,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.248123302436873,
+        "launch_heading_deg": 67.08975525467527,
+        "launcher_elevation_deg": 68.0118981056462,
+        "legacy_acceptance_error_m": 273.157580277184,
+        "longitude_deg": 49.08150906005539,
+        "miss_m": 273.1833395388185,
+        "surface_range_m": 564725.72944131,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 413.6399999997688
+      },
+      {
+        "acceptance_error_m": 225.6469470282412,
+        "aiming_angle_deg": 0.20023553868642655,
+        "altitude_hae_m": 38.59343753848225,
+        "apogee_time_s": 207.71999999995606,
+        "azimuth_deg": 67.28968884731567,
+        "azimuth_error_deg": -0.0004769226843279739,
+        "candidate_crossrange_m": -4.702446484472603,
+        "candidate_downrange_m": 564038.1149464903,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.20006966521574485,
+          "next_launcher_elevation_deg": 68.06486332893,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -4.68592567864107,
+        "downrange_error_m": -225.59828634920996,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 11,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.248287712478366,
+        "launch_heading_deg": 67.08993023131357,
+        "launcher_elevation_deg": 68.040905989461,
+        "legacy_acceptance_error_m": 225.59828634920996,
+        "longitude_deg": 49.08192296613859,
+        "miss_m": 225.6469470282412,
+        "surface_range_m": 564773.3495732519,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 413.9799999997685
+      },
+      {
+        "acceptance_error_m": 189.85290087638379,
+        "aiming_angle_deg": 0.20006966521574485,
+        "altitude_hae_m": 39.8136494550854,
+        "apogee_time_s": 208.71999999995515,
+        "azimuth_deg": 67.2896299878418,
+        "azimuth_error_deg": -0.000535782158181064,
+        "candidate_crossrange_m": -5.282446781726321,
+        "candidate_downrange_m": 564073.9333761771,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.1998832607616674,
+          "next_launcher_elevation_deg": 68.08501694145968,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -5.265925975894788,
+        "downrange_error_m": -189.77985666238237,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 12,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.248410448345496,
+        "launch_heading_deg": 67.09009610478425,
+        "launcher_elevation_deg": 68.06486332893,
+        "legacy_acceptance_error_m": 189.77985666238237,
+        "longitude_deg": 49.08223499905362,
+        "miss_m": 189.85290087638379,
+        "surface_range_m": 564809.200452274,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 414.25999999976824
+      },
+      {
+        "acceptance_error_m": 158.73149485542098,
+        "aiming_angle_deg": 0.1998832607616674,
+        "altitude_hae_m": 39.526352067478,
+        "apogee_time_s": 208.71999999995515,
+        "azimuth_deg": 67.28962829266824,
+        "azimuth_error_deg": -0.000537477331761238,
+        "candidate_crossrange_m": -5.299373253568774,
+        "candidate_downrange_m": 564105.0696734712,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.19969625714046194,
+          "next_launcher_elevation_deg": 68.10186404463526,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -5.282852447737241,
+        "downrange_error_m": -158.64355936832726,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 13,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.24851343487201,
+        "launch_heading_deg": 67.09028250923834,
+        "launcher_elevation_deg": 68.08501694145968,
+        "legacy_acceptance_error_m": 158.64355936832726,
+        "longitude_deg": 49.082508958871756,
+        "miss_m": 158.73149485542098,
+        "surface_range_m": 564840.4847143266,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 414.499999999768
+      },
+      {
+        "acceptance_error_m": 133.31470605448666,
+        "aiming_angle_deg": 0.19969625714046194,
+        "altitude_hae_m": 39.50079055968672,
+        "apogee_time_s": 208.71999999995515,
+        "azimuth_deg": 67.28965751440438,
+        "azimuth_error_deg": -0.0005082555956050783,
+        "candidate_crossrange_m": -5.011891878006281,
+        "candidate_downrange_m": 564130.4921492294,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.19898894798200775,
+          "next_launcher_elevation_deg": 68.1160114159479,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": -4.995371072174748,
+        "downrange_error_m": -133.22108361008577,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 14,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.248594924816306,
+        "launch_heading_deg": 67.09046951285954,
+        "launcher_elevation_deg": 68.10186404463526,
+        "legacy_acceptance_error_m": 133.22108361008577,
+        "longitude_deg": 49.08273351288343,
+        "miss_m": 133.31470605448666,
+        "surface_range_m": 564866.0094372422,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 414.69999999976784
+      },
+      {
+        "acceptance_error_m": 114.76841705447042,
+        "aiming_angle_deg": 0.19898894798200775,
+        "altitude_hae_m": 38.464696357026696,
+        "apogee_time_s": 208.71999999995515,
+        "azimuth_deg": 67.29023788663551,
+        "azimuth_error_deg": 7.211663552197933e-05,
+        "candidate_crossrange_m": 0.7026363126933575,
+        "candidate_downrange_m": 564148.9470689835,
+        "choice3_update": {
+          "aiming_gain": 20.0,
+          "gain_band": "far",
+          "method": "choice3_direction_safeguarded_secant",
+          "next_aiming_angle_deg": 0.19907796082774504,
+          "next_launcher_elevation_deg": 68.12819897282853,
+          "pitch_gain": 15.0,
+          "range_m": 565000.015901636
+        },
+        "crossrange_error_m": 0.7191571185248904,
+        "downrange_error_m": -114.76616385602392,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 15,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.24860803963097,
+        "launch_heading_deg": 67.091176822018,
+        "launcher_elevation_deg": 68.1160114159479,
+        "legacy_acceptance_error_m": 114.76616385602392,
+        "longitude_deg": 49.08291614995523,
+        "miss_m": 114.76841705447042,
+        "surface_range_m": 564884.6289162525,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 414.8699999997677
+      },
+      {
+        "acceptance_error_m": 95.34579351990028,
+        "aiming_angle_deg": 0.19907796082774504,
+        "altitude_hae_m": 36.81329735647887,
+        "apogee_time_s": 208.71999999995515,
+        "azimuth_deg": 67.29003315949565,
+        "azimuth_error_deg": -0.00013261050435176003,
+        "candidate_crossrange_m": -1.312889198656194,
+        "candidate_downrange_m": 564168.3762527587,
+        "crossrange_error_m": -1.296368392824661,
+        "downrange_error_m": -95.3369800808141,
+        "evaluation_frame": "legacy_launch_firing_frame_ned",
+        "evaluation_status": "evaluated",
+        "event": "descending_target_altitude_shell_full_tick",
+        "index": 16,
+        "interpolation_fraction": 1.0,
+        "latitude_deg": 17.248689610355164,
+        "launch_heading_deg": 67.09108780917225,
+        "launcher_elevation_deg": 68.12819897282853,
+        "legacy_acceptance_error_m": 95.3369800808141,
+        "longitude_deg": 49.08308138851081,
+        "miss_m": 95.34579351990028,
+        "surface_range_m": 564904.2812844861,
+        "target_crossrange_m": -0.016520805831532925,
+        "target_downrange_m": 564263.7132328395,
+        "termination_dependency": "first_full_tick_below_shell_after_apogee",
+        "time_s": 415.01999999976755
+      }
+    ],
+    "legacy_comparison_metric": "max_abs_downrange_crossrange_error_m",
+    "max_iterations": 100,
+    "requested_max_iterations": 100,
+    "search_initial_steps_deg": null,
+    "seed_source": "recovered Choice 3 algorithm seeds (not solved answers)",
+    "status": "converged",
+    "tolerance_m": 100.0,
+    "update_law": "recovered Choice 3 range-normalized bootstrap followed by direction-preserving, 4x-bounded two-run secant updates; every candidate is measured by the active physical plant"
+  },
+  "limits_evidence": {
+    "diagnostic_limits": {
+      "psic_rmse_deg": {
+        "comparison": "abs_lte",
+        "unit": "deg",
+        "value": 0.1
+      },
+      "tetac_rmse_deg": {
+        "comparison": "abs_lte",
+        "unit": "deg",
+        "value": 0.25
+      },
+      "time_max_abs_s": {
+        "comparison": "exact",
+        "unit": "s",
+        "value": 0.0
+      },
+      "zm_position_rmse_m": {
+        "comparison": "abs_lte",
+        "unit": "m",
+        "value": 100.0
+      },
+      "zm_velocity_rmse_m_s": {
+        "comparison": "abs_lte",
+        "unit": "m/s",
+        "value": 5.0
+      }
+    },
+    "event_contract": {
+      "ordering": {
+        "comparison": "exact",
+        "required_sequence": [
+          "launcher_release_or_free_flight",
+          "propulsion_burnout",
+          "stage_separation",
+          "terminal_or_horizon"
+        ]
+      },
+      "timing": {
+        "comparison": "exact",
+        "formal_evaluation_status": "evaluated",
+        "reason": "The corrected RK4 campaign freezes the outer 0.01 s discrete cadence; all nine observed phase/stage events and all launcher release metrics are exact across one, two, and four continuous substeps.",
+        "value": 0.0
+      }
+    },
+    "path": "docs/system/FRG_PARITY_LIMITS.yaml",
+    "qualification": {
+      "acceptance_eligible": false,
+      "evidence": {
+        "alignment": {
+          "bound": 0.0,
+          "maximum_observed_node_offset_s": 4.121147867408581e-12,
+          "sample_grid_exact_at_all_dt_levels": true
+        },
+        "dt_refinement": {
+          "continuous_substep_levels_s": [
+            0.01,
+            0.005,
+            0.0025
+          ],
+          "continuous_substeps": [
+            1,
+            2,
+            4
+          ],
+          "errors_decrease_in_norm": true,
+          "history_samples": [
+            8000,
+            8000,
+            8000
+          ],
+          "outer_dt_s": 0.01,
+          "reason": "Launcher, actuator, phase, staging, and history remain on the fixed outer 0.01 s cadence. Only the pure free-flight RK4 RHS is refined; every successive error vector has the same direction and decreases.",
+          "rows_per_table": 132,
+          "signed_leading_error_consistent": true,
+          "status": "evaluated"
+        },
+        "event_timing": {
+          "launcher_metrics_exact_across_refinement": true,
+          "maximum_observed_difference_s": 0.0,
+          "sequence_exact_across_refinement": true,
+          "status": "evaluated",
+          "timeline_exact_across_refinement": true
+        },
+        "historical_gill_rerun_performed": false,
+        "method": "independent_python_frames_plus_composite_simpson",
+        "path": "data/reference_baselines/frg_rk4_reference_qualification_v1.json",
+        "platform_matrix": {
+          "covered_architectures": [
+            "x86_64"
+          ],
+          "required_distinct_cpu_architectures": 2,
+          "status": "incomplete"
+        },
+        "repeatability": {
+          "bound": 0.0,
+          "history_hash_equal": true,
+          "nominal_runs": 2,
+          "request_hash_equal": true,
+          "table_hash_equal": true
+        },
+        "sha256": "7909fd340fa2c384b7bc17f8e2d27b8970ce7b5fde51168cc141649d3c3e63c0"
+      },
+      "formal_evaluation_status": "not_evaluable",
+      "governing_plan_section": "\u00a74.3 / Phase 0D",
+      "missing_components": [
+        "cross_platform_bound"
+      ],
+      "policy": "Diagnostic results may fail and block Phase 2.6A, but they may not be promoted to a numerical-parity PASS until every worst-case component is sourced and frozen.",
+      "status": "not_qualified"
+    },
+    "resolved_values": {
+      "psic_rmse_deg": 0.1,
+      "tetac_rmse_deg": 0.25,
+      "time_max_abs_s": 0.0,
+      "zm_position_rmse_m": 100.0,
+      "zm_velocity_rmse_m_s": 5.0
+    },
+    "sha256": "59e09bbd1f99f67b8cceaebf884413af029b463ae4e1631ff8582897f423fe3d"
+  },
+  "parity": {
+    "engineering_acceptance": {
+      "acceptance_eligible": false,
+      "checks": [
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.0,
+          "metric": "time_max_abs_s",
+          "passed": true,
+          "value": 0.0
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.25,
+          "metric": "tetac_rmse_deg",
+          "passed": true,
+          "value": 0.181782170676218
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 0.1,
+          "metric": "psic_rmse_deg",
+          "passed": true,
+          "value": 0.0023435921664027286
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 100.0,
+          "metric": "zm_position_rmse_m",
+          "passed": true,
+          "value": 3.0944808946858555
+        },
+        {
+          "evaluation_status": "evaluated",
+          "limit": 5.0,
+          "metric": "zm_velocity_rmse_m_s",
+          "passed": true,
+          "value": 0.0689488721423126
+        }
+      ],
+      "display_tone": "green",
+      "formal_numerical_parity_status": "not_evaluable",
+      "overall_pass": true,
+      "policy": "all_limits_must_pass_no_green_on_partial_match",
+      "qualification_status": "not_qualified",
+      "semantic_role": "frozen_diagnostic_limits",
+      "status": "passed"
+    },
+    "exact_acceptance": {
+      "controls_phase_2_6a_verdict": false,
+      "first_difference": {
+        "deltas": {
+          "psic_deg": -0.0020000000000000018,
+          "tetac_deg": 0.0050000000000000044,
+          "time_s": 0.0,
+          "zm_position_m": -0.001999999999999995,
+          "zm_velocity_m_s": -0.0010000000000000009
+        },
+        "index": 0,
+        "time_s": 1.09
+      },
+      "launch_solution_converged": true,
+      "overall_pass": false,
+      "policy": "all 132 serialized tetac/psic/zm rows must be exactly equal and the target-to-launch solve must converge",
+      "runtime_integrator_restoration_allowed": false,
+      "semantic_role": "historical_gill_byte_exact_diagnostic",
+      "status": "failed",
+      "tables_byte_value_exact_after_serialization": false
+    },
+    "excluded_from_verdict": [
+      "Teta0 closed-loop refinement",
+      "position.dat",
+      "BurnOutVelocity.dat",
+      "guidance.dat",
+      "PID/PilotGain/AutoPilot",
+      "fin and servo actuation"
+    ],
+    "launch_solution": {
+      "candidate_aiming_angle_deg": 0.19907796082774504,
+      "candidate_launcher_elevation_deg": 68.12819897282853,
+      "converged": true,
+      "saved_oracle_aiming_angle_deg": 0.202296,
+      "saved_oracle_launcher_elevation_deg": 67.527384,
+      "status": "converged",
+      "terminal_legacy_acceptance_error_m": 95.3369800808141
+    },
+    "metrics": {
+      "psic_max_abs_deg": 0.0050000000000000044,
+      "psic_rmse_deg": 0.0023435921664027286,
+      "tetac_max_abs_deg": 0.2699999999999996,
+      "tetac_rmse_deg": 0.181782170676218,
+      "time_max_abs_s": 0.0,
+      "zm_position_max_abs_m": 4.836999999999989,
+      "zm_position_rmse_m": 3.0944808946858555,
+      "zm_velocity_max_abs_m_s": 0.12199999999999989,
+      "zm_velocity_rmse_m_s": 0.0689488721423126
+    },
+    "mode": "independent_target_to_launch_and_aim2_tables_only",
+    "sample_contract": {
+      "expected_samples": 132,
+      "lengths": {
+        "candidate_attitude": 132,
+        "candidate_lateral": 132,
+        "oracle_attitude": 132,
+        "oracle_lateral": 132
+      },
+      "serialized_decimals": 3,
+      "time_grid_exact": true
+    }
+  },
+  "phase_2_6a_verdict": {
+    "all_table_rows_and_times_evaluated": true,
+    "blockers": [
+      "qualified_numerical_limits_not_available"
+    ],
+    "catalog_ui_fork_parity_pass": true,
+    "formal_numerical_parity_evaluation_status": "not_evaluable",
+    "historical_gill_exact_comparison": {
+      "controls_verdict": false,
+      "overall_pass": false,
+      "policy": "historical evidence only; Gill runtime remains removed",
+      "status": "failed"
+    },
+    "launch_solution_converged": true,
+    "overall_pass": false,
+    "status": "fail",
+    "zero_actuator_authority_pass": true
+  },
+  "schema_version": 2,
+  "status": "fail"
+}

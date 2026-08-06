@@ -1,0 +1,298 @@
+schema_version: 1
+
+authority:
+  plan: PIPELINE_E2E_INTEGRITY_PLAN_PART4.md
+  session: J-PIPELINE.E2E.23.1.DECISION-REGISTRY
+  rule: "Rule #101 + Rule #5 + Rule #87 + Rule #94"
+  summary: >
+    Decision registry for binary distribution shape, certification scope, and
+    qualified-package switching policy. A future operational-event contract is
+    intended to be a separate signed GCS path and must never select the binary;
+    OperationalMission v1 is contained and has no production path. Phase 0B
+    also contains FlightExecutionPackage v2; no release/certification action is
+    currently admissible until a new active board-event authority is implemented.
+
+taxonomy:
+  status:
+    - open
+    - decided
+    - implemented
+    - abandoned
+  decision_kind:
+    - binary_scope
+    - cert_scope
+    - package_switch
+  chosen_option:
+    - A
+    - B
+    - C
+    - null
+
+decisions:
+  - id: binary_scope
+    kind: binary_scope
+    status: implemented        # 2026-06-18 — Phases 24-26 closed (see implemented_phases)
+    chosen_option: B
+    decision_date: "2026-06-18"
+    decision_rationale: >
+      The operator chose B (FlightGncPackage-sliced binary) on 2026-06-18. Drivers:
+      (1) Phase 23.4 MEASURED the real fat .bin at 569 KB = 63.5% of the binding
+      896 KB code slot on pixhawk-6x and micoair-h743 (55.6% on badr3-h753),
+      crossing the plan's own >50% B/C trigger; Part 5 (DAL-A FDIR, ~80 KB+) would
+      push pixhawk/micoair toward ~72%, eroding the margin further. The earlier
+      ~388 KB projection that suggested "comfortably A" was wrong by ~47%, so the
+      size input genuinely favors slicing. (2) DAL-A certification-scope
+      minimization: a sliced binary excludes dormant algorithms from the symbol
+      table, shrinking the reviewer's code scope and the attack surface — this is
+      the founding Q2 concern ("stopped the seeker, I don't need it to ship").
+      (3) The signed FlightGncPackage records the qualified GNC selection, so
+      the build pipeline derives the included-algorithm set deterministically
+      without reading SimulationScenario or OperationalMission data. Trade-off
+      accepted: package build (~5-10 min) + re-flash on qualified algorithm-set
+      change instead of a data-only switch; acceptable because algorithm choice
+      is a deliberate, low-frequency release act. This triggers Phases 24
+      (CMake conditional-include foundation), 25 (package cert/release +
+      re-flash UX), 26 (sliced<->fat equivalence test + closure). package_switch
+      auto-couples to B (full
+      re-flash); cert_scope is left open. Invariants preserved: the all-flags-ON
+      config must stay behavior-equivalent to today's fat binary (Rule #20/#101)
+      and RUNNABLE_* frozensets remain the single source of truth (Rule #84).
+      Status moves to `implemented` only when Phases 24-26 close with the DCE gate
+      (check_binary_slim) and the sliced<->fat equivalence test green.
+    inputs_evaluated:
+      - docs/audits/2026-06-17-binary-size-baseline.md
+      - docs/audits/2026-06-17-operator-workflow-study.md
+    trigger_inputs:
+      binary_size_baseline:
+        source: docs/audits/2026-06-17-binary-size-baseline.md
+        measured_fat_bin_bytes: 582836              # 569.2 KB — REAL measured .bin (all
+                                                    # backends + real gimbal_ir_serial seeker)
+        measurement_kind: measured_bin              # (was projection; link debt closed)
+        app_code_slot_kb: {pixhawk-6x: 896, micoair-h743: 896, badr3-h753: 1024}
+        total_chip_flash_kb: 2048
+        usage_vs_chip_pct: "27.8"
+        usage_vs_code_slot_pct: "63.5 (pixhawk/micoair) / 55.6 (badr3)"
+        threshold_50pct_hit: true                   # ALL boards exceed 50% of the code slot
+        note: >
+          The binding ceiling is the linker FLASH code region (896 KB pixhawk/micoair,
+          1024 KB badr3), NOT the full 2 MB chip (code cannot use the data partitions).
+          The earlier ~388 KB projection under-counted by ~47%; the measured fat .bin is
+          569 KB. Decision 1 size input now REVERSES from "comfortably A" to a live
+          question — A still fits (~334 KB headroom) but exceeds the plan's own 50% B/C
+          trigger on every board. Part 5 FDIR (~80 KB+) would push pixhawk/micoair toward
+          ~72%. Re-measure after Part 5.
+      operator_workflow_study:
+        source: docs/audits/2026-06-17-operator-workflow-study.md
+        flight_valid_algorithm_combinations: 2560   # 4 nav x 16 guidance x 8 control x 5 alloc
+        vehicle_archetypes_in_catalog: 39
+        saved_missions_corpus: 1                     # pre-deployment; no operator fleet yet
+        empirical_change_rate: null                  # NOT measurable yet (Rule #36)
+        proxy_conclusion: favors_A_fat_binary
+    decided_by: "operator (shebah2003@proton.me) — session directive 2026-06-18: «اريد هذا [Sliced/B] نفذه بشكل كامل»"
+    phases_triggered: [24, 25, 26]
+    implemented_phases: [24, 25, 26]
+    # 2026-06-18 closure — see docs/audits/2026-06-18-sliced-binary-design.md §6:
+    #   24.0 SSOT alias bridge · 24.1 default-ON #if-guards (nav 4-site +
+    #   controller/guidance/seeker single-site; all-ON byte-identical to the
+    #   582 836 B fat baseline; first slice −30.7%) · 24.1-ext IR seeker slice
+    #   (launchers MOOT — 0 flight symbols) · 24.3 check_binary_slim DCE gate
+    #   (fail-loud in firmware_build) · 24.2/25 BurnManifest.sliced_off_includes
+    #   (Ed25519-bound, additive-null compat) · 26 sliced↔fat host-replay
+    #   equivalence test (bit-exact, green). Absence (nm gate) + behavioural
+    #   inertness (Phase 26) = the full Decision-B safety argument.
+    founding_question: >
+      اخترت خوارزمية واحدة ونوع تحكم واحد من الواجهة: هل فقط
+      بالمعاملات المكتوبة ما سيرفع كبرنامج طيران، أم ستتزاحم كل
+      الخوارزميات في binary واحد؟
+    default_if_undecided: A
+    default_policy: >
+      Fat binary: one certified binary per board and DAL profile, with
+      algorithm choice carried by a signed FlightGncPackage.
+    options:
+      A:
+        name: Fat binary
+        phases: []
+        effort_hours: 0
+        package_switch_policy: A
+        rationale_template: >
+          ONE certified binary per board and DAL profile; a future independent
+          GCS event package remains data-only; dormant code stays in
+          certification scope.
+      B:
+        name: FlightGncPackage-sliced binary
+        phases:
+          - 24
+          - 25
+          - 26
+        effort_hours: 35
+        package_switch_policy: B
+        rationale_template: >
+          Qualified-package build; minimal certification scope; dormant
+          algorithms excluded from the symbol table; full re-flash required
+          when the qualified algorithm set changes.
+      C:
+        name: Hybrid DAL-D fat / DAL-A sliced
+        phases:
+          - 24
+          - 25
+          - 26
+          - 27
+          - 28
+        effort_hours: 50
+        package_switch_policy: C
+        rationale_template: >
+          DAL-D missions retain fat-binary flexibility while DAL-A missions
+          use sliced binaries for certification and security.
+
+  - id: cert_scope
+    kind: cert_scope
+    status: decided            # Policy choice retained; Phase 0B has no active release/cert-pack producer.
+    chosen_option: A
+    decision_date: "2026-06-18"
+    decision_rationale: >
+      اختار المُشغِّل الإبقاء على الخيار A (ختم واحد لكل إصدار —
+      once-per-release) في 2026-06-18 كسياسة مستهدفة، وليس كادعاء أن مسار
+      release فعّال اليوم.
+      المبرّرات: (1) هذا القرار خارجيّ بطبيعته (regulator-driven) ويُتَّخَذ
+      عند أول تقديم لشهادة DAL-A لا قبله؛ ولا توجد حتى الآن جهة رقابيّة مُتعاقَد
+      معها تفرض إثباتاً مستقلّاً لكل مهمّة، فلا داعي لتحمّل عبء الخيار B سلفاً.
+      (2) دراسة سير عمل المُشغِّل (operator workflow study، 2026-06-17) أظهرت
+      مجموعة مهامّ محفوظة واحدة فقط (ما قبل النشر، لا أسطول تشغيليّ بعد)، أي
+      وتيرة إصدار ومهامّ منخفضة، وهي بالضبط الحالة التي يكون فيها الختم الواحد
+      لكل إصدار كافياً ومعقولاً. (3) البنية الحاليّة تحفظ التتبّع (traceability)
+      الكامل رغم الختم الواحد: عند تنفيذ الإصدار البديل، يُفترض أن يربط
+      FlightRelease كلاً من FlightGncPackage وactive board-event authority،
+      بينما عقد الأحداث التشغيلي البديل يكون مستقلاً في المحطة الأرضية.
+      OperationalMission v1 محتواة، وPhase 0B تحتوي FlightExecutionPackage v2، ولا توجد بعد حزمة
+      board-event بديلة نشطة؛ لذلك هذه سياسة certification مختارة وليست ادعاء
+      بأن release/cert_pack ممكن الآن، وكل forward action محجوب. بذلك لا تتحول
+      المهمة التشغيلية إلى سلطة بناء ولا تضيع المساءلة. (4) الفريق صغير،
+      وتكرار مراجعة DAL-A الطويلة (~40 ساعة) لكل عقد تشغيلي بديل عبء غير
+      مبرر؛ الذي يستوجب إصداراً جديداً هو تغير البرنامج أو حزمة GNC أو حزمة
+      board-event المؤهلة بعد وجودها. (5) القرار قابل للمراجعة لاحقاً
+      دون كلفة تراجع: لو طلبت جهة رقابية مستقبلاً شهادة مستقلة لكل مجموعة حزم،
+      يفتح الخيار B (المرحلة 30) أو الخيار الهجين C (المرحلة 31). الخيار A
+      لا يُفعِّل أيّ مرحلة جديدة (phases: []، صفر ساعات) لأنه قرار سياسة فقط؛
+      `cert_pack.release` ليس مساراً نشطاً في Phase 0B. الثوابت محفوظة: لا يكسر هذا أيّ قاعدة،
+      ولا يغيّر سلوك الطيران.
+    inputs_evaluated:
+      - PIPELINE_E2E_INTEGRITY_PLAN_PART4.md   # §2.2 Decision 2 catalog
+      - docs/audits/2026-06-17-operator-workflow-study.md
+    decided_by: "operator (shebah2001@proton.me) — session directive 2026-06-18: «ابقه للخيار الاول الذي هو عليه الان»"
+    phases_triggered: []
+    implemented_phases: []
+    founding_question: >
+      هل cert pack يوقع مرة لكل release أم لكل mission على حدة؟
+    default_if_undecided: A
+    default_policy: >
+      Once-per-release certification for firmware + FlightGncPackage + an
+      active board-event authority once that authority exists; the future
+      operational-event contract remains independently signed GCS data.
+      OperationalMission v1 is contained and Phase 0B permits no release.
+    options:
+      A:
+        name: Once-per-release cert
+        phases: []
+        effort_hours: 0
+        rationale_template: >
+          One reviewer pass per FlightRelease; GNC and active board-event hashes
+          remain bound, and a future operational-event contract has its own
+          signed audit. Contained v1/v2 schemas cannot satisfy that binding.
+      B:
+        name: Per-package-set cert
+        phases:
+          - 30
+        effort_hours: 19
+        rationale_template: >
+          Every qualified firmware/GNC/active-board-event set receives an
+          independent cert pack and reviewer trail. Future operational-event
+          records remain separate; no set exists during the Phase-0B gap.
+      C:
+        name: Hybrid binary/data cert split
+        phases:
+          - 31
+        effort_hours: 11
+        rationale_template: >
+          Binary remains signed once per release while FlightGnc, active
+          board-event, and a future operational-event package retain separate
+          signatures and audits.
+
+  - id: package_switch
+    kind: package_switch
+    status: implemented        # 2026-06-18 — Phase 25 shipped: 25.1 build-time symbol gate (check_binary_slim), 25.2 cert fields (algorithms + sliced_off_includes), 25.3 re-flash UX banner (Page82Build.vue)
+    chosen_option: B
+    decision_date: "2026-06-18"
+    decision_rationale: >
+      اختار المُشغِّل الخيار B (إعادة كتابة كاملة للـ firmware عند تبديل
+      مجموعة خوارزميات حزمة GNC المؤهلة — full re-flash) في 2026-06-18. هذا القرار ليس حرّاً بل
+      مُقترِن آليّاً بالقرار الأول (binary_scope) الذي حُسِم على الخيار B
+      (الشريحة حسب FlightGncPackage). المنطق حتميّ: ما دام البرنامج مفصلاً
+      على خوارزميات الحزمة المؤهلة عبر الـ #if guards وحذف الكود الميت (DCE)،
+      فإن أي تغيير في مجموعة الخوارزميات ينتج binary مختلفاً، ولا سبيل
+      لتحميله إلا بإعادة كتابة كاملة. لا يكفي تبديل FlightGncPackage وحدها
+      لأن رموز الخوارزمية الجديدة قد لا تكون موجودة في الصورة المختومة.
+      أما عقد الأحداث التشغيلي البديل، عند تنفيذه، فيبقى بيانات مستقلة من
+      المحطة الأرضية دون إعادة بناء. OperationalMission v1 الحالية محتواة ولا
+      يوجد لها forward path.
+      لهذا فإن الخيار A (تبديل حزمة GNC كبيانات فقط) مستحيل تقنياً تحت
+      الشريحة، والخيار C (هجين) لا معنى له لأنّ كل صورة هي شريحة واحدة بلا
+      مسار DAL-D ثابت. جدول الاقتران في الخطّة ينصّ صراحةً: binary_scope=B ⇒
+      package_switch=B، والبوّابة البرمجيّة (check_binary_distribution_
+      decisions.py) تفرض هذا التطابق وترفض أيّ خيار آخر. التنازل المقبول
+      المسجل في تبرير القرار الأول: زمن تبديل مجموعة الخوارزميات يصير ~3-5
+      دقائق (re-flash)، وهو مقبول لأن تغيير الخوارزمية فعل إصدار متعمد منخفض
+      التكرار. تغيير هدف أو موقع أو نافذة أو event instance لا يدخل هذا القرار
+      عند وجود عقد GCS بديل مستقل. كذلك ضبط runtime parameters
+      المؤهلة يتطلب حزمة GNC وتوقيعاً جديدين، وقد يتطلب إعادة flash بحسب تغير
+      الشريحة. المرحلة 25 (re-flash UX) مفعلة بهذا الخيار. الثوابت محفوظة:
+      SimulationScenario لا تبرمج البوردة، GNC يصل عبر الحزمة الموقعة، ولا
+      يوجد fallback إلى aggregate متقاعد.
+    inputs_evaluated:
+      - PIPELINE_E2E_INTEGRITY_PLAN_PART4.md   # §2.3 Decision 3 + coupling table
+      - docs/audits/2026-06-18-sliced-binary-design.md
+    decided_by: "operator (shebah2001@proton.me) — session directive 2026-06-18: «الخيار الثاني — إعادة كتابة كاملة»"
+    phases_triggered: [25]
+    implemented_phases: [25]
+    founding_question: >
+      عند تغيير مجموعة خوارزميات FlightGncPackage بعد flash، هل تكفي كتابة
+      الحزمة أم نعيد flash كامل للـ firmware؟
+    default_if_undecided: B
+    default_policy: >
+      Full firmware re-flash on every qualified algorithm-set change — follows
+      automatically from binary_scope option B (package-sliced binary).
+      Future operational-event changes stay on an independent GCS data path;
+      contained OperationalMission v1 has no live path.
+    # Auto-coupled to binary_scope=B (2026-06-18): a package-sliced binary
+    # means an algorithm change yields a different binary, so package switch
+    # requires a full firmware re-flash. Kept `open` (not separately deliberated)
+    # with default following the coupling; promote to `decided` if/when the
+    # re-flash UX (Phase 25.3) ships.
+    coupled_to: binary_scope
+    coupling:
+      A: A
+      B: B
+      C: C
+    options:
+      A:
+        name: Data-only GNC-package switch
+        phases: []
+        effort_hours: 0
+        rationale_template: >
+          FlightGncPackage is rewritten while the release binary stays sealed;
+          valid only when every possibly selected algorithm is already present.
+      B:
+        name: Full re-flash per switch
+        phases:
+          - 25
+        effort_hours: 5
+        rationale_template: >
+          Algorithm-set changes produce a new sliced binary, so package switch
+          requires firmware re-flash. A future operational-event contract
+          remains data-only and independent.
+      C:
+        name: Hybrid switch policy
+        phases:
+          - 27
+        effort_hours: 6
+        rationale_template: >
+          Data-only for fat DAL-D package sets; re-flash for sliced DAL-A sets.

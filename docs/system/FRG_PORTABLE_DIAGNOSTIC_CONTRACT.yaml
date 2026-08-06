@@ -1,0 +1,104 @@
+schema_version: 1
+contract_id: J-FRG-PORTABLE-DIAGNOSTIC-INSTRUMENTATION
+lane: portable_diagnostic
+claim_class: diagnostic_only
+g0_required_status: BLOCKED_INDEFINITE
+eligibility:
+  historical_oracle: false
+  v4_parity: false
+  milestone_a: false
+  parity_badge: false
+taxonomy:
+  status:
+    - preflight_ready
+    - build_blocked
+    - run_blocked
+    - build_probe_complete
+    - diagnostic_run_complete
+  blocker:
+    - compiler_unavailable
+    - case_alias_target_missing
+    - historical_runtime_inputs_missing
+    - portable_compile_failed
+    - portable_runtime_failed
+    - runtime_io_static_input_missing
+    - runtime_io_dynamic_path_unresolved
+    - runtime_io_literal_path_escape
+entrypoint: tools/run_frg_portable_diagnostic.py
+harness: tools/legacy_trace_harness/legacy_trace_main.cpp
+isolation:
+  legacy_tree_mutated: false
+  build_location: temporary_copy
+  aliases_location: temporary_copy
+  historical_mex_executed: false
+runtime_preflight:
+  required_exact_legacy_inputs:
+    - target3.dat
+    - launchp.dat
+  missing_input_action: refuse_main1_and_emit_run_blocked
+  substitution_forbidden: true
+freshness:
+  gate: tools/check_frg_portable_diagnostic_freshness.py
+  durable_report: docs/system/FRG_PORTABLE_DIAGNOSTIC_REPORT.json
+  reproducibility_runs: 2
+  same_environment_comparison: byte_exact_json
+  cross_environment_comparison: semantic_canonical
+  environment_sensitive_paths:
+    - compiler.path
+    - compiler.version
+    - build.binary_sha256
+    - build.stdout_sha256
+    - build.stderr_sha256
+  semantic_source_hashes:
+    - source.mex_sim_h_sha256
+    - source.harness_sha256
+    - source.tool_sha256
+    - source.runtime_io_scanner_sha256
+    - source.dynamic_io_provenance_sha256
+source_closure:
+  manifest: docs/system/FRG_PORTABLE_DIAGNOSTIC_SOURCE_CLOSURE.yaml
+  discovery: compiler_depfile_mmd
+  aggregate_encoding: canonical_json_sorted_keys_compact
+  unlisted_dependency_action: fail
+  missing_dependency_action: fail
+  include_all_case_alias_targets: true
+  required_roles:
+    - compile_dependency
+    - case_alias_target
+runtime_io_closure:
+  manifest: docs/system/FRG_PORTABLE_DIAGNOSTIC_RUNTIME_IO_CLOSURE.yaml
+  discovery: active_fopen_lexical_scan
+  source_scope: legacy_compile_dependencies
+  comment_policy: exclude
+  dynamic_path_action: refuse_main1_and_emit_run_blocked
+  missing_literal_input_action: refuse_main1_and_emit_run_blocked
+  escaping_literal_path_action: refuse_main1_and_emit_run_blocked
+  unlisted_callsite_action: fail
+dynamic_io_provenance:
+  manifest: docs/system/FRG_PORTABLE_DIAGNOSTIC_DYNAMIC_IO_PROVENANCE.yaml
+  runtime_io_aggregate_binding: required
+  source_closure_aggregate_binding: required
+  unclassified_callsite_action: fail
+  unresolved_root_action: retain_dynamic_runtime_blocker
+  no_portable_caller_action: classify_unreachable_not_safe
+required_report_fields:
+  - schema_version
+  - diagnostic_id
+  - lane
+  - claim_class
+  - g0_status
+  - oracle_eligible
+  - parity_eligible
+  - milestone_a_eligible
+  - invocation
+  - source
+  - source_closure
+  - runtime_io_closure
+  - dynamic_io_provenance
+  - compiler
+  - case_aliases
+  - preflight
+  - build
+  - run
+  - status
+  - blockers

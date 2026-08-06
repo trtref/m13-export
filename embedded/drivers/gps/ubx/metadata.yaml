@@ -1,0 +1,28 @@
+schema_version: 1
+id: gps-ubx
+category: gps
+chip_name: Holybro H-RTK F9P Rover (ZED-F9P)
+manufacturer: Holybro / u-blox
+mass_g: 117.0
+dimensions_mm: [78.0, 78.0, 22.0]
+interface: UART
+nominal_rate_hz: 10
+stats:
+  protocol: UBX
+  receiver: ZED-F9P
+  module_model: Holybro H-RTK F9P Rover
+  max_rate_hz: 20
+  rtk_max_rate_hz: 8
+  voltage_v: 5.0
+  operating_voltage_min_v: 4.75
+  operating_voltage_max_v: 5.25
+  interface_voltage_v: 3.3
+  current_typ_a: 0.25
+  current_value_kind: manufacturer_approximate_module_consumption
+  current_operating_point: "Holybro complete powered module"
+  baud_default: 115200
+  baud_max: 921600
+  source_document: Holybro H-RTK F9P specification and u-blox ZED-F9P-05B datasheet
+  source_url: https://docs.holybro.com/gps-and-rtk-system/zed-f9p-h-rtk-series/specification
+  source_evidence: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+notes: "UBX driver bound to the exact Holybro 5 V H-RTK F9P rover module for canonical configuration. Bare ZED-F9P chip power is not substituted for module power."

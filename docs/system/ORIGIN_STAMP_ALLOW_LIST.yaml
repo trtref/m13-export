@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# docs/system/ORIGIN_STAMP_ALLOW_LIST.yaml
+#
+# Rule #90 — Origin-Stamp Integrity Discipline allow-list.
+# Founded J-EXPERT-D6.RULE90 (2026-06-05).
+#
+# Empty in the founding session: the F-EXPERT-D6 anti-pattern in
+# `Page44Cinema.vue::handleCrashSave` was the only known violation and
+# it was fixed structurally (now stamps `source: SOURCE_TAG.WASM_LIVE`).
+# Every other `verdict.kpis` write site (`useSimStore::recordRun`,
+# `useSimStore::startMockRun`) already stamps `source` explicitly using
+# the SOURCE_TAG constants from `@/lib/runSourceTag`.
+#
+# Schema (per entry):
+#   - file: web/src/views/.../Page.vue        # repo-relative path
+#     line: 1234                              # approximate violation line
+#     justification: |                        # why the spread-without-stamp is legitimate here
+#       <one paragraph explaining the semantic — e.g. "this surface
+#        receives a verdict that ALREADY carries a stamp from upstream
+#        and intentionally projects the same stamp through unchanged.">
+#     tracker: MOCK_DEBT::<id>                # ticket the migration follows
+#     remove_by_session: J-RX.Y.Z             # the session that removes
+#                                             # this entry
+#
+# CI gate (`tools/check_origin_stamp_integrity.py`) scans each entry's
+# `file::line` key when filtering reported violations. A stale entry
+# (the line no longer triggers the gate) is also a Rule #60 advisory-
+# sunset finding and SHOULD be removed.
+schema_version: 1
+
+allow_list: []

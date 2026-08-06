@@ -1,0 +1,50 @@
+# Hardware definition for switchblade_lite (family='tactical').
+#
+# τ_servo refresh: 2026-06-02 J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR.
+# Replaces the original `tools/migrate_fleet_to_rockets.py` family
+# placeholder with the HS-422-class tactical datasheet value.
+# Per-archetype rationale + Zarchan Ch.1 compliance posture
+# documented inline above the `tau_servo_s` field below.
+
+fleet_id: switchblade_lite
+family: tactical
+actuators:
+  kind: fin_servo
+  count: 4
+  torque_nm: 0.5
+  deflection_max_deg: 15.0
+  rate_max_dps: 300.0
+  # τ derived from Hitec HS-422-class tactical fin servo
+  # (0.16 s/60° @ 4.8 V) → equivalent first-order time constant
+  # ≈ 25 ms. Real tactical fin servos cluster in the 20-30 ms
+  # band; 25 ms is the canonical floor used by the
+  # `J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR` archetype map for every
+  # tactical AAM small / loitering / ATGM / glide-demo preset in
+  # this catalog so the Zarchan Ch.1 sim-dt audit has one
+  # consistent baseline.
+  # Zarchan Ch.1 compliance: at sim_dt=10 ms this gives ratio=0.40
+  # which EXCEEDS Zarchan's k=5 limit (0.20) but SATISFIES JIHAD's
+  # k=2 RK4-aware limit (RK4 is 4th-order vs Zarchan's RK2 2nd-
+  # order — see `core_cpp/include/jihad/common/physical_envelope
+  # .hpp::kIntegrationStepRk4Factor` = 2.0). See `SIM_DT_WAIVER
+  # .yaml` for the rk4-relaxed-tactical PERMANENT waiver entry
+  # (structural property of RK4 + tactical-class actuators, not a
+  # debt — no realistic tactical actuator τ will exceed 50 ms,
+  # the k=5 limit at sim_dt=10 ms).
+  tau_servo_s: 0.025
+sensors:
+  imu_kind: consumer_mems
+  accel_bias_mg: 20.0
+  gyro_bias_dps: 0.5
+  optical_camera: {"resolution_px": [640, 480], "focal_length_mm": 12.0, "sensor_width_mm": 4.5, "is_gimballed": false, "gimbal_axes": 0}
+navigation:
+  gps_kind: commercial_gps
+  barometer_present: true
+  magnetometer_present: true
+notes: |
+  AeroVironment Switchblade lite preset. τ_servo refreshed in J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR
+    (2026-06-02) from the `tools/migrate_fleet_to_rockets.py` family-default placeholder
+    to the HS-422-class tactical datasheet value; full rationale lives in the
+    comment above the `tau_servo_s` field. Sensor + navigation blocks
+    are still the family-default SITL starting point and remain a
+    refine-for-HIL candidate (separate session).

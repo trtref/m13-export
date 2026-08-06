@@ -1,0 +1,197 @@
+schema_version: 2
+registry_type: mock_debt_shard
+lifecycle: active
+domain: general
+entries:
+- id: frg-flight-air-data
+  kind: deferred_feature
+  governing_gap: G9e
+  closing_gate: J-FRG-FLIGHT-AIR-DATA
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: Flight air-data maintainer
+  status: open
+  remove_by_session: J-FRG-FLIGHT-AIR-DATA
+  blocker: Board-authoritative qbar/Mach/air-relative data feed into FRG remains unproven.
+  rationale: Simulation truth scalars cannot be copied into flight navigation state.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: A
+- id: frg-flight-direct-fin-handoff
+  kind: deferred_feature
+  governing_gap: G9d
+  closing_gate: J-FRG-FLIGHT-DIRECT-FIN-HANDOFF
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: Flight controls maintainer
+  status: open
+  remove_by_session: J-FRG-FLIGHT-DIRECT-FIN-HANDOFF
+  blocker: Direct-fin commands are not yet handed to the flight allocator/actuator boundary with proven
+    units and authority.
+  rationale: Host fin vectors do not prove board actuator handoff.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: A
+- id: frg-flight-dispatch
+  kind: deferred_feature
+  governing_gap: G9c
+  closing_gate: J-FRG-FLIGHT-DISPATCH
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: Flight runtime maintainer
+  status: open
+  remove_by_session: J-FRG-FLIGHT-DISPATCH
+  blocker: Board runtime dispatch has not proven selection of FRG from the signed artifact.
+  rationale: Compiled code presence is not runtime reachability.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: A
+- id: frg-flight-hil
+  kind: deferred_feature
+  governing_gap: G9h
+  closing_gate: J-FRG-FLIGHT-HIL
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: HIL / flight verification maintainer
+  status: open
+  remove_by_session: J-FRG-FLIGHT-HIL
+  blocker: No FRG HIL evidence exists for board timing, air-data, allocator, servo, and fault behavior.
+  rationale: Phase 0A is source analysis only and makes no HIL claim.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: A
+- id: frg-flight-rt-eligibility
+  kind: deferred_feature
+  governing_gap: G9a
+  closing_gate: J-FRG-FLIGHT-RT-ELIGIBILITY
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: Flight runtime maintainer
+  status: open
+  remove_by_session: J-FRG-FLIGHT-RT-ELIGIBILITY
+  blocker: Flight source-set, WCET, allocation, exception, and deterministic-runtime eligibility remain
+    unproven.
+  rationale: Host/SIL behavior does not establish flight eligibility.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: A
+- id: frg-flight-signed-host-replay
+  kind: deferred_feature
+  governing_gap: G9g
+  closing_gate: J-FRG-FLIGHT-SIGNED-HOST-REPLAY
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: Flight verification maintainer
+  status: open
+  remove_by_session: J-FRG-FLIGHT-SIGNED-HOST-REPLAY
+  blocker: Signed host replay against flight telemetry and artifact identity is not yet available.
+  rationale: Replay must preserve the executed signed configuration and input provenance.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: A
+- id: frg-flight-signed-topology
+  kind: deferred_feature
+  governing_gap: G9b
+  closing_gate: J-FRG-FLIGHT-SIGNED-TOPOLOGY
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: Flight runtime maintainer
+  status: open
+  remove_by_session: J-FRG-FLIGHT-SIGNED-TOPOLOGY
+  blocker: Signed vehicle-mission-GNC topology binding is not yet enforced for FRG flight artifacts.
+  rationale: A flight binary must name the exact signed dependency chain it executes.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: A
+- id: gcs-bridge-daemon-mock-only
+  kind: deferred_feature
+  location: apps/bridge_daemon/main.cpp:120
+  pattern: std::make_unique<jihad::bridge::MockServoHal>
+  owner: team-platform@jihad (Ground Station Lead, TBD)
+  remove_by_session: J-GS.7.1
+  blocker: 'Two-sided closure: (a) vehicle-side links real STM32H7 HAL (the
+
+    Pixhawk-6X wire-up is largely done in v1.21; the gap is the
+
+    SiK modem on UART rather than the MockServoHal),
+
+    (b) ground-side replaces bridge_daemon entirely with the new
+
+    apps/ground_station_radio/main.py. The mock stays for host tests
+
+    (its actual purpose).
+
+    '
+  rationale: 'VERIFY_VALIDATE_HARDWARE_HONESTY_PLAN.md item #6 explicitly
+
+    flags this: "Stage 6 Hardware mock RNG used by build". Closure
+
+    here also closes that plan''s #6 item.
+
+    '
+  dal: B
+  status: open
+- id: physical-validation-aggregate-catalog-only
+  kind: physical_validation_pending
+  location: docs/system/PHYSICAL_VALIDATION_LEVELS.yaml
+  pattern: 'physical_validation_level: catalog_only
+
+    '
+  owner: 'team-platform@jihad (founder: deep-inspection 2026-06-07)'
+  remove_by_session: J-R7.RULE95.PROMOTE-FIRST
+  blocker: "Physical validation requires procurement + facility access:\n  - CFD: HPC budget + license\
+    \ (OpenFOAM is free, STAR-CCM+ ~$50K)\n  - Wind tunnel: facility access ($5-50K/run depending on Mach\
+    \ range)\n  - PCB fab: $500-5K per board (badr3-h753 fab pending)\n  - HIL bench: R5 §7.1 Tier-1 procurement\
+    \ (mostly closed, ~$908)\n  - Sub-scale flight: range slot + recovery + insurance (~$10K)\n  - Full-scale\
+    \ flight: range + RSO + insurance + propellant (~$50K)\nAll blockers tracked in R2 §4 Operational\
+    \ + R5 §7 Procurement\n(PENDING_PLAN.md). Rule #95 makes the cost VISIBLE: every signed\nartifact\
+    \ at catalog_only is a deferred validation cost the\ncertification chain inherits.\n"
+  rationale: "Founding state for Rule #95. 38 vehicles + 4 boards + 5 sensor\nmodels + 1 actuator model\
+    \ + ~190 aero CSVs (mostly synthetic) +\n~38 propulsion CSVs = ~276 artifacts at catalog_only.\n\n\
+    The intent is NOT to halt digital development — the rule explicitly\nacknowledges that level 1 is\
+    \ the default starting point. The intent\nis to make the validation deferral VISIBLE so:\n  (1) DAL-A\
+    \ signs are blocked until pcb_fabricated reached\n  (2) DAL-A releases are blocked until hil_bench_tested\
+    \ reached\n  (3) Field deployments are blocked until flight_tested reached\n  (4) Release-gate alarms\
+    \ if > 50% of signed artifacts at level 1\n  (5) Each promotion is auditable + cited (validation_evidence)\n\
+    \nCross-references:\n  - MOCK_DEBT::cruise-aero-fidelity (existing entry, lrasm_lite aero)\n  - Rule\
+    \ #5 ladder rungs (rung 1=sim is current; rungs 2/3/4 pending)\n  - Rule #19 Industry Baseline (paper\
+    \ figures; #95 = physical tests)\n  - Rule #87 Pipeline Chain Integrity (chain + matrix = 2D coverage)\n\
+    \  - PENDING_PLAN.md R2 §7.1 FMU procurement (Pixhawk-6X) — once\n    procured + electrically verified,\
+    \ pixhawk-6x can promote\n    from catalog_only → pcb_fabricated.\n"
+  added_in: J-R7.RULE95.1 (2026-06-07)
+  dal: A
+  discovered_session: J-R7.RULE95.1
+  closure_progression:
+  - J-R7.RULE95.1 (this session) — founding registry + MOCK_DEBT entry
+  - J-R7.RULE95.2 (~6h) — Pydantic + TS schema parity for physical_validation_level field on VehicleRecord
+    + BoardRecord
+  - J-R7.RULE95.3 (~5h) — tools/check_physical_validation_level.py CI gate (advisory mode, 6 month grace
+    via RULE_ADVISORY_DEADLINES)
+  - 'J-R7.RULE95.4 (~3h) — cross-reference Rule #87 chain integrity verifies the 5-artifact validation
+    matrix per link'
+  - J-R7.RULE95.PROMOTE-FIRST — first artifact promoted out of level 1 (closes this aggregate entry; per-artifact
+    entries take over)
+  status: open
+- id: type-safety-debt
+  kind: type_safety_debt
+  owner: Flight software / type-safety maintainer
+  status: open
+  remove_by_session: J-R7.RULE28.DEBT-BURN-DOWN
+  blocker: 'The remaining findings are concentrated in bounded binary decoders,
+
+    hardware-register access, and legacy pointer/count APIs. Removing them
+
+    safely requires typed byte views and protocol-preserving regression
+
+    tests; blind cast or pointer rewrites would be less safe than the current
+
+    reviewed implementations.
+
+    '
+  rationale: 'Rule #28 now blocks every finding outside a deterministic, source-bound
+
+    baseline. The debt is explicit rather than silently accepted: C-style
+
+    casts are zero-debt compiler errors, while pointer arithmetic,
+
+    reinterpret/downcast sites, and six narrowing conversions are frozen and
+
+    must shrink under the named removal session.
+
+    '
+  baseline_path: docs/system/TYPE_SAFETY_BASELINE.json
+  baseline_finding_count: 262
+  baseline_sha256: 45619631b560b8cd1715e797f096c92583d6f402007b1089f966f10b95df6348
+  finding_counts:
+    narrowing: 6
+    pointer_arithmetic: 232
+    reinterpret_cast: 22
+    static_downcast: 2
+  added_in: J-R7.RULE28.ENFORCEMENT-CLOSURE (2026-07-27)
+  dal: B

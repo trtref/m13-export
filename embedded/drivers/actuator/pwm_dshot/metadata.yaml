@@ -1,0 +1,16 @@
+schema_version: 1
+id: fin-actuator-pwm-dshot
+category: fin-actuator
+chip_name: PWM/DShot fin actuator
+manufacturer: Generic
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: PWM
+nominal_rate_hz: 400
+stats:
+  protocol: PWM-DShot
+  interface_standard: 3V3_CMOS_PWM
+  channel_count: 4
+  pwm_rate_hz: 400
+  dshot: DShot600-compatible
+notes: "Driver-backed PWM/DShot actuator path; servo mass is selected by installation."

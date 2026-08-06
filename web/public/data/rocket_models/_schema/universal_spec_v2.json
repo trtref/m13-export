@@ -1,0 +1,1588 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jihad-gnc.io/schemas/universal_spec_v2.json",
+  "title": "JIHAD Universal Rocket Specification v2",
+  "description": "Single source of truth for rocket configuration. Mirrors the C++ struct in core_cpp/include/jihad/schema/universal_spec.hpp. Every loader, validator, simulator, server endpoint, and UI form derives from this JSON Schema. R3.1.1 — closed 2026-05-09. @req SR-SCHEMA-001..008.",
+  "type": "object",
+  "required": ["schema_version", "meta", "geometry", "stages"],
+  "additionalProperties": false,
+
+  "properties": {
+
+    "schema_version": {
+      "description": "Schema version. Current major must equal 2.",
+      "type": "object",
+      "required": ["major", "minor"],
+      "additionalProperties": false,
+      "properties": {
+        "major": { "type": "integer", "const": 2 },
+        "minor": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "stage_mass_semantics": {
+      "description": "Explicit interpretation of stage records. component_stack means additive physical stages; configuration_snapshots means mutually-exclusive complete vehicle configurations. Mandatory for every multi-stage manifest and never inferred from record count.",
+      "type": "string",
+      "enum": ["component_stack", "configuration_snapshots"]
+    },
+
+    "meta": {
+      "description": "Identity + classification fields.",
+      "type": "object",
+      "required": ["id", "display_name", "family"],
+      "additionalProperties": false,
+      "properties": {
+        "id":             { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "minLength": 1, "maxLength": 64 },
+        "display_name":   { "type": "string", "minLength": 1, "maxLength": 128 },
+        "family":         { "type": "string", "minLength": 1, "maxLength": 64 },
+        "nation":         { "type": "string", "maxLength": 64 },
+        "operator_class": { "type": "string", "maxLength": 64 },
+        "applicable_launcher_types": { "type": "array", "items": { "type": "string" }, "maxItems": 16 },
+        "notes":          { "type": "string", "maxLength": 1024 }
+      }
+    },
+
+    "geometry": {
+      "description": "Outer mould-line dimensions + fin layout.",
+      "type": "object",
+      "required": ["length_m", "diameter_m"],
+      "additionalProperties": false,
+      "properties": {
+        "length_m":           { "type": "number", "exclusiveMinimum": 0 },
+        "diameter_m":         { "type": "number", "exclusiveMinimum": 0 },
+        "ref_area_m2":        { "type": "number", "minimum": 0, "description": "Computed as π·(D/2)² when zero." },
+        "nose_length_m":      { "type": "number", "minimum": 0 },
+        "wall_thickness_m":   { "type": "number", "minimum": 0, "maximum": 0.05, "description": "J-R7.7.5.24 — optional structural wall thickness in metres. When > 0 the simulator builds a StructuralModel for the bending-stress envelope check. 0 or absent ⇒ disabled (legacy bit-exact path)." },
+        "wall_thickness_mm":  { "type": "number", "minimum": 0, "maximum": 50, "description": "J-R7.7.5.24 — millimetre alias of wall_thickness_m; the loader converts and prefers wall_thickness_m when both are set." },
+        "fin_count":          { "type": "integer", "minimum": 0, "maximum": 12 },
+        "fin_location_m":     { "type": "number", "minimum": 0 },
+        "fin_config_type":    { "type": "string", "enum": ["", "+", "X"] },
+        "fin_location_kind":  { "type": "string", "enum": ["", "tail", "canard"] },
+        "fin_set_id":         { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "minLength": 1, "maxLength": 64, "description": "Stable identity of one physical fin set across sequential flight-configuration snapshots." },
+        "wing_set": {
+          "description": "Optional fixed lifting surface (a WING, the lift analogue of the control fin). Absent ⇒ no wing ⇒ bit-exact wingless behaviour (Rule #20). Drives the finite-wing lifting-surface lift (CN_alpha vs alpha), the static-margin CP shift (Rule #18), and the runtime aero-grid CN/CA increment (Rule #16). Mirrors jihad::design::WingSetGeom (core_cpp/include/jihad/design/wing_lift.hpp). Derived area / aspect ratio / MAC are COMPUTED from this geometry (Rule #37), never stored here.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "root_chord_m", "tip_chord_m", "span_m"],
+          "properties": {
+            "count":                { "type": "integer", "minimum": 1, "maximum": 8, "description": "Number of wing panels (2 = one dorsal/ventral or port/starboard pair)." },
+            "root_chord_m":         { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "Chord at the body root (Cr)." },
+            "tip_chord_m":          { "type": "number", "minimum": 0, "maximum": 20, "description": "Chord at the wing tip (Ct)." },
+            "span_m":               { "type": "number", "exclusiveMinimum": 0, "maximum": 30, "description": "Full tip-to-tip span of one pair (b)." },
+            "sweep_deg":            { "type": "number", "minimum": 0, "maximum": 80, "description": "Quarter-chord sweep angle Lambda (deg)." },
+            "position_from_nose_m": { "type": "number", "minimum": 0, "maximum": 60, "description": "Axial position of the root leading edge from the nose tip (m)." },
+            "incidence_deg":        { "type": "number", "minimum": -15, "maximum": 15, "description": "Fixed wing incidence (deg); reserved (linear slope is incidence-independent)." },
+            "aero_active":          { "type": "boolean", "default": true, "description": "True ⇒ lifting-surface model adds wing aero. False ⇒ shape-only; wing aero is already included in the base aero deck and must not be double-counted." },
+            "airfoil_type":         { "type": "string", "enum": ["", "flat_plate", "biconvex", "naca_symmetric", "supercritical"], "description": "Airfoil family (documentation; the Tier-A slope assumes a 2pi section)." }
+          }
+        }
+      }
+    },
+
+    "mass": {
+      "description": "Rocket-level mass + inertia anchor. The declared stage_mass_semantics determines whether stage records are additive physical components or complete configuration snapshots.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mass_dry_kg":          { "type": "number", "minimum": 0 },
+        "mass_propellant_kg":   { "type": "number", "minimum": 0 },
+        "cg_dry_body_m":        { "$ref": "#/$defs/Vector3" },
+        "cg_full_body_m":       { "$ref": "#/$defs/Vector3", "description": "CG of the complete configuration at the full-propellant anchor." },
+        "cg_propellant_body_m": { "$ref": "#/$defs/Vector3" },
+        "inertia_dry":          { "$ref": "#/$defs/InertiaTensor" },
+        "inertia_full":         { "$ref": "#/$defs/InertiaTensor" }
+      }
+    },
+
+    "stages": {
+      "description": "Ordered stage records. Their physical meaning is declared by stage_mass_semantics and is never inferred from their count.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/StageSpec" }
+    },
+
+    "aero": {
+      "description": "Aerodynamic data tables + behaviour flags.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "aero_coeffs_csv":        { "type": "string" },
+        "ca_3d_motor_on_csv":     { "type": "string" },
+        "ca_3d_motor_off_csv":    { "type": "string" },
+        "damping_coeffs_csv":     { "type": "string" },
+        "fin_deflection_csv":     { "type": "string" },
+        "fin_deflection_drag_csv": { "type": "string" },
+        "roll_aero_csv":          { "type": "string" },
+        "launcher_support_caa_csv": {
+          "type": "string",
+          "description": "Optional launcher-support axial coefficient table: Mach,Reynolds_per_m,CAA."
+        },
+        "reference_diameter_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Aerodynamic coefficient/damping reference diameter in metres. Defaults to geometry.diameter_m when absent."
+        },
+        "moment_reference_point_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Axial station in metres from the nose about which the authored aerodynamic moment coefficients are defined."
+        },
+        "reference_authoring_cp_shift_m": {
+          "type": "number",
+          "minimum": -0.5,
+          "maximum": 0.5,
+          "default": 0.0,
+          "description": "Temporary centre-of-pressure station shift used only by the zero-actuator open-plant reference-trajectory authoring pass. It is an explicit mission-authoring input and does not alter the nominal aerodynamic reduction station or ordinary simulation runs."
+        },
+        "moment_reference_semantics": {
+          "type": "string",
+          "enum": ["fixed_reference_station", "coefficient_about_live_cg"],
+          "default": "fixed_reference_station",
+          "description": "Whether the authored moments require transfer from a fixed reduction station to the live CG, or are already supplied about the live CG and must not be transferred again."
+        },
+        "damping_units": {
+          "type": "string",
+          "enum": ["per_radian", "per_degree"],
+          "default": "per_radian",
+          "description": "Unit basis of Cmq/Cnq/Clp/Clnr/Cyr. Per-degree decks convert body rates from rad/s before applying the table."
+        },
+        "sideslip_angle_policy": {
+          "type": "string",
+          "enum": ["three_dimensional_velocity", "axial_yaw_plane"],
+          "default": "three_dimensional_velocity",
+          "description": "Definition of aerodynamic sideslip beta: full 3-D longitudinal projection sqrt(u^2+w^2), or an independent axial/yaw plane atan2(v,u)."
+        },
+        "spin_stabilized":        { "type": "boolean" },
+        "enable_high_mach_corrections": {
+          "type": "boolean",
+          "description": "Explicit catalog policy for modified-Newtonian/real-gas axial-force correction above the aerodynamic table ceiling. Must be materialized so a no-edit fork cannot replace the catalog-effective value with a UI default."
+        },
+        "notes":                  { "type": "string", "maxLength": 1024 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "moment_reference_semantics": {
+                "const": "coefficient_about_live_cg"
+              }
+            },
+            "required": ["moment_reference_semantics"]
+          },
+          "then": {
+            "not": { "required": ["moment_reference_point_m"] }
+          }
+        }
+      ]
+    },
+
+    "launch": {
+      "description": "Initial-condition discriminator + values.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["ground", "air", "ship", "submarine", "shoulder"]
+        },
+        "altitude_m":          { "type": "number", "minimum": 0, "maximum": 50000 },
+        "carrier_speed_mps":   { "type": "number", "minimum": 0, "maximum": 1500 },
+        "carrier_mach":        { "type": "number", "minimum": 0, "maximum": 6 },
+        "launcher_type":       { "type": "string", "maxLength": 64 },
+        "carrier_heading_deg": { "type": "number", "minimum": -360, "maximum": 720 },
+        "carrier_pitch_deg":   { "type": "number", "minimum": -90, "maximum": 90 },
+        "rail_elevation_deg":  { "type": "number", "minimum": -90, "maximum": 90 },
+        "rail_azimuth_deg":    { "type": "number", "minimum": -360, "maximum": 720 },
+        "ship_roll_deg":       { "type": "number", "minimum": -45, "maximum": 45 },
+        "ship_pitch_deg":      { "type": "number", "minimum": -45, "maximum": 45 },
+        "latitude_deg":        { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude_deg":       { "type": "number", "minimum": -180, "maximum": 180 },
+        "geodetic_altitude_m": { "type": "number", "minimum": -500, "maximum": 50000 }
+      },
+      "allOf": [
+        {
+          "if":   { "properties": { "mode": { "const": "air" } }, "required": ["mode"] },
+          "then": { "required": ["altitude_m", "carrier_speed_mps"] }
+        },
+        {
+          "if":   { "properties": { "mode": { "const": "ship" } }, "required": ["mode"] },
+          "then": { "required": ["latitude_deg", "longitude_deg"] }
+        }
+      ]
+    },
+
+    "seekers": {
+      "description": "Vector of one or more sensing principles. Empty for unguided / CLOS / wire-guided.",
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/SeekerSpec" }
+    },
+
+    "actuators": {
+      "description": "Control surfaces + effectors. Empty for spin-stabilised rockets.",
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/ActuatorSpec" }
+    },
+
+    "rcs": {
+      "description": "Cold-gas RCS — optional. Empty thrusters when not present.",
+      "$ref": "#/$defs/RcsSpec"
+    },
+
+    "capabilities": {
+      "description": "Algorithm capability tags per axis. Filters the GNC backend picker.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "guidance":   { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "control":    { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "navigation": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "allocation": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+
+    "envelope": {
+      "description": "Published / nominal performance envelope. The `*_typical_*` + `cep_m` + `reference_source` fields document open-literature trajectory references used by the R3.13 fleet golden parity sanity tests.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "range_min_km":          { "type": "number", "minimum": 0 },
+        "range_max_km":          { "type": "number", "minimum": 0 },
+        "speed_max_mach":        { "type": "number", "minimum": 0, "maximum": 30 },
+        "typical_engagement_km": { "type": "number", "minimum": 0 },
+        "typical_target_g":      { "type": "number", "minimum": 0 },
+        "apogee_max_km":         { "type": "number", "minimum": 0 },
+        "apogee_typical_km":     { "type": "number", "minimum": 0, "description": "R3.13 reference apogee (open literature)" },
+        "range_typical_km":      { "type": "number", "minimum": 0, "description": "R3.13 reference range (open literature)" },
+        "burn_time_s":           { "type": "number", "minimum": 0, "description": "R3.13 reference total burn time (open literature)" },
+        "cep_m":                 { "type": "number", "minimum": 0, "description": "R3.13 reference circular error probable (open literature, documentation only — strict parity blocked on classified aero data)" },
+        "reference_source":      { "type": "string", "maxLength": 512, "description": "R3.13 citation for typical/cep values" }
+      }
+    },
+
+    "provenance": {
+      "description": "Where the data came from + audit metadata.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source":                { "type": "string", "maxLength": 512 },
+        "aero_data_provided":    { "type": "boolean" },
+        "thrust_curve_provided": { "type": "boolean" },
+        "last_modified_iso":     { "type": "string", "format": "date" },
+        "notes":                 { "type": "string", "maxLength": 2048 }
+      }
+    },
+
+    "validation": {
+      "description": "R3.13b strict-parity declaration consumed by py_glue/tests/test_fleet_cep_parity.py. Mirrors the manifest entry for offline tests that should not need the manifest (single-rocket smoke checks). Optional; not all rockets carry a strict-parity reference.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reference_cep_m":           { "type": "number", "minimum": 0, "description": "Open-literature reference CEP (m) at the chosen reference range." },
+        "reference_cep_range_km":    { "type": "number", "minimum": 0, "description": "Range (km) at which the reference CEP was measured." },
+        "reference_source":          { "type": "string", "maxLength": 512, "description": "Citation for the reference CEP (datasheet, Janes entry, public report)." },
+        "reference_confidence":      { "type": "string", "enum": ["spec_sheet", "open_literature", "engineering_estimate", "synthesized", "unknown"], "description": "How well-grounded the reference CEP claim is. ``synthesized`` is reserved for engineering syntheses (e.g. HGV CEP estimated from DARPA test summaries + RAND/CSIS analyses where no manufacturer datasheet exists)." }
+      }
+    },
+
+    "recommended_gnc": {
+      "description": "J-GNC.2.x (schema v2.2) — Rule #18 derived recommended GNC stack (control + guidance + navigation + allocation) for a catalog rocket. Written by tools/gnc_design_campaign.py after a Phase-1 verified design pass (derive-cache-verify, mirrors `stability`). Optional: a rocket without a verified stack omits the block and the wizard falls back to canonical GNC defaults. The wizard preloads this stack when the rocket is cloned so the operator starts from a known-good, intercept-verified config. Machine-generated — NOT hand-edited; re-run the campaign tool to refresh.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "derived":     { "type": "boolean", "description": "Machine-generated marker — true when written by the campaign tool." },
+        "derived_at":  { "type": "string", "maxLength": 64, "description": "ISO-8601 generation timestamp." },
+        "derived_by":  { "type": "string", "maxLength": 256, "description": "Tool that wrote the block (e.g. tools/gnc_design_campaign.py)." },
+        "status":      { "type": "string", "enum": ["pass", "partial", "fail"], "description": "Overall verified status of the recommended stack." },
+        "navigation":  { "type": "string", "maxLength": 64, "description": "Navigation backend id (e.g. ekf15)." },
+        "control":     { "type": "string", "maxLength": 64, "description": "Control backend id (e.g. three-loop)." },
+        "allocation":  { "type": "string", "maxLength": 64, "description": "Allocation backend id (e.g. fins)." },
+        "control_gain_table": { "type": "object", "additionalProperties": true },
+        "navigation_tuning": {
+          "description": "Catalog-pinned navigation tuning that paired with the recommended navigation backend.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ekf_q_diag": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 16 },
+            "ekf_r_diag": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 16 }
+          }
+        },
+        "guidance_tuning": {
+          "description": "Catalog-pinned guidance scalar tuning that paired with the recommended guidance program.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pn_gain": { "type": "number", "exclusiveMinimum": 2.0, "maximum": 10.0 },
+            "accel_cmd_max": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 500.0 },
+            "los_rate_filter_cutoff_hz": { "type": "number", "minimum": 0.0, "maximum": 500.0 },
+            "optimal_pn_n_prime": { "type": "number", "minimum": 2.0, "maximum": 10.0 }
+          }
+        },
+        "actuator_model": {
+          "description": "Catalog-pinned simulation actuator model that paired with the recommended allocator.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "has_tvc": { "type": "boolean" },
+            "has_rcs": { "type": "boolean" },
+            "rcs_config": { "type": ["object", "null"], "additionalProperties": true },
+            "fin_servo_model": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tau_servo_s": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0 },
+                "delta_max_deg": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 90.0 },
+                "delta_min_deg": { "type": "number", "minimum": -90.0, "exclusiveMaximum": 0.0 },
+                "rate_max_dps": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 2000.0 }
+              }
+            }
+          }
+        },
+        "guidance": {
+          "description": "Per-phase guidance backend ids; null for a phase with no active guidance.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "boost":    { "type": ["string", "null"], "maxLength": 64 },
+            "coast":    { "type": ["string", "null"], "maxLength": 64 },
+            "terminal": { "type": ["string", "null"], "maxLength": 64 },
+            "program": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["law_id", "guard", "guard_value"],
+                "properties": {
+                  "law_id": { "type": "string", "maxLength": 64 },
+                  "guard": { "type": "string", "maxLength": 64 },
+                  "guard_value": { "type": ["number", "string", "null"] }
+                }
+              }
+            }
+          }
+        },
+        "engagement": {
+          "description": "Engagement geometry the stack was verified against (Rule #41 — the verified launch attitude hands off to the boost pitch-program).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "launch_pitch_deg": { "type": "number", "minimum": -90, "maximum": 90 },
+            "target_ned":       { "$ref": "#/$defs/Vector3", "description": "Target position in the launch-site NED frame [N, E, D] metres." },
+            "success_radius_m": { "type": "number", "minimum": 0 }
+          }
+        },
+        "acceptance": {
+          "description": "Phase-1 acceptance summary (Rule #17 / #19). A metric the campaign could not compute is null (a documented limit per Rule #38), never fabricated (Rule #36).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "intercept":        { "type": "string", "enum": ["pass", "partial", "fail"] },
+            "miss_m":           { "type": ["number", "null"], "minimum": 0, "description": "Achieved miss distance / CEP [m]; null when not computed." },
+            "success_radius_m":  { "type": "number", "minimum": 0, "description": "Pass/fail success radius [m]." },
+            "within_envelope":   { "type": "boolean", "description": "True when the target lies within the rocket's published envelope." },
+            "min_range_m":      { "type": ["number", "null"], "minimum": 0 },
+            "gain_margin_db":   { "type": ["number", "null"] },
+            "phase_margin_deg": { "type": ["number", "null"] },
+            "note":             { "type": "string", "maxLength": 12000, "description": "Human-readable acceptance lineage and supersession record. Numeric truth remains enforced by executable golden/tests." }
+          }
+        }
+      }
+    },
+
+    "recommended_mission": {
+      "description": "J-MIS.2.x (schema v2.3) — Rule #18 derived recommended mission profile (target geometry + launch setup + acceptance) for a catalog rocket. Written by tools/mission_design_campaign.py after a Phase-1 verified mission-design pass (derive-cache-verify, mirrors `recommended_gnc` + `stability`). Optional: a rocket without a verified profile omits the block and the wizard falls back to manual mission authoring. The wizard preloads this profile when the rocket is cloned so the operator starts from a known-good, envelope-verified engagement. Machine-generated — NOT hand-edited; re-run the campaign tool to refresh.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "derived":     { "type": "boolean", "description": "Machine-generated marker — true when written by the campaign tool." },
+        "derived_at":  { "type": "string", "maxLength": 64, "description": "ISO-8601 generation timestamp." },
+        "derived_by":  { "type": "string", "maxLength": 256, "description": "Tool that wrote the block (e.g. tools/mission_design_campaign.py)." },
+        "status":      { "type": "string", "enum": ["pass", "partial", "fail"], "description": "Overall verified status of the recommended mission profile." },
+        "archetype":   { "type": "string", "maxLength": 64, "description": "Mission archetype id (e.g. M-A)." },
+        "regime":      { "type": "string", "enum": ["intercept", "ballistic", "cruise", "glide", "strike"], "description": "Flight regime the profile was designed for." },
+        "target": {
+          "description": "Target geometry in the launch-site-relative frame the profile was verified against.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "range_m":    { "type": "number", "minimum": 0, "description": "Down-range distance to the target [m]." },
+            "cross_m":    { "type": "number", "description": "Cross-range offset to the target [m]." },
+            "altitude_m": { "type": "number", "description": "Target altitude above the launch site [m]." },
+            "position_ned_m": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Exact launch-origin execution coordinate [north, east, down] [m]. When present it is authoritative."
+            }
+          }
+        },
+        "launch": {
+          "description": "Launch setup the profile was verified with (Rule #41 — the verified launch attitude hands off to the boost pitch-program).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode":         { "type": "string", "enum": ["ground", "air", "ship"], "description": "Launch platform mode." },
+            "attitude_deg": { "type": "number", "minimum": -90, "maximum": 90, "description": "Launch pitch attitude [deg]." },
+            "elevation_deg": { "type": "number", "minimum": -90, "maximum": 90, "description": "Launch elevation angle [deg]." },
+            "azimuth_deg":  { "type": "number", "minimum": -360, "maximum": 720, "description": "Firing/reference-plane azimuth [deg]." },
+            "aiming_azimuth_offset_deg": { "type": "number", "minimum": -180, "maximum": 180, "description": "Signed body-aiming offset [deg]; physical heading = azimuth_deg - aiming_azimuth_offset_deg." },
+            "launcher_type": { "type": "string", "maxLength": 64, "description": "Launcher type used in recommended mission context." },
+            "atmosphere_profile_id": { "type": "string", "maxLength": 128 },
+            "site": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "siteName": { "type": ["string", "null"], "maxLength": 256 },
+                "country": { "type": ["string", "null"], "maxLength": 8 },
+                "lat_deg": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+                "lon_deg": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+                "alt_m": { "type": ["number", "null"] }
+              }
+            }
+          }
+        },
+        "simulation": {
+          "description": "Exact simulator inputs used by the mission campaign; catalog replay consumes these to reproduce the graded trajectory.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dt_s": { "type": "number", "exclusiveMinimum": 0 },
+            "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+            "history_min_dt_s": { "type": "number", "minimum": 0 }
+          }
+        },
+        "acceptance": {
+          "description": "Phase-1 mission acceptance summary (Rule #17 / #19). A metric the campaign could not compute is null (a documented limit per Rule #38), never fabricated (Rule #36).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "metric":           { "type": "string", "enum": ["intercept", "cep"], "description": "Acceptance metric used for this regime." },
+            "miss_m":           { "type": ["number", "null"], "minimum": 0, "description": "Achieved miss distance / CEP [m]; null when not computed." },
+            "success_radius_m": { "type": "number", "minimum": 0, "description": "Pass/fail success radius [m]." },
+            "within_envelope":  { "type": "boolean", "description": "True when the target lies within the rocket's published envelope." }
+          }
+        }
+      }
+    },
+
+
+    "mission_envelope": {
+      "description": "Derived mission envelope from ``tools/compute_rocket_mission_envelope.py``.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "derived": { "type": "boolean" },
+        "derived_at": { "type": "string", "maxLength": 64 },
+        "derived_by": { "type": "string", "maxLength": 256 },
+        "algorithm_version": { "type": "number", "minimum": 0 },
+        "status": { "type": "string" },
+        "family": { "type": "string", "maxLength": 64 },
+        "allowed_regimes": { "type": "array", "items": { "type": "string" }, "maxItems": 16 },
+        "launch_modes": { "type": "array", "items": { "type": "string" }, "maxItems": 16 },
+        "thrust_to_weight": { "type": "number", "minimum": 0 },
+        "max_range_m": { "type": "number", "minimum": 0 },
+        "optimal_range_loft_deg": { "type": "number", "minimum": -180, "maximum": 180 },
+        "max_altitude_m": { "type": "number", "minimum": 0 },
+        "ballistic_tof_s": { "type": "number", "minimum": 0 },
+        "atmosphere_profile_id": { "type": "string", "maxLength": 128 },
+        "air_launch": { "type": "boolean" },
+        "air_launch_regime": { "type": "string", "maxLength": 64 },
+        "air_launch_guidance": { "type": "string", "maxLength": 64 },
+        "release_altitude_m": { "type": "number", "minimum": 0 },
+        "release_speed_mps": { "type": "number", "minimum": 0 },
+        "note": { "type": "string", "maxLength": 1024 },
+        "control_gain_table": { "type": "object", "additionalProperties": true },
+        "derived_from": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "stability": {
+      "description": "Derived static-margin stability from ``tools/compute_rocket_stability.py``.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "derived": { "type": "boolean" },
+        "derived_at": { "type": "string", "maxLength": 64 },
+        "derived_by": { "type": "string", "maxLength": 256 },
+        "derived_from": { "type": "array", "items": { "type": "string" } },
+        "method": {
+          "type": "string",
+          "enum": ["aero_coefficient_slopes"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["catalog_aero"]
+        },
+        "aero_coeffs_csv": { "type": "string", "maxLength": 512 },
+        "moment_reference_semantics": {
+          "type": "string",
+          "enum": ["fixed_reference_station"]
+        },
+        "moment_reference_point_m": { "type": "number", "minimum": 0 },
+        "mach_min": { "type": "number", "minimum": 0 },
+        "mach_max": { "type": "number", "minimum": 0 },
+        "critical_mach": { "type": "number", "minimum": 0 },
+        "critical_loading": {
+          "type": "string",
+          "enum": ["full", "dry"]
+        },
+        "cn_alpha_per_rad": { "type": "number" },
+        "cm_alpha_reference_per_rad": { "type": "number" },
+        "x_cp_m_from_nose": { "type": "number", "minimum": 0 },
+        "x_cg_full_m_from_nose": { "type": "number", "minimum": 0 },
+        "x_cg_dry_m_from_nose": { "type": "number", "minimum": 0 },
+        "static_margin_full_calibers": { "type": "number" },
+        "static_margin_dry_calibers": { "type": "number" },
+        "static_margin_calibers": { "type": "number" },
+        "classification": { "type": "string" },
+        "response_type": { "type": "string" },
+        "algorithm_version": { "type": "number", "minimum": 0 },
+        "notes": { "type": "string", "maxLength": 8192 }
+      }
+    },
+
+    "frg_gain_schedule": {
+      "description": "J-FRG (Fused Reserve GNC) — per-phase three-loop gain schedule for the opt-in merged v4-clone GNC core (gnc_mode='fused_reserve'). Each phase page carries Q-INVARIANT base gains (k = K·q_design); the runtime divides by live q̄. Optional: omitted ⇒ the fused core flies neutral (zero fins). Ignored entirely by the primary separated GNC path. See PLANS/FUSED_RESERVE_GNC/.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "authored_by": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 8192 },
+        "phases": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "boost_1":       { "$ref": "#/$defs/FrgPhaseGains" },
+            "boost_2":       { "$ref": "#/$defs/FrgPhaseGains" },
+            "midcourse_asc": { "$ref": "#/$defs/FrgPhaseGains" },
+            "ballistic":     { "$ref": "#/$defs/FrgPhaseGains" },
+            "descent_low_q": { "$ref": "#/$defs/FrgPhaseGains" },
+            "terminal":      { "$ref": "#/$defs/FrgPhaseGains" }
+          }
+        },
+        "saturation": { "$ref": "#/$defs/FrgSaturationSchedule" }
+      }
+    },
+
+    "frg_control_profile": {
+      "description": "Generic, vehicle-authored causal policy for the opt-in Fused Reserve GNC. Mission reference tables are forbidden here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "enabled", "launch_gate", "pressure_tracking", "phases", "regime_gains"],
+      "properties": {
+        "schema_version": { "type": "integer", "const": 1 },
+        "enabled": { "type": "boolean" },
+        "launch_gate": { "$ref": "#/$defs/FrgLaunchGate" },
+        "pressure_tracking": { "$ref": "#/$defs/FrgPressureTracking" },
+        "actuator_model": { "$ref": "#/$defs/FrgActuatorModel" },
+        "output_allocation": { "$ref": "#/$defs/FrgOutputAllocation" },
+        "phases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["boost_1", "boost_2", "midcourse_asc", "ballistic", "descent_low_q", "terminal"],
+          "properties": {
+            "boost_1": { "$ref": "#/$defs/FrgControlPhase" },
+            "boost_2": { "$ref": "#/$defs/FrgControlPhase" },
+            "midcourse_asc": { "$ref": "#/$defs/FrgControlPhase" },
+            "ballistic": { "$ref": "#/$defs/FrgControlPhase" },
+            "descent_low_q": { "$ref": "#/$defs/FrgControlPhase" },
+            "terminal": { "$ref": "#/$defs/FrgControlPhase" }
+          }
+        },
+        "regime_gains": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "boost_1": { "$ref": "#/$defs/FrgRegimeSet" },
+            "boost_2": { "$ref": "#/$defs/FrgRegimeSet" },
+            "midcourse_asc": { "$ref": "#/$defs/FrgRegimeSet" },
+            "ballistic": { "$ref": "#/$defs/FrgRegimeSet" },
+            "descent_low_q": { "$ref": "#/$defs/FrgRegimeSet" },
+            "terminal": { "$ref": "#/$defs/FrgRegimeSet" }
+          }
+        }
+      }
+    },
+
+    "frg_guidance": {
+      "description": "Fused Reserve guidance configuration. Terminal semantics are typed; mission-generated reference tables remain separate artifacts.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "terminal": { "$ref": "#/$defs/FrgTerminalGuidance" },
+        "saturation": { "$ref": "#/$defs/FrgSaturationSchedule" }
+      }
+    }
+
+  },
+
+  "allOf": [
+    {
+      "if": {
+        "required": ["stages"],
+        "properties": { "stages": { "minItems": 2 } }
+      },
+      "then": { "required": ["stage_mass_semantics"] }
+    }
+  ],
+
+  "$defs": {
+
+    "FrgSaturationPage": {
+      "description": "One FRG phase's pitch/yaw command limits, roll limit, integrator anti-windup, and integrator-reset policy.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cmd_pitch_bias_rad": { "type": "number", "minimum": 0 },
+        "cmd_pitch_slope_rad_per_pa": { "type": "number", "minimum": 0 },
+        "cmd_yaw_bias_rad": { "type": "number", "minimum": 0 },
+        "cmd_yaw_slope_rad_per_pa": { "type": "number", "minimum": 0 },
+        "cmd_lowq_qbar_pa": { "type": "number", "minimum": 0 },
+        "cmd_lowq_pitch_mult": { "type": "number", "minimum": 0 },
+        "integ_pitch_lowq_limit": { "type": "number", "minimum": 0 },
+        "roll_sat_bias_rad": { "type": "number", "minimum": 0 },
+        "roll_sat_slope_rad_per_pa": { "type": "number", "minimum": 0 },
+        "roll_sat_cap_rad": { "type": "number", "minimum": 0 },
+        "integ_pitch_limit": { "type": "number", "minimum": 0 },
+        "integ_yaw_limit": { "type": "number", "minimum": 0 },
+        "integ_reset": { "type": "string", "enum": ["free", "hold_zero"] }
+      }
+    },
+
+    "FrgSaturationSchedule": {
+      "description": "Per-phase FRG command/anti-windup policy consumed by the fused-reserve control hot path.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "phases": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "boost_1": { "$ref": "#/$defs/FrgSaturationPage" },
+            "boost_2": { "$ref": "#/$defs/FrgSaturationPage" },
+            "midcourse_asc": { "$ref": "#/$defs/FrgSaturationPage" },
+            "ballistic": { "$ref": "#/$defs/FrgSaturationPage" },
+            "descent_low_q": { "$ref": "#/$defs/FrgSaturationPage" },
+            "terminal": { "$ref": "#/$defs/FrgSaturationPage" }
+          }
+        },
+        "departure_roll_rate_rad_s": { "type": "number", "minimum": 0 },
+        "departure_roll_fin_rad": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "FrgTerminalLimitCurve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["num", "den"],
+      "properties": {
+        "num": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "type": "number" }
+        },
+        "den": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "type": "number" }
+        }
+      }
+    },
+
+    "FrgTerminalEnvelopeBand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q_min_pa", "q_max_pa", "bias_limit_g", "pitch_limit_g", "yaw_limit_g"],
+      "properties": {
+        "q_min_pa": { "type": "number", "minimum": 0 },
+        "q_max_pa": { "type": "number", "minimum": 0 },
+        "bias_limit_g": { "$ref": "#/$defs/FrgTerminalLimitCurve" },
+        "pitch_limit_g": { "$ref": "#/$defs/FrgTerminalLimitCurve" },
+        "yaw_limit_g": { "$ref": "#/$defs/FrgTerminalLimitCurve" }
+      }
+    },
+
+    "FrgTerminalCommandEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q_floor_pa", "rising_q", "falling_q"],
+      "properties": {
+        "q_floor_pa": { "type": "number", "exclusiveMinimum": 0 },
+        "rising_q": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/FrgTerminalEnvelopeBand" }
+        },
+        "falling_q": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/FrgTerminalEnvelopeBand" }
+        }
+      }
+    },
+
+    "FrgTerminalGuidance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "N", "impact_angle_deg", "tau_pn_s", "accel_limit_g",
+        "yaw_law", "yaw_los_rate_gain", "yaw_command_sign",
+        "yaw_accel_limit_g", "vertical_range_floor_m",
+        "horizontal_range_floor_m", "pitch_axis", "pitch_gate",
+        "yaw_gate", "gravity_compensation", "command_envelope",
+        "engagement_ramp_s"
+      ],
+      "properties": {
+        "N": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+        "impact_angle_deg": { "type": "number", "minimum": -90, "maximum": 90 },
+        "tau_pn_s": { "type": "number", "exclusiveMinimum": 0 },
+        "accel_limit_g": { "type": "number", "exclusiveMinimum": 0 },
+        "yaw_law": {
+          "type": "string",
+          "enum": ["proportional_navigation", "los_rate"]
+        },
+        "yaw_los_rate_gain": { "type": "number", "minimum": 0 },
+        "yaw_command_sign": { "type": "integer", "enum": [-1, 1] },
+        "yaw_accel_limit_g": { "type": "number", "exclusiveMinimum": 0 },
+        "vertical_range_floor_m": { "type": "number", "exclusiveMinimum": 0 },
+        "horizontal_range_floor_m": { "type": "number", "exclusiveMinimum": 0 },
+        "pitch_axis": {
+          "type": "string",
+          "enum": ["unsigned_horizontal_magnitude", "launch_to_target_axis"]
+        },
+        "pitch_gate": {
+          "type": "string",
+          "enum": ["none", "target_ahead_and_not_above"]
+        },
+        "yaw_gate": {
+          "type": "string",
+          "enum": ["none", "positive_target_axis_velocity"]
+        },
+        "gravity_compensation": {
+          "type": "string",
+          "enum": ["flight_path_cosine", "body_attitude_projection"]
+        },
+        "command_envelope": { "$ref": "#/$defs/FrgTerminalCommandEnvelope" },
+        "engagement_ramp_s": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "FrgLaunchGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["distance_metric", "max_hold_time_s", "max_hold_downrange_m"],
+      "properties": {
+        "distance_metric": {
+          "type": "string",
+          "enum": ["planar_distance", "firing_frame_longitudinal"]
+        },
+        "max_hold_time_s": { "type": "number", "minimum": 0 },
+        "max_hold_downrange_m": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "FrgPressureTracking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coordinate_semantics", "q_floor_pa", "boost1_q_floor_pa", "boost_low_q_threshold_pa", "boost_falling_confirm_samples", "terminal_falling_confirm_samples"],
+      "properties": {
+        "coordinate_semantics": {
+          "type": "string",
+          "enum": ["physical_dynamic_pressure", "recovered_v4_controller_coordinate"]
+        },
+        "q_floor_pa": { "type": "number", "exclusiveMinimum": 0 },
+        "boost1_q_floor_pa": { "type": "number", "exclusiveMinimum": 0 },
+        "boost_low_q_threshold_pa": { "type": "number", "exclusiveMinimum": 0 },
+        "boost_falling_confirm_samples": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "terminal_falling_confirm_samples": { "type": "integer", "minimum": 1, "maximum": 65535 }
+      }
+    },
+
+    "FrgActuatorModel": {
+      "description": "Actuator plant used only by gnc_mode=fused_reserve.",
+      "oneOf": [
+        { "$ref": "#/$defs/FrgFirstOrderActuatorModel" },
+        { "$ref": "#/$defs/FrgSecondOrderActuatorModel" }
+      ]
+    },
+
+    "FrgFirstOrderActuatorModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind", "tau_servo_s", "delta_max_deg", "delta_min_deg",
+        "rate_max_dps"
+      ],
+      "properties": {
+        "kind": { "type": "string", "const": "first_order" },
+        "tau_servo_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "delta_max_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 90 },
+        "delta_min_deg": { "type": "number", "minimum": -90, "exclusiveMaximum": 0 },
+        "rate_max_dps": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 }
+      }
+    },
+
+    "FrgSecondOrderActuatorModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind", "natural_frequency_rad_s", "damping_ratio",
+        "rate_max_dps", "hard_stop_max_deg", "hard_stop_min_deg",
+        "hard_stop_enabled", "delay_steps", "terminal_delay_steps",
+        "delay_buffer_size", "rate_limit_mode", "integration_mode"
+      ],
+      "properties": {
+        "kind": { "type": "string", "const": "second_order_delay" },
+        "natural_frequency_rad_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 },
+        "damping_ratio": { "type": "number", "minimum": 0, "maximum": 5 },
+        "rate_max_dps": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 },
+        "hard_stop_max_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 180 },
+        "hard_stop_min_deg": { "type": "number", "minimum": -180, "exclusiveMaximum": 0 },
+        "hard_stop_enabled": { "type": "boolean" },
+        "delay_steps": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "terminal_delay_steps": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "delay_buffer_size": { "type": "integer", "minimum": 1, "maximum": 256 },
+        "rate_limit_mode": {
+          "type": "string",
+          "enum": ["velocity_state", "position_derivative"]
+        },
+        "integration_mode": {
+          "type": "string",
+          "enum": [
+            "zero_order_hold_per_update",
+            "legacy_gill_output_phase_fifo"
+          ]
+        }
+      }
+    },
+
+    "FrgOutputAllocation": {
+      "description": "FRG-only virtual-channel priority allocator and physical-fin command caps.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel_budget_deg", "minimum_yaw_deg", "minimum_pitch_deg",
+        "minimum_roll_deg", "fin_limit_deg", "terminal_fin_limit_deg",
+        "terminal_fin_limit_qbar_pa", "zero_pitch_yaw_in_ballistic",
+        "boost_alpha_roll_guard_enabled", "boost_alpha_guard_start_s",
+        "boost_alpha_guard_qbar_pa", "boost_alpha_trip_deg",
+        "boost_alpha_roll_limit_deg"
+      ],
+      "properties": {
+        "channel_budget_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 180 },
+        "minimum_yaw_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+        "minimum_pitch_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+        "minimum_roll_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+        "fin_limit_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 180 },
+        "terminal_fin_limit_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 180 },
+        "terminal_fin_limit_qbar_pa": { "type": "number", "minimum": 0 },
+        "zero_pitch_yaw_in_ballistic": { "type": "boolean" },
+        "boost_alpha_roll_guard_enabled": { "type": "boolean" },
+        "boost_alpha_guard_start_s": { "type": "number", "minimum": 0 },
+        "boost_alpha_guard_qbar_pa": { "type": "number", "minimum": 0 },
+        "boost_alpha_trip_deg": { "type": "number", "minimum": 0, "maximum": 90 },
+        "boost_alpha_roll_limit_deg": { "type": "number", "minimum": 0, "maximum": 180 }
+      }
+    },
+
+    "FrgControlPhase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rate_filter", "frame", "inner_rate_integrator", "roll_loop", "accel_feedback"],
+      "properties": {
+        "rate_filter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "initial_state", "alpha_roll", "alpha_pitch", "alpha_yaw"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["ema", "passthrough", "lead_second_order"] },
+            "initial_state": { "type": "string", "enum": ["first_sample", "zero_state"] },
+            "alpha_roll": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "alpha_pitch": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "alpha_yaw": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "lead_state_feedback": { "type": "number", "exclusiveMinimum": -1, "exclusiveMaximum": 1 },
+            "lead_output_prev": { "type": "number" },
+            "lead_output_raw": { "type": "number" }
+          }
+        },
+        "frame": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rate_axis_convention",
+            "angular_rate_reference",
+            "rotate_rates_by_bank",
+            "rotate_output_by_bank"
+          ],
+          "properties": {
+            "rate_axis_convention": {
+              "type": "string",
+              "enum": [
+                "body_y_pitch_body_z_yaw",
+                "legacy_wz_pitch_wy_yaw"
+              ]
+            },
+            "angular_rate_reference": {
+              "type": "string",
+              "enum": ["launch_fixed_local", "body_relative_inertial"]
+            },
+            "roll_attitude_reference": {
+              "type": "string",
+              "enum": ["launch_fixed_local", "launch_inertial"],
+              "default": "launch_fixed_local"
+            },
+            "yaw_command_axis_convention": {
+              "type": "string",
+              "enum": [
+                "canonical_frd_positive_yaw_right",
+                "legacy_fur_positive_yaw_left"
+              ],
+              "default": "canonical_frd_positive_yaw_right"
+            },
+            "pitch_rate_feedback": {
+              "type": "string",
+              "enum": ["body_rate", "alpha_dot_gravity_compensated"],
+              "default": "body_rate"
+            },
+            "rotate_rates_by_bank": { "type": "boolean" },
+            "rotate_output_by_bank": { "type": "boolean" }
+          }
+        },
+        "inner_rate_integrator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "pitch_limit_bias_rad",
+            "pitch_limit_slope_rad_per_pa",
+            "yaw_limit_bias_rad",
+            "yaw_limit_slope_rad_per_pa"
+          ],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "pitch_limit_bias_rad": { "type": "number", "minimum": 0 },
+            "pitch_limit_slope_rad_per_pa": { "type": "number", "minimum": 0 },
+            "yaw_limit_bias_rad": { "type": "number", "minimum": 0 },
+            "yaw_limit_slope_rad_per_pa": { "type": "number", "minimum": 0 }
+          }
+        },
+        "roll_loop": { "$ref": "#/$defs/FrgProfileRollLoop" },
+        "accel_feedback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["alpha", "gain", "normalization_gravity_mps2", "rotate_by_bank", "pitch_command_sign", "yaw_command_sign", "output_semantics"],
+          "properties": {
+            "alpha": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "gain": { "type": "number", "minimum": 0 },
+            "normalization_gravity_mps2": { "type": "number", "exclusiveMinimum": 0 },
+            "rotate_by_bank": { "type": "boolean" },
+            "pitch_command_sign": { "type": "number", "enum": [-1, 1] },
+            "yaw_command_sign": { "type": "number", "enum": [-1, 1] },
+            "output_semantics": {
+              "type": "string",
+              "enum": ["current_boundary", "recovered_previous_boundary", "latched_previous_plant_boundary"]
+            }
+          }
+        }
+      }
+    },
+
+    "FrgProfileRollLoop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k_p_qinv", "k_i_qinv", "q_floor_pa",
+        "angle_sat_bias_rad", "angle_sat_slope_rad_per_pa",
+        "angle_sat_knee_qbar_pa", "angle_sat_cap_rad",
+        "integ_limit_rad", "integ_limit_lowq_rad", "integ_lowq_qbar_pa"
+      ],
+      "properties": {
+        "k_p_qinv": { "type": "number", "minimum": 0 },
+        "k_i_qinv": { "type": "number", "minimum": 0 },
+        "q_floor_pa": { "type": "number", "exclusiveMinimum": 0 },
+        "angle_sat_bias_rad": { "type": "number", "minimum": 0 },
+        "angle_sat_slope_rad_per_pa": { "type": "number", "minimum": 0 },
+        "angle_sat_knee_qbar_pa": { "type": "number", "minimum": 0 },
+        "angle_sat_cap_rad": { "type": "number", "minimum": 0 },
+        "integ_limit_rad": { "type": "number", "minimum": 0 },
+        "integ_limit_lowq_rad": { "type": "number", "minimum": 0 },
+        "integ_lowq_qbar_pa": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "FrgRegimeSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nominal": { "$ref": "#/$defs/FrgRegimeBands" },
+        "pre_peak_low_q": { "$ref": "#/$defs/FrgRegimeBands" },
+        "pre_peak_high_q": { "$ref": "#/$defs/FrgRegimeBands" },
+        "post_peak": { "$ref": "#/$defs/FrgRegimeBands" },
+        "terminal_rising_q": { "$ref": "#/$defs/FrgRegimeBands" },
+        "terminal_falling_q": { "$ref": "#/$defs/FrgRegimeBands" }
+      }
+    },
+
+    "FrgRegimeBands": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/FrgRegimeGainBand" }
+    },
+
+    "FrgRegimeGainBand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["form", "q_floor_pa"],
+      "properties": {
+        "form": { "type": "string", "const": "q_rational" },
+        "q_floor_pa": { "type": "number", "exclusiveMinimum": 0 },
+        "q_min_pa": { "type": "number", "minimum": 0 },
+        "q_max_pa": { "type": "number", "minimum": 0 },
+        "transition_blend_s": { "type": "number", "minimum": 0 },
+        "transition_time_origin": {
+          "type": "string",
+          "enum": ["regime_entry", "previous_sample_boundary"],
+          "default": "regime_entry"
+        },
+        "transition_from_explicit": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "number" },
+          "propertyNames": {
+            "enum": [
+              "k_att", "k_rate", "k_int", "k_roll",
+              "k_att_yaw", "k_rate_yaw", "k_int_yaw",
+              "k_inner_pitch", "k_inner_yaw",
+              "k_roll_att", "k_roll_int"
+            ]
+          }
+        },
+        "transition_blend_max_fraction": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number", "exclusiveMinimum": 0, "maximum": 1
+          },
+          "propertyNames": {
+            "enum": [
+              "k_att", "k_rate", "k_int", "k_roll",
+              "k_att_yaw", "k_rate_yaw", "k_int_yaw",
+              "k_inner_pitch", "k_inner_yaw",
+              "k_roll_att", "k_roll_int"
+            ]
+          }
+        },
+        "regime_entry_latched_scale": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "number" },
+          "propertyNames": {
+            "enum": [
+              "k_att", "k_rate", "k_int", "k_roll",
+              "k_att_yaw", "k_rate_yaw", "k_int_yaw",
+              "k_inner_pitch", "k_inner_yaw",
+              "k_roll_att", "k_roll_int"
+            ]
+          }
+        },
+        "regime_entry_latched_from": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "k_att", "k_rate", "k_int", "k_roll",
+              "k_att_yaw", "k_rate_yaw", "k_int_yaw",
+              "k_inner_pitch", "k_inner_yaw",
+              "k_roll_att", "k_roll_int"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_channel", "scale"],
+            "properties": {
+              "source_channel": {
+                "type": "string",
+                "enum": [
+                  "k_att", "k_rate", "k_int", "k_roll",
+                  "k_att_yaw", "k_rate_yaw", "k_int_yaw",
+                  "k_inner_pitch", "k_inner_yaw",
+                  "k_roll_att", "k_roll_int"
+                ]
+              },
+              "scale": { "type": "number" }
+            }
+          }
+        },
+        "k_att_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_att_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_rate_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_rate_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_int_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_int_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_roll_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_roll_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_att_yaw_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_att_yaw_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_rate_yaw_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_rate_yaw_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_int_yaw_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_int_yaw_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_inner_pitch_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_inner_pitch_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_inner_yaw_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_inner_yaw_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_roll_att_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_roll_att_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_roll_int_num": { "$ref": "#/$defs/FrgCoeffArray" },
+        "k_roll_int_den": { "$ref": "#/$defs/FrgCoeffArray" },
+        "gain_max_abs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "propertyNames": {
+            "enum": [
+              "k_att", "k_rate", "k_int", "k_roll",
+              "k_att_yaw", "k_rate_yaw", "k_int_yaw",
+              "k_inner_pitch", "k_inner_yaw",
+              "k_roll_att", "k_roll_int"
+            ]
+          }
+        },
+        "gain_surfaces": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "k_att": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_rate": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_int": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_roll": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_att_yaw": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_rate_yaw": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_int_yaw": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_inner_pitch": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_inner_yaw": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_roll_att": { "$ref": "#/$defs/FrgGainSurface" },
+            "k_roll_int": { "$ref": "#/$defs/FrgGainSurface" }
+          }
+        }
+      }
+    },
+
+    "FrgGainSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mach_axis", "altitude_axis_m", "values"],
+      "properties": {
+        "mach_axis": {
+          "type": "array", "minItems": 2, "maxItems": 16,
+          "items": { "type": "number" }
+        },
+        "altitude_axis_m": {
+          "type": "array", "minItems": 2, "maxItems": 16,
+          "items": { "type": "number" }
+        },
+        "values": {
+          "type": "array", "minItems": 4, "maxItems": 256,
+          "items": { "type": "number" }
+        },
+        "output_scale": {
+          "type": "number",
+          "not": { "const": 0 },
+          "default": 1
+        }
+      }
+    },
+
+    "FrgCoeffArray": {
+      "type": "array",
+      "items": { "type": "number" },
+      "maxItems": 8
+    },
+
+    "Vector3": {
+      "type": "array",
+      "items":    { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+
+    "FrgPhaseGains": {
+      "description": "One FRG phase page: Q-INVARIANT three-loop base gains (k = K·q_design). form 'none' ⇒ neutral (no control) for this phase; 'q_norm_scalar' ⇒ base ÷ q̄ at runtime; 'q_rational' ⇒ each gain is a rational num(q̄)/den(q̄) (the v4-exact form — some /q, some /(q+c), some constant). Each k_* accepts a plain number (⇒ k/q̄) OR a {num,den} object (coeffs ascending power).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "form":       { "type": "string", "enum": ["none", "q_norm_scalar", "q_rational"] },
+        "k_att":      { "$ref": "#/$defs/FrgGain" },
+        "k_rate":     { "$ref": "#/$defs/FrgGain" },
+        "k_int":      { "$ref": "#/$defs/FrgGain" },
+        "k_roll":     { "$ref": "#/$defs/FrgGain" },
+        "q_floor_pa": { "type": "number", "minimum": 0 },
+        "transition_blend_s": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "FrgGain": {
+      "description": "One FRG gain channel. A plain number is sugar for k/q̄ (num=[k], den=[0,1]). A {num,den} object is a rational num(q̄)/den(q̄) with coefficients in ASCENDING power (num=[a0,a1,…]/den=[b0,b1,…]); den defaults to [1] (pure polynomial, no q division).",
+      "oneOf": [
+        { "type": "number" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "num": { "type": "array", "items": { "type": "number" }, "maxItems": 6 },
+            "den": { "type": "array", "items": { "type": "number" }, "maxItems": 6 }
+          },
+          "required": ["num"]
+        }
+      ]
+    },
+
+    "InertiaTensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Ixx": { "type": "number", "minimum": 0 },
+        "Iyy": { "type": "number", "minimum": 0 },
+        "Izz": { "type": "number", "minimum": 0 },
+        "Ixy": { "type": "number" },
+        "Ixz": { "type": "number" },
+        "Iyz": { "type": "number" }
+      }
+    },
+
+    "SolidPropulsion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thrust_curve_csv":         { "type": "string" },
+        "burn_time_s":              { "type": "number", "minimum": 0 },
+        "isp_vacuum_s":             { "type": "number", "minimum": 0 },
+        "isp_sea_level_s":          { "type": "number", "minimum": 0 },
+        "nozzle_exit_area_m2":      { "type": "number", "minimum": 0 },
+        "nozzle_exit_pressure_pa":  { "type": "number", "exclusiveMinimum": 0, "maximum": 20000000, "description": "Static nozzle exit pressure Pe [Pa] used by (Pe - P_ambient) * A_exit." },
+        "nozzle_exit_station_from_nose_m": { "type": "number", "minimum": 0, "description": "Axial station of nozzle exit plane from nose (m). Enables thrust-misalignment moment arm." },
+        "grain_geometry":           { "type": "string", "enum": ["", "BATES", "STAR", "ENDBURNER", "CSLOT", "WAGON_WHEEL"] },
+        "grain_outer_radius_m":     { "type": "number", "minimum": 0 },
+        "grain_inner_radius_ratio": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+      }
+    },
+
+    "LiquidPropulsion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thrust_curve_csv":       { "type": "string", "description": "Optional time-vs-thrust CSV. When present, overrides the constant ``thrust_nominal_n``." },
+        "burn_time_s":            { "type": "number", "minimum": 0 },
+        "chamber_pressure_bar":   { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "of_ratio":               { "type": "number", "exclusiveMinimum": 0, "maximum": 20 },
+        "throttle_min_pct":       { "type": "number", "minimum": 0, "maximum": 100 },
+        "throttle_max_pct":       { "type": "number", "minimum": 0, "maximum": 200 },
+        "thrust_nominal_n":       { "type": "number", "exclusiveMinimum": 0 },
+        "isp_vacuum_s":           { "type": "number", "exclusiveMinimum": 0, "maximum": 600 },
+        "feed_system":            { "type": "string", "enum": ["", "pressure_fed", "pump_fed"] },
+        "oxidiser":               { "type": "string", "maxLength": 32 },
+        "fuel":                   { "type": "string", "maxLength": 32 },
+        "mass_flow_nominal_kgs":  { "type": "number", "minimum": 0 },
+        "nozzle_exit_station_from_nose_m": { "type": "number", "minimum": 0, "description": "Axial station of nozzle exit plane from nose (m). Enables thrust-misalignment moment arm." }
+      }
+    },
+
+    "HybridPropulsion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thrust_curve_csv":        { "type": "string", "description": "Optional time-vs-thrust CSV. When present, overrides the constant ``thrust_nominal_n``." },
+        "burn_time_s":             { "type": "number", "minimum": 0 },
+        "port_diameter_initial_m": { "type": "number", "exclusiveMinimum": 0 },
+        "grain_outer_diameter_m":  { "type": "number", "exclusiveMinimum": 0 },
+        "grain_length_m":          { "type": "number", "exclusiveMinimum": 0 },
+        "regression_rate_a":       { "type": "number", "minimum": 0 },
+        "regression_rate_n":       { "type": "number", "minimum": 0, "maximum": 1 },
+        "oxidiser_mass_kg":        { "type": "number", "exclusiveMinimum": 0 },
+        "oxidiser":                { "type": "string", "maxLength": 32 },
+        "fuel":                    { "type": "string", "maxLength": 32 },
+        "thrust_nominal_n":        { "type": "number", "exclusiveMinimum": 0 },
+        "isp_vacuum_s":            { "type": "number", "exclusiveMinimum": 0, "maximum": 600 }
+      }
+    },
+
+    "RamjetPropulsion": {
+      "description": "Subsonic-combustion ramjet engine spec (R10.1 — design_only). Mirrors ``jihad::dynamics::RamjetEngineSpec`` in ``core_cpp/include/jihad/dynamics/ramjet_engine.hpp``. Powers air-launched BVR / cruise / sustainer stages with peak efficiency in Mach 2-5.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inlet_kind":                  { "type": "string", "enum": ["Pitot", "OneShockCone", "TwoShockCone", "TwoDimensionalRamp"] },
+        "capture_area_m2":             { "type": "number", "exclusiveMinimum": 0, "description": "Geometric capture area at the inlet throat [m\u00b2]." },
+        "inlet_efficiency":            { "type": "number", "minimum": 0, "maximum": 1, "description": "Inlet total-pressure recovery \u03b7_d \u2208 [0, 1] at design Mach." },
+        "combustor_efficiency_eta_c":  { "type": "number", "minimum": 0, "maximum": 1, "description": "Burner heat-release efficiency \u03b7_c \u2208 [0, 1]." },
+        "fuel":                        { "type": "string", "maxLength": 32, "description": "Hydrocarbon fuel name (kerosene / JP-10 / JP-7)." },
+        "fuel_heating_value_mj_per_kg":{ "type": "number", "exclusiveMinimum": 0, "description": "Lower heating value of the fuel [MJ/kg]." },
+        "nozzle_exit_area_m2":         { "type": "number", "exclusiveMinimum": 0, "description": "Exit-plane area of the convergent-divergent nozzle [m\u00b2]." },
+        "nozzle_exit_station_from_nose_m": { "type": "number", "minimum": 0, "description": "Axial station of nozzle exit plane from nose (m). Enables thrust-misalignment moment arm." },
+        "design_mach":                 { "type": "number", "exclusiveMinimum": 0, "description": "Freestream Mach at peak efficiency [-]." },
+        "minimum_operating_mach":      { "type": "number", "minimum": 0, "description": "Lower bound of useful operating envelope [-]." },
+        "maximum_operating_mach":      { "type": "number", "minimum": 0, "description": "Upper bound of useful operating envelope [-]." },
+        "mass_propellant_kg":          { "type": "number", "minimum": 0, "description": "On-board fuel mass available to the engine [kg]." },
+        "isp_vacuum_s":                { "type": "number", "exclusiveMinimum": 0, "maximum": 4000, "description": "Fuel-specific impulse at design point [s] (air-breathing convention F / (\u1e41_fuel \u00b7 g0))." },
+        "throttle_min":                { "type": "number", "minimum": 0, "maximum": 2 },
+        "throttle_max":                { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+
+    "ScramjetPropulsion": {
+      "description": "Supersonic-combustion scramjet engine spec (R10.2 \u2014 design_only). Mirrors ``jihad::dynamics::ScramjetEngineSpec`` in ``core_cpp/include/jihad/dynamics/scramjet_engine.hpp``. Powers hypersonic boost-glide / research vehicles (X-43, X-51) above Mach 5 ignition floor.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inlet_kind":                   { "type": "string", "enum": ["Pitot", "OneShockCone", "TwoShockCone", "TwoDimensionalRamp"] },
+        "ramp_angle_deg":               { "type": "number", "minimum": 0, "maximum": 45, "description": "Planar wedge angle for TwoDimensionalRamp inlets [deg]." },
+        "capture_area_m2":              { "type": "number", "exclusiveMinimum": 0 },
+        "inlet_efficiency":             { "type": "number", "minimum": 0, "maximum": 1 },
+        "combustor_efficiency_eta_c":   { "type": "number", "minimum": 0, "maximum": 1 },
+        "fuel":                         { "type": "string", "maxLength": 32, "description": "Cryogenic / hydrocarbon fuel (hydrogen / JP-7 / endothermic)." },
+        "fuel_heating_value_mj_per_kg": { "type": "number", "exclusiveMinimum": 0, "description": "Lower heating value [MJ/kg] \u2014 H2 \u2248 120, kerosene \u2248 43." },
+        "nozzle_exit_area_m2":          { "type": "number", "exclusiveMinimum": 0 },
+        "design_mach":                  { "type": "number", "exclusiveMinimum": 0, "description": "Cruise design Mach [-] (X-43A \u2248 7)." },
+        "minimum_lighting_mach":        { "type": "number", "minimum": 0, "description": "Below this freestream Mach the combustor cannot ignite (residence-time crunch)." },
+        "minimum_operating_mach":       { "type": "number", "minimum": 0 },
+        "maximum_operating_mach":       { "type": "number", "minimum": 0, "description": "Upper material / dissociation ceiling [-] (typically \u2264 15)." },
+        "mass_propellant_kg":           { "type": "number", "minimum": 0 },
+        "isp_vacuum_s":                 { "type": "number", "exclusiveMinimum": 0, "maximum": 5000, "description": "Fuel-specific impulse [s] (H2 scramjet typically 1500-3500)." },
+        "high_enthalpy_correction":     { "description": "Mach-driven efficiency derate (frozen-flow chemistry, dissociation). Accepts a multiplicative scalar in (0, 1] OR a boolean toggle (true \u2261 0.85 default X-43A floor, false \u2261 no derate).", "oneOf": [
+          { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+          { "type": "boolean" }
+        ] },
+        "throttle_min":                 { "type": "number", "minimum": 0, "maximum": 1 },
+        "throttle_max":                 { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+
+    "TurbineAirBreathingPropulsion": {
+      "description": "Live turbofan/turbojet performance-deck inputs. Fuel mass is declared in StageSpec.mass.mass_propellant_kg; air is not propellant mass.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_thrust_n"],
+      "properties": {
+        "max_thrust_n": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "idle_throttle": { "type": "number", "minimum": 0, "maximum": 1 },
+        "tsfc_kg_per_n_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.001 },
+        "lapse_exponent": { "type": "number", "minimum": 0, "maximum": 2 },
+        "ram_coeff_per_mach": { "type": "number", "minimum": -1, "maximum": 2 },
+        "ram_max": { "type": "number", "minimum": 1, "maximum": 10 }
+      }
+    },
+
+    "StageSpec": {
+      "type": "object",
+      "required": ["stage_id", "propellant"],
+      "additionalProperties": false,
+      "properties": {
+        "stage_id":           { "type": "string", "pattern": "^[a-z0-9_]+$", "minLength": 1, "maxLength": 32 },
+        "propellant":         { "type": "string", "enum": ["solid", "liquid", "hybrid", "turbofan", "turbojet", "ramjet", "scramjet", "coast"], "description": "Propulsion kind for this configuration; coast means explicitly unpowered and requires zero propellant mass." },
+        "geometry": {
+          "description": "Complete geometry of the flight configuration represented by this stage snapshot.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "length_m":          { "type": "number", "exclusiveMinimum": 0 },
+            "diameter_m":        { "type": "number", "exclusiveMinimum": 0 },
+            "ref_area_m2":       { "type": "number", "minimum": 0 },
+            "fin_count":         { "type": "integer", "minimum": 0, "maximum": 12 },
+            "fin_config_type":   { "type": "string", "enum": ["", "+", "X"] },
+            "fin_location_kind": { "type": "string", "enum": ["", "tail", "canard"] },
+            "fin_set_id":        { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "minLength": 1, "maxLength": 64 }
+          }
+        },
+        "aero": {
+          "description": "Per-configuration aerodynamic reference dimensions that are independent of physical geometry.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reference_diameter_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sideslip_angle_policy": {
+              "type": "string",
+              "enum": ["three_dimensional_velocity", "axial_yaw_plane"],
+              "default": "three_dimensional_velocity"
+            }
+          }
+        },
+        "mass": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mass_dry_kg":          { "type": "number", "minimum": 0 },
+            "mass_propellant_kg":   { "type": "number", "minimum": 0 },
+            "cg_dry_body_m":        { "$ref": "#/$defs/Vector3" },
+            "cg_full_body_m":       { "$ref": "#/$defs/Vector3", "description": "CG of this complete flight configuration at its full-propellant anchor." },
+            "cg_propellant_body_m": { "$ref": "#/$defs/Vector3" },
+            "inertia_dry":          { "$ref": "#/$defs/InertiaTensor" },
+            "inertia_full":         { "$ref": "#/$defs/InertiaTensor" }
+          }
+        },
+        "solid":              { "$ref": "#/$defs/SolidPropulsion" },
+        "liquid":             { "$ref": "#/$defs/LiquidPropulsion" },
+        "hybrid":             { "$ref": "#/$defs/HybridPropulsion" },
+        "turbofan":           { "$ref": "#/$defs/TurbineAirBreathingPropulsion" },
+        "turbojet":           { "$ref": "#/$defs/TurbineAirBreathingPropulsion" },
+        "ramjet":             { "$ref": "#/$defs/RamjetPropulsion" },
+        "scramjet":           { "$ref": "#/$defs/ScramjetPropulsion" },
+        "separation_device":  { "$ref": "#/$defs/SeparationDevice" },
+        "separation_mode":   { "type": "string", "maxLength": 64 },
+        "role":              { "type": "string", "maxLength": 64 },
+        "notes":              { "type": "string", "maxLength": 1024 }
+      },
+      "allOf": [
+        {
+          "if":   { "properties": { "propellant": { "const": "solid" } } },
+          "then": { "required": ["solid"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "liquid" } } },
+          "then": { "required": ["liquid"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "hybrid" } } },
+          "then": { "required": ["hybrid"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "turbofan" } } },
+          "then": { "required": ["turbofan"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "turbojet" } } },
+          "then": { "required": ["turbojet"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "ramjet" } } },
+          "then": { "required": ["ramjet"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "scramjet" } } },
+          "then": { "required": ["scramjet"] }
+        },
+        {
+          "if":   { "properties": { "propellant": { "const": "coast" } } },
+          "then": {
+            "required": ["mass", "role"],
+            "properties": {
+              "mass": {
+                "required": ["mass_propellant_kg"],
+                "properties": { "mass_propellant_kg": { "const": 0 } }
+              },
+              "role": { "enum": ["coast", "terminal", "payload_bus", "spacer"] }
+            }
+          }
+        }
+      ]
+    },
+
+    "SeparationDevice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "thruster_count", "force_per_thruster_n", "duration_s", "axial_cant_deg", "ring_station_from_nose_m", "ring_radius_m", "clocking_offset_deg"],
+      "properties": {
+        "enabled":                    { "type": "boolean" },
+        "thruster_count":             { "type": "integer", "minimum": 1, "maximum": 32 },
+        "force_per_thruster_n":       { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "duration_s":                 { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "axial_cant_deg":             { "type": "number", "minimum": 0, "maximum": 45 },
+        "ring_station_from_nose_m":   { "type": "number", "minimum": 0, "maximum": 50 },
+        "ring_radius_m":              { "type": "number", "exclusiveMinimum": 0, "maximum": 5 },
+        "clocking_offset_deg":        { "type": "number", "minimum": -360, "maximum": 360 }
+      }
+    },
+
+    "SeekerSpec": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["none", "ir", "rf_active", "rf_semiactive", "rf_passive",
+                   "laser_semiactive", "laser_beamrider", "optical",
+                   "multispectral", "tercom_dsmac"]
+        },
+        "fov_half_angle_deg":   { "type": "number", "minimum": 0, "maximum": 180 },
+        "lock_range_m":         { "type": "number", "minimum": 0 },
+        "snr_threshold":        { "type": "number", "minimum": 0 },
+        "bearing_noise_rad":    { "type": "number", "minimum": 0 },
+        "range_rate_noise_mps": { "type": "number", "minimum": 0 },
+        "mode":                 { "type": "string", "maxLength": 32 },
+        "notes":                { "type": "string", "maxLength": 1024 }
+      }
+    },
+
+    "ActuatorSpec": {
+      "type": "object",
+      "required": ["library_id", "location", "slot_index"],
+      "additionalProperties": false,
+      "properties": {
+        "library_id":   { "type": "string", "minLength": 1, "maxLength": 64 },
+        "location":     { "type": "string", "enum": ["tail", "canard", "wing", "tvc", "spin_motor", "rcs"] },
+        "slot_index":   { "type": "integer", "minimum": 0, "maximum": 15 },
+        "bandwidth_hz_override":         { "type": "number", "minimum": 0 },
+        "deflection_max_deg_override":   { "type": "number", "minimum": 0, "maximum": 90 },
+        "pure_delay_ms_override":        { "type": "number", "minimum": 0, "maximum": 500 },
+        "notes":        { "type": "string", "maxLength": 1024 }
+      }
+    },
+
+    "RcsThruster": {
+      "type": "object",
+      "required": ["id", "position_body_m", "direction_body", "thrust_n"],
+      "additionalProperties": false,
+      "properties": {
+        "id":                 { "type": "string", "pattern": "^[a-z0-9_]+$", "minLength": 1, "maxLength": 16 },
+        "position_body_m":    { "$ref": "#/$defs/Vector3" },
+        "direction_body":     { "$ref": "#/$defs/Vector3" },
+        "thrust_n":           { "type": "number", "exclusiveMinimum": 0 },
+        "min_pulse_width_s":  { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+
+    "RcsTank": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gas":                  { "type": "string", "enum": ["N2", "He", "Ar", "CO2"] },
+        "pressure_initial_bar": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "volume_liters":        { "type": "number", "exclusiveMinimum": 0 },
+        "temperature_initial_k":{ "type": "number", "minimum": 100, "maximum": 400 },
+        "tank_model":           { "type": "string", "enum": ["isothermal", "adiabatic", "polytropic"] }
+      }
+    },
+
+    "RcsSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thrusters": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/RcsThruster" }
+        },
+        "tank":  { "$ref": "#/$defs/RcsTank" },
+        "notes": { "type": "string", "maxLength": 1024 }
+      }
+    }
+  }
+}

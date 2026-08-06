@@ -1,0 +1,30 @@
+# J-R12.1.1 — Product-card marketing copy for rocket_tail_single_s.
+# Internal JIHAD research vehicle — small single-stage tail-stabilized
+# test article.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Internal small single-stage tail-stabilized research vehicle. Used
+  as the simulator's reference small-scale tail-stabilized rocket for
+  trajectory regression and aerodynamic pipeline validation.
+
+mission_capabilities:
+  - "Single-stage solid-propellant flight profile"
+  - "Small-scale tail-stabilized aerodynamic configuration"
+  - "Reference vehicle for small-rocket trajectory regression"
+  - "Reference vehicle for entry-tier fin-actuator tests"
+  - "Compatible with the closed-loop runner test harness"
+  - "Bench reference for low-cost actuator hardware"
+
+potential_targets:
+  - "Internal small-rocket trajectory regression"
+  - "Entry-tier fin-actuator validation"
+  - "Closed-loop trajectory regression at small scale"
+  - "Fin-deflection coefficient parity testing"
+
+notes: |
+  Internal test article — no operational role. Small single-stage
+  reference companion to the larger tail-fin variants.

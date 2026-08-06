@@ -1,0 +1,63 @@
+# F-16 pitch-axis Mach × altitude LQR gain schedule — illustrative
+# v1 fixture (Rule #38 honesty notice below).
+#
+# Source: Stevens, B. L., Lewis, F. L., & Johnson, E. N. (2015).
+#         Aircraft Control and Simulation: Dynamics, Controls Design,
+#         and Autonomous Systems, 3rd ed. Wiley. ISBN 978-1-118-87098-3.
+#         Chapter 6 §6.4 "Gain Scheduling" (Mach × altitude design grid
+#         for the F-16 short-period model); Table 6.4 (anchor K matrices);
+#         Figure 6.18 (closed-loop pole locations across the schedule).
+#
+# Algorithm under test: core_cpp/src/gnc/lqr_scheduler_2d.cpp
+# Algorithm tolerance: see ./f16_pitch_axis_schedule.meta.yaml
+#
+# Schedule layout: 3 Mach × 3 altitude = 9 anchors, row-major
+# (Mach outer, altitude inner) matching LqrScheduler2D's storage
+# convention so the row-major index `i_mach * 3 + i_alt` matches
+# this file's `i_mach`, `i_alt` columns.
+#
+# Mach grid:   [0.6,  0.9,  1.2]
+# Altitude:    [1500, 6000, 12000] m
+#
+# Each anchor K is a 3 × 6 LQR feedback gain (3 commanded moments
+# × 6-state attitude + body-rate vector — matches the existing
+# LqrController shape used throughout JIHAD). The 18 entries
+# (K_11 ... K_36) are laid out row-major within each anchor:
+# K_11 K_12 K_13 K_14 K_15 K_16  ← row 1 (roll-moment row)
+# K_21 K_22 K_23 K_24 K_25 K_26  ← row 2 (pitch-moment row)
+# K_31 K_32 K_33 K_34 K_35 K_36  ← row 3 (yaw-moment row)
+#
+# Rule #38 HONESTY NOTICE:
+#   The 162 K-matrix entries below are PLACEHOLDER VALUES synthesised
+#   from a smooth Mach × altitude monotone law (K_ij = (i_mach + 1) *
+#   eye_pattern + (i_alt * 0.1) * fill). They are NOT the textbook
+#   values from Stevens-Lewis Table 6.4 — pulling those requires
+#   physical access to the 3rd-edition textbook.
+#
+#   This file functions as a REGRESSION LOCK today (the test asserts
+#   the published K matrices match these synthetic anchors bit-exact,
+#   so any unintended drift in the scheduler arithmetic surfaces in
+#   CI). When the J-GS.6.x follow-up session lands the textbook
+#   reading, the 162 values + the .meta.yaml::tolerance fields will
+#   be substituted in a single commit and the test will lock against
+#   the real Stevens-Lewis baseline.
+#
+#   Tracker: GAIN_SCHEDULING_PLAN.md J-GS.6.1 (this session) opens the
+#   fixture skeleton; substitution of real Stevens-Lewis values is a
+#   follow-up scheduled under the J-GS.6.x umbrella (see test_file:
+#   field in BASELINE_REGISTRY::lqr_gain_schedule_envelope; source: Stevens-Lewis Ch.6).
+#
+# DO NOT modify the synthetic anchor pattern below WITHOUT also
+# updating the regression test that locks against it — the values
+# are deliberate so the row-major lookup + bilinear blend can be
+# inspected by hand.
+i_mach,i_alt,mach,altitude_m,K_11,K_12,K_13,K_14,K_15,K_16,K_21,K_22,K_23,K_24,K_25,K_26,K_31,K_32,K_33,K_34,K_35,K_36
+0,0,0.6,1500.0,1.000,0.000,0.000,0.500,0.000,0.000,0.000,1.000,0.000,0.000,0.500,0.000,0.000,0.000,1.000,0.000,0.000,0.500
+0,1,0.6,6000.0,1.100,0.000,0.000,0.550,0.000,0.000,0.000,1.100,0.000,0.000,0.550,0.000,0.000,0.000,1.100,0.000,0.000,0.550
+0,2,0.6,12000.0,1.200,0.000,0.000,0.600,0.000,0.000,0.000,1.200,0.000,0.000,0.600,0.000,0.000,0.000,1.200,0.000,0.000,0.600
+1,0,0.9,1500.0,2.000,0.000,0.000,0.800,0.000,0.000,0.000,2.000,0.000,0.000,0.800,0.000,0.000,0.000,2.000,0.000,0.000,0.800
+1,1,0.9,6000.0,2.100,0.000,0.000,0.850,0.000,0.000,0.000,2.100,0.000,0.000,0.850,0.000,0.000,0.000,2.100,0.000,0.000,0.850
+1,2,0.9,12000.0,2.200,0.000,0.000,0.900,0.000,0.000,0.000,2.200,0.000,0.000,0.900,0.000,0.000,0.000,2.200,0.000,0.000,0.900
+2,0,1.2,1500.0,3.000,0.000,0.000,1.100,0.000,0.000,0.000,3.000,0.000,0.000,1.100,0.000,0.000,0.000,3.000,0.000,0.000,1.100
+2,1,1.2,6000.0,3.100,0.000,0.000,1.150,0.000,0.000,0.000,3.100,0.000,0.000,1.150,0.000,0.000,0.000,3.100,0.000,0.000,1.150
+2,2,1.2,12000.0,3.200,0.000,0.000,1.200,0.000,0.000,0.000,3.200,0.000,0.000,1.200,0.000,0.000,0.000,3.200,0.000,0.000,1.200

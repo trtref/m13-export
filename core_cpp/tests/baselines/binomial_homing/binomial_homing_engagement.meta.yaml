@@ -1,0 +1,42 @@
+algorithm: core_cpp/include/jihad/design/binomial_homing_engagement.hpp
+scenario: binomial_homing_engagement
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: "Chapter 6 (Proportional Navigation and Miss Distance): the homing loop with acceleration saturation (Fig 6.14 + the Fig 6.16 worked example N'=3, T=0.5 s, t_F=2.5 s, 4-g target → miss 12/18.9/31.1/58.1/112 ft as the limit tightens unlimited/20/16/12/8 g); the engagement simulation with radome effects (Listing 6.2); the thrust-vector-control turning-rate relation T_a = W·V_M/(T·g) ≈ 10.8 s for V_M=20000 ft/s, T/W=57.3."
+  url: null
+
+scenario_description: |
+  Forward-time engagement of the fifth-order binomial homing loop with the three
+  NONLINEAR / PARASITIC effects the linear adjoint cannot model: acceleration
+  saturation (the commanded accel is clamped to n_CLIM — the n_CLIM/n_T ratio
+  governs the extra miss), radome refraction (slope R) + the turning-rate time
+  constant T_a parasitic feedback, and the thrust-vector-control turning-rate
+  relation.
+
+  The frozen values are Zarchan's Chapter 6 worked-example / closed-form numbers:
+  the acceleration-saturation miss table (Fig 6.16 worked example — physical ft)
+  and the TVC turning-rate time constant (closed form). The radome-stability
+  behaviour (T_a=0 decays, T_a=10 s unstable) is a qualitative invariant checked
+  inline (not a single frozen number) so it is not in this CSV.
+
+  The anchor is genuine (Rule #19 / F15): engagement_miss reproduces Zarchan's
+  PUBLISHED saturation table; turning_rate_time_constant_tvc reproduces his closed
+  form. design_only (Rule #6 — never flies), so this entry carries no `category`.
+
+tolerance:
+  saturation_miss_ft_pct:
+    tol: "≤ 20% (unlimited/linear) | ≤ 5% (limited)"
+    justification: "Fig 6.16 worked example. The unlimited (linear) point ~12 ft is a coarse figure read (20%); the limited 18.9/31.1/58.1/112 ft are sharper worked numbers (5%). Observed 11.4/18.x/31.x/58.x/112.x."
+  tvc_turning_rate_tau_s_pct:
+    tol: "≤ 2%"
+    justification: "Closed form T_a = W·V_M/(T·g) = 1·20000/(57.3·32.2) = 10.84 s; published ≈10.8 s."
+
+notes: |
+  Closes the Rule #19 / F15 Chapter 6 baseline gap for the engagement engine
+  (the saturation + parasitic-effect half of the chapter). Companion to
+  binomial_homing_adjoint (the linear design-curve half). Saturation arg = the
+  n_CLIM acceleration limit in g (0.0 = unlimited). design_only (Rule #6).

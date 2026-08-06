@@ -1,0 +1,14 @@
+schema_version: 1
+id: pyro-can-relay-sa
+category: pyro
+chip_name: CAN-relay safe-and-arm interface
+manufacturer: JIHAD
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: CAN
+stats:
+  command_interface: CAN
+  feedback_interface: GPIO
+  driver_interface: IPyro
+  physical_validation_level: catalog_only
+notes: "DAL-A logic exists, but the relay assembly identity, electrical limits, arm pins, HIL, and independent review remain unavailable; no physical values are inferred."

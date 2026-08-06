@@ -1,0 +1,616 @@
+# BOARD_PAYLOAD_INVENTORY.yaml — Rule #96 (Payload Delivery Completeness) registry
+#
+# Founded 2026-06-07 in session J-BPI.1.1 as the Phase 1 deliverable of
+# BOARD_PAYLOAD_DELIVERY_PLAN.md. This file is the canonical answer to the
+# user's founding question (2026-06-05):
+#   «عِندَما يَرفَع النِظام لِلبُردَة هَل كُلّ شَيء صَحيح مِن هذه الناحية؟»
+#
+# Schema v2 separates four live board payload categories (the gain schedule is
+# a companion governed by the FlightGncPackage signature, not a fourth signing
+# authority) from two
+# historical contained schemas.  FlightExecution v2 and OperationalMission v1
+# remain as explicit archive/tombstone evidence only; they are not production
+# payloads and cannot be displayed as current board authority.
+#
+# The 4 founding axioms (AGENTS.md/BOARD_PAYLOAD_DELIVERY_PLAN.md §1.4)
+# constrain every entry:
+#   Axiom 1 — single code, no duplication (sim and board call the same .cpp)
+#   Axiom 2 — direct calls between flight modules (no uORB-style pub/sub
+#             inside the tick body; PX4-divergent by design — latency
+#             budget of a 1 kHz tick is 1000 µs, pub/sub costs 100-500 µs
+#             per hop)
+#   Axiom 3a — operator-tuned params: baked, signed, read-only post-flash
+#   Axiom 3b — sensor calibration: writable post-flash with a separate
+#              calibration key (different write authority, different
+#              lifecycle, different audit trail than Cat 3a)
+#
+# Cross-references:
+#   • Rule #67 (Provenance) — sign-time hash covers the signed bundle
+#   • Rule #75 (Cross-Stage Pin) — FlightGncPackage + active board-event
+#     authority + HardwareConfiguration + external evidence meet only in
+#     FlightRelease; no active board-event authority exists during containment
+#   • Rule #87 (Pipeline E2E Chain Integrity) — server-side enforcement;
+#     Phase 1 J-BPI.1.3 founds Rule #96 to extend this to the board side
+#   • Rule #94 (Operator Decision-Support) — Phase -1 founding rationale
+#   • Rule #95 (Physical Validation Provenance) — Phase 4 K3 promotes
+#     board entries from pcb_fabricated (level 4) → hil_bench_tested (5)
+#
+# The CI gate `tools/check_board_payload_inventory.py` (Phase 2 J-BPI.2.1)
+# reads this file and verifies:
+#   (a) every Cat × item has `status` populated
+#   (b) `status: wired` items have grep proof at `evidence.file:line`
+#   (c) `status: pending` items have `mock_debt_id` + `remove_by_session`
+#   (d) `status: gap` items have `mock_debt_id` + `remove_by_session`
+#   (e) every entry's `category` value is in the taxonomy enum below
+#
+# When you add a new payload category or item:
+#   1. Add the entry below with honest `status` (Rule #38 — اتّساق ≠ اكتمال)
+#   2. If `pending` or `gap`: add the matching MOCK_DEBT.yaml entry with
+#      `remove_by_session` that closes it (Rule #11 session discipline)
+#   3. The CI gate will tell you if any field is missing or stale
+
+schema_version: 2
+
+# J-MISSION-AUTHORITY-SEPARATION (2026-08-04): only these categories are
+# live production board payloads during Phase 0B.  Contained historical rows
+# below are deliberately outside this allow-list.
+authority_model: authority_separated_packages
+legacy_entry_semantics: absent_from_live_registry
+production_allow_list:
+  - firmware
+  - flight_gnc_package
+  - gain_schedule_artifact
+  - board_event_binding_package
+  - calibration_package
+target_production_allow_list_after_binding:
+  - firmware
+  - flight_gnc_package
+  - gain_schedule_artifact
+  - board_event_binding_package
+  - operational_mission_package
+  - calibration_package
+contained_package_schemas:
+  - m13.flight-execution-package.v2
+  - m13.operational-mission-package.v1
+replacement_contracts:
+  flight_execution_package:
+    active_schema: null
+    replacement_artifact: FlightEventPlan
+    replacement_status: transition
+    closure_plan: PLANS/MISSION_EVENT_SYSTEM/00_MISSION_EVENT_SYSTEM_DISCUSSION.md#phase-0b--احتواء-flightexecutionevent-v2--المرحلة-الحالية
+production_forbidden:
+  - vehicle_design_draft
+  - simulation_scenario_draft
+  - mission_draft
+  - flight_execution_package_v2
+  - mission_bin_jmsn
+  - catalog_bin_jcat
+  - raw_vehicle_catalog
+  - legacy_chain_bin
+authority_domain_registry: docs/system/AUTHORITY_DOMAIN_REGISTRY.yaml
+
+# Canonical enums for Rule #62 (Registry Taxonomy Governance).
+taxonomy:
+  category:
+    - firmware
+    - flight_gnc_package
+    - gain_schedule_artifact
+    - board_event_binding_package
+    - flight_execution_package
+    - operational_mission_package
+    - calibration_package
+  status:
+    - wired                         # end-to-end: server-side + transfer + on-board parser all live
+    - partial                       # one leg present (e.g. parser exists but no transfer / no source)
+    - pending                       # known gap with MOCK_DEBT entry + planned closure session
+    - gap                           # known gap, planned closure session not yet scheduled
+    - n_a                           # explicitly not applicable (documented non-goal per §1.2)
+  axiom_alignment:
+    - axiom_1_single_code           # same .cpp built for sim + board
+    - axiom_2_direct_call           # method call inside flight tick (no pub/sub)
+    - axiom_3a_baked_readonly       # signed bundle, read-only post-flash
+    - axiom_3b_post_flash_writable  # CAL section, writable, separate signing key
+    - axiom_independent             # entry is infrastructure, not subject to any axiom directly
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# BOARD DRIVER COVERAGE — Phase 9 axis-3 audit (2026-06-09)
+# ═══════════════════════════════════════════════════════════════════════
+#
+# This section is consumed by `tools/check_board_driver_instantiation.py`.
+# It intentionally counts non-`absent` slots from each board's live
+# `default.bsp`, not the stale Phase 6 estimate. Current scope:
+#   pixhawk-6x    23 non-absent slots
+#   micoair-h743  20 non-absent slots
+#   badr3-h753    17 non-absent slots
+#   mpilot-h753   24 non-absent slots
+#   total         84 rows
+#
+# Coverage basis:
+#   wired   = production board path instantiates the concrete driver or
+#             hardware primitive automatically and has source evidence.
+#   partial = a hook/scaffold/protocol exists, but no complete production
+#             instantiation for the BSP slot yet.
+#   pending = missing board instantiation / missing chip harvest.
+#   blocked = hardware/schematic confirmation needed before software may
+#             fabricate a claim (Rule #2).
+#
+# The 80% threshold is now a blocking CI target for boards that claim
+# `status: production`. Boards below 80% must use a non-production
+# integration status (`prototyped` / `validated` / `draft`) until the
+# strict gate passes with HIL-backed evidence.
+
+board_driver_coverage:
+  schema_version: 1
+  threshold_percent: 80.0
+  coverage_basis: "non-absent default.bsp slots with coverage=wired"
+  audit_session: J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT
+  boards:
+    pixhawk-6x:
+      status: prototyped
+      default_bsp: embedded/boards/pixhawk-6x/default.bsp
+      declared_slots: 21
+      wired_slots: 4
+      coverage_percent: 19.05
+      mock_debt_id: board-driver-coverage-incomplete-pixhawk-6x
+      slots:
+        imu_primary:
+          declared_driver: drivers_imu_icm45686
+          coverage: wired
+          evidence: embedded/boards/pixhawk-6x/sensor_buses_init.cpp:139
+        imu_redundant_0:
+          declared_driver: drivers_imu_icm42688p
+          coverage: wired
+          evidence: embedded/boards/pixhawk-6x/sensor_buses_init.cpp:121
+        imu_redundant_1:
+          declared_driver: drivers_imu_bmi088
+          coverage: wired
+          evidence: embedded/boards/pixhawk-6x/sensor_buses_init.cpp:159
+        gps:
+          declared_driver: drivers_gps_ublox_pending
+          coverage: pending
+        baro:
+          declared_driver: drivers_baro_bmp388_pending
+          coverage: pending
+        mag:
+          declared_driver: drivers_mag_bmm150_pending
+          coverage: pending
+        pitot:
+          declared_driver: drivers_pitot_ms4525do_pending
+          coverage: pending
+        servo:
+          declared_driver: drivers_servo_pwm_dshot_pending
+          coverage: pending
+        pyro:
+          declared_driver: drivers_pyro_shield_pending
+          coverage: partial
+        power_monitor:
+          declared_driver: drivers_power_ina226_pending
+          coverage: pending
+        battery_bms:
+          declared_driver: drivers_power_bq40z80_pending
+          coverage: pending
+        telemetry:
+          declared_driver: drivers_uart_telemetry_pending
+          coverage: partial
+        can_bus:
+          declared_driver: drivers_fdcan1_pending
+          coverage: pending
+        serial:
+          declared_driver: drivers_uart_raw_pending
+          coverage: pending
+        spi:
+          declared_driver: drivers_stm32_spi_pending
+          coverage: partial
+        gpio:
+          declared_driver: drivers_stm32_gpio_pending
+          coverage: partial
+        adc:
+          declared_driver: drivers_stm32_adc_pending
+          coverage: pending
+        timer:
+          declared_driver: drivers_stm32_systick_pending
+          coverage: pending
+        watchdog:
+          declared_driver: drivers_watchdog_iwdg_pending
+          coverage: wired
+          evidence: embedded/boards/pixhawk-6x/board_init.cpp:623
+        config_fram:
+          declared_driver: drivers_storage_fm25v02a_pending
+          coverage: pending
+        flight_log_sd:
+          declared_driver: drivers_storage_sdmmc_pending
+          coverage: pending
+
+    micoair-h743:
+      status: prototyped
+      default_bsp: embedded/boards/micoair-h743/default.bsp
+      declared_slots: 20
+      wired_slots: 14
+      coverage_percent: 70.00
+      mock_debt_id: board-driver-coverage-incomplete-micoair-h743
+      slots:
+        imu_primary:
+          declared_driver: drivers_imu_bmi270
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp:165
+        imu_redundant_0:
+          declared_driver: drivers_imu_bmi088
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp:192
+        gps:
+          declared_driver: drivers_gps_ublox
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp
+        baro:
+          declared_driver: drivers_baro_dps310
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp:213
+        mag:
+          declared_driver: drivers_mag_ist8310
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp:234
+        pitot:
+          declared_driver: drivers_pitot_ms4525do_pending
+          coverage: pending
+        servo:
+          declared_driver: drivers_servo_pwm_dshot
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp
+        servo_can:
+          declared_driver: drivers_servo_xqpower_can
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp
+        pyro:
+          declared_driver: drivers_pyro_shield_pending
+          coverage: pending
+        power_monitor:
+          declared_driver: drivers_power_ina226
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp:258
+        battery_bms:
+          declared_driver: drivers_power_bq40z80
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp
+        telemetry:
+          declared_driver: drivers_uart_telemetry
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/sensor_buses_init.cpp
+        can_bus:
+          declared_driver: drivers_fdcan
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/stm32_sensor_bus_factory.cpp
+        serial:
+          declared_driver: drivers_uart_raw_pending
+          coverage: pending
+        spi:
+          declared_driver: drivers_stm32_spi
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/stm32_sensor_bus_factory.cpp
+        gpio:
+          declared_driver: drivers_stm32_gpio
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/peripheral_bringup.cpp
+        adc:
+          declared_driver: drivers_stm32_adc_pending
+          coverage: pending
+        timer:
+          declared_driver: drivers_stm32_systick_pending
+          coverage: pending
+        watchdog:
+          declared_driver: drivers_watchdog_iwdg
+          coverage: wired
+          evidence: embedded/boards/micoair-h743/board_init.cpp
+        flight_log_sd:
+          declared_driver: drivers_storage_sdmmc_pending
+          coverage: pending
+
+    badr3-h753:
+      status: draft
+      default_bsp: embedded/boards/badr3-h753/default.bsp
+      declared_slots: 17
+      wired_slots: 4
+      coverage_percent: 23.53
+      mock_debt_id: board-driver-coverage-incomplete-badr3-h753
+      slots:
+        imu_primary:
+          declared_driver: drivers_imu_pending
+          coverage: blocked
+        baro:
+          declared_driver: drivers_baro_bmp388
+          coverage: wired
+          evidence: embedded/boards/badr3-h753/sensor_buses_init.cpp:263
+        gps:
+          declared_driver: drivers_gps_ublox_pending
+          coverage: pending
+        seeker:
+          declared_driver: drivers_seeker_serial_pending
+          coverage: pending
+        servo:
+          declared_driver: drivers_servo_pending
+          coverage: pending
+        pyro:
+          declared_driver: drivers_pyro_can_relay_sa
+          coverage: partial
+        power_monitor:
+          declared_driver: drivers_power_ina228
+          coverage: wired
+          evidence: embedded/boards/badr3-h753/sensor_buses_init.cpp:245
+        telemetry:
+          declared_driver: drivers_uart_telemetry_pending
+          coverage: pending
+        can_bus:
+          declared_driver: drivers_fdcan_pending
+          coverage: pending
+        ethernet:
+          declared_driver: drivers_eth_lan8742_pending
+          coverage: pending
+        serial:
+          declared_driver: drivers_uart_raw_pending
+          coverage: pending
+        spi:
+          declared_driver: drivers_stm32_spi_pending
+          coverage: partial
+        i2c:
+          declared_driver: drivers_stm32_i2c_pending
+          coverage: partial
+        gpio:
+          declared_driver: drivers_stm32_gpio_pending
+          coverage: pending
+        timer:
+          declared_driver: drivers_stm32_systick_pending
+          coverage: pending
+        watchdog:
+          declared_driver: drivers_watchdog_iwdg
+          coverage: wired
+          evidence: embedded/boards/badr3-h753/board_init.cpp:276
+        config_fram:
+          declared_driver: drivers_storage_fm25v05
+          coverage: wired
+          evidence: embedded/boards/badr3-h753/sensor_buses_init.cpp:228
+
+    mpilot-h753:
+      status: prototyped
+      default_bsp: embedded/boards/mpilot-h753/default.bsp
+      declared_slots: 24
+      wired_slots: 17
+      coverage_percent: 70.83
+      mock_debt_id: board-driver-coverage-incomplete-mpilot-h753
+      slots:
+        imu_primary:
+          declared_driver: drivers_imu_lins688bf
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:459
+        imu_redundant_0:
+          declared_driver: drivers_imu_icm45686
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:474
+        imu_redundant_1:
+          declared_driver: drivers_imu_iim42652
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:488
+        mag:
+          declared_driver: drivers_mag_bmm150
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:502
+        baro:
+          declared_driver: drivers_baro_bmp388
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:518
+        gps_primary:
+          declared_driver: drivers_gps_navdata160
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp
+        gps_redundant:
+          declared_driver: drivers_gps_dronecan_fix2
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp
+        power_monitor_pm1:
+          declared_driver: drivers_power_ina228
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:542
+        power_monitor_pm2:
+          declared_driver: drivers_power_ina228
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:529
+        voltage_monitor:
+          declared_driver: drivers_power_adc_rails_pending
+          coverage: pending
+        config_eeprom:
+          declared_driver: drivers_storage_24lc64_pending
+          coverage: pending
+        config_fram:
+          declared_driver: drivers_storage_fm25v05
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:555
+        flight_log_sd:
+          declared_driver: drivers_storage_sdmmc2_pending
+          coverage: pending
+        secure_element:
+          declared_driver: drivers_secure_element_a71ch_pending
+          coverage: blocked
+        servo_command:
+          declared_driver: drivers_actuator_ac160_uart
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:668
+        servo_feedback:
+          declared_driver: drivers_actuator_ac160_uart
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp:668
+        servo:
+          declared_driver: drivers_servo_pwm_dshot
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp
+        servo_can:
+          declared_driver: drivers_servo_xqpower_can
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp
+        fuze:
+          declared_driver: drivers_fuze_l431_fdcan_pending
+          coverage: blocked
+        ignition:
+          declared_driver: drivers_ignition_l431_fdcan_pending
+          coverage: blocked
+        telemetry:
+          declared_driver: drivers_uart_telemetry
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/sensor_buses_init.cpp
+        ethernet:
+          declared_driver: drivers_eth_lan8742
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/peripheral_bringup.cpp:347
+        io_coprocessor:
+          declared_driver: drivers_px4io_pending
+          coverage: blocked
+        watchdog:
+          declared_driver: drivers_watchdog_iwdg
+          coverage: wired
+          evidence: embedded/boards/mpilot-h753/board_init.cpp:183
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# ENTRIES — 7 categories × 27 items (Phase 1 J-BPI.1.1 founding scope)
+# ═══════════════════════════════════════════════════════════════════════
+#
+# Per-item schema:
+#   id                — kebab-case, unique across the registry
+#   category          — one of taxonomy.category
+#   item              — short human label (≤ 60 chars)
+#   axiom_alignment   — list[axiom] this entry is constrained by
+#   server_source     — where the value/artifact originates server-side
+#                       (file:line if specific, or "n/a" if board-only)
+#   wire_mechanism    — how the artifact reaches the board
+#                       (e.g. "firmware_upload.py flash @ 0x08020000",
+#                        "NOT WIRED — Phase 3b builds it",
+#                        "n/a — board-local persistence")
+#   on_board_parser   — file that consumes the artifact at boot,
+#                       or "n/a" / "NOT WIRED" if absent
+#   status            — one of taxonomy.status
+#   evidence          — block with file:line proofs (Rule #38)
+#     server          — server-side proof
+#     transfer        — transfer-layer proof
+#     on_board        — embedded-side proof
+#   mock_debt_id      — null if status=wired/n_a, else the MOCK_DEBT entry id
+#   remove_by_session — null if status=wired/n_a, else session that closes it
+#   founding_session  — session that surfaced the entry (this file: J-BPI.1.1)
+#   rationale         — 1-3 sentences on why this item belongs in scope
+
+entries:
+  - id: firmware
+    category: firmware
+    item: Signed board firmware image
+    axiom_alignment: [axiom_1_single_code, axiom_3a_baked_readonly]
+    server_source: tools/firmware_build.py
+    wire_mechanism: firmware_upload.py board-specific DFU/SWD/PX4 transfer
+    on_board_parser: embedded/bootloader/signature_verify/verify.cpp
+    status: wired
+    evidence:
+      server: tools/firmware_build.py builds the selected board and source set
+      transfer: py_glue/m13_py/server/firmware_upload.py uploads and verifies the image
+      on_board: embedded/firmware/main.cpp is the signed image entry point
+    mock_debt_id: null
+    remove_by_session: null
+    founding_session: J-MISSION-AUTHORITY-SEPARATION
+    rationale: Firmware is code authority only; it contains no design draft or operational facts.
+
+  - id: flight_gnc_package
+    category: flight_gnc_package
+    item: Signed FlightGncPackage
+    axiom_alignment: [axiom_1_single_code, axiom_3a_baked_readonly]
+    server_source: py_glue/m13_py/server/flight_packages.py::compile_flight_gnc
+    wire_mechanism: _flight_package_wire.py serializer exists; production transfer is deferred to the replacement atomic release uploader
+    on_board_parser: embedded/runtime/flight_package_wire_loader.cpp plus flight_package_semantic_adapter.cpp
+    status: partial
+    evidence:
+      server: flight_packages.py derives an allow-listed package from a signed GNC design
+      transfer: no production caller writes FlightGncPackage during Phase 0B; firmware_upload.py is hardware-preflight firmware-only
+      on_board: the bounded wire loader and semantic adapter decode JGNC, but release boot cannot proceed while the required event-authority replacement is absent
+    mock_debt_id: flight-gnc-scheduled-controller-package-hil
+    remove_by_session: J-MISSION-EVENT-REPLACEMENT-CLOSURE
+    founding_session: J-MISSION-AUTHORITY-SEPARATION
+    rationale: The package/compiler/decoder contract is active and contains only qualified GNC facts. Delivery is honestly partial until the new board-event binding and atomic release uploader exist; no stale standalone transfer is claimed.
+
+  - id: signed_gain_schedule_artifact
+    category: gain_schedule_artifact
+    item: Signed JGTB/JTLS/JTLQ scheduled-gain artifact
+    axiom_alignment: [axiom_1_single_code, axiom_2_direct_call, axiom_3a_baked_readonly]
+    server_source: py_glue/m13_py/server/flight_packages.py::_gain_schedule_artifact_from_signed_gnc
+    wire_mechanism: FlightGncPackage seals format/SHA-256/byte_length/design_dt_s; production atomic transfer to GAIN_TBL_SEC is deferred with the replacement release uploader
+    on_board_parser: embedded/runtime/gain_table_loader.cpp verifies exact bytes and embedded/firmware/flight_bindings.cpp mounts only the compatible selected controller
+    status: partial
+    evidence:
+      server: scheduled GNC compilation requires the exact packed-artifact binding already sealed in the signed GNC record; no release-screen re-entry or inferred fallback exists
+      transfer: no Phase 0B production caller atomically writes and reads back both JGNC and the bound GAIN_TBL_SEC bytes
+      on_board: exact-length SHA-256 plus format/design-cadence checks precede JGTB LQR or JTLS/JTLQ three-loop schedule installation; missing or mismatched bytes block arming
+    mock_debt_id: flight-gnc-scheduled-controller-package-hil
+    remove_by_session: J-FLIGHT-GNC-SCHEDULED-CONTROLLER-HIL
+    founding_session: J-MISSION-AUTHORITY-SEPARATION
+    rationale: The gain bytes are a separate immutable flash artifact, not a second authority. Their four-field identity is part of the signed FlightGncPackage. The current parser/consumer leg is real, while atomic delivery/read-back and physical HIL evidence remain explicitly open.
+
+  - id: board_event_binding_package
+    category: board_event_binding_package
+    item: BoardEventBindingPackage v1 contract/compiler/runtime consumer
+    axiom_alignment: [axiom_3a_baked_readonly]
+    server_source: py_glue/m13_py/server/board_event_bindings.py::compile_board_event_binding
+    wire_mechanism: JBEB envelope is accepted by runtime and written by release upload beside JGNC with per-section verify-after-write evidence
+    on_board_parser: embedded/runtime/flight_package_wire_loader.cpp + embedded/runtime/flight_package_semantic_adapter.cpp decode JBEB into embedded/runtime/board_event_coordinator.cpp after the boot gate validates its GNC/hardware/firmware pins; coordinator exits to the bounded IBoardEventHal contract only after predicates, dependency, readiness, and continuity pass, with an L431-style FDCAN frame adapter wired into mPilot-H753 through the board-owned FDCAN2 transport bridge
+    status: partial
+    evidence:
+      server: board_event_bindings.py compiles FlightEventPlan + HardwareConfiguration + FlightGncPackage identity + firmware hash into an endpoint binding package
+      transfer: py_glue/m13_py/server/firmware_upload.py writes board_event_binding bytes to BOARD_EVENT_BINDING_SEC and verifies the section result
+      on_board: boot gate validates JGNC first, then JBEB wire magic/CRC/SHA/signature and release pins before bounded predicates, dependencies, endpoint readiness, continuity, IBoardEventHal dispatch/acknowledgement, one-shot dispatch, and mPilot-H753 L431-style arm-gated FDCAN2 frame encoding/auto-off are evaluated without vehicle/scenario/mission authority
+    mock_debt_id: flight-gnc-scheduled-controller-package-hil
+    remove_by_session: J-MISSION-EVENT-BOARD-BINDING-RUNTIME
+    founding_session: J-MISSION-EVENT-SYSTEM-PHASE3-BINDING
+    rationale: The server can now prove logical events resolve to hardware-owned endpoints without polluting FlightEventPlan, and runtime has a bounded JBEB decoder plus consumer and HAL-facing contract for decoded bindings. The L431 adapter follows the reference ignition-board protocol without inventing acknowledgement for a command-only bus, and mPilot-H753 now owns the FDCAN2 transport bridge in software. It remains partial until HIL evidence and physical continuity/pulse verification exist.
+
+  - id: flight_execution_package
+    category: flight_execution_package
+    item: Historical contained FlightExecutionPackage v2
+    axiom_alignment: [axiom_1_single_code, axiom_2_direct_call, axiom_3a_baked_readonly]
+    server_source: flight_packages.py retains read/list/verify/revoke; compile/sign return flight_execution_v2_contained
+    wire_mechanism: NO FORWARD TRANSFER — build/release/upload and raw JEXE v2 writes are contained
+    on_board_parser: flight_package_semantic_adapter.cpp recognizes only the JEXE schema marker and returns ContainedSchema before any body decode or activation
+    status: n_a
+    evidence:
+      server: py_glue/m13_py/server/_flight_execution_containment.py owns the fixed fail-loud policy
+      transfer: py_glue/m13_py/server/firmware_upload.py refuses the contained schema before write/subprocess
+      on_board: embedded/runtime/flight_package_semantic_adapter.cpp rejects the marker with ContainedSchema / contained_schema and performs no legacy body parse/copy; flight_execution_v2_contained is the server/API reason, not a fabricated C++ status
+    mock_debt_id: null
+    remove_by_session: null
+    founding_session: J-MISSION-AUTHORITY-SEPARATION
+    rationale: Historical read and fail-loud detection are an explicit board-production non-goal. FlightExecution v2 mixed physical phase ownership, vehicle-derived timing, event authoring, and hardware binding; FlightEventPlan and the later board binding remain a Rule #120 transition.
+
+  - id: operational_mission_package
+    category: operational_mission_package
+    item: Historical contained OperationalMissionPackage v1
+    axiom_alignment: [axiom_2_direct_call, axiom_3a_baked_readonly]
+    server_source: operational_missions.py retains read/list/verify/revoke; every forward mutation is a flight_execution_v2_contained tombstone
+    wire_mechanism: NO FORWARD TRANSFER — the retired JOMS producer and transport emulator were removed
+    on_board_parser: NONE — the orphan dual-slot parser/storage path was removed during Phase 0B
+    status: n_a
+    evidence:
+      server: py_glue/m13_py/server/operational_missions.py owns the read-only durable archive and fixed containment responses
+      transfer: py_glue/m13_py/server/_flight_package_wire.py has no operational_mission wire kind or JOMS magic
+      on_board: embedded firmware has no OperationalMissionDualSlot boot consumer
+    mock_debt_id: null
+    remove_by_session: null
+    founding_session: J-MISSION-AUTHORITY-SEPARATION
+    rationale: Historical archive access is an explicit board-production non-goal. The v1 forward chain depended on the contained FlightExecution v2 authority; no current package is produced, transferred, parsed, or activated until replacement contracts are implemented.
+
+  - id: calibration_package
+    category: calibration_package
+    item: Separately signed CalibrationPackage
+    axiom_alignment: [axiom_3b_post_flash_writable]
+    server_source: py_glue/m13_py/server/calibration_flash.py
+    wire_mechanism: firmware_upload.py::upload_calibration_record with independent calibration authority
+    on_board_parser: embedded/runtime/calibration_loader.cpp plus cal_flash_writer.cpp
+    status: wired
+    evidence:
+      server: calibration_flash.py validates and signs calibration records
+      transfer: firmware_upload.py writes and verifies CAL_SECTION independently
+      on_board: calibration_loader.cpp verifies and applies the provisioned calibration record
+    mock_debt_id: null
+    remove_by_session: null
+    founding_session: J-CAL.K2
+    rationale: Calibration remains a separate post-flash writable authority and is never merged into GNC or operational mission data.

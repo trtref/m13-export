@@ -1,0 +1,31 @@
+# J-R12.1.1 — Product-card marketing copy for meteor_lite (MBDA Meteor).
+# Sources: MBDA Meteor public brochure, Janes Air-Launched Weapons.
+# Open-literature only. English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Beyond-visual-range air-to-air missile with a solid booster and a
+  throttleable ramjet sustainer, producing a large no-escape zone and
+  late-flight energy reserves unmatched by conventional rocket motors.
+
+mission_capabilities:
+  - "Beyond-visual-range air-to-air engagement"
+  - "Solid booster plus ramjet sustainer two-stage propulsion"
+  - "Sustained terminal energy for extended no-escape zone"
+  - "Active radar terminal homing with two-way data link"
+  - "Network-centric mid-course updates from multiple platforms"
+  - "Multi-target multi-launch capability against agile threats"
+
+potential_targets:
+  - "BVR fighter aircraft (4th and 5th generation)"
+  - "High-altitude supersonic threats"
+  - "Cruise missiles and stand-off weapons"
+  - "Tactical UAVs and unmanned combat air vehicles"
+
+notes: |
+  Lite model — open MBDA brochure values. Ramjet sustainer wires
+  through the R10.1 RamjetEngine physics block; aero coefficients are
+  family-synthetic until classified data is available.

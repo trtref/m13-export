@@ -1,0 +1,29 @@
+schema_version: 1
+id: gps-dronecan-fix2
+category: gps
+chip_name: DroneCAN GNSS Fix2 receiver
+manufacturer: protocol
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: CAN
+nominal_rate_hz: 9
+stats:
+  protocol_name: DroneCAN v0 Fix2
+  protocol_id: protocol/dronecan-fix2-v0
+  data_type_name: uavcan.equipment.gnss.Fix2
+  can_frame_format: classic_can_2_0a
+  subject_dtid: 1063
+  expected_source_node_id: 125
+  bitrate_bps: 1000000
+  nominal_rate_hz: 9
+  rx_fifo_depth: 64
+  max_frames_per_read: 32
+  crc: CRC-16/CCITT-FALSE (signature-seeded)
+  data_type_signature: "0xCA41E7000F37435F"
+  max_payload_bytes: 128
+  stale_timeout_ms: 500
+  navigation_policy: diagnostic_hot_standby_only
+  donor_validation_level: donor_bench_only
+  donor_evidence_ref: "goz/‏‏GNC_STM - نسخة/DOCS/HARDWARE/HW_LIVE_STATUS.md"
+  interface_voltage_v: 3.3
+notes: "Software-closed bounded Fix2 decoder for mPilot FDCAN1. GPS2 remains diagnostic/hot-standby only; it is not a navigation input until antenna/HIL evidence and a signed voter policy exist."

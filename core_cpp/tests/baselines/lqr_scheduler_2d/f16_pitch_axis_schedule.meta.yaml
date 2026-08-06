@@ -1,0 +1,68 @@
+algorithm: core_cpp/src/gnc/lqr_scheduler_2d.cpp
+scenario: f16_pitch_axis_schedule
+source:
+  type: textbook
+  citation: |
+    Stevens, B. L., Lewis, F. L., & Johnson, E. N. (2015). Aircraft
+    Control and Simulation: Dynamics, Controls Design, and Autonomous
+    Systems, 3rd ed. Wiley. ISBN 978-1-118-87098-3. Chapter 6 "Modern
+    Multivariable Methods" — §6.4 "Gain Scheduling" (F-16 short-period
+    pitch-axis Mach × altitude design grid); Table 6.4 (anchor K
+    matrices); Figures 6.16–6.19 (per-anchor design + closed-loop
+    pole locations across the schedule).
+  locator: "Chapter 6 §6.4; Table 6.4 (9-anchor K grid); Figure 6.18 (pole map)"
+  url: https://www.wiley.com/en-us/Aircraft+Control+and+Simulation+3rd+Edition-p-9781118870983
+
+scenario_description: |
+  Pitch-axis gain schedule for the F-16 short-period model across a
+  3 × 3 Mach × altitude design grid. Anchors at Mach {0.6, 0.9, 1.2}
+  × altitude {1500, 6000, 12000} m. Bilinear interpolation between
+  anchors; closed-loop poles measured at the cell midpoint and at
+  each corner anchor.
+
+  The Stevens-Lewis Chapter 6 F-16 example is the canonical industry
+  anchor for LQR / pole-placement scheduling in aerospace — JIHAD's
+  LqrScheduler2D (built in J-GS.1.1) is the runtime equivalent.
+
+tolerance:
+  # NOTE: tolerance band intentionally wide for the v1 placeholder
+  # values. When real Stevens-Lewis Table 6.4 values land, tighten
+  # `anchor_K_entry` to ±5% per Rule #19 baseline registry.
+  anchor_K_entry:
+    tol: "±5% per element vs Stevens-Lewis Table 6.4 (when real values land)"
+  closed_loop_pole_displacement_pct:
+    tol: "±10% at cell midpoint vs corner-anchor poles (bilinear interp fidelity, Stevens-Lewis Fig. 6.18)"
+  lipschitz_bound_mach_per_unit:
+    tol: "≤ 25.0 — max ‖ΔK‖_F / ΔMach across adjacent anchor pairs"
+  lipschitz_bound_alt_per_meter:
+    tol: "≤ 0.005 — max ‖ΔK‖_F / Δaltitude_m across adjacent anchor pairs"
+
+notes: |
+  Rule #38 honesty notice (see also the CSV header):
+
+    The 9 K matrices in `f16_pitch_axis_schedule.csv` are PLACEHOLDER
+    values synthesised from a smooth Mach × altitude monotone law
+    (K_ij = (i_mach + 1) * eye_pattern + (i_alt * 0.1) * fill). They
+    are NOT the textbook values from Stevens-Lewis Table 6.4 —
+    pulling those requires physical access to the 3rd-edition
+    textbook (the J-GS.6.x follow-up session schedules the
+    substitution).
+
+    This fixture functions as a REGRESSION LOCK today: the test
+    asserts the scheduler reproduces these synthetic anchors bit-
+    exact, so any unintended drift in the bilinear-blend arithmetic
+    surfaces in CI. The CSV layout, header schema, and meta-yaml
+    contract are FROZEN — only the 162 K-matrix values will swap.
+
+  Rule #35 honesty notice (file naming):
+
+    The CSV is named `f16_pitch_axis_schedule.csv` (engineering
+    concept) rather than the user-prompt suggestion
+    `stevens_lewis_f16_pitch.csv` — Rule #35 forbids author surnames
+    in code identifiers including baseline-fixture filenames. The
+    Stevens-Lewis citation lives in this meta.yaml's `source:` field
+    where it belongs as provenance.
+
+  Cross-reference: BASELINE_REGISTRY::lqr_gain_schedule_envelope (source: Stevens-Lewis Ch.6)
+  + APPROXIMATION_REGISTRY::bilinear_gain_interp_lqr (Rule #34 honesty
+  contract for the bilinear blend itself).

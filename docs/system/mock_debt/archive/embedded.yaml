@@ -1,0 +1,3167 @@
+schema_version: 2
+registry_type: mock_debt_shard
+lifecycle: archive
+domain: embedded
+entries:
+- id: actuator-sink-production-missing
+  kind: deferred_feature
+  status: closed
+  closed_in: J-FLIGHT-WIRE.0b (2026-06-07)
+  closed_by: 'embedded/runtime/{include/jihad/runtime/servo_actuator_sink.hpp,
+
+    servo_actuator_sink.cpp} added — ServoActuatorSink translates
+
+    gnc::ActuatorCmd::fin_deflections (Vector4 rad) →
+
+    hal::ServoCommand{angle_rad[4]} → IServo::write(). flight_bindings
+
+    injects board_accessors::primary_servo() (weak symbol — defaults
+
+    to nullptr stub; J-FLIGHT-WIRE.0c.1 wires real PwmDshotDriver
+
+    per board). Apply count + write count + last_cmd diagnostics
+
+    exposed for HIL bench validation. Binary +120 bytes ARM.
+
+    '
+  location: embedded/runtime/actuator_sinks/{pwm_dshot,xqpower_can}_actuator_sink.{hpp,cpp}
+  pattern: 0 production IActuatorSink implementations (all 7 hits are in tests/)
+  owner: Embedded / Firmware maintainer (Phase 0 owner)
+  remove_by_session: J-FLIGHT-WIRE.0b
+  blocker: 'IActuatorSink interface exists at
+
+    embedded/runtime/include/jihad/runtime/actuator_sink.hpp:17-27.
+
+    All 7 implementations are RecordingActuatorSink in
+
+    tests/ (embedded/runtime/tests/* + embedded/rt/freertos/tests/*).
+
+    Without a production sink the allocator''s commands have nowhere
+
+    to go.
+
+    Solution: PWM DSHOT for ESCs + XQPower CAN for HV servos.
+
+    Both must implement IActuatorSink::apply(gnc::ActuatorCmd)
+
+    → IServo::set_target(i, angle) on injected IServo* array.
+
+    Unit tests using MockServo (host-side, no HIL needed).
+
+    '
+  rationale: 'Allocator output has no production receiver in the field. The
+
+    contract is well-defined + tested 7 times in tests/ — but the
+
+    production implementation that translates the allocator''s
+
+    command to a real PWM/CAN frame doesn''t exist. Pairs with
+
+    Phase 0a (FlightTaskBindings) — they unblock each other.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 0 J-FLIGHT-WIRE.0b
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::production-actuator-sink
+  closed_in_session: J-FLIGHT-WIRE.0b
+  closed_date: 2026-06-28
+  closure_note: 'Verified closed 2026-06-28 via code inspection of the
+
+    relevant files (Rule #66/#87/#96 wiring confirmed).
+
+    '
+- id: autothrottle-mach-target-params-pending
+  kind: deferred_feature
+  location: py_glue/m13_py/server/_params_file_writer.py + embedded/runtime/params.hpp
+  pattern: Autothrottle Mach target embedded as constructor default; operator-tuned Mach doesn't reach
+    the board
+  owner: Server + Embedded maintainer
+  status: closed
+  closed_in: J-PIPELINE.E2E.20.1+20.2.AUTOTHROTTLE (2026-06-11)
+  remove_by_session: J-PIPELINE.E2E.20.1+20.2.AUTOTHROTTLE
+  blocker: 'CLOSED: params.bin v3 now carries an `AutothrottleParamsPOD`
+
+    sub-struct with enabled, target_mach, kp, ki, throttle_min,
+
+    throttle_max, and deadband_mach. The lock/burn adapter populates
+
+    that block from LockedGncConfig.autothrottle, and the flight binding
+
+    consumes it when constructing gnc::Autothrottle.
+
+    '
+  rationale: '✅ CLOSED 2026-06-11 in J-PIPELINE.E2E.20.1+20.2.AUTOTHROTTLE.
+
+
+    The previous debt was accurate when autothrottle tuning did not
+
+    have a dedicated board payload. The current pipeline now writes the
+
+    seven-scalar autothrottle block, flight_bindings.cpp maps it through
+
+    autothrottle_config_from_params(), build_flight_bindings() stores a
+
+    live Autothrottle pointer in FlightTaskBindings, and flight_tasks.cpp
+
+    stamps thrust_cmd during the control tick. Host-replay evidence:
+
+    embedded/bench/tests/test_host_replay.cpp::
+
+    AutothrottleTargetMachPerturbationChangesThrottleCommand proves
+
+    target_mach 0.8 -> 0.95 changes the throttle command and an actuator
+
+    observable.
+
+    '
+  added_in: J-BPI.3c.5 (2026-06-08 — Phase 3c closure)
+  dal: B
+  references:
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::gnc-autothrottle
+  - embedded/runtime/include/jihad/runtime/params.hpp::AutothrottleParamsPOD
+  - py_glue/m13_py/server/_params_file_writer.py::autothrottle_params_to_serializable
+  - embedded/firmware/flight_bindings.cpp::autothrottle_config_from_params
+- id: board-driver-coverage-incomplete-micoair-h743
+  kind: deferred_feature
+  location: embedded/boards/micoair-h743/default.bsp + docs/system/BOARD_PAYLOAD_INVENTORY.yaml::board_driver_coverage
+  pattern: 'AUDITED 2026-06-09 by J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT:
+
+    the live `default.bsp` has 19 non-absent slots. The new
+
+    `board_driver_coverage` registry counts 6/19 wired (31.58%):
+
+    BMI270, BMI088, DPS310, IST8310, INA226, and IWDG. GPS, pitot,
+
+    servo/PWM-DShot, pyro shield, telemetry UART, CAN/XQPOWER, raw
+
+    UART, ADC battery sense, BMS, SD logging, GPIO, timer, and
+
+    HIL-confirmed transport details remain partial/pending.
+
+    '
+  owner: Embedded maintainer (MicoAir-H743 owner)
+  status: closed
+  remove_by_session: J-PIPELINE.E2E.DRIVER-COVERAGE-STRICT-DEBT
+  closed_in_session: J-PIPELINE.E2E.DRIVER-COVERAGE-STRICT-DEBT
+  closed_at: 2026-06-09
+  blocker: 'CLOSED 2026-06-09: the misleading `status: production` claim was
+
+    removed from `embedded/boards/micoair-h743/board.yaml`; MicoAir is
+
+    now `status: prototyped` inside JIHAD until BSP coverage reaches
+
+    ≥80% with HIL evidence. CI now runs
+
+    `tools/check_board_driver_instantiation.py --check
+
+    --strict-production-threshold`, so a below-threshold production
+
+    claim cannot re-enter silently.
+
+    '
+  rationale: 'Phase 6 axis-3 inspection (2026-06-08) found 0% coverage. After
+
+    J-PIPELINE.E2E.MICOAIR-SENSOR-BUSES the board has partial sensor
+
+    coverage. The closure here is not a fake driver-completeness
+
+    claim; it removes the production-status overclaim. Future promotion
+
+    back to `production` requires the strict coverage gate to pass.
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  audited_in: J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT (2026-06-09)
+  dal: B
+- id: board-driver-coverage-incomplete-pixhawk-6x
+  kind: deferred_feature
+  location: embedded/boards/pixhawk-6x/default.bsp + docs/system/BOARD_PAYLOAD_INVENTORY.yaml::board_driver_coverage
+  pattern: 'AUDITED 2026-06-09 by J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT:
+
+    the live `default.bsp` has 21 non-absent slots. The new
+
+    `board_driver_coverage` registry counts 4/21 wired (19.05%):
+
+    ICM45686, ICM42688P, BMI088, and IWDG. GPS, baro, mag, pitot,
+
+    servo, pyro shield, power/BMS, telemetry, CAN, raw UART, ADC,
+
+    timer, config FRAM, and SD logging remain partial/pending. The CI
+
+    gate now prevents silent drift; the follow-up strict-debt closure
+
+    demoted the board to `status: prototyped` and made the strict gate
+
+    CI-blocking for any future production claim.
+
+    '
+  owner: Embedded maintainer (pixhawk-6x owner)
+  status: closed
+  remove_by_session: J-PIPELINE.E2E.DRIVER-COVERAGE-STRICT-DEBT
+  closed_in_session: J-PIPELINE.E2E.DRIVER-COVERAGE-STRICT-DEBT
+  closed_at: 2026-06-09
+  blocker: 'CLOSED 2026-06-09: the misleading `status: production` claim was
+
+    removed from `embedded/boards/pixhawk-6x/board.yaml`; Pixhawk is
+
+    now `status: prototyped` inside JIHAD until BSP coverage reaches
+
+    ≥80% with HIL evidence. CI now runs
+
+    `tools/check_board_driver_instantiation.py --check
+
+    --strict-production-threshold`, so a below-threshold production
+
+    claim cannot re-enter silently.
+
+    '
+  rationale: 'Phase 6 axis-3 inspection (2026-06-08) found partial coverage.
+
+    The 2026-06-09 audit replaced the stale estimate with an exact
+
+    registry/gate. The closure here is not a fake driver-completeness
+
+    claim; it removes the production-status overclaim. Future promotion
+
+    back to `production` requires the strict coverage gate to pass.
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  audited_in: J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT (2026-06-09)
+  dal: B
+  references:
+  - docs/audits/phase6/axis-3-driver-coverage.md
+- id: boards-badr3-h753-main-dispatch-missing
+  kind: silent_fallback
+  location: embedded/firmware/main.cpp (badr3 dispatch clause)
+  pattern: 'Closed 2026-06-09: `main.cpp` now has an explicit
+
+    `JIHAD_BOARD_BADR3_H753` dispatch clause that calls
+
+    `jihad::boards::badr3_h753::board_init()`. The new
+
+    `tools/check_board_main_dispatch.py --check` gate asserts a
+
+    dispatch clause for every board manifest, including draft boards.
+
+    '
+  owner: Embedded maintainer (badr3-h753 owner)
+  status: closed
+  remove_by_session: J-PIPELINE.E2E.BADR3-MAIN-DISPATCH
+  closed_in_session: J-PIPELINE.E2E.BADR3-MAIN-DISPATCH
+  closed_at: 2026-06-09
+  blocker: 'Closed by `python3 tools/check_board_main_dispatch.py --check`,
+
+    `tools/tests/test_check_board_main_dispatch.py` (3/3), host
+
+    `ctest -R ''badr3|sensor_buses''` (3/3), and ARM cross-build target
+
+    `jihad_board_badr3_h753`. The standalone firmware link reaches
+
+    the badr3 BSP and then stops on unrelated `flight_bindings.cpp`
+
+    link debt (`LqrController`/`HInfControllerParams` design APIs and
+
+    `HalDriverRegistry`), not on this dispatch clause.
+
+    '
+  rationale: 'Phase 6 axis-2 inspection (2026-06-08) found the missing clause.
+
+    Compound gap with `boards-badr3-h753-sensor-buses-missing`.
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  dal: D
+- id: boards-badr3-h753-sensor-buses-missing
+  kind: deferred_feature
+  location: embedded/boards/badr3-h753/sensor_buses_init.{hpp,cpp}
+  pattern: 'Closed 2026-06-09 for the confirmed Badr3 peripherals in
+
+    `default.bsp`: FM25V05 config FRAM on SPI5, INA228 power monitor
+
+    on I2C1, and BMP388 barometer on I2C2. `board_init()` now uses an
+
+    installed `SensorBusFactory`; `board_init(deps)` remains explicit
+
+    injection and does not auto-wire. The board is still `draft`, so
+
+    unconfirmed IMU/GPS/seeker/servo/telemetry slots remain in the
+
+    wider driver coverage debt.
+
+    '
+  owner: Embedded maintainer (badr3-h753 owner)
+  status: closed
+  remove_by_session: J-PIPELINE.E2E.BADR3-MAIN-DISPATCH
+  closed_in_session: J-PIPELINE.E2E.BADR3-MAIN-DISPATCH
+  closed_at: 2026-06-09
+  blocker: 'Closed by `test_badr3_sensor_buses_wire` (7/7), the existing
+
+    `test_badr3_board_init` + `test_badr3_h753_clock` ctest slice
+
+    (3/3 total), and ARM cross-build of `jihad_board_badr3_h753`.
+
+    Remaining realism gap is not this missing file: HIL evidence and
+
+    the unconfirmed board slots stay tracked by
+
+    `board-driver-coverage-incomplete-badr3-h753`.
+
+    '
+  rationale: 'Phase 6 axis-2 inspection (2026-06-08) confirmed the absence. The
+
+    board.yaml status `draft` (DAL-D) is honest about today''s state;
+
+    this entry tracks the work needed to promote to `bench` after PCB
+
+    fab.
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  dal: D
+- id: boards-micoair-h743-sensor-buses-stub
+  kind: silent_fallback
+  location: embedded/boards/micoair-h743/{board_init.cpp,sensor_buses_init.cpp,stm32_sensor_bus_factory.cpp}
+  pattern: 'CLOSED 2026-06-09: the literal
+
+    `int sensor_buses_init() noexcept { return 0; }` stub was replaced
+
+    by a board-specific sensor-bus implementation. MicoAir now has:
+
+    `sensor_buses_init.{hpp,cpp}` with per-slot report status,
+
+    ARM-only `stm32_sensor_bus_factory.cpp`, SPI2 wiring for BMI270 +
+
+    BMI088 gyro/accel, I2C2 wiring for DPS310 + IST8310, I2C1 wiring
+
+    for INA226 POWER1, and board_init late-bind hooks for the runtime
+
+    dual-IMU voter + baro/mag + brown-out monitor. Host smoke keeps a
+
+    null-factory path; production ARM installs the STM32 factory before
+
+    board_init.
+
+    '
+  owner: Embedded maintainer (MicoAir-H743 owner)
+  status: closed
+  remove_by_session: J-BPI.7.2.BOARD-COVERAGE-MICOAIR-SENSOR-BUSES
+  closed_in_session: J-PIPELINE.E2E.MICOAIR-SENSOR-BUSES
+  closed_at: 2026-06-09
+  blocker: 'Closed by `test_micoair_sensor_buses_wire` (12/12) and
+
+    `test_micoair_boot_integration` (9/9). Remaining realism gaps are
+
+    not this stub: BMI270 config blob provenance is explicit
+
+    (`bmi270-config-blob-missing` if absent), CS GPIO/HIL validation
+
+    remains hardware-gated, and wider BSP slot coverage stays tracked
+
+    by `board-driver-coverage-incomplete-micoair-h743`.
+
+    '
+  rationale: 'Phase 6 axis-2 inspection (2026-06-08) found the stub. Critical
+
+    because `board.yaml::status: production` is consumed by the wizard
+
+    Page 8.1 + the cert pack reviewer — both currently see a green
+
+    production claim that doesn''t match runtime reality. Rule #36
+
+    violation (output provenance) + Rule #38 violation (consistency ≠
+
+    completeness).
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  dal: B
+  references:
+  - docs/audits/phase6/axis-2-board-coverage.md
+  - embedded/boards/pixhawk-6x/sensor_buses_init.cpp (the reference impl)
+- id: burn-authority-validation-pending
+  kind: silent_fallback
+  file: py_glue/m13_py/server/burn.py
+  pattern: '`burn.py::sign_burn` accepts the burn request''s rocket_id +
+
+    board_id + toolchain_id as opaque strings — no
+
+    `_authority_validators.validate_rocket_exists` /
+
+    `validate_board_exists` / `validate_algorithm_exists` calls.
+
+    A burn request can therefore Ed25519-sign against
+
+    `rocket_id="ghost_rocket"` / `board_id="phantom_board"` and
+
+    the build pipeline either fails loudly later OR (worse)
+
+    silently falls back to a default — the exact D-MIS-4 pattern
+
+    that Rule #76 closed on the lock surface.
+
+    '
+  status: closed
+  closed_in_session: J-PIPELINE.RULE76.BURN
+  closed_date: 2026-06-05
+  closure_note: "PIPELINE_INTEGRITY_CLOSURE_PLAN.md REV-1 §B5 closure — added\n`_authority_validators.validate_toolchain_exists`\
+    \ + the\nToolchainNotFoundError + ToolchainShaMismatchError exceptions.\nImplementation reads TOOLCHAIN_ALLOW_LIST.yaml\
+    \ fresh on each\ncall (small file, sign_burn isn't hot path) and matches the\npassed `toolchain_id`\
+    \ + optional `expected_sha256` against\nthe allow-list entry's `binary_sha256` pin. Placeholder\n\
+    hashes ('0'*64 — the skeleton YAML state) skip the SHA check.\n\n8 wire tests in test_authority_toolchain.py\
+    \ all passing\n(missing-allow-list + known/unknown id + SHA match/mismatch +\nplaceholder skip + rule\
+    \ attribute + exception hierarchy).\n\nDEFERRED (folded into a follow-up):\n  * Wiring `validate_toolchain_exists`\
+    \ into the actual\n    `sign_burn` endpoint code path (the validator function\n    is built + tested\
+    \ but the call-site integration into\n    burn.py::post_sign is a separate ~2h session). Tracked\n\
+    \    as new entry `sign-burn-call-site-toolchain-validator`.\n  * `tools/capture_toolchain_fingerprint.py`\
+    \ to populate the\n    allow-list with real SHAs from the build server's\n    installed compiler —\
+    \ currently the skeleton uses '0'*64\n    placeholders. Tracked separately.\n"
+  remove_by_session: J-R7.RULE76.BURN
+  dal: A
+  rationale: "D-MIS-4 closure (J-R7.RULE76.MISSIONS, 2026-06-04) wired the\nauthority validators on `missions.py::lock_mission_selection`\n\
+    — the lock surface is now safe. The burn surface\n(`burn.py::sign_burn`) is the natural next consumer\
+    \ of the\nshared `_authority_validators` module (Rule #23 was the whole\npoint of promoting it from\
+    \ the start: the same validators\nmount on every authority endpoint without copy-paste).\n\nClosing\
+    \ this session:\n  1. Import `_authority_validators` in `burn.py`.\n  2. After the request passes\
+    \ Rule #75 (mission_lock pin)\n     but BEFORE the burn manifest is built, call:\n       - `validate_rocket_exists(req.rocket_id)`\n\
+    \       - `validate_board_exists(req.board_id)`\n       - (algorithms inherit from the locked selection,\
+    \ so\n         they're already Rule #76-validated at lock time;\n         re-checking here is defence\
+    \ in depth)\n  3. Translate each `AuthorityError` to HTTP 422 with the\n     same envelope shape (`message`/`reason`/`rule`/`field`/\n\
+    \     `invalid_value`) as the missions endpoint.\n  4. Add ~6 wire tests mirroring the per-field rejection\n\
+    \     pattern in `test_missions_authority.py`.\n  5. ~4h effort.\n\nUntil closed: an operator who\
+    \ edits the burn request body\ndirectly (bypassing the locked selection) can sign a burn\nagainst\
+    \ a non-existent rocket or board. The build pipeline\ncatches some of these failures, but the catastrophic\
+    \ case\n(silent default fallback) survives.\n"
+  references:
+  - py_glue/m13_py/server/burn.py::sign_burn
+  - py_glue/m13_py/server/_authority_validators.py (shared module)
+  - AGENTS.md Rule
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: burn-chain-pin-pending
+  kind: silent_fallback
+  file: py_glue/m13_py/server/burn.py
+  pattern: 'Burn manifest does not capture the full Rule #75 chain (vehicle + mission + gnc pins). The
+    firmware build can compile under a stale upstream artifact + the signed `burn.signedHash` would still
+    verify against a tampered upstream chain.'
+  status: closed
+  closed_in_session: J-PIPELINE.RULE75.BURN
+  closed_date: 2026-06-05
+  closure_note: "PIPELINE_INTEGRITY_CLOSURE_PLAN.md REV-1 §B4 closure — added the\n5-link dependency_pins\
+    \ block to BOTH BurnManifest (for the\ncertification signature) AND BurnRecord (for verify-chain\n\
+    walking).\n\nImplementation:\n  * BurnRecord.dependency_pins: Optional[Dict[str, str]] —\n    cached\
+    \ at sign_burn time for fast verify-chain lookups.\n  * BurnManifest.dependency_pins: Optional[Dict[str,\
+    \ str]] —\n    enters the signed canonical bytes (Rule #67 + Rule #75).\n  * CHAIN_LINK_NAMES = ('vehicle',\
+    \ 'mission', 'gnc', 'verify',\n    'lock') — canonical walk order (cause→effect).\n  * collect_dependency_pins\
+    \ helper builds the dict from 5\n    source hashes, treating empty strings as None (defensive).\n\
+    \  * verify_burn_chain walks the 5 links + reports per-link:\n    - legacy_no_pin (pre-B4 record)\n\
+    \    - live_record_missing (upstream deleted)\n    - live_record_unsigned (upstream record exists\
+    \ but no sig)\n    - drift (captured ≠ live hash)\n    - valid (captured == live hash)\n  * GET /api/burn/{build_id}/verify-chain\
+    \ endpoint exposes\n    verify_burn_chain to the wizard + future cert_pack.\n  * BurnChainVerification\
+    \ Pydantic response shape:\n    {build_id, valid, first_broken_link, links: [...]}.\n\n15 wire tests\
+    \ in test_burn_chain.py all passing (helper edge\ncases × 4 + schema round-trip × 4 + happy path ×\
+    \ 1 + legacy ×\n1 + unsigned × 1 + drift × 2 + record_missing × 1 +\nrecord_unsigned × 1).\n\nNote:\
+    \ sign_burn itself does NOT yet auto-populate\ndependency_pins from the live records — that wiring\
+    \ happens\nin B5 (J-PIPELINE.RULE76.BURN) which adds the toolchain\nauthority check + integrates with\
+    \ collect_dependency_pins to\npopulate the BurnRecord at sign time.\n"
+  remove_by_session: J-PIPELINE.RULE75.BURN
+  rationale: 'The deepest hop in the certification chain — the actual flight
+
+    binary. Without Rule #75 here, every upstream hop is vacuously
+
+    enforced: burn could pin a stale mission, the operator would
+
+    get a "verified" firmware that compiles against an obsolete
+
+    configuration.
+
+
+    Estimate: ~8h. Requires the `gnc-mission-pin-pending` work to
+
+    land first (need the full chain to be capturable).
+
+    '
+  added_in: J-R7.RULE75.MISSIONS
+  dal: A
+  references:
+  - py_glue/m13_py/server/missions.py::LockManifest (pattern reference for cross-stage pin propagation)
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: cal-k3-writer-missing
+  kind: deferred_feature
+  location: embedded/runtime/cal_flash_writer.cpp + py_glue/m13_py/server/calibration_flash.py
+  pattern: 'Historical gap: before J-BPI.7.5.CAL-K3-WRITER, there was no way
+
+    to push calibration coefficients to the board''s CAL partition
+
+    after flash. Calibration affected only the next sim run through
+
+    RunRequest.calibration_override; the board''s NVM never updated.
+
+    Closed by the K3 writer + /api/calibration/flash path below.
+
+    '
+  owner: Embedded + Server maintainer
+  status: closed
+  closed_in: J-BPI.7.5.CAL-K3-WRITER (2026-06-09)
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  closed_by: 'Added embedded/runtime/cal_flash_writer.{hpp,cpp} with
+
+    write_calibration_record(IFlashWriter&, CalibrationRecord, report):
+
+    bad records and structural signature failures are rejected before
+
+    erase; erase/program/verify failures map to explicit statuses; OK
+
+    requires read-back verify. Added
+
+    py_glue/m13_py/server/calibration_flash.py with
+
+    POST /api/calibration/flash that builds the exact CalibrationRecord
+
+    POD layout, writes CAL through FirmwareUploader.upload_calibration_record,
+
+    and appends a Rule #66 hardware audit row. Added TypeScript API
+
+    client method calibrationApi.flash().
+
+    '
+  blocker: 'Closed for K3 software path. Remaining separate blockers are:
+
+    K5 UI push (`cal-k5-push-ui-missing`). K4 real Ed25519 closed
+
+    later in J-BPI.7.5.CAL-K4-INDEPENDENT-SIG. Physical HIL reboot
+
+    evidence is not claimed by this closure.
+
+    '
+  rationale: 'Phase 6 axis-5 inspection (2026-06-08) — Phase 4 closed K1 + K2
+
+    (partition + boot loader) but K3 (writer) was never started. The
+
+    «closed 2026-06-07 afternoon» Phase 4 claim was honest about
+
+    K1+K2; K3-K5 status was implicit but never confirmed.
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  dal: B
+  references:
+  - docs/audits/phase6/axis-5-calibration-k3-k4-k5.md
+  - embedded/runtime/cal_flash_writer.cpp
+  - py_glue/m13_py/server/calibration_flash.py
+  migration_incomplete_fields:
+  - remove_by_session
+- id: cal-k4-real-ed25519-pending
+  kind: deferred_feature
+  location: embedded/runtime/cal_signature.cpp::verify_signature_with_public_key
+  pattern: '[CLOSED] `verify_signature(record)` now validates the
+
+    CalibrationRecord shape and invokes Ed25519 verification over
+
+    bytes [0..payload_size). Structural K3 signatures no longer pass.
+
+    The public key is generated into
+
+    generated_calibration_public_key.hpp from
+
+    docs/system/keys/calibration_public_ed25519.hex.
+
+    '
+  owner: Embedded + Crypto maintainer
+  status: closed
+  closed_in: J-BPI.7.5.CAL-K4-INDEPENDENT-SIG (2026-06-09)
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  closed_by: 'Added CAL Ed25519 verifier API, host real-verification backend
+
+    via libsodium dlopen, loader/writer fail-closed integration,
+
+    backend signing/verification with independent CAL key env vars,
+
+    tools/generate_calibration_keypair.py, cert-pack public-key
+
+    carriage, and docs/system/CALIBRATION_KEY_GOVERNANCE.md.
+
+    '
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: 'Phase 6 axis-5 inspection (2026-06-08) — Axiom 3b''s STRUCTURAL
+
+    invariant holds (symbol present + distinct from build key), but
+
+    the CRYPTOGRAPHIC invariant does not. K3 must not land before K4
+
+    is real, or every CAL write would be unverifiable.
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  - remove_by_session
+- id: cal-loader-pending
+  kind: deferred_feature
+  status: closed
+  closed_in: J-CAL.K2 (2026-06-07)
+  closed_by: 'embedded/runtime/{include/jihad/runtime/calibration_loader.hpp,
+
+    calibration_loader.cpp} added — defines CalibrationRecord POD
+
+    (magic + schema_version + payload_size + IMU biases + accel
+
+    scale + mag hard/soft iron + baro offset + pitot zero +
+
+    provenance + Ed25519 signature) + load_calibration() reader
+
+    with magic/schema/payload validation. Reads from FLASH via
+
+    memcpy of the linker-provided _cal_section_start address.
+
+    Returns LoadResult discriminator (Uninitialized / MagicMismatch
+
+    / SchemaMismatch / PayloadOversize / SignatureUnverified).
+
+    Per-driver setter wiring (IMU::set_calibration, etc.) =
+
+    J-CAL.K2.1 follow-up. Ed25519 verify closed later in
+
+    J-BPI.7.5.CAL-K4-INDEPENDENT-SIG.
+
+    The loader compiles + links into the ARM firmware; the
+
+    register_flight_tasks call-site wiring lands in K2.1.
+
+    '
+  location: embedded/runtime/calibration_loader.{hpp,cpp}
+  pattern: file does not exist; flight_systems_init.cpp has no calibration loader call
+  owner: Embedded / Firmware maintainer (Phase 4 owner)
+  remove_by_session: J-CAL.K2
+  blocker: 'Loads CAL section at boot, parses CalibrationRecord, validates
+
+    CRC32 + Ed25519 signature, populates IMU/Mag/Baro/Pitot
+
+    driver biases BEFORE EKF starts. Must run BEFORE
+
+    register_flight_tasks (so first nav tick has corrected
+
+    sensors). Refuses arm on missing/invalid CAL (Rule #13
+
+    fail-loud — operator sees «board not calibrated, run
+
+    calibration before arm»).
+
+    '
+  rationale: 'Without K2 loading CAL before EKF starts, the filter runs
+
+    with gyro bias = 0, accel scale = 1, mag = ideal. On a real
+
+    chip gyro bias can be 0.5 °/s and the filter diverges within
+
+    seconds. K2 depends on K1 (partition exists) + the
+
+    orchestrator''s CalibrationRecord schema (already defined).
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 4 J-CAL.K2
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::cal-loader-boot-path
+  closed_in_session: J-CAL.K2
+  closed_date: 2026-06-28
+  closure_note: 'Verified closed 2026-06-28 via code inspection of the
+
+    relevant files (Rule #66/#87/#96 wiring confirmed).
+
+    '
+- id: cal-partition-pending
+  kind: deferred_feature
+  status: closed
+  closed_in: J-CAL.K1 (2026-06-07) + J-BPI.3a.2 (2026-06-07) wider sweep
+  closed_by: 'J-CAL.K1 (2026-06-07): pixhawk-6x linker.ld — FLASH trimmed from
+
+    1920K to 1792K; new CAL_SECTION (rw) at 0x081E0000 LENGTH 128K
+
+    (sector 15 of bank 2 — STM32H753II RM0433 §4.3.2). The
+
+    .cal_section is NOLOAD so the firmware.bin doesn''t contain CAL
+
+    bytes (written separately by cal_flash_writer in K3). Symbols
+
+    exported: _cal_section_start, _cal_section_end, _cal_section_size.
+
+
+    J-BPI.3a.2 (2026-06-07) WIDER SWEEP: pattern extended to all 3
+
+    ARM boards (pixhawk-6x + micoair-h743 + badr3-h753). Same
+
+    addresses + symbols across all 3 (since they share STM32H7
+
+    silicon). FLASH further trimmed to 896K on pixhawk-6x/micoair
+
+    (1024K on badr3 which has no PX4 bootloader); 7 NEW partitions
+
+    land between FLASH and CAL (MISSION + PARAMS + GAIN_TABLE +
+
+    CATALOG + CHAIN + RESERVED_{1,2}). Layout per
+
+    docs/system/FLASH_PARTITION_LAYOUT.md. Verified via
+
+    arm-none-eabi-nm on build/firmware/pixhawk-6x/jihad_firmware.elf:
+
+    `_cal_section_start = 0x081e0000` + 7 new symbols at sectors
+
+    0-6 bank 2.
+
+    '
+  location: embedded/boards/{badr3-h753,micoair-h743,pixhawk-6x}/linker.ld
+  pattern: no `_cal_section_start` symbol in any of 3 linker scripts
+  owner: Embedded / Firmware maintainer (Phase 4 owner)
+  remove_by_session: J-CAL.K1
+  blocker: '4 KB sector reservation in linker scripts for all 3 active
+
+    boards (page-aligned for STM32H7/F4 erase granularity). The
+
+    calibration_orchestrator already exists (Phase 8 closure
+
+    2026-05-07) but has no destination to write to. Without K1,
+
+    K2-K5 have no substrate.
+
+    '
+  rationale: 'CAL FLASH partition reservation. Founded by Axiom 3b §1.4
+
+    (writable post-flash sensor calibration, separate signing
+
+    authority from build key). Per BOARD_PAYLOAD_INVENTORY.yaml::
+
+    cal-partition-linker, this is the first link in the Phase 4
+
+    ladder — every other K depends on it landing first.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §2.9 + §5 Phase 4
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::cal-partition-linker
+  - embedded/runtime/include/jihad/runtime/calibration_orchestrator.hpp (pre-existing)
+  closed_in_session: J-CAL.K1
+  closed_date: 2026-06-28
+  closure_note: 'Verified closed 2026-06-28 via code inspection of the
+
+    relevant files (Rule #66/#87/#96 wiring confirmed).
+
+    '
+- id: cal-signature-pending
+  kind: deferred_feature
+  status: closed
+  closed_in: J-BPI.7.5.CAL-K4-INDEPENDENT-SIG (2026-06-09)
+  closed_by: 'K4 replaced the structural CAL signature scaffold with a real
+
+    Ed25519 verification path. embedded/runtime/cal_signature.cpp
+
+    verifies CalibrationRecord bytes [0..payload_size) through the
+
+    default verifier (libsodium dlopen host proof; fail-closed when
+
+    unavailable) or through an injected BSP/test verifier. The
+
+    calibration public key is generated into
+
+    generated_calibration_public_key.hpp and tracked in
+
+    docs/system/keys/calibration_public_ed25519.hex. The backend
+
+    signs or verifies CAL records before flashing, and cert packs
+
+    carry the CAL public key/fingerprint.
+
+    '
+  location: embedded/runtime/cal_signature.{hpp,cpp}
+  pattern: '[CLOSED] real Ed25519 sign/verify for CalibrationRecord + calibration keypair provisioning
+    exists'
+  owner: Embedded + Build pipeline maintainer (Phase 4 owner)
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: 'The CAL section MUST have separate signing authority from the
+
+    build key (Axiom 3b §1.4). Otherwise re-calibrating a board
+
+    would invalidate the signed_bundle''s hash, breaking the
+
+    certification chain on every recalibration cycle. K4 is the
+
+    structural enforcement of Axiom 3 (2 categories of persistent
+
+    state, 2 keys).
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 4 J-CAL.K4 + §7 Decision 3
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::cal-independent-signature
+  migration_incomplete_fields:
+  - blocker
+  - remove_by_session
+- id: cal-writer-pending
+  kind: deferred_feature
+  status: closed
+  closed_in: J-BPI.7.5.CAL-K3-WRITER (2026-06-09)
+  closed_by: 'K3 now has embedded/runtime/cal_flash_writer.{hpp,cpp}: validates a
+
+    CalibrationRecord, verifies the CAL signature gate, then
+
+    calls IFlashWriter erase_partition + program + verify and returns OK
+
+    only after read-back verification. The server side has
+
+    POST /api/calibration/flash plus FirmwareUploader.upload_calibration_record
+
+    targeting CAL @ 0x081E0000 with per-write audit. Host tests cover
+
+    success + invalid record + signature failure + erase/program/verify
+
+    failure mapping.
+
+    '
+  location: embedded/runtime/cal_flash_writer.{hpp,cpp} + py_glue/m13_py/server/calibration_flash.py
+  pattern: closed — CAL writer and backend flash endpoint exist
+  owner: Embedded / Firmware maintainer (Phase 4 owner)
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'Closed for software path. K4 real cryptographic Ed25519 closed
+
+    later in J-BPI.7.5.CAL-K4-INDEPENDENT-SIG. The operator
+
+    review-before-push UI remains MOCK_DEBT::cal-k5-push-ui-missing.
+
+    HIL endurance promotion is evidence work, not this missing-file debt.
+
+    '
+  rationale: 'The orchestrator was closed Phase 8 (2026-05-07) but its
+
+    persistence pin is unwired. Without K3 the orchestrator''s
+
+    results vaporise on power-cycle and operator must re-calibrate
+
+    every boot — operationally impossible for a missile that must
+
+    arm without lab connection.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 4 J-CAL.K3
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::cal-flash-writer-backend
+  - core_cpp/src/calibration/{gyro_bias,accel_sixpos,mag_ellipsoid,pitot_zero}.cpp
+  migration_incomplete_fields:
+  - remove_by_session
+- id: catalog-bin-signature-stub-pending
+  kind: deferred_feature
+  location: embedded/runtime/catalog_loader.cpp::verify_catalog_signature
+  pattern: CLOSED — real Ed25519 verification on both host (libsodium-dlopen) and ARM (monocypher).
+  owner: Server + Embedded maintainer (Phase 3e.5 owner)
+  status: closed
+  remove_by_session: J-BPI.3e.5-ARM
+  closed_in: J-BPI.3e.5-ARM (2026-06-29 — monocypher vendored for ARM)
+  blocker: 'CLOSED. HOST verification landed in J-BPI.3e.5 (2026-06-19) via
+
+    libsodium-dlopen. ARM verification landed in J-BPI.3e.5-ARM
+
+    (2026-06-29) via vendored monocypher 4.x. See
+
+    mission-file-signature-stub-pending for the shared closure narrative.
+
+    17/17 catalog loader tests pass, 0 regressions.
+
+    '
+  rationale: 'Without real signature verification, a tampered catalog.bin
+
+    with a recomputed CRC32 would boot successfully. The catalog
+
+    is particularly sensitive because the operator uses its
+
+    root_sha256 to confirm offline which vehicle identity was
+
+    sealed — a forged catalog would lie about that authority chain.
+
+    Now closed: the ARM board verifies with monocypher.
+
+    '
+  added_in: J-BPI.3d.2 (2026-06-08 — Phase 3d closure)
+  updated_in: J-BPI.3e.5-ARM (2026-06-29 — ARM backend closed)
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3e.5
+  - embedded/runtime/catalog_loader.hpp::verify_catalog_signature
+  - embedded/runtime/monocypher_verifier.cpp
+- id: catalog-file-contents-on-board-pending
+  kind: deferred_feature
+  location: embedded/runtime/catalog_loader.cpp + compression library (deferred)
+  pattern: catalog.bin carries manifest only (paths + SHA-256 + sizes); the actual file contents (~300
+    KB) don't reach the board
+  owner: Embedded + Hardware maintainer (Phase 3g owner)
+  status: closed
+  remove_by_session: J-BPI.5.6.WONTFIX
+  closed_in: J-BPI.5.6.WONTFIX (2026-06-08 — architectural decision after user-led inspection)
+  blocker: "[CLOSED — architectural decision, NOT implemented]\n\nPhase 3d founding scope shipped the\
+    \ catalog MANIFEST (3432 B\nPOD) — enough for cert chain integrity (Rule #67/#68).\nShipping the CONTENTS\
+    \ (rocket_properties.yaml + aero CSVs +\nthrust_curve.csv ~300 KB compressed → ~100 KB) was originally\n\
+    planned as J-BPI.5.6 / J-BPI.3g.4. The 2026-06-08 user-led\ninspection (post Phase 3g closure) escalated\
+    \ to deep\narchitectural review and concluded:\n\nTHE FLIGHT BINARY DOES NOT CONSUME AERO/PROPULSION\
+    \ DATA.\n\nThe board's flight tick chain is:\n  nav_step (1 kHz):   IMU → SimSnapshot → NavigationBackend\n\
+    \                                    → NavStateSnapshot\n  control_step (250 Hz): NavStateSnapshot\
+    \ → Guidance\n                        → Autopilot → Allocator → IActuatorSink\n\nZero call site references\
+    \ AerodynamicsModel or PropulsionModel\non the board (confirmed via grep — only TODO comments in\n\
+    flight_bindings.hpp reference these classes). Aero/propulsion\nmodels live exclusively in core_cpp/src/sim/\
+    \ — the SIMULATOR,\nwhich runs host-side (server / dev laptop / HIL bench host),\nNEVER on the flight\
+    \ binary.\n\nThe physics on the board IS the real rocket. The IMU measures\nthe actual aero+propulsion\
+    \ response. There is no need to ship\nprecomputed tables for what the rocket itself produces.\n\n\
+    Shipping ~100 KB of aero data to FLASH with zero on-board\nconsumer would be a Rule #99 violation\
+    \ (declared field with\nzero output influence — silent backdoor by definition).\n"
+  rationale: "[Architectural decision: aero stays server-side.]\n\nWhy the manifest alone is sufficient:\n\
+    \  * Rule #67 cross-stage provenance — the catalog snapshot\n    captures every file's SHA-256 in\
+    \ the signed manifest,\n    re-verifiable from any host with manifest + filesystem.\n  * Rule #68\
+    \ source-of-truth integrity — the runtime catalog\n    integrity gate (Phase 3e closure) re-checks\
+    \ the manifest\n    at flight_systems_init time on the BOARD'S own NVM copy.\n  * Rule #87 chain integrity\
+    \ — the 6-link chain verification\n    binds the catalog_sha to the burn manifest cryptographically.\n\
+    \  * The cert pack reviewer can offline-verify «this binary\n    was built against THAT catalog» from\
+    \ the manifest alone\n    without needing the contents on the board.\n\nWhat the contents would be\
+    \ needed for, but isn't true today:\n  * On-board HIL self-test (the board running the Simulator\n\
+    \    on itself before launch) — use case nobody needs; HIL is\n    host-side per Rule #5 ladder rung\
+    \ 2.\n  * On-board MPC / NMPC plant model — no on-board MPC exists;\n    premature wire would be Rule\
+    \ #99 violation.\n  * On-board trajectory replanning — no on-board replanner\n    exists; same premature\
+    \ concern.\n\nIf any of those use cases materialise in the future, a NEW\nMOCK_DEBT entry will be\
+    \ opened paired with the concrete\nconsumer (Rule #1 backend-first: no payload without consumer,\n\
+    Rule #16 + Rule #99 forward+behavioral guarantee, Rule #98\ncatalog field reach + dispatch registry).\n\
+    \nThe duplicate MOCK_DEBT entry that framed this as a\n«catastrophic operational impact» (catalog-manifest-only-no-contents)\n\
+    is similarly closed as an architectural decision in this same\nsession — its «every vehicle flies\
+    \ as defaults rocket» framing\nwas incorrect because no on-board class consumes aero/propulsion\n\
+    data in the first place.\n\nNote: `chain-cross-reference-baked-hash-pending` is UNRELATED to\nthis\
+    \ WONTFIX and remains OPEN (Phase 3e.5) — it's about chain.bin\npins matching the actual baked artifact\
+    \ bytes (mission.bin,\ngain_table.bin, catalog.bin), which is essential for Rule #87\nPipeline E2E\
+    \ Chain Integrity to be complete on the board side.\n"
+  added_in: J-BPI.3d.2 (2026-06-08 — Phase 3d closure deferred-scope)
+  dal: B
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 5.6 (now marked WONTFIX)
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::catalog-snapshot-on-board
+  - 'AGENTS.md Rule #1 + Rule #16 + Rule #99 (no payload without consumer)'
+- id: catalog-manifest-only-no-contents
+  kind: deferred_feature
+  location: embedded/runtime/include/jihad/runtime/catalog.hpp
+  pattern: 'CatalogManifest POD (3432 bytes) carries only catalog_id +
+
+    root_sha256 + per-file path/SHA-256/size. Aero CSVs, thrust
+
+    curves, mass properties, stages config, propulsion kind — NONE
+
+    reach the board.
+
+    '
+  owner: Embedded firmware maintainer
+  status: closed
+  remove_by_session: J-BPI.5.6.WONTFIX
+  closed_in: J-BPI.5.6.WONTFIX (2026-06-08 — architectural decision)
+  blocker: '[CLOSED — architectural decision: aero stays server-side]
+
+    See MOCK_DEBT::catalog-file-contents-on-board-pending for the
+
+    full rationale. The «catastrophic operational impact» framing
+
+    in the original entry was incorrect: the board does NOT use
+
+    AerodynamicsModel or PropulsionModel in its flight tick (the
+
+    tick chain is IMU → NavigationBackend → Guidance → Autopilot
+
+    → Allocator — no aero, no propulsion classes referenced).
+
+    The board does not «fly as defaults rocket» — the rocket
+
+    itself produces the aero forces; the IMU measures them; the
+
+    autopilot responds. The aero tables live in the SIMULATOR
+
+    (server-side), not the flight binary.
+
+    '
+  rationale: '[Architectural decision — see catalog-file-contents-on-board-pending
+
+    for the full reasoning.] The flight binary doesn''t consume aero/
+
+    propulsion data. Shipping ~100 KB of CSVs to FLASH with zero
+
+    on-board consumer = Rule #99 violation (declared field with
+
+    zero output influence). No future use case requires it until
+
+    on-board MPC / on-board HIL self-test exists, neither of
+
+    which is on any plan today.
+
+    '
+  added_in: J-BPI.5.0 (2026-06-08)
+  dal: A
+- id: catalog-on-board-pending
+  kind: deferred_feature
+  location: py_glue/m13_py/server/_catalog_file_writer.py + embedded/runtime/catalog_loader.{hpp,cpp}
+  pattern: no catalog.bin generator on server; no embedded reader; board has no concept of vehicle identity
+    beyond a string
+  owner: Server + Embedded maintainer (Phase 3 owner)
+  status: closed
+  remove_by_session: J-BPI.3d.2
+  closed_by: "Closed J-BPI.3d.1-4 (Phase 3d). Founding scope = manifest only\n(paths + SHA-256 + size\
+    \ + root_sha256), 3516 B blob. End-to-\nend path now:\n  * py_glue/m13_py/server/_catalog_file_writer.py\
+    \ (~280 LOC):\n    serializes CatalogSnapshot into JCAT-magic blob (16 B\n    header + 3432 B POD\
+    \ manifest + 4 B CRC32 + 64 B Ed25519\n    stub). The POD layout mirrors C++ exactly:\n    `assert\
+    \ _MANIFEST_PREFIX_STRUCT.size + 32 * 104 == 3432`\n    guarantees byte-for-byte parity (Rule #14).\
+    \ 22 tests\n    (format + round-trip + field overflows + signature).\n  * embedded/runtime/include/jihad/runtime/catalog.hpp:\n\
+    \    CatalogManifest POD (3432 B) + CatalogFileEntry (104 B) +\n    `static_assert(sizeof + std::is_trivially_copyable_v\
+    \ +\n    standard_layout)`. kCatalogMaxFiles = 32 (typical catalog\n    is 12 files; 3× headroom).\n\
+    \  * embedded/runtime/catalog_loader.cpp (~290 LOC): binary\n    parser + IEEE 802.3 CRC32 + Ed25519\
+    \ signature stub\n    (accepts null public_key or zero-filled; rejects anything\n    else loudly until\
+    \ Phase 3e) + semantic envelope\n    (file_count <= 32 + NUL-terminated catalog_id + per-file\n  \
+    \  path validation). 17 tests on host + Python→C++ cross-\n    language probe round-trips byte-exact\
+    \ (Qabthah1, 3 files).\n  * py_glue/m13_py/server/burn.py::_build_catalog_payload\n    (~80 LOC):\
+    \ reads vehicle_id from MissionRecord, runs\n    _provenance.build_catalog_snapshot, serializes via\n\
+    \    serialize_catalog (Rule #13 fail-loud on missing catalog\n    folder or oversize fields). 5 burn-integration\
+    \ tests.\n  * py_glue/m13_py/server/firmware_upload.py: extended with\n    catalog_payload parameter\
+    \ + _CATALOG_FLASH_ADDR =\n    \"0x08160000\" + _upload_section helper now handles 4\n    partitions\
+    \ (mission + params + gain_table + catalog). 5\n    upload-pipeline tests + PX4 rejection test.\n\
+    \  * embedded/runtime/flight_systems_init.cpp: SystemsBootStatus\n    gains CatalogLoadFailed (status\
+    \ code 7) + 2 new input flags\n    (catalog_from_flash + catalog_public_key) + output section\n  \
+    \  (catalog + catalog_loaded + catalog_report). Phase 3d\n    founding semantics: soft warning on\
+    \ missing/corrupt\n    manifest (Phase 3e wider sweep promotes to hard gate). 3\n    new boot-orchestrator\
+    \ integration tests.\nAggregate: 22 + 17 + 5 + 5 + 3 = 52 new tests passing.\nARM firmware builds\
+    \ cleanly at 269 KB (was 267 KB pre-3d —\n+2 KB for catalog_loader.cpp). 113/113 Python tests + 107/107\n\
+    host C++ tests green. The «file contents on board» follow-up\ntracked separately as catalog-file-contents-on-board-pending\n\
+    (→ J-BPI.3g.4 hardware bench).\n"
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3d
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::catalog-snapshot-on-board
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: chain-bin-ed25519-real-arm-pending
+  kind: deferred_feature
+  location: embedded/runtime/chain_loader.cpp::verify_chain_signatures + embedded/runtime/{mission,params,catalog}_loader.cpp::verify_*_signature
+  pattern: CLOSED — ARM constant-time Ed25519 backend via vendored monocypher 4.x. Both host (libsodium-dlopen)
+    and ARM (monocypher) verification are real.
+  owner: Embedded crypto maintainer (Phase 3e.5 owner)
+  status: closed
+  remove_by_session: J-BPI.3e.5-ARM
+  closed_in: J-BPI.3e.5-ARM (2026-06-29 — monocypher vendored for ARM)
+  blocker: "CLOSED. This umbrella entry tracked all 4 signature surfaces\n(mission / params / catalog\
+    \ / chain per-link + outer).\n\nHOST SIDE closed in J-BPI.3e.5 (2026-06-19) via libsodium-dlopen.\n\
+    ARM SIDE closed in J-BPI.3e.5-ARM (2026-06-29) via vendored\nmonocypher 4.x (BSD-2 / CC0, ~2000 LOC,\
+    \ portable C99):\n\n  * Vendored sources: embedded/_deps/monocypher/{monocypher.c,\n    monocypher-ed25519.c,\
+    \ monocypher.h, monocypher-ed25519.h}\n  * Verifier: embedded/runtime/monocypher_verifier.cpp implements\n\
+    \    IPayloadEd25519Verifier using crypto_ed25519_check() (RFC 8032,\n    constant-time, no heap,\
+    \ no recursion, no exceptions —\n    Rule #26 / AV Rule 206/119/208 compliant).\n  * Selection: payload_signature.cpp\
+    \ uses #if defined(__ARM_ARCH)\n    to select MonocypherVerifier on ARM, DynamicLibsodiumVerifier\n\
+    \    on host. No loader changes needed — all 4 loaders call\n    default_payload_verifier() which\
+    \ returns the right backend.\n  * Cross-library compatibility PROVEN: signatures produced by\n   \
+    \ libsodium (crypto_sign_detached) verify correctly with\n    monocypher (crypto_ed25519_check) —\
+    \ test_payload_signature.cpp\n    ::MonocypherVerifier.CrossCompatWithLibsodiumSignature.\n  * 11/11\
+    \ payload signature tests + 153/153 loader tests pass,\n    0 regressions.\n\nThe 3 sibling entries\
+    \ (mission / params / catalog) are closed\nsimultaneously in this session.\n\nNOTE: constant-time\
+    \ timing guarantees on real STM32H7 silicon\nstill need HIL bench validation (Rule #5 rung 3). The\
+    \ monocypher\ncode is audited + portable, but pipeline + cache timing on the\nspecific Cortex-M7 core\
+    \ should be measured before DAL-A sign-off.\nThis is tracked by Rule #95 physical_validation_level\
+    \ promotion\n(catalog_only → hil_bench_tested) — NOT a MOCK_DEBT entry.\n"
+  rationale: 'Without real Ed25519 verification, an attacker who can write
+
+    to FLASH (DFU access, JTAG, etc.) could replace any of the
+
+    4 partitions with a tampered blob + recomputed CRC32 — the
+
+    board would boot the tampered payload. Now closed: the ARM
+
+    board verifies all 4 payloads with monocypher.
+
+    '
+  added_in: J-BPI.3e.3 (2026-06-08 — Phase 3e founding)
+  updated_in: J-BPI.3e.5-ARM (2026-06-29 — ARM backend closed)
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3e.5
+  - embedded/runtime/chain_loader.hpp::verify_chain_signatures
+  - embedded/runtime/monocypher_verifier.cpp
+  - embedded/runtime/include/jihad/runtime/monocypher_verifier.hpp
+  - embedded/_deps/monocypher/monocypher-ed25519.h
+- id: chain-cross-reference-baked-hash-pending
+  kind: deferred_feature
+  location: embedded/runtime/flight_systems_init.cpp::Step 6 (chain cross-reference)
+  pattern: chain cross-reference computed + published but does NOT yet block arming on mismatch
+  owner: Server + Embedded maintainer (Phase 3e.5 owner)
+  status: closed
+  remove_by_session: J-BPI.3e.5
+  closed_in: J-BPI.3e.5 (2026-06-19 — schema v2 baked_sha256, hard arm-block)
+  closed_by: '[CLOSED — the 5-step fix below is implemented + tested end-to-end.]
+
+
+    Wire format bumped to schema v2 (ChainLinkEntry 128→160 B,
+
+    ChainManifest 776→968 B, chain.bin 860→1052 B) with a new
+
+    `baked_sha256[32]` per link — the SHA-256 over the BAKED
+
+    partition''s POD PAYLOAD region (buffer[16 : 16+payload_size]),
+
+    a digest both server (`_chain_file_writer` / `burn._build_chain_
+
+    payload` via `_payload_region_sha256`) and board (mission/catalog
+
+    `parse_and_validate` → load-report `baked_sha256`) compute over
+
+    byte-identical bytes (immune to FLASH-sector padding + the
+
+    per-loader signature trailer — proven by a Python-writes /
+
+    C++-host-loader-reads parity check).
+
+
+    Partition → link mapping: mission.bin → "mission", catalog.bin →
+
+    "vehicle" (params.bin stays covered via the lock link''s GncConfig
+
+    hash). `cross_reference_chain` now compares `baked_sha256` (NOT
+
+    the manifest-envelope `pin_sha256`), skips all-zero baked slots,
+
+    and flight_systems_init Step 6 PROMOTES any mismatch to a HARD
+
+    `SystemsBootStatus::ChainLoadFailed` (refuse-to-arm) — the chain
+
+    LOAD stays soft (absent chain = backward compat) but a present
+
+    chain whose sealed digest ≠ on-flash payload aborts the boot.
+
+
+    SCOPE NOTE (honest, Rule #38): gain_table.bin baked-hash xref is
+
+    DEFERRED — its core binary format (JGTB / JTLS three-loop / JTLQ
+
+    q-normalised) lacks the uniform 16-byte JIHAD header, so a
+
+    parity-safe payload-region digest needs a format extension. It is
+
+    tuning data (not target/arming data); the "gnc" link''s baked slot
+
+    stays zero + the gain_table probe is wired-but-skipped. Tracked as
+
+    a clean follow-up; the mission + vehicle-catalog hard gates (the
+
+    integrity-critical partitions) ARE enforced.
+
+
+    Tests: test_chain_loader (24, incl. baked-vs-pin + zero-skip),
+
+    test_flight_systems_init (27, incl. ChainCrossReferenceHardFails
+
+    OnMissionTamper + PassesWhenMissionMatches), embedded ctest
+
+    110/110; test_chain_file_writer (26) + test_burn_chain_payload
+
+    (12, incl. payload-region-not-whole-file).
+
+    '
+  blocker: "[HISTORICAL — retained for provenance; see closed_by above.]\n\nPhase 3e founding wires the\
+    \ cross-reference call\n(`cross_reference_chain(out->chain, mission_sha256,\ncatalog_sha256, gain_table_sha256)`)\
+    \ in\nflight_systems_init Step 6, BUT today it's invoked with\nALL THREE probe pointers as nullptr\
+    \ because:\n\n(a) The chain pins (BurnManifest.dependency_pins) the\n    wizard built during sign\
+    \ are over SERVER MANIFEST\n    ENVELOPES (e.g. VehicleRecord.signed_hash is over the\n    envelope\
+    \ schema, not over the baked mission.bin bytes\n    that get flashed). Comparing chain.bin's mission\
+    \ pin\n    against sha256(on-flash mission.bin) would always\n    mismatch — they're different inputs\
+    \ to SHA-256.\n\n(b) Even when (a) is fixed, the on-flash mission.bin's\n    SHA-256 needs to be computed\
+    \ at boot. The mission\n    loader already has the buffer in memory after parse;\n    plumb a SHA-256\
+    \ helper (could reuse the bootloader's\n    sha256.cpp) + return the digest from parse_and_validate.\n\
+    \nTHE FIX (Phase 3e.5, paired with the libsodium work):\n  1. Server side: extend the wizard's sign-time\
+    \ pin\n     computation to ALSO emit a `baked_sha256` field per\n     dependency (the SHA-256 of the\
+    \ BAKED bytes — mission.bin,\n     gain_table.bin, catalog.bin — that the BurnManifest\n     generates).\
+    \ Land alongside the existing server-side\n     manifest envelope hash.\n  2. Add `baked_sha256` to\
+    \ the chain.bin per-link entry\n     (would require a schema_version bump 1 → 2 +\n     coordinated\
+    \ server + on-board release).\n  3. Embedded side: each loader (mission/catalog/gain_table)\n    \
+    \ computes SHA-256 over the parsed payload bytes during\n     `parse_and_validate` + publishes the\
+    \ digest in its\n     load report.\n  4. flight_systems_init wires the digests into the\n     cross_reference\
+    \ call.\n  5. PROMOTE: a mismatch becomes a HARD failure\n     (SystemsBootStatus::ChainLoadFailed)\
+    \ that\n     register_flight_tasks refuses to start the scheduler on.\n\nPhase 3e founding intentionally\
+    \ landed the cross-reference\nmachinery FIRST so this follow-up only needs to plumb the\nhash digests\
+    \ + flip the soft/hard switch.\n"
+  rationale: 'Once the chain.bin signatures are real (chain-bin-ed25519-
+
+    real-arm-pending) AND the pins are over baked bytes (this
+
+    entry), the boot path provably refuses to arm a board where
+
+    ANY partition was swapped behind the chain''s back — that''s
+
+    the Rule #87 Pipeline E2E Chain Integrity gate extended
+
+    from the server (verify-full-chain endpoint) to the board.
+
+    Without this, the chain.bin tells the operator WHAT was
+
+    sealed but cannot prove that what''s on flash MATCHES.
+
+    '
+  added_in: J-BPI.3e.3 (2026-06-08 — Phase 3e founding)
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3e.5
+  - embedded/runtime/chain_loader.hpp::cross_reference_chain
+  - docs/system/MOCK_DEBT.yaml::chain-bin-ed25519-real-arm-pending
+- id: chain-manifest-on-board-pending
+  kind: deferred_feature
+  location: py_glue/m13_py/server/_chain_bin_writer.py + embedded/runtime/chain_loader.{hpp,cpp}
+  pattern: no chain.bin generator on server; no embedded chain_loader; firmware has no concept of 6-pin
+    chain
+  owner: Server + Embedded maintainer (Phase 3 owner)
+  status: closed
+  remove_by_session: J-BPI.3e.3
+  closed_in: J-BPI.3e.5 (2026-06-19 — board now independently re-verifies the chain at boot + refuses
+    to arm)
+  closed_by: "[CLOSED — the full 3e.1–3e.4 closure ladder is implemented.]\n\n3e.1 chain.bin format —\
+    \ `embedded/runtime/include/jihad/runtime/\n     chain.hpp` (schema v2).\n3e.2 server generator —\
+    \ `_chain_file_writer.serialize_chain` +\n     `burn._build_chain_payload` (from BurnRecord.dependency_pins).\n\
+    3e.3 embedded loader + cross-reference — `chain_loader.cpp`\n     (real Ed25519 via payload_signature)\
+    \ + `cross_reference_chain`\n     over the BAKED payload digests.\n3e.4 refuse-to-arm — `flight_systems_init`\
+    \ Step 6 promotes a chain\n     baked-hash mismatch to a HARD `SystemsBootStatus::Chain\n     LoadFailed`.\n\
+    \nThe last-mile piece (board PROVES on-flash partitions match the\nsealed chain, not just that a chain\
+    \ exists) is the baked_sha256\nwork tracked + closed under\n[[chain-cross-reference-baked-hash-pending]]\
+    \ in the same session.\nThe firmware now gets a copy of the pins (chain.bin on CHAIN_SEC)\nand re-verifies\
+    \ independently of the server — Rule #87 extended\nfrom the verify-full-chain endpoint to the board,\
+    \ Rule #96\npayload-delivery satisfied.\n"
+  blocker: "[HISTORICAL — retained for provenance; see closed_by above.]\n\nPlan §5 Phase 3e: 6 × (32-byte\
+    \ pin + 64-byte Ed25519 sig)\n+ magic + version + CRC32 = ~0.5 KB.\nClosure ladder (4 sub-sessions):\n\
+    \  3e.1 — Define chain.bin format\n  3e.2 — Server chain.bin generator (extract from\n        BurnManifest.dependency_pins)\n\
+    \  3e.3 — embedded/runtime/chain_loader.cpp + cross-reference\n        mission/catalog/gain_table\
+    \ hashes at boot\n  3e.4 — Extend firmware_upload.py + update\n        flight_systems_init.cpp to\
+    \ refuse arm if chain broken\n"
+  rationale: 'Per Rule #87 extended to board side. Today the server''s
+
+    _chain_integrity.verify_full_chain walks 6 links (vehicle →
+
+    mission → gnc → verify → lock → burn) server-side. The
+
+    firmware does not get a copy of the pins, cannot re-verify
+
+    independently. Phase 3e + the Rule #96 firmware-boot-time
+
+    check (in main.cpp post-Phase 3) close this.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - 'BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3e + Rule #87'
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::chain-manifest-6-pins
+- id: comms-can-bus-drop-callsite-wiring-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/comms_faults/can_bus_
+
+    drop_fault_injector.hpp + the wider sweep across embedded/drivers/
+
+    (every CAN-routed sensor read + actuator command) +
+
+    core_cpp/src/bridge/ (FDCAN bus arbitration).
+
+    '
+  pattern: 'Today: CommsFaultManager.is_can_bus_down(t) returns true during
+
+    the window, but no CAN-routed callsite gates on this flag yet.
+
+    Target: every CAN-routed sensor read + actuator command in
+
+    embedded/drivers/ + core_cpp/src/bridge/ checks the flag and
+
+    drops the frame when the bus is marked down (mirroring real
+
+    bus arbitration loss). The HONEST SCOPE note in the
+
+    _FaultCanBusDrop docstring surfaces this gap to the operator
+
+    (Rule #36).
+
+    '
+  owner: J-FAULT.7 follow-up
+  status: closed
+  closed_in_session: J-FAULT.7.1.WIDER-SWEEP
+  closed_date: 2026-06-29
+  closure_note: "Closed 2026-06-29 — CAN bus drop flag is now wired into the\nsimulator callsites. Changes:\n\
+    \  1. SimSnapshot::fault_can_bus_down (simulator.hpp) — new flag\n     field, populated each tick\
+    \ from\n     CommsFaultManager::is_can_bus_down(t).\n  2. Simulator::can_bus_down_active_ — refreshed\
+    \ at the start of\n     step() alongside fcs_brownout_active_; gated in\n     resolve_fin_command()\
+    \ → returns zeros when CAN bus is down\n     (actuator commands can't reach fins over a downed bus).\n\
+    \  3. navigation.cpp::gps_fault_suppress + mag_fault_suppress —\n     now also suppress GPS + Mag\
+    \ readings when CAN bus is down\n     (both sensors are CAN-routed on STM32H7 flight controllers).\n\
+    \  4. truth_navigation.cpp — same CAN bus down gate added to the\n     GPS freeze branch.\n  5. ClosedLoopState::fault_can_bus_down\
+    \ (navigation.hpp) —\n     forwarded from SimSnapshot via closed_loop_runner.hpp.\n  6. clear_comms_fault_config\
+    \ + clear_power_fault_config —\n     reset can_bus_down_active_ to false (Rule #20).\nTest: test_can_bus_drop_callsite.cpp\
+    \ — 4 tests (flag set during\nwindow, false when no fault, clears after window, fin deflections\n\
+    zero during bus down). All passed.\nPre-existing build fix: added missing `#include\n\"jihad/common/no_exceptions.hpp\"\
+    ` to navigation.cpp (was causing\nJIHAD_THROW_OR_TRAP undeclared error).\n"
+  rationale: 'Operator can arm + observe (audit-log + manager accessor + UI
+
+    badge), but trajectory remains bit-exact baseline until the
+
+    callsite wiring lands. The injector itself is CORRECT — the gap
+
+    is downstream consumption, not the fault model.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: embedded-build-bridge-v1-fdir-drift
+  kind: build_break
+  location: embedded/tests/test_protocols_bridge_v1.cpp:536,574,591
+  pattern: StatusSource::Fdir
+  owner: embedded / protocols maintainer
+  status: closed
+  remove_by_session: J-R-EMBEDDED-BRIDGE-V1-FDIR
+  blocker: 'A fresh embedded build (`cmake -S embedded -DJIHAD_BUILD_TESTS=ON`) FAILED
+
+    to compile `test_protocols_bridge_v1.cpp`: it referenced
+
+    `StatusSource::Fdir` and `SysStatusFrame.fdir_state`, neither of which
+
+    existed in `embedded/protocols/bridge_v1.hpp` — while BOTH were still
+
+    mandated by the SRS (`SRS.yaml:8162` lists `source ∈ {...,FDIR,...}`;
+
+    `SRS.yaml:8164` lists `fdir_state` as a SysStatus field). So the
+
+    implementation had drifted from the requirements + tests, not the reverse.
+
+    '
+  resolution: "Option (a) — promote the existing reserved slots to the SRS-mandated\nFDIR fields. WIRE-IDENTICAL,\
+    \ so NO schema_version bump (offset 36 was\nalready a `uint32` reserved slot; StatusSource value 2\
+    \ was an unused gap):\n  * `StatusSource::Fdir = 2` added in C++ (`bridge_v1.hpp`); `.fbs`\n    `Reserved2\
+    \ = 2` → `Fdir = 2`; Python already had `FDIR = 2`.\n  * `SysStatusFrame._reserved_36` → `fdir_state`\
+    \ (uint32 @ offset 36)\n    across `.fbs`, `bridge_v1.hpp` (struct + encode + decode), and\n    `shared/protocol/python/bridge_v1.py`\
+    \ (dataclass + encode + decode;\n    the `_SS_OFF_FDIR_STATE` offset const was already correctly named).\n\
+    Frame size stays 96 bytes; byte layout unchanged → old decoders unaffected\n(Rule #14 parity restored\
+    \ across .fbs + C++ + Python + SRS + both tests).\nVerified: `test_bridge_v1_parity.py` 55/55 green;\
+    \ standalone C++ header\ncompile (`-Wall -Wextra -Wpedantic -Wswitch-enum`) round-trips fdir_state\n\
+    and resolves `StatusSource::Fdir`. C++ test symbols now resolve.\n"
+  rationale: 'Surfaced while verifying the J-R7.43 embedded -Werror probe. The drift was
+
+    impl-side (the field was demoted to `_reserved_36` but SRS + tests kept
+
+    `fdir_state`); per Rule #15 the requirements/tests were ground truth.
+
+    '
+  added_in: J-R7.43.1 (2026-06-01 — surfaced by the compiler-flag campaign)
+  resolved_in: J-R-EMBEDDED-BRIDGE-V1-FDIR (2026-06-01)
+  dal: B
+- id: env-fault-emi-sensor-noise-wire-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/environment_faults/
+
+    emi_interference_fault_injector.hpp + the wider sweep across
+
+    core_cpp/src/sim/sensor_models/ (the 5 sensor models — IMU /
+
+    GPS / Mag / Baro / Pitot — each reads the manager''s
+
+    is_sensor_jammed(t, channel) + noise_floor_dB() and scales
+
+    their noise σ accordingly).
+
+    '
+  pattern: 'Today: EmiInterferenceFaultInjector exposes is_sensor_jammed(t,
+
+    channel) + noise_floor_dB() + the manager''s is_sensor_jammed(t,
+
+    channel) accessor. The sensor models do NOT yet read these.
+
+    Target: each sensor model''s corrupt() method reads the manager''s
+
+    flag for its channel; if jammed, multiplies its noise σ by
+
+    `pow(10, noise_floor_dB / 20.0)` (dB→amplitude ratio) before
+
+    sampling the gauss perturbation. The SensorChannel::All channel
+
+    is consumed by every sensor''s flag check.
+
+    '
+  owner: J-FAULT.10 follow-up
+  status: closed
+  closed_in: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+  closed_by: "Tier 1 sweep (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).\n`EnvironmentFaultManager::is_sensor_jammed(t,\
+    \ channel)` is\nnow consumed via a bitmask:\n  (a) `Simulator::compute_derivative` populates\n   \
+    \   `SimSnapshot::fault_emi_jammed_channels` (bit 0 = Imu,\n      1 = Gps, 2 = Mag, 3 = Baro, 4 =\
+    \ Pitot) per tick;\n  (b) `to_gnc_snapshot` forwards the bitmask to the GNC view;\n  (c) `gps_fault_suppress()`\
+    \ shared helper in\n      `gnc/navigation.cpp` checks bit 1 (Gps) and skips the\n      GPS update\
+    \ when armed (same gate as F.5);\n  (d) `mag_fault_suppress()` checks bit 2 (Mag) and skips\n    \
+    \  the mag update;\n  (e) `NoisyTruthNavigation::update` checks bit 1 (Gps)\n      and freezes the\
+    \ GPS sample at the cached clean value.\nBaro + Pitot bits are exposed in the snapshot for future\n\
+    consumers; the current baro/pitot update paths (if any)\ncan be wired similarly in a follow-up. Default\
+    \ bitmask\n(0) ⇒ all branches collapse to the no-fault path (Rule #20).\n"
+  remove_by_session: J-FAULT.10.WIRE-EMI
+  rationale: 'Operator can arm + observe (audit-log + manager accessor + UI
+
+    badge), but sensor outputs remain at nominal noise σ until the
+
+    wider sweep lands. The sensor models in
+
+    core_cpp/src/sim/sensor_models/ already have a noise σ scaling
+
+    hook (Rule #20 caller-owned RNG pattern); the wire is a 1-line
+
+    addition per sensor (read flag → multiply σ).
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: env-fault-solar-flare-sensor-wire-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/environment_faults/
+
+    solar_flare_fault_injector.hpp + the wider sweep across:
+
+    (1) core_cpp/src/sim/sensor_models/gps_model.cpp (severity →
+
+    per-tick GPS rejection probability via the noisy_truth_navigation
+
+    callback), (2) core_cpp/src/sim/sensor_models/mag_model.cpp
+
+    (severity scales mag covariance multiplier). (A third sweep into
+
+    an FCS memory-ECC error rate was considered but dropped when the
+
+    ECC fault type was removed per operator decision 2026-06-19.)
+
+    '
+  pattern: 'Today: SolarFlareFaultInjector exposes is_solar_event_active(t) +
+
+    current_storm_severity() + the manager''s solar_severity(t)
+
+    accessor. No downstream consumer reads it.
+
+    Target: GPS model gates measurement on rng.uniform(0,1) < (0.05
+
+    + severity * 0.5); mag model multiplies its noise σ by (1 +
+
+    severity * 2); future ECC injector multiplies its event rate by
+
+    (1 + severity * 10). Severity 0 ⇒ all multipliers 1.0 (bit-exact
+
+    baseline).
+
+    '
+  owner: J-FAULT.10 follow-up
+  status: closed
+  closed_in: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+  closed_by: "Tier 1 sweep (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).\n`EnvironmentFaultManager::solar_severity(t)`\
+    \ is now consumed\nby 3 paths:\n  (a) `SimSnapshot::fault_solar_severity` populated per tick;\n  (b)\
+    \ `solar_gps_sigma_scale(severity)` shared helper maps\n      severity ∈ [0, 0.9] → multiplier ∈ [1.0,\
+    \ ~11.0]; the\n      4 Kalman wrappers in `gnc/navigation.cpp` scale GPS\n      pos/vel sigma + the\
+    \ EKF15 mag sigma by this factor;\n  (c) `gps_fault_suppress()` + `mag_fault_suppress()`\n      treat\
+    \ `severity > 0.9` as a catastrophic event and\n      skip the GPS + Mag updates entirely (mirror\
+    \ of the\n      real GNSS-loss-of-lock behavior during an X20-class\n      flare per NOAA SWPC envelope);\n\
+    \  (d) `NoisyTruthNavigation::update` adds an independent\n      gauss_vec3 draw at `extra_sigma =\
+    \ sig × sev × 10` to\n      the GPS pos/vel sample (additive solar noise injection).\nSeverity = 0\
+    \ ⇒ scale = 1.0 + no extra gauss draws (the\ngauss helper short-circuits on σ ≤ 0) ⇒ bit-exact pre-\n\
+    J-FAULT-WIRE baseline (Rule #20).\n"
+  remove_by_session: J-FAULT.10.WIRE-SOLAR-FLARE
+  rationale: 'The combination effect (GPS + mag + ECC simultaneously) makes
+
+    solar_flare the most operationally meaningful environment fault
+
+    for high-altitude / space-grazing trajectories. Wider sweep
+
+    consumes the severity from a single source (Rule #23) across the
+
+    3 downstream consumers.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: fault-injection-sensor-refactor-pending
+  kind: deferred_feature
+  status: closed
+  location: core_cpp/include/jihad/sim/fault_injection/sensor_faults/ (4 injector headers + i_sensor_fault_injector.hpp
+    sub-interface family)
+  pattern: 4 sensor faults live in sensor_models/*.cpp::corrupt() — canonical home per FAULT_INJECTION_MASTER_PLAN
+    §3.1 is core_cpp/src/sim/fault_injection/sensor_faults/
+  owner: GNC / sim team
+  remove_by_session: J-FAULT.0.4
+  closed_in: J-FAULT.0.4 (2026-06-06)
+  closure_note: "Shipped 2026-06-06 by J-FAULT.0.4 (5th and final sub-session of\nPhase 0 in FAULT_INJECTION_MASTER_PLAN\
+    \ v1.5 §13). The 4 sensor\nfaults now live at the canonical home + the sensor models\ndelegate via\
+    \ std::unique_ptr<I*FaultInjector> (one-injector-per-\nslot today, Phase 1 transitions to vector<unique_ptr<...>>\n\
+    when the first new fault lands). Public API of ImuModel /\nGpsModel / MagModel unchanged — the Pydantic\
+    \ resolver +\npybind binding + 18 Python tests all see identical behaviour.\n\nWhat J-FAULT.0.4 shipped:\n\
+    \  * core_cpp/include/jihad/sim/fault_injection/sensor_faults/\n    i_sensor_fault_injector.hpp —\
+    \ 3 narrowing sub-interfaces\n    (IImuFaultInjector / IGpsFaultInjector / IMagFaultInjector)\n  \
+    \  inheriting from IFaultInjector. Each adds an apply()\n    method matched to its sensor type:\n\
+    \      * IImuFaultInjector::apply(ImuSample&, t_now_s)\n      * IGpsFaultInjector::apply(GpsSample&,\
+    \ t_now_s)\n      * IMagFaultInjector::apply(Vector4& q_attitude, t_now_s)\n    All return FaultCategory::Sensor\
+    \ by default (derived\n    classes inherit the right value, do not need to override).\n\n  * 4 concrete\
+    \ injector headers (CATEGORY: design_only,\n    header-only, mirror IFaultInjector pattern):\n   \
+    \   * ImuGyroStuckFaultInjector — taxonomy A.1, OWNS the\n        latched std::optional<Vector3> stuck_gyro_truth_\
+    \ that\n        used to live on ImuModel; reset() clears it.\n      * ImuSaturateFaultInjector — taxonomy\
+    \ A.4, stateless\n        clamp.\n      * GpsDropoutFaultInjector — taxonomy A.2, stateless\n    \
+    \    window flip is_new=false.\n      * MagAnomalyFaultInjector — taxonomy A.3, stateless\n      \
+    \  yaw bias, carries its own Hamilton quat_mul helper\n        in a detail:: namespace (verbatim copy\
+    \ of the\n        anonymous-namespace helper that USED to live in\n        mag_model.cpp pre-fix).\n\
+    \    Each header has describe() returning std::string + name()\n    returning std::string_view matching\
+    \ the FAULT_TAXONOMY.yaml\n    A.{1,2,3,4}::name field.\n\n  * Sensor model integration:\n      *\
+    \ imu_model.hpp + .cpp — replaced `std::optional<Vector3>\n        stuck_gyro_truth_` member with\
+    \ two\n        `std::unique_ptr<IImuFaultInjector>` members\n        (gyro_stuck_inj_ + imu_saturate_inj_),\
+    \ forward-declared\n        IImuFaultInjector at namespace scope, added out-of-line\n        destructor\
+    \ `~ImuModel()` (= default in .cpp where the\n        concrete injector types are visible), ctor builds\
+    \ the\n        injectors lazily from cfg.{gyro_stuck,imu_saturate}_fault,\n        corrupt() replaced\
+    \ the inline fault block (lines 205-235\n        pre-fix) with delegated calls `inj->apply(s, t_now)`,\n\
+    \        reset_fault_state() forwards to each injector's reset().\n      * gps_model.hpp + .cpp —\
+    \ same pattern for dropout_inj_.\n      * mag_model.hpp + .cpp — same pattern for anomaly_inj_,\n\
+    \        ALSO dropped const qualifier from the two corrupt_quat\n        overloads (the apply() on\
+    \ a polymorphic injector cannot\n        be const because Phase 1+ stateful mag faults need to\n \
+    \       mutate state; corrupt_quat was never logically const\n        anyway since it advances the\
+    \ caller-owned RNG).\n\n  * FAULT_INJECTION_INVENTORY.yaml — A.1-A.4 entries flipped\n    to canonical\
+    \ backend_file paths + new delegating_caller\n    field documents the sensor model side. Fault taxonomy\
+    \ gate\n    stays green (95 entries, 4 wired + 91 pending, 0 drift).\n\nRule #20 byte-exact guarantee\
+    \ — RESULT:\n  * 14/14 C++ sensor fault tests pass byte-identical (test IDs\n    2101-2107, 2154-2159,\
+    \ 2443 — covers gyro_stuck freeze,\n    gyro_stuck disengage recapture, saturation clamp, dropout\n\
+    \    flip, anomaly yaw bias, NoFault bit-exact paths, simulated-\n    IMU wrapper paths, closed-loop\
+    \ runner bit-exact-without-\n    fault path).\n  * 19/19 Python sensor fault tests pass.\n  * Full\
+    \ ctest sweep: 4353/4353 green (no regression on the\n    broader EKF / closed-loop runner / acceptance\
+    \ metrics\n    suites that consume the refactored sensor models).\n  * vue-tsc: 0 errors (Pydantic\
+    \ resolver + pybind binding\n    unchanged ⇒ TS interfaces unaffected).\n\nPhase 0 status after this\
+    \ closure: 5 of 5 sub-sessions\ncomplete (J-FAULT.0.1 + 0.2 + 0.3 + 0.5 + 0.4 + the bonus\nJ-FAULT.0.GATE).\
+    \ Phase 1 (Sensor faults expansion — 4 new\ntypes A.5-A.8) is now unblocked + has a clean canonical\n\
+    pattern to follow: each new fault = 1 new header (mirror\nImuSaturateFaultInjector for the stateless\
+    \ case +\nImuGyroStuckFaultInjector for the stateful case) + 1 ctor\nbranch in ImuModel.\n\nArchitectural\
+    \ follow-up (NOT a blocker for Phase 1+, can land\nwhenever): replace the per-slot std::unique_ptr<I*FaultInjector>\n\
+    members with std::vector<std::unique_ptr<I*FaultInjector>> in\neach sensor model. The vector-of-injectors\
+    \ design is the\nasymptotic shape — once N>2 fault slots, individual unique_ptr\nmembers become unwieldy.\
+    \ The transition is mechanical because\napply() is already a polymorphic call.\n"
+  blocker: "The 4 sensor faults (gyro_stuck / gps_dropout / mag_anomaly /\nimu_saturate) shipped 2026-06-04\
+    \ with the fastest-path\nimplementation: a `corrupt()` method on each sensor model class\n(ImuModel\
+    \ / GpsModel / MagModel) that branches on the optional\nfault config. This worked beautifully but\
+    \ it puts the fault logic\nINSIDE the sensor model, not in the canonical\n`core_cpp/src/sim/fault_injection/sensor_faults/`\
+    \ location the\nmaster plan §3.1 + the new IFaultInjector base interface assume.\n\nWhat J-FAULT.0.4\
+    \ does:\n  * Create per-fault injector classes deriving from\n    ISensorFaultInjector (sub-interface\
+    \ added in the same session,\n    inherits IFaultInjector base from J-FAULT.0.3):\n      ImuGyroStuckFaultInjector\n\
+    \      ImuSaturateFaultInjector\n      GpsDropoutFaultInjector\n      MagAnomalyFaultInjector\n  *\
+    \ Move the corrupt-branch logic from ImuModel/GpsModel/MagModel\n    into the injector classes' apply_imu()\
+    \ / apply_gps() /\n    apply_mag() methods.\n  * Wire the injectors back into the sensor models via\
+    \ a\n    composition (sensor model owns a vector<ISensorFaultInjector*>;\n    corrupt() iterates +\
+    \ delegates).\n  * Update sensor_resolver.apply_sensor_faults_to_noisy_config\n    to construct the\
+    \ per-fault injectors instead of populating\n    the legacy optional config.\n  * Flip the 4 FAULT_INJECTION_INVENTORY.yaml\
+    \ entries: backend_file\n    from `core_cpp/src/sim/sensor_models/imu_model.cpp` etc to\n    the new\
+    \ canonical paths. backend_class fields update accordingly.\n\nRule #20 bit-exact contract: the existing\
+    \ 5 tests in\ncore_cpp/tests/test_sensor_fault_injection.cpp + 18 tests in\npy_glue/tests/test_sensor_fault_injection.py\
+    \ MUST pass byte-\nidentical post-refactor. Use the same RNG seeds + verify the\noutput is bit-equal\
+    \ vs a pre-refactor snapshot.\n\nWhat this is NOT blocked on: nothing structural. The work is\ndeferred\
+    \ to its own session purely for budget reasons (the\nregression coverage takes most of the time).\n"
+  rationale: 'Founded 2026-06-06 by J-FAULT.0.3 (the third sub-session of
+
+    Phase 0 of FAULT_INJECTION_MASTER_PLAN v1.3). The IFaultInjector
+
+    base interface lays the foundation for the canonical layout; the
+
+    existing 4 sensor faults are the first to relocate. After this
+
+    session, every NEW fault in Phases 1-11 lands directly in the
+
+    canonical location, never in a sensor-model branch.
+
+    '
+  added_in: J-FAULT.0.3 (2026-06-06)
+  references:
+  - core_cpp/include/jihad/sim/fault_injection/i_fault_injector.hpp
+  - docs/system/FAULT_INJECTION_INVENTORY.yaml (entries A.1-A.4)
+  - FAULT_INJECTION_MASTER_PLAN.md §3.1 + §13 (J-FAULT.0.4 description)
+  dal: B
+- id: firmware-runtime-bindings-empty
+  kind: silent_fallback
+  file: embedded/firmware/main.cpp
+  location: embedded/firmware/main.cpp:81-82
+  pattern: 'jihad::runtime::FlightTaskBindings bindings{};
+
+    jihad::runtime::register_flight_tasks(*sched, std::move(bindings));
+
+    '
+  owner: Embedded / Firmware maintainer (Phase 0 owner)
+  status: closed
+  closed_in: J-FLIGHT-WIRE.0a (2026-06-07)
+  closed_by: 'embedded/firmware/flight_bindings.{hpp,cpp} added —
+
+    build_flight_bindings(mission) populates all 6 required
+
+    FlightTaskBindings (EKF15Navigation + PassthroughGuidance +
+
+    PassthroughAutopilot + BallisticPassthroughAllocator +
+
+    board IMU sources + ServoActuatorSink). main.cpp:81-82 now
+
+    calls build_flight_bindings + register_flight_tasks; binary
+
+    grows from 213KB (heartbeat-only) → 265KB on Pixhawk-6X ARM
+
+    build. Phase 3c will swap the passthrough defaults for the
+
+    operator-tuned selection from mission.recommended_gnc.
+
+    '
+  remove_by_session: J-FLIGHT-WIRE.0a
+  blocker: "Default-constructed FlightTaskBindings → every field nullptr\n→ validator at embedded/runtime/flight_tasks.cpp:160-177\n\
+    correctly rejects (Rule #13 fail-loud ✅) → register_flight_tasks\nreturns nullptr → sched->start()\
+    \ runs with zero tasks → CPU\nexecutes `for(;;) ++g_heartbeat; __asm__ volatile(\"nop\");`\nonly.\n\
+    Solution: embedded/firmware/flight_bindings.cpp reads\nmission.locked_selection from flight_systems_init\
+    \ output,\ninstantiates EKF15/guidance/autopilot/allocator via\njihad::gnc::registry().create_*, binds\
+    \ them + triple-IMU voter\n+ production IActuatorSink (0b), main.cpp:81 becomes\n`auto bindings =\
+    \ build_flight_bindings(mission);\n register_flight_tasks(*sched, std::move(bindings));`\n"
+  rationale: 'The deepest violation Rule #96 catches: the binary is sealed,
+
+    signed, flashed, chain-integrity-verified — but does NOT
+
+    execute a single control tick. The Rule #13 fail-loud at the
+
+    validator is working correctly; what''s broken is the empty
+
+    construction at main.cpp:81-82. Phase 3 + Phase 4 cannot
+
+    succeed until this closes.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §2.5 + §5 Phase 0 J-FLIGHT-WIRE.0a
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::firmware-task-bindings-populated
+- id: flight-bindings-allocator-config-pending
+  kind: deferred_feature
+  location: embedded/runtime/include/jihad/runtime/params.hpp + embedded/firmware/flight_bindings.cpp
+  pattern: 'CLOSED 2026-06-09 by J-PIPELINE.E2E.ALLOCATOR-CONFIG-PAYLOAD:
+
+    Params schema v6 appends `AllocatorParamsPOD` (248 B) after
+
+    scheduler_rates: fin (layout/location + aero + deflection arrays),
+
+    TVC, RCS, and blended crossover thresholds. `_params_file_writer.py`
+
+    mirrors the layout with `SerializableAllocatorConfig`, validates the
+
+    same envelope, and `burn._build_params_payload` applies
+
+    `allocation_params_to_serializable()` before serialising params.bin.
+
+    `flight_bindings.cpp` now converts the POD into
+
+    `FinAllocatorParams`, `TVCAllocatorParams`, `RCSAllocatorParams`, and
+
+    `BlenderParams` for the standalone and blended allocator ctors.
+
+    '
+  owner: Embedded firmware maintainer
+  status: closed
+  remove_by_session: J-BPI.7.4.ALLOCATOR-CONFIG-PAYLOAD
+  closed_in_session: J-PIPELINE.E2E.ALLOCATOR-CONFIG-PAYLOAD (2026-06-09)
+  closure_note: "Evidence:\n  * `Params::kSchemaVersion == 6`, `kParamsStructSize == 1176`, and\n    static\
+    \ asserts pin `AllocatorParamsPOD == 248`.\n  * Python writer emits schema v6 / 1176-byte payload\
+    \ / 1260-byte blob\n    and proves non-default blender thresholds reach burn params.bin.\n  * `test_flight_bindings`\
+    \ proves fins/TVC/RCS/blended consume\n    non-default params through their constructed allocator\
+    \ objects.\n  * `params_loader` rejects invalid fin windows, RCS count, and blended\n    crossover\
+    \ thresholds before task registration.\n"
+  rationale: 'Phase 6 axis-4 inspection (2026-06-08) confirmed the dispatch
+
+    itself is wired (all 5 allocators reachable via kAllocatorTable,
+
+    linker-guaranteed inclusion, all 5 covered by tests). The GAP is
+
+    the configuration payload — Rule #99 violation (silent backdoor:
+
+    operator can change params, board ignores them). This is now closed
+
+    for the live allocation params carried by the params.bin writer; any
+
+    future Stage 3 allocation knob must extend the same v6 adapter rather
+
+    than adding a side channel.
+
+    '
+  added_in: J-BPI.7.PHASE6-AUDIT (2026-06-08)
+  last_updated: J-PIPELINE.E2E.ALLOCATOR-CONFIG-PAYLOAD (2026-06-09)
+  dal: B
+  references:
+  - docs/audits/phase6/axis-4-allocator-dispatch.md
+  - embedded/firmware/flight_bindings.cpp:354-384 (the ignored params arg)
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: flight-bindings-boot-path-link-debt
+  kind: flight_link_debt
+  algorithm: embedded/firmware/flight_bindings.cpp
+  location: embedded/firmware/flight_bindings.cpp
+  pattern: "The cross-compiled fat firmware originally failed to LINK on 4\nundefined references. J-PIPELINE.E2E.23.4.LINK-DEBT-CLOSE\
+    \ (2026-06-17)\nclosed ALL FOUR — the firmware now links + objcopies to a measured\n579,624-byte .bin\
+    \ (docs/audits/2026-06-17-binary-size-baseline.md §3.2):\n  - LqrController(LqrControllerParams) \
+    \ → make_lqr_auto uses noexcept\n    flight factory LqrController::try_from_params.\n  - HInfControllerParams::make_lqg_default\
+    \ → make_h_infinity_auto uses\n    HInfControllerParams::make_flight_default() (baked make_lqg_default\n\
+    \    (0.01,100) constants, Rule #6; gen_hinf_flight_default.py +\n    test_hinf_flight_default_parity.py\
+    \ enforce bit-for-bit parity).\n  - HalDriverRegistry::instance()/create_seeker() → hal_driver_registry.cpp\n\
+    \    linked into the firmware (its 2 install_one throws converted to\n    JIHAD_THROW_OR_TRAP for\
+    \ the -fno-exceptions build).\nSEEKER REGISTRATION now also CLOSED (J-PIPELINE.E2E.23.4.SEEKER-ARM-\n\
+    REGISTRATION, 2026-06-18): flight_bindings.cpp registers the REAL\ngimbal_ir_serial driver (board-only\
+    \ #if; the gimbal driver lib is linked\ninto the firmware — GimbalIrSerialDriver/register_seeker present\
+    \ in the\nsymbol table; measured .bin grew 579,624 → 582,836 B). Only a HARDWARE\nresidual remains:\
+    \ the board seeker UART. The zero-arg SeekerFactory pulls\nit from the weak board_accessors::seeker_serial()\
+    \ hook, which returns\nnullptr until a BSP pin-maps the seeker serial — IDENTICAL accepted\nposture\
+    \ to primary_servo() (servo soft-fail nullptr until silicon). That\nis hardware bring-up, not a software\
+    \ mock/stub.\n"
+  owner: GNC + embedded maintainer
+  status: closed
+  closed_at: 2026-06-18
+  closed_by_session: J-PIPELINE.E2E.23.4.SEEKER-ARM-REGISTRATION
+  remove_by_session: J-PIPELINE.E2E.23.4.SEEKER-ARM-REGISTRATION
+  blocker: 'CLOSED. All four undefined refs resolved + the real gimbal_ir_serial
+
+    seeker driver registered/linked into the flight image. The sole remaining
+
+    item is HARDWARE (board seeker UART → BSP board_accessors::seeker_serial()
+
+    override), tracked the same way as primary_servo()''s nullptr late-bind
+
+    hook — NOT an open software debt. No fake/stub was introduced (registering
+
+    a stub would manufacture the sim≠board divergence Rule #101 forbids).
+
+
+    Also pre-existing (separate, not this entry''s scope): the whole-core cross
+
+    build compiles jihad_core_design (design_only TUs balanced_truncation.cpp /
+
+    eigenstructure_assignment.cpp with raw throws) and errors AFTER
+
+    jihad_firmware is built — that design library is not linked into the
+
+    firmware, so it does not affect the .bin.
+
+    '
+  rationale: 'Discovered by J-PIPELINE.E2E.23.4 binary-size baseline (2026-06-17). LQR +
+
+    H-infinity + HAL-registry link halves closed 2026-06-17; seeker driver
+
+    registration closed 2026-06-18. The fat .bin is now MEASURED (569 KB), not
+
+    projected — which corrected the Decision 1 size input (the real .bin is
+
+    ~45% larger than the earlier projection and crosses the 50% code-slot
+
+    trigger on every board). Software scope complete; only the physical seeker
+
+    UART remains (hardware bring-up, accepted late-bind posture).
+
+    '
+  added_in: J-PIPELINE.E2E.23.4.BINARY-SIZE-BASELINE (2026-06-17)
+  dal: A
+- id: flight-bindings-guidance-scalar-adapter-pending
+  kind: deferred_feature
+  location: py_glue/m13_py/server/missions.py::LockedAlgorithms (+ burn.py::_build_params_payload)
+  pattern: "The BOARD CONSUMER for guidance scalars is wired (J-PIPELINE.E2E.17.1):\nflight_bindings.cpp::pn_config_from_params\
+    \ reads params.guidance into\nthe PN/APN PNConfig (pn_gain→N, accel_cmd_max, los_rate_filter_cutoff_hz),\n\
+    and the Params POD v3 + the Python serialize side are both ready.\nROOT CAUSE (verified 2026-06-09\
+    \ — DEEPER than a missing adapter): the\noperator's GNC SCALARS ARE NEVER PERSISTED INTO THE LOCKED\
+    \ MISSION, so\nthe burn pipeline has nothing to read:\n  * `LockedAlgorithms` captures ONLY the 4\
+    \ backend IDs (control_id /\n    guidance_id / nav_id / allocation_id) — no scalar tuning.\n  * `MissionDraft`\
+    \ has NO GNC block and is `extra=\"forbid\"`, so\n    `_build_params_payload`'s `getattr(rec.draft,\
+    \ \"control\", None)` is\n    always None (the CONTROL gains do not reach the board either — only\n\
+    \    `active_backend` flows from the lock; the gains stay C++ defaults).\n  * There is NO server-side\
+    \ GNC-config store keyed by mission; the\n    /api/gnc-config validate + compile endpoints are stateless.\n\
+    So `SerializableParams.guidance/.navigation/.autothrottle` (and the\ncontrol gains) all reach the\
+    \ on-flash POD as defaults/NaN regardless of\noperator tuning.\n"
+  owner: Server / GNC integration maintainer
+  status: closed
+  remove_by_session: J-PIPELINE.E2E.16.3.PARAMS-POD-V3-WRITER-PARSER
+  closed_in_session: J-PIPELINE.E2E.16.3.PARAMS-POD-V3-WRITER-PARSER (2026-06-09)
+  blocker: "HISTORICAL — closed by the closure_note below.\nThis is a LOCK-HASH-SENSITIVE change and MUST\
+    \ be done with a build/test\nloop, NOT blind (Part 3 §14.2 / Part 4 §15). Required steps:\n  1. Capture\
+    \ the operator's GNC scalar config at lock time — extend\n     LockRequest/LockedSelection with an\
+    \ OPTIONAL gnc_config block\n     (guidance + control + nav + autothrottle scalars). Use the\n   \
+    \  omit-when-empty canonical-bytes pattern (same precedent as\n     guidance_program) so already-signed\
+    \ locks stay BIT-IDENTICAL\n     (Rule #20/#78 golden lock-hash tests must still pass). Frontend\n\
+    \     LockRequest must send the GncConfig too.\n  2. burn.py _build_params_payload reads the locked\
+    \ gnc_config and\n     populates SerializableParams.guidance/.navigation/.autothrottle\n     via new\
+    \ guidance_params_to_serializable(...) (+ nav + autothrottle),\n     including the los_rate_filter_cutoff_hz\
+    \ 5 Hz resolve so board==sim.\n  3. Python round-trip test: lock a mission with pn_gain=6 → build\n\
+    \     params.bin → parse → assert the guidance block carries 6.0.\n"
+  closure_note: 'CLOSED via J-PIPELINE.E2E.16.3. LockRequest / LockedSelection now carry
+
+    optional gncConfig (guidance/control/navigation/allocation/autothrottle)
+
+    with omit-when-empty canonical bytes so legacy empty locks do not change
+
+    hash material. MissionLockPanel builds that block from the live Stage 3
+
+    GNC draft via web/src/lib/gnc-lock-config.ts and forwards it in the lock
+
+    request. burn.py::_build_params_payload reads lock.gnc_config and fills
+
+    params.bin guidance/navigation/autothrottle blocks via
+
+    guidance_params_to_serializable, navigation_params_to_serializable, and
+
+    autothrottle_params_to_serializable; control gains also prefer the
+
+    locked config. PN/APN los_rate_filter_cutoff_hz resolves to the sim''s
+
+    5 Hz default when omitted. Verified by py_glue mission-lock tests,
+
+    params.bin round-trip assertions in TestParamsV3LockedGncConfig, and
+
+    MissionLockPanel/API Vitest coverage. This closes the upstream adapter
+
+    debt; broader behavioural host-replay differentials for PN and EKF
+
+    remain tracked in PIPELINE_EQUIVALENCE_REGISTRY as partial entries.
+
+    '
+  rationale: 'J-PIPELINE.E2E.17.1 scoped to the board CONSUMER (the witnessed
+
+    flight_bindings.cpp:181 PNConfig{} silent backdoor) — which is correct
+
+    and unit-tested. The 2026-06-09 verification then found the upstream
+
+    blocker is bigger than "a missing writer adapter": the scalars are not
+
+    captured in the lock at all, so the lock model itself must be extended
+
+    (a separate, hash-sensitive session). Registry entry pn-gain-accel-
+
+    command stays `partial` until lock-capture + adapter both land.
+
+    '
+  added_in: J-PIPELINE.E2E.17.1.GUIDANCE-PN-WIRING (2026-06-09)
+  last_updated: J-PIPELINE.E2E.16.3.PARAMS-POD-V3-WRITER-PARSER (2026-06-09 — lock-capture + burn adapter
+    closed)
+  dal: B
+- id: flight-bindings-non-stationary-target-pending
+  kind: deferred_feature
+  location: embedded/firmware/flight_bindings.cpp::target_state_from_mission
+  pattern: 'The J-BPI.5.3 founding `target_state_from_mission` helper
+
+    converts Mission.target_type == Stationary into gnc::TargetState
+
+    cleanly (lat/lon/alt round-trip). Moving (target velocity +
+
+    heading), Area (radius_m circle), and Polygon (vertex array)
+
+    types degrade to stationary semantics — the velocity field is
+
+    not converted from `target_velocity_n/e/d` to TargetState
+
+    vel_ned; the area radius is silently dropped; the polygon
+
+    vertex array is silently dropped. Guidance laws that consume
+
+    these (e.g. moving-target APN with maneuver kind, area-target
+
+    Cruise with radius termination) see only the lat/lon/alt
+
+    center point.
+
+    '
+  owner: Embedded firmware maintainer
+  status: closed
+  remove_by_session: J-BPI.5.3.MOVING-TARGET
+  closed_in: J-BPI.5.3.MOVING-TARGET (2026-06-19)
+  closed_by: "`target_state_from_mission` rewritten to convert all four\nTargetType variants (the helper\
+    \ now returns a `TargetConversion`\nstruct = {optional<TargetState> state, bool partial}):\n  * Stationary\
+    \ — point at lat/lon/alt (unchanged), partial=false.\n  * Moving     — vel_ned = StoredVec3(target_velocity_n/e/d),\n\
+    \                 moving=true, partial=false (velocity fully\n                 represented). pos_ned_launch\
+    \ stays deferred to\n                 the runtime GPS-origin fix, exactly like the\n             \
+    \    Stationary path's geodetic→NED deferral — the\n                 conversion carries every field\
+    \ the POD holds.\n  * Area       — aim at the circle CENTRE; the radius is an\n                 acceptance/CEP\
+    \ gate with no TargetState home, so\n                 it is NOT a guidance input. partial=true when\
+    \ a\n                 real radius (>0) is dropped (Rule #13/#38) so the\n                 dropped\
+    \ extent is observable, never silent.\n  * Polygon    — aim at the vertex-average centre of\n    \
+    \             target_polygon (O(n), deterministic, no trig);\n                 partial=true (full\
+    \ shape dropped from TargetState\n                 — it stays in the Mission POD on FLASH). An empty\n\
+    \                 polygon (vertex_count==0) = no target (Rule #13,\n                 no silent guess),\
+    \ mirroring the (0,0,0) point\n                 sentinel. NOTE: the prior blocker text referenced\n\
+    \                 a \"TargetState dynamic polygon representation\" —\n                 that field\
+    \ does NOT exist; TargetState is a point\n                 (+vel) so the honest conversion is a centroid\
+    \ aim,\n                 not a shape copy.\nHonesty surfaced via new `DispatchReport::target_conversion_partial`\n\
+    (mirrored from `TargetConversion::partial` at the build_flight_bindings\ncall site). Tests: 7 host\
+    \ gtests in FlightBindingsTargetWire\n(Stationary not-partial, Moving carries vel_ned not-partial,\
+    \ Area\naims-centre flags-partial, Area radius=0 not-partial, Polygon\nvertex-average flags-partial,\
+    \ empty-polygon no-target, (0,0,0)\nsentinel no-target). Full suite 87/87 ✅; ARM\n`-std=c++17 -fno-exceptions\
+    \ -fno-rtti -fsyntax-only` clean.\n"
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: 'Founding gap during J-BPI.5.3 — the Stationary case covered
+
+    the most common mission profile (point target). Closed in
+
+    J-BPI.5.3.MOVING-TARGET: all four variants now convert with an
+
+    explicit partial-conversion honesty flag, so no target geometry
+
+    is silently dropped.
+
+    '
+  added_in: J-BPI.5.3 (2026-06-08)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+- id: flight-bindings-scalar-overrides-pending
+  kind: deferred_feature
+  location: embedded/firmware/flight_bindings.cpp::make_*_auto
+  pattern: CLOSED — ALL 7 board-runnable autopilots now READ + APPLY operator-tuned scalars from the Params
+    POD (v8 schema).
+  owner: Embedded firmware maintainer
+  status: closed
+  remove_by_session: J-BPI.5.3.SCALAR-OVERRIDES-COMPLETE
+  closed_in: J-BPI.5.3.SCALAR-OVERRIDES-COMPLETE (2026-06-29 — v8 schema bump)
+  closure: "J-BPI.5.3.SCALAR-OVERRIDES-COMPLETE (2026-06-29) — ALL 7\nboard-runnable autopilots now READ\
+    \ + APPLY the operator-tuned\nParams POD on the board:\n  * three-loop  → three_loop_params_from_params\
+    \ (8 gains + 3 moment_max)\n  * pid-cascade → pid_cascade_params_from_params (9 rate + 3 outer\n \
+    \                 K_att + 3 outer K_att_i + 3 moment_max)\n  * INDI        → indi_params_from_params\
+    \ (6 scalars + throw bool)\n  * SMC         → smc_params_from_params (K/Phi/eta/moment_max +\n   \
+    \               3 Lambda diagonal)\n  * LQR         → make_lqr_auto overlays Q/R diagonals onto\n\
+    \                  make_default + re-runs the boot DARE\n  * LMPC        → lmpc_params_from_params\
+    \ (integral gain + clamp +\n                  leak + 4 QP knobs) overlaid on make_default(dt)\n  *\
+    \ H∞          → make_h_infinity_auto overlays moment_max onto\n                  make_flight_default().\
+    \ The gamma/weight_p/\n                  weight_q/riccati_tolerance are Riccati SOLVER\n         \
+    \         inputs (design_only) — they flow via gain_table.bin,\n                  not via runtime\
+    \ params. This is by design.\nv8 schema bump (1200→1344 bytes) closes the last wire-schema gaps:\n\
+    \  * PidParams: 9d→18d (+9 outer attitude + integral + moment_max)\n  * ThreeLoopParams: 8d→11d (+3\
+    \ moment_max)\n  * SmcParams: 10d→13d (+3 Lambda diagonal)\n  * HInfParams: 4d→7d (+3 moment_max)\n\
+    \  * LmpcParams: defaults migrated from concrete to NaN sentinel\nThe wire contract was UNIFIED to\
+    \ the quiet-NaN \"operator unset\"\nsentinel (kParamUnset): params.hpp control PODs default to NaN,\n\
+    the Python writer emits NaN for unset fields, validate_params\ntreats NaN as a benign pass, and the\
+    \ board overlays\n`if (!isnan) cfg.X = pod.X` — mirroring the sim's `_apply_*`\nNone-skip adapters\
+    \ field-for-field (Rule #20/#101).\nTests: 93/93 flight_bindings + 45/45 params_loader = 138/138\n\
+    (incl. 7 new FlightBindingsScalarOverride.* tests for LMPC,\nH∞, ThreeLoop moment_max, PID outer,\
+    \ SMC Lambda) + Python\nwriter struct parity verified (1344 bytes).\n"
+  blocker: 'CLOSED. No residual. The H∞ gamma/weight_p/weight_q/riccati_
+
+    tolerance are Riccati SOLVER inputs (design_only) that flow via
+
+    gain_table.bin — this is the intended architecture, not a debt.
+
+    '
+  rationale: 'Founding gap during J-BPI.5.3 — the controller param structs
+
+    carry Eigen matrices, not the flat scalars the Params POD
+
+    carries. Now closed: all 7 controllers have scalar→Eigen
+
+    adapters on the board that overlay operator-tuned values onto
+
+    the C++ class defaults.
+
+    '
+  added_in: J-BPI.5.3 (2026-06-08)
+  updated_in: J-BPI.5.3.SCALAR-OVERRIDES-COMPLETE (2026-06-29 — v8 schema)
+  dal: A
+- id: gain-schedule-embedded-loader-deferred
+  kind: deferred_feature
+  location: embedded/runtime/gain_table_loader.cpp
+  pattern: gain_table.bin not loaded by ARM firmware on boot
+  owner: Embedded / Firmware maintainer
+  status: closed
+  remove_by_session: J-BPI.3c.1
+  closed_by: "Closed J-BPI.3c.1-5 (Phase 3c). End-to-end path now:\n  * embedded/runtime/gain_table_loader.cpp\
+    \ + gain_table_loader.hpp\n    wrap the core jihad::control::load_gain_table validator with a\n  \
+    \  diagnostic reason buffer + FLASH-symbol resolution.\n  * core_cpp/src/control/gain_table.deps.yaml\
+    \ promotes gain_table.cpp\n    to flight_essential standalone (it's boot infrastructure, no\n    longer\
+    \ LQR-only). The Pixhawk-6X sources.cmake regenerates to\n    32 sources (was 31) and the ARM .text\
+    \ grows by 5 KB (262 → 267).\n  * py_glue/m13_py/server/burn.py::_build_gain_table_payload reads\n\
+    \    the catalog-attached web/public/data/rocket_models/<id>/\n    gain_table.bin verbatim (absent\
+    \ = benign, corrupt = HARD fail\n    per Rule #13).\n  * py_glue/m13_py/server/firmware_upload.py::_upload_section\n\
+    \    (Rule #23 generic helper) flashes the blob to GAIN_TBL_SEC at\n    0x08140000 via DFU or SWD.\
+    \ PX4 path refused loudly with the\n    Phase 3f follow-up reference.\n  * embedded/runtime/flight_systems_init.cpp\
+    \ consumes the view +\n    publishes via FlightSystemsOutputs.gain_table_view; the LQR\n    controller's\
+    \ set_schedule() picks it up at register_flight_\n    tasks time.\nTests: 11 host (test_gain_table_loader)\
+    \ + 3 upload + 4 boot-\norchestrator integration = 18 passing on host + ARM firmware\nlinks cleanly\
+    \ at 267 KB. HIL bench validation remains for\nJ-BPI.3g.3.\n"
+  added_in: J-GS.6.3 (2026-06-02 — closure aggregation)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: gnc-backend-selection-not-dispatched-on-board
+  kind: silent_fallback
+  location: embedded/firmware/flight_bindings.cpp + embedded/runtime/include/jihad/runtime/mission.hpp
+  pattern: 'gnc-backends-selected inventory entry claimed status: wired with
+
+    «Compile-time via per_mission source slate». TRUE for the linker
+
+    step (correct .cpp files included), but FALSE for runtime
+
+    dispatch — flight_bindings.cpp constructs the passthrough chain
+
+    regardless of which backends were linked. If LqrController.cpp +
+
+    OptimalPnGuidance.cpp + UKF15.cpp + SlidingModeAllocator.cpp are
+
+    all linked, the binary still uses EKF15 + Passthrough* hardcoded.
+
+    '
+  owner: Embedded firmware maintainer
+  status: closed
+  remove_by_session: J-BPI.5.3
+  closed_in: J-BPI.5.3 (2026-06-08); register flipped J-BPI.5.3.MOVING-TARGET (2026-06-19)
+  closed_by: 'Closed together with `flight-bindings-passthrough-hardcoded` (its
+
+    stated blocker) in J-BPI.5.3 — `build_flight_bindings` is now a
+
+    runtime dispatch over kNavTable/kGuidanceTable/kAutopilotTable/
+
+    kAllocatorTable keyed on `mission.{nav,guidance,control,allocator}_
+
+    backend_id`, with per-axis fallback recorded in `DispatchReport`.
+
+    Verified live: flight_bindings.cpp:1386-1516 looks up each axis by
+
+    the mission''s backend id (not a hardcoded passthrough chain). This
+
+    entry was left `open` by a bookkeeping miss when the twin closed;
+
+    flipped during J-BPI.5.3.MOVING-TARGET after confirming the code +
+
+    the 87-test suite (FlightBindingsDispatch* covers ≥5 ids per axis).
+
+    '
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: 'Phase 5 J-BPI.5.3 founding gap — the rule #16 + rule #36
+
+    violation. The «compile-time selection» half was correct (linker
+
+    isolates per-mission source set); J-BPI.5.3 added the runtime
+
+    dispatch so the operator''s choice is no longer silently overridden.
+
+    '
+  added_in: J-BPI.5.0 (2026-06-08)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+- id: gnc-params-bin-pending
+  kind: deferred_feature
+  location: py_glue/m13_py/server/_params_file_writer.py + embedded/runtime/params_loader.{hpp,cpp}
+  pattern: no params.bin generator on server; no embedded loader; scalar gains use C++ constructor defaults
+  owner: Server + Embedded maintainer (Phase 3 owner)
+  status: closed
+  remove_by_session: J-BPI.3c.3
+  closed_by: "Closed J-BPI.3c.1-5 (Phase 3c). End-to-end path now:\n  * py_glue/m13_py/server/_params_file_writer.py\
+    \ (~280 LOC):\n    serializes scalar GNC gains (PID 9 doubles + Three-Loop\n    8 doubles) into a\
+    \ 276-byte blob (16 B JPRM header +\n    192 B Params POD + 4 B CRC32 + 64 B Ed25519 placeholder).\n\
+    \    ``control_params_to_serializable`` adapter flattens the\n    ControlParams Pydantic onto the\
+    \ per-axis PID struct with\n    fallback chain: per-axis override → flat triple → C++\n    default.\
+    \ 22 tests validate format constants + field\n    round-trip + adapter + Ed25519 signing.\n  * embedded/runtime/include/jihad/runtime/params.hpp:\
+    \ POD\n    struct with `static_assert(sizeof(Params) == 192)` + 8-byte\n    padding for cross-platform\
+    \ parity (Rule #21). +\n    `static_assert(std::is_trivially_copyable_v + standard_layout)`.\n  *\
+    \ embedded/runtime/params_loader.cpp (~280 LOC): binary\n    parser + IEEE 802.3 CRC32 + Ed25519 signature\
+    \ stub\n    (accepts null public_key or zero-filled signature; rejects\n    anything else loudly until\
+    \ Phase 3e) + semantic envelope\n    check (Rule #12 defence-in-depth — gains within [0, 1000],\n\
+    \    t_a > 0, finite checks). 18 tests on host + Python→C++\n    cross-language probe confirms byte-exact\
+    \ round-trip.\n  * py_glue/m13_py/server/burn.py::_build_params_payload (~50 LOC):\n    reads MissionRecord.draft.control\
+    \ + serializes (Rule #13\n    fail-loud on adapter rejection). 6 burn-integration tests.\n  * py_glue/m13_py/server/firmware_upload.py:\
+    \ generalised\n    `_upload_section` helper (Rule #23 — replaces mission-only\n    `_upload_mission`\
+    \ to serve mission/params/gain_table from a\n    single source) + new `params_payload` + `gain_table_payload`\n\
+    \    parameters on `upload()` + new constants `_PARAMS_FLASH_ADDR`\n    (0x08120000) + `_GAIN_TABLE_FLASH_ADDR`\
+    \ (0x08140000). 12\n    upload-pipeline tests + the legacy 5 mission tests still pass.\n  * embedded/runtime/flight_systems_init.cpp:\
+    \ SystemsBootStatus\n    gains 2 new codes (`ParamsLoadFailed`, `GainTableLoadFailed`)\n    + 2 new\
+    \ input flags (`params_from_flash`, `gain_table_from_\n    flash`) + 2 new output sections (`params`,\
+    \ `gain_table_view`).\n    Phase 3c founding-scope semantics: soft warning on missing /\n    corrupt\
+    \ section (controllers fall back to C++ defaults).\n    Phase 3e wider sweep promotes to hard gate\
+    \ alongside real\n    Ed25519. 19 boot orchestrator tests passing.\nAggregate: 78 tests (87 host C++\
+    \ + 48 Python) green. ARM\nfirmware builds cleanly at 267 KB (was 263 KB — +4 KB for\nparams.cpp +\
+    \ gain_table_loader.cpp + the soft-warning paths).\n"
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3c
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::gnc-scalar-gains-params-bin + ::gnc-autothrottle
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: j-crt-phase2-orchestrator-to-board-cal-wire
+  kind: deferred_feature
+  location: 'embedded/runtime/flight_systems_init.cpp (Step 7 loads CAL into
+
+    out->cal + out->cal_loaded) NOT YET threaded into
+
+    embedded/boards/pixhawk-6x/board_init.cpp::set_imu_calibration()
+
+    nor embedded/boards/micoair-h743/board_init.cpp::set_imu_calibration()
+
+    at the real boot entry (embedded/firmware/main.cpp → board_init()).
+
+    '
+  pattern: 'J-CRT Phase 2 landed the calibration CONSUMPTION seam on the board
+
+    side: each board now has an imu_calibration slot + a wrap_calibrated()
+
+    helper + set_imu_calibration()/clear_imu_calibration() hooks, and
+
+    attach_imu_a/b/c() wrap the raw IIMU* in a CalibratedImuAdapter when
+
+    the slot is loaded (raw passthrough otherwise — Rule #20 default-off).
+
+    What is NOT wired: flight_systems_init() (the Tier-2 orchestrator that
+
+    parses CAL into out->cal) is not called anywhere under embedded/
+
+    outside tests, so nothing copies out->cal into the board slot via
+
+    set_imu_calibration() at boot. The two halves (loader → out->cal, and
+
+    board slot → adapter wrap) are each tested + correct in isolation; the
+
+    single edge connecting them at the firmware main() entry is the
+
+    remaining work.
+
+    Target: at the real boot entry, after flight_systems_init() returns
+
+    with out->cal_loaded, call <board>::set_imu_calibration(out->cal)
+
+    before sensor_buses_init() late-binds the raw drivers, so the first
+
+    attach_imu_*() already wraps live silicon. When out->cal_loaded is
+
+    false, leave the slot empty (the default-off raw path stays reachable).
+
+    '
+  owner: J-CRT follow-on (boot-orchestration wiring session)
+  status: closed
+  closed_in_session: J-CRT-PHASE2-ORCHESTRATOR-WIRE
+  closed_date: 2026-06-28
+  closure_note: "Wired CAL loading into embedded/firmware/main.cpp:\n  1. Set `sys_in.cal_from_flash =\
+    \ true` (was false — Step 7 never ran).\n  2. After flight_systems_init() returns OK, call board-specific\n\
+    \     `do_set_imu_calibration(sys_out.cal)` when `sys_out.cal_loaded`\n     is true. Board dispatch\
+    \ via #if guards: pixhawk_6x + micoair_h743\n     forward to their `set_imu_calibration()`, badr3_h753\
+    \ is a no-op\n     (no IMU), host/no-board is a no-op.\n  3. All `do_set_imu_calibration` definitions\
+    \ guarded by\n     `JIHAD_HAS_FLIGHT_CORE` (CalibrationRecord type only available\n     then).\nWhen\
+    \ cal_loaded is false (missing/invalid CAL partition), the slot\nstays empty → raw passthrough → Rule\
+    \ #20 bit-identical default-off.\n"
+  remove_by_session: J-CRT-PHASE2-ORCHESTRATOR-WIRE
+  rationale: 'Phase 2''s charter is narrowly "HalImuSource consumes the calibrated
+
+    chain" — i.e. the board-side seam, which is done + tested (5/5 new
+
+    board-integration cases green across pixhawk-6x + micoair-h743). The
+
+    plan''s original file list mis-attributed the injection point to
+
+    flight_systems_init.cpp; the honest correction (Rule #38) is that the
+
+    HalImuSource singletons + their attach hooks live in board_init.cpp,
+
+    so the wrap belongs there. Threading the orchestrator''s out->cal into
+
+    the board slot at the firmware main() entry is a distinct boot-
+
+    orchestration concern (it also needs flight_systems_init() to actually
+
+    be called from main(), which is its own standing gap), deferred here so
+
+    Phase 2 stays atomic. No flight regression: with the edge absent the
+
+    board slot is simply never populated → raw passthrough → identical to
+
+    pre-Phase-2 behaviour.
+
+    '
+  added_in: J-CRT Phase 2 (2026-06-21)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: launcher-config-per-archetype-pod-pending
+  kind: deferred_feature
+  location: embedded/runtime/launcher_dispatch.cpp + embedded/runtime/include/jihad/runtime/mission.hpp
+    + py_glue/m13_py/server/_mission_file_writer.py
+  pattern: 'CLOSED 2026-06-10. Mission POD v7 carries a fixed
+
+    LauncherConfigStorage[256] plus launcher_config_present, with typed
+
+    POD layouts for rail/tube/soft-tube/canister-VLS/silo/TEL/tower/
+
+    aircraft-pylon/aircraft-rail. `_mission_file_writer.py` packs
+
+    MissionDraft.launch_mode.launcher_config into that storage, the
+
+    runtime parser preserves the bytes, and `launcher_dispatch.cpp`
+
+    now selects config-driven constructors when a payload is present.
+
+
+    The remaining launcher debt is NOT this POD/config payload; it is
+
+    the separate boot-path integration tracked by
+
+    launcher-flight-bindings-wire-pending, plus behavioral
+
+    pipeline_equivalence proof tracked in Part 3 Phase 21.3.
+
+    '
+  owner: Embedded firmware maintainer
+  status: closed
+  remove_by_session: J-BPI.5.5.CONFIG-PAYLOAD
+  closed_in_session: J-PIPELINE.E2E.16.2+16.4.LAUNCHER-CONFIG-POD
+  closed_at: '2026-06-10'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: 'Closed by the Mission POD v7 launcher_config session. Evidence:
+
+    Python writer/layout tests pin schema v7, `sizeof(Mission)==2704`,
+
+    total mission.bin size 2788, and a tube launcher_config byte
+
+    round-trip; C++ mission loader tests pin the same layout and
+
+    payload preservation; launcher dispatch tests prove rail/tube
+
+    config payloads reach the corresponding constructors while absent
+
+    config keeps the default path.
+
+    '
+  added_in: J-BPI.5.5 (2026-06-08)
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+- id: mission-burn-provenance-pending
+  kind: silent_fallback
+  file: py_glue/m13_py/server/burn.py
+  pattern: '`burn.py::sign_burn` signs the burn request JSON only — no `ToolchainSnapshot` (compiler binary
+    SHA + flags + linker SHA), no firmware artifact SHA, no link to the mission lock_manifest the request
+    was built from'
+  status: closed
+  closed_in_session: J-PIPELINE.RULE67.BURN
+  closed_date: 2026-06-05
+  closure_note: 'PIPELINE_INTEGRITY_CLOSURE_PLAN.md REV-1 §B1 — added 3 fields to
+
+    BurnManifest: `toolchain_snapshot` (Optional[_provenance.ToolchainSnapshot]),
+
+    `firmware_artifact_sha` (Optional[str], SHA-256 regex), `lock_pin`
+
+    (Optional[str], SHA-256 regex). All 3 are Optional for backward
+
+    compat with pre-B1 BurnRecords (the canonical_manifest_bytes for
+
+    legacy records keeps bit-exact compat — the new fields serialize
+
+    as `null` if unset, just like pre-existing Optional fields).
+
+
+    New helper: `_provenance.build_toolchain_snapshot()` captures the
+
+    5 ToolchainSnapshot fields from JIHAD_TOOLCHAIN_* env vars
+
+    (Rule #42 naming convention). Missing envs → ProvenanceError
+
+    (Rule #13 fail-loud).
+
+
+    10 wire tests in test_burn_provenance.py all passing.
+
+
+    B5 (J-PIPELINE.RULE76.BURN) will wire sign_burn to call
+
+    build_toolchain_snapshot() + validate against TOOLCHAIN_ALLOW_LIST
+
+    (Rule #76 wider sweep) — making the Optional fields effectively
+
+    required in the production flow.
+
+    '
+  remove_by_session: J-PIPELINE.RULE67.BURN
+  dal: A
+  rationale: "The fourth leg of D-MIS-1 — Rule #67 wider sweep extends to\n`burn.py::sign_burn`. Today\
+    \ the burn request signs only its own\nJSON payload, so:\n  * a compiler upgrade (different optimization\
+    \ flags or stdlib\n    version) between two `sign_burn` calls with identical bodies\n    produces\
+    \ different firmware binaries under the same hash;\n  * the produced .bin file's SHA-256 is not pinned\
+    \ to anything\n    the operator signed under;\n  * the link between the burn request and the mission\
+    \ lock_manifest\n    it was built from is implicit (mission_id in a notes field\n    instead of a\
+    \ hash chain).\n\nClosing this session:\n  1. Add `ToolchainSnapshot` to `_provenance.py` (binary\
+    \ path +\n     SHA-256 + the canonical flag list).\n  2. Extend `_provenance.build_environment()`\
+    \ to also capture the\n     target triple (host vs ARM cross) when relevant.\n  3. Add `BurnManifest`\
+    \ to `burn.py`: `{burn_request_hash,\n     mission_lock_hash, toolchain_snapshot, build_environment,\n\
+    \     firmware_artifact_sha}`.\n  4. `sign_burn` builds the manifest BEFORE assigning the signed_hash;\n\
+    \     the hash is the manifest hash. The Ed25519 signature signs\n     the manifest hash bytes.\n\
+    \  5. Add `GET /api/burn/{id}/verify-provenance` mirroring the\n     mission lock verify shape.\n\
+    \  6. Add `BurnManifest` TS interface + verify wrapper.\n  7. ~3h effort total (pattern is a port\
+    \ from J-R7.RULE67.MISSIONS\n     with the toolchain primitive as the new piece).\n\nUntil closed,\
+    \ an operator who signs a burn against a tampered\ncompiler (or with a non-deterministic build) gets\
+    \ an Ed25519\nsignature that doesn't bind the firmware artifact — DO-178C\n§11.14 still partially\
+    \ failed on the burn surface even though\nthe mission lock surface is now sound.\n"
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: mission-file-delivery-pending
+  kind: deferred_feature
+  location: py_glue/m13_py/server/_mission_file_writer.py + extended firmware_upload.py + flight_systems_init.cpp::load_mission
+  pattern: no .mission generator on server; no upload mechanism; no on-board file source for mission_loader
+  owner: Server + Embedded + Build pipeline maintainer (Phase 3 owner)
+  status: closed
+  closed_by: "J-BPI.3b.1-5 (2026-06-07) — Phase 3b complete:\n  3b.1 mission v2 binary schema (1456-byte\
+    \ POD + 16+68 header/trailer)\n  3b.2 _mission_file_writer.py + Pydantic→bytes (32 tests)\n  3b.3\
+    \ burn pipeline mission_payload generator (8 tests)\n  3b.4 firmware_upload.py mission flash to MISSION_SEC\
+    \ (5 tests)\n  3b.5 flight_systems_init FLASH path + linker symbols (15+6 tests)\nTotal 71 host tests\
+    \ + cross-language probe + ARM 263KB build.\n"
+  remove_by_session: J-BPI.3b.5
+  blocker: "[HISTORICAL — closed 2026-06-07]\nThe largest single Cat 2 gap. The wizard's full mission\n\
+    (launch site + target + attitude + waypoints + abort) lives\nsigned on the server but has no path\
+    \ to the board. The parser\nmission_loader.cpp (29 KB) is ready and unit-tested; the\nsource side\
+    \ (server .mission generator + flash partition +\nupload protocol) is the gap.\nClosure ladder (5\
+    \ sub-sessions):\n  3b.1 — Mission schema extension (closes mission-schema-\n        extension-pending\
+    \ below)\n  3b.2 — Server-side .mission writer\n  3b.3 — Wire generator into burn pipeline\n  3b.4\
+    \ — Extend firmware_upload.py\n  3b.5 — Update flight_systems_init.cpp to read from FLASH\n"
+  rationale: 'Phase 3 cannot start until Phase 0 closes (binary must execute
+
+    a tick before mission consumption is meaningful). Phase 3b
+
+    itself is gated by Phase 3a (FLASH partition layout).
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3b
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::mission-launch-site-target-attitude
+- id: mission-file-signature-stub-pending
+  kind: silent_fallback
+  location: embedded/runtime/mission_loader.cpp::verify_mission_signature
+  pattern: 'CLOSED — real Ed25519 verification on both host (libsodium-dlopen)
+
+    and ARM (monocypher). The stub is gone.
+
+    '
+  owner: Embedded crypto maintainer (Phase 3e.5 owner)
+  status: closed
+  remove_by_session: J-BPI.3e.5-ARM
+  closed_in: J-BPI.3e.5-ARM (2026-06-29 — monocypher vendored for ARM)
+  blocker: 'CLOSED. HOST verification landed in J-BPI.3e.5 (2026-06-19) via
+
+    libsodium-dlopen. ARM verification landed in J-BPI.3e.5-ARM
+
+    (2026-06-29) via vendored monocypher 4.x
+
+    (embedded/_deps/monocypher/{monocypher.c, monocypher-ed25519.c}).
+
+    MonocypherVerifier (embedded/runtime/monocypher_verifier.cpp)
+
+    implements IPayloadEd25519Verifier and is selected at compile time
+
+    via #if defined(__ARM_ARCH) in payload_signature.cpp. Cross-library
+
+    compatibility proven: libsodium-signed blobs verify with monocypher
+
+    (test_payload_signature.cpp::MonocypherVerifier.CrossCompatWithLibsodiumSignature).
+
+    11/11 payload signature tests pass, 0 regressions across 153 loader tests.
+
+    '
+  rationale: 'The Python writer signs the blob with cryptography.Ed25519PrivateKey.
+
+    The ARM board now verifies with monocypher''s crypto_ed25519_check()
+
+    (RFC 8032, constant-time, ~2000 LOC, BSD-2/CC0, no heap, no
+
+    recursion, no exceptions — Rule #26 compliant).
+
+    '
+  added_in: J-BPI.3b.5 (2026-06-07)
+  updated_in: J-BPI.3e.5-ARM (2026-06-29 — ARM backend closed)
+  dal: A
+  references:
+  - embedded/runtime/mission_loader.cpp::verify_mission_signature
+  - embedded/runtime/monocypher_verifier.cpp
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3e
+- id: mission-pod-missing-backend-ids
+  kind: deferred_feature
+  location: embedded/runtime/include/jihad/runtime/mission.hpp
+  pattern: 'Mission POD (v2 schema, 1456 bytes) has 0 backend id fields:
+
+    no control_backend_id, no guidance_backend_id, no nav_backend_id,
+
+    no allocator_backend_id. The board cannot know which algorithm
+
+    the operator selected. Even if flight_bindings is rewritten,
+
+    it has no input to dispatch from.
+
+    '
+  owner: Embedded firmware maintainer + Server schema maintainer
+  status: closed
+  remove_by_session: J-BPI.5.1
+  closed_in: J-BPI.5.1 (2026-06-08)
+  closed_by: "Mission POD schema bumped v2 → v3 with 4 new char[32] NUL-\nterminated ASCII string fields\
+    \ (control_backend_id +\nguidance_backend_id + nav_backend_id + allocator_backend_id),\nsized via\
+    \ Mission::kBackendIdCap = 32 (covers the longest\ncurrent id \"sliding-mode-control\" / \"sliding-mode-guidance\"\
+    \ =\n22 chars + 10-char headroom + naturally 8-byte aligned). The\n4 new fields total 128 bytes so\
+    \ kMissionStructSize grew from\n1456 → 1584 bytes, kMissionFileTotalBytes from 1540 → 1668\nbytes,\
+    \ MISSION_FILE_SCHEMA_VERSION from 2 → 3 — all 4\nconstants pinned via static_assert (C++) + assert\
+    \ (Python)\nso any future drift fails compile/import (Rule #14\ncross-language parity invariant).\n\
+    \nImplementation:\n  * embedded/runtime/include/jihad/runtime/mission.hpp —\n    added the 4 char[kBackendIdCap]\
+    \ fields with defaults\n    matching the LEGACY flight_bindings.cpp hardcoded chain\n    (\"passthrough\"\
+    \ / \"passthrough\" / \"truth\" /\n    \"ballistic-passthrough\" — Rule #20 byte-equivalent to\n \
+    \   pre-v3 missions)\n  * embedded/runtime/include/jihad/runtime/mission_loader.hpp —\n    added MissionLoadStatus::InvalidBackendId\
+    \ enum value (=17)\n    + to_string() entry \"invalid_backend_id\" (Rule #33)\n  * embedded/runtime/mission_loader.cpp::validate_mission\
+    \ —\n    added shape-only check for the 4 ids: non-NUL-terminated,\n    empty, or non-ASCII-printable\
+    \ rejected with\n    InvalidBackendId (Rule #13 fail-loud). Server-side\n    runnable-set enforcement\
+    \ against the operator-supplied\n    values lives in _authority_validators.validate_algorithm_exists\n\
+    \    (Rule #76); this check is defense-in-depth for tampered /\n    hand-crafted .mission files\n\
+    \  * py_glue/m13_py/server/_mission_file_writer.py —\n    BACKEND_ID_CAP=32 + 4 char[32] slots in\
+    \ _MISSION_FMT_PARTS\n    (between identity and launch_window blocks) +\n    SerializableMission.{control,guidance,nav,allocator}_backend_id\n\
+    \    fields + serialize_mission_payload pack logic +\n    mission_draft_to_serializable adapter extended\
+    \ with optional\n    locked_selection parameter that pulls ids from\n    LockedSelection.algorithms.{control,guidance,nav,allocation}_id\n\
+    \  * py_glue/m13_py/server/burn.py::_build_mission_payload —\n    passes rec.locked_selection to the\
+    \ adapter so the 4\n    backend ids flow into the burn pipeline output\n\nTest matrix:\n  * embedded/runtime/tests/test_mission_loader.cpp\
+    \ — added 17\n    new MissionLoaderBackendIds tests (50/50 total green):\n    schema_version=3, kBackendIdCap=32,\
+    \ kMissionStructSize=1584,\n    default ids match legacy chain, 4-id round-trip, 4 empty-id\n    rejection\
+    \ tests (control/guidance/nav/allocator), non-NUL\n    rejection, non-ASCII rejection, max-length\
+    \ acceptance,\n    parametrised over all 35 RUNNABLE_*_BACKENDS ids (8+16+6+5),\n    InvalidBackendId\
+    \ enum stringification\n  * py_glue/tests/test_mission_file_writer.py — added 12 new\n    TestBackendIds\
+    \ tests (44/44 total green): cap=32 matches\n    C++, defaults match legacy chain, payload round-trip\n\
+    \    preserves all 4 ids, parametrised cap-overflow rejection\n    (4 fields), max-length cap-edge\
+    \ acceptance, adapter pulls\n    from locked_selection.algorithms, adapter without lock\n    keeps\
+    \ defaults, adapter with empty-string id keeps default\n    (defense-in-depth), payload byte offsets\
+    \ pinned (control at\n    byte 72, guidance at 104, nav at 136, allocator at 168,\n    launch_window\
+    \ starts at 200)\n\nSR registration: SR-MISSION-POD-BACKEND-IDS-001 (registered in\ndocs/system/SRS.yaml,\
+    \ traced via req_scanner.py to all 6 files —\nmission.hpp + mission_loader.{hpp,cpp} + test_mission_loader.cpp\
+    \ +\n_mission_file_writer.py + test_mission_file_writer.py).\n\nRegression impact: 33 pre-existing\
+    \ test_mission_loader tests\nstay green, 32 pre-existing test_mission_file_writer tests stay\ngreen\
+    \ (1 update to TestFieldRoundTrip::test_launch_coords_round_trip\noffset constant from 88 to 216 to\
+    \ reflect the v3 layout shift).\nThe 26 failures in test_burn.py are pre-existing (Rule #75\ncross-stage\
+    \ pin + Rule #76 authority validation + Rule #71 OCC\nenforcement landed in earlier sessions; the\
+    \ test fixtures\ndon't sign missions before locking) and not caused by this\nsession.\n"
+  rationale: 'Phase 5 J-BPI.5.1 founding gap. Required for J-BPI.5.3
+
+    (flight_bindings rewrite) — without backend ids, dispatch has
+
+    no input. With the v3 schema landed, flight_bindings can now
+
+    switch on mission.{control,guidance,nav,allocator}_backend_id
+
+    to instantiate the right algorithm via a static lookup table
+
+    (the rewrite itself is still J-BPI.5.3 territory).
+
+
+    The default values match the legacy hardcoded passthrough
+
+    chain so missions omitting the new fields (e.g. tests using
+
+    pre-v3 fixtures, pybind notebooks loading legacy .mission
+
+    blobs) still produce byte-equivalent firmware behaviour
+
+    (Rule #20 determinism). The 26-byte size delta (4 × 32 = 128)
+
+    fits comfortably inside the 128 KB MISSION partition (Phase
+
+    3a layout §2): 1668 bytes total ≈ 1.3% of the partition.
+
+    '
+  added_in: J-BPI.5.0 (2026-06-08)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: mission-schema-extension-pending
+  kind: deferred_feature
+  location: embedded/runtime/include/jihad/runtime/mission.hpp + mission_loader.cpp
+  pattern: "Missing fields:\n  launch_window_start_unix_s + launch_window_end_unix_s\n  launch_mode (ground/air/sea)\
+    \ + mode-specific config\n  target_type (stationary/moving/area/polygon)\n  target_velocity_north_m_s\
+    \ + target_heading_deg\n  trajectory_shape (ballistic/cruise/glide)\n  geofence_polygon vertex array\n\
+    \  miss_distance_max_m\n"
+  owner: Embedded + Server schema maintainer (Phase 3 owner)
+  status: closed
+  closed_by: 'J-BPI.3b.1 (2026-06-07) — v2 schema added all 7 missing fields.
+
+    Mission struct grew from ~600 B (v1 ASCII) to 1456 B (v2 binary POD).
+
+    Sizes pinned via static_assert(sizeof(Mission) == 1456) on C++ side +
+
+    _MISSION_STRUCT.size == 1456 on Python side (Rule #14 wire parity).
+
+    v1 ASCII parser DELETED per plan §7 Decision 5 (no parallel parser).
+
+    '
+  remove_by_session: J-BPI.3b.1
+  blocker: '[HISTORICAL — closed 2026-06-07]
+
+    Mission POD struct (mission.hpp:86-125) has launch_lat/lon/alt
+
+    + launch_elevation_deg + launch_azimuth_deg + abort_max_
+
+    {wind_kt,tilt_deg,flight_time_s,lateral_drift_m} BUT lacks 7
+
+    wizard-authored fields above. The server''s MissionDraft has
+
+    them all (Rule #14 schema parity check confirms server-side
+
+    shape), but the embedded parser cannot consume them today.
+
+    Plan §7 Decision 5: replace v1 schema entirely (no parallel
+
+    parser maintained) since no production .mission files exist
+
+    in v1 format.
+
+    '
+  rationale: 'The wizard offers air-launch + moving targets + geofences +
+
+    trajectory hints + launch windows — all signed in
+
+    MissionDraft + consumed by the simulator. The embedded
+
+    parser ignores them because they''re not in the v1 POD struct.
+
+    Phase 3b.1 closes this; subsequent 3b.2-5 close the delivery
+
+    path.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3b.1 + §7 Decision 5
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::mission-launch-window + ::mission-launch-mode + ::mission-target-type-velocity
+    + ::mission-trajectory-shape + ::mission-geofence-polygon + ::mission-miss-distance-max
+- id: no-launcher-dispatch-on-board
+  kind: deferred_feature
+  location: embedded/runtime/launcher_dispatch.{hpp,cpp} (J-BPI.5.5)
+  pattern: '[CLOSED 2026-06-08 by J-BPI.5.5]
+
+    Server registers 10 launcher archetypes (free_body, rail, tube,
+
+    soft_tube, canister_vls, silo, tel, tower, aircraft_pylon,
+
+    aircraft_rail) via JIHAD_REGISTER_LAUNCHER. The Mission POD has
+
+    LaunchMode enum (Ground/Air/Sea) but no launcher_type field for
+
+    the 10 archetypes. flight_bindings has no dispatch path — initial
+
+    conditions are EKF defaults (no canister-eject velocity, no rail
+
+    kinematics, no aircraft drop conditions).
+
+    '
+  owner: Embedded firmware maintainer
+  status: closed
+  remove_by_session: J-BPI.5.5
+  closed_by: "J-BPI.5.5 (2026-06-08) shipped the founding 3 layers of the\nlauncher delivery path:\n(a)\
+    \ Mission POD v3 → v4 — added launcher_type[kLauncherTypeCap=16]\n    field with default \"free_body\"\
+    \ (Rule #20 backward compat,\n    bit-exact with legacy no-launcher path). kSchemaVersion bumped\n\
+    \    3 → 4, kMissionStructSize bumped 1584 → 1600. mission_loader's\n    backend-id validator extended\
+    \ to shape-check launcher_type\n    (NUL-terminated + non-empty + ASCII-printable — Rule #13\n   \
+    \ fail-loud via MissionLoadStatus::InvalidBackendId).\n(b) Python writer extension — _mission_file_writer.py\
+    \ packs\n    launcher_type at offset 200 (after backend ids block); the\n    serializer + the adapter\
+    \ mission_draft_to_serializable both\n    updated. The adapter pulls launcher_type from\n    draft.launch_mode.launcher_type\
+    \ (Pydantic\n    MissionLaunchModeSpec.launcher_type, the wizard's\n    LauncherTypePicker writes\
+    \ here). MISSION_FILE_SCHEMA_VERSION\n    bumped 3 → 4 + MISSION_STRUCT_SIZE bumped 1584 → 1600.\n\
+    (c) launcher_dispatch.{hpp,cpp} — board-side dispatch wrapper\n    mapping mission.launcher_type →\
+    \ 1 of 10 ILauncherModel impls\n    via constexpr DispatchEntry[10] table + std::strcmp lookup\n \
+    \   (Rule #26 ARM bounded execution, no <string> heap, no\n    exceptions). Unknown id → fallback\
+    \ to FreeBody (Rule #20).\n    LauncherDispatchReport carries archetype_id (post-fallback)\n    +\
+    \ requested_id (pre-fallback) + fallback_used flag (Rule #38\n    honest scope for the audit trail).\n\
+    Tests: 15 C++ launcher_dispatch tests + 32 mission_loader v4\ntests + 17 Python TestLauncherTypeWireV4\
+    \ tests = 64 tests total.\nAll passing. SR-LAUNCHER-DISPATCH-001 registered.\n\nDEFERRED to 2 follow-up\
+    \ sessions:\n* launcher-config-per-archetype-pod-pending → J-BPI.5.5.CONFIG-PAYLOAD\n  (per-archetype\
+    \ config dict → binary POD union, ~6h)\n* launcher-flight-bindings-wire-pending → J-BPI.5.5.FLIGHT-BINDINGS-WIRE\n\
+    \  (boot-path integration into flight_systems_init + initial state\n  wire-up to EKF, ~3h)\n\nClosure\
+    \ note: the dispatch infrastructure is callable from any\nconsumer; the wider sweep wires the call\
+    \ site into the boot\npath + lifts the default-config restriction.\n"
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: 'Phase 5 J-BPI.5.5 founding gap. Without launcher dispatch, a
+
+    canister-VLS launch flies as if free-body release — EKF
+
+    initialisation wrong + trajectory predictions diverge from
+
+    sim. CLOSED — dispatch infrastructure delivered, boot-path
+
+    integration + per-archetype config tracked separately below.
+
+    '
+  added_in: J-BPI.5.0 (2026-06-08)
+  closed_in: J-BPI.5.5 (2026-06-08)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+- id: operational-mission-stm32-dual-slot-backend-hil
+  kind: deferred_feature
+  status: closed
+  closed_in: J-MISSION-EVENT-PHASE0B (2026-08-05)
+  closed_by: >-
+    Phase 0B did not promote the orphan OperationalMission v1 path. It removed
+    the transport emulator, dual-slot runtime/storage consumer, and every
+    forward mutation under Rule #120. Historical ground records remain
+    readable; a future OperationalMission contract must be introduced with
+    its own transport, board consumer, and physical evidence instead of
+    reviving this implementation.
+  location: historical embedded/runtime/operational_mission_dual_slot.cpp + embedded/boards/*
+  pattern: historical A/B transport/storage path removed rather than promoted
+  owner: Embedded storage / flight-safety maintainer
+  remove_by_session: J-MISSION-AUTHORITY-SEPARATION-HARDWARE-CLOSURE
+  blocker: >-
+    Historical only. The former implementation lacked an approved physical
+    transport and HIL campaign and depended on the contained FlightExecution
+    v2 chain.
+  rationale: >-
+    Removing a non-authoritative forward path closes the old debt without
+    claiming board readiness. Replacement work is tracked by the mission-event
+    plan and must start from a new signed authority contract.
+  added_in: J-MISSION-AUTHORITY-SEPARATION (2026-08-05)
+  dal: B
+- id: packed-blob-on-board-parser-pending--duplicate-retired-20260628
+  kind: deferred_feature
+  location: embedded/runtime/include/jihad/runtime/partition_set.hpp
+  pattern: no on-board parser for the packed multi-section blob format yet — the server-side builder +
+    parser exist (py_glue/m13_py/server/partition_set_builder.py) but the matching C++ on-board parser
+    is deferred
+  owner: Embedded / Firmware maintainer (Phase 3b owner)
+  status: closed
+  closed_in_session: J-DEBT-CLEANUP-2026-06-28
+  closed_date: 2026-06-28
+  closure_note: 'DUPLICATE entry — closed in favour of the canonical entry below
+
+    (line ~26282, same id `packed-blob-on-board-parser-pending`).
+
+    This entry''s blocker described the implementation in detail as
+
+    if it already existed (PartitionId enum, packed_header_t,
+
+    parse_packed_blob, etc.), but code inspection 2026-06-28
+
+    confirmed `embedded/runtime/include/jihad/runtime/partition_set
+
+    .hpp` does NOT exist — only the Python-side
+
+    `partition_set_builder.py` ships. The canonical entry below
+
+    correctly states "(does not yet exist)" and carries the
+
+    accurate dal: B (this entry overclaimed dal: A for a
+
+    non-blocking deferred feature). The canonical entry retains
+
+    the live `status: open` tracking.
+
+    '
+  remove_by_session: J-BPI.3b.5
+  rationale: 'Phase 3a designed the wire format + shipped the host-side
+
+    builder/parser; the on-board parser lands alongside the FIRST
+
+    loader (J-BPI.3b.5 — mission_loader) because the PartitionId
+
+    enum is shared between them. Splitting it earlier would create
+
+    a circular dependency between «parser» and «consumers». The
+
+    24 unit tests in test_partition_set_builder.py guarantee the
+
+    wire format is locked, so the J-BPI.3b.5 implementation has a
+
+    stable byte-for-byte contract to match.
+
+    '
+  added_in: J-BPI.3a.3 (2026-06-07 — Phase 3a closure)
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3a + Phase 3b
+  - docs/system/FLASH_PARTITION_LAYOUT.md §4 (per-section format) + §5 (packed-blob layout)
+  - py_glue/m13_py/server/partition_set_builder.py (the source-of-truth wire format)
+  - py_glue/tests/test_partition_set_builder.py (24 unit tests proving the format)
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::packed-blob-signing-format
+  legacy_duplicate_of: packed-blob-on-board-parser-pending
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: params-bin-signature-stub-pending
+  kind: deferred_feature
+  location: embedded/runtime/params_loader.cpp::verify_params_signature
+  pattern: CLOSED — real Ed25519 verification on both host (libsodium-dlopen) and ARM (monocypher).
+  owner: Server + Embedded maintainer (Phase 3e.5 owner)
+  status: closed
+  remove_by_session: J-BPI.3e.5-ARM
+  closed_in: J-BPI.3e.5-ARM (2026-06-29 — monocypher vendored for ARM)
+  blocker: 'CLOSED. HOST verification landed in J-BPI.3e.5 (2026-06-19) via
+
+    libsodium-dlopen. ARM verification landed in J-BPI.3e.5-ARM
+
+    (2026-06-29) via vendored monocypher 4.x. See
+
+    mission-file-signature-stub-pending for the shared closure narrative.
+
+    45/45 params loader tests pass, 0 regressions.
+
+    '
+  rationale: 'Without real signature verification, a tampered params.bin
+
+    blob with a recomputed CRC32 would boot successfully. Now closed:
+
+    the ARM board verifies with monocypher''s crypto_ed25519_check().
+
+    '
+  added_in: J-BPI.3c.3 (2026-06-08 — Phase 3c closure)
+  updated_in: J-BPI.3e.5-ARM (2026-06-29 — ARM backend closed)
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3e.5
+  - embedded/runtime/params_loader.hpp::verify_params_signature
+  - embedded/runtime/monocypher_verifier.cpp
+- id: params-pod-2-of-10-controllers-only
+  kind: deferred_feature
+  location: embedded/runtime/include/jihad/runtime/params.hpp::ControlBackend
+  pattern: 'ControlBackend enum has 2 values (Pid + ThreeLoop). The other 7
+
+    controllers (Lqr, Indi, Sliding, L1Adaptive, NonlinearMpc, HInf,
+
+    PidCascade) have explicit «Reserved for Phase 3c.6 wider sweep»
+
+    comment but no entry. Params POD (192 bytes) only carries PidParams
+
+    + ThreeLoopParams — 8 missing per-controller params unions.
+
+    '
+  owner: Embedded firmware maintainer + Server schema maintainer
+  status: closed
+  remove_by_session: J-BPI.5.2
+  closed_in: J-BPI.5.2 (2026-06-08 evening)
+  closed_by: "F101 closure. Params POD bumped schema v1 → v2 (kSchemaVersion = 2)\nwith kParamsStructSize\
+    \ 192 → 584 bytes. 8 new per-controller\nsub-structs added in fixed order (Rule #21 portability):\n\
+    \  * LqrParams (72 B): q_diag[6] + r_diag[3]\n  * IndiParams (56 B): 6 doubles + bool + 7-byte pad\n\
+    \  * SmcParams (80 B): 10 doubles (3 k + 3 phi + eta + 3 moment_max)\n  * LmpcParams (72 B): 8 doubles\
+    \ + u32 qp_max_iters + 4-byte pad\n  * L1AdaptiveParams (32 B): placeholder (4 doubles)\n  * NmpcParams\
+    \ (32 B): placeholder (4 doubles)\n  * HInfParams (32 B): placeholder (4 doubles)\n  * PidCascadeParams\
+    \ (48 B): outer + inner kp/ki/kd (6 doubles)\nControlBackend enum extended from 2 → 10 values matching\n\
+    `RUNNABLE_CONTROL_BACKENDS` in gnc_factories.py (Rule #84\ncross-endpoint dispatch consistency). CONTROL_BACKEND_FROM_ID\
+    \ map\nin _params_file_writer.py provides 11 string id → enum byte\nmappings (10 runnable + passthrough\
+    \ alias to PID). The C++\nvalidator (`validate_params`) accepts all 10 enum values + enforces\nRule\
+    \ #12 adversarial-input bounds on each new sub-struct (DARE\nsolvability for LQR, sliding-surface\
+    \ k > 0 for SMC, qp_max_iters\n≥ 1 for LMPC, etc.). The burn pipeline (`_build_params_payload`)\n\
+    now derives `active_backend` from `rec.locked_selection.algorithms.\ncontrol_id` instead of hardcoding\
+    \ PID; unknown ids raise\nParamsPayloadError (Rule #13 fail-loud). Pre-v2 missions (no\nlocked_selection)\
+    \ still default to PID for bit-exact backward\ncompatibility (Rule #20). The control_params_to_serializable\n\
+    adapter pulls scalar wire fields for LQR/INDI/SMC/LMPC; the 4\nplaceholder controllers keep dataclass\
+    \ defaults until their wire\nschemas land. Tests: 36 C++ (18 legacy ParamsLoader + 18 new\nParamsLoaderV2\
+    \ covering schema_version=2, struct size 584, all\n10 enum acceptance, enum value 10 rejection, LQR\
+    \ Q+R round-trip,\nadversarial rejection per sub-struct, full-cycle dispatch) +\n31 Python (13 legacy\
+    \ + 18 new TestParamsV2BackendDispatch:\nschema_version byte=2, payload_size=584, total=668, no-lock\n\
+    defaults to PID, parametrized 11-id dispatch matrix, unknown id\nraises loud, Rule #14 parity invariant,\
+    \ LQR-no-draft uses\ndefaults). SR-PARAMS-POD-10-CONTROLLERS-001 registered in\nSRS.yaml. Inventory\
+    \ `gnc-scalar-gains-params-bin` updated to\nreflect full 10-controller dispatch (status: partial →\
+    \ wired\nonce J-BPI.5.3 flight_bindings dispatches actually instantiate\nthe right controller class\
+    \ from active_backend, which is the\nremaining building block).\n"
+  blocker: '[resolved] Schema bump v1 → v2 for Params shipped: kParamsStructSize
+
+    grew 192 → 584 bytes (not 384 as initially estimated — added the 4
+
+    placeholder structs for L1Adaptive/NMPC/HInf/PidCascade to reserve
+
+    wire space). Python writer + C++ parser updated in lockstep.
+
+    All 67 tests (36 C++ + 31 Python) pass.
+
+    '
+  rationale: 'Phase 5 J-BPI.5.2 founding gap. Closure inventory entry
+
+    `gnc-scalar-gains-params-bin` was wired only for Pid/ThreeLoop;
+
+    remaining 8 controllers cannot deliver tuned scalar gains today.
+
+    [resolved] All 10 controllers now have wire-frozen enum + per-controller
+
+    sub-struct + Rule #76 cross-checked dispatch.
+
+    '
+  added_in: J-BPI.5.0 (2026-06-08)
+  dal: A
+- id: power-fault-fcs-brownout-wire-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/power_faults/power_
+
+    fault_manager.hpp::bus_voltage_V + is_brownout (accessor surface
+
+    mirroring the embedded Ina226BrownoutDriver API) + the wider
+
+    sweep at embedded/safety/ina226_brownout.cpp + the host
+
+    simulator''s HAL injection layer.
+
+    '
+  pattern: 'Today: PowerFaultManager exposes bus_voltage_V() +
+
+    is_brownout(threshold_V) — the wider-sweep callsite-wiring
+
+    consumer is missing. The FCS brownout state-machine in
+
+    embedded/safety/ina226_brownout.cpp consumes IPwrDriver readings
+
+    in flight; the host simulator does NOT yet wire a SimInaSource
+
+    HAL implementation that wraps PowerFaultManager::bus_voltage_V().
+
+    Target: add a SimInaSource HAL implementation that wraps the
+
+    manager accessor; route the BrownoutMonitor''s IPwrDriver to it
+
+    during sim runs. Once wired, the perturbed voltage flows through
+
+    the BrownoutMonitor → FCS safe-state machine → recovery logic.
+
+    '
+  owner: J-FAULT.8 follow-up
+  status: closed
+  closed_in: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+  closed_by: "Tier 1 honest-disclosure sweep. The simulator-side brownout\nwire is now DIRECT (no SimInaSource\
+    \ HAL shim needed for the\nhost sim path — that shim remains the canonical embedded-HIL\nbridge but\
+    \ is no longer the gating dependency for closing the\noperator-observable behavior):\n  (a) `Simulator::step()`\
+    \ refreshes `fcs_brownout_active_` at\n      tick start from `power_fault_manager_->is_brownout()`\n\
+    \      (uses `kDefaultBrownoutThresholdV = 9.6 V`);\n  (b) `resolve_fin_command` extends its existing\
+    \ recovery-window\n      gate (H.1 watchdog + H.3 stack_overflow) with a 3rd clause:\n      when brownout\
+    \ is active the autopilot output is forced to\n      `{0,0,0,0}` — same observable behavior as a watchdog\n\
+    \      reset, modelling the H7's brown-out reset cascade;\n  (c) `SimSnapshot::fault_bus_voltage_V`\
+    \ + `fault_bus_brownout`\n      populated each tick (Rule #36 output provenance);\n  (d) `clear_power_fault_config()`\
+    \ + `clear_fcs_fault_config()`\n      both clear the latch on disarm so the no-fault contract\n  \
+    \    is restored (Rule #20 deterministic disarm).\n\nThe SimInaSource HAL implementation remains relevant\
+    \ for the\nembedded HIL bench path (where the BrownoutMonitor's IPwrDriver\nis the contract) but is\
+    \ no longer required to close the\nsimulator-side behavior — it becomes a SEPARATE deferred entry\n\
+    now scoped to the HIL bench: see follow-up id\n`power-fault-hil-bench-ina-source-pending` (created\
+    \ in\nJ-FAULT.8.4.HIL-BENCH).\n"
+  remove_by_session: J-FAULT.8.4.WIDER-SWEEP
+  rationale: 'The injectors + manager are END-TO-END verified by the C++ test
+
+    suite (21 GoogleTests covering the voltage chain math) + Python
+
+    tests (21 covering Pydantic + resolver round-trip). The wider
+
+    sweep is the FCS brownout consumer wire — model is correct, the
+
+    gap is downstream consumption. Same pattern as the FCS WCET
+
+    runner-dt wire (J-FAULT.9 sibling).
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: scheduler-rates-hardcoded
+  kind: honest_disclosure
+  location: embedded/runtime/include/jihad/runtime/flight_tasks.hpp (FlightTasksConfig defaults) + embedded/runtime/include/jihad/runtime/params.hpp
+    (SchedulerRatesParams)
+  pattern: 'HISTORICAL founding gap: the four flight-loop scheduler rates — nav
+
+    1000 Hz, control 250 Hz, telemetry 50 Hz, health 10 Hz — lived only as
+
+    FlightTasksConfig default member initialisers, and main.cpp called
+
+    register_flight_tasks(sch, bindings) with no config argument. The
+
+    board therefore used C++ defaults verbatim, with no params.bin evidence.
+
+    '
+  owner: Embedded / GNC integration maintainer
+  status: closed
+  decision: 'J-PIPELINE.E2E.12.4 chose the Part 2 hybrid ownership path. nav_rate_hz
+
+    + control_rate_hz stay engineering-owned defaults (BMI088 ODR +
+
+    nav/control=4 seqlock ratio), but the four flight task rates now have
+
+    a real wire home in Params::scheduler_rates. Firmware main.cpp builds
+
+    FlightTasksConfig from sys_out.params.scheduler_rates and passes it
+
+    explicitly to register_flight_tasks.
+
+    '
+  future_path: 'Superseded by J-PIPELINE.E2E.13.2: the board registrar now has an
+
+    independent guidance_step task, Params::scheduler_rates includes
+
+    guidance_rate_hz (schema v5), and host replay asserts 100 -> 200 Hz
+
+    changes the captured fin-command pattern by >=5%.
+
+    '
+  remove_by_session: J-PIPELINE.E2E.13.2.PIPELINE-EQUIVALENCE-RATE (Part 2 — wires guidance_rate_hz behavior
+    through guidance_step + host-replay equivalence)
+  closed_in_session: J-PIPELINE.E2E.12.4.TUNING-RATE-WIRE (2026-06-09)
+  closure_note: 'CLOSED via v4 Params POD wiring and superseded by v5 guidance cadence:
+
+    params.hpp now defines SchedulerRatesParams (5×uint32_t + pad, defaults
+
+    1000/100/250/50/10) and Params::scheduler_rates; _params_file_writer.py
+
+    mirrors it with SerializableSchedulerRates and writes schema_version=5,
+
+    payload_size=928, total blob=1012. params_loader validates positive
+
+    rates plus a bounded LCM scheduler base. embedded/firmware/main.cpp
+
+    copies sys_out.params.scheduler_rates into FlightTasksConfig before
+
+    registering tasks, including guidance_rate_hz. Tests:
+
+    py_glue/tests/test_params_file_writer.py,
+
+    py_glue/tests/test_burn_params_gain_table_payload.py,
+
+    embedded/runtime/tests/test_params_loader.cpp,
+
+    embedded/runtime/tests/test_params_sensor_phase_matrix.cpp, and
+
+    embedded/bench/tests/test_host_replay.cpp.
+
+    '
+  added_in: J-PIPELINE.E2E.8.3.SCHEDULER-RATES-TRANSPARENT (2026-06-09)
+  last_updated: J-PIPELINE.E2E.13.2.PIPELINE-EQUIVALENCE-RATE (2026-06-09 — guidance task cadence behavior
+    wired)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: sensor-matrix-runtime-consumer-pending
+  kind: deferred_feature
+  location: embedded/firmware/flight_bindings.cpp (consumer call missing)
+  pattern: 'params.sensor_phase_matrix lands in the on-flash POD + parses
+
+    correctly + the Python writer populates it from
+
+    gnc_config.SensorsConfig.per_phase via
+
+    apply_sensor_per_phase_to_serializable, BUT the embedded boot
+
+    path does not yet call NavigationBackend::set_sensor_phase_mask
+
+    with the matrix during register_flight_tasks.
+
+    '
+  owner: Embedded / GNC integration maintainer
+  status: closed
+  remove_by_session: J-BPI.7.1.SENSOR-MATRIX-CONSUMER
+  closed_in_session: J-PIPELINE.E2E.8.2.SENSOR-MATRIX-CONSUMER (2026-06-09)
+  audit_note: 'Phase 6 axis-1 walkthrough (2026-06-08) re-confirmed the gap:
+
+    grep on every embedded/ source file finds the matrix referenced
+
+    only in the POD definition, parser, header docstring + 2 test
+
+    files. Zero call sites read params.sensor_phase_matrix + act on
+
+    it. Renamed from J-BPI.5.7 → J-BPI.7.1.SENSOR-MATRIX-CONSUMER per
+
+    Phase 7+ numbering. See docs/audits/phase6/axis-1-sensor-matrix-
+
+    consumer.md for the full operator scenario + 5-deliverable
+
+    closure plan.
+
+    '
+  closure_note: 'CLOSED via J-PIPELINE.E2E.8.2 — but with a CLEANER design than the
+
+    blocker below predicted. Rather than add a per-EKF
+
+    `set_sensor_phase_mask` setter (interface churn across 4 derived
+
+    classes), the closure mirrors the SIM exactly (Rule #23): the board
+
+    nav task is the on-board twin of the sim ClosedLoopRunner, so it now
+
+    applies the matrix the SAME way the runner does — writing the
+
+    {gps,baro,mag}_available flags onto the gnc::SimSnapshot each tick
+
+    via the new `runtime::apply_sensor_phase_mask(snap, matrix, phase)`
+
+    (same boost<=5/coast<=10/terminal ranges as
+
+    gnc::SensorPhaseMask::row_for_phase). The EKF15/22/UKF15/CKF15 family
+
+    ALREADY honours those snapshot flags (shared core_cpp code), so no
+
+    NavigationBackend interface change was needed. build_flight_bindings
+
+    copies params.sensor_phase_matrix into FlightTaskBindings. Verified:
+
+    C++ SensorPhaseMaskTest (3) + FlightBindingsSensorMatrix (2) host
+
+    gtests + py_glue/tests/test_pipeline_equivalence_sensor_matrix.py (4)
+
+    + registry entry sensor-matrix-boost-no-gps now `wired`.
+
+    '
+  blocker: '(HISTORICAL — superseded by the closure_note above.) The original
+
+    plan assumed a NavigationBackend `set_sensor_phase_mask` setter on
+
+    each EKF; the actual closure gates at the nav-task level instead
+
+    (exact sim parity, zero interface churn).
+
+    '
+  rationale: 'Phase 3g.2 founding scope was to establish the wire format +
+
+    writer + parser + tests (Rule #14 cross-language parity). The
+
+    runtime hook landed in J-PIPELINE.E2E.8.2 (board nav-task mask,
+
+    mirroring the sim ClosedLoopRunner — Rule #23).
+
+    '
+  added_in: J-BPI.3g.2 (2026-06-08)
+  last_updated: J-PIPELINE.E2E.8.2 (2026-06-09 — consumer wired + closed)
+  dal: B
+- id: stm32-spi-factory-production-missing
+  kind: deferred_feature
+  status: closed
+  closed_in: J-FLIGHT-WIRE.0c (2026-06-07)
+  closed_by: 'embedded/boards/pixhawk-6x/stm32_sensor_bus_factory.cpp added —
+
+    Stm32SensorBusFactory implements SensorBusFactory, returns
+
+    4 StmSpiDriver instances (SPI1 ICM-45686, SPI2 ICM-42688P,
+
+    SPI3 BMI088 gyro+accel shared). Installed via
+
+    __attribute__((constructor(1000))) so it beats
+
+    do_board_init()''s sensor_buses_init step 7. The CS GPIO
+
+    init is tracked separately as
+
+    MOCK_DEBT::stm32-spi-cs-init-pending (Phase 0c.1, HIL-gated).
+
+    Binary +1.4KB ARM. Symbols verified in firmware.elf.
+
+    '
+  location: embedded/platform/stm32/spi_factory.{hpp,cpp}
+  pattern: g_sensor_bus_factory = nullptr (board_init.cpp:319); set_sensor_bus_factory() never called
+    from production
+  owner: Embedded / Firmware maintainer (Phase 0 owner)
+  remove_by_session: J-FLIGHT-WIRE.0c
+  blocker: "`embedded/boards/pixhawk-6x/board_init.cpp:319` reads:\n  `SensorBusFactory* g_sensor_bus_factory\
+    \ = nullptr;`\nset_sensor_bus_factory() is only called from test TUs.\nWithout a production caller,\
+    \ sensor_buses_init falls through\nto host_stub_factory ⇒ all 3 IMUs report \"spi-unavailable\"\n\
+    ⇒ triple voter stays in AllFaulted ⇒ nav_starved counter\nincrements forever.\nSolution: Stm32SensorBusFactory\
+    \ : SensorBusFactory opens\nSPI{1,2,3,4,5,6} on the board's pin_map.hpp pins. Per-board:\neach embedded/boards/<id>/board_init.cpp\
+    \ instantiates it +\ncalls set_sensor_bus_factory(&prod_factory) BEFORE the existing\nsensor_buses_init()\
+    \ line. Host build keeps using the stub.\n"
+  rationale: 'Without a production SPI factory the IMU drivers never receive
+
+    a real bus handle. Triple voter starvation cascade follows.
+
+    Required before any sensor data reaches the EKF on flight HW.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 0 J-FLIGHT-WIRE.0c
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::stm32-spi-factory-production
+  - embedded/boards/pixhawk-6x/board_init.cpp:319
+  closed_in_session: J-FLIGHT-WIRE.0c
+  closed_date: 2026-06-28
+  closure_note: 'Verified closed 2026-06-28 via code inspection of the
+
+    relevant files (Rule #66/#87/#96 wiring confirmed).
+
+    '
+- id: vehicle-mission-id-verify-pending
+  kind: silent_fallback
+  file: embedded/bootloader/signature_verify/firmware_header.hpp
+  location: embedded/bootloader/signature_verify/firmware_header.hpp + embedded/firmware/main.cpp
+  pattern: vehicle_hash + mission_hash flow into FirmwareHeader as metadata; bootloader reads them but
+    doesn't verify against pinned chain
+  owner: Embedded + Bootloader maintainer (Phase 3 owner)
+  status: closed
+  remove_by_session: J-BPI.3e.4
+  closed_in: J-BPI.3e.6 (2026-06-19 — board-side identity verification ACTIVATED in main())
+  closed_by: "[CLOSED — board now independently proves vehicle + mission\nidentity at boot. Honest note\
+    \ (Rule #38): the entry's original\npremise was STALE — FirmwareHeader does NOT carry vehicle_hash\
+    \ /\nmission_hash (only payload_sha256 + signature + signer_public_key,\ni.e. firmware integrity,\
+    \ not vehicle/mission identity). Those\nidentity pins reach the board ONLY via chain.bin, which is\
+    \ the\nmechanism actually used to close this.]\n\nThe real gap was that `main()` constructed `FlightSystemsInputs{}`\n\
+    empty, so every `*_from_flash` flag defaulted false: the\nmission/params/gain_table/catalog/chain\
+    \ loaders + the J-BPI.3e.5\nbaked-hash chain cross-reference gate NEVER RAN on a real board —\nthe\
+    \ firmware booted blind to which vehicle/mission it carried.\n\nFix (embedded/firmware/main.cpp, J-BPI.3e.6):\
+    \ `main()` now sets\nmission/params/gain_table/catalog/chain `_from_flash = true`. The\nboard reads\
+    \ every sealed partition from its own FLASH and proves:\n  * mission (HARD) — no/invalid mission ⇒\
+    \ refuse to boot (bkpt\n    0x02); a flight computer must know its target before arming.\n  * chain\
+    \ baked-hash cross-reference (HARD) — a present chain\n    whose sealed baked_sha256 ≠ the on-flash\
+    \ mission/catalog\n    payload ⇒ ChainLoadFailed ⇒ refuse to boot. This is the\n    vehicle + mission\
+    \ IDENTITY proof the entry wanted (mission.bin\n    → \"mission\" link, catalog.bin → \"vehicle\"\
+    \ link), stronger\n    than a metadata hash compare.\n  * params/gain_table/catalog (SOFT) — missing\
+    \ ⇒ C++ defaults +\n    boot-trace warning.\n\nSTILL DEFERRED ([[chain-bin-ed25519-real-arm-pending]]):\
+    \ the\nper-payload Ed25519 SIGNATURE layer. Public keys stay null in\nmain() because the ARM verifier\
+    \ backend is not vendored (fail-\nclosed) — a non-null key would brick the board. The baked-hash\n\
+    integrity gate is INDEPENDENT of signatures + fully active; wiring\na generated build public key is\
+    \ the follow-up that lands with the\nARM libsodium vendoring.\n"
+  blocker: '[HISTORICAL — retained for provenance; see closed_by above.]
+
+
+    BurnRecord.{vehicle_hash,mission_hash} flow into FirmwareHeader
+
+    as metadata + are flashed with the binary. Bootloader reads
+
+    them but no boot-time check against catalog snapshot or chain
+
+    manifest. They''re informational only today.
+
+    Once catalog snapshot + chain.bin land (3d + 3e), the
+
+    bootloader can cross-reference: rocket_id matches catalog +
+
+    mission_hash matches chain pin — before allowing main() to
+
+    run. Implementation: Phase 3e.4 extends firmware_upload.py +
+
+    flight_systems_init.cpp to refuse arming if hashes don''t
+
+    match. The firmware_header schema itself doesn''t change.
+
+    '
+  rationale: 'Partial wire (status: partial in inventory): the strings reach
+
+    the board but aren''t acted on. The Rule #87 server-side check
+
+    is solid but the board cannot independently verify the chain
+
+    it was meant to fly.
+
+    '
+  added_in: J-BPI.1.4 (2026-06-07 — Rule
+  dal: A
+  references:
+  - BOARD_PAYLOAD_DELIVERY_PLAN.md §5 Phase 3e.4
+  - docs/system/BOARD_PAYLOAD_INVENTORY.yaml::vehicle-id-mission-id-strings

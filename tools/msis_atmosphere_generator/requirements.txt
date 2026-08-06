@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# tools/msis_atmosphere_generator/requirements.txt — design_only toolchain.
+#
+# J-ENV-MSIS · Phase 0. These packages are used ONLY by the offline atmosphere
+# profile generator (tools/msis_atmosphere_generator/generate.py). They are
+# NOT imported by the FastAPI server, the C++ core, the WASM build, or any
+# flight binary (Rule #6 design_only). The generator runs once; its frozen CSV
+# output is committed and read deterministically at run time.
+#
+# Version is PINNED (Rule #20/#67): the SHA-256 seal in each profile's
+# provenance.yaml assumes this exact pymsis build. Bumping it is a conscious
+# re-generation + review, not an incidental upgrade.
+
+# NRLMSISE-00 / MSIS 2.1 empirical atmosphere (Lucas, 2022).
+pymsis==0.12.0
+
+# numpy is a transitive dependency of pymsis; pin the major line the repo uses.
+numpy>=1.24
+
+# Optional — HWM14 empirical winds (Drob 2015). Requires a Fortran toolchain
+# (gfortran). When absent the generator falls back to the `simple` jet-stream
+# heuristic with an ESTIMATE provenance note (plan §D5, Rule #13/#36).
+# Uncomment to enable real winds:
+# pyhwm2014==0.2.0

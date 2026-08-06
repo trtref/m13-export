@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Cold-Gas Reaction-Control System
+# model (R3.6.5 — pressure-driven thrust + ideal-gas blowdown +
+# per-thruster minimum impulse bit).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+#
+# Note on placement: the source lives under core_cpp/src/dynamics/
+# rather than core_cpp/src/gnc/ because the RCS is a propulsion-side
+# actuator model (thrust + tank depletion), not a controller.  The
+# upstream allocator lives in core_cpp/src/gnc/allocation.cpp.
+
+algorithm: cold_gas_rcs
+display_name: "Cold-Gas RCS (N₂ blowdown, pressure-driven thrust)"
+kind: engine
+category: flight_optional
+
+sources:
+  - core_cpp/src/dynamics/cold_gas_rcs.cpp
+
+# Standalone model — no transitive .cpp deps.  The Eigen helpers
+# used inside are header-only.  std::vector usage is bounded by
+# n_thrusters at boot and never grows during flight.
+transitive_deps: []
+
+tuning_artifact: null
+
+# Single forward-Euler step over n_thrusters elements.  For n = 8
+# tactical-RCS thrusters → ~ 6 µs per `step()` on Cortex-M7F
+# @ 480 MHz, dominated by per-thruster body-frame projection.
+# Source uses JIHAD_THROW_OR_TRAP so the mcu profile compiles under
+# -fno-exceptions; the std::vector members allocate only at
+# `initialize()` (boot) and are sized once for the flight.
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz, std_vector]
+
+tick_time_us_estimate: 6
+
+requirements:
+  - SR-RCS-001
+  - SR-RCS-002
+  - SR-RCS-003
+  - SR-RCS-004
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Activated when FlightGncPackage runtime_parameters == "cold_gas" (set
+  whenever the airframe spec lists an RCS thruster bank).  Pairs with
+  the upstream control allocator (gnc/allocation.cpp) which routes
+  the commanded body-frame torque demand into per-thruster on/off
+  booleans before this model integrates blowdown + tank depletion.
+  Sutton & Biblarz ch. 18 + NASA TM-2003-211998 references.  Heap is
+  touched only at boot via `initialize()` — after that, every `step()`
+  call is allocation-free, matching the mcu no-malloc-after-boot
+  contract.

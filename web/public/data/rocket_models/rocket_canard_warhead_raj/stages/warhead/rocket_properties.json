@@ -1,0 +1,82 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "ca_reynolds_coordinate": "rho_velocity_over_mu_per_m",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "damping_rate_reference": "inertial",
+    "damping_units": "per_degree",
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "fin_deflection_drag_csv": "fin_deflection_drag.csv",
+    "force_application_policy": "direct_body_coefficients",
+    "low_mach_policy": "hold_lowest_slice",
+    "moment_reference_semantics": "coefficient_about_live_cg",
+    "reference_diameter_m": 0.1,
+    "roll_aero_csv": "roll_aero_coeffs.csv",
+    "sideslip_angle_policy": "axial_yaw_plane",
+    "static_alpha_policy": "linear_extrapolate_boundary_intervals"
+  },
+  "geometry": {
+    "diameter_m": 0.397,
+    "fin_config_type": "X",
+    "fin_location_kind": "tail",
+    "fin_set_id": "warhead_control_fins",
+    "length_m": 1.567,
+    "ref_area_m2": 0.1
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      1.060379,
+      0.0,
+      0.0
+    ],
+    "cg_full_body_m": [
+      1.060379,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 1.833941,
+      "Iyy": 13.866809,
+      "Izz": 13.866809
+    },
+    "inertia_full": {
+      "Ixx": 1.833941,
+      "Iyy": 13.866809,
+      "Izz": 13.866809
+    },
+    "mass_dry_kg": 107.745184,
+    "mass_propellant_kg": 0.0
+  },
+  "meta": {
+    "display_name": "Raj Warhead",
+    "family": "tactical_ballistic_missile",
+    "id": "warhead",
+    "notes": "Source length is explicitly marked as an estimate requiring confirmation."
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-07-16",
+    "notes": "Direct v4 conversion. S2 uses the 7 populated/active Reynolds blocks (the source header incorrectly declares 9); motor-on and motor-off intentionally share RAJEH_CA_OFF_S2.dat exactly as M273N.CPP does. CH-DEF reaches the hinge-moment channel; CB-DEF has no modern catalog/runtime consumer. Source fin envelope is +/-20 deg at 300 deg/s.",
+    "source": "/home/yoga/FULL/sim/‏‏‏‏‏‏simulator_rajeh_v4/{SUBSYS.CPP,RAJEH_AERO_S2.dat,RAJEH_CA_OFF_S2.dat,RAJEH_CO_ROLL_S2.dat}",
+    "thrust_curve_provided": false
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 0
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 107.745184,
+        "mass_propellant_kg": 0.0
+      },
+      "notes": "Passive stage; zero propellant and intentionally no thrust-curve file.",
+      "propellant": "coast",
+      "role": "coast",
+      "separation_mode": "cold",
+      "stage_id": "main"
+    }
+  ]
+}

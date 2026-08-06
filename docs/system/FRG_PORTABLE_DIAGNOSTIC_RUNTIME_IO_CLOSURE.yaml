@@ -1,0 +1,63 @@
+schema_version: 1
+manifest_id: J-FRG-PORTABLE-DIAGNOSTIC-RUNTIME-IO-CLOSURE
+claim_class: diagnostic_only
+taxonomy:
+  access: [read, write, read_write, dynamic]
+  blocker_reason: [dynamic_path_unresolved, literal_input_missing, literal_path_escape]
+discovery:
+  source_set: compiler_depfile_compile_dependencies
+  location_scope: legacy
+  api: fopen
+  comments: excluded
+  aggregate_encoding: canonical_json_sorted_keys_compact
+closure:
+  captured: true
+  aggregate_sha256: e65b2808ca4433c66f484097e0e67cbdd86d32deb0299d7ef907cbd4b8d906c5
+  callsite_count: 66
+  literal_path_count: 41
+  dynamic_path_count: 25
+  literal_inputs:
+    - PMOTOR.dat
+    - RAJEH_AERO_S1.dat
+    - RAJEH_AERO_S2.dat
+    - RAJEH_STHR_S1.dat
+    - STHR_M591_STG2.dat
+    - atmo.bin
+    - input_tf.dat
+    - k_acc8.dat
+    - launchp.dat
+    - psic.dat
+    - target3.dat
+    - tetac.dat
+    - tr1300.dat
+    - tr1300w.dat
+  missing_literal_inputs: [launchp.dat, target3.dat, tr1300.dat, tr1300w.dat]
+  escaping_literal_paths: []
+  execution_safe: false
+  unresolved_dynamic_calls:
+    - {source: 'legacy:AERO.CPP', line: 843, path_expression: 'filename', access: read}
+    - {source: 'legacy:AERO.CPP', line: 903, path_expression: 'filename', access: read}
+    - {source: 'legacy:AERO.CPP', line: 963, path_expression: 'filename', access: read}
+    - {source: 'legacy:AERO.CPP', line: 1023, path_expression: 'filename', access: read}
+    - {source: 'legacy:AERO.CPP', line: 1083, path_expression: 'filename', access: read}
+    - {source: 'legacy:AERO.CPP', line: 1144, path_expression: 'filename', access: read}
+    - {source: 'legacy:M273N.CPP', line: 1098, path_expression: 'laun_file', access: read_write}
+    - {source: 'legacy:M273N.CPP', line: 1232, path_expression: 'ans', access: write}
+    - {source: 'legacy:M273N.CPP', line: 1238, path_expression: 'ans', access: write}
+    - {source: 'legacy:M273N.CPP', line: 1407, path_expression: 'getFilePath("zm.dat",FoP)', access: read}
+    - {source: 'legacy:M273N.CPP', line: 1408, path_expression: 'getFilePath("tetac.dat",FoP)', access: read}
+    - {source: 'legacy:M273N.CPP', line: 1409, path_expression: 'getFilePath("psic.dat",FoP)', access: read}
+    - {source: 'legacy:M273N.CPP', line: 1410, path_expression: 'getFilePath("position.dat",FoP)', access: read}
+    - {source: 'legacy:M273N.CPP', line: 1411, path_expression: 'getFilePath("BurnOutVelocity.dat",FoP)', access: read}
+    - {source: 'legacy:M273N.CPP', line: 1412, path_expression: 'getFilePath("sl1.dat",FoP)', access: read}
+    - {source: 'legacy:M273N.CPP', line: 1536, path_expression: 'ans', access: read}
+    - {source: 'legacy:SUBM.CPP', line: 293, path_expression: 'def', access: read}
+    - {source: 'legacy:SUBM.CPP', line: 409, path_expression: 'filename', access: read}
+    - {source: 'legacy:SUBM.CPP', line: 499, path_expression: 'filename', access: read}
+    - {source: 'legacy:SUBM.CPP', line: 735, path_expression: 'sourcefilename', access: read}
+    - {source: 'legacy:SUBM.CPP', line: 744, path_expression: 'destFilePath', access: write}
+    - {source: 'legacy:SUBM.CPP', line: 804, path_expression: 'sourceFilePath', access: read}
+    - {source: 'legacy:SUBM.CPP', line: 813, path_expression: 'destFilePath', access: write}
+    - {source: 'legacy:SUBM.CPP', line: 844, path_expression: 's', access: read}
+    - {source: 'legacy:SUBM.CPP', line: 861, path_expression: 's', access: read}
+  blocker_reasons: [dynamic_path_unresolved, literal_input_missing]

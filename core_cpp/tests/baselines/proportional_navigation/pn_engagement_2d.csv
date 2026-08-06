@@ -1,0 +1,47 @@
+# Proportional Navigation — Zarchan Ch.2 engagement anchor (Rule #19)
+#
+# Source: Zarchan, P. (2012). Tactical and Strategic Missile Guidance,
+#         6th ed. AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+#         ISBN 978-1-60086-894-8. Chapter 2 (Listing 2.1 nonlinear
+#         engagement + the closed-form acceleration solutions).
+#
+# These values are GENERATED — not hand-written — by running the textbook
+# two-dimensional point-mass engagement through the *flight* PN law
+# (jihad::gnc::ProportionalNavigationGuidance) to the point of closest
+# approach. Reproduced and checked by:
+#   core_cpp/tests/test_engagement_2d.cpp
+# Harness:
+#   core_cpp/include/jihad/design/engagement_2d.hpp
+#
+# Common geometry (Zarchan Listing 2.1, feet / ft·s⁻¹):
+#   missile_speed = 3000 ft/s,  target_speed = 1000 ft/s
+#   missile @ (downrange=0, crossrange=10000),  target @ (40000, 10000)
+#   target heading beta(0) = 0  (closing head-on along downrange)
+#   g for the g-conversion = 32.2 ft/s² (Zarchan)
+#
+# Case A — 20° heading error, N'=4, non-maneuvering target (Fig 2.2/2.3/2.7):
+#   the acceleration profile is monotonically DECREASING and the initial
+#   command equals the closed form  n_c(0) = V_M·HE·N'/t_F  (= 12.29 g).
+# Case B — 3 g target maneuver (n_T = 96.6 ft/s²), N'=4, zero heading error
+#   (Fig 2.4/2.5/2.8): the profile is increasing then relaxes as the turn
+#   rotates n_T off the LOS; the peak is above 3 g and below the linearized
+#   bound  N'/(N'-2)·n_T = 6 g  (Zarchan: the linear model overestimates).
+#
+# DO NOT hand-edit — re-run test_engagement_2d to regenerate.
+case,metric,value,units
+A_heading_error,navigation_ratio,4.0,dimensionless
+A_heading_error,heading_error_deg,-20.0,degrees
+A_heading_error,target_accel_g,0.0,g
+A_heading_error,miss_distance_ft,0.0,ft
+A_heading_error,time_to_intercept_s,10.5836,s
+A_heading_error,initial_accel_g,12.17,g
+A_heading_error,peak_accel_g,12.17,g
+A_heading_error,closed_form_initial_accel_g,12.29,g
+B_three_g_maneuver,navigation_ratio,4.0,dimensionless
+B_three_g_maneuver,heading_error_deg,0.0,degrees
+B_three_g_maneuver,target_accel_g,3.0,g
+B_three_g_maneuver,miss_distance_ft,0.0,ft
+B_three_g_maneuver,time_to_intercept_s,10.4503,s
+B_three_g_maneuver,initial_accel_g,0.0,g
+B_three_g_maneuver,peak_accel_g,4.47,g
+B_three_g_maneuver,linearized_bound_accel_g,6.0,g

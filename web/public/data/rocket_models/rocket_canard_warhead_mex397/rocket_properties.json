@@ -1,0 +1,6478 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "stages/booster/aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "stages/booster/ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "stages/booster/ca_3d_coeffs_motor_on.csv",
+    "ca_reynolds_coordinate": "rho_velocity_over_mu_per_m",
+    "damping_coeffs_csv": "stages/booster/damping_coeffs.csv",
+    "damping_rate_reference": "inertial",
+    "damping_units": "per_degree",
+    "enable_high_mach_corrections": false,
+    "fin_deflection_csv": "stages/booster/fin_deflection_coeffs.csv",
+    "fin_deflection_drag_csv": "stages/booster/fin_deflection_drag.csv",
+    "launcher_support_caa_csv": "stages/booster/launcher_support_caa.csv",
+    "low_mach_policy": "linear_extrapolate_first_interval",
+    "moment_reference_point_m": 1.8364,
+    "moment_reference_semantics": "fixed_reference_station",
+    "reference_authoring_cp_shift_m": 0.0451,
+    "roll_aero_csv": "stages/booster/roll_aero_coeffs.csv",
+    "sideslip_angle_policy": "axial_yaw_plane"
+  },
+  "dynamics": {
+    "inertia_interpolation": "linear_tensor",
+    "use_inertia_derivative": false
+  },
+  "frg_control_profile": {
+    "actuator_model": {
+      "damping_ratio": 0.7115,
+      "delay_buffer_size": 12,
+      "delay_steps": 3,
+      "hard_stop_enabled": false,
+      "hard_stop_max_deg": 90.0,
+      "hard_stop_min_deg": -90.0,
+      "integration_mode": "legacy_gill_output_phase_fifo",
+      "kind": "second_order_delay",
+      "natural_frequency_rad_s": 63.0,
+      "rate_limit_mode": "position_derivative",
+      "rate_max_dps": 110.0,
+      "terminal_delay_steps": 5
+    },
+    "enabled": true,
+    "launch_gate": {
+      "blend_gains_from_neutral_on_release": false,
+      "distance_metric": "firing_frame_longitudinal",
+      "max_hold_downrange_m": 20.0,
+      "max_hold_time_s": 0.5
+    },
+    "output_allocation": {
+      "boost_alpha_guard_qbar_pa": 100000.0,
+      "boost_alpha_guard_start_s": 1.0,
+      "boost_alpha_roll_guard_enabled": true,
+      "boost_alpha_roll_limit_deg": 4.0,
+      "boost_alpha_trip_deg": 7.0,
+      "channel_budget_deg": 20.0,
+      "fin_limit_deg": 20.0,
+      "minimum_pitch_deg": 7.0,
+      "minimum_roll_deg": 8.0,
+      "minimum_yaw_deg": 5.0,
+      "terminal_fin_limit_deg": 20.0,
+      "terminal_fin_limit_qbar_pa": 0.0,
+      "zero_pitch_yaw_in_ballistic": true
+    },
+    "phases": {
+      "ballistic": {
+        "accel_feedback": {
+          "alpha": 0.25,
+          "gain": 0.0,
+          "normalization_gravity_mps2": 9.81,
+          "output_semantics": "recovered_previous_boundary",
+          "pitch_command_sign": -1.0,
+          "rotate_by_bank": true,
+          "yaw_command_sign": 1.0
+        },
+        "frame": {
+          "angular_rate_reference": "body_relative_inertial",
+          "pitch_rate_feedback": "body_rate",
+          "rate_axis_convention": "body_y_pitch_body_z_yaw",
+          "roll_attitude_reference": "launch_inertial",
+          "rotate_output_by_bank": false,
+          "rotate_rates_by_bank": false,
+          "yaw_command_axis_convention": "legacy_fur_positive_yaw_left"
+        },
+        "inner_rate_integrator": {
+          "enabled": false,
+          "pitch_enabled": false,
+          "pitch_limit_bias_rad": 0.0,
+          "pitch_limit_slope_rad_per_pa": 0.0,
+          "yaw_enabled": false,
+          "yaw_limit_bias_rad": 0.0,
+          "yaw_limit_slope_rad_per_pa": 0.0
+        },
+        "rate_filter": {
+          "alpha_pitch": 0.047619047619,
+          "alpha_roll": 0.1,
+          "alpha_yaw": 0.047619047619,
+          "initial_state": "zero_state",
+          "kind": "ema"
+        },
+        "roll_loop": {
+          "angle_sat_bias_rad": 0.4188,
+          "angle_sat_cap_rad": 1.9896,
+          "angle_sat_knee_qbar_pa": 150000.0,
+          "angle_sat_slope_rad_per_pa": 1.0497e-05,
+          "integ_limit_lowq_rad": 0.0,
+          "integ_limit_rad": 0.002,
+          "integ_lowq_qbar_pa": 0.0,
+          "k_i_qinv": 0.0,
+          "k_p_qinv": 0.0,
+          "q_floor_pa": 10.0
+        }
+      },
+      "boost_1": {
+        "accel_feedback": {
+          "alpha": 0.25,
+          "gain": 1.0,
+          "normalization_gravity_mps2": 9.81,
+          "output_semantics": "recovered_previous_boundary",
+          "pitch_command_sign": -1.0,
+          "rotate_by_bank": true,
+          "yaw_command_sign": 1.0
+        },
+        "frame": {
+          "angular_rate_reference": "body_relative_inertial",
+          "pitch_rate_feedback": "body_rate",
+          "rate_axis_convention": "body_y_pitch_body_z_yaw",
+          "roll_attitude_reference": "launch_inertial",
+          "rotate_output_by_bank": true,
+          "rotate_rates_by_bank": true,
+          "yaw_command_axis_convention": "legacy_fur_positive_yaw_left"
+        },
+        "inner_rate_integrator": {
+          "enabled": true,
+          "pitch_enabled": true,
+          "pitch_limit_bias_rad": 0.0,
+          "pitch_limit_slope_rad_per_pa": 2.5e-06,
+          "yaw_enabled": true,
+          "yaw_limit_bias_rad": 0.0,
+          "yaw_limit_slope_rad_per_pa": 1.25e-06
+        },
+        "rate_filter": {
+          "alpha_pitch": 0.25,
+          "alpha_roll": 0.25,
+          "alpha_yaw": 0.25,
+          "initial_state": "zero_state",
+          "kind": "ema"
+        },
+        "roll_loop": {
+          "angle_sat_bias_rad": 0.4188,
+          "angle_sat_cap_rad": 1.9896,
+          "angle_sat_knee_qbar_pa": 150000.0,
+          "angle_sat_slope_rad_per_pa": 1.0497e-05,
+          "integ_limit_lowq_rad": 0.01,
+          "integ_limit_rad": 0.002,
+          "integ_lowq_qbar_pa": 100000.0,
+          "k_i_qinv": 0.0,
+          "k_p_qinv": 0.0,
+          "q_floor_pa": 300.0
+        }
+      },
+      "boost_2": {
+        "accel_feedback": {
+          "alpha": 0.25,
+          "gain": 1.0,
+          "normalization_gravity_mps2": 9.81,
+          "output_semantics": "recovered_previous_boundary",
+          "pitch_command_sign": -1.0,
+          "rotate_by_bank": true,
+          "yaw_command_sign": 1.0
+        },
+        "frame": {
+          "angular_rate_reference": "body_relative_inertial",
+          "pitch_rate_feedback": "body_rate",
+          "rate_axis_convention": "body_y_pitch_body_z_yaw",
+          "roll_attitude_reference": "launch_inertial",
+          "rotate_output_by_bank": true,
+          "rotate_rates_by_bank": true,
+          "yaw_command_axis_convention": "legacy_fur_positive_yaw_left"
+        },
+        "inner_rate_integrator": {
+          "enabled": true,
+          "pitch_enabled": true,
+          "pitch_limit_bias_rad": 0.0,
+          "pitch_limit_slope_rad_per_pa": 2.918e-05,
+          "yaw_enabled": true,
+          "yaw_limit_bias_rad": 0.0,
+          "yaw_limit_slope_rad_per_pa": 1.25e-06
+        },
+        "rate_filter": {
+          "alpha_pitch": 0.25,
+          "alpha_roll": 0.25,
+          "alpha_yaw": 0.25,
+          "initial_state": "zero_state",
+          "kind": "ema"
+        },
+        "roll_loop": {
+          "angle_sat_bias_rad": 0.4188,
+          "angle_sat_cap_rad": 1.9896,
+          "angle_sat_knee_qbar_pa": 150000.0,
+          "angle_sat_slope_rad_per_pa": 1.0497e-05,
+          "integ_limit_lowq_rad": 0.0,
+          "integ_limit_rad": 0.002,
+          "integ_lowq_qbar_pa": 0.0,
+          "k_i_qinv": 0.0,
+          "k_p_qinv": 0.0,
+          "q_floor_pa": 300.0
+        }
+      },
+      "descent_low_q": {
+        "accel_feedback": {
+          "alpha": 0.25,
+          "gain": 0.0,
+          "normalization_gravity_mps2": 9.81,
+          "output_semantics": "recovered_previous_boundary",
+          "pitch_command_sign": -1.0,
+          "rotate_by_bank": true,
+          "yaw_command_sign": 1.0
+        },
+        "frame": {
+          "angular_rate_reference": "body_relative_inertial",
+          "pitch_rate_feedback": "alpha_dot_gravity_compensated",
+          "rate_axis_convention": "body_y_pitch_body_z_yaw",
+          "roll_attitude_reference": "launch_inertial",
+          "rotate_output_by_bank": false,
+          "rotate_rates_by_bank": false,
+          "yaw_command_axis_convention": "legacy_fur_positive_yaw_left"
+        },
+        "inner_rate_integrator": {
+          "enabled": false,
+          "pitch_enabled": false,
+          "pitch_limit_bias_rad": 0.0,
+          "pitch_limit_slope_rad_per_pa": 0.0,
+          "yaw_enabled": false,
+          "yaw_limit_bias_rad": 0.0,
+          "yaw_limit_slope_rad_per_pa": 0.0
+        },
+        "rate_filter": {
+          "alpha_pitch": 0.047619047619,
+          "alpha_roll": 0.1,
+          "alpha_yaw": 0.047619047619,
+          "initial_state": "zero_state",
+          "kind": "ema"
+        },
+        "roll_loop": {
+          "angle_sat_bias_rad": 0.4188,
+          "angle_sat_cap_rad": 1.9896,
+          "angle_sat_knee_qbar_pa": 150000.0,
+          "angle_sat_slope_rad_per_pa": 1.0497e-05,
+          "integ_limit_lowq_rad": 0.0,
+          "integ_limit_rad": 0.002,
+          "integ_lowq_qbar_pa": 0.0,
+          "k_i_qinv": 0.0,
+          "k_p_qinv": 0.0,
+          "q_floor_pa": 10.0
+        }
+      },
+      "midcourse_asc": {
+        "accel_feedback": {
+          "alpha": 0.25,
+          "gain": 0.0,
+          "normalization_gravity_mps2": 9.81,
+          "output_semantics": "recovered_previous_boundary",
+          "pitch_command_sign": -1.0,
+          "rotate_by_bank": true,
+          "yaw_command_sign": 1.0
+        },
+        "frame": {
+          "angular_rate_reference": "body_relative_inertial",
+          "pitch_rate_feedback": "alpha_dot_gravity_compensated",
+          "rate_axis_convention": "body_y_pitch_body_z_yaw",
+          "roll_attitude_reference": "launch_inertial",
+          "rotate_output_by_bank": false,
+          "rotate_rates_by_bank": false,
+          "yaw_command_axis_convention": "legacy_fur_positive_yaw_left"
+        },
+        "inner_rate_integrator": {
+          "enabled": false,
+          "pitch_enabled": false,
+          "pitch_limit_bias_rad": 0.0,
+          "pitch_limit_slope_rad_per_pa": 0.0,
+          "yaw_enabled": false,
+          "yaw_limit_bias_rad": 0.0,
+          "yaw_limit_slope_rad_per_pa": 0.0
+        },
+        "rate_filter": {
+          "alpha_pitch": 0.047619047619,
+          "alpha_roll": 0.1,
+          "alpha_yaw": 0.047619047619,
+          "initial_state": "zero_state",
+          "kind": "ema"
+        },
+        "roll_loop": {
+          "angle_sat_bias_rad": 0.4188,
+          "angle_sat_cap_rad": 1.9896,
+          "angle_sat_knee_qbar_pa": 150000.0,
+          "angle_sat_slope_rad_per_pa": 1.0497e-05,
+          "integ_limit_lowq_rad": 0.0,
+          "integ_limit_rad": 0.002,
+          "integ_lowq_qbar_pa": 0.0,
+          "k_i_qinv": 0.0,
+          "k_p_qinv": 0.0,
+          "q_floor_pa": 10.0
+        }
+      },
+      "terminal": {
+        "accel_feedback": {
+          "alpha": 0.25,
+          "gain": 1.0,
+          "normalization_gravity_mps2": 9.81,
+          "output_semantics": "recovered_previous_boundary",
+          "pitch_command_sign": -1.0,
+          "rotate_by_bank": true,
+          "yaw_command_sign": 1.0
+        },
+        "frame": {
+          "angular_rate_reference": "body_relative_inertial",
+          "pitch_rate_feedback": "body_rate",
+          "rate_axis_convention": "body_y_pitch_body_z_yaw",
+          "roll_attitude_reference": "launch_inertial",
+          "rotate_output_by_bank": true,
+          "rotate_rates_by_bank": true,
+          "yaw_command_axis_convention": "legacy_fur_positive_yaw_left"
+        },
+        "inner_rate_integrator": {
+          "enabled": true,
+          "pitch_enabled": true,
+          "pitch_limit_bias_rad": 0.0,
+          "pitch_limit_slope_rad_per_pa": 2.5e-06,
+          "yaw_enabled": true,
+          "yaw_limit_bias_rad": 0.0,
+          "yaw_limit_slope_rad_per_pa": 1.25e-06
+        },
+        "rate_filter": {
+          "alpha_pitch": 1.0,
+          "alpha_roll": 0.1,
+          "alpha_yaw": 1.0,
+          "initial_state": "zero_state",
+          "kind": "lead_second_order",
+          "lead_output_prev": -0.17969,
+          "lead_output_raw": 1.22,
+          "lead_state_feedback": 0.5864
+        },
+        "roll_loop": {
+          "angle_sat_bias_rad": 0.4188,
+          "angle_sat_cap_rad": 1.9896,
+          "angle_sat_knee_qbar_pa": 150000.0,
+          "angle_sat_slope_rad_per_pa": 1.0497e-05,
+          "integ_limit_lowq_rad": 0.0,
+          "integ_limit_rad": 0.002,
+          "integ_lowq_qbar_pa": 0.0,
+          "k_i_qinv": 0.0,
+          "k_p_qinv": 0.0,
+          "q_floor_pa": 10.0
+        }
+      }
+    },
+    "pressure_tracking": {
+      "boost1_q_floor_pa": 300.0,
+      "boost_falling_confirm_samples": 6,
+      "boost_low_q_threshold_pa": 40000.0,
+      "coordinate_semantics": "recovered_v4_controller_coordinate",
+      "q_floor_pa": 1.0,
+      "terminal_falling_confirm_samples": 4
+    },
+    "regime_gains": {
+      "ballistic": {
+        "nominal": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              1.0
+            ],
+            "k_att_num": [
+              0.0
+            ],
+            "k_att_yaw_den": [
+              1.0
+            ],
+            "k_att_yaw_num": [
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              1.0
+            ],
+            "k_int_num": [
+              0.0
+            ],
+            "k_int_yaw_den": [
+              1.0
+            ],
+            "k_int_yaw_num": [
+              0.0
+            ],
+            "k_rate_den": [
+              1.0
+            ],
+            "k_rate_num": [
+              0.0
+            ],
+            "k_rate_yaw_den": [
+              1.0
+            ],
+            "k_rate_yaw_num": [
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.09
+            ],
+            "k_roll_den": [
+              0.01,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              3.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.05
+            ],
+            "k_roll_num": [
+              0.1
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 0.0
+          }
+        ]
+      },
+      "boost_1": {
+        "post_peak": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              90.0,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              1.0
+            ],
+            "k_att_yaw_num": [
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              13.5,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_yaw_num": [
+              45.0,
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              100.0,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              3.1,
+              0.0
+            ],
+            "k_rate_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_num": [
+              24.5,
+              0.0
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              22.5,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.22474575436618374,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.216,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 300000.0,
+            "q_min_pa": 0.0,
+            "regime_entry_latched_from": {
+              "k_att_yaw": {
+                "retain_previous_snapshot": true,
+                "scale": 1.0,
+                "source_channel": "k_att_yaw"
+              }
+            },
+            "transition_blend_max_fraction": {
+              "k_att": 0.1,
+              "k_inner_pitch": 0.1,
+              "k_inner_yaw": 0.1,
+              "k_int": 0.1,
+              "k_int_yaw": 0.1,
+              "k_rate": 0.1,
+              "k_rate_yaw": 0.1
+            },
+            "transition_blend_s": 3.0,
+            "transition_from_previous_edge_source": {
+              "k_att": {
+                "scale": 0.462,
+                "source_channel": "k_att"
+              },
+              "k_inner_pitch": {
+                "scale": 0.0693,
+                "source_channel": "k_att"
+              },
+              "k_inner_yaw": {
+                "scale": 0.231,
+                "source_channel": "k_att"
+              },
+              "k_int": {
+                "scale": 2.4,
+                "source_channel": "k_int"
+              },
+              "k_int_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_int_yaw"
+              },
+              "k_rate": {
+                "scale": 2.5,
+                "source_channel": "k_rate"
+              },
+              "k_rate_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_rate_yaw"
+              }
+            },
+            "transition_time_origin": "previous_sample_boundary"
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              1.0
+            ],
+            "k_att_num": [
+              0.0
+            ],
+            "k_att_yaw_den": [
+              1.0
+            ],
+            "k_att_yaw_num": [
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              1.0
+            ],
+            "k_int_num": [
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              3.1,
+              0.0
+            ],
+            "k_rate_den": [
+              1.0
+            ],
+            "k_rate_num": [
+              0.0
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              22.5,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.22474575436618374,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.216,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 500000.0,
+            "q_min_pa": 300000.0,
+            "regime_entry_latched_scale": {
+              "k_att": 0.58,
+              "k_att_yaw": 1.0,
+              "k_inner_pitch": 0.087,
+              "k_inner_yaw": 0.29,
+              "k_int": 0.328,
+              "k_rate": 2.3
+            },
+            "transition_blend_max_fraction": {
+              "k_int_yaw": 0.1,
+              "k_rate_yaw": 0.1
+            },
+            "transition_blend_s": 3.0,
+            "transition_from_previous_edge_source": {
+              "k_int_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_int_yaw"
+              },
+              "k_rate_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_rate_yaw"
+              }
+            },
+            "transition_time_origin": "previous_sample_boundary"
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              0.00018938100124662265,
+              1.4729633430292872e-09
+            ],
+            "k_att_yaw_den": [
+              1.0
+            ],
+            "k_att_yaw_num": [
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              1.0
+            ],
+            "k_int_num": [
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.0014026,
+              0.0
+            ],
+            "k_rate_den": [
+              114.9,
+              0.003629,
+              1e-08
+            ],
+            "k_rate_num": [
+              85.85,
+              -0.0003577,
+              1.582e-09
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              22.5,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.22474575436618374,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.216,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 550000.0,
+            "q_min_pa": 500000.0,
+            "regime_entry_latched_scale": {
+              "k_att": 0.0696,
+              "k_att_yaw": 1.0,
+              "k_inner_pitch": 0.01044,
+              "k_inner_yaw": 0.0348,
+              "k_int": 0.328
+            },
+            "transition_blend_max_fraction": {
+              "k_rate_yaw": 0.1
+            },
+            "transition_blend_s": 3.0,
+            "transition_from_previous_edge_source": {
+              "k_rate_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_rate_yaw"
+              }
+            },
+            "transition_time_origin": "previous_sample_boundary"
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              10.8,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              1.0
+            ],
+            "k_att_yaw_num": [
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              1.62,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_yaw_num": [
+              5.4,
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              100.0,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.0014026,
+              0.0
+            ],
+            "k_rate_den": [
+              114.9,
+              0.003629,
+              1e-08
+            ],
+            "k_rate_num": [
+              85.85,
+              -0.0003577,
+              1.582e-09
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              22.5,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.22474575436618374,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.216,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 600000.0,
+            "q_min_pa": 550000.0,
+            "regime_entry_latched_from": {
+              "k_att_yaw": {
+                "retain_previous_snapshot": true,
+                "scale": 1.0,
+                "source_channel": "k_att_yaw"
+              }
+            },
+            "transition_blend_max_fraction": {
+              "k_att": 0.1,
+              "k_inner_pitch": 0.1,
+              "k_inner_yaw": 0.1,
+              "k_int": 0.1,
+              "k_rate_yaw": 0.1
+            },
+            "transition_blend_s": 3.0,
+            "transition_from_previous_edge_source": {
+              "k_att": {
+                "scale": 0.05544,
+                "source_channel": "k_att"
+              },
+              "k_inner_pitch": {
+                "scale": 0.008316,
+                "source_channel": "k_att"
+              },
+              "k_inner_yaw": {
+                "scale": 0.02772,
+                "source_channel": "k_att"
+              },
+              "k_int": {
+                "scale": 2.4,
+                "source_channel": "k_int"
+              },
+              "k_rate_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_rate_yaw"
+              }
+            },
+            "transition_time_origin": "previous_sample_boundary"
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              10.8,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              1.0
+            ],
+            "k_att_yaw_num": [
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              1.62,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_yaw_num": [
+              5.4,
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              100.0,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.0014026,
+              0.0
+            ],
+            "k_rate_den": [
+              114.9,
+              0.003629,
+              1e-08
+            ],
+            "k_rate_num": [
+              85.85,
+              -0.0003577,
+              1.582e-09
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              22.5,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.22474575436618374,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.1512,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 600000.0,
+            "regime_entry_latched_from": {
+              "k_att_yaw": {
+                "retain_previous_snapshot": true,
+                "scale": 1.0,
+                "source_channel": "k_att_yaw"
+              }
+            },
+            "transition_blend_max_fraction": {
+              "k_att": 0.1,
+              "k_inner_pitch": 0.1,
+              "k_inner_yaw": 0.1,
+              "k_int": 0.1,
+              "k_rate_yaw": 0.1
+            },
+            "transition_blend_s": 3.0,
+            "transition_from_previous_edge_source": {
+              "k_att": {
+                "scale": 0.05544,
+                "source_channel": "k_att"
+              },
+              "k_inner_pitch": {
+                "scale": 0.008316,
+                "source_channel": "k_att"
+              },
+              "k_inner_yaw": {
+                "scale": 0.02772,
+                "source_channel": "k_att"
+              },
+              "k_int": {
+                "scale": 2.4,
+                "source_channel": "k_int"
+              },
+              "k_rate_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_rate_yaw"
+              }
+            },
+            "transition_time_origin": "previous_sample_boundary"
+          }
+        ],
+        "pre_peak_high_q": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              0.1315145841990435,
+              1.022891210437005e-06
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.125,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              52.74,
+              0.0001
+            ],
+            "k_int_num": [
+              3.12765,
+              0.0003197685,
+              -7.51245e-10,
+              7.134e-16
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.080251135030716,
+              0.0
+            ],
+            "k_rate_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.6365408189976,
+              5.30450682498e-06
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              0.611079186237696,
+              5.0923265519808e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.249318,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.216,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 400000.0,
+            "q_min_pa": 0.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              0.001578175010388522,
+              1.227469452524406e-08
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.01790753,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              52.74,
+              0.0001
+            ],
+            "k_int_num": [
+              3.12765,
+              0.0003197685,
+              -7.51245e-10,
+              7.134e-16
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.14026,
+              0.0
+            ],
+            "k_rate_den": [
+              114.9,
+              0.003629,
+              1e-08
+            ],
+            "k_rate_num": [
+              21.4625,
+              -8.9425e-05,
+              3.955e-10
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              0.611079186237696,
+              5.0923265519808e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.249318,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.216,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 500000.0,
+            "q_min_pa": 400000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              0.00018938100124662265,
+              1.4729633430292872e-09
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.01790753,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              52.74,
+              0.0001
+            ],
+            "k_int_num": [
+              3.12765,
+              0.0003197685,
+              -7.51245e-10,
+              7.134e-16
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.0014026,
+              0.0
+            ],
+            "k_rate_den": [
+              114.9,
+              0.003629,
+              1e-08
+            ],
+            "k_rate_num": [
+              85.85,
+              -0.0003577,
+              1.582e-09
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              0.611079186237696,
+              5.0923265519808e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.249318,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.216,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 500000.0
+          }
+        ],
+        "pre_peak_low_q": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              11.3256,
+              8.8088e-05
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.253,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              52.74,
+              0.0001
+            ],
+            "k_int_num": [
+              21.57,
+              0.0022053,
+              -5.181e-09,
+              4.92e-15
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.04026,
+              0.0
+            ],
+            "k_rate_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.5265,
+              4.3875e-06
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              0.974025,
+              8.116875e-06
+            ],
+            "k_roll_att_den": [
+              -14.34,
+              0.009565,
+              -1.275e-07,
+              1e-12
+            ],
+            "k_roll_att_num": [
+              0.0011543,
+              -1.86745e-08,
+              4.43615e-13,
+              -2.4514e-20
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.1695,
+              0.0
+            ],
+            "k_roll_num": [
+              0.216,
+              0.0
+            ],
+            "q_floor_pa": 300.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 0.0
+          }
+        ]
+      },
+      "boost_2": {
+        "post_peak": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.025,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.05,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_yaw_num": [
+              0.5125,
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.5,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              1.45
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.15,
+              0.0
+            ],
+            "k_roll_att_den": [
+              1.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.14
+            ],
+            "k_roll_den": [
+              1.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.26
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 25000.0,
+            "q_min_pa": 0.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.025,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.05,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_yaw_num": [
+              0.5125,
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.5,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              1.45
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.15,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 26000.0,
+            "q_min_pa": 25000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.13535,
+              8.8305e-06
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.2707,
+              1.7661e-05
+            ],
+            "k_inner_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_yaw_num": [
+              0.567675,
+              4.41525e-06
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              1.983,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.057123566803244
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              12.0,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 250000.0,
+            "q_min_pa": 26000.0,
+            "transition_blend_max_fraction": {
+              "k_rate_yaw": 0.1
+            },
+            "transition_blend_s": 1.0,
+            "transition_from_previous_edge_source": {
+              "k_rate_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_rate_yaw"
+              }
+            }
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.13535,
+              8.8305e-06
+            ],
+            "k_att_yaw_den": [
+              33.71,
+              -0.0004458,
+              1e-08
+            ],
+            "k_att_yaw_num": [
+              7.917,
+              -1.0857e-05
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.2707,
+              1.7661e-05
+            ],
+            "k_inner_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_yaw_num": [
+              0.567675,
+              4.41525e-06
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              9.728,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.471590735,
+              -1.05855295e-06,
+              1.36856475e-12
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.5
+            ],
+            "k_rate_yaw_den": [
+              1.866,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              5.4144,
+              -1.97823e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 310000.0,
+            "q_min_pa": 250000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              0.12658730693535,
+              9.845679428305e-07
+            ],
+            "k_att_yaw_den": [
+              33.71,
+              -0.0004458,
+              1e-08
+            ],
+            "k_att_yaw_num": [
+              7.917,
+              -1.0857e-05
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              0.2531746138707,
+              1.969135885661e-06
+            ],
+            "k_inner_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_yaw_num": [
+              0.063293653467675,
+              4.9228397141525e-07
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              9.728,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.471590735,
+              -1.05855295e-06,
+              1.36856475e-12
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.5
+            ],
+            "k_rate_yaw_den": [
+              1.866,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              5.4144,
+              -1.97823e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 310000.0
+          }
+        ],
+        "pre_peak_high_q": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.025,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.05,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.5,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              1.45
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.15,
+              0.0
+            ],
+            "k_roll_att_den": [
+              1.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.14
+            ],
+            "k_roll_den": [
+              1.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.26
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 25000.0,
+            "q_min_pa": 0.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.025,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.05,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.5,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              1.45
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.15,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 26000.0,
+            "q_min_pa": 25000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.13535,
+              8.8305e-06
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.2707,
+              1.7661e-05
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              1.983,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.057123566803244
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              12.0,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 250000.0,
+            "q_min_pa": 26000.0,
+            "transition_blend_max_fraction": {
+              "k_rate_yaw": 0.1
+            },
+            "transition_blend_s": 1.0,
+            "transition_from_previous_edge_source": {
+              "k_rate_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_rate_yaw"
+              }
+            }
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.13535,
+              8.8305e-06
+            ],
+            "k_att_yaw_den": [
+              33.71,
+              -0.0004458,
+              1e-08
+            ],
+            "k_att_yaw_num": [
+              7.917,
+              -1.0857e-05
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.2707,
+              1.7661e-05
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              9.728,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.471590735,
+              -1.05855295e-06,
+              1.36856475e-12
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.5
+            ],
+            "k_rate_yaw_den": [
+              1.866,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              5.4144,
+              -1.97823e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 310000.0,
+            "q_min_pa": 250000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              0.12658730693535,
+              9.845679428305e-07
+            ],
+            "k_att_yaw_den": [
+              33.71,
+              -0.0004458,
+              1e-08
+            ],
+            "k_att_yaw_num": [
+              7.917,
+              -1.0857e-05
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              0.2531746138707,
+              1.969135885661e-06
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              9.728,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.471590735,
+              -1.05855295e-06,
+              1.36856475e-12
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.5
+            ],
+            "k_rate_yaw_den": [
+              1.866,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              5.4144,
+              -1.97823e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 310000.0
+          }
+        ],
+        "pre_peak_low_q": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.025,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.05,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.5,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              1.45
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.15,
+              0.0
+            ],
+            "k_roll_att_den": [
+              1.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.14
+            ],
+            "k_roll_den": [
+              1.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.26
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 25000.0,
+            "q_min_pa": 0.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.025,
+              0.0
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.05,
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.5,
+              0.0
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              1.45
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.15,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 26000.0,
+            "q_min_pa": 25000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.13535,
+              8.8305e-06
+            ],
+            "k_att_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.130710182994,
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.2707,
+              1.7661e-05
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.00164574347,
+              0.0
+            ],
+            "k_rate_den": [
+              1.983,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.057123566803244
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              12.0,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 250000.0,
+            "q_min_pa": 26000.0,
+            "transition_blend_max_fraction": {
+              "k_rate_yaw": 0.1
+            },
+            "transition_blend_s": 1.0,
+            "transition_from_previous_edge_source": {
+              "k_rate_yaw": {
+                "scale": 1.0,
+                "source_channel": "k_rate_yaw"
+              }
+            }
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              1.13535,
+              8.8305e-06
+            ],
+            "k_att_yaw_den": [
+              33.71,
+              -0.0004458,
+              1e-08
+            ],
+            "k_att_yaw_num": [
+              7.917,
+              -1.0857e-05
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              2.2707,
+              1.7661e-05
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              9.728,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.471590735,
+              -1.05855295e-06,
+              1.36856475e-12
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.5
+            ],
+            "k_rate_yaw_den": [
+              1.866,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              5.4144,
+              -1.97823e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 310000.0,
+            "q_min_pa": 250000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_att_num": [
+              0.12658730693535,
+              9.845679428305e-07
+            ],
+            "k_att_yaw_den": [
+              33.71,
+              -0.0004458,
+              1e-08
+            ],
+            "k_att_yaw_num": [
+              7.917,
+              -1.0857e-05
+            ],
+            "k_inner_pitch_den": [
+              0.0,
+              0.0001
+            ],
+            "k_inner_pitch_num": [
+              0.2531746138707,
+              1.969135885661e-06
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              4.634,
+              1.1585e-05
+            ],
+            "k_int_yaw_den": [
+              9.728,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.471590735,
+              -1.05855295e-06,
+              1.36856475e-12
+            ],
+            "k_rate_den": [
+              0.1,
+              0.0001
+            ],
+            "k_rate_num": [
+              4.5
+            ],
+            "k_rate_yaw_den": [
+              1.866,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              5.4144,
+              -1.97823e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.176710067644752,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.01953855,
+              0.0
+            ],
+            "k_roll_num": [
+              0.291263964362,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 310000.0
+          }
+        ]
+      },
+      "descent_low_q": {
+        "nominal": [
+          {
+            "form": "q_rational",
+            "gain_max_abs": {
+              "k_rate": 20.0,
+              "k_rate_yaw": 20.0
+            },
+            "k_att_den": [
+              1.0
+            ],
+            "k_att_num": [
+              0.0
+            ],
+            "k_att_yaw_den": [
+              1.0
+            ],
+            "k_att_yaw_num": [
+              0.0
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              1.0
+            ],
+            "k_int_num": [
+              0.0
+            ],
+            "k_int_yaw_den": [
+              1.0
+            ],
+            "k_int_yaw_num": [
+              0.0
+            ],
+            "k_rate_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.4,
+              0.0
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              0.4,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.109
+            ],
+            "k_roll_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.11
+            ],
+            "k_roll_num": [
+              0.18
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 0.0
+          }
+        ]
+      },
+      "midcourse_asc": {
+        "nominal": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              1.0
+            ],
+            "k_att_num": [
+              0.1
+            ],
+            "k_att_yaw_den": [
+              1.0
+            ],
+            "k_att_yaw_num": [
+              0.1
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              1.0
+            ],
+            "k_int_num": [
+              0.1
+            ],
+            "k_int_yaw_den": [
+              1.0
+            ],
+            "k_int_yaw_num": [
+              0.1
+            ],
+            "k_rate_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.1,
+              0.0
+            ],
+            "k_rate_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              0.1,
+              0.0
+            ],
+            "k_roll_att_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.0114
+            ],
+            "k_roll_den": [
+              0.01,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              3.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.03
+            ],
+            "k_roll_num": [
+              0.1
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 0.0
+          }
+        ]
+      },
+      "terminal": {
+        "terminal_falling_q": [
+          {
+            "form": "q_rational",
+            "gain_surfaces": {
+              "k_inner_pitch": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 0.97,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              },
+              "k_inner_yaw": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 2.0855,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              }
+            },
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.341786431148435,
+              -5.1271994222267e-07
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              0.7348408269691352,
+              -1.1023478757787404e-06
+            ],
+            "k_roll_att_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.0105
+            ],
+            "k_roll_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.095108
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 20000.0,
+            "q_min_pa": 0.0
+          },
+          {
+            "form": "q_rational",
+            "gain_surfaces": {
+              "k_inner_pitch": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 0.97,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              },
+              "k_inner_yaw": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 2.0855,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              }
+            },
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.341786431148435,
+              -5.1271994222267e-07
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              0.7348408269691352,
+              -1.1023478757787404e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.0018671364,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.064,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 200000.0,
+            "q_min_pa": 20000.0
+          },
+          {
+            "form": "q_rational",
+            "gain_surfaces": {
+              "k_inner_pitch": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 0.97,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              },
+              "k_inner_yaw": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 2.0855,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              }
+            },
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.89591125,
+              -1.3439725e-06
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.9262091875,
+              -2.889540875e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.0018671364,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.064,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 300000.0,
+            "q_min_pa": 200000.0
+          },
+          {
+            "form": "q_rational",
+            "gain_surfaces": {
+              "k_inner_pitch": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 0.97,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              },
+              "k_inner_yaw": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 2.0855,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              }
+            },
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.3751,
+              0.0001
+            ],
+            "k_int_num": [
+              0.39323448,
+              -6.1715967e-08
+            ],
+            "k_int_yaw_den": [
+              0.3751,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.39323448,
+              -6.1715967e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.89591125,
+              -1.3439725e-06
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.9262091875,
+              -2.889540875e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.0018671364,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.064,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 700000.0,
+            "q_min_pa": 300000.0
+          },
+          {
+            "form": "q_rational",
+            "gain_surfaces": {
+              "k_inner_pitch": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 0.97,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              },
+              "k_inner_yaw": {
+                "altitude_axis_m": [
+                  0.0,
+                  5000.0,
+                  10000.0,
+                  15000.0,
+                  20000.0,
+                  25000.0,
+                  30000.0,
+                  35000.0,
+                  40000.0,
+                  45000.0,
+                  50000.0
+                ],
+                "mach_axis": [
+                  0.5,
+                  3.0,
+                  4.0,
+                  5.0,
+                  6.0,
+                  7.0,
+                  8.0,
+                  9.0,
+                  10.0,
+                  11.0,
+                  12.0,
+                  13.0,
+                  15.0
+                ],
+                "output_scale": 2.0855,
+                "values": [
+                  0.037307,
+                  0.013208,
+                  0.002661,
+                  7.2e-05,
+                  0.011074,
+                  0.053202,
+                  0.095329,
+                  0.105329,
+                  0.089372,
+                  0.054265,
+                  1e-05,
+                  0.023869,
+                  0.010714,
+                  0.002876,
+                  0.000183,
+                  0.003255,
+                  0.015613,
+                  0.02797,
+                  0.031075,
+                  0.028669,
+                  0.022397,
+                  0.008871,
+                  0.019248,
+                  0.009539,
+                  0.002898,
+                  0.000203,
+                  0.001157,
+                  0.005523,
+                  0.00989,
+                  0.01113,
+                  0.012169,
+                  0.013306,
+                  0.010684,
+                  0.015154,
+                  0.008282,
+                  0.002903,
+                  0.000211,
+                  8.7e-05,
+                  0.000381,
+                  0.000674,
+                  0.000931,
+                  0.003304,
+                  0.007552,
+                  0.011508,
+                  0.011408,
+                  0.006788,
+                  0.002753,
+                  0.000201,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  0.000135,
+                  0.001809,
+                  0.005008,
+                  0.010964,
+                  0.007515,
+                  0.004751,
+                  0.002108,
+                  0.000156,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  8.2e-05,
+                  0.001061,
+                  0.003036,
+                  0.008389,
+                  0.003954,
+                  0.002617,
+                  0.001233,
+                  9.5e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  4.4e-05,
+                  0.000507,
+                  0.001491,
+                  0.004893,
+                  0.001279,
+                  0.000878,
+                  0.000434,
+                  4e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  2e-05,
+                  0.000156,
+                  0.000458,
+                  0.001704,
+                  3.8e-05,
+                  3e-05,
+                  2e-05,
+                  1.1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1e-05,
+                  1.3e-05,
+                  2e-05,
+                  5e-05,
+                  1e-05,
+                  0.00153,
+                  0.002638,
+                  0.003147,
+                  0.002853,
+                  0.0016,
+                  0.000348,
+                  5.4e-05,
+                  0.000571,
+                  0.001695,
+                  0.003405,
+                  1e-05,
+                  0.006913,
+                  0.011829,
+                  0.014085,
+                  0.012761,
+                  0.007143,
+                  0.001525,
+                  0.000208,
+                  0.002554,
+                  0.007635,
+                  0.015362,
+                  1e-05,
+                  0.015408,
+                  0.026089,
+                  0.030979,
+                  0.028061,
+                  0.015702,
+                  0.003344,
+                  0.00045,
+                  0.005671,
+                  0.016962,
+                  0.034095,
+                  1e-05,
+                  0.03848,
+                  0.063387,
+                  0.074715,
+                  0.067645,
+                  0.037847,
+                  0.008048,
+                  0.001101,
+                  0.014072,
+                  0.041999,
+                  0.084176
+                ]
+              }
+            },
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.3751,
+              0.0001
+            ],
+            "k_int_num": [
+              0.39323448,
+              -6.1715967e-08
+            ],
+            "k_int_yaw_den": [
+              0.3751,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.39323448,
+              -6.1715967e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.716729,
+              -1.075178e-06
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.9262091875,
+              -2.889540875e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.0018671364,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.064,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 700000.0
+          }
+        ],
+        "terminal_rising_q": [
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.89591125,
+              -1.3439725e-06
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.9262091875,
+              -2.889540875e-06
+            ],
+            "k_roll_att_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.0105
+            ],
+            "k_roll_den": [
+              0.1,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.095108
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 20000.0,
+            "q_min_pa": 0.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.89591125,
+              -1.3439725e-06
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.9262091875,
+              -2.889540875e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.1270615,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.064,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 700000.0,
+            "q_min_pa": 20000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.716729,
+              -1.075178e-06
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.9262091875,
+              -2.889540875e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.1270615,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.064,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 800000.0,
+            "q_min_pa": 700000.0
+          },
+          {
+            "form": "q_rational",
+            "k_att_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_att_yaw_den": [
+              0.007431,
+              0.0001
+            ],
+            "k_att_yaw_num": [
+              0.0073245,
+              -1.4991e-07
+            ],
+            "k_inner_pitch_den": [
+              1.0
+            ],
+            "k_inner_pitch_num": [
+              0.0
+            ],
+            "k_inner_yaw_den": [
+              1.0
+            ],
+            "k_inner_yaw_num": [
+              0.0
+            ],
+            "k_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_int_yaw_den": [
+              0.0,
+              0.0001
+            ],
+            "k_int_yaw_num": [
+              0.1239,
+              9.912e-08
+            ],
+            "k_rate_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_num": [
+              0.716729,
+              -1.075178e-06
+            ],
+            "k_rate_yaw_den": [
+              2.03,
+              0.0001
+            ],
+            "k_rate_yaw_num": [
+              1.9262091875,
+              -2.889540875e-06
+            ],
+            "k_roll_att_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_att_num": [
+              0.00038671364,
+              0.0
+            ],
+            "k_roll_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_den": [
+              0.0,
+              0.0001
+            ],
+            "k_roll_int_num": [
+              0.0538499,
+              0.0
+            ],
+            "k_roll_num": [
+              0.064,
+              0.0
+            ],
+            "q_floor_pa": 10.0,
+            "q_max_pa": 0.0,
+            "q_min_pa": 800000.0
+          }
+        ]
+      }
+    },
+    "schema_version": 1,
+    "surface_mach_coordinate": {
+      "reference_speed_mps": 330.0,
+      "semantics": "recovered_v4_fixed_reference_speed"
+    }
+  },
+  "frg_gain_schedule": {
+    "authored_by": "J-M397-FRG (v4 rational extraction, 2026-08-05)",
+    "notes": "M397 dominant-band fallback pitch three-loop + roll-rate schedule, extracted by\ntools/legacy_m397_harness/emit_m397_frg_gains.py from PILOT.CPP with the\nq_v4→q̄ requantisation of frg_qrational_from_legacy.py. The executable\nyaw, roll-attitude, inner-loop and per-regime ladder lives in\nfrg_control_profile.regime_gains above. The v4-vs-ISA density divergence\nat altitude is the same\ndeclared residual as raj (APPROXIMATION_REGISTRY::frg-saturation-qbar-v4-\nvs-isa).\n",
+    "phases": {
+      "ballistic": {
+        "form": "q_rational",
+        "k_att": {
+          "den": [
+            1.0
+          ],
+          "num": [
+            0.0
+          ]
+        },
+        "k_int": {
+          "den": [
+            1.0
+          ],
+          "num": [
+            0.0
+          ]
+        },
+        "k_rate": {
+          "den": [
+            1.0
+          ],
+          "num": [
+            0.0
+          ]
+        },
+        "k_roll": {
+          "den": [
+            0.01,
+            0.0001
+          ],
+          "num": [
+            0.1
+          ]
+        },
+        "q_floor_pa": 10.0
+      },
+      "boost_1": {
+        "form": "q_rational",
+        "k_att": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            0.1315145841990435,
+            1.022891210437005e-06
+          ]
+        },
+        "k_int": {
+          "den": [
+            52.74,
+            0.0001
+          ],
+          "num": [
+            3.12765,
+            0.0003197685,
+            -7.51245e-10,
+            7.134e-16
+          ]
+        },
+        "k_rate": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            0.6365408189976,
+            5.30450682498e-06
+          ]
+        },
+        "k_roll": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            0.216
+          ]
+        },
+        "q_floor_pa": 300.0
+      },
+      "boost_2": {
+        "form": "q_rational",
+        "k_att": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            1.13535,
+            8.8305e-06
+          ]
+        },
+        "k_int": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            4.634,
+            1.1585e-05
+          ]
+        },
+        "k_rate": {
+          "den": [
+            1.983,
+            0.0001
+          ],
+          "num": [
+            4.057123566803244
+          ]
+        },
+        "k_roll": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            0.291263964362
+          ]
+        },
+        "q_floor_pa": 10.0
+      },
+      "descent_low_q": {
+        "form": "q_rational",
+        "k_att": {
+          "den": [
+            1.0
+          ],
+          "num": [
+            0.0
+          ]
+        },
+        "k_int": {
+          "den": [
+            1.0
+          ],
+          "num": [
+            0.0
+          ]
+        },
+        "k_rate": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            0.4
+          ]
+        },
+        "k_roll": {
+          "den": [
+            0.1,
+            0.0001
+          ],
+          "num": [
+            0.18
+          ]
+        },
+        "q_floor_pa": 10.0
+      },
+      "midcourse_asc": {
+        "form": "q_rational",
+        "k_att": {
+          "den": [
+            1.0
+          ],
+          "num": [
+            0.1
+          ]
+        },
+        "k_int": {
+          "den": [
+            1.0
+          ],
+          "num": [
+            0.1
+          ]
+        },
+        "k_rate": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            0.1
+          ]
+        },
+        "k_roll": {
+          "den": [
+            0.01,
+            0.0001
+          ],
+          "num": [
+            0.1
+          ]
+        },
+        "q_floor_pa": 10.0
+      },
+      "terminal": {
+        "form": "q_rational",
+        "k_att": {
+          "den": [
+            0.007431,
+            0.0001
+          ],
+          "num": [
+            0.0073245,
+            -1.4991e-07
+          ]
+        },
+        "k_int": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            0.1239,
+            9.912e-08
+          ]
+        },
+        "k_rate": {
+          "den": [
+            2.03,
+            0.0001
+          ],
+          "num": [
+            0.89591125,
+            -1.3439725e-06
+          ]
+        },
+        "k_roll": {
+          "den": [
+            0.0,
+            0.0001
+          ],
+          "num": [
+            0.064
+          ]
+        },
+        "q_floor_pa": 10.0
+      }
+    }
+  },
+  "frg_guidance": {
+    "authored_by": "J-M397-FRG (v4 mex 397 v3.1 clone, 2026-08-05)",
+    "boost": {
+      "velocity_trim": {
+        "burnout_speed_mps": 2047.485551,
+        "command_fade_in_end_s": 0.0,
+        "command_fade_in_start_s": 0.0,
+        "guided_mode": true,
+        "k_lateral": 10.0,
+        "kv": 1.2,
+        "lateral_deadband": 0.002,
+        "lateral_ref_speed_mps": 0.0,
+        "pitch_ramp_s": 10.5,
+        "psi_ramp_s": 10.0,
+        "psi_trim_limit_deg": 15.0,
+        "reference_pitch_deg": 64.821231472,
+        "shape": {
+          "stages": [
+            [
+              {
+                "reference_pitch_min_deg": 55.0,
+                "require_guided": true,
+                "scale": 2.39,
+                "value_max_deg": -0.5
+              },
+              {
+                "scale": 1.1,
+                "value_max_deg": -0.5
+              },
+              {
+                "scale": 0.8,
+                "value_min_deg": 0.0
+              },
+              {
+                "scale": 1.4
+              }
+            ]
+          ]
+        },
+        "speed_bias": [
+          {
+            "bias_mps": 50.0,
+            "reference_pitch_min_deg": 60.0
+          }
+        ],
+        "theta_trim_max_deg": 10.0,
+        "theta_trim_min_deg": -10.0,
+        "trajectory_raise_enabled": false
+      }
+    },
+    "glide_cruise": {
+      "accel_limit_g": 17.5,
+      "blend_s": 3.0,
+      "cruise_altitude_m": 20500.0,
+      "gravity_normalized_by_g": true,
+      "gravity_reference": "body_attitude_projection",
+      "homing_range_m": 21000.0,
+      "homing_range_max_tgo_s": 40.25,
+      "homing_range_scale": 1.2,
+      "inner_limit": {
+        "falling_q": [
+          {
+            "limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                0.0,
+                4.3633333333333335e-05
+              ]
+            },
+            "q_max_pa": 0.0,
+            "q_min_pa": 0.0
+          }
+        ],
+        "q_floor_pa": 1.0,
+        "rising_q": [
+          {
+            "limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                0.0,
+                0.00011890083333333335
+              ]
+            },
+            "q_max_pa": 300000.0,
+            "q_min_pa": 0.0
+          },
+          {
+            "limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                0.0,
+                0.0,
+                4.217888888888889e-11
+              ]
+            },
+            "q_max_pa": 600000.0,
+            "q_min_pa": 300000.0
+          },
+          {
+            "limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                0.0,
+                4.3633333333333335e-05
+              ]
+            },
+            "q_max_pa": 0.0,
+            "q_min_pa": 600000.0
+          }
+        ]
+      },
+      "k_alt": 0.05,
+      "k_alt_rate": 0.075,
+      "low_q_outer_scale": 2.9117882417887078,
+      "low_q_qbar_pa": 100000.0,
+      "outer_scale": 2.9854,
+      "post_clamp_scale": 1.51,
+      "speed_gate_mps": 680.0,
+      "traveled_range_gate_m": 20000.0,
+      "traveled_range_max_tgo_s": 30.0
+    },
+    "phases": [
+      {
+        "law": "pitch-program",
+        "notes": "tracks the adopted tetac(t)/psic(t) package from launch to burnout.",
+        "phase": "boost_1",
+        "source": "active mission-generated guidance package"
+      },
+      {
+        "law": "pitch-program",
+        "notes": "v4 s_s==2 SUSTAIN window [t_boost1_end_s, t_sustain_end_s] = [23.27, 55] s (GUIDANCE.cpp M_stage). NOT a physical stage-2 ignition (M397 is a single powered stage + passive warhead): a TIME/pressure-gated coast- under-guidance page during which theta_p/psi_p velocity trim latch.\n",
+        "phase": "boost_2",
+        "source": "active mission-generated guidance package"
+      },
+      {
+        "law": "gravity-turn",
+        "notes": "no-command coast on the ascent leg after the sustain window.",
+        "phase": "midcourse_asc",
+        "source": "internal (SixPhase state machine)"
+      },
+      {
+        "law": "gravity-turn",
+        "notes": "apogee-to-descent coast; pitch/yaw neutral, roll law live.",
+        "phase": "ballistic",
+        "source": "internal (SixPhase state machine)"
+      },
+      {
+        "law": "gravity-turn",
+        "notes": "descent under low q̄ before the terminal engagement gate.",
+        "phase": "descent_low_q",
+        "source": "internal (SixPhase state machine)"
+      },
+      {
+        "law": "glide-then-los-rate-acceleration",
+        "notes": "v4 hgv lane flies control_altitude (glide) until the homing gate, then M_acc_pitch_command. Both the glide leg and the post-homing pitch law are selected explicitly below from their recovered source equations.\n",
+        "phase": "terminal",
+        "source": "frg_guidance.glide_cruise + frg_guidance.terminal (this file)"
+      }
+    ],
+    "saturation": {
+      "departure_roll_fin_rad": 0.2443,
+      "departure_roll_rate_rad_s": 1.5708,
+      "phases": {
+        "ballistic": {
+          "integ_reset": "hold_zero"
+        },
+        "boost_1": {
+          "cmd_lowq_pitch_mult": 0.1,
+          "cmd_lowq_qbar_pa": 100000.0,
+          "cmd_pitch_bias_rad": 0.12,
+          "cmd_pitch_slope_rad_per_pa": 3.2e-06,
+          "integ_pitch_limit": 0.15,
+          "integ_pitch_lowq_limit": 0.05,
+          "integ_reset": "free",
+          "integ_yaw_gain_reciprocal_bias": 0.0001,
+          "integ_yaw_gain_reciprocal_numerator": 0.3
+        },
+        "boost_2": {
+          "cmd_pitch_bias_rad": 0.15,
+          "cmd_pitch_slope_rad_per_pa": 4e-06,
+          "integ_pitch_limit": 0.64,
+          "integ_reset": "free",
+          "integ_yaw_gain_reciprocal_bias": 0.0001,
+          "integ_yaw_gain_reciprocal_numerator": 0.3
+        },
+        "descent_low_q": {
+          "cmd_pitch_bias_rad": 0.08726646259971647,
+          "cmd_yaw_bias_rad": 0.08726646259971647,
+          "integ_reset": "hold_zero",
+          "integ_yaw_gain_reciprocal_bias": 0.0001,
+          "integ_yaw_gain_reciprocal_numerator": 0.3
+        },
+        "midcourse_asc": {
+          "cmd_pitch_bias_rad": 0.08726646259971647,
+          "cmd_yaw_bias_rad": 0.08726646259971647,
+          "integ_reset": "hold_zero",
+          "integ_yaw_gain_reciprocal_bias": 0.0001,
+          "integ_yaw_gain_reciprocal_numerator": 0.3
+        },
+        "terminal": {
+          "cmd_pitch_slope_rad_per_pa": 0.0002,
+          "cmd_yaw_slope_rad_per_pa": 0.0002,
+          "integ_pitch_limit": 0.35,
+          "integ_reset": "free",
+          "integ_yaw_gain_reciprocal_bias": 0.0001,
+          "integ_yaw_gain_reciprocal_numerator": 0.3
+        }
+      }
+    },
+    "stage_machine": {
+      "actuator_phase_boundary": "previous_controller_tick",
+      "atmos_floor_qbar_pa": 10.0,
+      "guid_start_s": 0.0,
+      "midcourse_entry_command_ramp_s": 2.0,
+      "pressure_sample_boundary": "previous_scheduler_tick",
+      "t_boost1_end_s": 23.27,
+      "t_sustain_end_s": 55.0,
+      "terminal_qbar_pa": 10000.0
+    },
+    "terminal": {
+      "N": 4.5,
+      "accel_limit_g": 35.0,
+      "command_envelope": {
+        "falling_q": [
+          {
+            "bias_limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                35.0
+              ]
+            },
+            "pitch_limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                0.0,
+                0.0006666666666666668
+              ]
+            },
+            "q_max_pa": 0.0,
+            "q_min_pa": 0.0,
+            "yaw_limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                0.0,
+                3.3333333333333335e-05
+              ]
+            }
+          }
+        ],
+        "q_floor_pa": 1.0,
+        "rising_q": [
+          {
+            "bias_limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                35.0
+              ]
+            },
+            "pitch_limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                0.0,
+                0.0006666666666666668
+              ]
+            },
+            "q_max_pa": 0.0,
+            "q_min_pa": 0.0,
+            "yaw_limit_g": {
+              "den": [
+                1.0
+              ],
+              "num": [
+                0.0,
+                3.3333333333333335e-05
+              ]
+            }
+          }
+        ]
+      },
+      "engagement_ramp_s": 3.0,
+      "gravity_compensation": "body_attitude_projection",
+      "horizontal_range_floor_m": 100.0,
+      "impact_angle_deg": -65.0,
+      "pitch_axis": "launch_to_target_axis",
+      "pitch_gate": "positive_target_axis_velocity",
+      "pitch_law": "los_rate_acceleration",
+      "pitch_los_rate_gain": 0.23,
+      "pitch_los_rate_scale": 1.84,
+      "pitch_range_squared_floor_m2": 500.0,
+      "tau_pn_s": 25.0,
+      "vertical_range_floor_m": 500.0,
+      "yaw_accel_limit_g": 15.0,
+      "yaw_command_sign": -1,
+      "yaw_gate": "positive_target_axis_velocity",
+      "yaw_law": "los_rate",
+      "yaw_los_rate_gain": 0.501
+    }
+  },
+  "geometry": {
+    "diameter_m": 0.397,
+    "fin_config_type": "X",
+    "fin_location_kind": "canard",
+    "fin_set_id": "warhead_control_fins",
+    "length_m": 4.029,
+    "ref_area_m2": 0.12378581913490842
+  },
+  "launch": {
+    "launcher_config": {
+      "integration_mode": "legacy_gill_output_phase",
+      "rail_effective_length_m": 5.0,
+      "rail_friction_coefficient": 0.1,
+      "rail_length_m": 5.0,
+      "support_accelerometer_semantics": "free_body_force_over_mass",
+      "support_axial_aero_semantics": "recovered_positive_coefficient_grid",
+      "support_friction_scale": 0.5,
+      "support_gravity_projection": "local_vertical_magnitude",
+      "support_normal_force_bias": 0.05,
+      "support_pitch_attitude_semantics": "recovered_previous_boundary",
+      "support_pitch_reference_frame": "launch_inertial",
+      "support_station_from_nose_m": 3.229,
+      "support_transition_length_m": 2.3,
+      "support_translation_constraint": "longitudinal_plane",
+      "tip_off_time_constant_s": 0.0,
+      "trigger": {
+        "fallback_time_s": 0.0,
+        "kind": "time",
+        "threshold": 60.0
+      }
+    },
+    "launcher_type": "rail",
+    "mode": "ground",
+    "rail_elevation_deg": 64.821231472
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      1.8364,
+      0.0,
+      0.0
+    ],
+    "cg_full_body_m": [
+      2.2619,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 5.1681,
+      "Iyy": 324.685,
+      "Izz": 324.685
+    },
+    "inertia_full": {
+      "Ixx": 13.0281,
+      "Iyy": 548.1684,
+      "Izz": 548.1684
+    },
+    "mass_dry_kg": 203.6815,
+    "mass_propellant_kg": 414.02
+  },
+  "meta": {
+    "applicable_launcher_types": [
+      "rail"
+    ],
+    "display_name": "M397 (mex 397 v3.1)",
+    "family": "tactical_ballistic_missile",
+    "id": "rocket_canard_warhead_mex397",
+    "notes": "Two-stage canard-controlled research vehicle converted from the archived \"simulator_2 - mex 397_v3.1\" legacy 6-DOF simulator. Each stage record is a complete flight-configuration snapshot and the two are NOT additive.\n"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-08-05",
+    "notes": "Converted from the ACTIVE (uncommented) legacy constants only; the source keeps several superseded mass/inertia blocks commented out and those are deliberately ignored. Reproducible by tools/legacy_m397_harness/build_m397_catalog_data.sh --check. Thrust provenance: STHR11_final.dat carries 472 curve samples plus a metadata row whose impulse 104057.8542 is in kgf*s. Trapezoidal integration of the curve gives 1019177.62 N*s versus 1020807.55 N*s from the metadata (0.16 %, the source's own quadrature difference), and the implied Isp is 254.6 s over the 408.02 kg propellant load. The converter preserves the legacy mass law mass_flow = thrust * consumed_mass / (impulse_metadata * 9.81) so the modern mass history reproduces M_char()'s coef_1 = y[34]/Total_Imp exactly. GNC EVENT AUTHORITY: the source fires separation on ((q < 0.3 N/cm²) || (t >= 80 s) || (Vym < 0)) after a 5 s inhibit. Those logical conditions are intentionally absent from this Vehicle catalog and are seeded as editable GNC discrete-command defaults (q = 3000 Pa). DECLARED DIVERGENCES (registered, not hidden): (1) stage-2 motor-on axial grid - nv_won600.dat declares 7 Reynolds stations but the archived reader/interpolator are sized for 5, so the binary aliases the table; the catalog carries the declared data and the aliasing is not reproduced. That branch is unreachable for this vehicle because the stage-2 motor never ignites; (2) thrust curve endpoint - the legacy applies `isthr -= 2` and therefore interpolates only up to t = 23.50 s while using t = 23.55 s as t_burn; the catalog curve retains the 23.55 s sample as its endpoint.\n",
+    "physical_validation_level": "catalog_only",
+    "source": "/home/yoga/FULL/m13/simulator_2 - mex 397_v3.1",
+    "thrust_curve_provided": true
+  },
+  "recommended_gnc": {
+    "actuator_model": {
+      "fin_servo_model": {
+        "delta_max_deg": 20.0,
+        "delta_min_deg": -20.0,
+        "rate_max_dps": 110.0,
+        "tau_servo_s": 0.015873015873015872
+      },
+      "has_rcs": false,
+      "has_tvc": false,
+      "rcs_config": null
+    },
+    "derived": false,
+    "derived_by": "operator (archived mex 397 v3.1 plant constants)",
+    "gnc_mode": "fused_reserve",
+    "navigation": "truth",
+    "status": "pass"
+  },
+  "recommended_mission": {
+    "acceptance": {
+      "metric": "cep",
+      "miss_m": null,
+      "success_radius_m": 100.0,
+      "within_envelope": null
+    },
+    "archetype": "M-B",
+    "derived": false,
+    "derived_by": "operator (archived mex 397 v3.1 case HL2T16)",
+    "launch": {
+      "aiming_azimuth_offset_deg": 0.170215378,
+      "atmosphere_profile_id": "m397_hl2t16_legacy",
+      "azimuth_deg": 67.290064814,
+      "elevation_deg": 64.821231472,
+      "launcher_config": {
+        "integration_mode": "legacy_gill_output_phase",
+        "rail_effective_length_m": 5.0,
+        "rail_friction_coefficient": 0.1,
+        "rail_length_m": 5.0,
+        "support_accelerometer_semantics": "free_body_force_over_mass",
+        "support_axial_aero_semantics": "recovered_positive_coefficient_grid",
+        "support_friction_scale": 0.5,
+        "support_gravity_projection": "local_vertical_magnitude",
+        "support_normal_force_bias": 0.05,
+        "support_pitch_attitude_semantics": "recovered_previous_boundary",
+        "support_pitch_reference_frame": "launch_inertial",
+        "support_station_from_nose_m": 3.229,
+        "support_transition_length_m": 2.3,
+        "support_translation_constraint": "longitudinal_plane",
+        "tip_off_time_constant_s": 0.0,
+        "trigger": {
+          "fallback_time_s": 0.0,
+          "kind": "time",
+          "threshold": 60.0
+        }
+      },
+      "launcher_type": "rail",
+      "mode": "ground",
+      "site": {
+        "alt_m": 1500.0,
+        "altitude_mode": "absolute",
+        "lat_deg": 18.09999967,
+        "lon_deg": 45.04999967,
+        "siteName": "L2"
+      }
+    },
+    "regime": "ballistic",
+    "simulation": {
+      "dt_s": 0.01,
+      "duration_s": 500.0,
+      "history_min_dt_s": 0.05
+    },
+    "status": "pass",
+    "target": {
+      "alt_m": 330.0,
+      "altitude_mode": "absolute",
+      "lat_deg": 18.95959467907327,
+      "lon_deg": 47.240160774896964,
+      "range_m": 250000.037340439
+    }
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 1
+  },
+  "stability": {
+    "aero_coeffs_csv": "stages/booster/aero_coeffs.csv",
+    "algorithm_version": 3,
+    "classification": "unstable",
+    "cm_alpha_reference_per_rad": -0.508214,
+    "cn_alpha_per_rad": 3.661716,
+    "critical_loading": "full",
+    "critical_mach": 8.0,
+    "derived": true,
+    "derived_at": "2026-08-05T11:40:52Z",
+    "derived_by": "tools/compute_rocket_stability.py",
+    "derived_from": [
+      "aero.stages/booster/aero_coeffs.csv (Mach, alpha, CN, CM)",
+      "aero.moment_reference_semantics",
+      "aero.moment_reference_point_m (or runtime wet-CG fallback)",
+      "geometry.diameter_m",
+      "mass.cg_dry_body_m",
+      "mass.cg_full_body_m (when authored)",
+      "mass.cg_propellant_body_m (wet-CG fallback only)"
+    ],
+    "mach_max": 8.0,
+    "mach_min": 0.3,
+    "method": "aero_coefficient_slopes",
+    "moment_reference_point_m": 1.8364,
+    "moment_reference_semantics": "fixed_reference_station",
+    "notes": "CP is derived from the authored CN-alpha and CM-alpha slopes at\nevery Mach using the catalog moment-reference station. The cached\nresult is the worst Mach and wet/dry loading state. No draft\ngeometry heuristic participates. >= 1 cal = stable, [0,1) =\nmarginal, < 0 = unstable.\n",
+    "response_type": "minimum_phase",
+    "source": "catalog_aero",
+    "static_margin_calibers": -0.932997,
+    "static_margin_dry_calibers": 0.138791,
+    "static_margin_full_calibers": -0.932997,
+    "x_cg_dry_m_from_nose": 1.8364,
+    "x_cg_full_m_from_nose": 2.2619,
+    "x_cp_m_from_nose": 1.8915
+  },
+  "stage_mass_semantics": "configuration_snapshots",
+  "stages": [
+    {
+      "geometry": {
+        "diameter_m": 0.397,
+        "fin_config_type": "X",
+        "fin_count": 4,
+        "fin_location_kind": "canard",
+        "fin_set_id": "warhead_control_fins",
+        "length_m": 4.029,
+        "ref_area_m2": 0.12378581913490842
+      },
+      "mass": {
+        "cg_dry_body_m": [
+          1.8364,
+          0.0,
+          0.0
+        ],
+        "cg_full_body_m": [
+          2.2619,
+          0.0,
+          0.0
+        ],
+        "inertia_dry": {
+          "Ixx": 5.1681,
+          "Iyy": 324.685,
+          "Izz": 324.685
+        },
+        "inertia_full": {
+          "Ixx": 13.0281,
+          "Iyy": 548.1684,
+          "Izz": 548.1684
+        },
+        "mass_dry_kg": 203.6815,
+        "mass_propellant_kg": 414.02
+      },
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "nozzle_exit_area_m2": 0.07068583470577035,
+        "nozzle_exit_pressure_pa": 74700.44,
+        "nozzle_exit_station_from_nose_m": 4.029,
+        "thrust_curve_csv": "stages/booster/thrust_curve.csv"
+      },
+      "stage_id": "booster"
+    },
+    {
+      "aero": {
+        "reference_diameter_m": 0.123785819
+      },
+      "geometry": {
+        "diameter_m": 0.397,
+        "fin_config_type": "X",
+        "fin_count": 4,
+        "fin_location_kind": "tail",
+        "fin_set_id": "warhead_control_fins",
+        "length_m": 1.6468,
+        "ref_area_m2": 0.123785819
+      },
+      "mass": {
+        "cg_dry_body_m": [
+          0.8234,
+          0.0,
+          0.0
+        ],
+        "cg_full_body_m": [
+          0.8234,
+          0.0,
+          0.0
+        ],
+        "inertia_dry": {
+          "Ixx": 1.4823,
+          "Iyy": 13.0779,
+          "Izz": 13.0779
+        },
+        "inertia_full": {
+          "Ixx": 1.4823,
+          "Iyy": 13.0779,
+          "Izz": 13.0779
+        },
+        "mass_dry_kg": 104.0706,
+        "mass_propellant_kg": 0.0
+      },
+      "notes": "Passive stage. m_fuel2 = 0.0 in the active source mass block and the archived reference run never fires the stage-2 motor (t_ign2 holds the 1000 s never-fired sentinel), so no thrust-curve file is authored.\n",
+      "propellant": "coast",
+      "role": "coast",
+      "separation_mode": "cold",
+      "stage_id": "warhead"
+    }
+  ],
+  "validation": {
+    "notes": "Catalog values are converted from the archived mex 397 v3.1 simulator and its RAJEH_*/nv_* aerodynamic and STHR thrust tables. No wind-tunnel, CFD campaign, HIL, sub-scale or full-scale flight evidence is claimed.\n",
+    "physical_validation_level": "catalog_only",
+    "reference_confidence": "legacy_software_reference",
+    "reference_source": "/home/yoga/FULL/m13/simulator_2 - mex 397_v3.1"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "earth_equatorial_radius_m": 6378178.0,
+  "earth_polar_radius_m": 6356798.0,
+  "evaluator": "legacy_layered_raj_v4",
+  "max_geometric_altitude_m": 116000.0,
+  "molecular_weight_coefficients": [
+    -865.18,
+    33.809,
+    -0.47567,
+    0.0029541,
+    -6.8485e-06
+  ],
+  "reference_initialization": {
+    "authored_laun_dat": {
+      "launch_altitude_m": 1807.0,
+      "launch_latitude_deg": 16.457392,
+      "launch_longitude_deg": 44.115439,
+      "note": "laun.dat rows 1-3 as authored; NOT flown \u2014 main1 overrides them unconditionally before atmosphere initialisation (J-FRG-PLANT-ISOLATION)"
+    },
+    "launch_altitude_m": 2200.0,
+    "launch_geodetics_source": "M273N.CPP::main1 //t4 block (unconditional assignment)",
+    "launch_latitude_deg": 15.333333,
+    "launch_longitude_deg": 44.183333,
+    "reference_case": "BL5T1",
+    "season": 2,
+    "selected_table_index": 0,
+    "surface_temperature_K": 298.15,
+    "wind_down_m_s": 0.0,
+    "wind_east_m_s": 0.0,
+    "wind_north_m_s": 0.0
+  },
+  "schema_version": 1,
+  "source": {
+    "atmo_bin_sha256": "2b8be4d1a28787b8edd62a2b7e6468e0b2bdd1eb449d2166232f8cc8051cce31",
+    "atmosp_cpp_sha256": "4814d2ba6f03b52e1dbfb79014346bd9573417a7caf06984879312fe659c85cf",
+    "m273n_cpp_sha256": "22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a",
+    "reference_laun_sha256": "39b23c8fdbd8928f87d17acb75006ddf5f38747ce2e5b37c19e139026086114b"
+  }
+}

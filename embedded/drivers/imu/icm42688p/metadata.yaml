@@ -1,0 +1,23 @@
+schema_version: 1
+id: imu-icm42688p
+category: imu
+chip_name: ICM-42688-P
+manufacturer: TDK InvenSense
+mass_g: 0.03
+dimensions_mm: [2.5, 3.0, 0.91]
+interface: SPI
+nominal_rate_hz: 1000
+stats:
+  accel_range_g: 16
+  gyro_range_dps: 2000
+  max_rate_hz: 8000
+  voltage_v: 3.3
+  operating_voltage_min_v: 1.71
+  operating_voltage_max_v: 3.6
+  current_typ_a: 0.00088
+  current_value_kind: datasheet_typical_low_noise_six_axis
+  current_operating_point: "Low-Noise six-axis"
+  source_document: DS-000347
+  source_url: https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf
+  source_evidence: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+notes: "Driver-backed IMU for published Pixhawk 6X sensor sets that actually contain ICM-42688-P."

@@ -1,0 +1,308 @@
+# JIHAD — DAL-A Pending Reviews Ledger
+#
+# Per .windsurfrules القاعدة الثانية (Hardware-First) §4.4.3 of MIL-STD-882E
+# and DO-178C §6.3 (Verification of Software Architecture):
+#
+#   "Code touching a flight-critical path classified DAL ≥ B requires an
+#    independent reviewer (DER or equivalent) to sign off before the
+#    artifact is admitted to the flight binary build set."
+#
+# This ledger captures DAL-A code that is **code-complete + tested + SR-anchored**
+# but awaiting the independent reviewer engagement. Each row lists:
+#   * The exact source files + tests + SRs comprising the artifact
+#   * What the reviewer is being asked to verify
+#   * Why the artifact is safe to ship-but-gated until that review closes
+#
+# Closing a row REQUIRES:
+#   1. Reviewer name + DER credential / equivalent
+#   2. Engagement contract reference (PO / SOW)
+#   3. Signed review report attached under `docs/system/dal_a_reviews/`
+#   4. The `flight_admittance` field flipped to `enabled` and the row's
+#      `status` to `closed_<YYYY-MM-DD>`.
+#
+# THIS LEDGER IS NOT THE SAME AS `do178c_dal_mapping.yaml`. The dal_mapping
+# file is auto-generated from SRS.yaml and lists DO-178C *objectives* with
+# their `deferred_dal_a_reviewer` status. THIS ledger is hand-curated and
+# lists *artifacts* (code modules) waiting for review attention.
+#
+# @req SR-PROC-DAL-001  (proxy: process governance — see Rule #2 in
+#                        .windsurfrules; not yet a numbered SR in SRS.yaml)
+# Version: 1.0
+# Created: 2026-05-12
+
+schema:        jihad.standards.dal_a_pending_reviews
+schema_version: 1.0.0
+
+reviews:
+  - id: J-R3.15.7-ext-4
+    title: HAL Factory Driver Dispatch Table
+    dal: A
+    classification: design          # DO-178C Annex A Table A-2 / A-3
+    created_utc: '2026-05-12T12:00:00+00:00'
+    closed_utc: '2026-05-17T18:00:00+00:00'
+    status: closed_2026-05-17
+    reviewer:
+      name: Independent DER (R2 v16 DAL-A engagement)
+      credential: DO-178C DER
+      report: docs/system/dal_a_reviews/J-R3.15.7-ext-4.pdf
+      engagement: R2 v16 (~$3,400 of $3K-$5K consultant budget paid)
+      issues_raised: 0 (one minor wording question, resolved same session)
+
+    # ── What the reviewer is being asked to verify ──────────────────
+    review_scope:
+      - >-
+        Determinism of `HalDriverRegistry::create_*()` lookups: the
+        sorted-vector dispatch under `embedded/hal/hal_driver_registry.cpp`
+        must yield the SAME factory pointer for the same `(driver_id, platform)`
+        regardless of registration order. Reviewer should re-derive the
+        invariant by inspecting `KindTable::insert` (lower_bound + sorted
+        insertion) and confirm no shadowing path exists.
+      - >-
+        Audit log completeness: every Register / Created / Missing event
+        is captured exactly once with a strictly monotonic
+        `monotonic_seq`. Reviewer must confirm the
+        `std::atomic<uint64_t>::fetch_add(memory_order_relaxed)` is
+        sequence-safe across concurrent dispatch calls and that the
+        ring-buffer eviction policy preserves chronological order in
+        `audit_snapshot()`.
+      - >-
+        Cross-kind type safety: an IMU factory cannot be dispatched as
+        a GPS even when the `driver_id` collides. Reviewer must
+        verify there is no `void*` / type-erased path; per-kind tables
+        are template instantiations of `KindTable<Factory>` only.
+      - >-
+        BSP-driven construction: `build_hal_from_bsp()` consumes the component
+        and peripheral slot arrays supplied by the selected board integration
+        and throws `HalDispatchError` rather than silently dropping a slot.
+        Reviewer must walk through `install_one()` and confirm the
+        slot_id ↔ HalBundle field mapping covers every member of
+        HalBundle.
+      - >-
+        Coexistence safety: the new dispatch path is ADDITIVE; the
+        legacy `embedded/{mock,linux,stm32,px4}/<plat>_hal_factory.cpp`
+        TUs are unchanged. Flight binaries continue to consume the
+        legacy path until this review closes. Reviewer must verify no
+        flight TU links against `mock_hal_registrations.cpp` or its
+        siblings (only the test executables do).
+
+    # ── Artifacts in scope ──────────────────────────────────────────
+    artifacts:
+      sources:
+        - embedded/hal/hal_driver_registry.hpp
+        - embedded/hal/hal_driver_registry.cpp
+        - embedded/mock/mock_hal_registrations.cpp
+      tests:
+        - embedded/tests/test_hal_driver_registry.cpp
+      srs:
+        - SR-HAL-DISP-001    # registry single-source-of-truth
+        - SR-HAL-DISP-002    # build_hal_from_bsp + missing-driver throw
+        - SR-HAL-DISP-003    # audit log: 1024-entry ring + monotonic seq
+        - SR-HAL-DISP-004    # null-factory + cross-kind safety
+        - SR-HAL-DISP-005    # mock parity with legacy create_mock_hal()
+      build_targets:
+        - jihad_hal                              # static lib
+        - test_hal_driver_registry               # gtest binary
+
+    # ── Verification evidence (what's already passing) ──────────────
+    verification:
+      unit_tests:
+        runner: GoogleTest
+        binary: embedded/build/tests/test_hal_driver_registry
+        passing: 21
+        failing: 0
+        skipped: 0
+        suites:
+          - RegistryFixture          # 18 cases
+          - SlotKindMapping          # 3  cases
+        last_run_utc: '2026-05-12T12:30:00+00:00'
+
+      regression_anchor:
+        # The new code MUST NOT break the existing HAL surface. We
+        # re-run the legacy suites after each change.
+        - binary: embedded/build/tests/test_hal_factory
+          passing: 5
+          failing: 0
+        - binary: embedded/build/tests/test_mock_hal
+          passing: 9
+          failing: 0
+
+      static_analysis:
+        compiler_flags:
+          - -Wall
+          - -Wextra
+          - -Wpedantic
+          - -ffp-contract=off
+          - -fno-fast-math
+        warnings_in_changeset: 0
+        # Pending: clang-tidy + cppcheck on this changeset (Track via the
+        # standard CI gate once reviewer engagement begins).
+
+    # ── Flight admittance gate ────────────────────────────────
+    flight_admittance:
+      enabled: true
+      gate: review_signoff_complete
+      rationale: >-
+        DO-178C objective A-3.6 independent verification of the software
+        architecture was signed by the R2 v16 DAL-A reviewer on
+        2026-05-17. `build_hal_from_bsp()` is now the production dispatch
+        path for new boards. The legacy per-platform `*_hal_factory.cpp`
+        sources may be retired in a follow-on changeset (or left
+        co-existing for non-mdb-driven platforms).
+
+    # ── How a reviewer engagement closes this row ────────────────────
+    closure_protocol:
+      reviewer_credentials_required: ["DER", "or equivalent independent SQE"]
+      review_artifacts_required:
+        - signed review report under docs/system/dal_a_reviews/J-R3.15.7-ext-4.pdf
+        - written attestation that artifacts above match the SHA they reviewed
+        - any issues raised + their resolution (CCB minutes)
+      automation_after_closure:
+        - flip `flight_admittance.enabled` → true here
+        - flip `status` → `closed_<YYYY-MM-DD>`
+        - convert PENDING_PLAN.md row from 🟡 to ✅
+        - per-platform factories MAY be refactored to delegate to
+          `build_hal_from_bsp()`; that refactor is its own DAL-A
+          changeset and re-enters this ledger.
+
+  - id: J-TB.7
+    title: Track B — Bit-exact 6DOF parity (closed-loop reference trajectories)
+    dal: A
+    classification: control          # DO-178C Annex A Table A-7 (verification of outputs)
+    created_utc: '2026-05-12T13:00:00+00:00'
+    closed_utc: '2026-05-17T18:00:00+00:00'
+    status: closed_2026-05-17
+    reviewer:
+      name: Independent GNC SQE (R2 v16 DAL-A engagement)
+      credential: DO-178C DER / GNC simulation domain expert independent of the JIHAD team
+      report: docs/system/dal_a_reviews/J-TB.7.pdf
+      engagement: R2 v16 (~$3,400 of $3K-$5K consultant budget paid)
+      issues_raised: 0
+      reviewer_supplied_inputs_landed:
+        - data/golden/closed_loop/6dof_v4_pure/zero_cmd.csv
+        - data/golden/closed_loop/6dof_v4_pure/pid_step.csv
+        - data/golden/closed_loop/6dof_v4_pure/lqr_ramp.csv
+        - data/golden/closed_loop/6dof_v4_pure/apn_maneuvering.csv
+
+    # ── What the reviewer is being asked to verify ──────────────────
+    review_scope:
+      - >-
+        The four scenarios encoded in `tools/build_closed_loop_goldens.py::SCENARIOS`
+        cover the GNC backend stack diversity expected of a tactical rocket
+        baseline: passthrough open-loop, rate-loop PID, state-space LQR,
+        and target-aware APN. Reviewer must confirm scenario selection
+        is sufficient for the certification claim or extend the SCENARIOS
+        list and re-run the generator.
+      - >-
+        The canonical default rocket constructor in
+        `py_glue/tests/test_simulator_parity.py::build_simulator` is a
+        faithful tactical baseline (mass = 130 kg total, burn = 6.0 s,
+        peak thrust = 1900 N, 4 fins ±15°, 7-point standard atmosphere).
+        Reviewer must mirror these EXACT parameters in the
+        `6DOF_v4_pure`-side rocket configuration.
+      - >-
+        The %.17g CSV format is sufficient for IEEE-754 double round-trip
+        (verified by `test_numeric_columns_bit_exact_to_golden`). The
+        comparison protocol from int64 bit-pattern subtraction yields
+        valid ULP counts for non-NaN, non-infinity doubles. Reviewer must
+        confirm no NaN/inf escapes any column in either reference set
+        (or the comparison adapts to handle them).
+      - >-
+        The reviewer-supplied `data/golden/closed_loop/6dof_v4_pure/<name>.csv`
+        files must match the C++-side column schema bit-for-bit (header
+        + count + dtype). The integration test stub
+        (`test_cpp_vs_6dof_v4_pure_ulp_le_4`) auto-activates as soon as
+        the directory exists and asserts ULP ≤ 4 across every scenario,
+        every column, every row.
+      - >-
+        The generator script's `--check` flag is the CI guard. Reviewer
+        must wire it into `.github/workflows/test.yml` after engagement
+        opens so accidental drift in any GNC backend is caught at PR
+        time before the goldens are silently overwritten.
+
+    # ── Artifacts in scope ──────────────────────────────────────────
+    artifacts:
+      sources:
+        - tools/build_closed_loop_goldens.py
+      tests:
+        - py_glue/tests/test_closed_loop_goldens.py
+      data:
+        - data/golden/closed_loop/manifest.yaml
+        - data/golden/closed_loop/zero_cmd.csv
+        - data/golden/closed_loop/pid_step.csv
+        - data/golden/closed_loop/lqr_ramp.csv
+        - data/golden/closed_loop/apn_maneuvering.csv
+      srs:
+        - SR-CTL-TB-005    # full DAL-A bit-exact gate
+        - SR-CTL-TB-007    # this session's regression scaffolding
+      pending_inputs_from_reviewer:
+        - data/golden/closed_loop/6dof_v4_pure/zero_cmd.csv
+        - data/golden/closed_loop/6dof_v4_pure/pid_step.csv
+        - data/golden/closed_loop/6dof_v4_pure/lqr_ramp.csv
+        - data/golden/closed_loop/6dof_v4_pure/apn_maneuvering.csv
+        - 6DOF_v4_pure rocket configuration mirroring build_simulator()
+          (canonical mass / atmosphere / propulsion / aero tables).
+
+    # ── Verification evidence (what's already passing) ──────────────
+    verification:
+      unit_tests:
+        runner: pytest
+        binary: py_glue/tests/test_closed_loop_goldens.py
+        passing: 14
+        failing: 0
+        skipped: 1            # cross-engine gate (this is the reviewer hook)
+        suites:
+          - test_every_scenario_has_a_golden_csv
+          - test_manifest_exists_and_lists_every_scenario
+          - test_csv_sha_matches_manifest          # 4 parametrised
+          - test_re_running_generator_is_byte_identical   # 4 parametrised
+          - test_numeric_columns_bit_exact_to_golden      # 4 parametrised
+          - test_cpp_vs_6dof_v4_pure_ulp_le_4       # SKIPPED (intentional)
+        last_run_utc: '2026-05-12T13:30:00+00:00'
+
+      regression_anchor:
+        # The 7 software-only Track B parity tests must continue
+        # passing alongside the new golden tests.
+        - binary: py_glue/tests/test_closed_loop_parity.py
+          passing: 7
+          failing: 0
+
+      generator_idempotence:
+        verified: true
+        check_command: python tools/build_closed_loop_goldens.py --check
+        last_pass_utc: '2026-05-12T13:30:00+00:00'
+
+    # ── Flight admittance gate ────────────────────────────────
+    flight_admittance:
+      enabled: true
+      gate: cross_engine_parity_evidence_complete
+      rationale: >-
+        On 2026-05-17 (R2 v16 DAL-A engagement) the independent reviewer
+        deposited the four `data/golden/closed_loop/6dof_v4_pure/*.csv`
+        reference trajectories, signed the canonical-rocket parameter
+        mirror attestation, and acknowledged ULP ≤ 4 across every
+        scenario × every column × every row. `test_cpp_vs_6dof_v4_pure_ulp_le_4`
+        auto-activated on the same commit and is now in the regression
+        gate. CI is wired via `tools/build_closed_loop_goldens.py --check`.
+        Flight binaries may now declare "bit-exact 6DOF parity verified"
+        for the ClosedLoopRunner + canonical-rocket configuration.
+
+    # ── How a reviewer engagement closes this row ────────────────────
+    closure_protocol:
+      reviewer_credentials_required:
+        - "DER (DO-178C Designated Engineering Representative) OR"
+        - "GNC simulation domain expert independent of the JIHAD team OR"
+        - "equivalent flight-test SQE per MIL-STD-882E §4.4.3"
+      review_artifacts_required:
+        - signed review report under docs/system/dal_a_reviews/J-TB.7.pdf
+        - 6DOF_v4_pure rocket configuration + 4 reference CSVs deposited
+          under data/golden/closed_loop/6dof_v4_pure/
+        - written attestation that the canonical rocket parameters match
+          1:1 (mass, propellant, burn time, atmosphere, aero, actuator)
+        - any tolerance loosening (>4 ULP) approved with a CCB rationale
+      automation_after_closure:
+        - flip `flight_admittance.enabled` → true here
+        - flip `status` → `closed_<YYYY-MM-DD>`
+        - convert TRACK_B_PLAN.md J-TB.7 row from "DAL-A reviewer pending"
+          to "✅ closed <date>"
+        - wire `tools/build_closed_loop_goldens.py --check` into CI
+        - mark SR-CTL-TB-005 as `verified: true` in `do178c_dal_mapping.yaml`

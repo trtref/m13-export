@@ -1,0 +1,206 @@
+# JIHAD — Hardware Catalog: Compatibility Schema v1
+# ─────────────────────────────────────────────────────────────────────
+# JSON Schema (YAML-serialized) for `data/hw_catalog/compatibility.yaml`.
+# Validated by `tools/hw_catalog_validate.py` and enforced in CI per
+# SR-HW-CAT-001.
+#
+# Scope: cross-reference rules between board × sensor × protocol catalog
+# entries. The Hardware Configurator UI's `/api/hw/compatibility` and
+# `/api/hw/validate` endpoints (per SR-HW-VAL-001/002) consume this file.
+#
+# Three rule kinds:
+#   1. compatibility_matrix  — explicit board↔sensor↔protocol triples
+#                              (deny-list + allow-list)
+#   2. constraints           — pin-conflict, power-budget, DRDY-collision,
+#                              DAL-mixing rules (SR-HW-VAL-002 a-d)
+#   3. redundancy_rules      — mission-class-driven minima
+#                              (e.g. tactical → ≥2 IMU per SR-HW-VAL-002 (d))
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §3a.1    SR-HW-VAL-001, SR-HW-VAL-002
+#   docs/system/SRS.yaml             SR-HW-VAL-001, SR-HW-VAL-002
+# ─────────────────────────────────────────────────────────────────────
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://jihad.invalid/schemas/hw_catalog/compatibility/v1.0.0"
+title: JIHAD Hardware Catalog — Compatibility Rules
+type: object
+additionalProperties: false
+
+required:
+  - schema_version
+  - compatibility_matrix
+  - constraints
+
+properties:
+
+  schema_version:
+    type: string
+    pattern: "^1\\.[0-9]+\\.[0-9]+$"
+
+  # ── Compatibility matrix ───────────────────────────────────────────
+  compatibility_matrix:
+    type: object
+    additionalProperties: false
+    required: [board_sensor, board_protocol]
+    properties:
+
+      board_sensor:
+        type: array
+        description: "Allow/deny rules for board × sensor pairs."
+        items:
+          type: object
+          additionalProperties: false
+          required: [board_id, sensor_id, mode]
+          properties:
+            board_id:
+              type: string
+              description: "Catalog ID from boards.yaml (or `*` wildcard)."
+            sensor_id:
+              type: string
+              description: "Catalog ID from sensors.yaml (or `*` wildcard)."
+            mode:
+              type: string
+              enum: [allow, deny, conditional]
+            condition:
+              type: string
+              description: "Required if mode=conditional. e.g. `bus=spi AND board.tier<=2`."
+            reason:
+              type: string
+              description: "Human-readable justification (shown in UI tooltip)."
+            since_schema:
+              type: string
+              pattern: "^1\\.[0-9]+\\.[0-9]+$"
+
+      board_protocol:
+        type: array
+        description: "Allow/deny rules for board × protocol pairs."
+        items:
+          type: object
+          additionalProperties: false
+          required: [board_id, protocol_id, mode]
+          properties:
+            board_id: {type: string}
+            protocol_id: {type: string}
+            mode:
+              type: string
+              enum: [allow, deny, conditional]
+            condition: {type: string}
+            reason: {type: string}
+            since_schema:
+              type: string
+              pattern: "^1\\.[0-9]+\\.[0-9]+$"
+
+  # ── Constraint rules (per SR-HW-VAL-002 a-d) ───────────────────────
+  constraints:
+    type: object
+    additionalProperties: false
+    required:
+      - pin_uniqueness
+      - drdy_collision
+      - power_budget
+      - dal_mixing
+    properties:
+
+      pin_uniqueness:
+        type: object
+        additionalProperties: false
+        description: "SR-HW-VAL-002 (a): unique CS/address per bus."
+        required: [enabled]
+        properties:
+          enabled: {type: boolean}
+          severity:
+            type: string
+            enum: [warning, error]
+          message_template: {type: string}
+
+      drdy_collision:
+        type: object
+        additionalProperties: false
+        description: "SR-HW-VAL-002 (b): DRDY GPIOs not on bus pins."
+        required: [enabled]
+        properties:
+          enabled: {type: boolean}
+          severity:
+            type: string
+            enum: [warning, error]
+          forbidden_overlap_with:
+            type: array
+            items:
+              type: string
+              enum: [spi_clk, spi_miso, spi_mosi, i2c_sda, i2c_scl, uart_tx, uart_rx, can_tx, can_rx]
+          message_template: {type: string}
+
+      power_budget:
+        type: object
+        additionalProperties: false
+        description: "SR-HW-VAL-002 (c): sum of sensor currents ≤ board PSU budget."
+        required: [enabled]
+        properties:
+          enabled: {type: boolean}
+          severity:
+            type: string
+            enum: [warning, error]
+          margin_pct:
+            type: number
+            minimum: 0
+            maximum: 50
+            description: "Reserve margin (e.g. 20%)."
+          message_template: {type: string}
+
+      dal_mixing:
+        type: object
+        additionalProperties: false
+        description: "SR-HW-VAL-002: DAL-A pyro not on DAL-D bus."
+        required: [enabled, rules]
+        properties:
+          enabled: {type: boolean}
+          severity:
+            type: string
+            enum: [warning, error]
+          rules:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [if_sensor_dal, then_bus_dal_min]
+              properties:
+                if_sensor_dal:
+                  type: string
+                  enum: [A, B, C, D]
+                then_bus_dal_min:
+                  type: string
+                  enum: [A, B, C, D]
+                reason: {type: string}
+
+  # ── Redundancy rules (mission-class driven) ────────────────────────
+  redundancy_rules:
+    type: array
+    description: "SR-HW-VAL-002 (d) and similar mission-class minima."
+    items:
+      type: object
+      additionalProperties: false
+      required: [mission_class, requires]
+      properties:
+        mission_class:
+          type: string
+          enum: [tactical, sounding, hobby, sitl]
+        requires:
+          type: object
+          additionalProperties: false
+          properties:
+            min_imu_count:
+              type: integer
+              minimum: 0                  # 0 allowed for SITL (no hardware)
+            min_baro_count:
+              type: integer
+              minimum: 0
+            min_gps_count:
+              type: integer
+              minimum: 0
+            # requires_fts REMOVED 2026-05-12 (HARDWARE_MASTER_PLAN.md v1.15):
+            #   JIHAD is fire-and-forget tactical (downlink only). FTS
+            #   receiver requirement no longer drives any mission class.
+            requires_brownout_failsafe:
+              type: boolean
+        reason: {type: string}

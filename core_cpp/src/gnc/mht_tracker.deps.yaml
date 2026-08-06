@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Multi-Hypothesis Tracker (Blackman-style MHT).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: mht_tracker
+display_name: "Multi-Hypothesis Tracker (Blackman-style MHT)"
+kind: estimator
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/mht_tracker.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense, large_stack]
+
+tick_time_us_estimate: 200
+
+requirements:
+  - SR-NAV-MHT-001
+  - SR-NAV-MHT-002
+  - SR-NAV-MHT-003
+  - SR-NAV-MHT-004
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Multi-hypothesis track management for multi-target scenarios. Dynamic hypothesis tree exceeds mcu memory budget.

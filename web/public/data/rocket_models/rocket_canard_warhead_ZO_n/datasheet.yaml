@@ -1,0 +1,31 @@
+# J-R12.1.1 — Product-card marketing copy for rocket_canard_warhead_ZO_n.
+# Internal JIHAD research vehicle — multi-stage canard variant of the
+# ZO family with revised propulsion.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Internal multi-stage canard-controlled research vehicle, a variant
+  of the ZO family with revised propulsion characteristics. Used to
+  exercise the simulator with alternative thrust profiles on a
+  compact airframe.
+
+mission_capabilities:
+  - "Multi-stage solid-propellant boost-and-warhead profile"
+  - "Compact ZO-family airframe with revised propulsion"
+  - "Canard-forward aerodynamic control on the warhead"
+  - "Alternative thrust profile compared to baseline ZO"
+  - "Reference vehicle for propulsion-variant parity tests"
+  - "Compatible with the closed-loop runner test harness"
+
+potential_targets:
+  - "Internal propulsion-variant trajectory regression"
+  - "Stage-separation regression for revised thrust profiles"
+  - "Closed-loop regression for the ZO_n variant"
+  - "Propulsion parameter sensitivity studies"
+
+notes: |
+  Internal test article — no operational role. ZO_n variant used for
+  propulsion-parameter sensitivity studies.

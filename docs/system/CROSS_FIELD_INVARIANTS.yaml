@@ -1,0 +1,226 @@
+# CROSS_FIELD_INVARIANTS.yaml — Rule #74 (Cross-Field Invariant Discipline)
+#
+# Every relationship-between-fields invariant in a Pydantic model that
+# composes a vehicle / mission / parameter draft MUST have an entry
+# here. The CI gate `tools/check_cross_field_invariants.py` verifies:
+#
+#   1. Every registered invariant has a matching predicate in
+#      `py_glue/m13_py/server/_invariants.py::ALL_PREDICATES`.
+#   2. Every registered invariant has an `enforcement_site` that
+#      grep-matches an `@model_validator(mode="after")` somewhere
+#      in the server module path.
+#   3. Tracked-debt invariants (`status: deferred`) carry a
+#      `remove_by_session` so they can't be silently forgotten.
+#
+# Schema (per entry):
+#   id                — short kebab-case label matching the predicate name
+#   status            — `enforced` | `deferred`
+#   predicate         — function name in `_invariants.py`
+#   enforcement_site  — `file.py::ClassName::method_name` where the
+#                       @model_validator lives (null when deferred)
+#   model             — the Pydantic class the validator decorates
+#   fields            — the cross-product of fields this invariant
+#                       constrains (for documentation + the CI grep)
+#   rationale         — operator-facing one-liner the validator emits
+#                       (Rule #13 fail-loud — meaningful message)
+#   founding_sg       — which SG-N audit observation triggered this
+#   remove_by_session — required when status == 'deferred'
+#
+# Founded J-R7.RULE74.1 (closes the SG-10 catastrophic blind spot for
+# the 4 founding invariants; the remaining 7 are tracked-debt under
+# `J-R7.RULE74.2` wider sweep).
+
+schema_version: 1
+
+invariants:
+  # ─── ENFORCED (J-R7.RULE74.1) ────────────────────────────────────────────
+  - id: cg_within_frame
+    status: enforced
+    predicate: cg_within_frame
+    enforcement_site: vehicles.py::VehicleDraft::_validate_cross_field_invariants
+    model: VehicleDraft
+    fields:
+      - mass_properties.wet.cg_x_m
+      - mass_properties.dry.cg_x_m
+      - frame.length_m
+    rationale: >-
+      CG (cg_x_m) must lie within the body envelope [0, frame.length_m].
+      A CG outside the body is geometrically impossible — operator likely
+      confused units (mm typed in m field) or swapped wet/dry values.
+    founding_sg: SG-10 invariant #1
+
+  - id: wall_under_radius
+    status: enforced
+    predicate: wall_under_radius
+    enforcement_site: vehicles.py::FrameSpec::_validate_cross_field_invariants
+    model: FrameSpec
+    fields:
+      - wall_thickness_mm
+      - diameter_m
+    rationale: >-
+      Wall thickness must be strictly less than the body radius.
+      wall == radius leaves zero inner cavity for the propellant grain
+      (or liquid tank) — geometrically degenerate. Closes the
+      structural_model.cpp:73 off-by-one.
+    founding_sg: SG-10 invariant #6
+
+  - id: payload_within_wet_mass
+    status: enforced
+    predicate: payload_within_wet_mass
+    enforcement_site: vehicles.py::VehicleDraft::_validate_cross_field_invariants
+    model: VehicleDraft
+    fields:
+      - payload_mass_kg
+      - mass_properties.wet.mass_kg
+    rationale: >-
+      Payload mass must not exceed total wet mass. A payload heavier
+      than the vehicle wet mass means the operator either confused
+      units or misread payload_mass_kg as the gross mass.
+    founding_sg: SG-10 invariant #8
+
+  - id: propellant_kind_consistent
+    status: enforced
+    predicate: propellant_kind_consistent
+    enforcement_site: vehicles.py::VehicleDraft::_validate_cross_field_invariants
+    model: VehicleDraft
+    fields:
+      - stages[*].propulsion.kind
+      - stages[*].propulsion.propellant_mass_kg
+    rationale: >-
+      Bi-conditional: kind ∈ {solid, liquid, hybrid} ⇔ propellant_mass_kg > 0.
+      Unpowered kinds (passive_glide, warhead, coast, fairing, drop_tank)
+      MUST report zero propellant. Catalog copy-paste drift can violate
+      this silently (kind copied, mass not zeroed).
+    founding_sg: SG-10 invariant #4
+
+  # ─── DEFERRED (J-R7.RULE74.2 wider sweep) ────────────────────────────────
+
+  # F-3 founding instance (J-F3.PROPELLANT-THRUST-CURVE, 2026-06-05).
+  # The predicate exists + the CI gate
+  # `tools/check_propellant_thrust_curve_consistency.py` actively walks
+  # the entire catalog on every build (BLOCKING). It is registered as
+  # `deferred` here only because Rule #74's contract today is
+  # specifically a `@model_validator` on a Pydantic class, and this
+  # invariant's enforcement lives at the catalog-CI layer (the wizard's
+  # Pydantic models don't see the thrust_curve.csv bytes — only the
+  # catalog tool does, until a future session adds a derived
+  # `burned_mass_kg_from_thrust_curve` field to the catalog YAML and
+  # mirrors it into Pydantic). When that lands, this entry promotes to
+  # `enforced` with a Pydantic-boundary enforcement_site.
+  - id: propellant_mass_consistent_with_burned
+    status: deferred
+    predicate: propellant_mass_consistent_with_burned
+    enforcement_site: null
+    model: VehicleDraft  # future: a Pydantic VehicleDraft sub-model
+    fields:
+      - mass.mass_propellant_kg
+      - stages[*].mass.mass_propellant_kg
+      - stages[*].solid.thrust_curve_csv (∫mdot dt)
+    rationale: >-
+      Declared `mass.mass_propellant_kg` (or per-stage
+      `stages[i].mass.mass_propellant_kg`) must agree with the integral
+      of the matching `thrust_curve.csv`'s `mdot [kg/s]` column within
+      ±3 %. Founded by F-3 (J-F3.PROPELLANT-THRUST-CURVE) — Qabthah1's
+      2.68 % drift propagated to 8 % on realised burn time, ~3 % on
+      every downstream V_burnout / range badge. Today enforced at the
+      catalog-CI layer via tools/check_propellant_thrust_curve_consistency.py;
+      promotion to a Pydantic @model_validator awaits a derived
+      burned-mass field in the catalog YAML (so the invariant becomes
+      a pure scalar-vs-scalar check the Rule #74 pattern can express).
+    founding_sg: F-3 (J-F3.PROPELLANT-THRUST-CURVE)
+    remove_by_session: J-R7.RULE74.5-PYDANTIC-BOUNDARY
+  # Tracked debt — these are the 7 catastrophic invariants the SG-10 audit
+  # identified but that need wider Pydantic model surgery (multi-stage
+  # role aggregation, inertia tensor eigenvalues, mission target reach
+  # analysis, etc.) than the J-R7.RULE74.1 founding scope.
+
+  - id: ignition_delay_bounded_by_prev_burn
+    status: enforced
+    predicate: ignition_delay_bounded_by_prev_burn
+    enforcement_site: vehicles.py::VehicleDraft::_validate_cross_field_invariants
+    model: VehicleDraft
+    fields:
+      - stages[i].ignition_delay_s
+      - stages[i-1].propulsion.burn_time_s
+    rationale: >-
+      Stage N's ignition_delay_s magnitude must not exceed stage N-1's
+      burn_time_s — otherwise stage N ignites BEFORE stage N-1's burn
+      started, which is unphysical. Requires pair-wise stage iteration.
+    founding_sg: SG-10 invariant #3
+
+  - id: multistage_requires_non_boost_role
+    status: enforced
+    predicate: multistage_requires_non_boost_role
+    enforcement_site: vehicles.py::VehicleDraft::_validate_cross_field_invariants
+    model: VehicleDraft
+    fields:
+      - stages[*].role
+    rationale: >-
+      Multi-stage vehicles (len(stages) >= 2) must include at least one
+      non-boost role (warhead, terminal, coast, payload). A vehicle of
+      3 boosters with no warhead is mission-incoherent. J-GAP1B: an
+      UNSET role (None / "" == the Implicit taxonomy value) is NOT an
+      explicit boost — it defers to runtime inference (booster -> boost,
+      upper -> sustain), so a fresh two-stage wizard draft (both roles
+      null) is coherent. The invariant only trips when EVERY stage is
+      EXPLICITLY marked boost.
+    founding_sg: SG-10 invariant #5
+
+  - id: inertia_condition_number_bounded
+    status: enforced
+    predicate: inertia_condition_number_bounded
+    enforcement_site: vehicles.py::_MassAnchor::_validate_inertia_condition
+    model: _MassAnchor
+    fields:
+      - inertia_kgm2[Ixx]
+      - inertia_kgm2[Iyy]
+      - inertia_kgm2[Izz]
+    rationale: >-
+      Condition number max(I)/min(I) must be <= 1e8 — beyond that the
+      EKF matrix inversion blows up numerically. (1e-6, 1e6, 1e6)
+      passes individual range checks but is a numerical disaster.
+    founding_sg: SG-10 invariant #7
+
+  - id: cg_under_90_percent_length
+    status: enforced
+    predicate: cg_under_90_percent_length
+    enforcement_site: vehicles.py::VehicleDraft::_validate_cross_field_invariants
+    model: VehicleDraft
+    fields:
+      - mass_properties.*.cg_x_m
+      - frame.length_m
+    rationale: >-
+      CG must lie strictly forward of the tail by a sensible margin —
+      typically cg_x_m <= 0.9 * frame.length_m. CG exactly at the tail
+      yields a degenerate static-margin computation downstream.
+    founding_sg: SG-10 invariant #10
+
+  - id: mission_target_within_vehicle_capability
+    status: enforced
+    predicate: mission_target_within_vehicle_capability
+    enforcement_site: missions.py::SimulationScenarioDraft::_validate_cross_field_invariants
+    model: SimulationScenarioDraft
+    fields:
+      - target.initial_alt_m
+      - vehicle.estimated_apogee_m
+    rationale: >-
+      Mission target altitude must be reachable by the vehicle's design
+      apogee (Rule #34 estimator). Targeting ISS at 408 km with a
+      vehicle whose ballistic ceiling is 12 km is mission-incoherent.
+      Requires cross-model wiring between mission + vehicle drafts.
+    founding_sg: SG-10 invariant #11
+
+  - id: wing_aspect_ratio_bounded
+    status: enforced
+    predicate: wing_aspect_ratio_bounded
+    enforcement_site: vehicles.py::FrameSpec::_validate_cross_field_invariants
+    model: FrameSpec
+    fields:
+      - wing_set.span_m
+      - diameter_m
+    rationale: >-
+      Wing span must be physically commensurate with body diameter —
+      span_m <= K * diameter_m for a sensible K (10x covers F-22 class
+      ratios, 30x admits gliders). A wing 600x the diameter is
+      structurally absurd and breaks the Polhamus lift formula.
+    founding_sg: SG-10 invariant #2

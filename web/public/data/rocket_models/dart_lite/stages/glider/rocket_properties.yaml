@@ -1,0 +1,42 @@
+# DART/HTV-2 unpowered post-separation represented configuration.
+schema_version:
+  major: 2
+  minor: 1
+meta:
+  id: glider
+  display_name: DART hypersonic glide vehicle
+  family: hypersonic_glide_vehicle
+geometry:
+  length_m: 3.0
+  diameter_m: 0.4
+  ref_area_m2: 0.12566370614359174
+  fin_count: 4
+  fin_config_type: X
+  fin_location_kind: tail
+mass:
+  mass_dry_kg: 300.0
+  mass_propellant_kg: 0.0
+  cg_dry_body_m: [1.5, 0.0, 0.0]
+  cg_propellant_body_m: [1.5, 0.0, 0.0]
+  inertia_dry: {Ixx: 6.0, Iyy: 228.0, Izz: 228.0}
+  inertia_full: {Ixx: 6.0, Iyy: 228.0, Izz: 228.0}
+stages:
+- stage_id: main
+  propellant: coast
+  mass:
+    mass_dry_kg: 300.0
+    mass_propellant_kg: 0.0
+  role: coast
+  separation_mode: cold
+aero:
+  aero_coeffs_csv: aero_coeffs.csv
+  ca_3d_motor_on_csv: ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: damping_coeffs.csv
+  fin_deflection_csv: fin_deflection_coeffs.csv
+  roll_aero_csv: roll_aero_coeffs.csv
+provenance:
+  source: Original dart_lite generic HGV airframe promoted to an explicit post-separation stage.
+  aero_data_provided: true
+  thrust_curve_provided: false
+  notes: Unpowered glide stage; generic synthesized HGV aero, not CFD or flight-test coefficient data.

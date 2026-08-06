@@ -1,0 +1,44 @@
+{
+  "detailScale": 1.0,
+  "mountPoints": [
+    {
+      "name": "base",
+      "position": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "tip",
+      "position": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "forward_lug",
+      "position": [
+        0.0,
+        0.7,
+        -0.035
+      ]
+    },
+    {
+      "name": "rear_lug",
+      "position": [
+        0.0,
+        -0.7,
+        -0.035
+      ]
+    }
+  ],
+  "nativeAxial": 2.0,
+  "nativeRadius": 0.045,
+  "partClass": "shape-parametric",
+  "scaleAxes": {
+    "xz": "rail_width",
+    "y": "rail_length"
+  }
+}

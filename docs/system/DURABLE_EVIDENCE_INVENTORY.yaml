@@ -1,0 +1,374 @@
+# DURABLE_EVIDENCE_INVENTORY.yaml — Rule #66 (Durable Evidence Discipline) registry
+#
+# Mandated by Rule #66 (founded 2026-06-04 J-R7.RULE66.1 — audit.py instance,
+# wider-sweep closure J-R7.RULE66.WIDER-SWEEP 2026-06-04 — missions + vehicles).
+#
+# Every certification record in DAL >= B (audit chain, sign-off / approval
+# rows, hazard logs, MIL-STD-882E entries, DO-178C §11.13 lifecycle data,
+# authority decisions) MUST live on disk in a crash-safe store, MUST be
+# re-validated on load, MUST raise loud on corruption (no silent skip).
+#
+# This file is the canonical inventory:
+#   • Lists every store that holds certification evidence
+#   • Pins the storage backend (sqlite + WAL, append-only log, MCAP)
+#   • Names the corruption exception class that the load path raises
+#   • Names the test files that prove the contract (restart + corruption)
+#
+# The CI gate `tools/check_durable_evidence.py` reads this file and verifies
+# that each listed `module` actually contains the listed `corruption_class`,
+# `restart_test`, etc. — a missing piece in the source code OR a missing
+# entry here both fail the gate.
+#
+# When you add a new SQLite-backed certification store:
+#   1. Inherit the Rule #66 pattern from audit.py / missions.py / vehicles.py
+#      (write-through, `_load_all_from_db` raises on corruption,
+#      `_simulate_restart_for_tests` for parity).
+#   2. Subclass `_record_durability.RecordCorruptError` for the per-store
+#      exception (e.g. `class FooRecordCorruptError(RecordCorruptError)`).
+#   3. Add a `test_<foo>_durability.py` mirroring the missions/vehicles ones.
+#   4. Add the entry below. The CI gate will tell you if you missed a step.
+
+schema_version: 1
+
+# Canonical enums for Rule #62 (Registry Taxonomy Governance).
+taxonomy:
+  kind:
+    - audit_chain                 # append-only Ed25519-signed hash chain
+    - signed_records              # Rule #67 SignManifest-bearing records (vehicles, missions)
+    - approval_records            # commit-group / burn approval ledger (future)
+    - hazard_log                  # MIL-STD-882E hazard tracking (future)
+    - flight_state                # post-flight recorded state (future)
+    - live_state_machine_cache    # in-memory cache hydrated from a chain on disk
+                                  # (command verifier R5.12 — first instance, J-R7.RULE66.COMMAND-VERIFIER.CACHE-REBUILD 2026-06-06)
+    - archived_records            # contained historical evidence; no forward producer
+  storage:
+    - sqlite_wal                  # SQLite + WAL journal mode (audit, missions, vehicles)
+    - append_log                  # append-only file with checksum trailer (future)
+    - mcap                        # MCAP recording with per-message hash (future)
+    - audit_chain_replay          # storage is the audit_chain itself; the cache
+                                  # is reconstructed by replaying chain transitions
+                                  # (command verifier — 4th canonical Rule #66 instance,
+                                  # the first non-record-store consumer of the pattern)
+  status:
+    - hardened                    # Rule #66 contract fully met (raise on corrupt + restart test)
+    - pending                     # listed for tracking but not yet hardened (legacy)
+
+
+entries:
+  # ---------------------------------------------------------------------------
+  # audit chain — Rule #66 founding instance (J-R7.RULE66.1, 2026-06-04)
+  # ---------------------------------------------------------------------------
+  - id: audit-chain
+    module: py_glue/m13_py/server/audit.py
+    kind: audit_chain
+    storage: sqlite_wal
+    db_path_env: JIHAD_AUDIT_DB_PATH  # Rule #42 — JIHAD_* naming
+    db_path_default: py_glue/m13_py/server/audit_chain.db
+    record_class: AuditEntry
+    corruption_class: AuditChainCorruptError
+    load_function: _load_all_from_db
+    restart_helper: _simulate_restart_for_tests
+    restart_test: py_glue/tests/test_audit_durability.py
+    embedded_typed_records:
+      - record_class: HardwareFindingWaiverRecord
+        codec_module: py_glue/m13_py/server/approvals.py
+        notes_marker: hardware_waivers_json
+        corruption_class: HardwareWaiverRecordCorruptError
+        restart_test: py_glue/tests/test_audit_durability.py::test_typed_hardware_waiver_survives_audit_restart
+        adversarial_test: py_glue/tests/test_approvals_rule50_stages.py::test_hardware_waiver_record_corruption_fails_loud
+    corruption_tests:
+      - py_glue/tests/test_audit_durability.py::test_corrupt_row_raises_on_load
+      - py_glue/tests/test_audit_durability.py::test_broken_chain_raises_on_load
+      - py_glue/tests/test_audit_durability.py::test_drifted_entry_hash_raises_on_load
+    integrity_checks:
+      - json_validation        # row payload parses as JSON
+      - pydantic_schema        # row matches AuditEntry shape
+      - id_matches_primary_key # row.id == sqlite PRIMARY KEY
+      - prev_hash_linkage      # chain links across rows
+      - entry_hash_recompute   # tampered payload caught
+      - ed25519_signature      # forged entries caught
+    status: hardened
+    founded_in_session: J-R7.RULE66.1
+    rationale: |
+      The founding instance — Rule #66 was authored after auditing this
+      module's pre-fix behaviour, where `_load_all_from_db` silently
+      skipped corrupt rows. The 6-check integrity replay at load is the
+      reference pattern every other store mirrors (subset of, since not
+      every store is a hash-chain). Stage-6 warning waivers are embedded as
+      canonical typed JSON in the hashed notes column; their reason, server-
+      authenticated actor, and UTC timestamp therefore survive restart and
+      cannot be altered without breaking the audit chain. The approvals
+      codec fails loud if that embedded typed record is malformed.
+
+  # ---------------------------------------------------------------------------
+  # mission records — D-MIS-6 closure (J-R7.RULE66.WIDER-SWEEP, 2026-06-04)
+  # ---------------------------------------------------------------------------
+  - id: mission-records
+    module: py_glue/m13_py/server/missions.py
+    kind: signed_records
+    storage: sqlite_wal
+    db_path_env: null  # Rule #42 follow-up — currently a hard-coded module-adjacent path
+    db_path_default: py_glue/m13_py/server/missions.db
+    record_class: SimulationScenarioRecord
+    corruption_class: SimulationScenarioRecordCorruptError  # subclass of RecordCorruptError
+    load_function: _load_all_from_db
+    restart_helper: _simulate_restart_for_tests
+    restart_test: py_glue/tests/test_missions_durability.py
+    corruption_tests:
+      - py_glue/tests/test_missions_durability.py::test_corrupt_json_row_raises_on_load
+      - py_glue/tests/test_missions_durability.py::test_pydantic_schema_drift_raises_on_load
+      - py_glue/tests/test_missions_durability.py::test_one_good_one_corrupt_still_raises_not_partial_load
+      - py_glue/tests/test_missions_durability.py::test_db_io_failure_propagates
+      - py_glue/tests/test_missions_durability.py::test_missing_table_raises_loud_not_silent
+    integrity_checks:
+      - json_validation
+      - pydantic_schema
+    status: hardened
+    founded_in_session: J-R7.RULE66.WIDER-SWEEP
+    rationale: |
+      Pre-fix `_load_all_from_db` silently skipped corrupt rows + silently
+      wrapped any sqlite3.Error into an empty store — both branches let
+      signed missions vanish across a reboot with no operator-visible
+      signal. The D-MIS-6 scenario: a single corrupt row of a Rule #67-
+      signed mission disappears, the operator builds a replacement, the
+      original (still pinned by Rule #75 cross-stage chain) is now
+      unrecoverable. Post-fix: `_load_all_from_db` raises
+      `SimulationScenarioRecordCorruptError` (subclass of `RecordCorruptError`) on
+      any row failure + lets sqlite3 errors propagate, so the server
+      refuses to boot until a human inspects the corruption.
+
+  # ---------------------------------------------------------------------------
+  # vehicle records — D-MIS-6 mirror (J-R7.RULE66.WIDER-SWEEP, 2026-06-04)
+  # ---------------------------------------------------------------------------
+  - id: vehicle-records
+    module: py_glue/m13_py/server/vehicles.py
+    kind: signed_records
+    storage: sqlite_wal
+    db_path_env: null
+    db_path_default: py_glue/m13_py/server/vehicles.db
+    record_class: VehicleRecord
+    corruption_class: VehicleRecordCorruptError
+    load_function: _load_all_from_db
+    restart_helper: _simulate_restart_for_tests
+    restart_test: py_glue/tests/test_vehicles_durability.py
+    corruption_tests:
+      - py_glue/tests/test_vehicles_durability.py::test_corrupt_json_row_raises_on_load
+      - py_glue/tests/test_vehicles_durability.py::test_pydantic_schema_drift_raises_on_load
+      - py_glue/tests/test_vehicles_durability.py::test_one_good_one_corrupt_still_raises_not_partial_load
+      - py_glue/tests/test_vehicles_durability.py::test_db_io_failure_propagates
+      - py_glue/tests/test_vehicles_durability.py::test_missing_table_raises_loud_not_silent
+    integrity_checks:
+      - json_validation
+      - pydantic_schema
+    status: hardened
+    founded_in_session: J-R7.RULE66.WIDER-SWEEP
+    rationale: |
+      Mirror of mission-records. A corrupt vehicle row dropped silently
+      breaks Rule #75 cross-stage chains (every mission that pinned the
+      vehicle via `dependency_pins['vehicle']`) AND Rule #80 run-source
+      identity (every cached run snapshot identifying by `vehicle_id`).
+      Same fix shape — subclass of `RecordCorruptError`, raise on JSON
+      / Pydantic failure, propagate sqlite3 errors.
+
+  # ---------------------------------------------------------------------------
+  # GNC authority records — restart closure
+  # ---------------------------------------------------------------------------
+  - id: gnc-records
+    module: py_glue/m13_py/server/gnc.py
+    kind: signed_records
+    storage: sqlite_wal
+    db_path_env: JIHAD_GNC_DB_PATH
+    db_path_default: py_glue/m13_py/server/gnc.db
+    record_class: GncRecord
+    corruption_class: GncRecordCorruptError
+    load_function: _load_all_from_db
+    restart_helper: _simulate_restart_for_tests
+    restart_test: py_glue/tests/test_gnc_durability.py
+    corruption_tests:
+      - py_glue/tests/test_gnc_durability.py::test_corrupt_json_row_raises_on_restart
+      - py_glue/tests/test_gnc_durability.py::test_row_id_mismatch_raises_on_restart
+    integrity_checks:
+      - json_validation
+      - pydantic_schema
+      - id_matches_primary_key
+    status: hardened
+    founded_in_session: J-GNC-RECORD-DURABILITY
+    rationale: |
+      GNC records contain sealed controller configuration and authority
+      metadata. The store is a write-through cache over SQLite/WAL with FULL
+      synchronous commits, strict row-id/schema replay, and fail-loud
+      corruption handling after rehydration.
+
+  # ---------------------------------------------------------------------------
+  # Verify jobs + signed reports — Stage-5 authority restart closure
+  # ---------------------------------------------------------------------------
+  - id: verify-job-reports
+    module: py_glue/m13_py/server/verify.py
+    kind: signed_records
+    storage: sqlite_wal
+    db_path_env: JIHAD_VERIFY_DB_PATH
+    db_path_default: py_glue/m13_py/server/verify_jobs.db
+    record_class: _PersistedVerifyJob
+    corruption_class: VerifyRecordCorruptError
+    load_function: _load_all_from_db
+    validation_function: _decode_persisted_job
+    restart_helper: _simulate_restart_for_tests
+    restart_test: py_glue/tests/test_verify.py
+    corruption_tests:
+      - py_glue/tests/test_verify.py::test_corrupt_verify_row_fails_loud
+      - py_glue/tests/test_verify.py::test_verify_write_failure_never_enters_memory
+      - py_glue/tests/test_verify.py::test_existing_db_with_missing_table_fails_loud
+    integrity_checks:
+      - json_validation
+      - pydantic_schema
+      - id_matches_primary_key
+      - report_job_id_matches_primary_key
+      - signed_hash_recompute
+      - ed25519_signature
+      - signed_audit_approval
+    status: hardened
+    founded_in_session: J-VERIFY-CRYPTO-DURABILITY
+    rationale: |
+      Verify jobs and certification reports were previously process-local.
+      A server restart erased the authority record while a browser could keep
+      a stale signed mirror in localStorage. The SQLite/WAL store now commits
+      every lifecycle and suite transition before publishing it to memory,
+      restores completed reports byte-for-byte, marks interrupted jobs failed,
+      and refuses to load malformed or cryptographically invalid signed rows.
+
+  # ---------------------------------------------------------------------------
+  # command-verifier live cache — R5.12 Gap #7 closure
+  # (J-R7.RULE66.COMMAND-VERIFIER.CACHE-REBUILD, 2026-06-06)
+  # ---------------------------------------------------------------------------
+  - id: command-verifier-live-cache
+    module: py_glue/m13_py/server/command_verifier.py
+    kind: live_state_machine_cache
+    storage: audit_chain_replay
+    db_path_env: null   # storage is the audit chain itself (see audit-chain entry)
+    db_path_default: py_glue/m13_py/server/audit_chain.db
+    record_class: _CommandRecord
+    corruption_class: ChainReplayError   # subclass of _record_durability.RecordCorruptError
+    load_function: _rebuild_records_from_chain
+    restart_helper: _simulate_restart_for_tests
+    restart_test: py_glue/tests/test_command_verifier_cache_rebuild.py
+    corruption_tests:
+      - py_glue/tests/test_command_verifier_cache_rebuild.py::TestCorruptChainRaisesLoudly::test_impossible_first_row_raises
+      - py_glue/tests/test_command_verifier_cache_rebuild.py::TestCorruptChainRaisesLoudly::test_legacy_load_notes_uses_defaults_and_warns
+    integrity_checks:
+      - first_row_is_loaded     # every seq_id's first chain row must be `<absent> -> Loaded`
+      - transition_legality     # the C++ state machine must accept the replayed sequence
+      - to_stage_known          # every `to_stage` must map to a verifier method
+      - summary_regex_match     # the canonical summary `R5.12 cmd seq=N kind=K ...` parses
+    status: hardened
+    founded_in_session: J-R7.RULE66.COMMAND-VERIFIER.CACHE-REBUILD
+    rationale: |
+      Fourth canonical Rule #66 instance — the FIRST non-record-store
+      consumer of the pattern. The R5.12 command verifier holds a live
+      in-memory `_RECORDS: Dict[int, _CommandRecord]` keyed off `seq_id`
+      that is driven by audit-chain transitions (every Loaded /
+      Uplinked / Ack / Executing / Completed / Timeout / Nack /
+      Rejected / Failed event lands on disk in the audit chain BEFORE
+      it mutates `_RECORDS`). Pre-rebuild, the live cache was wiped
+      on every process restart while the chain on disk survived: a
+      `burn` command at Executing disappeared from the operator UI
+      if the FastAPI pod restarted mid-burn even though every
+      transition was hash-chained to disk. Ground state ≠ flight
+      state, exactly the DAL-A invariant the state machine exists
+      to prevent (per COMMAND_VERIFICATION.md §1).
+
+      Post-rebuild (lazy via `_ensure_records_hydrated()` mirroring
+      `audit._ensure_db` — Rule #23 reuse): the first endpoint call
+      after process start walks every chain row with
+      `stageId="system" AND pageNumber="5.12"` via the new
+      `audit.iter_entries_by_stage()` helper, parses the canonical
+      summary `R5.12 cmd seq=<N> kind=<K> <from> -> <to>[ reason=...]`,
+      groups by `seq_id`, and replays each command's history against
+      a fresh `CommandVerifier`. Payload + timeouts are restored
+      byte-for-byte from a deterministic JSON-encoded `notes` blob
+      on the Loaded row (Rule #20 — `sort_keys=True`, tight
+      separators, audit-chain hash stable across processes); legacy
+      pre-rebuild rows (`notes=None` on Loaded) fall back to empty
+      payload + default timeouts and emit a WARN log so the operator
+      can re-issue if the original timeouts mattered.
+
+      `ChainReplayError` (subclass of `RecordCorruptError` per Rule
+      #23 so any caller can `except RecordCorruptError` to trap
+      both per-row and chain-replay failures) raises on any
+      inconsistency — first chain row for a `seq_id` is not
+      `<absent> -> Loaded`, transition the C++ state machine refuses,
+      or unknown `to_stage`. Rule #13: the rebuild does NOT silently
+      swallow corruption to a partial cache, because a partial cache
+      means ground state ≠ chain ≠ flight state on a DAL-A surface.
+
+      This entry proves Rule #66 generalises beyond CRUD-on-Pydantic-
+      record stores (audit / missions / vehicles) to live state-
+      machine caches that depend on a chain — the chain is the storage,
+      the cache is the consumer, and the contract is the same:
+      survive process restart, rebuild from the source of truth,
+      fail loud on corruption.
+
+  # ---------------------------------------------------------------------------
+  # certification bundle archive — Phase 0B containment
+  # ---------------------------------------------------------------------------
+  - id: cert-pack-bundles
+    module: py_glue/m13_py/server/cert_pack.py
+    kind: archived_records
+    storage: append_log
+    db_path_env: JIHAD_CERT_PACK_DIR
+    db_path_default: artifacts/cert_packs
+    record_class: ListEntry
+    corruption_class: CertPackBundleCorruptError
+    load_function: _read_manifest
+    restart_helper: _simulate_restart_for_tests
+    restart_test: py_glue/tests/test_cert_pack_endpoint.py
+    corruption_tests:
+      - py_glue/tests/test_cert_pack_endpoint.py::test_corrupt_historical_manifest_fails_loud
+      - py_glue/tests/test_cert_pack_endpoint.py::test_missing_archive_zip_fails_loud
+    integrity_checks:
+      - json_validation
+      - required_metadata
+      - referenced_zip_exists
+    status: hardened
+    founded_in_session: J-MISSION-EVENT-PHASE0B
+    rationale: |
+      This is an archive-only directory of pre-containment manifests and ZIPs.
+      Listing validates every manifest and its referenced ZIP and fails the
+      whole operation on the first corrupt entry; no malformed artifact is
+      skipped. POST /generate is a body-free 409 tombstone and cannot write a
+      new bundle.
+
+  # ---------------------------------------------------------------------------
+  # historical burn archive — Phase 0B containment
+  # ---------------------------------------------------------------------------
+  - id: burn-records
+    module: py_glue/m13_py/server/burn.py
+    kind: archived_records
+    storage: sqlite_wal
+    db_path_env: null
+    db_path_default: py_glue/m13_py/server/burns.db
+    record_class: dict
+    corruption_class: BurnRecordCorruptError
+    load_function: _load_all_burn_records
+    validation_function: _decode_historical_record
+    restart_helper: _simulate_restart_for_tests
+    restart_test: py_glue/tests/test_burn.py
+    corruption_tests:
+      - py_glue/tests/test_burn.py::test_archive_corruption_fails_loud
+      - py_glue/tests/test_burn.py::test_archive_survives_process_restart
+    integrity_checks:
+      - json_validation
+      - top_level_object
+      - id_matches_primary_key
+    status: hardened
+    founded_in_session: J-MISSION-EVENT-PHASE0B
+    rationale: |
+      The retired producer models, worker, compiler, signer, and uploader are
+      absent. Existing dictionary rows remain readable from SQLite/WAL and are
+      replayed fail-loud after restart; build/sign/upload are body-free 409
+      tombstones and cannot mutate this archive or authorize board action.
+
+
+# ---------------------------------------------------------------------------
+# No un-hardened certification stores remain in this Phase 0B scope.
+# ---------------------------------------------------------------------------
+pending_stores: []

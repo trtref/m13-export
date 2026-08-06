@@ -1,0 +1,1088 @@
+{
+  "schema_version": 3,
+  "generated_at": "2026-08-05T13:17:36Z",
+  "generated_by": "tools/generate_fleet_launch_envelopes.py",
+  "selection_policy": "Per rocket, use two deterministic ascending launch conditions: terrain-verified ground sites for ground launch, or 75% then 100% of the catalog carrier-release AGL altitude for air launch.",
+  "range_policy": "Each slice cap is the lesser of empirically demonstrated physical reach and catalog target range divided by 0.90, so the mandatory 90% cell exceeds neither physical reach nor catalog target scope.",
+  "rockets": {
+    "Qabthah1": {
+      "profile_schema_version": 1,
+      "generated_at": "2026-08-05T13:17:36Z",
+      "native_build_fingerprint": "3290a139b97507e110716ef83ed745b1973cd3255500a5023e1c8a3fbd146f42",
+      "measurement_inputs_sha256": "f57a8d526d2f3a60d483acba8ecce3b5c8a5e0713d2877f1246869db2553d85f",
+      "measurement_source_inputs_sha256": {
+        "core_cpp/CMakeLists.txt": "65525061dffbc5367cbc69462a7ac31f3032bba684ec6fbaa4d4b1d6f66df53c",
+        "core_cpp/include/jihad/dynamics/ablation_model.hpp": "f3aa4029c838e612fffda3aeb5de96ecee0e2dba68d28a38387e87bffa58dbf7",
+        "core_cpp/include/jihad/dynamics/actuator.hpp": "3966f9f09c5afa4038cca2903d5463783e0419346ba3ea1df7908997a160ed30",
+        "core_cpp/include/jihad/dynamics/adaptive_integrator.hpp": "96cfe9ad724d56b584f6953058afe8cf095b764bfd19a0e06ac74f8bba2858f6",
+        "core_cpp/include/jihad/dynamics/aero_interp.hpp": "b6dfe74a56224748c03b8d21ab85014783e70dbd3c3f33aff563209cdfba7d22",
+        "core_cpp/include/jihad/dynamics/aerodynamics.hpp": "e32773e4a11c4ac30d56b8d2e8eb6661cee352d609aff7fcb0e29a4a3125b38b",
+        "core_cpp/include/jihad/dynamics/air_breathing_deck.hpp": "567c588b2e096a5cff47bc6333026b23fe198bf138ab3e85fd6f17c4fb88de4f",
+        "core_cpp/include/jihad/dynamics/air_breathing_reference.hpp": "96cfcb47c65007b4850a278debc6267484d60bda215d8e22c8d770215f65ebf8",
+        "core_cpp/include/jihad/dynamics/air_capture.hpp": "3f38f1a41e22c715f282adaef884fe8b3a15891be98493b9be654cfb56206fcb",
+        "core_cpp/include/jihad/dynamics/atmosphere.hpp": "c120fea95fe08d4d945e67d5a5f5301dab8034288c72eb93a4435d88ca8734a1",
+        "core_cpp/include/jihad/dynamics/cold_gas_rcs.hpp": "34f103d3ff8343154810c3c48df13e1ce901c93e04b5286b89af906d2bb9dd57",
+        "core_cpp/include/jihad/dynamics/combustor.hpp": "13f6f6c4ec6250b91610d8f0c4757e0d89c3567313144c40d9373b7bce0f0435",
+        "core_cpp/include/jihad/dynamics/contracts/actuator_model_contract.hpp": "ceae2860388b93c1a9f803f57f6902589bb6ee2b9266fff0fa313a86811b06c3",
+        "core_cpp/include/jihad/dynamics/earth_model.hpp": "dbc3e527c2879bf2ab37622299af0daf15a2369e56ef2cfae4336517cdebeeea",
+        "core_cpp/include/jihad/dynamics/equations_of_motion.hpp": "468fa96601b50cc9db1a3b4dee254d4d1bbe943d2109f1db8a0ef6b9cb1429c7",
+        "core_cpp/include/jihad/dynamics/fin_loss.hpp": "b071f7d3ff4375471133684f1fd367d7ddd9c962994bf04d9eb9c5d612727604",
+        "core_cpp/include/jihad/dynamics/flight_phase.hpp": "07c9307f610b928f6d07e6157ad3ace045b1c17695092da4a156a00c9572a470",
+        "core_cpp/include/jihad/dynamics/high_mach_aero.hpp": "9b1bbc1dbc4e62754f28a291ed0fde3c24cae4ff80539f0ef7069a715e803f7e",
+        "core_cpp/include/jihad/dynamics/hybrid_engine.hpp": "51276bd42ce9a3b98ea043ad2958b1b575000b5833f060af06bda3f7955e6c21",
+        "core_cpp/include/jihad/dynamics/inlet_diffuser.hpp": "f6c85b0bf3bcab852e2700c7f14a8702371f71743794bfb39042da70628e4c85",
+        "core_cpp/include/jihad/dynamics/liquid_engine.hpp": "1822181ed2f31f7c8ef772aded19f818ee467e8df99c999afa904e2332a5c13a",
+        "core_cpp/include/jihad/dynamics/mass_properties.hpp": "d7b0a360bbc7bf55c18fd928b8553eb437afa0efbd1eff173d2f93bc6a23946d",
+        "core_cpp/include/jihad/dynamics/multi_stage_orchestrator.hpp": "2f99f484932ff9e06b312af8f47ef81fd1cbc5e6013852a27b85af7e9599921b",
+        "core_cpp/include/jihad/dynamics/piecewise_linear_integral.hpp": "7f44b5dbe2589df7443ba0bffd9782c34c7e54545d901a44ef47727e445c69bd",
+        "core_cpp/include/jihad/dynamics/plume_impingement_model.hpp": "4620b75d8e02b6940386ec809003c33ba1f77e8fe97390adac3e17161d73d285",
+        "core_cpp/include/jihad/dynamics/pogo_oscillation.hpp": "c24fdd4daa7d37df2845822795cc617264cbc95e95095b79c6581c8d69e48c52",
+        "core_cpp/include/jihad/dynamics/propulsion.hpp": "e1736a0f2cbd50bb45e8495ac4509d287ae7c906f5b9a257b3f2f41b5f81f107",
+        "core_cpp/include/jihad/dynamics/propulsion_envelope.hpp": "f0748eb16c155e1376a2de9446cd45d2a7044fed262b9fde4247acb2cbac71e7",
+        "core_cpp/include/jihad/dynamics/propulsion_source.hpp": "144b718bf8648d4e99d61f6f160d6d73521060e24039cefd062dbb0b66b6622c",
+        "core_cpp/include/jihad/dynamics/ramjet_engine.hpp": "4daea3619a040411993280558e8ca6ba52c0ecd2e47611666712d663d59576ac",
+        "core_cpp/include/jihad/dynamics/rk4_integrator.hpp": "e9f7b67e4131e1f34ee3185495a85533bbcf79d65fce90157137b13c8eddb9ba",
+        "core_cpp/include/jihad/dynamics/scramjet_engine.hpp": "50c903fb504329596c8d39589ed1d8b1ee887f2071c75e4aede0495d222e2606",
+        "core_cpp/include/jihad/dynamics/separated_body_dynamics.hpp": "b4384b607541c8befefb5230e45f1936bf1b71080e36714463dbfa7d2e74c982",
+        "core_cpp/include/jihad/dynamics/spin_stabilization.hpp": "de52d5300dde1fac76baf890c2df14bdfd1c9a9474343d6b606c58ebcc8ef6f4",
+        "core_cpp/include/jihad/dynamics/structural_model.hpp": "22ef018ec81eff5a7d6386f2dea453164226f46d445e32f5696b5ca244214a68",
+        "core_cpp/include/jihad/dynamics/thermal_model.hpp": "0c162dd3378fce885f06f111ef0c5ba89aa73179e90db1dedd43e63e100567a5",
+        "core_cpp/include/jihad/dynamics/thrust_result.hpp": "5f63a8ff4626dceed47ebaa42126cd3de91122937cf292e614593482cabe4052",
+        "core_cpp/include/jihad/dynamics/tumble_dynamics.hpp": "c89824cfa0299b21746e1892d975e0841a140efa1610a8bbe3224771d2c2a6fe",
+        "core_cpp/include/jihad/dynamics/tvc_model.hpp": "60381c21099a47c4a00fa75e7bab677579772dc6e06815b35967c2773514d9a7",
+        "core_cpp/include/jihad/dynamics/us_std_1976_table.hpp": "4b598a6b0c14b983b89dfa903bd2e06e1646ba83a69c4b39ac8c55020347ca24",
+        "core_cpp/include/jihad/dynamics/variable_nozzle.hpp": "96ccae6483911d5e0f7f23efaf90e5256b796e1865e387707e78a07bdd0f4a60",
+        "core_cpp/include/jihad/fleet/aero_coeffs.hpp": "9c59c27b71eef65da11f03fafa41c9f668444e384e41362747f604f940b443a1",
+        "core_cpp/include/jihad/fleet/ca_3d_coeffs.hpp": "d158c2ea00b6a98485ff7be60b72e60874eaa8a063ba92f474a255e81c15b82a",
+        "core_cpp/include/jihad/fleet/csv_envelope.hpp": "7d5068014d51185c887b2231d101c0a00a1116809137af9859d78f9fec7f338f",
+        "core_cpp/include/jihad/fleet/csv_table.hpp": "d9a66e53d95aff02e9875715ed34d2802f79d4661062cfe449fe04601fcd73a1",
+        "core_cpp/include/jihad/fleet/damping_coeffs.hpp": "f4a9a7bd9b4e3e51cd829687bbaa611a36a3ca3a6b12b184de809d844a45b253",
+        "core_cpp/include/jihad/fleet/fin_deflection_coeffs.hpp": "7eac0a562383347639ec73f8a192b8234d43362ee96c806d00a92bc92f49e608",
+        "core_cpp/include/jihad/fleet/fin_deflection_drag.hpp": "cea48690fda55c2b1b6e9370eb382882967ae7294f5574776756dd31538d5edc",
+        "core_cpp/include/jihad/fleet/launcher_support_caa.hpp": "6f8f01cbfe6bd54c87c9cad920a8bef75d93cfdcf85c82c056b6235518e49f6c",
+        "core_cpp/include/jihad/fleet/rocket_properties.hpp": "50ce1ca5eb6081ddcf29a7acf7a550f7adbbdbcca1ef6c4c2f860e757d20c5e6",
+        "core_cpp/include/jihad/fleet/rocket_simulator_factory.hpp": "5613282a3e3ac98fe55dbf7e076b9a1b9430e5347cbc43d71e988ae4ba4234b5",
+        "core_cpp/include/jihad/fleet/roll_aero_coeffs.hpp": "a89722e08d8ddc72fa82621892d0035699ab82addb44906ac9894db61db19c18",
+        "core_cpp/include/jihad/fleet/thrust_curve.hpp": "d3d44cd5b00ba00b4ba2295d630fa3c86e27f0bc348363d83956b0fd4f517e9b",
+        "core_cpp/include/jihad/math/box_qp.hpp": "9629ff222c52910f3f87c7d0527ec96162fc86dbcf9eb4a5846290767e113867",
+        "core_cpp/include/jihad/math/dare.hpp": "e26fe2dd9bcaf9f4715bc67eec3dfbb0a8aa650a639a0bddc23c69b7ac8c94d2",
+        "core_cpp/include/jihad/math/geodesy.hpp": "d1408d910205dbadff8371854cf328edfee4da94946738540d134167cadeda11",
+        "core_cpp/include/jihad/math/gravity.hpp": "579845cacc88067807559f1d2da9c25c5118afd1acd9639c71e143de728e4e29",
+        "core_cpp/include/jihad/math/lyap_eq.hpp": "d34300042b9ce9c0423529b262ce4bdda85e0bb9d13e1b54c3193d5fbe3ff985",
+        "core_cpp/include/jihad/math/quaternion.hpp": "7b932fa8cf5352abb8523e65f3d3170291efe35e0ff3f4ee02563b4c401cc4d7",
+        "core_cpp/include/jihad/math/quaternion_state.hpp": "796976d5f7bc156cce0e91ee35f42a203575191e91717188794555c19985fe37",
+        "core_cpp/include/jihad/math/sd_dre.hpp": "65528da1de03775ffa2fb7d0f89379556c1b88c6ca3c845001835f2a64629878",
+        "core_cpp/include/jihad/sim/closed_loop_runner.hpp": "d215caab42c3b74cd369e4d5e439780ad1659fd18281082cd31f67c5a1c3d9b3",
+        "core_cpp/include/jihad/sim/cpa_bracket.hpp": "9bb0b2e7c85ef8b866073816378ae33c885a01d1b07d41e92b2c342bf28c82bf",
+        "core_cpp/include/jihad/sim/default_sim_factory.hpp": "81b5f754307160b32894b347470ef6c00fedcb7da2875d0e4d60e32244d5038c",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/actuator_fault_manager.hpp": "61dbc3a0a92e27ae362719d1405f2b71db9752074a6a80123fdb11f830e0f748",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/i_actuator_fault_injector.hpp": "2fc566ad9ebdaed7e6daed78a8bb2451632ad5de8cc34b68e2d9f4f9b9727c98",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/i_rcs_fault_injector.hpp": "1e3c22423285ec4ad1371c9c0e0e20a5e6956738edf1de6ec6f2fc4f52958ab2",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/i_tvc_fault_injector.hpp": "4539d5e73dbaebc86252ef6af4129da2d63a887986c1aca4a149b276e82f7940",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/rcs_failed_off_fault_injector.hpp": "69ce393ca2ee9285fa39d80cfaa61a39946eec32417c1e1a3a39b1530425b890",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/rcs_stuck_open_fault_injector.hpp": "8b3bb6b3f18c83a5e9474bdba05912b66904e31f59c92a990ee841bf0161c8d7",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/servo_rate_limited_fault_injector.hpp": "fc26a7a911180479f623aa07223532549427b9eb2a50251dc7af303f87be186f",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/servo_runaway_fault_injector.hpp": "880d01d670a46f8a680a0b0e611b2bf83d26843d8dcd6f2364d07e4198734188",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/servo_stuck_fault_injector.hpp": "f4e9f9ccb22d266d1dda0a763a9ebeb83f19aa87bc41f7e37a221da51b2f6c80",
+        "core_cpp/include/jihad/sim/fault_injection/actuator_faults/tvc_stuck_fault_injector.hpp": "ba575d551350805900e7a3c4ebc89d308dda88566a55c911b78be954790b112e",
+        "core_cpp/include/jihad/sim/fault_injection/comms_faults/can_bus_drop_fault_injector.hpp": "4504ca5e96f34a53bb0a0c287381250773c496f293a2c3f66aa1f0d3cd23a2ef",
+        "core_cpp/include/jihad/sim/fault_injection/comms_faults/comms_fault_manager.hpp": "a0be85fc107c319303d7f7d521ffe7299af8d110b4409f19550f633a38313259",
+        "core_cpp/include/jihad/sim/fault_injection/comms_faults/gps_jamming_fault_injector.hpp": "2c170ba1e92f96f8f70e393172f26f4b03f64850c28de3eff1c2775e3f92b753",
+        "core_cpp/include/jihad/sim/fault_injection/comms_faults/gps_spoofing_fault_injector.hpp": "b3a82b84a35d2a2fae3e3f600666f6291330f7870846c35a2adb1f54bb32ae03",
+        "core_cpp/include/jihad/sim/fault_injection/comms_faults/i_comms_fault_injector.hpp": "1de397a8a314473fd86d2057eea005d9907a7e817c52c2df9985b0e97aa6f142",
+        "core_cpp/include/jihad/sim/fault_injection/comms_faults/telemetry_loss_fault_injector.hpp": "13d44fa7d7525eafac2179b721508fb6b223052b085ee726da988108017d9d5a",
+        "core_cpp/include/jihad/sim/fault_injection/comms_faults/uart_corruption_fault_injector.hpp": "e38b9e6617ee88b11a2a2dee145c44873da78e0cf78610b52812c7a488d1a311",
+        "core_cpp/include/jihad/sim/fault_injection/engine_faults/combustion_instability_fault_injector.hpp": "379d4d8d3d260e7e9d66fe2f1796e3fdbbd6faa47d05f67801dcaabbb0b8c2ff",
+        "core_cpp/include/jihad/sim/fault_injection/engine_faults/engine_fault_manager.hpp": "9e2e38ce1ed9bc67eb9be6854cef4341a87a5ef1ce70408eb7349f664a6cfd1c",
+        "core_cpp/include/jihad/sim/fault_injection/engine_faults/flameout_fault_injector.hpp": "6a77136d4148edf7cc281c33744395f7f490b5e6db825bdd8a79f6fa75dfb41c",
+        "core_cpp/include/jihad/sim/fault_injection/engine_faults/i_engine_fault_injector.hpp": "a42cf6e6349d37abe441f39f0e5bfc0c17f9138553017848fbcc5b5ba691a2ad",
+        "core_cpp/include/jihad/sim/fault_injection/engine_faults/nozzle_burn_through_fault_injector.hpp": "651170bd31a573a263fe4816ebd4ec5cf24e034c7f6ddf27771c0db1099d4304",
+        "core_cpp/include/jihad/sim/fault_injection/engine_faults/thrust_asymmetry_fault_injector.hpp": "bb53ba34f4e09b0541edf0697fef47974e1b8009c9c08eab7ce50f5c2402296b",
+        "core_cpp/include/jihad/sim/fault_injection/engine_faults/thrust_scale_fault_injector.hpp": "ee1e032d7943155e1e6e3d611d7c7f56c481defeb31b638b5a1dc90477fbc8d6",
+        "core_cpp/include/jihad/sim/fault_injection/environment_faults/emi_interference_fault_injector.hpp": "f87d45404267c003932e873911a0589bead920a17aca59cbd79a8bdd14060ed0",
+        "core_cpp/include/jihad/sim/fault_injection/environment_faults/environment_fault_manager.hpp": "8af030b640ee1256657993e6583a52ef72b6cdec2f25d67cbc1289c8e39b377b",
+        "core_cpp/include/jihad/sim/fault_injection/environment_faults/i_environment_fault_injector.hpp": "09bde2dfb4d211c65cc80657d5982d54069b2590c58cb988e44f22447e8ab559",
+        "core_cpp/include/jihad/sim/fault_injection/environment_faults/solar_flare_fault_injector.hpp": "7b2e9c726f7c3d8f47137ccc76b36d47530043b6f0bb00b33498e8a607525d57",
+        "core_cpp/include/jihad/sim/fault_injection/environment_faults/thermal_layer_fault_injector.hpp": "1604d2681d5ce2d19e6f02852ba632444d6daf91884363033794de525d852c96",
+        "core_cpp/include/jihad/sim/fault_injection/environment_faults/wind_gust_fault_injector.hpp": "98c1039cf1c51033565286f63652041313cf416b9dd80300eb52347183e2140a",
+        "core_cpp/include/jihad/sim/fault_injection/fcs_faults/fcs_fault_manager.hpp": "df4f647dd746ff844c2f544942cc38b1c0c820a9abb672448cbe3254dcaf8dfa",
+        "core_cpp/include/jihad/sim/fault_injection/fcs_faults/i_fcs_fault_injector.hpp": "422f8bbae31e19cc8ccd2782b4f74643a9a4334e70a04ee8e97b2c79d9230b8e",
+        "core_cpp/include/jihad/sim/fault_injection/fcs_faults/math_nan_fault_injector.hpp": "1abc807cb751f7230f0453258421841073f96697358244872d947674c1880ac7",
+        "core_cpp/include/jihad/sim/fault_injection/fcs_faults/stack_overflow_fault_injector.hpp": "af8406355692e41d144293ec124d2b60dad50542a278f33954d1659208722aa9",
+        "core_cpp/include/jihad/sim/fault_injection/fcs_faults/watchdog_timeout_fault_injector.hpp": "8f347df8538843c50359d08f59bdfcc6879e0baaaa88b486bcf39f7070e08b46",
+        "core_cpp/include/jihad/sim/fault_injection/fcs_faults/wcet_violation_fault_injector.hpp": "7ff08bede53ff6938874dc059b3521baa649262b2eb641ca5373ae7b0b410bef",
+        "core_cpp/include/jihad/sim/fault_injection/i_fault_injector.hpp": "85e04eb85bf7141dd12bc5a6ab09526b733f17052de09b355946cfd29c1fb688",
+        "core_cpp/include/jihad/sim/fault_injection/power_faults/battery_sag_fault_injector.hpp": "02f7ef2ad03ce647bf3fe4e6fc1a028d341ca493821bb36c6e09579df19802a5",
+        "core_cpp/include/jihad/sim/fault_injection/power_faults/bus_undervoltage_fault_injector.hpp": "9306325a5b104ab6a37e9c0dc75f310b0744fa31c0448c0d67409f0811067aab",
+        "core_cpp/include/jihad/sim/fault_injection/power_faults/i_power_fault_injector.hpp": "3cc4c31c7f56738aff2eabb53059840351de00686b4c80c8a0a42a709e1341bb",
+        "core_cpp/include/jihad/sim/fault_injection/power_faults/power_fault_manager.hpp": "ffbf9874b2735d2e38a4e2f959e580a18265a1a89da19f43be996e2de0e4c837",
+        "core_cpp/include/jihad/sim/fault_injection/power_faults/power_surge_fault_injector.hpp": "60e38729e5efdbe71900cd009c02efcee559e2199c8b6c12fb3677e4dc19d713",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/baro_drift_fault_injector.hpp": "b02eb4050c475c8540e1b146a9959221b4819e440479955519fd82406d72742f",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/gps_dropout_fault_injector.hpp": "9a2fbd9edef1991530a19a275644edd5e0ac37f39b81267da5af7b34c465219a",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/gps_position_jump_fault_injector.hpp": "5aa0b87bba51634bd7926c77ee46eb8084698aed0e4211d9e85127ed476be497",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/i_sensor_fault_injector.hpp": "a193dc1768b604fa95df9c91b22ec28af7b65b7d3687a51c772ae9d0e52d1608",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/imu_bias_walk_fault_injector.hpp": "185e2a54f0633b0ff63417efbfd7e8783895b4f28f7af89a802f0587ee54817d",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/imu_gyro_stuck_fault_injector.hpp": "a69f590881513f7603909b3b67846a7fe28ae0f384d50d6546cf697ed955a53f",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/imu_saturate_fault_injector.hpp": "0029d6b22306d3b0ced55c2457d68e6022fcce12757dcb9098ecbd9a32ee0486",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/mag_anomaly_fault_injector.hpp": "a08d5d3cac8db65121e9fb6e8fd41ce8eb3a711ed448f4551e509904f6e7ded8",
+        "core_cpp/include/jihad/sim/fault_injection/sensor_faults/pitot_blocked_fault_injector.hpp": "c2ba7787cdd50dc49a807d5bda025a9c3a0ee0c0858ec60b4e719c05e48d6c0f",
+        "core_cpp/include/jihad/sim/fault_injection/separation_faults/asymmetric_separation_fault_injector.hpp": "d04dc1dd9917b6457045867f6c4ca5799c16ed2aa748d46d22a80f78ce6b8a05",
+        "core_cpp/include/jihad/sim/fault_injection/separation_faults/bolt_failure_fault_injector.hpp": "ec9f4dd0c83f46871a659affd7879410c63c232bc8ca37befa63b1a78b87f834",
+        "core_cpp/include/jihad/sim/fault_injection/separation_faults/drop_tank_failure_fault_injector.hpp": "04ecddfd9f16831ecec3c268ff01a8aaa8a35a73e55d149a7f1602d887082577",
+        "core_cpp/include/jihad/sim/fault_injection/separation_faults/fairing_failure_fault_injector.hpp": "5962bb5aa65ade040e2198706b2d2a4e36963e93a22dc4f4774ee6d0183523a3",
+        "core_cpp/include/jihad/sim/fault_injection/separation_faults/i_separation_fault_injector.hpp": "7194692277a389329816839d4136ef775ba9dd031e8f0075f78b3ae164d77dd7",
+        "core_cpp/include/jihad/sim/fault_injection/separation_faults/separation_fault_manager.hpp": "54e22eeaa9addae489868f8e9ed6ef669add755e374f64a54e139ca8e4959d3b",
+        "core_cpp/include/jihad/sim/firing_inertial_translation.hpp": "003ac9d45382888879c8a8aa216b1feae0124e03a4eae52534bf590cfa5d2215",
+        "core_cpp/include/jihad/sim/launch_initial_conditions.hpp": "3cc225d9243efddfe6b8525252ff1820343dbe6b4d1c328fc8c9d55799599582",
+        "core_cpp/include/jihad/sim/launchers/aircraft_pylon_launcher.hpp": "97560651842567ada71e4e8a60024a6587c56890123f4a4307957f9169bb4df8",
+        "core_cpp/include/jihad/sim/launchers/aircraft_rail_launcher.hpp": "40d9e82b045c03a9300f9ebe933b0017bec71752768cc70be1bcfdb118d2aff5",
+        "core_cpp/include/jihad/sim/launchers/canister_vls_launcher.hpp": "33a30a1fe49a232dbc23f5910a8c857a8b3a4e5da8980886805e325e28be87c2",
+        "core_cpp/include/jihad/sim/launchers/free_body_launcher.hpp": "391411cbc79793f917453201fcf91984cc332a3c05c6109345a5a1bbefb1b57b",
+        "core_cpp/include/jihad/sim/launchers/i_launcher_model.hpp": "24a94d3f814a255e187cff661b2b8da93623aab97d5aba210606b0c8efac4e53",
+        "core_cpp/include/jihad/sim/launchers/rail_launcher.hpp": "e41bc11054b031efb1291f0591151c05094e22a47027ede47655662b324b8b65",
+        "core_cpp/include/jihad/sim/launchers/registry.hpp": "2faef2bcb32a034aa438c94da804fe953ed9450f41680938b317a848b7fbc407",
+        "core_cpp/include/jihad/sim/launchers/silo_launcher.hpp": "9a92e6782bf4743e805f5049d210051e11d23044636b0f511574192489be96f4",
+        "core_cpp/include/jihad/sim/launchers/soft_launch_tube_launcher.hpp": "e8f6636945c73e1f1dde1590cce6ea129807fd362f9e53f9a66d1bc134656cb6",
+        "core_cpp/include/jihad/sim/launchers/tel_launcher.hpp": "fe7f3ab3a5e2fae1d7ee5f30148d4d289364592faf1b3e001cbc973818ec57dc",
+        "core_cpp/include/jihad/sim/launchers/tower_launcher.hpp": "f2cb4287492a565fa7e10679ab395c099b35f9773b495ad664eef4fa5d5a3f03",
+        "core_cpp/include/jihad/sim/launchers/tube_launcher.hpp": "2e3894942680267d5bbaef0a4d7e2b693ceb8112c0d73fa922a567aa5a7a6c8c",
+        "core_cpp/include/jihad/sim/legacy_raj_mflag1_replay.hpp": "44d645e9e7118ed910b8a173ff488cf6e85ad9fc9c39dbd9a95bb6a8013be904",
+        "core_cpp/include/jihad/sim/payload_trajectory.hpp": "9ca2c09889f2bc5055be60098da5094e13e284eb694c4aad081b257461a7833d",
+        "core_cpp/include/jihad/sim/rate_scheduler.hpp": "dc30f99b30e6ecfd923dea3c3ffa0e0af3974bfdcc4ce25cd216070f93c452a8",
+        "core_cpp/include/jihad/sim/runge_kutta_gill_4.hpp": "7a520a34726913269af0b6904dfae42d90a490888a68c8b65f95e5f5c973271e",
+        "core_cpp/include/jihad/sim/sensor_models/baro_model.hpp": "95a93cd035b7e9bc3220859a16bb59c16848933ec2091c78fd6725df687384bb",
+        "core_cpp/include/jihad/sim/sensor_models/gps_model.hpp": "bef3aed7dcd5ebd91ffdc5d8c6c49d59b67749fe9934182e319e3f7598a8ed59",
+        "core_cpp/include/jihad/sim/sensor_models/ideal_imu.hpp": "613d41a44fdee43667a1a3f3777717cf51b72709188ef0f3a9828eaefff7450e",
+        "core_cpp/include/jihad/sim/sensor_models/imu_model.hpp": "946d73ffc90aa3c3b4f0ca6584b0ac903c17ad12166289f0014b4c24b513f4f5",
+        "core_cpp/include/jihad/sim/sensor_models/mag_model.hpp": "f15394e05706bbd00fe098c4367b4959c48031a849ca1dab3583240c706eb332",
+        "core_cpp/include/jihad/sim/sensor_models/pitot_model.hpp": "72f90ae9bef20dfdd52ca37a16fc384041f8482952b134a67a0433cec633eab5",
+        "core_cpp/include/jihad/sim/sensor_models/seeker_los_model.hpp": "fb3c4a2fc12bec0a6a12d88eb011701b437c57175dc744201426be83354ef9e9",
+        "core_cpp/include/jihad/sim/sensor_models/sensor_model_common.hpp": "60f22e7a10a6d1a2b6b05453d30aed68fce10cda461f334bf55ff8c1733b357d",
+        "core_cpp/include/jihad/sim/sensor_models/simulated_imu.hpp": "b1665344cd3373284d9c489045d030c0738faebcd0f0dd934efe0c3d1b16f020",
+        "core_cpp/include/jihad/sim/simulator.hpp": "33649ef960288d5c20140541d0c5be8a6cfe45773e0083ac484859667cca1b6a",
+        "core_cpp/src/dynamics/ablation_model.cpp": "75ce41ccebeb418e4421d8257921a01cb013a953e78e175bfc82f2836896cd00",
+        "core_cpp/src/dynamics/actuator.cpp": "2b8ae5d79f9a2968e696cf951fa43c06172feeefa1313b06bdcdb8d073e2233f",
+        "core_cpp/src/dynamics/aerodynamics.cpp": "573151741d15660f5938f0c537c2211fa6aa37aa0b3d4e40671f1d80ef752b70",
+        "core_cpp/src/dynamics/air_breathing_deck.cpp": "13456d5a2b184ea39022b6b9a2568b3935781f16dfb710b420d56a2c3585cd0a",
+        "core_cpp/src/dynamics/air_breathing_reference.cpp": "d018b5ee86cc16ce75a4bb05e21df24e9c8e8650f3b18610168c5995cbcc0131",
+        "core_cpp/src/dynamics/air_capture.cpp": "b3e6dabe66bdfbf6b772f17b86dbab180fa642131ee62cb903d537f622bb3913",
+        "core_cpp/src/dynamics/atmosphere.cpp": "9cc02c727d8ce082ac4b04f99f4421af417dd57864c57c0b4c2a46d32d0e102f",
+        "core_cpp/src/dynamics/cold_gas_rcs.cpp": "4415407ffdec99f4d89070f2f3dd0a8b00a17a735b68ccb77fbccddf6ce75700",
+        "core_cpp/src/dynamics/combustor.cpp": "8ee9ef57990c32a739bb8359068809f861bd3e3860eb704ebc2291597053589a",
+        "core_cpp/src/dynamics/earth_model.cpp": "2c03d84c007e2a8f9810998d7acf674cbfb92c73ac2965ffe33301a2158b0f8a",
+        "core_cpp/src/dynamics/equations_of_motion.cpp": "86a24c3af4d233cc024afdd8c06ea7531727a6641ead762605e383da1d3fbb10",
+        "core_cpp/src/dynamics/fin_loss.cpp": "645e6117278ca05f5c8ca257d39e02c4a723c8f98a8d6a19911cafacd6797211",
+        "core_cpp/src/dynamics/flight_phase.cpp": "4ff64c7414c9114318127a318a588e5c859644cc59108281824362636ecef632",
+        "core_cpp/src/dynamics/high_mach_aero.cpp": "e47f62aed59d516cddb9ae5b6eeda6bf74a6c6d83bd7a7a55988a5e28ba65b62",
+        "core_cpp/src/dynamics/hybrid_engine.cpp": "53cce18a8dd0d4b6f694888d5a14fa33369227f5fea01b4b37850f4059cd06cf",
+        "core_cpp/src/dynamics/inlet_diffuser.cpp": "4c5adb690cea5a065691feaf8b88014a8dc45e23a433453a7c9f3317faab3a0f",
+        "core_cpp/src/dynamics/liquid_engine.cpp": "5fec5a5e0bfbc9ea638ed85dd3905db08b38e43e72b65f5fd0e441a65df35edb",
+        "core_cpp/src/dynamics/mass_properties.cpp": "420836ec4800549233f677b80b06b380f373b9972a522ec48114ddd681d10a05",
+        "core_cpp/src/dynamics/multi_stage_orchestrator.cpp": "497db365755d2ccb8bd2048ad979c0400444038f61326ef0db5c1da676bbd1a8",
+        "core_cpp/src/dynamics/plume_impingement_model.cpp": "2b14498da4ebd6c6841db25e0882e243b311d04c75eda583996d77fecca7d1a5",
+        "core_cpp/src/dynamics/pogo_oscillation.cpp": "ca3a34a5d5d4ef25bba2620573c4e500731a3e6bd9ab10ef3246baaa5f15eab5",
+        "core_cpp/src/dynamics/propulsion.cpp": "c0a40226ec89884300d33d6203d106c48512f3fee90923760c8aae3d0d365d8a",
+        "core_cpp/src/dynamics/propulsion_envelope.cpp": "5c0bfcce26084602b2b07503c77e2b904131e3f262f8a7db3827b90c4de25960",
+        "core_cpp/src/dynamics/ramjet_engine.cpp": "0aa3377f96d701c725c6980b44def093fff16de1cdad7d5cbff61293cf9fce60",
+        "core_cpp/src/dynamics/scramjet_engine.cpp": "1997ef047cf428f6ea5ebead74f736433972ebcf3f6f18d6e6b396da45a5a205",
+        "core_cpp/src/dynamics/separated_body_dynamics.cpp": "ac973862d60f7282088ba5e8186a631a8cbbe7f9c17e59151b1ef9f708cbd793",
+        "core_cpp/src/dynamics/spin_stabilization.cpp": "30eaac4fbfae3e517c3aa2f080b6a08a3c21dccc5f94a64baad5bd1eb91eaeb0",
+        "core_cpp/src/dynamics/structural_model.cpp": "f5e9d5aad4682b70d742634e22afaa2603d31bb3f3ed19ddcddb035cb0bac270",
+        "core_cpp/src/dynamics/thermal_model.cpp": "4a1fe3f4e96a3aa85145042634e15c1d4647ae5c17ace5b6d888ea602dd34806",
+        "core_cpp/src/dynamics/tumble_dynamics.cpp": "d7532f235316c516784348abe43848fb8751b006440d99a7de6dc49ef1dc79e7",
+        "core_cpp/src/dynamics/variable_nozzle.cpp": "f00de5ec484b4877dcea70cbd0976f8a6348ae1d0f2b285ca2b9bfe5267ed70f",
+        "core_cpp/src/fleet/aero_coeffs.cpp": "e78c169018d4ecc739d694d7ab5b3f1ad306aa1e9de6fe07127f163a38a8fe1f",
+        "core_cpp/src/fleet/ca_3d_coeffs.cpp": "0bc662dfc705c77f5881a17e7257227043e5c0f469792aef7987c1d036d170d5",
+        "core_cpp/src/fleet/csv_table.cpp": "f80ddca9dbce03bde0362e81976eb16b0c5ac32c205d30eecf5f3cfaccea6ea9",
+        "core_cpp/src/fleet/damping_coeffs.cpp": "abe15209ab83e5528e482cbc8a76196bfedc680c188e967dcc8bcc380d590f0b",
+        "core_cpp/src/fleet/fin_deflection_coeffs.cpp": "76de214eeb90af4506161ad85147321f9dd66c1635dc54f83e2160d44289e278",
+        "core_cpp/src/fleet/fin_deflection_drag.cpp": "448f3c6bf308661f91f6739939a85ff689962c8f92cca823cc6b0f7971288b91",
+        "core_cpp/src/fleet/launcher_support_caa.cpp": "8eff89c5e48d688af81dfc539f1d530a3fe5c1df2124698d00901ec7292d52f6",
+        "core_cpp/src/fleet/rocket_properties.cpp": "61fb9f9e2d61a2b4f4b51e04e998ffd5ecc9093b7c940484f8e9efe8f52294c7",
+        "core_cpp/src/fleet/roll_aero_coeffs.cpp": "226d83be3f55d028ea03b95f8e4bac9f6d2fb386ad14ea3b98b4101e29864c07",
+        "core_cpp/src/fleet/thrust_curve.cpp": "87924a2e2caac73eb0c27a88ba938ad03747f2bd9e06f4385f9a78307c2bb926",
+        "core_cpp/src/math/box_qp.cpp": "1e00a9024366e909483c08036a9fc2aabe309f121e4ae7d794c9037add54a10b",
+        "core_cpp/src/math/dare_kernel.cpp": "67b9d0aa2a60e44d7cf249990d83d1ba4f8dd39739d4f9328f6dea043293f151",
+        "core_cpp/src/math/dare_throwing.cpp": "1876d2406d209dc56e626f07152d3fcbb4239a97700297622c851ccfae71ef3b",
+        "core_cpp/src/math/geodesy.cpp": "807e652909554d63b536e8de0875e606b1ee88a2f6713afc4136aea737e2231e",
+        "core_cpp/src/math/gravity.cpp": "27e0e5de432baaf102766ccb3cf4fc96b332eeb08efbc49426000db5764e9670",
+        "core_cpp/src/math/lyap_eq.cpp": "c49815f4b0b974503ce9e7dd2ea9aef580b1ceaa26fa1c2a7cea70894bb0fe78",
+        "core_cpp/src/math/quaternion.cpp": "42c05fc0afda8d3e3b42f370bd2b6462134056c2d781b009a7505cc426a30feb",
+        "core_cpp/src/math/quaternion_state.cpp": "a9333237f662a3813c3bd05ae1d31f026f4826b811b719fcfa8eb62d6627cb66",
+        "core_cpp/src/math/sd_dre.cpp": "ffca535b1c21f25aef94678c973553705bca72ef258a0c9ca0f9a02557bbec14",
+        "core_cpp/src/sim/closed_loop_runner.cpp": "a583bf425d57c96577366355015bace2b44fe6e8ba77aaf056fc7ae5318e9874",
+        "core_cpp/src/sim/launchers/aircraft_pylon_launcher.cpp": "192e4c86c57e238a734c5d48c05fbae8922fe2ecea8822b74b59eafa1733dad3",
+        "core_cpp/src/sim/launchers/aircraft_rail_launcher.cpp": "ce471bb9db52ed4a0ba7e21be4cdd4ecd28583b2e39313fa385ac8956aaea3c1",
+        "core_cpp/src/sim/launchers/canister_vls_launcher.cpp": "cc37537411d90d36d2a1eaf6e6b01dd6b1f11ec195c55dd898063684f98aa28c",
+        "core_cpp/src/sim/launchers/free_body_launcher.cpp": "879c5c927d389248df1969b3f55b37f7146aecde02a6d199b396995e084e9b07",
+        "core_cpp/src/sim/launchers/launcher_registrations.cpp": "71cc52adcd1397efdf016a6c4bd4d8871b01cd40af98c8bf780abfd214a9bd24",
+        "core_cpp/src/sim/launchers/rail_launcher.cpp": "903bcc9c0cd84c320abe4c587a1a95a6f3b3dfe1c4c9c5c67a7876d215098d63",
+        "core_cpp/src/sim/launchers/registry.cpp": "fadba57e2022d02c4a52581acc3e8d9ae2fc4d2ea860e107653c24d506fbd7c3",
+        "core_cpp/src/sim/launchers/silo_launcher.cpp": "e617179d091299ab77458d7050ff917e8f1e89b9b1aaab443869f89cfe077ca9",
+        "core_cpp/src/sim/launchers/soft_launch_tube_launcher.cpp": "e731f28e1987509b19f34614a6b7905799ae61766f034d27edb3dda0c61f66b1",
+        "core_cpp/src/sim/launchers/tel_launcher.cpp": "d470ea4e453d828de2806f3f4589e47b8ab198149a744d297ec238401721feb7",
+        "core_cpp/src/sim/launchers/tower_launcher.cpp": "3ed7c044bc1c2987a9417227c2ddd56c0a0eb8566addde2a8f148b8fdf93d307",
+        "core_cpp/src/sim/launchers/tube_launcher.cpp": "8812bc8e020d00a16196a25731dec6886eb0d0211d101ce9d0e8517763e6a036",
+        "core_cpp/src/sim/legacy_raj_mflag1_replay.cpp": "9f45044eb5ff5e993a4d9abe51d1a0119c1332054557e858d5f7abde3c6f06e4",
+        "core_cpp/src/sim/payload_trajectory.cpp": "76a8c7c659391ee80f537087b0edc6e591157c068856f2f6b2f3b7b27ede524c",
+        "core_cpp/src/sim/rate_scheduler.cpp": "cd2d91164740b1322783238d6dfb752b183ee4e1c5e4238d15966f9321801928",
+        "core_cpp/src/sim/simulator.cpp": "4f00e4b573eef1c80cda2418e989c1c196a474223ec8dae0cf7ddefcb123c903",
+        "docs/system/MISSION_ARCHETYPES.yaml": "8219f9765b244f97ed8fc210cb520068a4d9248b66061dbc0455805662641fca",
+        "py_glue/bindings/jihad_py_module.cpp": "23a155c2274d5a811fe3ee2088733d30210f25e85d41ab45ca6cf629144c17b4",
+        "py_glue/m13_py/fleet_envelope_provenance.py": "1e20a7a8b0e6408d0cdf3ef709bdd51cc457435c6ccb7bf75ac5835f211d27a4",
+        "py_glue/m13_py/server/app.py": "f301bab73785d765894fbb2214bf73d726fe58b1b78ab45b5ee9390854ae7ee9",
+        "py_glue/m13_py/server/batch_runs.py": "e56116c8f5623bf361e370beacd45bcc397e43641ce55c896f6fd9123e4b60d4",
+        "py_glue/m13_py/server/presets.py": "e0dbab2f3a8983dc9b974bea3806944f405c6b440647f6c00f989fec39a51f8c",
+        "py_glue/m13_py/server/schemas.py": "f43781e4cb7b0aed5451b01e34ef9820e1100e55872ac67fda54b7e6fd0176c6",
+        "tools/compute_rocket_mission_envelope.py": "0fc94a7851ac8a07a160d9652223cc981f54921591634846eaeee63970c48517",
+        "tools/generate_fleet_launch_envelopes.py": "168f2a7170e75c074d3f7c6dfb7fe54e83f937712dc13512ce3a2821dd7ddb9e"
+      },
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "811dc9be3002f3c2842c03ee8efd0b383d1afd3b862358a7bda8b85b69f1aebe",
+      "catalog_target_range_m": 3500.0,
+      "launch_conditions": {
+        "bl5_ground": {
+          "launch_site_id": "bl5_catalog_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.333333,
+          "longitude_deg": 44.183333,
+          "atmosphere_profile_id": "raj_v4_bl5t1_legacy",
+          "ground_reference_altitude_msl_m": 2274.004798560012,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      },
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 4291.162798923106,
+          "max_range_m": 3888.8888888888887,
+          "sample_count": 9
+        },
+        {
+          "launch_condition_id": "bl5_ground",
+          "launch_altitude_m": 2274.004798560012,
+          "measured_physical_reach_m": 4884.589704219228,
+          "max_range_m": 3888.8888888888887,
+          "sample_count": 9
+        }
+      ]
+    },
+    "agm88_lite": {
+      "launch_mode": "air",
+      "rocket_model_bundle_sha256": "1c1fdc195f9c1ca570d5d48d9536bb653fecf54a884d1fcd87ef2c62da009336",
+      "catalog_target_range_m": 12178.000000000002,
+      "slices": [
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 6000.0,
+          "measured_physical_reach_m": 24547.232710044707,
+          "max_range_m": 13531.111111111113,
+          "sample_count": 1
+        },
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 8000.0,
+          "measured_physical_reach_m": 27034.890605041976,
+          "max_range_m": 13531.111111111113,
+          "sample_count": 1
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_air_ground_reference": {
+          "launch_site_id": "sanaa_air_release_reference",
+          "altitude_kind": "air_release_agl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        }
+      }
+    },
+    "aim120_amraam_lite": {
+      "launch_mode": "air",
+      "rocket_model_bundle_sha256": "dc15d9593e30068ba177c53065ba8789e291b185741cb8700450e62da5415c43",
+      "catalog_target_range_m": 9731.5,
+      "slices": [
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 6750.0,
+          "measured_physical_reach_m": 16143.827924305728,
+          "max_range_m": 10812.777777777777,
+          "sample_count": 1
+        },
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 9000.0,
+          "measured_physical_reach_m": 18817.2392316503,
+          "max_range_m": 10812.777777777777,
+          "sample_count": 1
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_air_ground_reference": {
+          "launch_site_id": "sanaa_air_release_reference",
+          "altitude_kind": "air_release_agl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        }
+      }
+    },
+    "aim9_lite": {
+      "launch_mode": "air",
+      "rocket_model_bundle_sha256": "5ed1f87e31e806cce2d5f6d03424cf5048972743bf325bcfd064dcc96bbb8715",
+      "catalog_target_range_m": 9494.6,
+      "slices": [
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 4500.0,
+          "measured_physical_reach_m": 18189.829822176347,
+          "max_range_m": 10549.555555555557,
+          "sample_count": 1
+        },
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 6000.0,
+          "measured_physical_reach_m": 21483.896651856707,
+          "max_range_m": 10549.555555555557,
+          "sample_count": 1
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_air_ground_reference": {
+          "launch_site_id": "sanaa_air_release_reference",
+          "altitude_kind": "air_release_agl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        }
+      }
+    },
+    "bm21_lite": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "4ccee4bfebff385292d97cc039aaefda0d8121976ef9e1193530dbd441e94d5c",
+      "catalog_target_range_m": 49344.2,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 42905.517337434016,
+          "max_range_m": 42905.517337434016,
+          "sample_count": 9
+        },
+        {
+          "launch_condition_id": "sanaa_ground",
+          "launch_altitude_m": 2255.0,
+          "measured_physical_reach_m": 50456.88705147767,
+          "max_range_m": 50456.88705147767,
+          "sample_count": 9
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_ground": {
+          "launch_site_id": "sanaa_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    },
+    "brimstone_lite": {
+      "launch_mode": "air",
+      "rocket_model_bundle_sha256": "053e71335a8392f0ba9cf7371692157d6e02d39862164888dbed71a555044d34",
+      "catalog_target_range_m": 7003.3,
+      "slices": [
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 2250.0,
+          "measured_physical_reach_m": 13905.567435910185,
+          "max_range_m": 7781.444444444444,
+          "sample_count": 1
+        },
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 3000.0,
+          "measured_physical_reach_m": 15531.583968395515,
+          "max_range_m": 7781.444444444444,
+          "sample_count": 1
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_air_ground_reference": {
+          "launch_site_id": "sanaa_air_release_reference",
+          "altitude_kind": "air_release_agl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        }
+      }
+    },
+    "dart_lite": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "dd6711aa39cddd67959de1ba3cf19f80a54509f34e80063615a6d689e37fc5b1",
+      "catalog_target_range_m": 600.0,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 3268726.3886429053,
+          "max_range_m": 666.6666666666666,
+          "sample_count": 8
+        },
+        {
+          "launch_condition_id": "sanaa_ground",
+          "launch_altitude_m": 2255.0,
+          "measured_physical_reach_m": 951530.2551481598,
+          "max_range_m": 666.6666666666666,
+          "sample_count": 8
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_ground": {
+          "launch_site_id": "sanaa_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    },
+    "lrasm_lite": {
+      "launch_mode": "air",
+      "rocket_model_bundle_sha256": "0c009924d6f6d5e0695b96e3ec24f80460a1e114e02edd4eec7d280d18f7cea8",
+      "catalog_target_range_m": 10509.2,
+      "slices": [
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 7500.0,
+          "measured_physical_reach_m": 4884.83985362255,
+          "max_range_m": 4884.83985362255,
+          "sample_count": 1
+        },
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 10000.0,
+          "measured_physical_reach_m": 5962.055014847913,
+          "max_range_m": 5962.055014847913,
+          "sample_count": 1
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_air_ground_reference": {
+          "launch_site_id": "sanaa_air_release_reference",
+          "altitude_kind": "air_release_agl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        }
+      }
+    },
+    "m180_is_01_v2": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "ceb234d16aa38868202a24c19a2ecc19940900265c608067c41d57bd9d1a336c",
+      "catalog_target_range_m": 29681.2,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 21382.29645388086,
+          "max_range_m": 21382.29645388086,
+          "sample_count": 9
+        },
+        {
+          "launch_condition_id": "sanaa_ground",
+          "launch_altitude_m": 2255.0,
+          "measured_physical_reach_m": 34386.44888904314,
+          "max_range_m": 32979.11111111111,
+          "sample_count": 9
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_ground": {
+          "launch_site_id": "sanaa_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    },
+    "patriot_lite": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "bb3aa5ad7ddf861c571f5e13673cce6c3c6ff5bc0ce54edbe191ebda1ffd6f49",
+      "catalog_target_range_m": 300.0,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 59494.890122116965,
+          "max_range_m": 333.3333333333333,
+          "sample_count": 9
+        },
+        {
+          "launch_condition_id": "sanaa_ground",
+          "launch_altitude_m": 2255.0,
+          "measured_physical_reach_m": 69726.8771514611,
+          "max_range_m": 333.3333333333333,
+          "sample_count": 9
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_ground": {
+          "launch_site_id": "sanaa_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    },
+    "patriot_pac3_lite": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "9d415448cd85df5561e3aab5dbce2092fae2d3f14d65949ca7e1fd684bc577a8",
+      "catalog_target_range_m": 300.0,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 41276.34933263308,
+          "max_range_m": 333.3333333333333,
+          "sample_count": 9
+        },
+        {
+          "launch_condition_id": "sanaa_ground",
+          "launch_altitude_m": 2255.0,
+          "measured_physical_reach_m": 50288.94989432147,
+          "max_range_m": 333.3333333333333,
+          "sample_count": 9
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_ground": {
+          "launch_site_id": "sanaa_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    },
+    "rocket_canard_warhead_raj": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "48ebb9f79c2135074ee6d24a786602207eb9194a6c8a5372f3ea0ac2c928d81e",
+      "catalog_target_range_m": 564327.9408887293,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 418785.8099556184,
+          "max_range_m": 418785.8099556184,
+          "sample_count": 9
+        },
+        {
+          "launch_condition_id": "bl5_ground",
+          "launch_altitude_m": 2274.004798560012,
+          "measured_physical_reach_m": 517502.8397406341,
+          "max_range_m": 517502.8397406341,
+          "sample_count": 9
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "bl5_ground": {
+          "launch_site_id": "bl5_catalog_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.333333,
+          "longitude_deg": 44.183333,
+          "atmosphere_profile_id": "raj_v4_bl5t1_legacy",
+          "ground_reference_altitude_msl_m": 2274.004798560012,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    },
+    "rocket_tail_single_s": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "dcbde211b3bfed56f7dbabe714c94ec0a1770bf1be8b657e5d98ee8888ca3120",
+      "catalog_target_range_m": 3169.218379979518,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 21317.05057571641,
+          "max_range_m": 3521.3537555327975,
+          "sample_count": 3
+        },
+        {
+          "launch_condition_id": "sanaa_ground",
+          "launch_altitude_m": 2255.0,
+          "measured_physical_reach_m": 5404491648.395159,
+          "max_range_m": 3521.3537555327975,
+          "sample_count": 4
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_ground": {
+          "launch_site_id": "sanaa_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    },
+    "sm2_lite": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "4ee5a087e29b4de7a3067fa5670d9efbba46c22976b6f2c109060909de95482c",
+      "catalog_target_range_m": 300.0,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 34813.67469301119,
+          "max_range_m": 333.3333333333333,
+          "sample_count": 9
+        },
+        {
+          "launch_condition_id": "sanaa_ground",
+          "launch_altitude_m": 2255.0,
+          "measured_physical_reach_m": 38444.525294266445,
+          "max_range_m": 333.3333333333333,
+          "sample_count": 9
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_ground": {
+          "launch_site_id": "sanaa_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    },
+    "spice_lite": {
+      "launch_mode": "air",
+      "rocket_model_bundle_sha256": "068d81518a1aedcda6d7e5ff07014107849d8aaa5125935c677f88e9a2b0ffa4",
+      "catalog_target_range_m": 6570.8,
+      "slices": [
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 9000.0,
+          "measured_physical_reach_m": 9176.50710550631,
+          "max_range_m": 7300.888888888889,
+          "sample_count": 1
+        },
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 12000.0,
+          "measured_physical_reach_m": 11211.21526918453,
+          "max_range_m": 7300.888888888889,
+          "sample_count": 1
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_air_ground_reference": {
+          "launch_site_id": "sanaa_air_release_reference",
+          "altitude_kind": "air_release_agl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        }
+      }
+    },
+    "storm_shadow_lite": {
+      "launch_mode": "air",
+      "rocket_model_bundle_sha256": "4d76e1263edef71c786ef204870c70a16a812a7c84c4ecd954e1942d5b63c7e9",
+      "catalog_target_range_m": 17857.9,
+      "slices": [
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 6750.0,
+          "measured_physical_reach_m": 23782.601184528612,
+          "max_range_m": 19842.111111111113,
+          "sample_count": 1
+        },
+        {
+          "launch_condition_id": "sanaa_air_ground_reference",
+          "launch_altitude_m": 9000.0,
+          "measured_physical_reach_m": 28527.004589060074,
+          "max_range_m": 19842.111111111113,
+          "sample_count": 1
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_air_ground_reference": {
+          "launch_site_id": "sanaa_air_release_reference",
+          "altitude_kind": "air_release_agl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        }
+      }
+    },
+    "tow_lite": {
+      "launch_mode": "ground",
+      "rocket_model_bundle_sha256": "661deefa8dd64597ff7b3688049029f4b65147f0ebc7e9010378c9305103a4e1",
+      "catalog_target_range_m": 300.0,
+      "slices": [
+        {
+          "launch_condition_id": "vandenberg_ground",
+          "launch_altitude_m": 119.0079999999864,
+          "measured_physical_reach_m": 7339.142100635426,
+          "max_range_m": 333.3333333333333,
+          "sample_count": 9
+        },
+        {
+          "launch_condition_id": "sanaa_ground",
+          "launch_altitude_m": 2255.0,
+          "measured_physical_reach_m": 8426.918427335282,
+          "max_range_m": 333.3333333333333,
+          "sample_count": 9
+        }
+      ],
+      "profile_schema_version": 0,
+      "generated_at": "2026-08-03T12:05:41Z",
+      "legacy_native_build_fingerprint": "140d6fe0e355ecc897f92dbd32d62265a6fcff19b4d5882c1035d5c303fca639",
+      "legacy_source_inputs_sha256": {
+        "tools/generate_fleet_launch_envelopes.py": "4757799db67a6c88681415e4bb17624eb6fbafc96cf93c4d2f898ffe473aeed0",
+        "tools/compute_rocket_mission_envelope.py": "e8a85b5829070196dc26cdcf00ab70726a178b9b84f2cc33107831a52bfa56f9",
+        "docs/system/MISSION_ARCHETYPES.yaml": "036e34eb83a2669911dce0d16bbb440ff9a4ea20b4df7ec82003219609cf49cc",
+        "py_glue/m13_py/server/batch_runs.py": "2c2cf3e95034b51f69de2d388eadb76b1ab6434bcda1ef13b1b7ee68fe05c661",
+        "py_glue/m13_py/server/app.py": "c710c8f43439b6e39e73722df123e7433351abc70315925a9f8090ea5d26c996"
+      },
+      "launch_conditions": {
+        "sanaa_ground": {
+          "launch_site_id": "sanaa_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 15.3694,
+          "longitude_deg": 44.191,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 2255.0,
+          "terrain_source": "nasa_srtm1_yemen_cache",
+          "terrain_source_tile": "N15E044",
+          "terrain_source_sha256": "0536b03b8c0ef078f763eef3bb463a9da81e75271425d3f0e3c2ff4489bb00a4"
+        },
+        "vandenberg_ground": {
+          "launch_site_id": "vandenberg_slc8_terrain_locked",
+          "altitude_kind": "ground_site_msl",
+          "latitude_deg": 34.57611,
+          "longitude_deg": -120.63222,
+          "atmosphere_profile_id": "midlat_avg_solaravg",
+          "ground_reference_altitude_msl_m": 119.0079999999864,
+          "terrain_source": "nasa_srtm1_global_cache",
+          "terrain_source_tile": "N34W121",
+          "terrain_source_sha256": "83f1965793abca2f1d4de2720d24436f4ba150e2182f6b2b8092c033bf385e90"
+        }
+      }
+    }
+  }
+}

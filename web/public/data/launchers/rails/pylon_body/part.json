@@ -1,0 +1,28 @@
+{
+  "detailScale": 1.0,
+  "mountPoints": [
+    {
+      "name": "base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "tip",
+      "position": [
+        0.0,
+        -1.6,
+        0.0
+      ]
+    }
+  ],
+  "nativeAxial": 1.6,
+  "nativeRadius": 0.22,
+  "partClass": "shape-parametric",
+  "scaleAxes": {
+    "xz": "diameter",
+    "y": "length"
+  }
+}

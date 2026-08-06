@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Nonlinear Model Predictive
+# Controller (R3.3.3 — Sequential Convex Programming on top of the
+# LinearMpcController QP sub-problem).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: nonlinear_mpc_controller
+display_name: "Nonlinear MPC (Sequential Convex Programming)"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/nonlinear_mpc_controller.cpp
+
+# NMPC inherits the LinearMpcController's condensed-QP machinery for
+# each SCP sub-problem, so the linear-MPC controller's `.cpp` is NOT a
+# transitive dep at link time (NMPC reimplements the inner solve in
+# this TU rather than #include-ing the LMPC source).  The shared
+# foundation reduces to control/types/quaternion.
+transitive_deps:
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+# Sequential Convex Programming linearises the nonlinear dynamics
+# 1–3 × per tick and solves a dense QP of size mN × mN inside each
+# SCP iteration.  Default horizon = 15, max_scp_iters = 3 → roughly
+# (3 × QP_solve_time) per tick, dominated by Eigen LLT + matrix-
+# vector products on 45-element vectors.  Measured ~ 2–8 ms on Jetson
+# Orin host CPU; exceeds the 1 kHz mcu budget by ~ 80×.  Hosted on
+# the accelerated profile only — re-targeting to linux (RPi 5 / Jetson
+# Nano) would require an explicit gain-scheduled dt and is deferred
+# until R8 sizing.
+applicable_profiles: [accelerated]
+excluded_from_profiles: [mcu, linux]
+required_capabilities: [fp64, eigen_dense, eigen_decomposition, large_stack, exceptions]
+
+tick_time_us_estimate: 5000
+
+requirements:
+  - SR-CTL-NMPC-001
+  - SR-CTL-NMPC-002
+  - SR-CTL-NMPC-003
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# linux/accelerated profile; handles all
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Activated when FlightGncPackage.control_id == "nonlinear_mpc".
+  Restricted to the accelerated profile because the SCP loop performs
+  dynamic Eigen::MatrixXd allocations every tick (LinearizedDynamics
+  A, B matrices rebuilt at each SCP iteration) and exceeds the mcu /
+  linux tick budgets.  Designed for terminal-phase trajectory
+  replanning rather than steady-state attitude tracking — pairs
+  naturally with R3.4.x optimal-PN guidance on Jetson Orin-class FMUs.

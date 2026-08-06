@@ -1,0 +1,481 @@
+# J-WEP Phase 4 — pybind ⇄ embind parity ignore list.
+#
+# Authority: PLANS/LAUNCHER_AND_SYSTEM_GAPS/02_WASM_EMBIND_PARITY.md
+# Pattern:   [[seven-systemic-gap-patterns]] P7
+# Tool:      tools/check_binding_parity.py
+#
+# ─────────────────────────────────────────────────────────────────────
+# Schema (hand-rolled flat-list — parser at tools/check_binding_parity.py
+# `load_ignore_list` for the canonical reader; ALL FOUR fields required):
+#
+#   entries:
+#     - method_name: foo_bar           # snake_case pybind name
+#       rationale:   short why         # ONE sentence — required for audit
+#       owner:       J-XXX             # owning plan id
+#       added_in:    YYYY-MM-DD        # date the entry was filed
+#
+# Every `Simulator` method present in pybind but missing from embind MUST
+# either be mirrored OR appear here with a rationale. The CI gate
+# (--check) fails if the diff carries any unjustified entry.
+# ─────────────────────────────────────────────────────────────────────
+#
+# Bucket key (rationale prefixes — keep stable across edits so categories
+# stay greppable):
+#
+#   [server-debug]    — inspection getter (shared_ptr to model / fault
+#                        manager / history dump); browser preview has no
+#                        consumer for the returned object.
+#   [server-overlay]  — design-time-only overlay (MIRV dispersion, per-
+#                        stage aero swap, propulsion source rebind); the
+#                        browser preview runs the synthetic Qabthah1
+#                        baseline so these inputs never reach physics
+#                        client-side. Future J-PMV may revisit.
+#   [server-fault]    — fault injection event/config; the browser preview
+#                        is acceptance-clean by construction — fault
+#                        scenarios live in py_glue acceptance suites only.
+#                        Future J-WEP-Phase-5 may mirror specific entries
+#                        if J-PMV's live-controls panel adds a chaos surface.
+#   [server-envelope] — geofence / envelope qualification accessor; the browser
+#                        preview already exposes `flightPhase` + dynamic
+#                        pressure on SnapshotJs — the per-axis violation
+#                        scalar adds no information the preview can act on.
+#   [server-tuning]   — runtime tuning overlay reader/loader; the WASM
+#                        path consumes a snapshot DesignSpec via
+#                        `createSimulatorFromSpec` — there is no client
+#                        equivalent of the parameter-store reload.
+#   [server-runner]   — full-batch runner / parameter-file reloader; the
+#                        browser path drives `step()` per tick under
+#                        operator control, not batched.
+
+entries:
+  # ─── [server-debug] — inspection accessors (shared_ptr / large object) ──
+  - method_name: ablation_model
+    rationale: "[server-debug] returns shared_ptr to per-stage ablation model; no JS consumer"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: comms_fault_manager
+    rationale: "[server-debug] returns shared_ptr to comms fault manager; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: environment_fault_manager
+    rationale: "[server-debug] returns shared_ptr to environment fault manager; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: fcs_fault_manager
+    rationale: "[server-debug] returns shared_ptr to FCS fault manager; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: power_fault_manager
+    rationale: "[server-debug] returns shared_ptr to power fault manager; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: fin_loss_model
+    rationale: "[server-debug] returns shared_ptr to fin-loss model; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: plume_impingement_model
+    rationale: "[server-debug] returns shared_ptr to plume-impingement model; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: pogo_model
+    rationale: "[server-debug] returns shared_ptr to pogo model; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: rcs_model
+    rationale: "[server-debug] returns shared_ptr to RCS model; pair with attach_rcs_model (also ignored — deferred)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: recontact_tracker
+    rationale: "[server-debug] returns shared_ptr to recontact tracker; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: spin_model
+    rationale: "[server-debug] returns shared_ptr to spin model; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: tumble_model
+    rationale: "[server-debug] returns shared_ptr to tumble model; server-side acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: payloads
+    rationale: "[server-debug] returns vector<Payload> for MIRV inspection; preview is single-payload"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: config
+    rationale: "[server-debug] returns SimConfig that the JS caller already passed into createDefaultSimulator"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: history
+    rationale: "[server-debug] returns the full sim-history vector; browser path scrubs through SnapshotJs per-tick instead"
+    owner: J-WEP
+    added_in: 2026-06-20
+
+  # ─── [server-debug] — boolean has_* probes (mirrors of inspection) ────
+  - method_name: has_actuator_fault_manager
+    rationale: "[server-debug] paired with the fault-manager getter — same rationale"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_comms_fault_manager
+    rationale: "[server-debug] paired with comms_fault_manager"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_engine_fault_manager
+    rationale: "[server-debug] paired with engine_fault_manager (no exposed getter)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_environment_fault_manager
+    rationale: "[server-debug] paired with environment_fault_manager"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_fcs_fault_manager
+    rationale: "[server-debug] paired with fcs_fault_manager"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_fin_loss_model
+    rationale: "[server-debug] paired with fin_loss_model"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_plume_impingement_model
+    rationale: "[server-debug] paired with plume_impingement_model"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_pogo_model
+    rationale: "[server-debug] paired with pogo_model"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_power_fault_manager
+    rationale: "[server-debug] paired with power_fault_manager"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_rcs_model
+    rationale: "[server-debug] paired with rcs_model"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_recontact_tracker
+    rationale: "[server-debug] paired with recontact_tracker"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_separation_fault_manager
+    rationale: "[server-debug] paired with separation_fault_manager (no exposed getter)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_structural_model
+    rationale: "[server-debug] paired with attach_structural_model_default (deferred)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: has_tumble_model
+    rationale: "[server-debug] paired with tumble_model"
+    owner: J-WEP
+    added_in: 2026-06-20
+
+  # ─── [server-envelope] — peak / violation scalars ───────────────────────
+  - method_name: aero_envelope_exceeded_count
+    rationale: "[server-envelope] envelope-exceedance counter; preview reads SnapshotJs.dynamicPressurePa directly"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: airframe_short_period_peak_omega_rad_s
+    rationale: "[server-envelope] short-period peak diagnostic; design-time only, no preview consumer"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: divergence_detected
+    rationale: "[server-envelope] structural divergence detection flag"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: divergence_reason
+    rationale: "[server-envelope] structural divergence reason string; paired with divergence_detected"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: envelope_violation_reason
+    rationale: "[server-envelope] envelope violation reason string"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: envelope_violated
+    rationale: "[server-envelope] envelope violation flag"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: g_load_envelope_violated
+    rationale: "[server-envelope] g-load envelope violation flag; preview has SnapshotJs.specificForceBodyMS2"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: peak_g_load
+    rationale: "[server-envelope] peak g-load scalar; preview computes from SnapshotJs.specificForceBodyMS2 stream"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: peak_g_load_time
+    rationale: "[server-envelope] timestamp of peak g; preview tracks per-tick"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: peak_lateral_g
+    rationale: "[server-envelope] peak lateral g; preview reads SnapshotJs.specificForceBodyMS2"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: peak_q_pa
+    rationale: "[server-envelope] peak dynamic pressure; preview reads SnapshotJs.dynamicPressurePa per tick"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: peak_geofence_altitude_m
+    rationale: "[server-envelope] geofence altitude peak; geofence checks are server-side acceptance"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: peak_geofence_lateral_m
+    rationale: "[server-envelope] geofence lateral peak; geofence checks are server-side acceptance"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: peak_geofence_range_m
+    rationale: "[server-envelope] geofence range peak; geofence checks are server-side acceptance"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: reset_aero_envelope_exceeded_count
+    rationale: "[server-envelope] counter reset paired with aero_envelope_exceeded_count"
+    owner: J-WEP
+    added_in: 2026-06-20
+
+  # ─── [server-debug] — integration-step / wind / propulsion diagnostics ──
+  - method_name: integration_step_adequate
+    rationale: "[server-debug] integration-step diagnostic; server-side test harness only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: integration_step_recommended_max_dt_s
+    rationale: "[server-debug] integration-step diagnostic; server-side test harness only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: integration_step_tau_fastest_s
+    rationale: "[server-debug] integration-step diagnostic; server-side test harness only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: last_wind_ned_total
+    rationale: "[server-debug] last-wind diagnostic; server-side acceptance reads SnapshotJs derivatives"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: wind_profile_seen
+    rationale: "[server-debug] wind-profile-seen flag; server-side acceptance"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: propulsion_is_air_breathing
+    rationale: "[server-debug] propulsion-type probe; preview embedded vehicle is fixed (Qabthah1)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: stabilization_mode
+    rationale: "[server-debug] stabilization mode probe; preview vehicle is fixed (Qabthah1)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: spin_omega_rad_s
+    rationale: "[server-debug] spin-rate diagnostic; preview reads SnapshotJs.omegaBody"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: spin_stability_factor_sg
+    rationale: "[server-debug] spin-stability factor diagnostic; server-side ballistic acceptance only"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: throttle
+    rationale: "[server-debug] paired with set_throttle (deferred); no preview throttle UI today"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: thrust_misalignment_pitch_rad
+    rationale: "[server-debug] read-back for setThrustMisalignment; preview owns the value it just set"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: thrust_misalignment_yaw_rad
+    rationale: "[server-debug] read-back for setThrustMisalignment; preview owns the value it just set"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: fcs_in_watchdog_recovery
+    rationale: "[server-debug] FCS watchdog state probe; server-side acceptance"
+    owner: J-WEP
+    added_in: 2026-06-20
+
+  # ─── [server-fault] — fault injection event/config surface (deferred) ──
+  - method_name: clear_comms_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5 (no preview chaos surface today)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_engine_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_environment_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_fcs_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_fin_loss_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_fin_loss_state
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_plume_impingement_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_plume_impingement_state
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_pogo_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_pogo_state
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_power_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_recontact_tracking_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_recontact_tracking_state
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_separation_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_tumble_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_tumble_state
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_actuator_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_comms_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_engine_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_environment_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_fcs_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_fin_loss_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_plume_impingement_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_pogo_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_power_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_recontact_tracking_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_separation_fault_config
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_tumble_event
+    rationale: "[server-fault] deferred to J-WEP-Phase-5"
+    owner: J-WEP
+    added_in: 2026-06-20
+
+  # ─── [server-overlay] — design-time overlays (MIRV, per-stage, propulsion) ─
+  - method_name: set_drop_delay_s
+    rationale: "[server-overlay] separation drop-delay setter; preview vehicle is single-stage Qabthah1"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_mirv_dv_mps
+    rationale: "[server-overlay] MIRV dispersion; preview is single-payload"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_mirv_half_angle_deg
+    rationale: "[server-overlay] MIRV dispersion; preview is single-payload"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_mirv_payload_cd_a
+    rationale: "[server-overlay] MIRV payload CdA; preview is single-payload"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_mirv_payload_count
+    rationale: "[server-overlay] MIRV payload count; preview is single-payload"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_mirv_payload_mass
+    rationale: "[server-overlay] MIRV payload mass; preview is single-payload"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_per_stage_ablation_models
+    rationale: "[server-overlay] takes vector<shared_ptr<AblationModel>>; only the server has the factory"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_per_stage_aero_models
+    rationale: "[server-overlay] takes vector<shared_ptr<AerodynamicsModel>>; only the server has the factory"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_propulsion_source
+    rationale: "[server-overlay] propulsion-source rebind; deferred until preview lets operator swap engines"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: attach_rcs_model
+    rationale: "[server-overlay] takes shared_ptr<ColdGasRcsModel>; deferred until preview RCS UI exists"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: attach_structural_model_default
+    rationale: "[server-overlay] takes shared_ptr<IStructuralModel>; deferred until preview structural UI exists"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: clear_rcs_command
+    rationale: "[server-overlay] paired with attach_rcs_model (deferred)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_rcs_command
+    rationale: "[server-overlay] paired with attach_rcs_model (deferred)"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: set_throttle
+    rationale: "[server-overlay] throttle setter; deferred until preview throttle UI exists"
+    owner: J-WEP
+    added_in: 2026-06-20
+
+  # ─── [server-tuning] — parameter overlay surface ───────────────────────
+  - method_name: get_tuning
+    rationale: "[server-tuning] tuning-overlay reader; preview owns its own DesignSpec snapshot"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: tuning_overlay
+    rationale: "[server-tuning] tuning-overlay map dump; preview owns its own DesignSpec snapshot"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: tuning_version
+    rationale: "[server-tuning] tuning-overlay version counter; preview owns its own DesignSpec snapshot"
+    owner: J-WEP
+    added_in: 2026-06-20
+
+  # ─── [server-runner] — full-batch run + parameter reload ───────────────
+  - method_name: reload_parameters
+    rationale: "[server-runner] re-reads parameter-store files from disk; no FS access in browser"
+    owner: J-WEP
+    added_in: 2026-06-20
+  - method_name: run
+    rationale: "[server-runner] full-mission run() entry; preview drives step() per-tick under operator control"
+    owner: J-WEP
+    added_in: 2026-06-20

@@ -1,0 +1,74 @@
+name: review-governance
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pull_request_created_at:
+        description: ISO-8601 PR creation time to validate
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  cooling-off-period:
+    name: 24-hour self-review cooling-off period
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      CREATED_AT: ${{ github.event_name == 'pull_request' && github.event.pull_request.created_at || inputs.pull_request_created_at }}
+    steps:
+      - name: Require the pull request to remain open for 24 hours
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import os
+          import sys
+
+          created_raw = os.environ.get("CREATED_AT", "")
+          try:
+              created = dt.datetime.fromisoformat(created_raw.replace("Z", "+00:00"))
+          except ValueError:
+              print(f"Invalid pull-request creation timestamp: {created_raw!r}")
+              sys.exit(2)
+          now = dt.datetime.now(dt.timezone.utc)
+          age = now - created.astimezone(dt.timezone.utc)
+          minimum = dt.timedelta(hours=24)
+          if age < minimum:
+              remaining = minimum - age
+              print(
+                  "Review cooling-off period is not complete: "
+                  f"{remaining.total_seconds() / 3600:.2f} hour(s) remain."
+              )
+              sys.exit(1)
+          print(f"Review cooling-off period satisfied ({age.total_seconds() / 3600:.2f} h).")
+          PY
+
+  external-review-ledger:
+    name: DAL-A external-review debt remains explicit
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Reject an accidentally empty independent-review queue
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          queue = Path("docs/security/REVIEWER_QUEUE.md").read_text(encoding="utf-8")
+          required = (
+              "SEC-AUTHORITY-BOUNDARY-20260731",
+              "CERT-STRICT-PHYSICS-20260731",
+              "PYRO-TWO-PERSON-AUTHORITY-20260731",
+          )
+          missing = [item for item in required if item not in queue]
+          if missing:
+              raise SystemExit("Independent-review queue lost required rows: " + ", ".join(missing))
+          print("Independent-review queue contains all current DAL-A blockers.")
+          PY

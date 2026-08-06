@@ -1,0 +1,26 @@
+# Manual essence overrides for rules whose auto-extracted essence is too thin
+# or unhelpful. The build_rules_index.py tool merges these with the auto output.
+#
+# Format:
+#   <rule_number>: "<essence text>"
+#
+# Update this file when you notice a rule's auto-extracted essence is misleading.
+# Keep entries short — 1-2 sentences, the rule's core principle.
+
+schema_version: 1
+
+entries:
+  4: "كُلّ ادّعاء «complete / comprehensive / production-ready» يَتَطَلَّب Coverage Declaration عَبر 8 طَبَقات: Math/Algorithms/Runtime/Drivers/Board/Manufacturing/Certification/Operations. نِصْف الطَبَقات = نِصْف الحَقيقَة."
+  5: "قَبل ادّعاء «complete»، يَجِب أن يَمُرّ ≥ 1 e2e test مِن أَوَّل click في UI إلى آخِر firmware byte (الَّذي يُنَفِّذه الـ board، لا الَّذي تُنتِجه gcc فَقَط)، بِـ non-default user choice، بِدون أَيّ mock. الـ ladder: rung 1=sim / 2=instrumented-host / 3=HIL / 4=field."
+  6: "كُلّ `.cpp` وَ `.hpp` في DAL ≥ B لَه header `// CATEGORY: flight_essential | flight_optional | design_only`. CI gate: arm-none-eabi-nm jihad_core_flight.a | grep design_only_symbol = empty."
+  8: "كُلّ board لَه `profile: mcu | linux | accelerated` في board.yaml. كُلّ algorithm يُعلِن `applicable_profiles: [...]`. الـ UI يُعَطِّل combos غَير المُتوافِقَة، الـ endpoint يَرفُض POST بِـ 422."
+  10: "الـ converse لِـ Rule #1: لا backend بِلا consumer. كُلّ module بِـ SR coverage يَجِب أن يَصِل إلى consumer واحِد على الأَقَلّ (UI / endpoint / CLI / WASM binding). Orphan = F6."
+  11: "`PENDING_PLAN.md` للحالة النشطة فقط ضمن 10 KiB وسجل حالي واحد؛ الإغلاقات السابقة تُدوّر إلى أرشيف مفهرس ومبصوم، وملفات القواعد تبقى للسياسة."
+  12: "كُلّ كود DAL ≥ B في hot path يُعالِج NaN/Inf/zero/subnormal/near-singular كَما يُعالِج المُدخَلات الجَيِّدة: R-floor إلزاميّ `max(σ², ε²)`, LDLT-before-gate, Joseph form, isfinite checks, adversarial test fixture لِكُلّ algorithm."
+  25: "كُلّ scalar/vector في DAL ≥ B يَحمِل unit suffix (`_m`, `_s`, `_kg`, `_rad`...). كُلّ literal رَقَميّ (غير 0/1/-1/2/0.5) لَه `constexpr` مُسَمّى + شَرح. لا `mass` بَل `mass_kg`، لا `t` بَل `t_s`."
+  32: "كُلّ مُتَغَيِّر فيزيائيّ في DAL ≥ B لَه `constexpr kMin/kMax` مَع تَبرير فيزيائيّ + `JIHAD_ASSERT(val >= kMin && val <= kMax)` في كُلّ نُقطَة دُخول. لا clamp صامِت، لا نِصف فَحص (`x > 0` بِدون حَدّ أَعلى). درس Ariane 501."
+  67: "كُلّ `signed_hash` يُغَطّي كامِل الـ inputs المُنتِجَة لِلـ output: draft + catalog snapshot (SHA-256 لِكُلّ ملَفّ) + build environment (binary SHA + version). hash عَلى الـ draft فَقَط = silent provenance gap."
+  87: "أَيّ flight binary يُسَلَّم لِلـ flash يَجِب أن يَكون نَتيجَة سِلسِلَة كامِلَة مُتَّصِلَة مُوَقَّعَة: vehicle → mission → gnc → verify → lock → burn. أَيّ link مَفقود/قَديم = blocker + 409 مَع رِسالَة تُسَمّي الـ link المَكسور."
+  95: "كُلّ Vehicle/Board/Aero artifact يَحمِل `physical_validation_level: enum` (7 درجات: catalog_only → cfd → wind_tunnel → pcb → hil_bench → sub_scale_flown → full_scale_flown). الـ sign endpoints تَفحَص الـ minimum level لِلـ DAL. العَيب الأَكبَر: N个月 مِن العَمل، ثُمّ audit خارِجيّ يَكشِف أَنّ كُلّ chain مَبنيَّة عَلى synthetic aero + paper boards."
+  103: "حقائق الـ domain التي تمثل identity / provenance / classification / source / readiness / signed artifact status يجب أن تملك تمثيلاً أساسياً واحداً عبر locked / catalog-reference / signed / fork / edit. الوضع يغيّر الأفعال المتاحة فقط، لا يبدّل معنى السطح."
+  112: "حقيقة الـ plant هي simulation oracle وليست measurement. كل flight estimator يقبل قياسات حساسات/تهيئة مصرحاً بها فقط؛ truth backends وSimSnapshot وtruth reset ممنوعة من flight target، والفشل يُقفل ويوقف downstream."

@@ -1,0 +1,1366 @@
+# JIHAD — Fault & Dispersion Taxonomy
+#
+# Authority: `FAULT_INJECTION_MASTER_PLAN.md` v1.2 §2 (Fault Taxonomy).
+# This file is the **single source of truth** for the canonical IDs +
+# names + categories of every fault and dispersion type in the JIHAD
+# simulation. Implementation status (wired / pending / deferred) lives
+# in the sibling `FAULT_INJECTION_INVENTORY.yaml` — drift between the
+# two is enforced by `tools/check_fault_taxonomy.py` (Rule #59-tested).
+#
+# Rationale for split:
+#   * Taxonomy is mostly STATIC — the 95 types were enumerated in v1.0
+#     of the master plan and additions require a Change Log entry
+#     (Rule #11). Editing happens once per phase founding.
+#   * Inventory is DYNAMIC — status flips from `pending` to `wired` on
+#     every phase closure. Edits happen every session that lands a
+#     fault.
+# Keeping them separate lets the taxonomy stay short + reviewable
+# while the inventory churns + grows.
+#
+# Schema (per entry):
+#   id                  canonical id "<CATEGORY>.<INDEX>" (e.g. A.1, K.12)
+#   name                snake_case canonical name (matches the C++ class name)
+#   display_name        human-readable (Arabic-first per project default)
+#   category            single letter A-O (see categories block below)
+#   kind                fault | dispersion
+#   sub_kind            injected | physics | sampled
+#   target_session      the J-FAULT.X.Y session that closes this entry
+#   target_phase        0-19 — matches §4 of the master plan
+#   description         1-3 sentences explaining the failure mode + impact
+#   units               (dispersion only) the physical unit + nominal range
+#
+# Cross-references (NOT in this file; lives in INVENTORY):
+#   status, backend_file, pydantic_class, ts_interface, ui_consumer,
+#   tests, owner, remove_by_session.
+#
+# Rule cross-refs:
+#   * Rule #6 — every entry is design_only OR flight_essential (kind
+#     determines: injected/sampled = design_only; physics = flight_essential)
+#   * Rule #11 — adding/removing an entry requires Change Log entry in
+#     FAULT_INJECTION_MASTER_PLAN.md
+#   * Rule #14 — every pydantic_class on the wire has a TS mirror
+#   * Rule #23 — every entry inherits the shared IFaultInjector base
+#   * Rule #62 — schema_version + taxonomy block + canonical field names
+#
+# Founded: 2026-06-06 by J-FAULT.0.1 (first session of Phase 0 Foundation
+# per FAULT_INJECTION_MASTER_PLAN v1.2 §0.5 UI Consumer Map + §13).
+
+schema_version: 1
+
+taxonomy:
+  category: [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O]
+  kind: [fault, dispersion]
+  sub_kind: [injected, physics, sampled]
+
+categories:
+  - id: A
+    name: sensors
+    display_name: الحَسّاسات (Sensors)
+    kind: fault
+    count: 8
+    description: |
+      Discrete failure modes in the navigation sensor suite (IMU, GPS,
+      magnetometer, baro, pitot). Injected at runtime through the
+      `sensor_resolver.apply_sensor_faults_to_noisy_config` →
+      C++ `ImuModel`/`GpsModel`/`MagModel`/`BaroModel`/`PitotModel`
+      `corrupt()` hooks. 4 wired (J-SENSOR-FAULT-INJECTION 2026-06-04)
+      + 4 pending (Phase 1).
+    phases: [1]
+  - id: B
+    name: actuators
+    display_name: مُحَرِّكات السَطح (Actuators)
+    kind: fault
+    count: 7
+    description: |
+      Fin servo / TVC nozzle / RCS thruster failure modes. Injected via
+      planned `actuator_fault_injector.cpp` + Pydantic
+      `ActuatorFaultInjection`. Fin loss is a permanent physics change
+      (mass + aero) so it lands in `dynamics/` not `sim/fault_injection/`.
+    phases: [2]
+  - id: C
+    name: propulsion
+    display_name: مُحَرِّكات الدَفع (Propulsion)
+    kind: fault
+    count: 7
+    description: |
+      Engine flameout / thrust anomaly / nozzle burn-through / pogo
+      oscillation / combustion instability. 6 injected via planned
+      `engine_fault_injector.cpp`; Pogo is permanent physics (lands in
+      `dynamics/pogo_oscillation.cpp` with Rule #34 contract).
+    phases: [3]
+  - id: D
+    name: separation
+    display_name: فَصل المَراحِل (Separation)
+    kind: fault
+    count: 7
+    description: |
+      Stage separation pathologies. 3 are permanent physics (recontact /
+      plume impingement / tumble) in `dynamics/`. 4 are injected timing /
+      hardware failures via `separation_fault_injector.cpp`.
+    phases: [4, 5]
+  - id: E
+    name: structural
+    display_name: البِنيَة (Structural)
+    kind: fault
+    count: 4
+    description: |
+      Flexible-body dynamics + fin flutter. ALL 4 are permanent physics —
+      adding the first flexible mode raises the simulation fidelity for
+      every rocket in the catalog (~100h re-baseline cost per
+      FAULT_INJECTION_MASTER_PLAN.md §6 P0 priority).
+    phases: [6]
+  - id: F
+    name: comms
+    display_name: التَوصيلات (Comms)
+    kind: fault
+    count: 6
+    description: |
+      CAN bus drop / UART corruption / telemetry loss / GPS spoofing /
+      jamming / inertial-only forced. Injected at the link layer.
+    phases: [7]
+  - id: G
+    name: power
+    display_name: الطاقَة (Power)
+    kind: fault
+    count: 4
+    description: |
+      Battery voltage sag / cell failure / bus undervoltage / power
+      surge. Injected at the electrical-bus model.
+    phases: [8]
+  - id: H
+    name: fcs
+    display_name: كَمبيوتر الطَيران (FCS)
+    kind: fault
+    count: 5
+    description: |
+      Flight Control System host pathologies — watchdog timeout, math
+      NaN injection, stack overflow, WCET violation, ECC memory error.
+      All cross-validate the FDIR onboard layer (Phase 12).
+    phases: [9]
+  - id: I
+    name: environment
+    display_name: البيئَة (Environment)
+    kind: fault
+    count: 4
+    description: |
+      Sudden environmental events — wind gust at max-Q, thermal layer,
+      EMI, solar flare. Distinguished from category O atmospheric
+      dispersions which are continuous + sampled.
+    phases: [10]
+  - id: J
+    name: software
+    display_name: البَرامِج (Software)
+    kind: fault
+    count: 4
+    description: |
+      Algorithm-level failures — EKF divergence, controller saturation,
+      mode transition failure, algorithm fallback trigger.
+    phases: [11]
+  - id: K
+    name: aero_dispersions
+    display_name: تَشَتُّت إيروديناميكيّ (Aero Dispersions)
+    kind: dispersion
+    count: 12
+    description: |
+      Continuous parametric uncertainty in the aerodynamic coefficients
+      (CN_alpha, CA/Cd, CY_beta, Cl_p, Cm_q, Cn_r, CP shift, CN_delta,
+      Magnus, base drag, compressibility, extrapolation). Sampled per
+      Monte Carlo trial via `dispersion_resolver.py` (Phase 15
+      framework) + applied via `core_cpp/src/dynamics/aero_dispersions/`.
+    phases: [15, 16]
+  - id: L
+    name: mass_inertia_dispersions
+    display_name: تَشَتُّت الكُتلَة وَ القُصور الذاتيّ (Mass/Inertia)
+    kind: dispersion
+    count: 8
+    description: |
+      Mass + CG + inertia tensor uncertainty. The asymmetric CG (±5 mm
+      lateral) is the #1 cause of TVC saturation in tactical missiles —
+      P0 priority per master plan §6.
+    phases: [15, 17]
+  - id: M
+    name: initial_conditions_dispersions
+    display_name: شُروط الإطلاق الابتِدائيَّة (Initial Conditions)
+    kind: dispersion
+    count: 7
+    description: |
+      Launch elevation / azimuth / position / velocity / attitude / rate
+      uncertainty. A 0.5° elevation bias on a 100 km range = 2 km miss
+      distance.
+    phases: [15, 17]
+  - id: N
+    name: thrust_vector_dispersions
+    display_name: اتِّجاه الدَفع (Thrust Vector)
+    kind: dispersion
+    count: 6
+    description: |
+      Thrust misalignment / TVC null offset / thrust magnitude / Isp /
+      burn duration / burn transient. Thrust misalignment 0.3° is the
+      #1 cause of loss-of-control in boost phase — P0 priority.
+    phases: [15, 17]
+  - id: O
+    name: atmospheric_dispersions
+    display_name: تَشَتُّت الـ atmospheric
+    kind: dispersion
+    count: 6
+    description: |
+      Continuous atmospheric profile uncertainty per altitude band.
+      Distinguished from category I environment faults which are
+      sudden discrete events.
+    phases: [15, 18]
+
+# ─── 95 entries ─────────────────────────────────────────────────────
+#
+# Order: A.1 → O.6 (categories alphabetical, indices contiguous).
+
+entries:
+  # ─── Category A — Sensors (8 types, 4 wired) ────────────────────
+  - id: A.1
+    name: gyro_stuck
+    display_name: تَجَمُّد الـ gyro عَلى قيمَة
+    category: A
+    kind: fault
+    sub_kind: injected
+    target_session: J-SENSOR-FAULT-INJECTION
+    target_phase: 0
+    description: |
+      Named gyro axis (x/y/z) freezes at the value sampled at activation
+      time, defeating EKF gyro fusion on that axis. Tests FDIR
+      recovery via accel + mag cross-checks.
+  - id: A.2
+    name: gps_dropout
+    display_name: انقِطاع GPS
+    category: A
+    kind: fault
+    sub_kind: injected
+    target_session: J-SENSOR-FAULT-INJECTION
+    target_phase: 0
+    description: |
+      GPS fix rejected during [t_start_s, t_end_s] window. Simulates
+      jamming, canopy occlusion, or antenna shadowing. Tests
+      inertial-only navigation drift bounds.
+  - id: A.3
+    name: mag_anomaly
+    display_name: شُذوذ مَغناطيسيّ
+    category: A
+    kind: fault
+    sub_kind: injected
+    target_session: J-SENSOR-FAULT-INJECTION
+    target_phase: 0
+    description: |
+      Heading bias of `magnitude_deg` added from t_start_s onward.
+      Simulates ferrous payload or local magnetic anomaly.
+  - id: A.4
+    name: imu_saturate
+    display_name: إِشباع IMU
+    category: A
+    kind: fault
+    sub_kind: injected
+    target_session: J-SENSOR-FAULT-INJECTION
+    target_phase: 0
+    description: |
+      Both accel + gyro clip at chip dynamic-range limits during the
+      window. Simulates a manoeuvre that exceeds the chip FSR.
+  - id: A.5
+    name: imu_bias_walk
+    display_name: انجِراف bias الـ IMU
+    category: A
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.1.5
+    target_phase: 1
+    description: |
+      Slow drift of the accelerometer or gyro bias over time (modelled
+      as Brownian-motion random walk per axis). Defeats the EKF
+      bias-state stationarity assumption.
+  - id: A.6
+    name: gps_position_jump
+    display_name: قَفزَة مَوضِع GPS (multipath)
+    category: A
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.1.6
+    target_phase: 1
+    description: |
+      Sudden N-metre jump in the GPS-reported position at t_start_s
+      (simulates urban-canyon multipath). Tests EKF innovation
+      gating (Rule #12 — Joseph form + chi-squared gate).
+  - id: A.7
+    name: baro_drift
+    display_name: انجِراف الـ baro
+    category: A
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.1.7
+    target_phase: 1
+    description: |
+      Linear drift in the barometric pressure reading (Pa/s slope from
+      t_start_s). Defeats altitude EKF without GPS aiding.
+  - id: A.8
+    name: pitot_blocked
+    display_name: انسِداد الـ pitot
+    category: A
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.1.8
+    target_phase: 1
+    description: |
+      Pitot static-line blockage — true airspeed measurement collapses
+      to zero from t_start_s onward. Critical for air-breathing /
+      cruise missiles whose autothrottle depends on the pitot.
+
+  # ─── Category B — Actuators (7 types, all pending Phase 2) ──────
+  - id: B.1
+    name: servo_stuck
+    display_name: تَجَمُّد servo عَلى زاوية
+    category: B
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.2.1
+    target_phase: 2
+    description: |
+      Single fin servo locks at the value commanded at t_start_s. Tests
+      cross-axis allocator compensation + Rule #18 controller
+      robustness to actuator loss.
+  - id: B.2
+    name: servo_runaway
+    display_name: servo runaway
+    category: B
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.2.1
+    target_phase: 2
+    description: |
+      Fin servo drives to its mechanical stop ignoring commands.
+      Worst-case control authority drain.
+  - id: B.3
+    name: servo_rate_limited
+    display_name: servo بِتَأخير غَير طَبيعيّ
+    category: B
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.2.1
+    target_phase: 2
+    description: |
+      Servo rate limit drops to a fraction of nominal (simulates
+      gearbox wear or low battery voltage on the servo bus). Tests
+      whether the bandwidth budget closes on the autopilot.
+  - id: B.4
+    name: tvc_stuck
+    display_name: TVC stuck
+    category: B
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.2.2
+    target_phase: 2
+    description: |
+      Thrust-vector nozzle locks at a non-null angle. Produces a
+      persistent thrust moment — tests boost-phase recovery via fins.
+  - id: B.5
+    name: fin_loss
+    display_name: فِقدان زَعنَفَة
+    category: B
+    kind: fault
+    sub_kind: physics
+    target_session: J-FAULT.2.3
+    target_phase: 2
+    description: |
+      Permanent physics change — a fin breaks off, instantly removing
+      its contribution to the aero stack + shifting CG/inertia.
+      Lands in `dynamics/` not `sim/fault_injection/` (Rule #6 —
+      `flight_essential` because the loss persists).
+  - id: B.6
+    name: rcs_stuck_open
+    display_name: RCS thruster stuck open
+    category: B
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.2.4
+    target_phase: 2
+    description: |
+      RCS thruster keeps firing after the commanded close. Drains
+      propellant + induces persistent body rate.
+  - id: B.7
+    name: rcs_failed_off
+    display_name: RCS thruster failed off
+    category: B
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.2.4
+    target_phase: 2
+    description: |
+      RCS thruster refuses to fire on command (clogged or
+      solenoid-failed). Tests fault-tolerant allocator.
+
+  # ─── Category C — Propulsion (7 types, all pending Phase 3) ─────
+  - id: C.1
+    name: engine_flameout
+    display_name: انطِفاء المُحَرِّك
+    category: C
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.3.1
+    target_phase: 3
+    description: |
+      Engine thrust drops to zero at t_start_s. Tests glide behavior
+      logic.
+  - id: C.2
+    name: thrust_underperformance
+    display_name: نَقص الدَفع (under)
+    category: C
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.3.2
+    target_phase: 3
+    description: |
+      Multiplicative thrust reduction (X% less than nominal). Tests
+      whether the trajectory still reaches the target.
+  - id: C.3
+    name: thrust_overperformance
+    display_name: زيادَة الدَفع (over)
+    category: C
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.3.2
+    target_phase: 3
+    description: |
+      Multiplicative thrust increase. Tests structural margin (max-Q
+      excursion) + control authority at higher velocity.
+  - id: C.4
+    name: thrust_asymmetry
+    display_name: تَفاوُت الدَفع (asymmetry)
+    category: C
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.3.2
+    target_phase: 3
+    description: |
+      Thrust vector pitched/yawed from the longitudinal axis (off-axis
+      load due to propellant burn pattern asymmetry). Tests fin
+      compensation budget.
+  - id: C.5
+    name: nozzle_burn_through
+    display_name: تَآكُل الفَوَّهَة
+    category: C
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.3.3
+    target_phase: 3
+    description: |
+      Progressive erosion of the nozzle throat (area + Cf both shift).
+      Reduces Isp + induces yaw if asymmetric.
+  - id: C.6
+    name: pogo_oscillation
+    display_name: تَذَبذُب Pogo
+    category: C
+    kind: fault
+    sub_kind: physics
+    target_session: J-FAULT.3.4
+    target_phase: 3
+    description: |
+      Permanent physics — longitudinal coupling between propellant feed
+      system + engine combustion. Requires accumulator + acoustic tank
+      model. Rule #34 contract: `truth_source =
+      NASA TM-X-1419 Apollo Pogo Investigation`. P0 priority for liquid
+      propulsion variants.
+  - id: C.7
+    name: combustion_instability
+    display_name: عَدَم استِقرار الاحتِراق
+    category: C
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.3.5
+    target_phase: 3
+    description: |
+      High-frequency thrust oscillation (kHz range — simulated as
+      band-limited noise on the thrust scalar). Tests structure +
+      payload tolerance.
+
+  # ─── Category D — Separation (7 types: 3 physics + 4 injected) ──
+  - id: D.1
+    name: recontact_tracking
+    display_name: تَتَبُّع تَلامُس المَرحَلَة السُفلى
+    category: D
+    kind: fault
+    sub_kind: physics
+    target_session: J-FAULT.4.1
+    target_phase: 4
+    description: |
+      Permanent physics — track the spent lower stage post-separation
+      (independent 6-DOF integration) + compute closest point of
+      approach (CPA) with the active stage. Triggers a recontact event
+      when CPA breaches the safety envelope.
+  - id: D.2
+    name: plume_impingement
+    display_name: ارتِطام عادِم الـ plume
+    category: D
+    kind: fault
+    sub_kind: physics
+    target_session: J-FAULT.4.2
+    target_phase: 4
+    description: |
+      Permanent physics — upper-stage exhaust plume impinges on lower
+      stage during separation. Thermal + pressure load model.
+  - id: D.3
+    name: tumble_dynamics
+    display_name: تَدَحرُج المَرحَلَة المُنفَصِلَة
+    category: D
+    kind: fault
+    sub_kind: physics
+    target_session: J-FAULT.4.3
+    target_phase: 4
+    description: |
+      Permanent physics — uncontrolled angular dynamics of the
+      separated body (no control authority post-separation). Sets up
+      D.1 + D.2.
+  - id: D.4
+    name: asymmetric_separation
+    display_name: فَصل غَير مُتَزامِن
+    category: D
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.5.1
+    target_phase: 5
+    description: |
+      One bolt fires later than its partners (timing offset injected at
+      separation event). Induces angular impulse + lateral offset.
+  - id: D.5
+    name: bolt_failure
+    display_name: فَشَل الـ bolt
+    category: D
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.5.2
+    target_phase: 5
+    description: |
+      One or more bolts refuse to fire. Mechanical hang-up — partial
+      separation that may or may not eventually free.
+  - id: D.6
+    name: fairing_failure
+    display_name: فَشَل فَصل الـ fairing
+    category: D
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.5.3
+    target_phase: 5
+    description: |
+      Payload fairing fails to separate — adds drag + mass to the
+      remaining vehicle for the rest of the trajectory.
+  - id: D.7
+    name: drop_tank_failure
+    display_name: فَشَل فَصل الـ drop tank
+    category: D
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.5.4
+    target_phase: 5
+    description: |
+      External tank fails to drop — extra mass + aero drag persists
+      after the planned drop event.
+
+  # ─── Category E — Structural (REMOVED v1.15, 2026-06-07) ────────
+  # The 4 flexible-body fault types (E.1 flexible_body_first_mode,
+  # E.2 notch_filter_response, E.3 mode_observer, E.4 fin_flutter_onset)
+  # were REMOVED from the master plan by operator request on 2026-06-07
+  # (FAULT_INJECTION_MASTER_PLAN.md v1.14 → v1.15). All catalog rockets
+  # continue to be modelled as rigid bodies. Re-introduction would
+  # require a new master-plan revision + re-validation of every catalog
+  # rocket's acceptance baseline. The 4 entries were stripped from this
+  # YAML to keep `check_fault_taxonomy.py` honest (EXPECTED_TOTAL
+  # dropped from 95 → 91 in the same revision).
+
+  # ─── Category F — Comms (6 types, all pending Phase 7) ──────────
+  - id: F.1
+    name: can_bus_drop
+    display_name: فِقدان رِسالَة CAN
+    category: F
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.7.1
+    target_phase: 7
+    description: |
+      Probabilistic CAN frame drop (drop_probability per frame). Tests
+      cross-component watchdog timeouts.
+  - id: F.2
+    name: uart_corruption
+    display_name: تَلَف بَيانات UART
+    category: F
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.7.2
+    target_phase: 7
+    description: |
+      Bit-flip injection on a serial peripheral link. Tests CRC + retry
+      logic in the protocol layer.
+  - id: F.3
+    name: telemetry_loss
+    display_name: فِقدان التِليمتري
+    category: F
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.7.3
+    target_phase: 7
+    description: |
+      Ground-link uplink/downlink failure. Tests autonomous mode
+      transitions on link timeout.
+  - id: F.4
+    name: gps_spoofing
+    display_name: تَزييف GPS
+    category: F
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.7.4
+    target_phase: 7
+    description: |
+      Inject a credible-but-false GPS fix that drifts the EKF toward a
+      decoy trajectory. Tests RAIM-style detection.
+  - id: F.5
+    name: gps_jamming
+    display_name: تَشويش GPS
+    category: F
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.7.5
+    target_phase: 7
+    description: |
+      Broadband noise floor lifts above the GPS signal level — fix
+      drops with elevated dilution-of-precision before vanishing.
+  - id: F.6
+    name: inertial_only_forced
+    display_name: إِجبار inertial-only
+    category: F
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.7.6
+    target_phase: 7
+    description: |
+      Operator switch — disable every aiding source (GPS + mag + baro)
+      to characterise pure inertial drift. Same data class as F.3/F.4/F.5
+      but always-on for the run.
+
+  # ─── Category G — Power (4 types, all pending Phase 8) ──────────
+  - id: G.1
+    name: battery_voltage_sag
+    display_name: هُبوط جُهد البَطّاريَّة
+    category: G
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.8.1
+    target_phase: 8
+    description: |
+      Battery internal resistance models a voltage drop under load.
+      Cascades into reduced servo torque (B.3) + comms degradation (F.1).
+  - id: G.2
+    name: battery_cell_failure
+    display_name: انهِيار خِلِيَّة بَطّاريَّة
+    category: G
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.8.1
+    target_phase: 8
+    description: |
+      Single cell open-circuits — total bus voltage drops by V_cell
+      step. Tests bus-undervoltage threshold (G.3).
+  - id: G.3
+    name: bus_undervoltage
+    display_name: انخِفاض جُهد الـ bus
+    category: G
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.8.2
+    target_phase: 8
+    description: |
+      Bus voltage drops below the brown-out threshold of an MCU
+      peripheral. Tests graceful degradation paths.
+  - id: G.4
+    name: power_surge
+    display_name: ارتِفاع جُهد مَفاجِئ
+    category: G
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.8.3
+    target_phase: 8
+    description: |
+      Bus voltage transient above the absolute-max rating of an MCU pin.
+      Tests fault-tree damage propagation.
+
+  # ─── Category H — FCS (5 types, all pending Phase 9) ────────────
+  - id: H.1
+    name: watchdog_timeout
+    display_name: timeout الـ watchdog
+    category: H
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.9.1
+    target_phase: 9
+    description: |
+      Force the IWDG to expire — simulates a frozen-CPU recovery via
+      hardware watchdog. Tests `safe_state_escalator.cpp` (Phase 12).
+  - id: H.2
+    name: math_nan_injection
+    display_name: حَقن NaN
+    category: H
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.9.2
+    target_phase: 9
+    description: |
+      Inject NaN at a specified math operation (e.g. EKF gain matrix).
+      Tests Rule #12 NaN-safe comparisons + Joseph-form covariance
+      rebuild.
+  - id: H.3
+    name: stack_overflow
+    display_name: stack overflow
+    category: H
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.9.3
+    target_phase: 9
+    description: |
+      Recurse N deep on a chosen task. Tests RTOS task isolation +
+      stack canaries.
+  - id: H.4
+    name: wcet_violation
+    display_name: انتِهاك WCET
+    category: H
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.9.4
+    target_phase: 9
+    description: |
+      Inject artificial work into a tick that pushes its execution time
+      past the deadline. Tests scheduler + Rule #26 real-time bound.
+  # H.5 memory_ecc_error REMOVED permanently per operator decision
+  # (2026-06-19) — category H now has 4 types (H.1-H.4). The host
+  # simulator's flat-memory model cannot meaningfully model STM32H7
+  # hardware ECC, and the operator declined the embedded-twin replay
+  # path; it is no longer a planned fault.
+
+  # ─── Category I — Environment (4 types, all pending Phase 10) ───
+  - id: I.1
+    name: wind_gust_at_max_q
+    display_name: هَبَّة رِياح عِندَ max-Q
+    category: I
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.10.1
+    target_phase: 10
+    description: |
+      Sudden N m/s wind step at the predicted max-Q point. Worst-case
+      structural + control load combination. Distinguished from
+      category O wind dispersions which are continuous + sampled.
+  - id: I.2
+    name: atmospheric_thermal_layer
+    display_name: طَبَقَة حَراريَّة جَوّيَّة
+    category: I
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.10.2
+    target_phase: 10
+    description: |
+      Sudden density step at a chosen altitude (simulates a sharp
+      inversion layer). Tests altitude EKF + max-Q margin.
+  - id: I.3
+    name: emi_interference
+    display_name: تَشويش كَهرومَغناطيسيّ
+    category: I
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.10.3
+    target_phase: 10
+    description: |
+      Broadband EMI noise floor on the comms + sensor lines. Tests
+      shielding effectiveness predictions.
+  - id: I.4
+    name: solar_flare_event
+    display_name: حَدَث توهُّج شَمسيّ
+    category: I
+    kind: fault
+    sub_kind: injected
+    target_session: J-FAULT.10.4
+    target_phase: 10
+    description: |
+      Elevated single-event-upset rate during a solar storm window.
+      Combination of F.4 (GPS) + F.5 (GPS) + H.5 (ECC) + I.3 (EMI).
+
+  # ─── Category J — Software — REMOVED 2026-06-07 (v1.22 → v1.23) ─
+  # Phase 11 (J.1-J.4) removed from the plan by explicit user request.
+  # The 4 sub-faults were scope-misclassified duplications:
+  #   * J.1 ekf_divergence       — covered by Rule #12 adversarial
+  #     fixtures (test_<ekf,ukf,ckf>*_adversarial.cpp inject
+  #     NaN/Inf/zero/subnormal/negative-sigma + verify R-floor +
+  #     LDLT-before-gate + Joseph form). If the EKF diverges on bad
+  #     input, that's a bug fixed via Rule #15, not a fault to inject.
+  #   * J.2 controller_saturation — normal operational state, not a
+  #     fault. Anti-windup mechanism lives in
+  #     core_cpp/include/jihad/gnc/anti_windup.hpp; Rule #17
+  #     acceptance metrics (max_g_load + actuator_saturation_pct)
+  #     monitor it.
+  #   * J.3 mode_transition_failure — guarded by Rule #41
+  #     QUANTITY_HANDOFF.yaml; any discontinuity is a blocker. State-
+  #     machine bugs are fixed (Rule #15), not injected.
+  #   * J.4 algorithm_fallback    — Phase 12 FDIR scope
+  #     (fault_response_registry.cpp + safe_state_escalator.cpp).
+  #     The fallback chain IS the FDIR response, not an injectable
+  #     fault.
+  #
+  # Root cause: the master plan v1.0 conflated external perturbations
+  # (sensor/actuator/engine/separation/comms/power/FCS/environment =
+  # the physical world forcing bad input — legitimate fault injection)
+  # with internal algorithm misbehaviour (fixed as bugs via Rule #15,
+  # not injected as faults).
+  #
+  # Same precedent: Phase 6 (flexible body) was removed in v1.15 →
+  # v1.16 (2026-05-21) for the same reason. 24h of effort returns to
+  # Phase 12 FDIR (which covers J.4 implicitly) or wider-sweep
+  # callsite wiring for Phases 7-10.
+
+  # ─── Category K — Aero Dispersions (12 types, all Phase 16) ─────
+  - id: K.1
+    name: cn_alpha_dispersion
+    display_name: تَشَتُّت CN_alpha
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.1
+    target_phase: 16
+    description: |
+      Normal-force coefficient vs angle-of-attack slope dispersion.
+    units:
+      symbol: CN_α
+      nominal_range_pct: 20
+  - id: K.2
+    name: ca_drag_dispersion
+    display_name: تَشَتُّت CA / Cd
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.2
+    target_phase: 16
+    description: |
+      Axial force / drag coefficient dispersion. ±15% on the CD costs
+      ~200m on a 10km range.
+    units:
+      symbol: CA, Cd
+      nominal_range_pct: 15
+  - id: K.3
+    name: cy_beta_dispersion
+    display_name: تَشَتُّت CY_beta
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.3
+    target_phase: 16
+    description: |
+      Side-force coefficient vs sideslip slope dispersion.
+    units:
+      symbol: CY_β
+      nominal_range_pct: 25
+  - id: K.4
+    name: cl_p_dispersion
+    display_name: تَشَتُّت Cl_p (roll damping)
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.4
+    target_phase: 16
+    description: |
+      Roll damping derivative dispersion. Affects roll-rate steady
+      state under fin asymmetry.
+    units:
+      symbol: Cl_p
+      nominal_range_pct: 30
+  - id: K.5
+    name: cm_q_dispersion
+    display_name: تَشَتُّت Cm_q (pitch damping)
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.5
+    target_phase: 16
+    description: |
+      Pitch damping derivative dispersion. ±25% directly impacts
+      short-period mode damping ratio.
+    units:
+      symbol: Cm_q
+      nominal_range_pct: 25
+  - id: K.6
+    name: cn_r_dispersion
+    display_name: تَشَتُّت Cn_r (yaw damping)
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.6
+    target_phase: 16
+    description: |
+      Yaw damping derivative dispersion. ±25% Cn_r ≈ Dutch-roll
+      stability boundary.
+    units:
+      symbol: Cn_r
+      nominal_range_pct: 25
+  - id: K.7
+    name: cp_shift_dispersion
+    display_name: انزِياح CP
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.7
+    target_phase: 16
+    description: |
+      Centre-of-pressure longitudinal location dispersion.
+    units:
+      symbol: ΔX_cp
+      nominal_range_cm: 2.0  # ±2-5 cm range
+  - id: K.8
+    name: cn_delta_dispersion
+    display_name: تَشَتُّت CN_delta (fin effectiveness)
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.8
+    target_phase: 16
+    description: |
+      Fin effectiveness (control derivative) dispersion. Hits Rule #17
+      gain margin directly.
+    units:
+      symbol: CN_δ
+      nominal_range_pct: 15
+  - id: K.9
+    name: magnus_dispersion
+    display_name: تَشَتُّت Magnus
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.9
+    target_phase: 16
+    description: |
+      Magnus-effect coefficient dispersion for spinning rounds.
+    units:
+      symbol: C_Magnus
+      nominal_range_pct: 30
+  - id: K.10
+    name: base_drag_dispersion
+    display_name: تَشَتُّت base drag
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.10
+    target_phase: 16
+    description: |
+      Base-region drag coefficient dispersion (heavily Mach-dependent).
+    units:
+      symbol: Cd_base
+      nominal_range_pct: 20
+  - id: K.11
+    name: compressibility_dispersion
+    display_name: تَصحيح الـ compressibility
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.11
+    target_phase: 16
+    description: |
+      High-Mach Prandtl-Glauert / similar correction factor dispersion.
+    units:
+      symbol: β_PG
+      nominal_range_pct: 10
+  - id: K.12
+    name: extrapolation_warning
+    display_name: تَحذير الـ extrapolation
+    category: K
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.16.12
+    target_phase: 16
+    description: |
+      Out-of-table Mach/alpha extrapolation flag + a wide ±50%
+      dispersion to penalise scenarios that fly off-grid.
+    units:
+      symbol: extrapolation
+      nominal_range_pct: 50
+
+  # ─── Category L — Mass / Inertia (8 types, Phase 17) ────────────
+  - id: L.1
+    name: dry_mass_dispersion
+    display_name: تَشَتُّت الكُتلَة الجافَّة
+    category: L
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.1
+    target_phase: 17
+    description: |
+      Vehicle dry mass dispersion (manufacturing + finishing tolerance).
+    units:
+      symbol: m_dry
+      nominal_range_pct: 3  # ±2-3%
+  - id: L.2
+    name: propellant_mass_dispersion
+    display_name: تَشَتُّت كُتلَة الوَقود
+    category: L
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.2
+    target_phase: 17
+    description: |
+      Propellant loaded mass dispersion (fill tolerance).
+    units:
+      symbol: m_prop
+      nominal_range_pct: 1
+  - id: L.3
+    name: cg_longitudinal_dispersion
+    display_name: تَشَتُّت CG الطوليّ
+    category: L
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.3
+    target_phase: 17
+    description: |
+      Longitudinal centre-of-gravity dispersion.
+    units:
+      symbol: X_cg
+      nominal_range_cm: 2  # ±1-3 cm
+  - id: L.4
+    name: cg_lateral_dispersion
+    display_name: تَشَتُّت CG الجانِبيّ (asymmetric)
+    category: L
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.4
+    target_phase: 17
+    description: |
+      Lateral CG offset — even ±5 mm consumes ~20% of TVC authority
+      in a trim cycle. P0 priority per master plan §6.
+    units:
+      symbol: Y_cg, Z_cg
+      nominal_range_mm: 5
+  - id: L.5
+    name: principal_inertia_dispersion
+    display_name: تَشَتُّت Ixx/Iyy/Izz
+    category: L
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.5
+    target_phase: 17
+    description: |
+      Principal moments of inertia dispersion.
+    units:
+      symbol: I_xx, I_yy, I_zz
+      nominal_range_pct: 10
+  - id: L.6
+    name: inertia_cross_products_dispersion
+    display_name: تَشَتُّت cross-products
+    category: L
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.6
+    target_phase: 17
+    description: |
+      Inertia tensor cross-products (Ixy, Ixz, Iyz) dispersion. Couples
+      rotation axes that should be decoupled.
+    units:
+      symbol: I_xy, I_xz, I_yz
+      nominal_range_kgm2: 5
+  - id: L.7
+    name: stage_mass_distribution_dispersion
+    display_name: تَشَتُّت تَوزيع الكُتلَة بَين المَراحِل
+    category: L
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.7
+    target_phase: 17
+    description: |
+      How loaded mass is split between stages (multi-stage only) —
+      shifts CG along the body.
+    units:
+      symbol: m_stage_i
+      nominal_range_pct: 2
+  - id: L.8
+    name: burn_rate_dispersion
+    display_name: تَشَتُّت مُعَدَّل الاحتِراق
+    category: L
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.8
+    target_phase: 17
+    description: |
+      Mass-flow rate dispersion (couples to thrust profile + burn time).
+    units:
+      symbol: dm/dt
+      nominal_range_pct: 5
+
+  # ─── Category M — Initial Conditions (7 types, Phase 17) ────────
+  - id: M.1
+    name: launch_elevation_bias
+    display_name: انحِياز زاوية الإطلاق العَموديَّة
+    category: M
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.9
+    target_phase: 17
+    description: |
+      Elevation pointing bias of the launcher. ±0.5° on a 100 km range
+      equals ±2 km on the impact point.
+    units:
+      symbol: θ_elev
+      nominal_range_deg: 0.5
+  - id: M.2
+    name: launch_azimuth_bias
+    display_name: انحِياز زاوية الانحِراف الجانِبيّ
+    category: M
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.10
+    target_phase: 17
+    description: |
+      Azimuth pointing bias of the launcher. ±1° = ±1.7 km cross-range
+      on a 100 km shot.
+    units:
+      symbol: ψ_azim
+      nominal_range_deg: 1
+  - id: M.3
+    name: launch_position_dispersion
+    display_name: تَشَتُّت مَوقِع الإطلاق
+    category: M
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.11
+    target_phase: 17
+    description: |
+      Launcher position uncertainty (lat/lon).
+    units:
+      symbol: lat, lon
+      nominal_range_m: 10
+  - id: M.4
+    name: initial_velocity_magnitude_dispersion
+    display_name: تَشَتُّت السُرعَة الابتِدائيَّة
+    category: M
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.12
+    target_phase: 17
+    description: |
+      Air-launch carrier velocity dispersion at release.
+    units:
+      symbol: "|V_0|"
+      nominal_range_mps: 1
+  - id: M.5
+    name: initial_velocity_direction_dispersion
+    display_name: تَشَتُّت اتِّجاه السُرعَة الابتِدائيَّة
+    category: M
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.13
+    target_phase: 17
+    description: |
+      Air-launch carrier velocity-vector direction dispersion.
+    units:
+      symbol: ∠V_0
+      nominal_range_deg: 0.2
+  - id: M.6
+    name: initial_attitude_dispersion
+    display_name: تَشَتُّت الـ attitude الابتِدائيَّة (rail tip-off)
+    category: M
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.14
+    target_phase: 17
+    description: |
+      Attitude at rail departure (tip-off effect from the last fin
+      contact with the launch rail).
+    units:
+      symbol: q_0
+      nominal_range_deg: 1
+  - id: M.7
+    name: initial_angular_rate_dispersion
+    display_name: تَشَتُّت المُعَدَّل الزاويّ الابتِدائيّ
+    category: M
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.15
+    target_phase: 17
+    description: |
+      Body rate at rail departure.
+    units:
+      symbol: ω_0
+      nominal_range_dps: 2
+
+  # ─── Category N — Thrust Vector (6 types, Phase 17) ─────────────
+  - id: N.1
+    name: thrust_misalignment_dispersion
+    display_name: تَشَتُّت اختِلال اتِّجاه الدَفع
+    category: N
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.16
+    target_phase: 17
+    description: |
+      Off-axis angle between thrust line + body longitudinal axis.
+      P0 priority — #1 cause of boost-phase loss-of-control. 0.3° on a
+      10 kN motor = 52 N constant side load.
+    units:
+      symbol: θ_misalign
+      nominal_range_deg: 0.3  # ±0.1-0.3°
+  - id: N.2
+    name: tvc_null_offset_dispersion
+    display_name: تَشَتُّت TVC null offset
+    category: N
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.17
+    target_phase: 17
+    description: |
+      Mechanical zero of the TVC actuator vs the commanded zero.
+    units:
+      symbol: δ_null
+      nominal_range_deg: 0.2
+  - id: N.3
+    name: thrust_magnitude_dispersion
+    display_name: تَشَتُّت مِقدار الدَفع
+    category: N
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.18
+    target_phase: 17
+    description: |
+      Total thrust magnitude dispersion (motor lot variation).
+    units:
+      symbol: "|T|"
+      nominal_range_pct: 2
+  - id: N.4
+    name: isp_dispersion
+    display_name: تَشَتُّت Isp
+    category: N
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.19
+    target_phase: 17
+    description: |
+      Specific impulse dispersion (couples to delivered ΔV).
+    units:
+      symbol: Isp
+      nominal_range_pct: 1
+  - id: N.5
+    name: burn_duration_dispersion
+    display_name: تَشَتُّت مُدَّة الاحتِراق
+    category: N
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.20
+    target_phase: 17
+    description: |
+      Total burn time dispersion.
+    units:
+      symbol: t_burn
+      nominal_range_pct: 2
+  - id: N.6
+    name: burn_transient_shape_dispersion
+    display_name: تَشَتُّت شَكل الـ transient
+    category: N
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.17.21
+    target_phase: 17
+    description: |
+      Ignition + tail-off transient shape dispersion (rise rate + decay
+      rate around the steady-state plateau).
+    units:
+      symbol: T(t)/T_ss
+      nominal_range_pct: 5
+
+  # ─── Category O — Atmospheric Dispersions (6 types, Phase 18) ───
+  - id: O.1
+    name: density_profile_dispersion
+    display_name: تَشَتُّت كَثافَة الجَوّ
+    category: O
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.18.1
+    target_phase: 18
+    description: |
+      Per-altitude-band density dispersion vs ISA. Different from I.2
+      which is a sudden discrete layer.
+    units:
+      symbol: ρ(h)
+      nominal_range_pct: 10  # ±5-15%
+  - id: O.2
+    name: wind_profile_dispersion
+    display_name: تَشَتُّت ملف الرِياح
+    category: O
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.18.2
+    target_phase: 18
+    description: |
+      Per-altitude-band wind vector dispersion. Distinguished from
+      I.1 which is a discrete gust at max-Q.
+    units:
+      symbol: V_wind(h), ∠V_wind(h)
+      nominal_range_pct: 30  # magnitude; ±20° direction
+  - id: O.3
+    name: wind_shear_dispersion
+    display_name: تَشَتُّت تَدَرُّج الرِياح
+    category: O
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.18.3
+    target_phase: 18
+    description: |
+      Vertical gradient of wind vector dispersion.
+    units:
+      symbol: dV_wind/dh
+      nominal_range_pct: 50
+  - id: O.4
+    name: temperature_profile_dispersion
+    display_name: تَشَتُّت دَرَجَة الحَرارَة
+    category: O
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.18.4
+    target_phase: 18
+    description: |
+      Per-altitude-band temperature dispersion vs ISA.
+    units:
+      symbol: T(h)
+      nominal_range_kelvin: 10
+  - id: O.5
+    name: pressure_profile_dispersion
+    display_name: تَشَتُّت الضَغط الجَوّيّ
+    category: O
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.18.5
+    target_phase: 18
+    description: |
+      Per-altitude-band pressure dispersion vs ISA.
+    units:
+      symbol: p(h)
+      nominal_range_pct: 3
+  - id: O.6
+    name: speed_of_sound_dispersion
+    display_name: تَشَتُّت سُرعَة الصَوت
+    category: O
+    kind: dispersion
+    sub_kind: sampled
+    target_session: J-FAULT.18.6
+    target_phase: 18
+    description: |
+      Per-altitude-band speed-of-sound dispersion (derived from O.4
+      via a_s = sqrt(γ·R·T)).
+    units:
+      symbol: a_s(h)
+      nominal_range_pct: 2
+
+# ─── End of 95 entries ──────────────────────────────────────────────
+#
+# Integrity check (matches §2.1 of FAULT_INJECTION_MASTER_PLAN.md v1.2):
+#   A=8 + B=7 + C=7 + D=7 + E=4 + F=6 + G=4 + H=5 + I=4 + J=4
+#     + K=12 + L=8 + M=7 + N=6 + O=6 = 95 ✓
+#
+# Kind breakdown:
+#   fault       = 56 (categories A-J: 8+7+7+7+4+6+4+5+4+4)
+#     injected  = 49 (everything in A-J except E.1-E.4 + C.6 + D.1-D.3)
+#     physics   = 11 (B.5 fin loss + C.6 pogo + D.1-D.3 + E.1-E.4 + D.6/D.7
+#                     pending re-classify pending Phase 6)
+#   dispersion  = 39 (categories K-O: 12+8+7+6+6)
+#
+# Implementation status lives in FAULT_INJECTION_INVENTORY.yaml.

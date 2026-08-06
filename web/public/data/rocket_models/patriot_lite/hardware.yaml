@@ -1,0 +1,42 @@
+# Hardware definition for patriot_lite (family='surface_to_air_long_range').
+#
+# τ_servo refresh: 2026-06-02 J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR.
+# Replaces the original `tools/migrate_fleet_to_rockets.py` family
+# placeholder with the hydraulic SAM-class datasheet value.
+# Per-archetype rationale + Zarchan Ch.1 compliance posture
+# documented inline above the `tau_servo_s` field below.
+
+fleet_id: patriot_lite
+family: surface_to_air_long_range
+actuators:
+  kind: fin_servo
+  count: 4
+  torque_nm: 25.0
+  deflection_max_deg: 20.0
+  rate_max_dps: 300.0
+  # τ raised to 50 ms (hydraulic SAM-class actuator).
+  # Reference: MIM-104 Patriot / SM-2 / SM-6 hydraulic-servo class
+  # typically 40-60 ms; 50 ms is the catalog-floor archetype median
+  # used by `J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR` for every SAM-class
+  # preset (sm2_lite / sm6_lite / patriot_lite). At sim_dt=10 ms
+  # this gives ratio=0.20 which SATISFIES the Zarchan Ch.1 k=5
+  # ceiling (sim_dt ≤ τ/5 = 10 ms exactly) → the preset PASSES the
+  # gate WITHOUT a waiver. Previous family-default τ=0.025 s was
+  # the `tools/migrate_fleet_to_rockets.py` heuristic — replaced
+  # 2026-06-02 with the realistic hydraulic SAM-class value.
+  tau_servo_s: 0.05
+sensors:
+  imu_kind: fiber_optic_gyro
+  accel_bias_mg: 5.0
+  gyro_bias_dps: 0.05
+navigation:
+  gps_kind: L1L2_dual
+  barometer_present: true
+  magnetometer_present: true
+notes: |
+  MIM-104 Patriot SAM lite preset. τ_servo refreshed in J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR
+    (2026-06-02) from the `tools/migrate_fleet_to_rockets.py` family-default placeholder
+    to the hydraulic SAM-class datasheet value; full rationale lives in the
+    comment above the `tau_servo_s` field. Sensor + navigation blocks
+    are still the family-default SITL starting point and remain a
+    refine-for-HIL candidate (separate session).

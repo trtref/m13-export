@@ -1,0 +1,12 @@
+schema_version: 1
+id: battery-li-ion-6s-3500
+category: battery
+name: Li-Ion 6S 3500mAh
+manufacturer: Generic
+mass_g: 410
+dimensions_mm: [130, 45, 42]
+stats:
+  voltage_v: 22.2
+  capacity_mAh: 3500
+  c_rate: 10
+notes: "Hand-curated non-driver power option for wizard mass and power planning."

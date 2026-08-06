@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Box-Constrained QP Solver (ADMM splitting).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: box_qp
+display_name: "Box-Constrained QP Solver (ADMM splitting)"
+kind: math
+category: flight_optional
+
+sources:
+  - core_cpp/src/math/box_qp.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense]
+
+tick_time_us_estimate: 100
+
+requirements:
+  - SR-MAT-QP-001
+  - SR-MAT-QP-002
+  - SR-MAT-QP-003
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  ADMM-splitting box-constrained QP solver. Used by LMPC and MHE as the inner optimization kernel. Iterative — exceeds mcu tick budget.

@@ -1,0 +1,281 @@
+{
+  "schema": "jih-m13-raj-reference-gnc-root-cause-evidence.v1",
+  "captured_at": "2026-07-30T22:28:52-04:00",
+  "scope": {
+    "rocket_id": "rocket_canard_warhead_raj",
+    "case_id": "raj_v4_bl5t1",
+    "generated_reference_sha256": "ea36cfcfcc197f592cf185903c0a78fc17ac557d80b41aabaad8706297869e60",
+    "question": "Does the generated pitch table causally shape the reference path that is later handed to fused-reserve GNC?"
+  },
+  "root_cause_chain": [
+    {
+      "source": "py_glue/m13_py/server/reference_trajectory.py",
+      "lines": "4940-4966, 5034-5051",
+      "observation": "_solve_generated_reference passes every candidate table and the final table to _design_run_request with direct_open_physics=True."
+    },
+    {
+      "source": "py_glue/m13_py/server/reference_trajectory.py",
+      "lines": "3515-3536",
+      "observation": "direct_open_physics removes guidance_program, navigation_backend, control_backend, and allocation_backend."
+    },
+    {
+      "source": "py_glue/m13_py/server/app.py",
+      "lines": "3726-3733, 4071-4077, 4835-4839",
+      "observation": "guidance_params alone does not make GNC explicit. With every backend absent, gnc_specified is false and the executor calls sim.run(), so no ClosedLoopRunner or pitch-program consumer exists."
+    }
+  ],
+  "table_influence_ab": [
+    {
+      "execution_mode": "current_direct_open",
+      "schedule_first_a_deg": 54.55,
+      "schedule_first_b_deg": 74.55,
+      "schedule_delta_deg": 20.0,
+      "history_rows_a": 375,
+      "history_rows_b": 375,
+      "gnc_trace_rows_a": 0,
+      "gnc_trace_rows_b": 0,
+      "max_abs_position_delta_m": 0.0,
+      "max_abs_velocity_delta_m_s": 0.0,
+      "max_abs_quaternion_delta": 0.0
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "schedule_first_a_deg": 54.55,
+      "schedule_first_b_deg": 74.55,
+      "schedule_delta_deg": 20.0,
+      "history_rows_a": 375,
+      "history_rows_b": 375,
+      "gnc_trace_rows_a": 375,
+      "gnc_trace_rows_b": 375,
+      "max_abs_position_delta_m": 9106.139344684547,
+      "max_abs_velocity_delta_m_s": 643.7870719587268,
+      "max_abs_quaternion_delta": 0.1341344491890863
+    }
+  ],
+  "burnout_attitude_check": [
+    {
+      "execution_mode": "current_direct_open",
+      "burnout_time_s": 23.61000000000089,
+      "table_pitch_at_burnout_deg": 36.29073333333319,
+      "reference_body_pitch_at_burnout_deg": 47.40536745917651,
+      "body_minus_table_deg": 11.11463412584332
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "burnout_time_s": 23.61000000000089,
+      "table_pitch_at_burnout_deg": 36.29073333333319,
+      "reference_body_pitch_at_burnout_deg": 36.29236666666652,
+      "body_minus_table_deg": 0.001633333333330711
+    }
+  ],
+  "terminal_replay_checks": [
+    {
+      "execution_mode": "current_direct_open",
+      "pitch_offset_deg": 0.0,
+      "first_pitch_deg": 54.55,
+      "downrange_error_m": -99.04585107928142,
+      "crossrange_error_m": -0.7932428433221381,
+      "miss_m": 99.04902750773313,
+      "terminal_time_s": 415.02627043758326,
+      "gnc_trace_rows": 0
+    },
+    {
+      "execution_mode": "current_direct_open",
+      "pitch_offset_deg": 20.0,
+      "first_pitch_deg": 74.55,
+      "downrange_error_m": -99.04585107928142,
+      "crossrange_error_m": -0.7932428433221381,
+      "miss_m": 99.04902750773313,
+      "terminal_time_s": 415.02627043758326,
+      "gnc_trace_rows": 0
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": -5.0,
+      "first_pitch_deg": 49.55,
+      "downrange_error_m": -146766.73851079703,
+      "crossrange_error_m": -308.46673745498896,
+      "miss_m": 146767.0626701536,
+      "terminal_time_s": 292.57907241489,
+      "gnc_trace_rows": 293
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": -2.0,
+      "first_pitch_deg": 52.55,
+      "downrange_error_m": -99257.98391645332,
+      "crossrange_error_m": -112.62006341062701,
+      "miss_m": 99258.04780690373,
+      "terminal_time_s": 317.4648164950453,
+      "gnc_trace_rows": 318
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 0.0,
+      "first_pitch_deg": 54.55,
+      "downrange_error_m": -72619.01743513386,
+      "crossrange_error_m": -8.081647655042723,
+      "miss_m": 72619.01788483032,
+      "terminal_time_s": 333.571553037296,
+      "gnc_trace_rows": 334
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 2.0,
+      "first_pitch_deg": 56.55,
+      "downrange_error_m": -50077.915575773164,
+      "crossrange_error_m": 74.73760202946026,
+      "miss_m": 50077.97134592636,
+      "terminal_time_s": 349.2647815590474,
+      "gnc_trace_rows": 350
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 5.0,
+      "first_pitch_deg": 59.55,
+      "downrange_error_m": -23998.56896352349,
+      "crossrange_error_m": 156.32350454580452,
+      "miss_m": 23999.078093440723,
+      "terminal_time_s": 371.99619796751847,
+      "gnc_trace_rows": 372
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 7.5,
+      "first_pitch_deg": 62.05,
+      "downrange_error_m": -9333.967140386929,
+      "crossrange_error_m": 182.9506182496391,
+      "miss_m": 9335.759931925246,
+      "terminal_time_s": 390.1647898227369,
+      "gnc_trace_rows": 390
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 8.0,
+      "first_pitch_deg": 62.55,
+      "downrange_error_m": -7168.094927518861,
+      "crossrange_error_m": 183.52130700876646,
+      "miss_m": 7170.443846795527,
+      "terminal_time_s": 393.71061661020735,
+      "gnc_trace_rows": 394
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 8.5,
+      "first_pitch_deg": 63.05,
+      "downrange_error_m": -5255.451585805509,
+      "crossrange_error_m": 182.4558031462508,
+      "miss_m": 5258.617830841807,
+      "terminal_time_s": 397.226329493132,
+      "gnc_trace_rows": 397
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 10.0,
+      "first_pitch_deg": 64.55,
+      "downrange_error_m": -1040.3906177355675,
+      "crossrange_error_m": 169.15192065892836,
+      "miss_m": 1054.0517111293925,
+      "terminal_time_s": 407.5837225515131,
+      "gnc_trace_rows": 408
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 10.5908,
+      "first_pitch_deg": 65.1408,
+      "downrange_error_m": -2.524564545485191,
+      "crossrange_error_m": 159.6319246260626,
+      "miss_m": 159.6518862587137,
+      "terminal_time_s": 411.58323185211714,
+      "gnc_trace_rows": 412
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 10.65,
+      "first_pitch_deg": 65.2,
+      "downrange_error_m": 82.34154721710365,
+      "crossrange_error_m": 158.54188502169856,
+      "miss_m": 178.64954437204702,
+      "terminal_time_s": 411.981141391504,
+      "gnc_trace_rows": 412
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 10.98,
+      "first_pitch_deg": 65.53,
+      "downrange_error_m": 491.78353427455295,
+      "crossrange_error_m": 152.00423738064072,
+      "miss_m": 514.7390919341959,
+      "terminal_time_s": 414.192755252057,
+      "gnc_trace_rows": 415
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 12.0,
+      "first_pitch_deg": 66.55,
+      "downrange_error_m": 1078.9849988691276,
+      "crossrange_error_m": 126.77750669266014,
+      "miss_m": 1086.4074576271182,
+      "terminal_time_s": 420.9370741498863,
+      "gnc_trace_rows": 421
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 15.0,
+      "first_pitch_deg": 69.55,
+      "downrange_error_m": -3023.6911742661614,
+      "crossrange_error_m": 6.0165373020576105,
+      "miss_m": 3023.697160109819,
+      "terminal_time_s": 439.94302293996253,
+      "gnc_trace_rows": 440
+    },
+    {
+      "execution_mode": "explicit_pitch_program_same_design_oracle",
+      "pitch_offset_deg": 20.0,
+      "first_pitch_deg": 74.55,
+      "downrange_error_m": -28243.436070154537,
+      "crossrange_error_m": -372.7851161588045,
+      "miss_m": 28245.896158410975,
+      "terminal_time_s": 468.6267561518808,
+      "gnc_trace_rows": 469
+    }
+  ],
+  "full_run_comparison": {
+    "old_source_reconstructed_baseline_miss_m": 21.0236,
+    "modern_same_input_shell_miss_m": 35375.3777,
+    "modern_terrain_safe_catalog_miss_m": 32581.85144682744,
+    "modern_max_fin_deflection_deg": 19.923612719218298,
+    "modern_frg_phases": [1, 2, 3, 4, 5, 6],
+    "interpretation": "The modern control path is active. The zero-gain/neutral-fin explanation does not describe the current build."
+  },
+  "secondary_contract_findings": [
+    {
+      "status": "confirmed_current",
+      "finding": "Before the first table knot, both the frontend and backend populate the FRG hold from reference_inputs.engagement.teta0_deg rather than from the realized initial body attitude of reference_path.",
+      "sources": [
+        "web/src/composers/missionGuidanceReference.ts:153-158",
+        "py_glue/m13_py/server/reference_trajectory.py:1538-1546",
+        "core_cpp/src/gnc_fused/fused_guidance_boost.cpp:139-142"
+      ]
+    },
+    {
+      "status": "confirmed_current",
+      "finding": "missionDraftToReferenceInput does not include launchSetup.elevation_deg, while the ordinary run request does. A launch-angle edit can therefore change runtime initial attitude without changing the mission reference solve input/hash.",
+      "sources": [
+        "web/src/api/mission.ts:277-291",
+        "web/src/composers/buildSharedRunContext.ts:260-268"
+      ]
+    },
+    {
+      "status": "not_current",
+      "finding": "FRG gains are empty and fins remain neutral.",
+      "evidence": "The current Raj catalog contains populated control-profile/gain-schedule channels, and the current full run reached 19.9236 deg actual fin deflection across FRG phases 1-6."
+    }
+  ],
+  "claim_limits": [
+    "The +10.5908 deg table offset is a diagnostic counterfactual, not a committed generator result or a recommended hardcoded value.",
+    "The counterfactual solves the scalar downrange residual only; it leaves about 159.6 m crossrange error because the launch-aiming loop was not rerun around the corrected table consumer.",
+    "No corrected signed reference artifact was adopted into the full FRG run in this diagnosis, so the test establishes the generator root cause but does not claim complete end-to-end parity after repair.",
+    "The old-system executable evidence is a hermetic source reconstruction, not a cryptographically identified historical binary."
+  ]
+}

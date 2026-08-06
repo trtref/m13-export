@@ -1,0 +1,780 @@
+# JIHAD — Rule Scope Coverage Registry (Rule #61)
+#
+# Authority: AGENTS.md §1 Rule #61 — Universal Scope Discipline.
+#
+# Every rule founded for a generic surface category (workflow gate,
+# KPI display, wire helper, label semantic, etc.) MUST register its
+# coverage here. Founding-instance-only enforcement is a false sense
+# of security — the rule must reach all similar surfaces.
+#
+# Founded 2026-06-04 (J-R7.RULE-SYSTEM-PHASE1).
+#
+# Schema (per entry):
+#   rule_number          int — AGENTS.md Rule
+#   surface_type         str — what generic category (e.g. ApprovalGate)
+#   detector_pattern     str — shell command counting total surfaces
+#   required_pattern     str — shell command counting wired surfaces
+#   total_surfaces       int — current count (auto-verified by CI)
+#   wired_surfaces       int — current count (auto-verified by CI)
+#   pending_surfaces     list[str] — files awaiting wiring
+#   flip_to_full_coverage_by ISO date — deadline for 100% coverage
+#   tracking_session     str — J-... session that drives expansion
+#   priority             enum: critical | high | medium | low
+
+schema_version: 1
+taxonomy:
+  priority:
+    - critical   # Operator-facing sign-off (Rule #50 on burn approval)
+    - high       # Acceptance metrics, KPI truth
+    - medium     # Documentation, hand-mirrored enums
+    - low        # Ergonomic / cosmetic
+  status:
+    - in_progress
+    - blocked
+    - achieved   # 100% coverage
+
+# ─── Structural-meta exemption list (J-PIPELINE.RULE61.BLOCKING 2026-06-05) ───
+#
+# Rules that sit at a higher abstraction level than the rules they
+# compose / audit / govern. The founding-velocity gate MUST exempt
+# these from the "coverage < 50% blocks new rule founding" check,
+# otherwise the gate would block founding the very rules that
+# enforce the rule-system itself (self-deadlock).
+#
+# Adding a rule to this list requires:
+#   1. Explicit `structural_meta: true` claim in the rule's
+#      AGENTS.md body (with rationale: «meta-rule on rules X/Y/Z»)
+#   2. A founding-cascade entry in RULE_SYSTEM_AUDIT.yaml with
+#      `structural_meta: true` field
+#   3. Reviewer signoff (the exemption is dangerous if abused —
+#      a "structural-meta" claim on a non-meta rule defeats the
+#      whole velocity gate)
+#
+# Founded 2026-06-05 (J-PIPELINE.RULE61.BLOCKING).
+structural_meta_rules:
+  - 58   # Rule-System Self-Audit (meta on all rules)
+  - 61   # Universal Scope Discipline (meta on rules with N-surface scope)
+  - 65   # Proactive Audit Cadence (meta on Rule #58 itself)
+  - 87   # Pipeline E2E Chain Integrity (meta on rules #66/#67/#68/#70/#71/#75/#76/#82
+         #                                — composes them into a chain-completeness gate)
+  - 108  # Physical-Truth Single-Source (composes #23/#99/#100/#101 onto the
+         #  physical-model axis — cross-subsystem model-consistency discipline)
+  - 109  # Approximation-Budget Validation (meta on #34/#72 — applies Rule #59
+         #  "test the claim" to declared approximation budgets)
+
+entries:
+  # ── Rule #47 — Atomic capability exposure ──────────────────────────
+  - rule_number: 47
+    surface_type: declared algorithm, enum-value, and capability exposure contracts
+    detector_pattern: "grep -c '^  - id:' docs/system/CAPABILITY_EXPOSURE_CONTRACTS.yaml"
+    required_pattern: "grep -c '    status: enforced' docs/system/CAPABILITY_EXPOSURE_CONTRACTS.yaml"
+    total_surfaces: 1
+    wired_surfaces: 1
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-07-22
+    tracking_session: J-RULE47.ATOMIC-CAPABILITY-EXPOSURE
+    priority: critical
+    status: achieved
+    structural_meta: false
+    notes: |
+      The founding scientific integrator is covered across the complete
+      C++→binding→server→schema→UI→E2E stack. Future capabilities must add a
+      contract in the same change. Operator contracts require all six layers;
+      internal-only contracts require a fail-closed public-token leak guard.
+
+  # ── Rule #116 — Intra-Step Event Boundary Semantics ────────────────
+  - rule_number: 116
+    surface_type: discontinuous dynamics event kinds
+    detector_pattern: "grep -c '^  - id:' docs/system/DYNAMICS_EVENT_SEMANTICS.yaml"
+    required_pattern: "grep -c '    status: enforced' docs/system/DYNAMICS_EVENT_SEMANTICS.yaml"
+    total_surfaces: 5
+    wired_surfaces: 5
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-07-22
+    tracking_session: J-RULE116.EVENT-BOUNDARY-SEMANTICS
+    priority: critical
+    status: achieved
+    structural_meta: false
+    notes: |
+      The closed founding event taxonomy is covered 5/5: launcher transition,
+      ignition, burnout, separation, and guidance mode switch. Each enforced
+      entry binds a real predicate source, evaluation/crossing/equality phase,
+      before/during/after ownership, below/exact/above proofs, and a dense
+      trace contract with at least two samples on each side. New event kinds
+      require a schema bump and migration under Rule #62; new instances of an
+      existing kind require another registry entry in the same change.
+
+  # ── Rule #117 — Catalog Fork Physical Identity ─────────────────────
+  - rule_number: 117
+    surface_type: root rocket catalogs eligible for reference-to-fork execution
+    detector_pattern: "find web/public/data/rocket_models -mindepth 2 -maxdepth 2 -name rocket_properties.yaml | wc -l"
+    required_pattern: "grep -rl '^  enable_high_mach_corrections: \\(true\\|false\\)$' web/public/data/rocket_models/*/rocket_properties.yaml | wc -l"
+    total_surfaces: 37
+    wired_surfaces: 37
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-07-24
+    tracking_session: J-RULE117.CATALOG-FORK-PHYSICAL-IDENTITY
+    priority: critical
+    status: achieved
+    structural_meta: false
+    notes: |
+      Every root catalog explicitly authors the high-Mach policy. The blocking
+      Rule #117 gate additionally discovers every catalog marked complete and
+      compiles its locked reference and fresh fork through production builders,
+      requiring the entire RunRequest dump to be exactly equal with zero
+      exemptions. At founding this runtime set is Qabthah1, agm88_lite,
+      bm21_lite, and dart_lite; discovery expands automatically.
+
+  # ── Rule #112 — Simulation-Oracle Isolation ──────────────────────────
+  - rule_number: 112
+    surface_type: flight-navigation information boundaries
+    detector_pattern: "grep -c '^  - id:' docs/system/ORACLE_ISOLATION_CONTRACTS.yaml"
+    required_pattern: "grep -c 'status: wired' docs/system/ORACLE_ISOLATION_CONTRACTS.yaml"
+    total_surfaces: 9
+    wired_surfaces: 9
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-07-15
+    tracking_session: J-RULE112.ORACLE-ISOLATION
+    priority: critical
+    status: achieved
+    structural_meta: false
+    notes: |
+      Five declared boundary surfaces plus four behavioral proofs are blocking:
+      typed FlightNavInput, flight archive source set, board dispatch, SRS wording,
+      runtime guards, type-level SimSnapshot rejection, physical initialization,
+      latched failure, and downstream stop.
+      The embedded host scheduler's remaining sim_source seam is not hidden: every
+      identifier occurrence is exact-token allow-listed with an owner and removal
+      session, and new occurrences fail Rule #112 immediately.
+
+  # ── Rule #111 — Accepted-Domain Consumption ──────────────────────────
+  # Founding scope is the two asymmetric signed-alpha partitions that
+  # exposed the field-level blind spot: static CM and damping Cnq.
+  - rule_number: 111
+    surface_type: compound-input semantic partitions plus repository-wide converse inventory
+    detector_pattern: "expr $(grep -c 'granularity: partition' docs/system/INPUT_INFLUENCE_REGISTRY.yaml) + 1"
+    required_pattern: "grep -c 'semantic_contract:' docs/system/INPUT_INFLUENCE_REGISTRY.yaml"
+    total_surfaces: 3
+    wired_surfaces: 2
+    pending_surfaces:
+      - repository-wide compound-input converse inventory/scanner (grids, arrays, schedules, phase maps)
+    flip_to_full_coverage_by: 2026-09-15
+    tracking_session: J-RULE111.ACCEPTED-DOMAIN
+    priority: critical
+    status: in_progress
+    structural_meta: false
+    notes: |
+      Founding incident coverage is complete: static signed CN/CM and signed Cnq each
+      have a partition contract, a target must-change query, a disjoint
+      must-not-change isolation query, and a blocking C++ regression test.
+      The third surface is deliberate, visible debt: a converse scanner that
+      discovers compound inputs even when nobody remembered to register them.
+      Until that scanner lands, Rule #111 is blocking for registered
+      partitions but does not claim discovery of unregistered compound inputs
+      or repository-wide achieved status.
+
+  - rule_number: 50
+    surface_type: ApprovalGate validator wiring
+    # J-FIX-AUDIT-2026-06-29 (Finding #11): scope broadened to views +
+    # components (the GNC gate lives in components/gnc/GncReviewCard.vue, not a
+    # views/*/*.vue). Counts files that mount <ApprovalGate AND pass :validator
+    # (the second grep excludes the ApprovalGate.vue prop DEFINITION itself).
+    detector_pattern: 'grep -rl "<ApprovalGate" web/src/views web/src/components --include=*.vue | grep -v __tests__ | wc -l'
+    required_pattern: 'grep -rl "<ApprovalGate" web/src/views web/src/components --include=*.vue | grep -v __tests__ | xargs grep -l ":validator" | wc -l'
+    total_surfaces: 7
+    wired_surfaces: 7
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-09-01
+    tracking_session: J-R7.RULE50-EXPAND
+    priority: critical
+    status: complete
+    notes: |
+      HONESTY CORRECTION (Rule #38) — J-FIX-AUDIT-2026-06-29 (Finding #11).
+      The pre-correction entry claimed 1/8 wired with Page85Cert (burn
+      approval = live missile launch authorization) PENDING. That was STALE:
+      Rule #50 was fully expanded across all workflow gates by the
+      J-R7.RULE50.3..9 series. Live filesystem audit (2026-06-29):
+
+        7 <ApprovalGate> consumer instances, ALL 7 :validator-wired —
+          1. stage1/Page19Review.vue   → validateVehicleSignOff
+          2. stage2/Page210Review.vue  → completionGateValidator
+                                          (composes validateMissionSignOff +
+                                           Rule #82 completion-ratio)
+          3. components/gnc/GncReviewCard.vue → gncCompletionGateValidator
+                                          (composes validateGncSignOff +
+                                           Rule #82) — mounted in
+                                           stage3/GncFlowView.vue (was the
+                                           non-existent "Page37Review.vue")
+          4. stage5/Page55Review.vue   → isVerifyReportSignable
+          5. stage6/HardwareConfiguratorView.vue → validateHardwareSignOff
+          6. stage7/Page75Review.vue   → validateValidateSignOff
+          7. stage8/Page85Cert.vue     → validateBurnSignOff  ← the CRITICAL
+                                          burn gate is content-validated
+                                          (build success + binary hash;
+                                          FlightRelease completeness enforced
+                                          by burn.py::post_upload, Rule #87).
+
+      All validator implementations live in
+      web/src/lib/workflowGateValidator.ts (pure functions, Rule #20) and
+      are mirrored server-side in py_glue/m13_py/server/approvals.py
+      (Rule #14). The AGENTS.md Rule #61 founding-snapshot table (showing
+      "1 (Page45) 12.5%") is the historical founding state, superseded by
+      this live registry.
+
+  - rule_number: 51
+    surface_type: KPI display fed by sign-off / acceptance gate
+    detector_pattern: 'grep -rE "kpis:|metrics:|verdict\\.kpis" web/src/views/stage{4,5,8}/'
+    required_pattern: 'grep -rE "data\\.meta\\.|truth_source" web/src/views/stage{4,5,8}/'
+    total_surfaces: 12   # estimated (Stage 4 + 5 + 8 sign-off KPIs)
+    wired_surfaces: 5    # Stage 4 only
+    pending_surfaces:
+      - web/src/views/stage5/Page55Review.vue  # acceptance verdict KPIs
+      - web/src/views/stage8/Page85Cert.vue    # burn-authorization KPIs
+    flip_to_full_coverage_by: 2026-09-01
+    tracking_session: J-R7.RULE51.EXPAND
+    priority: high
+    status: in_progress
+
+  - rule_number: 52
+    surface_type: C++ enum exposed to TS/Python
+    detector_pattern: 'grep -rE "enum class.*\\{" core_cpp/include/jihad/'
+    required_pattern: 'ls web/src/types/enums/*.generated.ts | wc -l'
+    total_surfaces: 17   # C++ enum classes consumed in TS/Python
+    wired_surfaces: 3    # FlightPhase + SeparationMode + AvailabilityStatus
+    pending_surfaces:
+      - StabilizationMode
+      - AblationMaterial
+      - FinConfig
+      - FinLocation
+      - AeroPreset
+      # ... 9 more
+    flip_to_full_coverage_by: 2026-09-01
+    tracking_session: J-R7.RULE52.EXPAND
+    priority: high
+    status: in_progress
+
+  - rule_number: 55
+    surface_type: Wire-payload helper functions (RunRequest, SimulationScenarioDraft, GncDraft, BurnRequest, VerifyRequest)
+    detector_pattern: 'grep -rE "buildRunRequestPayload|buildMissionPayload|buildGncPayload|buildBurnPayload|buildVerifyPayload" web/src/api/'
+    required_pattern: 'ls tools/tests/test_wire_helper_*.py 2>/dev/null | wc -l'
+    total_surfaces: 5
+    wired_surfaces: 1   # buildRunRequestPayload only
+    pending_surfaces:
+      - buildMissionPayload (mission.ts)
+      - buildGncPayload (gnc.ts)
+      - buildBurnPayload (burn.ts)
+      - buildVerifyPayload (verify.ts)
+    flip_to_full_coverage_by: 2026-09-01
+    tracking_session: J-R7.RULE55.EXPAND
+    priority: high
+    status: in_progress
+
+  - rule_number: 56
+    surface_type: Visual label/badge/pin with semantic conditional
+    detector_pattern: 'grep -rE "<.*Badge|<.*Pin|<.*Indicator" web/src/views/'
+    required_pattern: 'grep -rE "LABEL_SEMANTIC_REGISTRY|labelSemanticRegistry" docs/system/'
+    total_surfaces: 30   # estimated badges/pins/indicators across all stages
+    wired_surfaces: 3    # IMPACT pin + Compare button + Phase indicator
+    pending_surfaces:
+      - "~27 other labels (sweep needed)"
+    flip_to_full_coverage_by: 2026-10-01
+    tracking_session: J-R7.RULE56.SWEEP
+    priority: medium
+    status: in_progress
+
+  - rule_number: 57
+    surface_type: Math helper / projection / statistics in web/src/lib/*.ts
+    detector_pattern: 'ls web/src/lib/*.ts | grep -vE "deepClone|format|date" | wc -l'
+    required_pattern: 'ls web/src/lib/__tests__/*_adversarial.spec.ts | wc -l'
+    total_surfaces: 25   # estimated math/projection/statistics helpers
+    wired_surfaces: 5    # founding sweep
+    pending_surfaces:
+      - "~20 helpers without adversarial test"
+    flip_to_full_coverage_by: 2026-10-01
+    tracking_session: J-R7.RULE57.SWEEP
+    priority: medium
+    status: in_progress
+
+  # ─── Rule #85 — Visual-Physics Identity Coupling ───────────────────────
+  # Founded J-R7.RULE85.INFRA.1 (2026-06-05) — Rule #58 founding cascade
+  # instance #11. The Cinema Live mode catastrophic F-EXPERT-1 audit
+  # discovered that the 3D mesh + the WASM in-browser physics simulator
+  # referenced two different vehicles on the same screen. The rule
+  # founding spec lives in AGENTS.md §Rule #85; this entry tracks
+  # coverage of every UI surface that pairs an in-browser physics
+  # simulator with a 3D vehicle mesh builder.
+  - rule_number: 85
+    surface_type: Vue surfaces pairing in-browser physics with 3D mesh
+    detector_pattern: 'grep -lE "from .@/lib/wasm/useSimLoop." web/src/views web/src/components -r | sort -u | wc -l'
+    required_pattern: 'grep -lE "<VisualPhysicsDecouplingBanner|useSimLoop\\(.*spec" web/src/views web/src/components -r | sort -u | wc -l'
+    total_surfaces: 1   # Page44Cinema.vue today; future surfaces auto-detected by check_visual_physics_identity.py
+    wired_surfaces: 1   # Page44Cinema.vue mounts VisualPhysicsDecouplingBanner (advisory_banner closure)
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-07-15   # CINEMA_LIVE_MODE_PLAN.md Phase 1 (J-CINEMA.1.2) deepens to spec_in_constructor
+    tracking_session: J-R7.RULE85.INFRA.1
+    priority: critical   # operator-facing identity-mismatch leak into Ed25519 signed verdicts
+    status: in_progress  # advisory banner covers F-EXPERT-1 confusion mode; structural fix pending
+    notes: |
+      The advisory banner (this session) is the AGENTS.md §Rule #85
+      §Pattern 3 valid closure for the F-EXPERT-1 catastrophic operator-
+      confusion failure mode — the operator now sees the explicit
+      disclosure before any HUD value lands on screen. The structural
+      fix (extending `useSimLoop` with `spec` + adding a
+      `createSimulatorFromSpec` WASM binding) is scheduled in
+      `CINEMA_LIVE_MODE_PLAN.md` Phase 1.2 (J-CINEMA.1.2, ~20h). When
+      it lands, the `coupling_mechanism` on
+      `VISUAL_PHYSICS_BINDINGS::cinema_live` flips from
+      `advisory_banner` to `spec_in_constructor` and `status` flips
+      from `decoupled` to `coupled` — the banner self-hides because
+      the `active` prop driver flips (the surface is no longer
+      decoupled). The CI gate
+      `tools/check_visual_physics_identity.py` enforces both the
+      contract (every visual-physics surface registered) AND the
+      mechanism (the declared coupling actually present via grep).
+
+      Pattern is structural_meta=false (Rule #85 is a primary rule,
+      not a meta-rule like #58 / #61 / #65 / #87); the founding-
+      velocity gate of Rule #61 does not exempt this entry.
+
+  # ─── Rule #87 — Pipeline E2E Chain Integrity (structural_meta) ──────────
+  # Founded J-PIPELINE.RULE87.1 2026-06-05. Coverage tracks the count of
+  # endpoints that touch flight delivery and must verify the exact
+  # FlightRelease before any side-effect.
+  - rule_number: 87
+    surface_type: Active flight-release / flash side-effect endpoints (DAL ≥ B)
+    detector_pattern: 'grep -lE "verify_flight_release_record|flash_to_board" py_glue/m13_py/server/{burn,cert_pack}.py | wc -l'
+    required_pattern: 'grep -lE "verify_flight_release_record|flash_to_board" py_glue/m13_py/server/{burn,cert_pack}.py | wc -l'
+    total_surfaces: 0
+    wired_surfaces: 0
+    pending_surfaces: []
+    tracking_session: J-PIPELINE.E2E
+    priority: critical    # operator-facing sign-off + DO-178C evidence
+    status: achieved
+    structural_meta: true   # exempted from founding-velocity gate (Rule #61)
+    notes: |
+      Rule #87 is structural-meta — it composes the link-rules
+      (#66/#67/#68/#70/#71/#75/#76/#82) into a chain-completeness
+      gate. The exemption above means founding Rule #87 itself
+      doesn't trigger the founding-velocity check (otherwise the
+      gate would block its own foundational pre-requisite).
+
+      Phase 0B has no release/upload/cert-pack side-effect endpoint: burn and
+      cert-pack expose stable tombstones plus archive reads. Coverage is 0/0,
+      not a fabricated 2/2. A future producer must increase both live counts
+      and verify the replacement FlightRelease before any side effect.
+
+  # ─── Rule #88 — Disclosure Proximity Discipline ─────────────────────
+  # Founded J-EXPERT-D2.RULE88 (2026-06-05). Closes F-EXPERT-D2 by
+  # mounting an inline source-tag chip INSIDE the SimHud KPI grid card
+  # (same visual region as the 8 KPIs it disclaims). The Cinema HUD is
+  # the founding instance; 6 other surfaces are in the wider sweep
+  # (tracked in MOCK_DEBT::disclosure-proximity-wider-sweep-pending).
+  - rule_number: 88
+    surface_type: KPI display surfaces (DAL ≥ B) that need inline source-tag
+    detector_pattern: |
+      surfaces that display run KPIs (Apogee/Speed/MaxQ/MaxG/...) to the
+      operator — Cinema HUD + Review cards + Map readouts + Compare table
+      + Charts annotations + Stage-8 sign-off display + Hardware Twin.
+    required_pattern: |
+      EACH surface mounts an inline source-tag component (chip / badge /
+      label / icon) INSIDE the same visual region as the KPI values it
+      disclaims. The banner above the canvas (Rule #73/#75/#85) is
+      acceptable as supplement but NOT as the only disclosure layer.
+    total_surfaces: 7
+    wired_surfaces: 1   # Cinema HUD (this session)
+    pending_surfaces:
+      - web/src/views/stage4/Page45Review.vue       # KPI cards (verdict.kpis)
+      - web/src/views/stage4/Page42Charts.vue        # Plotly value readouts
+      - web/src/views/stage4/Page43Map.vue           # Cesium pin labels
+      - web/src/views/stage4/Page46Compare.vue       # comparison table KPI cells
+      - web/src/views/stage8/                        # sign-off displays
+      - web/src/views/hardware_twin/                 # live HW twin KPIs
+    flip_to_full_coverage_by: 2026-08-01   # wider sweep ~6 surfaces
+    tracking_session: J-EXPERT-D2.RULE88.WIDER
+    priority: high   # F-EXPERT-D2 catastrophic-class (sign on wrong vehicle's KPIs)
+    status: in_progress
+    structural_meta: false   # subject to Rule #61 founding-velocity gate
+    notes: |
+      The Cinema HUD founding instance ships with:
+        • SimHudSourceBadge.vue (5 variants × 6 contract beats × 30 tests)
+        • SimHud.vue mounts the badge INSIDE the KPI grid card
+        • Page44Cinema computes `hudSource` from (cinemaMode +
+          visualPhysicsDecoupled + sim.runResultIsStale +
+          sim.runVehicleProvenance) — single source of truth
+        • page44_cinema_rule88_source.spec.ts pins the template wiring
+        • 5 amber/emerald/sky variants discriminate the 5 cinemaMode +
+          provenance scenarios; catastrophic variants pulse + carry
+          "NOT" in the label (Rule #13 fail-loud at disclosure level)
+
+      Wider sweep (J-EXPERT-D2.RULE88.WIDER) replicates the pattern on
+      the 6 remaining surfaces. The CI gate
+      `tools/check_disclosure_proximity.py` is deferred until the wider
+      sweep closes ≥ 4 surfaces (otherwise the gate would fail more
+      than it would help; Rule #60 advisory-sunset discipline).
+
+  # ── Rule #89 — Vehicle Identity Continuity Discipline (J-EXPERT-D4.RULE89) ──
+  # Every Vue surface in DAL ≥ B that displays run results MUST mount
+  # <RunVehicleMismatchBanner> AND give `mismatch-vehicle` strict priority
+  # in any SimHudSourceBadge ladder. F-EXPERT-D4 founding: operator switches
+  # vehicles between Run and Sign; current rules (#73 staleness, #75
+  # provenance) miss it because they check version-bump on the SAME vehicle.
+  - rule_number: 89
+    surface_type: Run-result surfaces (DAL ≥ B) that display KPIs or 3D mesh + KPIs
+    detector_pattern: |
+      Vue/TS surfaces that display run results — Stage 4 simulation views
+      (Map/Cinema/Review/Compare), Stage 5 verify, Stage 8.x sign-off,
+      Hardware Twin live KPIs. Any view that reads useSimStore's
+      lastRunSnapshot / verdict / kpis is a candidate.
+    required_pattern: |
+      EACH surface imports + mounts <RunVehicleMismatchBanner
+      @re-run="onRerunRequested" /> in the template, placed BEFORE
+      <RunStalenessBanner>; any KPI surface also gives the inline
+      SimHudSourceBadge `mismatch-vehicle` strict priority (Rule #89 ranks
+      higher on the confusion-severity scale: vehicle SWITCH ⊃ version BUMP).
+    total_surfaces: 6
+    wired_surfaces: 4   # Page 4.3 Map + 4.4 Cinema + 4.5 Review + 4.6 Compare
+    pending_surfaces:
+      - web/src/views/stage5/   # verify surfaces (sign-off-adjacent)
+      - web/src/views/stage8/   # sign-off surfaces (Page85Cert.vue, etc.)
+    flip_to_full_coverage_by: 2026-08-01   # wider sweep ~2 surface groups
+    tracking_session: J-R7.RULE89.WIDER-SWEEP
+    priority: critical   # F-EXPERT-D4 catastrophic-class (sign on wrong vehicle's KPIs)
+    status: in_progress
+    structural_meta: false   # subject to Rule #61 founding-velocity gate
+    notes: |
+      The founding session (J-EXPERT-D4.RULE89, 2026-06-05) shipped:
+        • useSimStore.runVehicleMismatched computed (tuple compare:
+          snap.vehicleIdAtRun vs useVehicleStore.serverId)
+        • <RunVehicleMismatchBanner> Vue component (RED CRITICAL,
+          role=alert, aria-live=assertive, side-by-side UUIDs,
+          re-run button)
+        • SimHudSourceBadge :: mismatch-vehicle variant (bg-red +
+          animate-pulse-fast + border-2 + rule-89 tag — louder than
+          Rule #85's amber slow-pulse)
+        • Page 4.4 Cinema's hudSource ladder gives mismatch-vehicle
+          STRICT precedence over every other variant
+        • Banner sweep on 4/6 surfaces (Page 4.3 / 4.4 / 4.5 / 4.6)
+        • 64 tests total across 5 files (20 banner mount + 8 store
+          contract + 8 badge variant + 8 Cinema integration + 20
+          Stage 4 sweep)
+
+      Wider sweep (J-R7.RULE89.WIDER-SWEEP) extends the banner to
+      Stage 5 verify + Stage 8.x sign-off (tracked in MOCK_DEBT::
+      rule-89-wider-sweep-pending).
+
+      CI gate `tools/check_run_vehicle_mismatch_coverage.py` is
+      deferred to J-R7.RULE89.GATE (tracked in MOCK_DEBT::
+      rule-89-ci-gate-pending) — the gate's regex/AST shape is the
+      same as `tools/check_visual_physics_identity.py` (Rule #85
+      sibling).
+
+  # ── Rule #90 — Origin-Stamp Integrity Discipline (J-EXPERT-D6.RULE90) ──
+  # Every write to `verdict.kpis` in DAL ≥ B that spreads `...x.kpis` AND
+  # overrides value fields MUST also override `source:` with the canonical
+  # SOURCE_TAG variant matching the values' origin. F-EXPERT-D6 founding:
+  # Cinema crash save preserved REAL_BACKEND stamp + wrote WASM defaults.
+  - rule_number: 90
+    surface_type: write sites for `verdict.kpis` in DAL ≥ B (sim store + Stage 4-8 surfaces)
+    detector_pattern: |
+      Vue/TS files that write to `verdict.kpis` — `useSimStore.ts`
+      (recordRun + startMockRun + handleCrashSave callers) + every
+      `Stage{4,5,8}` surface that may write KPIs (currently only
+      Cinema's handleCrashSave; future verify + sign-off surfaces).
+    required_pattern: |
+      EACH write that uses `...x.kpis` spread + value override MUST
+      also override `source:` with `SOURCE_TAG.<VARIANT>` from
+      `@/lib/runSourceTag` (Rule #23 single source of truth). The
+      sign-off validator's `isSimulateRunSignable` uses the
+      `SIGNABLE_SOURCES` allow-list (closed-set: REAL_BACKEND only).
+    total_surfaces: 3   # recordRun + startMockRun + handleCrashSave
+    wired_surfaces: 3   # ALL closed in founding session
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-06-05   # founding closed all known surfaces
+    tracking_session: J-EXPERT-D6.RULE90
+    priority: critical   # F-EXPERT-D6 catastrophic-class (signed certification of wrong-engine KPIs)
+    status: closed
+    structural_meta: false   # subject to Rule #61 founding-velocity gate
+    notes: |
+      The founding session (J-EXPERT-D6.RULE90, 2026-06-05) shipped:
+        • web/src/lib/runSourceTag.ts (Rule #23 central module:
+          SOURCE_TAG enum + SIGNABLE_SOURCES allow-list +
+          readSourceTag/sourceTagName/isSignableSource helpers)
+        • Page44Cinema.vue::handleCrashSave stamps
+          SOURCE_TAG.WASM_LIVE BEFORE the value overrides
+        • workflowGateValidator.ts::isSimulateRunSignable rejects
+          MOCK_PREVIEW + WASM_LIVE + missing/unknown with
+          per-variant rejection reasons
+        • useSimStore.ts (recordRun + startMockRun) uses SOURCE_TAG
+          constants (no magic numbers)
+        • tools/check_origin_stamp_integrity.py CI gate (blocking,
+          regex AST scan + balanced-brace walker + allow-list YAML
+          loader)
+        • docs/system/ORIGIN_STAMP_ALLOW_LIST.yaml (empty founding —
+          all known violations fixed structurally)
+        • 43 tests passing (21 runSourceTag module + 4 validator
+          Rule #90 + 5 Cinema source-text wiring + 13 gate unit)
+
+      No wider sweep pending — the scope is closed at the founding
+      session level. New verdict.kpis write sites added later (e.g.
+      a future Stage 5 verify surface) MUST follow the same pattern;
+      the CI gate scope already covers `web/src/views/stage{4,5,8}/`
+      so any new write will trigger automatic Rule #90 enforcement.
+
+  # ── Rule #91 — Multi-Stage Event Preservation (J-EXPERT-D7.RULE91) ──
+  # Every downsampler call feeding operator-facing visualisation MUST
+  # pass `stageEvents: meta.stageEventIndices` so multi-stage transitions
+  # (ignition / burnout / separation / thrust step) survive the 10K-cap
+  # stride. F-EXPERT-D7 founding: 4-event taxonomy covered single-stage
+  # only; the 18+ multi-stage archetypes (AGENTS.md §6.3) silently lost
+  # their stage transitions in chart downsamples.
+  - rule_number: 91
+    surface_type: downsampler callers feeding operator-facing visualisations
+    detector_pattern: |
+      Vue/TS files that call `downsampleSamples(` or `downsampleForLayer(`
+      with operator-visible telemetry — Page 4.2 Plotly chart,
+      Page 4.3 Cesium track, Page 4.4 Three.js trail, Page 4.5
+      scrubber readout. Internal data-analysis downsamples (Stage 5
+      verify, design-time helpers) are out of scope.
+    required_pattern: |
+      EACH call passes `stageEvents: dataset.meta.stageEventIndices`
+      in its `RequiredSampleIndices` argument. The detector lives in
+      `@/lib/stageEventDetection`; the indices land on
+      `dataset.meta.stageEventIndices` via `mapRunResponse`.
+    total_surfaces: 4   # Page 4.2 + 4.3 + 4.4 + 4.5
+    wired_surfaces: 0   # founding shipped detector + dataset field; chart wire deferred
+    pending_surfaces:
+      - web/src/views/stage4/Page42Charts.vue
+      - web/src/views/stage4/Page43Map.vue
+      - web/src/views/stage4/Page44Cinema.vue
+      - web/src/views/stage4/Page45Review.vue
+    flip_to_full_coverage_by: 2026-07-15   # 3-week wider sweep
+    tracking_session: J-R7.RULE91.CHART-WIRE
+    priority: medium   # F-EXPERT-D7 (operator analysis misleading, not certification breakage)
+    status: in_progress
+    structural_meta: false   # subject to Rule #61 founding-velocity gate
+    notes: |
+      The founding session (J-EXPERT-D7.RULE91, 2026-06-05) shipped:
+        • web/src/lib/stageEventDetection.ts (heuristic detector
+          via mass + thrust discontinuities + 4 event kinds:
+          ignition / burnout / separation / thrust_step + thresholds
+          exposed as constants — Rule #23 single source of truth)
+        • web/src/lib/telemetry-downsample.ts::RequiredSampleIndices
+          .stageEvents (MUST-keep field, treated like the 4 named
+          scalars launch/apogee/maxQ/impact)
+        • web/src/api/sim.ts::mapRunResponse calls detectStageEvents
+          + writes the sorted-deduplicated indices to
+          dataset.meta.stageEventIndices
+        • web/src/lib/mock-telemetry.ts::TelemetryDataset gains
+          stageEventIndices: number[] field (empty for mock, real
+          values for /api/runs round-trip)
+        • 28 tests (21 detector unit + 7 downsampler integration)
+
+      Wider sweeps (3 sessions, total ~11h):
+        • J-R7.RULE91.CHART-WIRE (~3h): Plotly chart (Page 4.2) +
+          Cesium track (Page 4.3) + Three.js trail (Page 4.4) +
+          scrubber (Page 4.5) pass `stageEvents:
+          meta.stageEventIndices` in their downsampler calls + draw
+          labeled vertical markers for each event.
+        • J-R7.RULE91.BACKEND-EVENTS (~5h): C++ Simulator tracks an
+          authoritative `std::vector<StageEvent>` (the
+          `mass_model_->execute_separation(t_)` hook at simulator.cpp
+          line 900 already fires at every transition — just capture
+          into a vector). pybind binding exposes it. Pydantic mirror
+          on `RunResponse.stage_events`. mapRunResponse uses backend
+          events when present (heuristic stays as fallback for
+          legacy fixtures).
+        • J-R7.RULE91.GATE (~3h): tools/check_multi_stage_event_
+          preservation.py CI gate scans Stage 4 surfaces for
+          downsampler calls + verifies stageEvents is passed.
+
+  # ── Rule #92 — Runtime Catalog Integrity Discipline (J-EXPERT-D10.RULE92) ──
+  # Every pre-sign path in DAL ≥ B that reads from
+  # `web/public/data/rocket_models/<id>/` MUST call
+  # `catalog_integrity.ensure_verified_for_run(preset_name)` before
+  # the first catalog file read. F-EXPERT-D10 founding: the Rule #68
+  # scope was sign-time only; the `POST /api/runs` sandbox iteration
+  # path consumed tampered catalog files silently for hours/days
+  # until the operator eventually pressed Sign.
+  - rule_number: 92
+    surface_type: server-side surfaces that build Simulator instances from catalog presets
+    detector_pattern: |
+      Python files that call `presets.build_simulator*` or read
+      directly from `catalog_integrity.catalog_root()` — currently
+      `py_glue/m13_py/server/presets.py` (the 2 entry points) and
+      `py_glue/m13_py/server/app.py` (REST `/api/runs` + WS
+      `/ws/telemetry`).
+    required_pattern: |
+      EACH `presets.build_simulator*` MUST call
+      `catalog_integrity.ensure_verified_for_run(preset_name)` as its
+      first executable statement (after the docstring). EACH `app.py`
+      call site MUST wrap `_build_full_simulator_from_request` in a
+      try/except that translates `CatalogTamperedError` and
+      `CatalogManifestMissingError` into HTTP 503 (REST) / WS error
+      frame (Rule #14 cross-protocol parity) with the canonical
+      envelope `{message, reason, rule, preset, remediation}`.
+    total_surfaces: 4   # presets.build_simulator + build_simulator_with_aero_report + app.py REST + WS
+    wired_surfaces: 4   # ALL closed in founding session
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-06-05   # founding closed all known surfaces
+    tracking_session: J-EXPERT-D10.RULE92
+    priority: high   # F-EXPERT-D10 (engineering effort damage; certification chain still caught by Rule #68 at sign time)
+    status: closed
+    structural_meta: false   # subject to Rule #61 founding-velocity gate
+    notes: |
+      The founding session (J-EXPERT-D10.RULE92, 2026-06-05) shipped:
+        • py_glue/m13_py/server/catalog_integrity.py:
+          ensure_verified_for_run + _max_mtime + the
+          _runtime_verify_cache (thread-safe) +
+          reset_runtime_verifier_for_tests + JIHAD_CATALOG_RUNTIME_
+          STRICT + JIHAD_CATALOG_RUNTIME_BYPASS envs
+        • py_glue/m13_py/server/presets.py:
+          build_simulator + build_simulator_with_aero_report both
+          carry the verify call as first executable statement +
+          the _skip_runtime_catalog_check test escape hatch
+        • py_glue/m13_py/server/app.py:
+          run_sim (REST) + stream_telemetry (WS) both translate
+          CatalogTamperedError + CatalogManifestMissingError into
+          operator-facing envelopes (HTTP 503 / WS error frame)
+        • tools/check_runtime_catalog_verification.py: blocking CI
+          gate scans presets.py + app.py for the wiring contract
+          + flags bypass-in-flight-code violations
+        • docs/system/RUNTIME_CATALOG_VERIFY_ALLOW_LIST.yaml:
+          empty founding (baked-in defaults cover tests + the
+          gate itself)
+        • 21 tests total: 12 runtime integration in
+          py_glue/tests/test_catalog_integrity_runtime.py (happy
+          path + cache discipline + 4 tampering kinds + 3 env modes +
+          end-to-end POST /api/runs HTTP 503 reproduction) + 9 gate
+          unit tests in tools/tests/test_check_runtime_catalog_
+          verification.py (Rule #59 compliance: negative × 3 +
+          positive × 2 + allow-list × 2 + live-repo + CLI exit)
+
+      Founding-day finding: the production manifest was stale by 38
+      rocket_properties.yaml entries — the founding session
+      regenerated `catalog_manifest.json` as part of the closure
+      (which is exactly the situation Rule #92 catches in
+      production: legitimate drift gets surfaced loudly, not
+      silently consumed). The regen committed as part of the closure.
+
+  - rule_number: 94
+    surface_type: '"Start blank" CTA wires through useVehicleStore.startBlankDraft()'
+    detector_pattern: 'grep -rE "name: .stage\.vehicle." web/src/{views,components}/ | wc -l'
+    required_pattern: 'grep -rl "startBlankDraft" web/src/{views,components}/ | wc -l'
+    total_surfaces: 2   # HomeView + RocketLibraryView live CTAs
+    wired_surfaces: 2
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-06-08
+    tracking_session: J-R7.RULE94.BLANK
+    priority: high   # operator trust eroded when "Start blank" yields a previous clone
+    status: closed
+    structural_meta: false
+    notes: |
+      The founding session (J-R7.RULE94.BLANK, 2026-06-07) shipped:
+        • useVehicleStore.startBlankDraft() — canonical helper that
+          delegates to reset() so the cloneSource leak + signed-state
+          + serverId all wipe atomically. Rule #23 single source of
+          truth for the "operator clicked Start blank" intent.
+        • HomeView §5 "Start design" CTA — moved from inline @click=
+          "router.push(...)" to a named startDesign() handler that
+          calls the helper first.
+        • 5 wizard pages (Page12Frame / Page13Stages / Page16Mass /
+          Page17Aerodynamics / Page18Thermal) — removed the silent
+          watchEffect bootstraps that were writing typical defaults
+          (1m × 0.13m frame, makeFreshStage(1), defaultStageMass(0),
+          derived AerodynamicsSpec, buildDefaultThermal). Each page
+          now renders an empty state with an explicit "Add X" button
+          (Rule #94 condition #1 — reasonable starting point =
+          literally blank when asked, operator clicks once to add).
+        • 6 useVehicleStore.spec.ts Rule #94 tests pin the helper
+          contract.
+        • 3 empty-state mount tests per wizard page (15 total) pin
+          the no-silent-defaults contract + the operator-explicit
+          init click → factory write → body reveals flow.
+      Rule #94 condition mapping:
+        #1 reasonable starting point — "Start" = blank, "Add X" = explicit
+        #2 immediate feedback        — empty state visible + button enabled
+        #3 visible guidance          — body copy + CTA in the same card (Rule #88)
+        #4 managed cognitive load    — one explicit action vs surprise defaults
+        #5 mental model              — operator authors every value they see
+
+      Phase H (2026-06-08) added RocketLibraryView.newVehicle() to the
+      canonical helper path after the founding sweep missed it.
+
+  # ── Rule #113 — Catalog-to-UI Semantic Reach ────────────────────────
+  - rule_number: 113
+    surface_type: catalog fields that change physics/control/table interpretation
+    detector_pattern: |
+      Entries in docs/system/CATALOG_UI_REACH.yaml; each entry identifies the
+      catalog source, typed parser/runtime consumer, API field, co-located UI
+      region, provenance source, stage binding, and non-default tests. The
+      coverage numbers below are AUTO-DERIVED from the registry discovery.
+      classified list (wired = operator_authorable + operator_visible; pending
+      = debt) and cross-checked by tools/check_catalog_ui_reach.py --check,
+      which FAILS if these hand-copied mirrors drift from the derived truth.
+    required_pattern: |
+      python3 tools/check_catalog_ui_reach.py --check. Operator-authorable
+      entries additionally require a live UI control and runtime influence
+      proof; missing unit/source/stage semantics blocks ready/green. The gate
+      also auto-discovers every interpretation scalar in the catalog and fails
+      on any unclassified key, so completeness is proven against the real field
+      set — not the validity of the registered subset.
+    total_surfaces: 18
+    wired_surfaces: 18
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-08-31
+    tracking_session: J-RULE113.AERO-SEMANTICS
+    priority: high
+    status: achieved
+    structural_meta: false
+    notes: |
+      Founding surface: aero.damping_units. The legacy Raj coefficient deck is
+      per degree while the modern default is per radian, a 180/pi difference
+      in rotational damping. Rule #113 prevents catalog/runtime-only closure:
+      the operator sees effective value + source + stage in the damping card,
+      can author the basis with a custom table, and ready/green is withheld
+      when the semantic metadata is absent.
+
+      J-FRG-AERO-REFERENCE-DIAMETER-PARITY added the per-stage aerodynamic
+      coefficient reference diameter as an operator-authorable surface. It
+      remains independent from physical geometry, and the UI discloses the
+      effective catalog/default/custom value beside the aero deck.
+
+      J-RULE113.AERO-SEMANTICS made the gate auto-discover every interpretation
+      scalar (aero + dynamics blocks) and classify it, which exposed the honest
+      coverage: 4 wired operator surfaces (aero.damping_units,
+      aero.moment_reference_point_m, aero.low_mach_policy,
+      aero.ca_reynolds_coordinate) + 4 tracked debt surfaces. The founding
+      `2/2 closed` was hand-authored and hid the four debt gaps; the numbers are
+      now derived from the registry and enforced against drift. Each pending
+      surface carries a remove_by_session in CATALOG_UI_REACH.yaml discovery.
+      classified.
+
+      J-RULE117.CATALOG-FORK-PHYSICAL-IDENTITY replaced the orphan
+      aero.hypersonic_corrections key with the runtime-authoritative
+      aero.enable_high_mach_corrections policy, authored it explicitly in all
+      37 root catalogs, and closed its catalog→draft→run→UI source chain.
+
+  # ── Rule #115 — Discriminator–Payload Transition Closure ───────────
+  - rule_number: 115
+    surface_type: mutable discriminated state with variant-specific payload
+    detector_pattern: "python3 -c \"import yaml; d=yaml.safe_load(open('docs/system/DISCRIMINATOR_TRANSITION_CONTRACTS.yaml')); print(len(d['entries']))\""
+    required_pattern: "python3 -c \"import yaml; d=yaml.safe_load(open('docs/system/DISCRIMINATOR_TRANSITION_CONTRACTS.yaml')); print(sum(e.get('status') == 'enforced' for e in d['entries']))\""
+    total_surfaces: 2
+    wired_surfaces: 2
+    pending_surfaces: []
+    flip_to_full_coverage_by: 2026-07-22
+    tracking_session: J-RULE115.HYDRATION-DISCOVERY-V3
+    priority: critical
+    status: achieved
+    structural_meta: false
+    notes: |
+      Enforced mutable surfaces are Mission LaunchModeSpec.launcher_type ↔
+      launcher_config and SimulationScenarioDraft.targetType ↔ target. Both have atomic
+      transitions, typed unions, local/server/scenario pre-PATCH repair,
+      fail-closed backend validation and transition/hydration matrices.
+      Registry v3 binds the denominator to a Python-AST discovery inventory
+      (27/27 classified, zero audit debt) and separately discovers frontend
+      Mission-store hydration writes from production TS/Vue source. Raw
+      whole-draft replacement, protected-field assignment, nested raw spreads,
+      and direct discriminator assignments fail CI; snapshots enter through
+      the owning store's invariant seam.

@@ -1,0 +1,12 @@
+# Git LFS — large binary / generated artifacts that bloat git history.
+#
+# Track every fleet golden CSV (≤ 5 MB each, ~40 MB total today) via LFS so
+# `git clone` stays light and the manifest's SHA-256s remain the single
+# regression key that is committed in plaintext.
+#
+# To enable locally (one-time):
+#   sudo apt install git-lfs
+#   git lfs install
+#
+# Then `git lfs ls-files` lists everything tracked here.
+data/golden/**/*.csv filter=lfs diff=lfs merge=lfs -text

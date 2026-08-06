@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# JIHAD UniversalSpec v2 — Template: Single-Stage Solid (generic)
+#
+# Most common rocket archetype: a single solid-propellant stage launched
+# from a ground rail. Sane defaults across geometry / mass / launch so
+# the wizard can render meaningful preview values immediately. Override
+# any field via POST /api/rockets/from_template.
+#
+# @req SR-SCHEMA-001 SR-SCHEMA-002 SR-SCHEMA-003 SR-SCHEMA-004 SR-SCHEMA-005
+
+schema_version:
+  major: 2
+  minor: 0
+
+meta:
+  id: "single_solid_template"
+  display_name: "Single-Stage Solid (Generic)"
+  family: "single_stage_tactical"
+
+geometry:
+  length_m: 2.5
+  diameter_m: 0.15
+  ref_area_m2: 0.017671458676442586     # π·(0.15/2)²
+  fin_count: 4
+  fin_config_type: "X"
+  fin_location_kind: "tail"
+
+mass:
+  mass_dry_kg: 25.0
+  mass_propellant_kg: 15.0
+  cg_dry_body_m:        [1.30, 0.0, 0.0]
+  cg_propellant_body_m: [1.45, 0.0, 0.0]
+  inertia_dry:  {Ixx: 0.05, Iyy: 6.25, Izz: 6.25}
+  inertia_full: {Ixx: 0.06, Iyy: 7.50, Izz: 7.50}
+
+launch:
+  mode: "ground"
+
+stages:
+  - stage_id: "main"
+    propellant: "solid"
+    mass:
+      mass_dry_kg: 25.0
+      mass_propellant_kg: 15.0
+    solid:
+      thrust_curve_csv: "thrust_curve.csv"
+      burn_time_s: 4.5
+      isp_vacuum_s: 240.0
+      nozzle_exit_area_m2: 0.0040
+
+provenance:
+  source: "JIHAD R3.1.5 stock template"
+  notes: >
+    Generic single-stage solid rocket. Pick this when you want to
+    iterate on aero / control without committing to a propulsion
+    architecture yet. Tune mass/inertia for your design before
+    running parity sims.

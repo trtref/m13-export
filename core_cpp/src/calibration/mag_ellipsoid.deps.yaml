@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Magnetometer Hard/Soft-Iron Calibration.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: mag_ellipsoid
+display_name: "Magnetometer Hard/Soft-Iron Calibration"
+kind: calibration
+category: flight_essential
+
+sources:
+  - core_cpp/src/calibration/mag_ellipsoid.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense, eigen_decomposition]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: NAV team
+dal: B
+status: production
+notes: >
+  Ellipsoid fit for hard-iron offset + soft-iron scale/skew correction. Runs on every boot BIT. Correction matrix applied by every mag-aided estimator.

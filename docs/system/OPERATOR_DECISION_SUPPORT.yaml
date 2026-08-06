@@ -1,0 +1,415 @@
+# JIHAD — Operator Decision-Support Registry (Rule #94)
+#
+# Authority: AGENTS.md §1 Rule #94 — Operator Decision-Support
+# Discipline (Usability — ISO 25010 §Usability + ISO 9241-110).
+#
+# Founded 2026-06-07 (J-R7.RULE94.BLANK).
+#
+# Purpose
+# -------
+# Rule #94 is the sixth quality pillar (Usability) that completes the
+# ISO 25010 quintet enforced by Rules #20-#24. Unlike the technical
+# rules, usability gaps are SILENT (no CI red, no crash, no fabricated
+# value) — they surface only when a human operator complains. This
+# registry exposes those gaps to machine-checked enforcement by
+# recording, for each operator-facing surface in DAL ≥ B:
+#
+#   1. Whether the surface meets all 5 Rule #94 conditions
+#   2. Which condition (if any) is currently violated
+#   3. What's tracked for closure (MOCK_DEBT id + remove_by_session)
+#
+# Subagent guidance: BEFORE closing any session that touches a new or
+# existing operator-facing surface in DAL ≥ B, add or update the
+# corresponding entry here. The 5 conditions are scored per-surface:
+#
+#   condition_1_starting_point      — recommended/default applied (not zero/null)
+#   condition_2_feedback             — input change has visible effect
+#   condition_3_guidance             — the "right" choice is highlighted
+#   condition_4_cognitive_load       — ≤ ~7 raw fields visible at once (Miller 7±2)
+#   condition_5_mental_model         — operator understands what they're doing + why
+#
+# Each condition: true / false / "partial: <note>"
+#
+# Schema (per entry):
+#   id                  str — kebab-case surface identifier
+#   surface             str — file:line or wizard-page path
+#   purpose             str — 1-sentence operator-task description
+#   dal                 str — A / B / C / D
+#   stage               str — wizard stage (1-8) or "global"
+#   condition_1_starting_point
+#   condition_2_feedback
+#   condition_3_guidance
+#   condition_4_cognitive_load
+#   condition_5_mental_model
+#   task_walkthrough     str — closure-note evidence (J-... session)
+#   founding_session     str — J-... that created the entry
+#   mock_debt_id         str — null if all 5 conditions met
+#   remove_by_session    str — null if all 5 conditions met
+#   priority             enum: critical | high | medium | low
+#   status               enum: meets-all | partial | violation | closed
+
+schema_version: 1
+taxonomy:
+  priority:
+    - critical   # Operator cannot complete primary task without external help
+    - high       # Operator-facing surface authoring sign-off data
+    - medium     # Authoring helper / review surface
+    - low        # Cosmetic / convenience
+  status:
+    - meets-all  # All 5 conditions documented as true (or "partial" with rationale)
+    - partial    # Some conditions met, some explicitly tracked as gap
+    - violation  # Founding finding: surface is operator-blind
+    - closed     # Was-violation, gap closed in the cited session
+
+entries:
+  - id: mission-reference-raj-generator-settings
+    surface: web/src/views/stage2/Page26Trajectory.vue (Page 2.9 · Rajeh Choice 3 generator settings)
+    purpose: 'Operator reviews or edits the path-generator inputs before generating the mission reference'
+    dal: B
+    stage: '2'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-RAJ-REQUEST-OWNED-GENERATOR-SETTINGS (2026-07-30) — the panel opens
+      from tested source defaults, marks any edit as operator-owned, validates
+      cross-field bounds before generation, and offers one reset action.
+      Launcher, convergence, and replay inputs are grouped; long-range bands
+      remain collapsed until requested. The panel states next to the decision
+      that the values are request-owned and never loaded from the catalog.
+    founding_session: J-RAJ-REQUEST-OWNED-GENERATOR-SETTINGS
+    mock_debt_id: null
+    remove_by_session: null
+    priority: critical
+    status: meets-all
+
+  # ─── J-R7.RULE94.BLANK — "Start blank" CTAs (founding cohort) ─────
+  - id: home-view-start-design-cta
+    surface: web/src/views/HomeView.vue (§5 "Start design" CTA)
+    purpose: 'Operator scrolling the Home landing page wants to begin a new design'
+    dal: D
+    stage: global
+    condition_1_starting_point: 'partial: literally blank (operator-explicit)'
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.BLANK (2026-06-07) — pre-fix this was an inline @click=
+      "router.push(...)" that did NOT touch the vehicle store. Post-fix the
+      named startDesign() handler calls vehicle.startBlankDraft() so the
+      wizard never resumes a stale clone.
+    founding_session: J-R7.RULE94.BLANK
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: closed
+
+  # ─── J-R7.RULE94.BLANK Phase H (2026-06-08) — library entry point ────
+  - id: rocket-library-add-new-vehicle
+    surface: web/src/views/RocketLibraryView.vue (newVehicle() — "+ Add new rocket" CTA)
+    purpose: 'Operator browsing the rocket library wants to add a brand-new vehicle (not clone)'
+    dal: D
+    stage: global
+    condition_1_starting_point: 'partial: literally blank (operator-explicit)'
+    condition_2_feedback: true   # navigation to /stage/vehicle/entry shows blank wizard
+    condition_3_guidance: true   # the chip is dominant in the library grid header
+    condition_4_cognitive_load: true   # 1 chip
+    condition_5_mental_model: true     # "+ Add new" = blank rocket, post-fix delivers
+    task_walkthrough: |
+      J-R7.RULE94.BLANK Phase H (2026-06-08) — founding session (Phases
+      A–G) missed this library entry point because newVehicle() was already
+      calling vehicle.reset() directly (which produces the same blank
+      state behaviour as startBlankDraft today). The user reproduced the
+      founding bug AFTER the founding closure by opening the wizard via
+      TopNav (or refresh / bookmark) — none of the 3 founding CTAs fire
+      on direct nav, so the wizard mounted with the stale Qabthah1 clone
+      from localStorage. Post-fix newVehicle() routes through the
+      canonical startBlankDraft() helper (Rule #23 single source of
+      truth — a future refactor of startBlankDraft now applies here too).
+    founding_session: J-R7.RULE94.BLANK
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: closed
+
+  # ─── Wizard pages with the silent-default-bootstrap watchEffect removed ───
+  - id: page-1-2-frame-empty-state
+    surface: web/src/views/stage1/Page12Frame.vue
+    purpose: 'Operator authors the body geometry (length / diameter / wall thickness)'
+    dal: D
+    stage: '1'
+    condition_1_starting_point: 'partial: empty state with explicit "Add frame dimensions" button'
+    condition_2_feedback: true   # finenessRatio + wallVerdict + wing CN_α derived live
+    condition_3_guidance: true   # placeholders show typical values ("e.g. 1.0")
+    condition_4_cognitive_load: true   # 3 primary inputs visible, wing is optional
+    condition_5_mental_model: true     # operator authors every value they see (no silent defaults)
+    task_walkthrough: |
+      J-R7.RULE94.BLANK (2026-06-07) — pre-fix a watchEffect silently
+      bootstrapped { length=1.0, diameter=0.13, wall=2.0 } on first mount.
+      Post-fix the operator sees an empty state with one button. Clicking
+      writes a zero-valued FrameSpec; the inputs render empty (`:value="X ||
+      ''"`) with placeholder hints (e.g. "e.g. 1.0") and canContinue stays
+      false until length + diameter + wall ALL exceed 0.
+    founding_session: J-R7.RULE94.BLANK
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: closed
+
+  - id: page-1-3-stages-empty-state
+    surface: web/src/views/stage1/Page13Stages.vue
+    purpose: 'Operator authors the stage stack (mass / propulsion / fins / staging)'
+    dal: D
+    stage: '1'
+    condition_1_starting_point: 'partial: empty state with explicit "Add first stage" button'
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true   # 1 stage card at a time, advanced staging collapsed
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.BLANK (2026-06-07) — pre-fix a watchEffect inserted
+      `[makeFreshStage(1)]` (HTPB / 4 tail fins / …) silently. Post-fix
+      the operator clicks once; the first stage uses the SAME factory
+      (Rule #23) but explicit operator intent.
+    founding_session: J-R7.RULE94.BLANK
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: closed
+
+  - id: page-1-6-mass-empty-state
+    surface: web/src/views/stage1/Page16Mass.vue
+    purpose: 'Operator authors mass properties (wet/dry kg, CG, inertia)'
+    dal: D
+    stage: '1'
+    condition_1_starting_point: 'partial: empty state with explicit "Add mass properties" button'
+    condition_2_feedback: true   # propellant fraction + CG shift live
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.BLANK (2026-06-07) — pre-fix watchEffect silently
+      wrote `defaultStageMass(0)` (12.5 / 11.1 kg legacy). Post-fix
+      the operator clicks once; the helper uses the same factory.
+    founding_session: J-R7.RULE94.BLANK
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: closed
+
+  - id: page-1-7-aero-empty-state
+    surface: web/src/views/stage1/Page17Aerodynamics.vue
+    purpose: 'Operator authors aerodynamics (preset, CA grid, stabilisation mode)'
+    dal: D
+    stage: '1'
+    condition_1_starting_point: 'partial: empty state with explicit "Add aerodynamics" button'
+    condition_2_feedback: true
+    condition_3_guidance: true   # derived preset hint via deriveAeroPreset(family, finLoc)
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.BLANK (2026-06-07) — pre-fix watchEffect silently
+      wrote `buildDefaultAerodynamics(deriveAeroPreset(family, finLoc),
+      diam)`. Post-fix the operator clicks once; the helper uses the
+      same factory (Rule #23 single source of truth).
+    founding_session: J-R7.RULE94.BLANK
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: closed
+
+  - id: page-1-8-thermal-empty-state
+    surface: web/src/views/stage1/Page18Thermal.vue
+    purpose: 'Operator authors thermal protection (TPS material + thickness + nose geom)'
+    dal: D
+    stage: '1'
+    condition_1_starting_point: 'partial: empty state with explicit "Add thermal protection" button'
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.BLANK (2026-06-07) — pre-fix watchEffect silently
+      wrote `buildDefaultThermal()`. Post-fix the operator clicks once
+      to add the same default (Rule #23 single source of truth).
+    founding_session: J-R7.RULE94.BLANK
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: closed
+
+  # ─── J-R7.RULE94.GNC-SURFACES — Stage 3 GNC Live Lab (Rule #61 Universal Scope) ──
+  # 7 GNC components that lacked data-rule94-surface (H4 audit finding).
+  # Each is an operator-facing decision surface in DAL ≥ B (Stage 3 GNC).
+  - id: gnc-sim-settings-gate
+    surface: web/src/components/gnc/GncSimSettingsGate.vue
+    purpose: 'Operator sets simulation settings (integrator, dt, duration, earth rotation) before entering the GNC Live Lab'
+    dal: B
+    stage: '3'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.GNC-SURFACES (2026-06-29) — the gate pre-fills from
+      DEFAULT_GNC_SIM_SETTINGS + the catalog sim_policy. The operator
+      sees integrator, dt, duration, and the effective Earth-rotation state.
+      ECEF truthfully shows locked Coriolis + centrifugal; flat-NED exposes
+      only off/Coriolis-only. Unsupported choices are not presented as the
+      active runtime state. Confirm starts the Live Lab.
+    founding_session: J-R7.RULE94.GNC-SURFACES
+    mock_debt_id: null
+    remove_by_session: null
+    priority: critical
+    status: meets-all
+
+  - id: gnc-navigation-card
+    surface: web/src/components/gnc/GncNavigationCard.vue
+    purpose: 'Operator selects + tunes the navigation filter backend (truth/noisy/ekf15/ekf22/ukf15/ckf15)'
+    dal: B
+    stage: '3'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.GNC-SURFACES (2026-06-29) — wraps GncStepCard with
+      data-rule94-surface="gnc-navigation-card" (fallthrough). 6 backend
+      chips, Kalman essentials seeded with calibrated defaults, Q/R
+      diagonal editor in tuning tab (progressive disclosure).
+    founding_session: J-R7.RULE94.GNC-SURFACES
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: meets-all
+
+  - id: gnc-sensitivity-card
+    surface: web/src/components/gnc/GncSensitivityCard.vue
+    purpose: 'Operator runs sensitivity analysis (tornado chart) to rank which sigma contributes most to miss-distance variance'
+    dal: B
+    stage: '3'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.GNC-SURFACES (2026-06-29) — sensible defaults (15
+      runs/dim, seed=42, 500 trial cap), per-dim defaults + caps,
+      tornado chart with ranked bar colors, collapsible details table.
+    founding_session: J-R7.RULE94.GNC-SURFACES
+    mock_debt_id: null
+    remove_by_session: null
+    priority: medium
+    status: meets-all
+
+  - id: gnc-flight-params-card
+    surface: web/src/components/gnc/GncFlightParamsCard.vue
+    purpose: 'Operator edits signed ParameterStore commits (scheduler rates) with history + rollback'
+    dal: B
+    stage: '3'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.GNC-SURFACES (2026-06-29) — scheduler rates with
+      engineering-fixed (readonly) + expert (tunable) badges, live
+      stream status, dirty/revert/committed states, audit history
+      with rollback.
+    founding_session: J-R7.RULE94.GNC-SURFACES
+    mock_debt_id: null
+    remove_by_session: null
+    priority: high
+    status: meets-all
+
+  - id: guidance-program-effective
+    surface: web/src/components/gnc/GuidanceProgramEffectivePanel.vue
+    purpose: 'Operator sees the post-run effective guidance program (flight phase vs guidance step distinction)'
+    dal: B
+    stage: '3'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.GNC-SURFACES (2026-06-29) — presentational panel
+      showing authored segments with activated/exited flight phases.
+      Honest "never activated" for frozen segments (Rule #36).
+    founding_session: J-R7.RULE94.GNC-SURFACES
+    mock_debt_id: null
+    remove_by_session: null
+    priority: medium
+    status: meets-all
+
+  - id: mcap-reference-picker
+    surface: web/src/components/gnc/McapReferencePicker.vue
+    purpose: 'Operator picks an MCAP telemetry archive as the reference run for live comparison'
+    dal: B
+    stage: '3'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.GNC-SURFACES (2026-06-29) — dialog with sorted archive
+      list, radio selection, load/cancel actions, inline error surfacing
+      (Rule #13), escape-to-close, contract notice.
+    founding_session: J-R7.RULE94.GNC-SURFACES
+    mock_debt_id: null
+    remove_by_session: null
+    priority: medium
+    status: meets-all
+
+  - id: gnc-review-card
+    surface: web/src/components/gnc/GncReviewCard.vue
+    purpose: 'Operator reviews GNC readiness, validation errors, recommended config, YAML preview, and signs off'
+    dal: B
+    stage: '3'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-R7.RULE94.GNC-SURFACES (2026-06-29) — readiness checklist
+      (derived from GNC_READINESS_SECTIONS SSOT), server validation
+      errors, RecommendedGncCard, YAML preview (progressive disclosure),
+      ApprovalGate with Rule #50 content-aware validator.
+    founding_session: J-R7.RULE94.GNC-SURFACES
+    mock_debt_id: null
+    remove_by_session: null
+    priority: critical
+    status: meets-all
+
+  - id: frg-gain-schedule-card
+    surface: web/src/components/gnc/FrgGainScheduleCard.vue
+    purpose: 'Operator inspects the fused-reserve phase sequence and adopts the complete catalog control policy as an editable fork baseline'
+    dal: B
+    stage: '3'
+    condition_1_starting_point: true
+    condition_2_feedback: true
+    condition_3_guidance: true
+    condition_4_cognitive_load: true
+    condition_5_mental_model: true
+    task_walkthrough: |
+      J-FRG-CATALOG-GUIDANCE-INSPECTOR-FIX (2026-07-28) — the catalog
+      schedule is presented through one causal phase rail and one selected
+      phase panel. Guidance, gains, pressure regimes/transitions, and limits
+      are co-located; band policy details are collapsed by default. Editable
+      forks receive one explicit atomic baseline action, while locked catalog
+      references expose no mutation. Source badges change to Operator only
+      after all four vehicle-owned blocks are translated and published.
+    founding_session: J-FRG-CATALOG-GUIDANCE-INSPECTOR-FIX
+    mock_debt_id: null
+    remove_by_session: null
+    priority: critical
+    status: meets-all

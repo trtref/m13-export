@@ -1,0 +1,14 @@
+# Per-stage thrust curve for javelin_lite::launch_booster
+# (fixed J-MIS.RESIDUAL.JAVELIN — was sharing full combined curve with flight_motor,
+#  which caused the flight_motor stage to read the wrong thrust at its t=0 → NaN
+#  attitude during separation; MOCK_DEBT::gnc-campaign-javelin-nan-quaternion).
+#
+# Soft-launch ejection charge: 0.1 s @ 1500 N — propels missile out of the CLU at
+# ~15 m/s with minimal backblast (safe for enclosed-space launch). After 0.1 s the
+# charge is spent and the missile coasts free while clearing ~8 m from the gunner,
+# THEN the flight motor stage ignites. That discrete clearance/ignition command
+# is authored and qualified in GNC; this file describes only booster thrust.
+t_s,thrust_n,mdot_kg_s
+0.0,1500.0,1.5
+0.1,1500.0,1.5
+0.101,0.0,0.0

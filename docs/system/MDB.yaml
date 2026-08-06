@@ -1,0 +1,1845 @@
+# JIHAD — Mission Database (MDB)
+# ----------------------------------------------------------------------------
+# Single source of truth for every telemetry parameter and command
+# referenced by the C++ engine, Python glue, FastAPI server, Vue UI,
+# MCAP archives, and SRS verification matrix.
+#
+# This file is the AUTHORITATIVE schema. Everything else is generated:
+#   tools/mdb_codegen.py
+#     ├── core_cpp/include/jihad/mdb/parameters_generated.hpp
+#     ├── py_glue/m13_py/mdb/parameters_generated.py
+#     └── (later phases) web/src/types/mdb.ts, *.proto, *.xtce.xml
+#
+# Inspired by Yamcs MDB / CCSDS XTCE 1.2. Re-implemented in YAML for
+# readability and tractable codegen footprint.
+#
+# Phase: R3.15.1 — Foundation (50 parameters + 5 commands)
+# Status: Active
+# Authority: Backend-First Discipline (JIHAD Working Protocol §1)
+# ----------------------------------------------------------------------------
+
+mdb_version:
+  major: 1
+  minor: 0
+  patch: 0
+  schema_revision: "2026-05-10"
+  description: "R3.15.1 foundation — vehicle/propulsion/aero/state/sensors/control/mission + 5 commands."
+
+# ----------------------------------------------------------------------------
+# parameters — telemetry + configuration values
+#
+# Required keys per parameter:
+#   type           : double | int32 | int64 | uint32 | uint64 | bool | string
+#   unit           : SI base unit (kg, m, s, N, Pa, rad, ...) or "dimensionless" / "enum"
+#   range          : [min, max] for numeric types; omit for bool/string/enum
+#   dal            : A | B | C | D
+#   srs_refs       : list of SR-* IDs that govern this parameter
+#   description_en : English description
+#   description_ar : Arabic description
+#
+# Optional keys:
+#   rate_hz        : telemetry sample rate (omit for static config)
+#   storage        : float32 | float64 | int8 | ... (defaults derived from type)
+#   alarm          : { warning_above, critical_above, warning_below, critical_below }
+#   category       : grouping for UI display (vehicle, propulsion, ...)
+#   default        : default value (for config parameters)
+# ----------------------------------------------------------------------------
+
+parameters:
+
+  # ── Vehicle geometry & mass ────────────────────────────────────────────
+  vehicle_length_m:
+    type: double
+    unit: m
+    range: [0.05, 100.0]
+    dal: B
+    srs_refs: [SR-DSN-FLEET-001, SR-MDB-003]
+    category: vehicle
+    description_en: "Vehicle total length (nose tip to base)."
+    description_ar: "الطول الكلي للصاروخ من قمة المخروط إلى القاعدة."
+
+  vehicle_diameter_m:
+    type: double
+    unit: m
+    range: [0.01, 10.0]
+    dal: B
+    srs_refs: [SR-DSN-FLEET-001, SR-MDB-003]
+    category: vehicle
+    description_en: "Vehicle reference body diameter."
+    description_ar: "القطر المرجعي لجسم الصاروخ."
+
+  vehicle_reference_area_m2:
+    type: double
+    unit: m^2
+    range: [0.0, 100.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: vehicle
+    description_en: "Aerodynamic reference area (defaults to π·(D/2)²)."
+    description_ar: "المساحة المرجعية الديناميكية (افتراضيًا π·(D/2)²)."
+
+  mass_dry_kg:
+    type: double
+    unit: kg
+    range: [0.1, 1.0e+6]
+    dal: B
+    srs_refs: [SR-DSN-FLEET-001, SR-MDB-003]
+    category: vehicle
+    description_en: "Dry mass (no propellant, no payload)."
+    description_ar: "الكتلة الجافة بدون وقود أو حمولة."
+
+  mass_propellant_kg:
+    type: double
+    unit: kg
+    range: [0.0, 1.0e+6]
+    dal: B
+    srs_refs: [SR-DSN-FLEET-001, SR-MDB-003]
+    category: vehicle
+    description_en: "Total propellant mass at launch."
+    description_ar: "الكتلة الإجمالية للوقود عند الإطلاق."
+
+  mass_total_kg:
+    type: double
+    unit: kg
+    range: [0.1, 2.0e+6]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: vehicle
+    description_en: "Instantaneous total mass (dry + propellant_remaining)."
+    description_ar: "الكتلة الإجمالية اللحظية (جافة + وقود متبقٍ)."
+
+  # ── Propulsion ─────────────────────────────────────────────────────────
+  thrust_nominal_n:
+    type: double
+    unit: N
+    range: [0.0, 1.0e+8]
+    rate_hz: 200
+    dal: A
+    srs_refs: [SR-MDB-003]
+    category: propulsion
+    description_en: "Instantaneous engine thrust magnitude."
+    description_ar: "مقدار الدفع اللحظي للمحرك."
+
+  thrust_vacuum_n:
+    type: double
+    unit: N
+    range: [0.0, 1.0e+8]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: propulsion
+    description_en: "Vacuum thrust rating (motor design value)."
+    description_ar: "الدفع التصميمي في الفراغ."
+
+  isp_vacuum_s:
+    type: double
+    unit: s
+    range: [50.0, 500.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: propulsion
+    description_en: "Vacuum specific impulse."
+    description_ar: "الدفع النوعي في الفراغ."
+
+  isp_sea_level_s:
+    type: double
+    unit: s
+    range: [50.0, 450.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: propulsion
+    description_en: "Sea-level specific impulse."
+    description_ar: "الدفع النوعي عند مستوى سطح البحر."
+
+  burn_time_s:
+    type: double
+    unit: s
+    range: [0.1, 1000.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: propulsion
+    description_en: "Total powered-flight burn time."
+    description_ar: "زمن الاحتراق الكلي للطيران المدفوع."
+
+  chamber_pressure_pa:
+    type: double
+    unit: Pa
+    range: [0.0, 5.0e+7]
+    rate_hz: 100
+    dal: A
+    srs_refs: [SR-MDB-003, SR-FUEL-003]
+    category: propulsion
+    alarm:
+      warning_above: 4.0e+7
+      critical_above: 4.5e+7
+    description_en: "Combustion chamber pressure."
+    description_ar: "ضغط غرفة الاحتراق."
+
+  propellant_remaining_kg:
+    type: double
+    unit: kg
+    range: [0.0, 1.0e+6]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: propulsion
+    description_en: "Remaining propellant mass."
+    description_ar: "الكتلة المتبقية من الوقود."
+
+  # ── Aerodynamics ───────────────────────────────────────────────────────
+  mach_number:
+    type: double
+    unit: dimensionless
+    range: [0.0, 30.0]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: aerodynamics
+    description_en: "Instantaneous Mach number."
+    description_ar: "رقم ماخ اللحظي."
+
+  angle_of_attack_rad:
+    type: double
+    unit: rad
+    range: [-1.5708, 1.5708]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: aerodynamics
+    description_en: "Aerodynamic angle of attack."
+    description_ar: "زاوية الهجوم الديناميكية."
+
+  sideslip_angle_rad:
+    type: double
+    unit: rad
+    range: [-1.5708, 1.5708]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: aerodynamics
+    description_en: "Sideslip angle (β)."
+    description_ar: "زاوية الانزلاق الجانبي (β)."
+
+  dynamic_pressure_pa:
+    type: double
+    unit: Pa
+    range: [0.0, 5.0e+6]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: aerodynamics
+    alarm:
+      warning_above: 2.0e+6
+      critical_above: 4.0e+6
+    description_en: "Dynamic pressure (½ρv²)."
+    description_ar: "الضغط الديناميكي (½ρv²)."
+
+  # ── State (position/velocity/attitude — NED frame) ─────────────────────
+  position_north_m:
+    type: double
+    unit: m
+    range: [-1.0e+7, 1.0e+7]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Position in NED frame, north component."
+    description_ar: "الموضع في إطار NED، المركبة الشمالية."
+
+  position_east_m:
+    type: double
+    unit: m
+    range: [-1.0e+7, 1.0e+7]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Position in NED frame, east component."
+    description_ar: "الموضع في إطار NED، المركبة الشرقية."
+
+  position_down_m:
+    type: double
+    unit: m
+    range: [-2.0e+5, 2.0e+5]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Position in NED frame, down component (negative = altitude)."
+    description_ar: "الموضع في إطار NED، المركبة السفلية (سالب = ارتفاع)."
+
+  altitude_msl_m:
+    type: double
+    unit: m
+    range: [-500.0, 1.0e+6]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-PER-002, SR-MDB-003]
+    category: state
+    description_en: "Altitude above mean sea level."
+    description_ar: "الارتفاع فوق مستوى سطح البحر."
+
+  velocity_north_mps:
+    type: double
+    unit: m/s
+    range: [-1.0e+4, 1.0e+4]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Velocity in NED frame, north component."
+    description_ar: "السرعة في إطار NED، المركبة الشمالية."
+
+  velocity_east_mps:
+    type: double
+    unit: m/s
+    range: [-1.0e+4, 1.0e+4]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Velocity in NED frame, east component."
+    description_ar: "السرعة في إطار NED، المركبة الشرقية."
+
+  velocity_down_mps:
+    type: double
+    unit: m/s
+    range: [-1.0e+4, 1.0e+4]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Velocity in NED frame, down component."
+    description_ar: "السرعة في إطار NED، المركبة السفلية."
+
+  speed_mps:
+    type: double
+    unit: m/s
+    range: [0.0, 1.5e+4]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Speed magnitude (||v||)."
+    description_ar: "مقدار السرعة (||v||)."
+
+  quaternion_w:
+    type: double
+    unit: dimensionless
+    range: [-1.0, 1.0]
+    rate_hz: 200
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Body→NED Hamilton quaternion, scalar component."
+    description_ar: "الكواترنيون من الجسم إلى NED، المركبة العددية."
+
+  quaternion_x:
+    type: double
+    unit: dimensionless
+    range: [-1.0, 1.0]
+    rate_hz: 200
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Body→NED Hamilton quaternion, x component."
+    description_ar: "الكواترنيون من الجسم إلى NED، المركبة x."
+
+  quaternion_y:
+    type: double
+    unit: dimensionless
+    range: [-1.0, 1.0]
+    rate_hz: 200
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Body→NED Hamilton quaternion, y component."
+    description_ar: "الكواترنيون من الجسم إلى NED، المركبة y."
+
+  quaternion_z:
+    type: double
+    unit: dimensionless
+    range: [-1.0, 1.0]
+    rate_hz: 200
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Body→NED Hamilton quaternion, z component."
+    description_ar: "الكواترنيون من الجسم إلى NED، المركبة z."
+
+  angular_rate_p_rps:
+    type: double
+    unit: rad/s
+    range: [-50.0, 50.0]
+    rate_hz: 200
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Body roll rate."
+    description_ar: "معدل الدوران حول محور اللف."
+
+  angular_rate_q_rps:
+    type: double
+    unit: rad/s
+    range: [-50.0, 50.0]
+    rate_hz: 200
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Body pitch rate."
+    description_ar: "معدل الدوران حول محور الانحدار."
+
+  angular_rate_r_rps:
+    type: double
+    unit: rad/s
+    range: [-50.0, 50.0]
+    rate_hz: 200
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Body yaw rate."
+    description_ar: "معدل الدوران حول محور الانعراج."
+
+  # ── Sensors (noise specs) ──────────────────────────────────────────────
+  imu_gyro_noise_density_rps_sqrthz:
+    type: double
+    unit: rad/s/sqrt(Hz)
+    range: [1.0e-7, 1.0e-2]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: sensors
+    description_en: "Gyroscope noise density."
+    description_ar: "كثافة ضوضاء الجيروسكوب."
+
+  imu_accel_noise_density_mps2_sqrthz:
+    type: double
+    unit: m/s^2/sqrt(Hz)
+    range: [1.0e-6, 1.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: sensors
+    description_en: "Accelerometer noise density."
+    description_ar: "كثافة ضوضاء مقياس التسارع."
+
+  gps_position_noise_m:
+    type: double
+    unit: m
+    range: [0.1, 100.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: sensors
+    description_en: "GPS 1-σ horizontal position noise."
+    description_ar: "ضوضاء موضع GPS الأفقي (انحراف معياري واحد)."
+
+  baro_altitude_noise_m:
+    type: double
+    unit: m
+    range: [0.1, 50.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: sensors
+    description_en: "Barometric altitude 1-σ noise."
+    description_ar: "ضوضاء الارتفاع البارومتري (انحراف معياري واحد)."
+
+  # ── Control commands ───────────────────────────────────────────────────
+  fin_angle_cmd_rad:
+    type: double
+    unit: rad
+    range: [-0.5236, 0.5236]
+    rate_hz: 200
+    dal: A
+    srs_refs: [SR-CTRL-007, SR-MDB-003]
+    category: control
+    description_en: "Commanded fin deflection (±30°)."
+    description_ar: "أمر انحراف الزعنفة (±30°)."
+
+  throttle_cmd_pct:
+    type: double
+    unit: percent
+    range: [0.0, 100.0]
+    rate_hz: 200
+    dal: A
+    srs_refs: [SR-MDB-003]
+    category: control
+    description_en: "Commanded engine throttle."
+    description_ar: "أمر دسر المحرك."
+
+  gimbal_pitch_cmd_rad:
+    type: double
+    unit: rad
+    range: [-0.1745, 0.1745]
+    rate_hz: 200
+    dal: A
+    srs_refs: [SR-MDB-003]
+    category: control
+    description_en: "Commanded TVC pitch gimbal angle (±10°)."
+    description_ar: "أمر زاوية الجيمبال الانحدارية لـ TVC (±10°)."
+
+  gimbal_yaw_cmd_rad:
+    type: double
+    unit: rad
+    range: [-0.1745, 0.1745]
+    rate_hz: 200
+    dal: A
+    srs_refs: [SR-MDB-003]
+    category: control
+    description_en: "Commanded TVC yaw gimbal angle (±10°)."
+    description_ar: "أمر زاوية الجيمبال الانعراجية لـ TVC (±10°)."
+
+  # ── Mission ────────────────────────────────────────────────────────────
+  target_latitude_deg:
+    type: double
+    unit: deg
+    range: [-90.0, 90.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: mission
+    description_en: "Target geodetic latitude."
+    description_ar: "خط العرض الجيوديسي للهدف."
+
+  target_longitude_deg:
+    type: double
+    unit: deg
+    range: [-180.0, 180.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: mission
+    description_en: "Target geodetic longitude."
+    description_ar: "خط الطول الجيوديسي للهدف."
+
+  target_altitude_m:
+    type: double
+    unit: m
+    range: [-500.0, 1.0e+5]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: mission
+    description_en: "Target altitude above mean sea level."
+    description_ar: "ارتفاع الهدف فوق مستوى سطح البحر."
+
+  launch_latitude_deg:
+    type: double
+    unit: deg
+    range: [-90.0, 90.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: mission
+    description_en: "Launch site geodetic latitude."
+    description_ar: "خط العرض الجيوديسي لموقع الإطلاق."
+
+  launch_longitude_deg:
+    type: double
+    unit: deg
+    range: [-180.0, 180.0]
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: mission
+    description_en: "Launch site geodetic longitude."
+    description_ar: "خط الطول الجيوديسي لموقع الإطلاق."
+
+  # ── Flight phase (enum-as-int) ─────────────────────────────────────────
+  flight_phase:
+    type: int32
+    unit: enum
+    range: [0, 255]
+    rate_hz: 100
+    dal: B
+    srs_refs: [SR-MDB-003]
+    category: state
+    description_en: "Flight phase enum (0=SAFE_ON_PAD, 1=PREFLIGHT, 2=ARMED, 3=LAUNCH, 4=POWERED_ASCENT, 5=BURNOUT, 6=COAST_ASCENT, 7=NEAR_SPACE_ASCENT, 8=EXOATM_COAST, 9=APOGEE, 10=MIDCOURSE, 11=TERMINAL, 12=IMPACT_PREP, 13=IMPACT, 14=MISSION_COMPLETE, 255=SAFE_MODE)."
+    description_ar: "تعداد طور الطيران (0=آمن على المنصة، 1=ما قبل الطيران، 2=مسلّح، 3=الإطلاق، 4=الصعود المدفوع، 5=نفاد الدفع، 6=الصعود الحر، 7=صعود قريب من الفضاء، 8=انزلاق خارج الغلاف، 9=الذروة، 10=منتصف المسار، 11=الطور الطرفي، 12=الاستعداد للاصطدام، 13=الاصطدام، 14=اكتمال المهمة، 255=الوضع الآمن)."
+
+  # ── Tuning gains (R3.14 — Live Parameter Infrastructure) ──────────────
+  # Every parameter in category 'tuning' is automatically discoverable by
+  # ParameterStore as runtime-mutable. ParameterStore inspects DAL: 'A' →
+  # two-person rule applies. The reload classification (hot/warm/cold)
+  # lives in py_glue/m13_py/server/parameters.py::RELOAD_CLASS — not here,
+  # because reload is a backend concern, not part of the MDB schema.
+  # @req SR-PARAM-001..010
+  # J-D5.PN-GAIN.1 (2026-06-05) — Floor tightened from 1.0 to 2.1. The PN/APN
+  # closed-loop convergence requires N > 2 STRICTLY (Zarchan Ch.6 — the
+  # characteristic polynomial gains a positive real root at N = 2 exactly,
+  # producing an oscillatory loop that never converges to the target). The
+  # MDB range is inclusive by schema, so we encode the strict inequality as
+  # `2.1` (one step on the wizard's step=0.1 slider) — matches the run-wire
+  # `schemas.GuidanceParams.pn_gain` which uses `gt=2.0` strict. Pre-fix the
+  # range admitted N = 1.0 to 2.0 inclusive — values the PN loop does not
+  # converge for, the wizard offered them, the schema accepted them, the run
+  # silently produced huge miss distance. Zarchan: ramp targets need N > 3,
+  # parabolic N = 5 — the default 4.0 sits in the practical sweet spot.
+  pn_gain_n:
+    type: double
+    unit: dimensionless
+    range: [2.1, 10.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 4.0
+    description_en: "Proportional Navigation gain N (3-5 typical for tactical missiles, Zarchan §8). Lower bound 2.1: N > 2 strictly required for loop convergence (Zarchan Ch.6)."
+    description_ar: "كَسب التَوجيه التَناسُبيّ N (3-5 نَموذجيّة لِلصَواريخ التَكتيكيّة، Zarchan §8). الحَدّ الأَدنى 2.1: N > 2 صَريحاً لِتَقارُب الحَلقَة (Zarchan الفَصل 6)."
+
+  apn_gain_n:
+    type: double
+    unit: dimensionless
+    range: [2.1, 10.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 4.0
+    description_en: "Augmented PN gain N (with target-acceleration compensation). Lower bound 2.1: N > 2 strictly required (same convergence condition as PN — APN shares the homing-loop characteristic polynomial)."
+    description_ar: "كَسب التَوجيه التَناسُبيّ المُعَزَّز (مَع تَعويض تَسارُع الهَدَف). الحَدّ الأَدنى 2.1: N > 2 صَريحاً (نَفس شَرط التَقارُب لِـ PN)."
+
+  pid_outer_kp:
+    type: double
+    unit: dimensionless
+    range: [0.0, 10.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 1.5
+    description_en: "PID cascade outer-loop attitude proportional gain (rad/rad)."
+    description_ar: "كَسب الحَلقَة الخارِجيّة لِـ PID المُتَعاقِب (تَناسُبيّ لِلوَضعيّة)."
+
+  pid_inner_kp:
+    type: double
+    unit: dimensionless
+    range: [0.0, 30.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 4.5
+    description_en: "PID cascade inner-loop rate proportional gain (rad/(rad/s))."
+    description_ar: "كَسب الحَلقَة الداخِليّة لِـ PID المُتَعاقِب (تَناسُبيّ لِلمُعَدَّل)."
+
+  pid_ki:
+    type: double
+    unit: dimensionless
+    range: [0.0, 5.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 0.05
+    description_en: "PID integrator gain (anti-windup clamped externally)."
+    description_ar: "كَسب التَكامُل لِـ PID (anti-windup مَحدود خارِجيّاً)."
+
+  pid_kd:
+    type: double
+    unit: dimensionless
+    range: [0.0, 5.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 0.4
+    description_en: "PID derivative damping gain."
+    description_ar: "كَسب التَخميد التَفاضُليّ لِـ PID."
+
+  lqr_q_scalar:
+    type: double
+    unit: dimensionless
+    range: [0.1, 10.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 1.0
+    description_en: "LQR state-cost matrix multiplier (Q := q_scalar · Q_baseline)."
+    description_ar: "مُضاعِف مَصفوفَة كُلفَة الحالَة لِـ LQR."
+
+  lqr_r_scalar:
+    type: double
+    unit: dimensionless
+    range: [0.1, 10.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 1.0
+    description_en: "LQR control-cost matrix multiplier (R := r_scalar · R_baseline)."
+    description_ar: "مُضاعِف مَصفوفَة كُلفَة التَحَكُّم لِـ LQR."
+
+  ekf_process_noise_scalar:
+    type: double
+    unit: dimensionless
+    range: [0.01, 100.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 1.0
+    description_en: "EKF process-noise covariance (Q) multiplier."
+    description_ar: "مُضاعِف تَباين ضَوضاء العَمَليّة لِـ EKF."
+
+  ekf_measurement_noise_scalar:
+    type: double
+    unit: dimensionless
+    range: [0.01, 100.0]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 1.0
+    description_en: "EKF measurement-noise covariance (R) multiplier."
+    description_ar: "مُضاعِف تَباين ضَوضاء القِياس لِـ EKF."
+
+  scheduler.nav_rate_hz:
+    type: uint32
+    unit: Hz
+    range: [1000, 1000]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 1000
+    description_en: "Navigation task cadence. Engineering-fixed to the production IMU/seqlock contract."
+    description_ar: "مُعدَّل مَهمَّة المَلاحَة؛ ثابِت هَندَسيّاً وَفق عَقد IMU وseqlock الإِنتاجيّ."
+
+  scheduler.control_rate_hz:
+    type: uint32
+    unit: Hz
+    range: [250, 250]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 250
+    description_en: "Control task cadence. Engineering-fixed to the production deadline and nav handoff contract."
+    description_ar: "مُعدَّل مَهمَّة التَحَكُّم؛ ثابِت هَندَسيّاً وَفق عَقد المَهلَة وتَسليم المَلاحَة."
+
+  scheduler.guidance_rate_hz:
+    type: uint32
+    unit: Hz
+    range: [10, 200]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 100
+    description_en: "Expert guidance-task cadence consumed by the simulator rate scheduler and the board task registrar."
+    description_ar: "مُعدَّل خَبير لِمَهمَّة التَوجيه يَستَهلِكُه مُجَدوِل المُحاكاة ومُسَجِّل مَهام اللَوحَة."
+
+  scheduler.telemetry_rate_hz:
+    type: uint32
+    unit: Hz
+    range: [1, 200]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 50
+    description_en: "Expert flight-telemetry cadence delivered in the signed FlightGncPackage to the board registrar."
+    description_ar: "مُعدَّل خَبير لِتِليمتري الطَيَران يُسَلَّم ضِمن FlightGncPackage المُوَقَّعة إلى مُسَجِّل اللَوحَة."
+
+  scheduler.health_rate_hz:
+    type: uint32
+    unit: Hz
+    range: [1, 100]
+    dal: B
+    srs_refs: [SR-PARAM-001, SR-PARAM-006, SR-MDB-003]
+    category: tuning
+    default: 10
+    description_en: "Expert health-monitoring cadence delivered in the signed FlightGncPackage to the board registrar."
+    description_ar: "مُعدَّل خَبير لِمُراقبة الصِحَّة يُسَلَّم ضِمن FlightGncPackage المُوَقَّعة إلى مُسَجِّل اللَوحَة."
+
+# ----------------------------------------------------------------------------
+# commands — discrete actions verifiable through R5.12 5-stage state machine
+#
+# Required keys:
+#   args                   : list of {name, type, range?, values?}
+#   verification_required  : bool — triggers Pattern B (R5.12)
+#   dal                    : A | B | C | D
+#   srs_refs               : list of SR-* IDs
+#   description_en/ar      : descriptions
+# ----------------------------------------------------------------------------
+
+commands:
+
+  cmd_arm:
+    args: []
+    verification_required: true
+    dal: A
+    srs_refs: [SR-CMD-001, SR-CMD-002]
+    description_en: "Arm the vehicle (PRE_LAUNCH → ARMED). Reversible."
+    description_ar: "تسليح المركبة (قبل الإطلاق → مُسلَّح). قابل للعكس."
+
+  cmd_disarm:
+    args: []
+    verification_required: true
+    dal: A
+    srs_refs: [SR-CMD-001, SR-CMD-002]
+    description_en: "Disarm the vehicle (ARMED → PRE_LAUNCH). Reversible."
+    description_ar: "إلغاء تسليح المركبة (مُسلَّح → قبل الإطلاق). قابل للعكس."
+
+  cmd_launch:
+    args: []
+    verification_required: true
+    dal: A
+    srs_refs: [SR-CMD-001, SR-CMD-002]
+    description_en: "Initiate launch sequence (ARMED → BOOST). Irreversible."
+    description_ar: "بدء تسلسل الإطلاق (مُسلَّح → دفع). غير قابل للعكس."
+
+  cmd_fin_set:
+    args:
+      - { name: axis, type: enum, values: [pitch, yaw, roll] }
+      - { name: angle_rad, type: double, range: [-0.5236, 0.5236] }
+    verification_required: true
+    dal: A
+    srs_refs: [SR-CTRL-007, SR-CMD-001]
+    description_en: "Set fin deflection on a given axis."
+    description_ar: "ضبط انحراف الزعنفة على محور معين."
+
+# ----------------------------------------------------------------------------
+# algorithms — GNC algorithm catalog (R3.15.6 migration)
+#
+# Single source of truth for the wizard-facing algorithm catalog. Replaces
+# the static dict that used to live in
+# ``py_glue/m13_py/server/algorithms_meta.py``.
+#
+# Each entry is keyed by its kebab-case engine id (matching the enum
+# values in ``shared/schemas/enums/gnc.yaml``). Required keys:
+#   kind          : guidance | control | navigation | allocation
+#   label         : short human-readable name (≤ 64 chars)
+#   availability  : available | beta | experimental | deprecated
+#                   (NEVER "unavailable" — entries with no backend are
+#                    deleted, not shipped as grey-outs; VAPORWARE_AUDIT §7)
+#   dal           : A | B | C | D
+#   srs_refs      : non-empty list of SR-* IDs
+#   phases        : guidance only — flight-phase whitelist
+#                   (other kinds: omit, treated as empty)
+#   description_en/ar : descriptions
+#
+# @req SR-MDB-007 algorithm catalog migration (algorithms_meta.py → MDB)
+# ----------------------------------------------------------------------------
+
+algorithms:
+
+  # ── Guidance (14) ──────────────────────────────────────────────────────
+  passthrough:
+    kind: guidance
+    label: "Passthrough"
+    availability: available
+    phases: [boost, coast, terminal]
+    dal: C
+    srs_refs: [SR-MDB-007]
+    description_en: "Passes outer command through unchanged — debug only."
+    description_ar: "تمرير الأمر الخارجي دون تغيير — للتشخيص فقط."
+
+  pitch-program:
+    kind: guidance
+    label: "Pitch program"
+    availability: available
+    phases: [boost]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Boost ascent pitch program (Zarchan Ch.12 gravity turn / Ch.24 θ(t) schedule), seeded from the launch angle."
+    description_ar: "برنامج ميل الصعود (gravity turn — Zarchan Ch.12 / جدول θ(t) — Ch.24)، يبدأ من زاوية الإطلاق."
+
+  waypoint-3d:
+    kind: guidance
+    label: "Waypoint-3D"
+    availability: available
+    phases: [coast, terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "3D waypoint follower with cross-track / along-track gains."
+    description_ar: "متتبع نقاط ثلاثي الأبعاد مع كسبي العرض والطول."
+
+  # J-NCS.D1 (2026-06-05) — three runtime guidance backends that pre-dated
+  # the J-NCS.D1 MDB ↔ Runnable parity gate and were exposed in the
+  # `_GUIDANCE_TABLE` (`gnc_factories.build_guidance_backend`) without a
+  # matching MDB.yaml::algorithms entry. The wizard's per-phase picker
+  # accepts them today (Page 3.3 air-launch flows for glide + cruise,
+  # ballistic flight for ballistic). They get first-class catalog
+  # presence here so Rule #84 sub-clause passes blocking from day one.
+  ballistic:
+    kind: guidance
+    label: "Ballistic"
+    availability: available
+    phases: [coast, terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Unguided ballistic flight with optional minimum airspeed clamp."
+    description_ar: "تحليق باليستي بلا توجيه مع حدّ أدنى اختياريّ لسرعة الهواء."
+
+  glide:
+    kind: guidance
+    label: "Glide"
+    availability: available
+    phases: [coast]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Air-launch glide guidance (Sänger γ + DIVES on a reachable target, with PN terminal handoff). Used for dart, spice, lancet, and switchblade-class glide vehicles."
+    description_ar: "توجيه انزلاق لإطلاق جوّيّ (γ Sänger + DIVES إلى هدف يُمكِن الوصول إليه، مع تسليم PN في الطور الطرفيّ). يُستخدَم لِمَركَبات الانزلاق من فئة dart / spice / lancet / switchblade."
+
+  cruise:
+    kind: guidance
+    label: "Cruise"
+    availability: available
+    phases: [coast]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Air-breathing cruise guidance with altitude / sea-skim hold and target-range-aware terminal handoff. Pairs with the autothrottle for speed hold (J-ATH 2026-06-02)."
+    description_ar: "توجيه طيران جوّاب (cruise) لمحركات تنفس الهواء، يثبّت الارتفاع أو يطير ضمن طبقة جوية محددة، مع تسليم طرفيّ يأخذ في الاعتبار مدى الهدف. يقترن بـ autothrottle لِحفظ السرعة (J-ATH 2026-06-02)."
+
+  boost-alt-hold:
+    kind: guidance
+    label: "Boost altitude-hold"
+    availability: available
+    phases: [boost]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Boost-phase climb / altitude-hold autopilot law (M130 _altitude_autopilot mirror). A q-bar-scaled PID on normalized altitude error lofts the nose during motor burn to reach and hold the set altitude; pair with a burnout exit guard and a PN terminal segment (M130-class boost climb)."
+    description_ar: "قانون تسلّق / تثبيت ارتفاع لطور الدفع (نظير M130 _altitude_autopilot). متحكّم PID مُقاس بالضغط الديناميكيّ q̄ على خطأ الارتفاع المُعَيّر يرفع الأنف أثناء عمل المحرّك للوصول إلى الارتفاع المطلوب وتثبيته؛ يُقرَن بحارس خروج عند burnout وقطعة PN طرفيّة."
+
+  pn:
+    kind: guidance
+    label: "PN"
+    availability: available
+    phases: [terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Proportional Navigation (terminal homing)."
+    description_ar: "ملاحة تناسبية (توجيه نهائي)."
+
+  apn:
+    kind: guidance
+    label: "APN"
+    availability: available  # Type-2 closed 2026-05-10: AugmentedPnGuidance subclass + binding shipped
+    phases: [terminal]
+    dal: B
+    srs_refs: [SR-GUI-APN-001, SR-GUI-APN-002, SR-MDB-007]
+    description_en: "Augmented PN with target-acceleration compensation."
+    description_ar: "ملاحة تناسبية مُعزَّزة مع تعويض تسارع الهدف."
+
+  pn-biased:
+    kind: guidance
+    label: "Biased PN (impact-angle)"
+    availability: available
+    phases: [boost, coast, terminal]
+    dal: B
+    srs_refs: [SR-GUI-PNBIAS-001, SR-GUI-PNBIAS-002, SR-MDB-007]
+    description_en: "Biased Proportional Navigation with impact-angle constraint (M130 pn2 mirror). A decaying bias integrator (Bref) starts when the segment receives command authority, lofts the round, then converges to pure PN at the desired terminal flight-path angle; applicable in all phases, needs a target."
+    description_ar: "ملاحة تناسبية مُنحازة مع قيد زاوية الارتطام (نظير M130 pn2). يبدأ مُكامِل الانحياز المُتناقِص (Bref) عند استلام المقطع سلطة الأمر، ثم يرفع القذيفة ويتقارب إلى الملاحة التناسبية الصافية عند زاوية مسار الطيران الطرفية المطلوبة؛ قابل للتطبيق في جميع المراحل ويحتاج هدفاً."
+
+  optimal-pn:
+    kind: guidance
+    label: "Optimal PN"
+    availability: available
+    phases: [terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Optimal-control PN derived from Riccati equation."
+    description_ar: "ملاحة تناسبية مثلى مشتقة من معادلة ريكاتي."
+
+  pure-pursuit:
+    kind: guidance
+    label: "Pure Pursuit"
+    availability: available
+    phases: [coast, terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Direct line-of-sight pursuit — coast/terminal."
+    description_ar: "ملاحقة مباشرة لخط البصر — انزلاق/طرفي."
+
+  lead-collision:
+    kind: guidance
+    label: "Lead Collision"
+    availability: available
+    phases: [coast, terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Constant-bearing collision course (head-on intercept)."
+    description_ar: "مسار تصادم بمحمل ثابت (اعتراض جبهي)."
+
+  clos:
+    kind: guidance
+    label: "CLOS / Beam Rider"
+    availability: available
+    phases: [coast, terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Command Line-Of-Sight (beam riding)."
+    description_ar: "أمر خط البصر (راكب الشعاع)."
+
+  igc:
+    kind: guidance
+    label: "IGC (Integrated Guidance & Control)"
+    availability: available
+    phases: [terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Integrated Guidance & Control — terminal coupled loop."
+    description_ar: "توجيه وتحكم مُدمج — حلقة مقترنة للمرحلة الطرفية."
+
+  bang-bang:
+    kind: guidance
+    label: "Bang-Bang RCS"
+    availability: available
+    phases: [coast, terminal]
+    # Rule #18 (actuator dimension) — commands DISCRETE on/off thruster pulses;
+    # needs a reaction-control allocator. Restricted set ⇒ a matching runtime
+    # warning in _warnings._GUIDANCE_REQUIRED_ACTUATOR (check_actuator_applicability).
+    applicable_actuators: [rcs, blended]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Saturated 2-state guidance for high-g engagement."
+    description_ar: "توجيه مُشبَع ثنائي الحالة للاشتباك عالي العجلة."
+
+  sliding-mode-guidance:
+    kind: guidance
+    label: "Sliding-Mode Terminal"
+    availability: available
+    phases: [terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Sliding-mode guidance law (Slotine-Li terminal homing)."
+    description_ar: "قانون توجيه الوضع المنزلق (سلوتين-لي توجيه طرفي)."
+
+  impact-angle:
+    kind: guidance
+    label: "Impact-Angle Control"
+    availability: available
+    phases: [terminal]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Terminal guidance with impact-angle constraint."
+    description_ar: "توجيه طرفي مع قيد زاوية الاصطدام."
+
+  lambert:
+    kind: guidance
+    label: "Lambert"
+    # available (not beta): there is NO dedicated Lambert guidance class to
+    # "validate" — "lambert" is an alias to the fully-available PassthroughGuidance
+    # (a ballistic coast; the Lambert transfer is solved design-time in Stage 2.6),
+    # same pattern as lead-collision → PurePursuitGuidance. "beta" falsely implied a
+    # class under validation that never lands (F#4). See algorithm_registrations.cpp.
+    availability: available
+    phases: [coast]
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Ballistic coast — no active steering at runtime; the two-impulse Lambert transfer is solved design-time (Stage 2.6 mission planning)."
+    description_ar: "تحليق باليستي خام — بلا توجيه نشِط وقت التشغيل؛ يُحَلّ تحويل لامبير ثنائي النبض في وقت التصميم (تخطيط المهمة، Stage 2.6)."
+
+  # ── Control (9) ────────────────────────────────────────────────────────
+  #
+  # `supports_scheduling` field (Rule #46, J-R-CTRL-1, 2026-06-02) declares
+  # whether the controller's `set_schedule()` API installs a usable scheduler.
+  # Three values:
+  #   * `true`                  — concrete per-family scheduler is wired to
+  #                                the tick body (existing: three-loop, lqr,
+  #                                h-infinity per J-GS.1.6 closure;
+  #                                three-loop additionally supports
+  #                                `classical_and_q_normalised` flavours).
+  #   * `declared_but_scalar`   — Rule #46 uniform interface accepted, schedule
+  #                                STASHED but NOT yet routed to the gain
+  #                                lookup. compute() uses scalar baseline.
+  #                                Wire-through tracked in MOCK_DEBT.yaml
+  #                                under `controller-scheduling-<id>-wire-
+  #                                pending` with `remove_by_session:
+  #                                J-R-CTRL-1-WIRE-<id>`.
+  #   * `false`                 — scheduling does NOT apply to the controller
+  #                                family by design. set_schedule() rejects
+  #                                non-empty installs loudly via stderr.
+  #                                Tested in test_controllers_set_schedule.cpp.
+
+  # ── passthrough (debug, no-control) ────────────────────────────────────
+  # J-NCS.A1 (2026-06-05) — surfaces the existing C++ `PassthroughAutopilot`
+  # (`core_cpp/include/jihad/gnc/control.hpp:40`) in the wizard catalog so
+  # operators can sign a "fin-stabilised, no control" baseline run with
+  # symbolic intent honest (vs the PID + zero-gains workaround which signs
+  # `control.backend = "pid-cascade"` and lies to the certification reviewer).
+  #
+  # YAML key disambiguation (J-NCS.A2 schema extension): the runtime id is
+  # `passthrough` (matches `gnc_factories.RUNNABLE_CONTROL_BACKENDS` line 380
+  # and the C++ class registration), but the GUIDANCE-kind entry at line 762
+  # already owns the YAML key `passthrough`. Because YAML maps cannot have
+  # duplicate keys (the parser silently keeps the last), we use the
+  # disambiguated YAML key `passthrough-control` here with an explicit
+  # `id: "passthrough"` override. The codegen honors `id` if present (else
+  # falls back to YAML key — bit-exact backward compat for the 34
+  # historical entries) and validates that (id, kind) pairs are unique.
+  # The wizard receives `BackendEntry(value: "passthrough", ...)` in both
+  # `/api/gnc/backends/guidance` AND `/api/gnc/backends/control` lists —
+  # same wire name, different kinds, dispatched by the runtime factory.
+  #
+  # The shipped runnable set already includes "passthrough" in
+  # `gnc_factories.RUNNABLE_CONTROL_BACKENDS` (line 380, J-D4.RULE84.1) — the
+  # gap was MDB-visible ⊂ runnable-set (the founding `J-NCS.D1` sub-clause
+  # of Rule #84 will lift this from convention to machine-checked invariant).
+  #
+  # Rule #18: the airframe-physics filter (`useAlgorithmRegistry::
+  # CONTROL_INCOMPATIBLE_BY_CLASS` TS + `_warnings._CONTROL_INCOMPATIBLE_BY_CLASS`
+  # Python sibling, both updated in this session) hides `passthrough` on
+  # marginal/unstable rockets — passive aerodynamic stability is by
+  # definition undefined when the airframe is statically unstable. Sandbox
+  # mode (Rule #34 + R7.34) ships the warning in `RunResponse.warnings[]`
+  # while letting the run proceed; `strict_physics_check=True` rejects with
+  # HTTP 422.
+  #
+  # `applicable_classifications` is NOT declared here — Rule #18 enforcement
+  # is consumed from the hardcoded TS/Python parity sets above, NOT from the
+  # MDB row. The `.deps.yaml` audit (J-NCS.A4) confirms the bundled
+  # `core_cpp/src/gnc/control.deps.yaml` covers `passthrough` as part of the
+  # control family without per-class restriction (the runtime guard is the
+  # CI gate `tools/check_algorithm_applicability.py`).
+  passthrough-control:
+    id: passthrough              # runtime/wire id (J-NCS.A2 schema extension)
+    kind: control
+    label: "Passthrough (no control)"
+    availability: experimental  # active GNC selectors render the experimental marker
+    dal: D                       # debug-only, never on flight hardware
+    srs_refs: [SR-MDB-007]
+    # Rule #46 — zero-moment output has no gains to schedule; the C++
+    # `PassthroughAutopilot::set_schedule` rejects loudly per
+    # `scheduler_stash::emit_reject_warning` (verified by
+    # `test_controllers_set_schedule.cpp`).
+    supports_scheduling: false
+    description_en: "Zero moment output — passive aerodynamic stability only. Debug / baseline only."
+    description_ar: "صِفر عَزم — اعتِماد كامِل عَلى الاستِقرار الإيرودينَيكيّ السَلبيّ. لِلتَشخيص أَو الـ baseline فَقَط."
+
+  pid-cascade:
+    kind: control
+    label: "PID cascade"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    # Rule #46 (J-R-CTRL-1 + J-R-CTRL-1-WIRE-pid-cascade): Mach × altitude
+    # scheduling of (Kp/Ki/Kd) per axis is the canonical PID tuning story
+    # for tactical airframes whose rate-loop bandwidth has to track the
+    # gain `q · S · CN_α / (m · V)` variation across the boost-to-coast
+    # envelope. J-R-CTRL-1 wired the abstract `set_schedule(const
+    # IGainScheduler&)` interface (legacy stash + warn-once);
+    # J-R-CTRL-1-WIRE-pid-cascade (2026-06-03) added the per-family
+    # `set_schedule(PidCascadeScheduler2D)` overload and consumed the
+    # bilinearly-interpolated gains in `compute()` each tick. The 12-
+    # field payload covers per-axis Kp/Ki/Kd (rate loop) + per-axis
+    # K_att (attitude loop) — the integral gains `K_att_i_*` + the
+    # outer-loop tuning knobs (clamp / leak / omega_cmd_max /
+    # Kaw_att_back_calc) remain on the static `PIDCascadeParams`
+    # because they encode tuning policy (not envelope-dependent gain).
+    #
+    # J-R-CTRL-1-WIRE-pid-cascade (authoring pipeline) closed the
+    # generation gap end-to-end: `controls_design.design_pid_schedule`
+    # places the inner rate-loop + outer attitude-loop poles from each
+    # airframe's own aero derivatives per (Mach, altitude) anchor (Rule
+    # #18 derive-don't-declare), `gain_schedule_loader` builds a
+    # `PidCascadeScheduler2D` from the JSON sidecar + the factory installs
+    # it at run time, the regenerate endpoint + `build_gain_schedule.py
+    # --controller pid-cascade` author it, and the packed on-disk format
+    # is `JPID` (jihad/control/pid_cascade_gain_table.hpp — 112-byte anchor
+    # for the 12 scalars, sibling of JTLS/JTLQ). Page 3.4b paints the
+    # heatmap (|Kp_rate_pitch|) + offers the per-cell editor + regenerate.
+    supports_scheduling: true
+    description_en: "Cascaded PID (attitude → rate)."
+    description_ar: "PID متعاقب (وضع → معدّل)."
+
+  three-loop:
+    kind: control
+    label: "Three-loop"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    # Rule #46 + Rule #24 deprecation lane (J-GS.QNORM.F, 2026-06-02 +
+    # J-R-CTRL-1, 2026-06-02 — Rule #46 formalised).
+    # `supports_scheduling` declares which 2-D gain-table flavours this
+    # controller can install via its `set_schedule*` API surface. The
+    # classical `ThreeLoopAutopilot::set_schedule(ThreeLoopScheduler)` path
+    # is the legacy one (Mach × altitude bilinear on physical gains); the
+    # q-normalised `set_schedule_q_normalised(QNormalisedThreeLoopScheduler)`
+    # path (J-GS.QNORM Phase D) stores q-invariant `k* = K · q_design`
+    # factors and divides by runtime `q_dynamic_pa` to recover physical
+    # gains — ~50× smoother schedules for wide-envelope airframes
+    # (cruise / SAM / SRBM / HGV). The classical path is DEPRECATED for
+    # wide envelopes (q variation > 5×) — `set_schedule` emits a soft
+    # warning at install time via
+    # `jihad::gnc::deprecation::schedule_envelope_recommends_q_normalisation`.
+    # See `docs/system/DEPRECATIONS.yaml::
+    # three-loop-scheduler-classical-for-wide-envelope` for the full lane.
+    supports_scheduling: classical_and_q_normalised
+    description_en: "Garnell three-loop missile autopilot (acc + rate + damping)."
+    description_ar: "طيار آلي ثلاثي الحلقات (تسارع + معدّل + تخميد)."
+
+  lqr:
+    kind: control
+    label: "LQR"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    # Rule #46: LqrController::set_schedule(LqrScheduler2D) wires a
+    # bilinear Mach × altitude K-matrix grid to the tick body (J-GS.1.6
+    # closure). Active gain selected per tick via gain_at(mach, alt_m).
+    supports_scheduling: true
+    description_en: "Linear Quadratic Regulator (gain-scheduled per phase)."
+    description_ar: "منظم تربيعي خطي (كسب مجدول لكل طور)."
+
+  sdre:
+    kind: control
+    label: "SDRE"
+    availability: experimental
+    dal: B
+    srs_refs: [SR-CTL-SDRE-001, SR-CTL-SDRE-002, SR-CTL-SDRE-003,
+               SR-CTL-SDRE-004, SR-CTL-SDRE-005, SR-CTL-SDRE-006, SR-MDB-007]
+    # Rule #46: SdreController::set_schedule(LqrScheduler2D) installs the
+    # Path A tabulated K-matrix grid (Mach × altitude) produced offline by
+    # tools/sdre_design.py — the mcu-safe deployment. The online Path B
+    # SD-DARE re-solve (gated to linux/accelerated by SR-CTL-SDRE-006) does
+    # NOT need a schedule since it re-derives K(x) each tick.
+    # Rule #104: SDRE is NOT a catalog default — it stays experimental /
+    # manual-selection until closed-loop margins are certified; the roll
+    # channel is rolled off (zero roll cost) so the online solve converges.
+    supports_scheduling: true
+    description_en: "State-Dependent Riccati Equation autopilot (nonlinear, per-tick SDC)."
+    description_ar: "طيار آلي بمعادلة ريكاتي معتمدة على الحالة (لاخطي، معاملات لكل نبضة)."
+
+  dynamic-inversion:
+    kind: control
+    label: "Dynamic inversion"
+    availability: available  # Type-2 closed 2026-05-10: IndiAutopilot binding + Available registration verified
+    dal: B
+    srs_refs: [SR-CTL-INDI-001, SR-CTL-INDI-002, SR-CTL-INDI-003, SR-MDB-007]
+    # Rule #46 (J-R-CTRL-1) + J-R-CTRL-1-WIRE-indi (2026-06-03):
+    # IndiScheduler2D is now wired through IndiAutopilot::set_schedule(
+    # IndiScheduler2D) — `compute()` queries the live scheduler each
+    # tick for the HEADLINE envelope-tunable knob: 3×3 control
+    # effectiveness matrix G (fin authority varies with q_dyn) +
+    # g_pinv_damping + omega_dot_cutoff_hz (11 scalars per anchor —
+    # heaviest payload of the 5 P3.5 controllers).
+    #
+    # **moment_max + default_dt + throw_on_singular_g stay static** —
+    # saturation + fallback policies, not envelope-tunable
+    # (Rule #20 hidden-knob discipline, same convention as the other
+    # 4 schedulers in the family).
+    #
+    # **Interaction with set_control_effectiveness(G)**: the imperative
+    # setter and the scheduler are MUTUALLY EXCLUSIVE — if a scheduler
+    # is installed, compute() OVERWRITES p_.control_effectiveness from
+    # the scheduler each tick (the scheduler wins). A ScopedRestore
+    # sentinel ensures params() returns to the construction-time
+    # value between ticks (the schedule is the operator's runtime
+    # knob, not a permanent mutation).
+    #
+    # Backward compat: empty IndiScheduler2D{} install reverts to
+    # static `p_` bit-exact (Rule #20).
+    supports_scheduling: true
+    description_en: "Incremental Nonlinear Dynamic Inversion (INDI, Sieberling 2010)."
+    description_ar: "عكس ديناميكي غير خطي تدريجي (INDI، سيبرلنغ 2010)."
+
+  # J-NCS.A5 (2026-06-05) — adaptive remains MDB-visible but is a SISO
+  # design-time tool, NOT a runtime AutopilotBackend (see
+  # `gnc_factories.CONTROL_NON_RUNNABLE_REASON["adaptive"]`). The runtime
+  # factory `build_autopilot_backend` raises with a clear message pointing
+  # at `MOCK_DEBT::adaptive-mimo-wrapper-pending`. The combination
+  # (MDB-visible + non-runnable) is registered explicitly in the
+  # `hidden_debug_backends:` block below so the J-NCS.D1 Rule #84
+  # sub-clause gate accepts it without flagging silent drift. The
+  # `availability: experimental` + `dal: D` markers tell the active GNC
+  # selector to render `(exp)` and the certification reviewer this
+  # is a research path, not a flight-qualified controller.
+  #
+  # Migration plan: when the MIMO wrapper lands, demote the metadata
+  # back to `availability: available` + `dal: B`, drop the
+  # `hidden_debug_backends.control` entry, and the controller becomes
+  # a first-class member of `RUNNABLE_CONTROL_BACKENDS`.
+  adaptive:
+    kind: control
+    label: "Adaptive (L1, design-time)"
+    availability: experimental  # J-NCS.A5 — was `available` before A5 cleanup
+    dal: D                       # J-NCS.A5 — was `B` before; reclassified as
+                                 # design-time research path until the MIMO
+                                 # adapter lands (MOCK_DEBT::adaptive-mimo-
+                                 # wrapper-pending).
+    srs_refs: [SR-MDB-007]
+    # Rule #46 (J-R-CTRL-1) + J-R-CTRL-1-WIRE-adaptive-l1 (2026-06-03):
+    # L1AdaptiveScheduler2D is now wired through L1AdaptiveController::
+    # set_schedule(L1AdaptiveScheduler2D). The new 5-arg overload
+    # `update(x, r, t, mach, altitude_m)` queries the live scheduler
+    # each tick for the OPERATOR-TUNABLE SUBSET (6 scalars):
+    # omega_lo + omega_hi (projection bounds) + sigma_max
+    # (disturbance bound) + gamma_omega + gamma_sigma (adaptation
+    # rates) + omega_c_filter (low-pass bandwidth).
+    #
+    # **A_m + b + c + a_s stay on the static L1AdaptiveParams**
+    # (reference model — design-time). Critically, the cached
+    # Lyapunov P_ and DC-gain feedforward k_g_ both depend on
+    # (A_m, b, c) — touching these would invalidate the caches and
+    # require re-running solve_continuous_lyapunov + A_m.fullPivLu
+    # each cell transition. Deferred to a future session.
+    #
+    # Backward compat: the legacy 3-arg `update(x, r, t)` overload
+    # continues to use the static `p_` even when a scheduler is
+    # installed; only the new 5-arg overload routes through the
+    # scheduler. Empty L1AdaptiveScheduler2D{} = the disable idiom
+    # (5-arg path bit-exact with 3-arg path, Rule #20).
+    #
+    # J-GS.INDI-LMPC-WIRE (2026-06-29) — HONESTY CORRECTION (Rule #36/#38):
+    # `supports_scheduling` describes whether a schedule can reach a FLIGHT
+    # tick end-to-end. L1AdaptiveController is NOT a runnable AutopilotBackend
+    # — `algorithm_registrations.cpp:390-397` registers "adaptive" for UI
+    # discovery only, and its factory lambda THROWS ("SISO design-time tool …
+    # wrap it in an MIMO adapter"). `gnc_factories._CONTROL_TABLE["adaptive"]`
+    # likewise calls `_raise_adaptive_error()`. So the controller can never be
+    # instantiated in the closed-loop runner, and the L1AdaptiveScheduler2D
+    # set_schedule wire (real at the C++ unit level) can never feed a flight
+    # tick. The honest end-to-end value is therefore `false` (the schedule is
+    # rejected because the whole controller is rejected) — NOT `true`, which
+    # would overclaim a flight capability that does not exist (it was a
+    # double-overclaim: the controller cannot even run). The 5-arg scheduler
+    # wire becomes meaningful only when the MIMO AutopilotBackend adapter
+    # lands — tracked in MOCK_DEBT::adaptive-mimo-wrapper-pending. Flip back
+    # to `true` (with a Rule #99 differential test) in that adapter session.
+    supports_scheduling: false
+    description_en: "Model-Reference Adaptive Control (MRAC)."
+    description_ar: "تحكم تكيفي مرجع النموذج (MRAC)."
+
+  linear-mpc:
+    kind: control
+    label: "Linear MPC"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    # Rule #46 (J-R-CTRL-1) + J-R-CTRL-1-WIRE-linear-mpc (2026-06-03):
+    # LinearMpcScheduler2D is now wired through LinearMpcController::
+    # set_schedule(LinearMpcScheduler2D) — `compute()` queries the live
+    # scheduler each tick for the INTEGRAL-OUTPUT-CORRECTION TRIO ONLY:
+    # attitude_integral_gain + attitude_integral_clamp Vector3 +
+    # attitude_integral_leak_hz (5 scalars per anchor).
+    #
+    # **A/B/Q/R/Q_terminal stay on the static LinearMpcParams** — touching
+    # them would require rebuild_prediction() to run on every cell-boundary
+    # crossing (recomputes the (mN × mN) Hessian + (mN × n) gradient map —
+    # non-trivial WCET hit). Deferred to a future session that adds lazy-
+    # rebuild detection (cached cell index + dirty-bit + WCET measurement).
+    # Tracked separately when the need arises.
+    #
+    # Backward compat: empty LinearMpcScheduler2D{} install reverts to
+    # static `p_` integral-trio bit-exact (Rule #20).
+    supports_scheduling: true
+    description_en: "Receding-horizon Linear MPC with input/state constraints."
+    description_ar: "MPC خطي بأفق متراجع مع قيود الإدخال/الحالة."
+
+  sliding-mode-control:
+    kind: control
+    label: "Sliding-mode (SMC)"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    # Rule #46 (J-R-CTRL-1) + J-R-CTRL-1-WIRE-smc (2026-06-03):
+    # SmcScheduler2D is now wired through SlidingModeController::
+    # set_schedule(SmcScheduler2D) — `compute()` queries the live
+    # scheduler each tick for K (Vector3) + Phi (Vector3) + eta (scalar).
+    # Lambda stays on the static SlidingModeControllerParams (design-
+    # time per plan — built from aero, not envelope-dependent).
+    # Backward compat: empty SmcScheduler2D{} install reverts to
+    # static `p_` bit-exact (Rule #20).
+    supports_scheduling: true
+    description_en: "Slotine-Li sliding-mode controller with boundary layer."
+    description_ar: "متحكم الوضع المنزلق (سلوتين-لي) بطبقة حدية."
+
+  h-infinity:
+    kind: control
+    label: "H-infinity"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    # Rule #46: HInfController::set_schedule(HinfScheduler) wires a 2-D
+    # (A_K, B_K, C_K, D_K) LTI controller schedule to the tick body
+    # (J-GS.1.6 closure). Active LTI controller state-space realisation
+    # selected per tick via bilinear interpolation across Mach × altitude
+    # anchors; n_K dimension is mismatch-checked at install time (the
+    # set_schedule overload is [[nodiscard]] bool).
+    supports_scheduling: true
+    description_en: "H-infinity mixed-sensitivity controller (LQG/LTR baseline realisation)."
+    description_ar: "متحكم H-infinity ذو حساسية مختلطة."
+
+  # ── NMPC + autothrottle: `supports_scheduling = false` (Rule #46) ──
+  # Not currently listed under `kind: control` here — NMPC is registered
+  # in `algorithm_registrations.cpp` as a control backend but lacks a
+  # canonical MDB row (the catalog leans on the registry); autothrottle
+  # lives outside `kind: control` because it modulates throttle, not
+  # moment, and is gated separately via `applicable_actuators: [throttle]`
+  # (J-ATH.4.1). Both still expose the Rule #46 uniform
+  # `set_schedule(IGainScheduler const&)` API on their concrete class
+  # for the J-R-CTRL-1 test suite — both reject loudly per Rule #46.
+  #
+  # For completeness, the Rule #46 status of the 2 non-MDB-listed
+  # controllers (read by tools/check_scheduling_support.py via the
+  # `supports_scheduling` fallback map):
+  #
+  #   * nonlinear-mpc — supports_scheduling: false
+  #         Trajectory-optimisation per tick; a hand-rolled K(M, h) would
+  #         be discarded on every SCP iteration. The catalog should NOT
+  #         declare a gain_table for an NMPC mission.
+  #         (NonlinearMpcController::set_schedule emits a stderr reject
+  #         via scheduler_stash::emit_reject_warning. compute() unchanged.)
+  #
+  #   * autothrottle — supports_scheduling: false
+  #         Plant IS Mach; scheduling on Mach would create a dependency
+  #         cycle. (Autothrottle::set_schedule emits a stderr reject.
+  #         compute() unchanged.)
+  #
+  # If/when these controllers gain a canonical MDB row, the
+  # `supports_scheduling: false` field should be copied here for parity.
+
+  # ── Navigation (7) ─────────────────────────────────────────────────────
+  truth:
+    kind: navigation
+    label: "Truth"
+    availability: available
+    dal: D
+    srs_refs: [SR-MDB-007]
+    description_en: "Perfect-state oracle (sim only — never on flight hardware)."
+    description_ar: "مرجع حالة كامل (محاكاة فقط — لا يستخدم في طيران)."
+
+  noisy:
+    kind: navigation
+    label: "Noisy truth"
+    availability: available
+    dal: D
+    srs_refs: [SR-MDB-007]
+    description_en: "Truth + Gaussian noise — parity sentinel."
+    description_ar: "حقيقة + ضوضاء غاوسية — حارس تكافؤ."
+
+  ekf15:
+    kind: navigation
+    label: "EKF-15"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "15-state EKF (pos, vel, att, accel_bias, gyro_bias)."
+    description_ar: "EKF بـ 15 حالة (موضع، سرعة، وضع، انحياز التسارع والجيرو)."
+
+  ekf22:
+    kind: navigation
+    label: "EKF-22"
+    availability: available  # Type-2 closed 2026-05-10: EKF22Navigation wrapper + pybind binding shipped
+    dal: B
+    srs_refs: [SR-FDI-002, SR-MDB-007]
+    description_en: "22-state EKF — ekf15 + earth-field perturbation, baro bias, mag bias."
+    description_ar: "EKF بـ 22 حالة — ekf15 + اضطراب المجال الأرضي، انحياز بارومتري، مغناطيسي."
+
+  chain:
+    kind: navigation
+    label: "Estimator chain"
+    availability: beta
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "EstimatorChain — IMM-style switching between candidates."
+    description_ar: "سلسلة مقدّرات — تبديل بنمط IMM بين المرشحين."
+
+  ukf15:
+    kind: navigation
+    label: "UKF-15"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007, SR-NAV-UKF-001]
+    description_en: "15-state Unscented KF (USQUE-style error-state, Wan-van der Merwe scaling)."
+    description_ar: "UKF بـ 15 حالة (نمط USQUE، تحجيم Wan-van der Merwe)."
+
+  ckf15:
+    kind: navigation
+    label: "CKF-15"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007, SR-NAV-CKF-001]
+    description_en: "15-state Cubature KF (3rd-order spherical-radial rule, no tuning parameters)."
+    description_ar: "CKF بـ 15 حالة (قاعدة كروية-قطرية درجة 3، بلا معاملات ضبط)."
+
+  factor-graph:
+    kind: navigation
+    label: "Factor-Graph Smoother"
+    availability: available
+    dal: C
+    srs_refs: [SR-MDB-007, SR-NAV-FG-001, SR-NAV-FG-002, SR-NAV-FG-003]
+    description_en: "Post-flight batch smoother (Dellaert-Kaess 2017 + Forster 2017 preintegration). Not a real-time backend — runs offline on recorded flight logs to produce globally optimal trajectory + marginal covariances for VV analysis."
+    description_ar: "مُنعِّم دُفعي بعد الطيران (دِلّارت-كاس 2017 + فورستر 2017). غير آنيّ — يعمل على سجلات الطيران لإنتاج مسار عالميّ الأمثلية + تباينات هامشيّة للتحليل."
+
+  mht:
+    kind: navigation
+    label: "MHT (Multi-Hypothesis Tracker)"
+    availability: available
+    dal: C
+    srs_refs: [SR-MDB-007, SR-NAV-MHT-001, SR-NAV-MHT-002, SR-NAV-MHT-003, SR-NAV-MHT-004]
+    description_en: "Multi-target tracker resolving ambiguous seeker measurements via hypothesis enumeration (Blackman 2004 LLR-form). Not a primary nav backend — feeds target state into guidance alongside the primary estimator."
+    description_ar: "متعقّب متعدّد الأهداف يحلّ غموض قياسات الباحث عبر تعداد الفرضيات (Blackman 2004)."
+
+  # ── Allocation (5) ─────────────────────────────────────────────────────
+  # J-NCS.A1 (2026-06-05) — surfaces the existing C++
+  # `BallisticPassthroughAllocator` (already in `gnc_factories._ALLOC_TABLE`
+  # line 2204) so the wizard catalog can pair "no control" with "locked
+  # fins" symbolically. Without this row, operators were forced to pick
+  # `fins` and rely on zero-moment commands producing zero deflection — the
+  # signed manifest then read `allocation.backend = "fins"` and lied to the
+  # certification reviewer about the intent (Rule #67 provenance).
+  #
+  # MDB-visible-but-runnable parity: this row + `fins` + `tvc` + `rcs` +
+  # `blended` exactly match `gnc_factories.list_allocation_backends()` after
+  # this session (verified live; the J-NCS.D1 sub-clause makes the parity a
+  # machine-checked invariant going forward).
+  ballistic-passthrough:
+    kind: allocation
+    label: "Locked fins (ballistic)"
+    availability: experimental
+    dal: D
+    srs_refs: [SR-MDB-007]
+    description_en: "Fins frozen at zero deflection — passive flight, no actuation."
+    description_ar: "زَعانِف ثابِتَة عِندَ صِفر — طَيران سَلبيّ كامِل، لا تَفعيل."
+
+  fins:
+    kind: allocation
+    label: "Fins"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "4-fin tail allocator (X or + config)."
+    description_ar: "موزّع زعانف ذيلية رباعية (تكوين X أو +)."
+
+  tvc:
+    kind: allocation
+    label: "TVC"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Thrust-vector control via gimbal angles."
+    description_ar: "تحكم متجه الدفع عبر زوايا الجمبال."
+
+  rcs:
+    kind: allocation
+    label: "RCS"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Reaction-control system (cold-gas thrusters)."
+    description_ar: "نظام تحكم رد الفعل (محركات غاز بارد)."
+
+  blended:
+    kind: allocation
+    label: "Blended"
+    availability: available
+    dal: B
+    srs_refs: [SR-MDB-007]
+    description_en: "Blended fins + TVC (low-speed handover)."
+    description_ar: "مزج زعانف + TVC (تسليم سرعة منخفضة)."
+
+# ─────────────────────────────────────────────────────────────────────────────
+# J-NCS.A5 + J-NCS.D1 (2026-06-05) — Rule #84 sub-clause registry.
+#
+# Lists backends that are intentionally MDB-visible (so the wizard can
+# render them — typically as `(exp)` debug paths or research surfaces)
+# BUT not in the corresponding `gnc_factories.RUNNABLE_*_BACKENDS`
+# frozenset. The runtime factory raises a clear ValueError when one of
+# these is picked, with the rationale in `gnc_factories.<KIND>_NON_RUNNABLE_REASON`.
+#
+# Without this explicit block, the Rule #84 sub-clause CI gate
+# (`tools/check_endpoint_dispatch_consistency.py` — D1 extension) would
+# treat any MDB-visible-but-non-runnable backend as silent drift and
+# fail the build. Entries here are the explicit opt-out: "yes, this is
+# MDB-visible AND non-runnable, and here is why".
+#
+# Pattern: <kind>: [<algorithm_id>, ...]
+#
+# To promote a backend OUT of this block: ship its runtime factory wiring,
+# add the id to `gnc_factories.RUNNABLE_<KIND>_BACKENDS`, remove from the
+# matching `<KIND>_NON_RUNNABLE_REASON` dict, and delete the entry here.
+#
+# @req Rule #84 (cross-endpoint dispatch consistency) — J-NCS.D1 sub-clause
+hidden_debug_backends:
+  control:
+    # J-NCS.A5 — L1AdaptiveController is a SISO design-time tool exposed in
+    # the wizard for research / parameter sweeps. The runtime
+    # `build_autopilot_backend` raises with the canonical
+    # `CONTROL_NON_RUNNABLE_REASON["adaptive"]` message. Promotion blocked
+    # by `MOCK_DEBT::adaptive-mimo-wrapper-pending`.
+    - adaptive
+  guidance:
+    # J-NCS.D1 (2026-06-05) — Lambert is documented as a design-time
+    # alias to PassthroughGuidance (Stage 2.6 mission planner solves the
+    # two-impulse transfer). It carries `availability: available` because
+    # the math is real, but the runtime dispatch table doesn't expose it
+    # — operators are expected to pick `passthrough` directly when the
+    # Lambert solution is precomputed. Hidden so the Rule #84 sub-clause
+    # gate sees the wizard contract explicitly. Promotion blocked by
+    # `MOCK_DEBT::lambert-guidance-runtime-alias-pending` — when the
+    # alias lands in `_GUIDANCE_TABLE`, remove this line.
+    - lambert
+  navigation:
+    # J-NCS.D1 (2026-06-05) — Three nav backends are catalogued (the C++
+    # classes exist + ship) but are NOT real-time runnable on the closed
+    # loop. They carry the SAME exclusion contract `adaptive` has on the
+    # control side. Each entry mirrors a reason in
+    # `gnc_factories.NAV_NON_RUNNABLE_REASON`:
+    - factor-graph   # Offline post-flight smoother (Dellaert-Kaess 2017)
+    - mht            # Target tracker, feeds guidance (not standalone nav)
+    - chain          # Composer, C++ runner wrapper pending
+                     # (MOCK_DEBT::nav-chain-runner-pending)
+  allocation: []
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Components — board hardware slot identities (R3.15.7).
+#
+# Captures the *board-agnostic* identity of every physical slot a flight
+# computer board may populate: sensors, actuators, comms, storage, FC.
+# Board-specific routing (which pin, which bus, which driver implementation)
+# stays in `embedded/boards/<board>/default.bsp`; the BSP slot keys are
+# REQUIRED to match a component id declared here (enforced by
+# `test_bsp_components_match_mdb.py`).
+#
+# Valid kinds (13):
+#   fc       — flight computer (the host MCU itself)
+#   imu      — inertial measurement unit (accel + gyro)
+#   gps      — global navigation satellite receiver
+#   baro     — barometric pressure sensor
+#   mag      — magnetometer
+#   pitot    — differential pitot-static airspeed sensor
+#   seeker   — terminal-guidance target tracker (IR / ARH / SAL)
+#   servo    — actuator on a control surface or gimbal
+#   pyro     — pyrotechnic firing channel (DAL A)
+#   power    — voltage / current monitor
+#   battery  — battery pack with management system
+#   comms    — telemetry / command radio link
+#   storage  — non-volatile storage (FRAM, SD, flash)
+#
+# Component cadence is intentionally not an MDB field. Driver/task
+# cadences live in docs/system/SCHEDULER_RATES.yaml, board driver metadata,
+# or runtime telemetry parameter metadata. Do not add components.*.rate_hz;
+# J-PIPELINE.E2E.12.2 retired it as decorative cadence.
+#
+# @req SR-MDB-008 — components catalog as single source of truth.
+# ─────────────────────────────────────────────────────────────────────────────
+components:
+  fc:
+    kind: fc
+    label: "Flight Computer"
+    dal: A
+    srs_refs: [SR-MDB-008, SR-DRV-001]
+    description_en: "Main flight computer (MCU + RTOS host) — runs the GNC stack and HAL."
+    description_ar: "حاسوب الطيران الرئيسي — يشغّل حزمة GNC و HAL."
+
+  imu_primary:
+    kind: imu
+    label: "Primary IMU"
+    dal: A
+    srs_refs: [SR-MDB-008, SR-NAV-003, SR-DRV-001]
+    description_en: "Primary 6-DOF IMU (accel + gyro) feeding attitude estimator."
+    description_ar: "وحدة قياس بالقصور الذاتي رئيسية — تغذّي مقدّر الموقف."
+
+  imu_redundant_0:
+    kind: imu
+    label: "Redundant IMU 0"
+    dal: A
+    srs_refs: [SR-MDB-008, SR-NAV-003]
+    description_en: "Redundant IMU #0 — same vendor as primary, separate die."
+    description_ar: "وحدة قصور ذاتي زائدة 0 — نفس الموزّع، رقاقة منفصلة."
+
+  imu_redundant_1:
+    kind: imu
+    label: "Redundant IMU 1 (vendor-diverse)"
+    dal: A
+    srs_refs: [SR-MDB-008, SR-NAV-003]
+    description_en: "Redundant IMU #1 — different vendor for common-mode failure isolation."
+    description_ar: "وحدة قصور ذاتي زائدة 1 — موزّع مختلف لعزل الأعطال المشتركة."
+
+  gps:
+    kind: gps
+    label: "GNSS Receiver"
+    dal: B
+    srs_refs: [SR-MDB-008, SR-NAV-010]
+    description_en: "GNSS receiver (multi-constellation L1/L2)."
+    description_ar: "مستقبل GNSS متعدّد الأقمار L1/L2."
+
+  baro:
+    kind: baro
+    label: "Barometer"
+    dal: B
+    srs_refs: [SR-MDB-008, SR-NAV-010]
+    description_en: "Barometric pressure sensor for altitude estimation."
+    description_ar: "حسّاس ضغط جوّي لتقدير الارتفاع."
+
+  mag:
+    kind: mag
+    label: "Magnetometer"
+    dal: C
+    srs_refs: [SR-MDB-008]
+    description_en: "3-axis magnetometer for heading reference."
+    description_ar: "مغناطيسي ثلاثي المحاور للاتجاه."
+
+  pitot:
+    kind: pitot
+    label: "Pitot-static probe"
+    dal: B
+    srs_refs: [SR-MDB-008]
+    description_en: "Differential pressure sensor for airspeed."
+    description_ar: "حسّاس ضغط فرقي لقياس سرعة الهواء."
+
+  seeker:
+    kind: seeker
+    label: "Terminal seeker"
+    dal: B
+    srs_refs: [SR-MDB-008, SR-SEE-001]
+    description_en: "Terminal-guidance target tracker (IR / active-RF / semi-active) reporting body-frame line-of-sight angles."
+    description_ar: "باحث توجيه طرفي يتعقّب الهدف (حراري / راداري نشط / شبه نشط) ويبلّغ زوايا خطّ النظر في إطار الجسم."
+
+  servo:
+    kind: servo
+    label: "Control surface servo"
+    dal: A
+    srs_refs: [SR-MDB-008, SR-DRV-002]
+    description_en: "Servo on a control fin or TVC gimbal — control loop rate 100 Hz."
+    description_ar: "محرّك خادم على زعنفة أو جمبال TVC — معدّل حلقة التحكم 100 هرتز."
+
+  pyro:
+    kind: pyro
+    label: "Pyrotechnic firing block"
+    dal: A
+    srs_refs: [SR-MDB-008, SR-DRV-003]
+    description_en: "Multi-channel pyrotechnic driver with current-sense readback (DAL A)."
+    description_ar: "مشغّل بيروتقني متعدّد القنوات مع قراءة تيار للتحقّق (DAL A)."
+
+  power_monitor:
+    kind: power
+    label: "Power monitor"
+    dal: B
+    srs_refs: [SR-MDB-008]
+    description_en: "Voltage + current monitor across the rail set (INA226 family)."
+    description_ar: "مراقب جهد وتيار عبر القضبان."
+
+  battery_bms:
+    kind: battery
+    label: "Battery + BMS"
+    dal: B
+    srs_refs: [SR-MDB-008]
+    description_en: "Battery pack with built-in management system (SoC, cell balance)."
+    description_ar: "بطّارية مع نظام إدارة (شحن، توازن خلايا)."
+
+  telemetry:
+    kind: comms
+    label: "Telemetry radio"
+    dal: C
+    srs_refs: [SR-MDB-008]
+    description_en: "Downlink + uplink radio for ground station comms."
+    description_ar: "راديو وصلة هابطة وصاعدة للاتصال بمحطة الأرض."
+
+  flight_log_sd:
+    kind: storage
+    label: "Flight log SD card"
+    dal: D
+    srs_refs: [SR-MDB-008]
+    description_en: "Removable SD storage for high-rate flight log (post-mortem)."
+    description_ar: "بطاقة SD لتسجيل الطيران بمعدّل عالٍ."
+
+  config_fram:
+    kind: storage
+    label: "Configuration FRAM"
+    dal: B
+    srs_refs: [SR-MDB-008]
+    description_en: "Non-volatile FRAM for configuration + calibration constants."
+    description_ar: "ذاكرة FRAM غير متطايرة للإعدادات وثوابت المعايرة."
+
+
+# ────────────────────────────────────────────────────────────────────────────
+# separation_modes — per-enum-value runtime status documentation.
+#
+# Mirrors the `SeparationMode` enum in
+# `core_cpp/include/jihad/dynamics/mass_properties.hpp:109-116` and the
+# Pydantic Literal in `py_glue/m13_py/server/schemas.py:1712-1713`. Each
+# entry records whether the C++ mass-properties runtime path implements
+# the mode natively or aliases to Cold semantics + which session closed
+# (or will close) the gap.
+#
+# Authority: J-R-STAGE-2 (2026-06-02) F-STAGE-2 silent-fallback closure.
+# Rule #34 / Rule #38 — schema-level acceptance is a "promise the runtime
+# may not keep"; explicit `runtime_status` makes that contract visible
+# and machine-discoverable (CI gates / wizard hints / cert reviewers).
+#
+# Schema (per entry):
+#   runtime_status            wired | partial | schema_only
+#     wired       — full C++ native branch + tested + parity vs intent
+#     partial     — some runtime support (e.g. via Python pre-merge or
+#                   sub-trajectory spawn) but a future native-C++ branch
+#                   is deferred OR a downstream artifact (telemetry /
+#                   wizard UI / per-payload guidance) is unfinished
+#     schema_only — enum value accepted by Pydantic + C++ enum exists
+#                   but the runtime falls through to Cold without any
+#                   compensating behaviour (none today after J-R7.11.10b)
+#   runtime_consumer_session  the session that closed (or will close) the
+#                             native-C++ implementation
+#   runtime_consumer_files    file(s) implementing the runtime path
+#   mock_debt_id              the `MOCK_DEBT.yaml` entry tracking the
+#                             remaining gap (null when status=wired)
+#   wizard_warning            the `rule-stage-2-*-runtime-partial`
+#                             warning id emitted by
+#                             `_warnings.collect_separation_mode_runtime_warnings`
+#                             (null when status=wired — no warning fires)
+#   srs_refs                  required SRs covering this mode's runtime
+#                             physics
+#   description_en/ar         human-readable summary of the mode
+#
+# CI consumer: `tools/check_runtime_reachability.py` (planned) will cross-
+# reference each entry against the live `mass_properties.cpp` dispatch
+# and against the wizard's `SEPARATION_MODES` array in
+# `web/src/views/stage1/Page13Stages.vue`. Today the registry is hand-
+# curated — every code change touching `SeparationMode` MUST update this
+# block (per AGENTS.md §1 Rule #11).
+# ────────────────────────────────────────────────────────────────────────────
+separation_modes:
+  cold:
+    runtime_status: wired
+    runtime_consumer_session: original (pre-Phase-F.8)
+    runtime_consumer_files:
+      - core_cpp/src/dynamics/mass_properties.cpp:917-952
+    mock_debt_id: null
+    wizard_warning: null
+    srs_refs: [SR-DSN-MULTISTAGE-SEPARATION-001]
+    description_en: "Sequential staging — booster burns out, drops, sustainer ignites. Default."
+    description_ar: "تَكدُّس مُتَتابِع — البوستر يَنفَد ثُمَّ يَسقُط ثُمَّ يَشتَعِل المُحَرِّك الثاني. الافتراضيّ."
+
+  hot:
+    runtime_status: partial
+    runtime_consumer_session: J-R7.11.7 (Python sum-of-curves pre-merge, 2026-05-22)
+    runtime_consumer_files:
+      - py_glue/m13_py/server/presets.py:_build_propulsion  # Python pre-merge
+      - core_cpp/src/dynamics/mass_properties.cpp:917-929   # Cold-aliased C++ branch
+    mock_debt_id: separation-mode-hot-mirv-parallel-runtime-partial
+    wizard_warning: rule-stage-2-hot-runtime-partial
+    deferred_work: "native C++ overlap branch tracks 2 simultaneously-active stages"
+    srs_refs: [SR-DSN-MULTISTAGE-HOTSTAGING-001, SR-DSN-MULTISTAGE-SEPARATION-001]
+    description_en: "Sustainer ignites BEFORE booster drops (motor overlap window). Set ignition_delay_s < 0. Python sum-of-curves merge handles overlap; C++ mass-side aliases to Cold semantics. PARTIAL — native C++ overlap branch deferred."
+    description_ar: "المُحَرِّك الثاني يَشتَعِل قَبل سُقوط البوستر (نافِذَة تَداخُل). الدَمج عَبر Python فَقَط؛ المَسار C++ يَستَخدِم نَفس مَنطِق Cold. جُزئيّ."
+
+  fairing:
+    runtime_status: wired
+    runtime_consumer_session: J-R7.11.8 (Phase F.8, 2026-05-22)
+    runtime_consumer_files:
+      - core_cpp/src/dynamics/mass_properties.cpp:844-868  # Mass-only event branch
+    mock_debt_id: null
+    wizard_warning: null
+    srs_refs: [SR-DSN-MULTISTAGE-FAIRING-001]
+    description_en: "Mass-only event — drops mass_dry but cursor stays. Used for fairing / drop-tank jettison."
+    description_ar: "حَدَث كُتلَة فَقَط — يُسقِط الكُتلَة الجافَّة وَيُبقي المُؤَشِّر. لِفَصل الكَفَن أَو الخَزّان."
+
+  drop_tank:
+    runtime_status: wired
+    runtime_consumer_session: J-R7.11.11 (Phase F.11, 2026-05-22)
+    runtime_consumer_files:
+      - core_cpp/src/dynamics/mass_properties.cpp:844-868  # Shares Fairing branch
+    mock_debt_id: null
+    wizard_warning: null
+    srs_refs: [SR-DSN-MULTISTAGE-DROPTANK-001]
+    description_en: "Same semantics as Fairing — mass-only event, no cursor advance. Distinct enum so wizard / catalog express intent."
+    description_ar: "نَفس دلالات الكَفَن — حَدَث كُتلَة فَقَط بِلا تَقَدُّم لِلمُؤَشِّر."
+
+  mirv:
+    runtime_status: partial
+    runtime_consumer_session: J-R7.11.9-S1 (Phase F.9 Session 1, 2026-05-22)
+    runtime_consumer_files:
+      - core_cpp/src/sim/simulator.cpp:907-925              # PayloadTrajectory spawn
+      - core_cpp/src/sim/payload_trajectory.cpp             # Ballistic propagator
+      - core_cpp/src/dynamics/mass_properties.cpp:917-952   # Cold-aliased mass-side
+    mock_debt_id: mirv-payload-bus-runtime
+    wizard_warning: rule-stage-2-mirv-runtime-partial
+    deferred_work: "Sessions 2 (telemetry stream) + 3 (wizard UI) + per-payload guidance"
+    srs_refs: [SR-DSN-MULTISTAGE-MIRV-001, SR-DSN-MULTISTAGE-SEPARATION-001]
+    description_en: "Multi-trajectory bus deployment — N independent payloads spawn at separation. Bus mass drops via Cold; PayloadTrajectory propagates each payload ballistically. PARTIAL — per-payload guidance + telemetry deferred."
+    description_ar: "نَشر حافِلَة مُتَعَدِّد المَسارات — N حُمولَة مُستَقِلَّة عِندَ الفَصل. التَوجيه لِكُلّ حُمولَة وَالتِليمتري مُؤَجَّلان."
+
+  parallel:
+    runtime_status: wired
+    runtime_consumer_session: J-R7.11.10 + J-R7.11.10b (Phase F.10 + follow-up, 2026-05-22 → 2026-06-02)
+    runtime_consumer_files:
+      - core_cpp/src/dynamics/mass_properties.cpp:871-915   # Native C++ Parallel branch
+      - py_glue/m13_py/server/presets.py:2882-2941          # Parallel thrust merge at t=0
+    mock_debt_id: null  # `strap-on-mass-cursor-followup` CLOSED 2026-06-02 (J-R7.11.10b)
+    wizard_warning: null
+    srs_refs: [SR-DSN-MULTISTAGE-STRAPON-001, SR-DSN-MULTISTAGE-PARALLEL-001]
+    description_en: "Strap-on booster jettison (Atlas-V / Falcon Heavy). Drops strap-on's FULL remaining mass; core stage's cursor unchanged so core motor + propellant tracking continue uninterrupted."
+    description_ar: "فَصل المُحَرِّكات المُسانِدَة المُتوازِيَة (Atlas-V / Falcon Heavy). يُسقِط كامِل الكُتلَة المُتَبَقّيَة لِلمُساند؛ المُؤَشِّر يَبقى على المرحلة الأساسيَّة."

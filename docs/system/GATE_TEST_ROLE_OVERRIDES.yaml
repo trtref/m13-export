@@ -1,0 +1,346 @@
+# Rule #59 — explicit semantic evidence for legacy non-canonical test names.
+#
+# New gate tests should use role-bearing names (`test_negative_*`,
+# `test_positive_*`, `test_edge_*`, `test_smoke_*`, and, when applicable,
+# `test_exemption_*`).  This registry does not waive any test: every node is
+# checked for existence, uniqueness, an executable call, and a non-trivial
+# oracle by tools/check_gate_test_coverage.py.
+
+schema_version: 1
+taxonomy:
+  role:
+    - negative
+    - positive
+    - edge
+    - smoke
+    - exemption
+
+entries:
+  - gate: check_atmosphere_model_unification.py
+    rationale: Existing names predate the role convention but each case has one unambiguous semantic purpose.
+    roles:
+      negative: py_glue/tests/test_check_atmosphere_model_unification.py::test_gate_detects_injected_undeclared_fit
+      positive: py_glue/tests/test_check_atmosphere_model_unification.py::test_gate_ignores_comment_only_mentions
+      edge: py_glue/tests/test_check_atmosphere_model_unification.py::test_gate_detects_stale_allowlist_via_main
+      smoke: py_glue/tests/test_check_atmosphere_model_unification.py::test_gate_passes_clean_on_real_tree
+      exemption: py_glue/tests/test_check_atmosphere_model_unification.py::test_allowlist_entries_exist_and_carry_the_token
+
+  - gate: check_authority_validation.py
+    rationale: The B6 suite uses domain names instead of generic role prefixes; these nodes state the exact contract evidence.
+    roles:
+      negative: tools/tests/test_check_authority_validation.py::test_b6_toolchain_missing_file_errors
+      positive: tools/tests/test_check_authority_validation.py::test_b6_toolchain_positive
+      edge: tools/tests/test_check_authority_validation.py::test_b6_toolchain_bad_sha_shape_errors
+      smoke: tools/tests/test_check_authority_validation.py::test_b6_live_repo_toolchain_parses
+      exemption: tools/tests/test_check_authority_validation.py::test_exemption_valid_toolchain_allow_list_entry_passes
+
+  - gate: check_binary_distribution_decisions.py
+    rationale: Decision-registry tests are descriptive rather than role-prefixed; the explicit map prevents one live test serving every role.
+    roles:
+      negative: tools/tests/test_check_binary_distribution_decisions.py::test_negative_missing_required_decision
+      positive: tools/tests/test_check_binary_distribution_decisions.py::test_positive_complete_decision_registry_passes
+      edge: tools/tests/test_check_binary_distribution_decisions.py::test_negative_invalid_chosen_option_is_rejected
+      smoke: tools/tests/test_check_binary_distribution_decisions.py::test_live_registry_passes
+
+  - gate: check_binding_parity.py
+    rationale: The legacy binding suite has valid behavioral cases whose names do not consistently carry the Rule #59 role vocabulary.
+    roles:
+      negative: tools/tests/test_check_binding_parity.py::test_strict_mode_fails_when_a_mirrored_method_is_removed
+      positive: tools/tests/test_check_binding_parity.py::test_camel_to_snake_handles_pybind_embind_pairs
+      edge: tools/tests/test_check_binding_parity.py::test_ignore_list_parser_rejects_missing_field
+      smoke: tools/tests/test_check_binding_parity.py::test_strict_mode_passes_on_live_tree
+
+  - gate: check_cal_section_guard_parity.py
+    rationale: Calibration guard evidence is mapped explicitly because its historical names describe computations rather than generic test roles.
+    roles:
+      negative: tools/tests/test_check_cal_section_guard_parity.py::test_compute_parity_guard_regression
+      positive: tools/tests/test_check_cal_section_guard_parity.py::test_compute_parity_all_present
+      edge: tools/tests/test_check_cal_section_guard_parity.py::test_run_missing_loader
+      smoke: tools/tests/test_check_cal_section_guard_parity.py::test_live_repo_passes
+
+  - gate: check_csv_reader_contract.py
+    rationale: CSV bypass tests use behavior-specific names; this map distinguishes a legal reader, excluded non-CSV text, malformed shape, and live proof.
+    roles:
+      negative: tools/tests/test_check_csv_reader_contract.py::test_detects_python_csv_reader_bypass
+      positive: tools/tests/test_check_csv_reader_contract.py::test_shared_python_reader_is_allowed
+      edge: tools/tests/test_check_csv_reader_contract.py::test_detects_positional_header_bypass
+      smoke: tools/tests/test_check_csv_reader_contract.py::test_live_repository_uses_shared_readers
+      exemption: tools/tests/test_check_csv_reader_contract.py::test_non_csv_text_split_is_not_flagged
+
+  - gate: check_determinism.py
+    rationale: Determinism evidence spans several scanners, so explicit role binding prevents broad helper names from satisfying multiple roles.
+    roles:
+      negative: tools/tests/test_check_determinism.py::test_scan_cpp_rng_flagged
+      positive: tools/tests/test_check_determinism.py::test_scan_cmake_deterministic_flags_clean
+      edge: tools/tests/test_check_determinism.py::test_scan_cmake_fp_presence_incomplete_set
+      smoke: tools/tests/test_check_determinism.py::test_scan_tree_and_live_report_cli
+      exemption: tools/tests/test_check_determinism.py::test_scan_cpp_waiver_and_excluded_line_pattern
+
+  - gate: check_expression_side_effects.py
+    rationale: The C++ expression cases use mathematical descriptions; explicit nodes preserve distinct violation, legal, multiline, waiver, and live evidence.
+    roles:
+      negative: py_glue/tests/test_check_expression_side_effects.py::test_double_postinc_same_var_is_ub
+      positive: py_glue/tests/test_check_expression_side_effects.py::test_two_different_vars_not_ub
+      edge: py_glue/tests/test_check_expression_side_effects.py::test_multiline_statement_flagged
+      smoke: py_glue/tests/test_check_expression_side_effects.py::test_live_tree_clean
+      exemption: py_glue/tests/test_check_expression_side_effects.py::test_waiver_suppresses
+
+  - gate: check_forbidden_stdlib.py
+    rationale: The legacy DAL scanner suite needs an explicit live-smoke node and role map because its names predate the semantic contract.
+    roles:
+      negative: tools/tests/test_check_forbidden_stdlib.py::test_fail_on_printf_in_nav
+      positive: tools/tests/test_check_forbidden_stdlib.py::test_vacuous_pass_when_scope_empty
+      edge: tools/tests/test_check_forbidden_stdlib.py::test_python_env_var_must_have_jihad_prefix
+      smoke: tools/tests/test_check_forbidden_stdlib.py::test_smoke_live_repository_gate_passes
+      exemption: tools/tests/test_check_forbidden_stdlib.py::test_inline_waiver_skips_line
+
+  - gate: check_frg_fast_runner_equivalence.py
+    rationale: Numeric-equivalence names all mention pass or fail; explicit mapping binds separate budget, shape-edge, and live-artifact proofs.
+    roles:
+      negative: tools/tests/test_check_frg_fast_runner_equivalence.py::test_equivalence_fails_when_numeric_error_exceeds_budget
+      positive: tools/tests/test_check_frg_fast_runner_equivalence.py::test_equivalence_passes_with_small_numeric_diff_and_fast_boundary
+      edge: tools/tests/test_check_frg_fast_runner_equivalence.py::test_equivalence_fails_when_shape_changes
+      smoke: tools/tests/test_check_frg_fast_runner_equivalence.py::test_smoke_live_repository_evidence_passes
+
+  - gate: check_frg_portable_diagnostic_freshness.py
+    rationale: Durable diagnostic tests already cover all required semantics, but domain-specific names need a deterministic role assignment.
+    roles:
+      negative: tools/tests/test_check_frg_portable_diagnostic_freshness.py::test_semantic_drift_is_rejected_with_exact_path
+      positive: tools/tests/test_check_frg_portable_diagnostic_freshness.py::test_live_repository_report_is_fresh_and_reproducible
+      edge: tools/tests/test_check_frg_portable_diagnostic_freshness.py::test_malformed_report_fails_closed
+      smoke: tools/tests/test_check_frg_portable_diagnostic_freshness.py::test_cli_live_repository_smoke
+
+  - gate: check_hardware_calibration_auth.py
+    rationale: Authorization tests use route terminology; this map separates an unguarded route, guarded route, ignored non-route, and live scan.
+    roles:
+      negative: tools/tests/test_check_hardware_calibration_auth.py::test_detects_unguarded_route
+      positive: tools/tests/test_check_hardware_calibration_auth.py::test_accepts_guarded_route
+      edge: tools/tests/test_check_hardware_calibration_auth.py::test_non_route_function_ignored
+      smoke: tools/tests/test_check_hardware_calibration_auth.py::test_live_repo_all_routes_guarded
+
+  - gate: check_hardware_catalog_truth.py
+    rationale: Catalog truth cases use registry-specific wording; exact nodes make the valid, invalid, taxonomy-edge, and live roles auditable.
+    roles:
+      negative: tools/tests/test_check_hardware_catalog_truth.py::test_negative_forbidden_component_is_blocked
+      positive: tools/tests/test_check_hardware_catalog_truth.py::test_generated_catalog_is_deterministic
+      edge: tools/tests/test_check_hardware_catalog_truth.py::test_catalog_only_component_rejects_unknown_validation_level
+      smoke: tools/tests/test_check_hardware_catalog_truth.py::test_live_hardware_catalog_truth_gate_passes
+
+  - gate: check_integer_operators.py
+    rationale: Integer-operator tests require a new live proof and explicit separation of unsigned rejection, signed acceptance, empty scope, and waiver behavior.
+    roles:
+      negative: tools/tests/test_check_integer_operators.py::test_fail_on_unary_minus_uint32
+      positive: tools/tests/test_check_integer_operators.py::test_skip_unary_minus_int32
+      edge: tools/tests/test_check_integer_operators.py::test_vacuous_pass_when_scope_empty
+      smoke: tools/tests/test_check_integer_operators.py::test_smoke_live_repository_gate_passes
+      exemption: tools/tests/test_check_integer_operators.py::test_allow_list_broad_scope_covers_protocols
+
+  - gate: check_interface_test_coverage.py
+    rationale: Interface contract tests use Liskov-specific names; the explicit binding keeps registration, missing implementation, parser edge, exemption, and live proof distinct.
+    roles:
+      negative: tools/tests/test_check_interface_test_coverage.py::test_unregistered_implementation_is_a_violation
+      positive: tools/tests/test_check_interface_test_coverage.py::test_registered_implementation_passes
+      edge: tools/tests/test_check_interface_test_coverage.py::test_parses_multiline_typed_test_registration
+      smoke: tools/tests/test_check_interface_test_coverage.py::test_live_repository_scan_completes_and_finds_interfaces
+      exemption: tools/tests/test_check_interface_test_coverage.py::test_declared_exemption_suppresses_violation
+
+  - gate: check_launcher_envelope_coverage.py
+    rationale: Coverage arithmetic tests predate role names; exact mapping distinguishes a valid fraction, absent schema, degenerate range, and live CLI.
+    roles:
+      negative: tools/tests/test_check_launcher_envelope_coverage.py::test_compute_coverage_missing_schema_is_none
+      positive: tools/tests/test_check_launcher_envelope_coverage.py::test_compute_coverage_fraction
+      edge: tools/tests/test_check_launcher_envelope_coverage.py::test_compute_coverage_degenerate_schema_is_none
+      smoke: tools/tests/test_check_launcher_envelope_coverage.py::test_cli_check_live_repo
+
+  - gate: check_loop_bounds.py
+    rationale: Loop-bound tests use syntax examples rather than role prefixes; the map binds violation, bounded loop, comment edge, waiver, and live scan.
+    roles:
+      negative: tools/tests/test_check_loop_bounds.py::test_while_true_flagged
+      positive: tools/tests/test_check_loop_bounds.py::test_bounded_loops_not_flagged
+      edge: tools/tests/test_check_loop_bounds.py::test_comment_and_string_not_flagged
+      smoke: tools/tests/test_check_loop_bounds.py::test_live_gate_runs_clean
+      exemption: tools/tests/test_check_loop_bounds.py::test_inline_waiver_suppresses
+
+  - gate: check_magic_numbers.py
+    rationale: The historical helper names are not role-prefixed; these nodes distinguish a finding, named constant, literal edge, and live CLI.
+    roles:
+      negative: tools/tests/test_check_magic_numbers.py::test_scan_file_flags_magic_comparison
+      positive: tools/tests/test_check_magic_numbers.py::test_scan_file_named_constant_clean
+      edge: tools/tests/test_check_magic_numbers.py::test_is_numeric_excludes_bool_and_str
+      smoke: tools/tests/test_check_magic_numbers.py::test_cli_strict_exit_1_and_live_default_exit_0
+
+  - gate: check_manifest_enum_parity.py
+    rationale: Manifest parity includes canonical and mapped legal values; the explicit exemption role binds the label map rather than reusing a positive test.
+    roles:
+      negative: tools/tests/test_check_manifest_enum_parity.py::test_negative_unknown_value_is_drift
+      positive: tools/tests/test_check_manifest_enum_parity.py::test_positive_canonical_value_no_drift
+      edge: tools/tests/test_check_manifest_enum_parity.py::test_edge_malformed_json_reports_load_error_no_crash
+      smoke: tools/tests/test_check_manifest_enum_parity.py::test_smoke_run_against_live_repo_returns_list
+      exemption: tools/tests/test_check_manifest_enum_parity.py::test_positive_ts_label_map_value_no_drift
+
+  - gate: check_no_blocking_in_tick.py
+    rationale: Hot-path scanner tests use concrete blocking primitives; exact mapping keeps lock rejection, lock-free acceptance, waiver, parser edge, and live scan distinct.
+    roles:
+      negative: tools/tests/test_check_no_blocking_in_tick.py::test_lock_guard_flagged
+      positive: tools/tests/test_check_no_blocking_in_tick.py::test_lock_free_not_flagged
+      edge: tools/tests/test_check_no_blocking_in_tick.py::test_bare_lock_flagged
+      smoke: tools/tests/test_check_no_blocking_in_tick.py::test_live_gate_runs_clean
+      exemption: tools/tests/test_check_no_blocking_in_tick.py::test_waiver_suppresses
+
+  - gate: check_no_dead_code.py
+    rationale: The dead-code scanner lacked a live repository proof; this binding makes the new smoke test and existing syntax cases independently reviewable.
+    roles:
+      negative: tools/tests/test_check_no_dead_code.py::test_fail_on_if_false
+      positive: tools/tests/test_check_no_dead_code.py::test_skip_assert_comparison
+      edge: tools/tests/test_check_no_dead_code.py::test_fail_on_if_empty_semi
+      smoke: tools/tests/test_check_no_dead_code.py::test_smoke_live_repository_gate_passes
+
+  - gate: check_no_recursion_in_flight.py
+    rationale: Recursion tests use call-shape names; exact mapping separates direct recursion, member-call legality, string edge, design-only exclusion, and live scan.
+    roles:
+      negative: tools/tests/test_check_no_recursion_in_flight.py::test_direct_self_recursion_flagged
+      positive: tools/tests/test_check_no_recursion_in_flight.py::test_member_call_not_flagged
+      edge: tools/tests/test_check_no_recursion_in_flight.py::test_name_in_string_not_flagged
+      smoke: tools/tests/test_check_no_recursion_in_flight.py::test_live_gate_runs_clean
+      exemption: tools/tests/test_check_no_recursion_in_flight.py::test_design_only_skipped
+
+  - gate: check_no_roll_sign_default.py
+    rationale: Roll-sign tests are named for source patterns rather than roles; explicit mapping binds bad default, clean setter, subprocess edge, and live tree.
+    roles:
+      negative: tools/tests/test_check_no_roll_sign_default.py::test_scan_flags_literal_default
+      positive: tools/tests/test_check_no_roll_sign_default.py::test_scan_clean_setter_is_clean
+      edge: tools/tests/test_check_no_roll_sign_default.py::test_subprocess_fails_on_banned_pattern
+      smoke: tools/tests/test_check_no_roll_sign_default.py::test_subprocess_live_repo_clean
+
+  - gate: check_origin_stamp_integrity.py
+    rationale: >-
+      The Rule 90 suite is class-based; explicit pytest node IDs prove that
+      class methods are collected without counting nested helpers.
+    roles:
+      negative: tools/tests/test_check_origin_stamp_integrity.py::TestRule90GateNegativeCases::test_fires_on_spread_plus_value_override_without_source
+      positive: tools/tests/test_check_origin_stamp_integrity.py::TestRule90GatePositiveCases::test_accepts_explicit_source_override
+      edge: tools/tests/test_check_origin_stamp_integrity.py::TestRule90GateEdgeCases::test_empty_file_returns_no_violations
+      smoke: tools/tests/test_check_origin_stamp_integrity.py::TestRule90GateLiveRepo::test_real_codebase_passes_after_rule90_closure
+      exemption: tools/tests/test_check_origin_stamp_integrity.py::TestRule90GateAllowList::test_allow_list_parser_reads_file_line_pairs
+
+  - gate: check_output_provenance.py
+    rationale: Provenance tests mix parser helpers and behavioral scans; exact role nodes prevent a parser-only test from standing in for rejection or live proof.
+    roles:
+      negative: tools/tests/test_check_output_provenance.py::test_scan_file_flags_fabricated_among_bound
+      positive: tools/tests/test_check_output_provenance.py::test_scan_file_clean_when_all_bound
+      edge: tools/tests/test_check_output_provenance.py::test_extract_balanced_ignores_braces_in_strings_and_comments
+      smoke: tools/tests/test_check_output_provenance.py::test_cli_live_repo_report_exits_zero
+
+  - gate: check_module_architecture.py
+    rationale: The ratchet suite names concrete size/cycle behavior; exact nodes separate a violation, a valid baseline, the shrink-boundary edge, and the live-repository smoke proof.
+    roles:
+      negative: tools/tests/test_check_module_architecture.py::test_new_oversized_module_is_rejected
+      positive: tools/tests/test_check_module_architecture.py::test_valid_ratchet_passes
+      edge: tools/tests/test_check_module_architecture.py::test_legacy_module_shrink_requires_lower_cap
+      smoke: tools/tests/test_check_module_architecture.py::test_live_repository_ratchet_passes
+
+  - gate: check_pipeline_chain_integrity.py
+    rationale: Pipeline tests distinguish containment ordering, a complete board contract, bypass-shaped request input, and the independent live-repository sweep.
+    roles:
+      negative: tools/tests/test_check_pipeline_chain_integrity.py::test_containment_guard_must_precede_build_materialization
+      positive: tools/tests/test_check_pipeline_chain_integrity.py::test_board_adapter_accepts_complete_containment_contract
+      edge: tools/tests/test_check_pipeline_chain_integrity.py::test_upload_request_rejects_bypass
+      smoke: tools/tests/test_check_pipeline_chain_integrity.py::test_live_repository_passes
+
+  - gate: check_portability.py
+    rationale: Portability cases are organized by compiler extension; exact roles bind rejection, legal trap, comments, waiver, and live scan separately.
+    roles:
+      negative: py_glue/tests/test_check_portability.py::test_builtin_bswap_flagged
+      positive: py_glue/tests/test_check_portability.py::test_builtin_trap_NOT_flagged
+      edge: py_glue/tests/test_check_portability.py::test_multiline_block_comment_not_flagged
+      smoke: py_glue/tests/test_check_portability.py::test_live_tree_has_zero_blocking_violations
+      exemption: py_glue/tests/test_check_portability.py::test_inline_waiver_suppresses
+
+  - gate: check_registry_dispatch.py
+    rationale: Registry dispatch tests use AST-pattern names; exact mapping separates cascade rejection, numeric acceptance, malformed syntax, and live scan.
+    roles:
+      negative: tools/tests/test_check_registry_dispatch.py::test_detects_string_elif_cascade
+      positive: tools/tests/test_check_registry_dispatch.py::test_numeric_branching_is_not_registry_dispatch
+      edge: tools/tests/test_check_registry_dispatch.py::test_malformed_python_is_skipped_without_false_claim
+      smoke: tools/tests/test_check_registry_dispatch.py::test_live_repository_gate_runs_without_tooling_error
+
+  - gate: check_robustness_margins.py
+    rationale: Robustness tests use control-domain language; exact roles bind loose threshold rejection, tighter acceptance, scope edge, waiver, and live run.
+    roles:
+      negative: tools/tests/test_check_robustness_margins.py::test_looser_bound_fails
+      positive: tools/tests/test_check_robustness_margins.py::test_tighter_bound_passes
+      edge: tools/tests/test_check_robustness_margins.py::test_function_scoping_rejects_sibling_thresholds
+      smoke: tools/tests/test_check_robustness_margins.py::test_live_gate_passes_with_baseline_debt
+      exemption: tools/tests/test_check_robustness_margins.py::test_complete_waiver_passes
+
+  - gate: check_runtime_catalog_verification.py
+    rationale: >-
+      The Rule 92 suite is class-based; explicit node IDs prove collection and
+      keep bypass-list, rejection, edge, and live cases distinct.
+    roles:
+      negative: tools/tests/test_check_runtime_catalog_verification.py::TestRule92GateNegativeCases::test_fires_on_presets_without_verify_call
+      positive: tools/tests/test_check_runtime_catalog_verification.py::TestRule92GatePositiveCases::test_accepts_presets_with_verify_call
+      edge: tools/tests/test_check_runtime_catalog_verification.py::TestRule92GateNegativeCases::test_fires_on_missing_canonical_entry_point
+      smoke: tools/tests/test_check_runtime_catalog_verification.py::TestRule92GateLiveRepo::test_real_codebase_passes_after_rule92_closure
+      exemption: tools/tests/test_check_runtime_catalog_verification.py::TestRule92GateBypassDetection::test_allow_list_loader_reads_yaml_path_entries
+
+  - gate: check_scheduler_rates_truth.py
+    rationale: Scheduler tests were almost entirely negative; the new minimal valid fixture gives positive evidence independent of the live smoke.
+    roles:
+      negative: tools/tests/test_check_scheduler_rates_truth.py::test_negative_registry_cpp_default_drift
+      positive: tools/tests/test_check_scheduler_rates_truth.py::test_positive_minimal_registry_matches_sources
+      edge: tools/tests/test_check_scheduler_rates_truth.py::test_negative_scheduler_parameter_type_drift
+      smoke: tools/tests/test_check_scheduler_rates_truth.py::test_live_registry_passes
+
+  - gate: check_sim_path_convergence.py
+    rationale: Simulation-path tests use registry terminology; exact mapping distinguishes invalid registry, valid wildcard, empty surface, allow-list, and live proof.
+    roles:
+      negative: tools/tests/test_check_sim_path_convergence.py::test_invalid_dal_role_raises_issue
+      positive: tools/tests/test_check_sim_path_convergence.py::test_wildcard_covers_all_fields_for_declared_paths
+      edge: tools/tests/test_check_sim_path_convergence.py::test_empty_surface_raises_issue
+      smoke: tools/tests/test_check_sim_path_convergence.py::test_live_repo_gate_runs_clean
+      exemption: tools/tests/test_check_sim_path_convergence.py::test_allow_listed_divergence_passes
+
+  - gate: check_start_blank_coverage.py
+    rationale: Start-blank tests already use role names, but the live smoke previously had no oracle and is bound explicitly after hardening.
+    roles:
+      negative: tools/tests/test_check_start_blank_coverage.py::test_negative_helper_missing
+      positive: tools/tests/test_check_start_blank_coverage.py::test_positive_happy_path
+      edge: tools/tests/test_check_start_blank_coverage.py::test_edge_registry_malformed_yaml
+      smoke: tools/tests/test_check_start_blank_coverage.py::test_smoke_live_repo_runs_without_crash
+
+  - gate: check_ts_hardcoded_physics.py
+    rationale: TypeScript physics tests use source-pattern names; exact roles bind a physical literal, legal UI constant, trivial-literal edge, waiver, and live CLI.
+    roles:
+      negative: tools/tests/test_check_ts_hardcoded_physics.py::test_physical_record_flagged
+      positive: tools/tests/test_check_ts_hardcoded_physics.py::test_ui_constant_not_flagged
+      edge: tools/tests/test_check_ts_hardcoded_physics.py::test_trivial_literals_not_flagged
+      smoke: tools/tests/test_check_ts_hardcoded_physics.py::test_cli_report_exits_0_and_json_smoke
+      exemption: tools/tests/test_check_ts_hardcoded_physics.py::test_waiver_skips
+
+  - gate: check_type_safety.py
+    rationale: Type-safety evidence spans policy parsing and diagnostics; exact roles keep malformed input, valid fixture, forbidden suppression, rejection, and live scan separate.
+    roles:
+      negative: tools/tests/test_check_type_safety.py::test_missing_mandatory_flag_is_rejected
+      positive: tools/tests/test_check_type_safety.py::test_valid_policy_fixture_passes
+      edge: tools/tests/test_check_type_safety.py::test_malformed_compile_database_fails_loud
+      smoke: tools/tests/test_check_type_safety.py::test_live_repository_policy_smoke
+      exemption: tools/tests/test_check_type_safety.py::test_policy_rejects_suppression
+
+  - gate: check_ui_surface_reach.py
+    rationale: UI reach tests use extraction and inspection language; exact mapping binds reachable, orphan, test-file edge, allow-list, and live execution.
+    roles:
+      negative: tools/tests/test_check_ui_surface_reach.py::test_inspect_emits_orphan_for_unreachable_function
+      positive: tools/tests/test_check_ui_surface_reach.py::test_find_callers_api_function_reachable
+      edge: tools/tests/test_check_ui_surface_reach.py::test_find_callers_test_files_do_not_count
+      smoke: tools/tests/test_check_ui_surface_reach.py::test_live_repo_gate_executes
+      exemption: tools/tests/test_check_ui_surface_reach.py::test_inspect_allow_list_demotes_to_info
+
+  - gate: check_wire_format_static_assert.py
+    rationale: Wire-format tests use packing syntax names; exact roles bind missing assert, valid packed type, non-packed edge, waiver, and live scan.
+    roles:
+      negative: py_glue/tests/test_check_wire_format_static_assert.py::test_packed_struct_without_assert_flagged
+      positive: py_glue/tests/test_check_wire_format_static_assert.py::test_packed_struct_with_assert_passes
+      edge: py_glue/tests/test_check_wire_format_static_assert.py::test_ignores_non_packed_struct
+      smoke: py_glue/tests/test_check_wire_format_static_assert.py::test_live_tree_detects_real_packed_structs_all_locked
+      exemption: py_glue/tests/test_check_wire_format_static_assert.py::test_waiver_suppresses

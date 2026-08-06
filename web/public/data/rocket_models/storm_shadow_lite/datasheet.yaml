@@ -1,0 +1,37 @@
+# J-R11.x — Product-card marketing copy for storm_shadow_lite (Storm Shadow / SCALP-EG).
+# Open-literature sources: MBDA public product page + Wikipedia Storm Shadow +
+# UK MoD / French DGA public briefings + Janes Air-Launched Weapons (public
+# summaries). English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Air-launched subsonic cruise missile with BROACH tandem-penetrator
+  warhead, GPS/INS mid-course navigation, TERPROM terrain-reference
+  system, and IIR/DSMAC terminal scene-matching for precision strike
+  against hardened and deeply buried targets.
+
+mission_capabilities:
+  - "Standoff precision strike from 50 to 560 km"
+  - "BROACH tandem warhead for hardened and deeply buried targets"
+  - "Low-level terrain-following cruise profile minimises radar exposure"
+  - "GPS-denied terminal phase via IIR imaging + DSMAC scene matching"
+  - "Day, night, and all-weather precision strike against fixed targets"
+  - "Air-launched from Tornado GR4, Typhoon, Rafale, Su-24 (integration varies)"
+  - "TERPROM terrain-reference navigation for mid-course GPS independence"
+
+potential_targets:
+  - "Hardened command-and-control bunkers (BROACH penetration)"
+  - "Hardened aircraft shelters and underground facilities"
+  - "Surface-to-air missile batteries and air-defence sites"
+  - "Communication nodes and radar installations"
+  - "Power infrastructure (electrical substations, fuel depots)"
+  - "Bridge and transportation choke-points"
+
+notes: |
+  Public open-literature representation. Real Storm Shadow / SCALP-EG
+  variants differ in range, guidance update, and integration platform.
+  Marketing copy reflects published MBDA and UK MoD / French DGA
+  capability claims (open literature only).

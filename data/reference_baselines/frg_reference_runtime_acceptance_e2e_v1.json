@@ -1,0 +1,57 @@
+{
+  "schema": "jih-m13-frg-reference-runtime-acceptance-evidence.v1",
+  "captured_on": "2026-07-26",
+  "scope": {
+    "runtime_status": "accepted",
+    "verification_scope": "software_sil",
+    "hardware_validation_status": "hil_deferred",
+    "formal_certification": "out_of_scope_deferred_project"
+  },
+  "artifact": {
+    "rocket_id": "rocket_canard_warhead_raj",
+    "case_id": "raj_v4_bl5t1",
+    "generation_sha256": "a2070d0569ab47b40442287a0b89acecd20b9671f3ea4261fbe363b9a3b648e8",
+    "source_artifact_sha256": "fca56a767c0a0195087ffe6395ac064a34ab5424ea28b33ff5e11beeb2c7e178",
+    "mission_request_sha256": "378b1c668cf7fca88417805920dd9bedf8f99775a2cde11162fcee1b5848c1e3",
+    "table_samples": 132,
+    "launch_final_miss_m": 97.01675812877808,
+    "diagnostic_gate_pass": true,
+    "guidance_replay_ready": true,
+    "control_tuning_reference_ready": false
+  },
+  "mission": {
+    "mission_id": "11a2127f-c5e5-4b66-a21d-44a1c23232be",
+    "version": 2,
+    "durable_readback_matched_artifact": true,
+    "durable_readback_matched_runtime_acceptance": true
+  },
+  "run": {
+    "http_status": 200,
+    "binding_readback_matched_mission": true,
+    "gnc_trace_rows": 600,
+    "frg_reference_trace_rows": 600
+  },
+  "consumer_proof_sample": {
+    "time_s": 1.1100000000000008,
+    "attitude_lower_index": 0,
+    "attitude_upper_index": 1,
+    "attitude_alpha": 0.016666666666667794,
+    "pitch_table_rad": 1.1298242654193975,
+    "bearing_table_rad": 1.1709969391610653,
+    "lateral_lower_index": 0,
+    "lateral_upper_index": 1,
+    "lateral_alpha": 0.016666666666667794,
+    "lateral_position_command_m": -0.0379833333333334,
+    "lateral_velocity_command_m_s": -0.07481666666666671,
+    "artifact_interpolation_match": true
+  },
+  "chain": [
+    "sealed generated artifact",
+    "explicit mission adoption",
+    "durable mission patch",
+    "durable mission read-back",
+    "fused-reserve RunRequest binding",
+    "backend RunResponse binding read-back",
+    "C++ FusedGnc per-call reference trace"
+  ]
+}

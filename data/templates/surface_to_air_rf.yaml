@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# JIHAD UniversalSpec v2 — Template: Surface-to-Air with RF Active Radar
+#
+# Modeled loosely on PAC-3-class long-range SAM:
+#   * RF active radar seeker (Ku-band)
+#   * Tail-fin + side ACS thrusters
+#   * Single solid stage (high impulse)
+#   * Ground (battery) launch
+#
+# @req SR-SCHEMA-001 SR-SCHEMA-002 SR-SCHEMA-003 SR-SCHEMA-004 SR-SCHEMA-005 SR-SCHEMA-006 SR-SCHEMA-007
+
+schema_version:
+  major: 2
+  minor: 0
+
+meta:
+  id: "surface_to_air_rf_template"
+  display_name: "Surface-to-Air, RF Active Radar"
+  family: "surface_to_air_long_range"
+
+geometry:
+  length_m: 5.20
+  diameter_m: 0.255
+  ref_area_m2: 0.05107017879848592      # π·(0.255/2)²
+  fin_count: 4
+  fin_config_type: "+"
+  fin_location_kind: "tail"
+
+mass:
+  mass_dry_kg: 200.0
+  mass_propellant_kg: 120.0
+  cg_dry_body_m:        [2.60, 0.0, 0.0]
+  cg_propellant_body_m: [2.75, 0.0, 0.0]
+  inertia_dry:  {Ixx: 1.50, Iyy: 540.0, Izz: 540.0}
+  inertia_full: {Ixx: 1.65, Iyy: 600.0, Izz: 600.0}
+
+launch:
+  mode: "ground"
+
+stages:
+  - stage_id: "main"
+    propellant: "solid"
+    mass:
+      mass_dry_kg: 200.0
+      mass_propellant_kg: 120.0
+    solid:
+      thrust_curve_csv: "thrust_curve.csv"
+      burn_time_s: 8.0
+      isp_vacuum_s: 260.0
+      nozzle_exit_area_m2: 0.020
+
+seekers:
+  - kind: "rf_active"
+    fov_half_angle_deg: 8.0
+    lock_range_m: 80000.0
+    bearing_noise_rad: 0.0005
+    range_rate_noise_mps: 0.5
+    mode: "ku_band"
+
+rcs:
+  thrusters:
+    - id: "acs_py"
+      position_body_m: [3.0, 0.10, 0.0]
+      direction_body: [0.0, -1.0, 0.0]
+      thrust_n: 1500.0
+      min_pulse_width_s: 0.005
+    - id: "acs_ny"
+      position_body_m: [3.0, -0.10, 0.0]
+      direction_body: [0.0, 1.0, 0.0]
+      thrust_n: 1500.0
+      min_pulse_width_s: 0.005
+    - id: "acs_pz"
+      position_body_m: [3.0, 0.0, 0.10]
+      direction_body: [0.0, 0.0, -1.0]
+      thrust_n: 1500.0
+      min_pulse_width_s: 0.005
+    - id: "acs_nz"
+      position_body_m: [3.0, 0.0, -0.10]
+      direction_body: [0.0, 0.0, 1.0]
+      thrust_n: 1500.0
+      min_pulse_width_s: 0.005
+  tank:
+    gas: "N2"
+    pressure_initial_bar: 280.0
+    volume_liters: 4.0
+    temperature_initial_k: 293.15
+    tank_model: "isothermal"
+
+provenance:
+  source: "JIHAD R3.1.5 stock template"
+  notes: >
+    Long-range SAM archetype with active-radar terminal homing and
+    side-thruster ACS for high-altitude maneuvering. Single solid
+    stage. ACS impulse budget should be derived from the sustained-turn
+    requirement.

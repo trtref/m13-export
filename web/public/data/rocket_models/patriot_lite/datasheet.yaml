@@ -1,0 +1,34 @@
+# J-R12.1.1 — Product-card marketing copy for patriot_lite (PAC-3).
+# Sources: Lockheed Martin PAC-3 fact sheet, MDA public briefings,
+# Janes Strategic Weapon Systems. English-only per the AGENTS.md
+# SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Hit-to-kill surface-to-air missile providing layered defense against
+  tactical ballistic missiles, cruise missiles, and aircraft, with an
+  attitude-control motor for endgame agility against maneuvering threats.
+
+mission_capabilities:
+  - "Hit-to-kill terminal intercept profile"
+  - "Lateral attitude-control motor cluster for endgame agility"
+  - "Solid-propellant single-stage boost"
+  - "Ka-band active-radar millimeter-wave terminal seeker"
+  - "Vertical launch from a ground-mobile launcher"
+  - "Network-centric engagement via a radar and battery control"
+  - "Effective against maneuvering tactical ballistic threats"
+
+potential_targets:
+  - "Short-range tactical ballistic missiles"
+  - "Subsonic and supersonic cruise missiles"
+  - "Fixed-wing aircraft and bombers"
+  - "Attack helicopters"
+  - "Tactical UAVs and unmanned combat air vehicles"
+
+notes: |
+  Lite model — open Lockheed Martin and MDA figures. ACS cluster wires
+  through the R3.6 cold-gas RCS physics block; TVC wires through the
+  R3.6 TVC allocator.

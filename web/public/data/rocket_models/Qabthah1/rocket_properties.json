@@ -1,0 +1,524 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "enable_high_mach_corrections": true,
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "roll_aero_csv": "roll_aero_coeffs.csv"
+  },
+  "applicable_gnc": {
+    "allocation_laws": [
+      {
+        "applicability_reason": "X-layout 4-fin tail allocator. Matched to the airframe fin effectiveness table (cm_delta_per_rad=−17.49 via fin_match).",
+        "applicable": true,
+        "law_id": "fins"
+      },
+      {
+        "applicability_reason": "Zero-deflection passthrough — pairs with passthrough control for the no-control baseline.",
+        "applicable": true,
+        "law_id": "ballistic-passthrough"
+      }
+    ],
+    "control_laws": [
+      {
+        "applicability_reason": "Physically applicable acceleration controller and retained as an operator alternative, but it is not the controller in the current acceptance lineage. A separate campaign is required before promoting a three-loop configuration for this catalog mission.",
+        "applicable": true,
+        "law_id": "three-loop"
+      },
+      {
+        "applicability_reason": "RECOMMENDED controller. The catalog-authored roll-off recipe tracks pn-biased through attitude/rate loops and owns the boost altitude-setpoint PID. The production 20° run passes the 100m accuracy criterion with about 1.855m analytic CPA.",
+        "applicable": true,
+        "law_id": "pid-cascade"
+      },
+      {
+        "applicability_reason": "No-control open-loop — pairs with ballistic guidance for the baseline sanity check.",
+        "applicable": true,
+        "law_id": "passthrough"
+      },
+      {
+        "applicability_reason": "No linearised operating point / Q, R weights authored for this airframe. Author them in the catalog before enabling.",
+        "applicable": false,
+        "law_id": "lqr"
+      }
+    ],
+    "guidance_laws": [
+      {
+        "applicability_reason": "Zarchan Ch.5 biased PN with impact-angle constraint — recommended terminal segment for this engagement. It captures its bias reference when the terminal segment receives authority; the catalog pins pn_gain=2.7 and the canonical 20° run achieves about 0.0263m analytic CPA at the 3500m target. The commanded impact angle shapes the terminal approach but remains subject to physical authority and saturation; commanded and achieved angles are not claimed equal.",
+        "applicable": true,
+        "law_id": "pn-biased"
+      },
+      {
+        "applicability_reason": "M130 _altitude_autopilot mirror — Stage-1 fin-level loft. Guidance emits the typed 200m altitude setpoint; the pid-cascade control layer owns the qbar-scheduled altitude PID and direct-fin realization. This keeps the guidance objective separate from the airframe-specific controller while preserving the verified boost loop.",
+        "applicable": true,
+        "law_id": "boost-alt-hold"
+      },
+      {
+        "applicability_reason": "Zarchan Ch.2 pure PN — midcourse/terminal handoff. On this airframe pure PN engages too aggressively (tof<4s ground impact), so pn-biased with impact-angle constraint is the recommended terminal.",
+        "applicable": true,
+        "law_id": "pn"
+      },
+      {
+        "applicability_reason": "Open-loop pitch program — baseline sanity check + operator override for unpowered coast segments.",
+        "applicable": true,
+        "law_id": "ballistic"
+      },
+      {
+        "applicability_reason": "Closed-loop altitude-hold — alternative Stage-1 loft for level-cruise profiles (achieved HIT miss=24.7m at pitch=34 in prior run).",
+        "applicable": true,
+        "law_id": "cruise"
+      },
+      {
+        "applicability_reason": "Fixed geometry.wing_set is now catalog-authored (4 panels, span=0.231m). Glide is operator-selectable for coast / lift-managed studies; the locked Qabthah1 reference remains boost-alt-hold → pn.",
+        "applicable": true,
+        "law_id": "glide"
+      }
+    ],
+    "navigation_laws": [
+      {
+        "applicability_reason": "Recommended catalog estimator (IMU + GPS + Baro, 15-state). Tuning locked in navigation_tuning above.",
+        "applicable": true,
+        "law_id": "ekf15"
+      },
+      {
+        "applicability_reason": "Extended 22-state EKF with additional bias states. Upgrade path when GPS-denied performance is required.",
+        "applicable": true,
+        "law_id": "ekf22"
+      },
+      {
+        "applicability_reason": "Debug-only passthrough of simulator truth — used for controller isolation studies, not flight.",
+        "applicable": true,
+        "law_id": "truth"
+      }
+    ]
+  },
+  "geometry": {
+    "diameter_m": 0.13,
+    "fin_config_type": "X",
+    "fin_location_kind": "tail",
+    "length_m": 1.094,
+    "ref_area_m2": 0.013273228961416878,
+    "wall_thickness_m": 0.002,
+    "wing_set": {
+      "aero_active": false,
+      "count": 4,
+      "incidence_deg": 0.0,
+      "position_from_nose_m": 0.5,
+      "root_chord_m": 0.151,
+      "span_m": 0.231,
+      "sweep_deg": 0.0,
+      "tip_chord_m": 0.14
+    }
+  },
+  "launch": {
+    "launcher_type": "free_body"
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      0.5684,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      0.5972,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 0.0356,
+      "Iyy": 1.0789,
+      "Izz": 1.0779
+    },
+    "inertia_full": {
+      "Ixx": 0.0389,
+      "Iyy": 1.1651,
+      "Izz": 1.166
+    },
+    "mass_dry_kg": 11.11,
+    "mass_propellant_kg": 1.63
+  },
+  "meta": {
+    "applicable_launcher_types": [
+      "free_body",
+      "soft_tube",
+      "tube"
+    ],
+    "display_name": "Qabthah1",
+    "family": "anti_tank_atgm",
+    "id": "Qabthah1"
+  },
+  "mission_envelope": {
+    "algorithm_version": 3,
+    "allowed_regimes": [
+      "strike",
+      "intercept"
+    ],
+    "atmosphere_profile_id": "midlat_avg_solaravg",
+    "ballistic_tof_s": 33.6,
+    "derived": true,
+    "derived_at": "2026-08-03T06:43:44Z",
+    "derived_by": "tools/compute_rocket_mission_envelope.py",
+    "family": "anti_tank_atgm",
+    "launch_modes": [
+      "ground"
+    ],
+    "max_altitude_m": 2607.4,
+    "max_range_m": 4679.5,
+    "optimal_range_loft_deg": 55.0,
+    "range_basis": "passive_ballistic_ground_impact_sweep",
+    "range_limit_kind": "empirical_sweep_benchmark",
+    "status": "derived",
+    "thrust_to_weight": 8.046
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-07-04",
+    "notes": "Cloned by tools/clone_rockets_from_6dof.py from 6DOF_v4_pure/data/rocket_models/Qabthah1; v1→v2 migration via tools/migrate_v1_to_v2.py. J-QABTHAH1-WING-CATALOG added measured geometry.wing_set: count=4, span=0.231m, Cr=0.151m, Ct=0.140m, sweep=0deg, root LE=0.500m.",
+    "source": "Auto-promoted by tools/promote_web_public_to_v2.py from data/rockets/Qabthah1/rocket_properties.yaml + web/public/data/rocket_models/Qabthah1/rocket_properties.yaml (v1 flat).",
+    "thrust_curve_provided": true
+  },
+  "recommended_gnc": {
+    "acceptance": {
+      "intercept": "pass",
+      "miss_m": 0.026331427974780778,
+      "note": "J-PN-BIASED-IMPACT-TRUTH (2026-08-02, Rules #15/#20/#36/#67/#99/#105): canonical production request build_catalog_scenario(mode=customize) → build_run_request → POST /api/runs, request payload SHA-256 8d648a0e44f5c3b6d7135910958f54b3017d4a179f31e11226ba15822ad2796f. Deterministic nominal analytic CPA miss_distance_m=0.026331427974780778 m, sampled min_range_m=0.7392285834155817 m, intercepted=true, hit=true against the mission's 100 m accuracy radius; target_radius_m=null and physical_hit=null, so this does not claim collision. The same catalog request was graded with 50 deterministic trials, base_seed=42, wind sigma=5 m/s, axial-drag dispersion=15%, launch-pitch sigma=0.5 deg and heading sigma=0.5 deg. MC request SHA-256 00c2cba70edff6c14923cfc812f77e246e4c9374f7481ecbf25c60f5e0de71bc; response evidence SHA-256 4e1596c99bfcb100df2c9e523489f79b8088ce9f5b42b7879ec2ef17c510875f: endpoint radial P50=0.6473418669697236 m, linear empirical P90=1.917686354372259 m, P99=18.29456924553031 m, max=18.731892770348825 m, reliable=50/50 and success=50/50; fixed P90 gate 15 m PASS. The nominal -30 deg command achieved -17.303752064339164 deg at the retained sample nearest CPA: this is an honest command-versus- achievement disclosure, not a claim that finite vehicle authority can reproduce every requested angle exactly. Guidance remains boost-alt-hold then pn-biased; the handoff is physical range-to-go below 750 m. Frozen nominal evidence is data/golden/gain_schedule/qabthah1_static.json."
+    },
+    "actuator_model": {
+      "fin_servo_model": {
+        "delta_max_deg": 15.0,
+        "delta_min_deg": -15.0,
+        "rate_max_dps": 300.0,
+        "tau_servo_s": 0.025
+      },
+      "has_rcs": false,
+      "has_tvc": false,
+      "rcs_config": null
+    },
+    "allocation": "fins",
+    "allocation_tuning": {
+      "fin_delta_scale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fin_delta_trim_deg": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fin_q_dyn_floor_pa": 50.0
+    },
+    "control": "pid-cascade",
+    "control_tuning": {
+      "alpha_ff_limit_rad": 0.349,
+      "alpha_trim_ff_gain": 0.0,
+      "alt_hold_cmd_limit_rad": 0.174533,
+      "alt_hold_d_term_clamp_rad": 0.3,
+      "alt_hold_direct_fin_output": false,
+      "alt_hold_err_norm_scale": 1.8,
+      "alt_hold_integral_clamp": 1.5,
+      "alt_hold_k_rate_damp": 0.0,
+      "alt_hold_kd": 0.0,
+      "alt_hold_ki": 0.0,
+      "alt_hold_kp_per_qbar": 0.0,
+      "alt_hold_p_term_clamp_rad": 0.15,
+      "alt_hold_rate_filter_beta": 0.7,
+      "att_integrator_clamp_pitch": 1.0,
+      "att_integrator_clamp_roll": 1.0,
+      "att_integrator_clamp_yaw": 1.0,
+      "att_integrator_leak_hz": 0.0,
+      "integral_authority_qbar_coeff": 0.0,
+      "integrator_clamp_pitch": 5.0,
+      "integrator_clamp_roll": 1.0,
+      "integrator_clamp_yaw": 5.0,
+      "k_att_i_pitch": 0.0,
+      "k_att_i_roll": 0.0,
+      "k_att_i_yaw": 0.0,
+      "k_att_pitch": 8.0,
+      "k_att_roll": 0.0,
+      "k_att_yaw": 8.0,
+      "kaw_att_back_calc_pitch": 0.0,
+      "kaw_att_back_calc_roll": 0.0,
+      "kaw_att_back_calc_yaw": 0.0,
+      "kaw_back_calc_pitch": 0.0,
+      "kaw_back_calc_roll": 0.0,
+      "kaw_back_calc_yaw": 0.0,
+      "kd_pitch": 0.05,
+      "kd_roll": 0.0,
+      "kd_yaw": 0.05,
+      "ki_pitch": 0.05,
+      "ki_roll": 0.0,
+      "ki_yaw": 0.05,
+      "kp_pitch": 8.0,
+      "kp_roll": 0.0,
+      "kp_yaw": 8.0,
+      "moment_max_pitch": 20.0,
+      "moment_max_qbar_coeff": 0.0,
+      "moment_max_roll": 0.5,
+      "moment_max_yaw": 20.0,
+      "omega_cmd_max": 5.0,
+      "omega_lpf_alpha": 0.7,
+      "omega_lpf_cutoff_hz": 0.0
+    },
+    "control_tuning_contract": {
+      "campaign_authored": [],
+      "completeness": "full",
+      "controller": "pid-cascade",
+      "expert_policy": {
+        "alpha_auth_aero": {
+          "policy": "expert_excluded",
+          "reason": "Aero/geometry inputs (Cm_α/Cn_β/S/d) are catalog-DERIVED at runtime from the aero tables the sim flies (Rule #37), never hand-authored; alpha-hold authority is OFF for this engagement."
+        },
+        "kaw_att_back_calc": {
+          "policy": "pinned_zero"
+        },
+        "kaw_back_calc": {
+          "policy": "pinned_zero"
+        }
+      },
+      "inherits_cpp_default": [],
+      "materialized_from": {
+        "backend": "PIDCascadeParams",
+        "generated_by": "J-CTRL-ALT-HOLD-MIGRATION tools/control_contract.materialize_full_tuning (production wire measured)",
+        "source": "catalog_authored"
+      }
+    },
+    "derived": true,
+    "derived_at": "2026-08-02T08:48:56Z",
+    "derived_by": "J-PN-BIASED-IMPACT-TRUTH production replay: catalog projection → build_run_request → POST /api/runs. boost-alt-hold(200m attitude realization, range-to-go handoff at 750m) → segment-entry pn-biased; EKF15 + static pid-cascade + fins; 50-seed canonical Fleet campaign.",
+    "engagement": {
+      "launch_pitch_deg": 20.0,
+      "success_radius_m": 100.0,
+      "target_ned": [
+        3500.0,
+        0.0,
+        0.0
+      ]
+    },
+    "guidance": {
+      "program": [
+        {
+          "guard": "range_to_go_below",
+          "guard_dwell_s": 0.05,
+          "guard_value": 750.0,
+          "handoff_duration_s": 0.0,
+          "handoff_slew_rate_mps3": 0.0,
+          "handoff_type": "immediate",
+          "law_id": "boost-alt-hold",
+          "preactivation_policy": "law_default",
+          "reference_epoch": "law_default",
+          "reset_policy": "law_default"
+        },
+        {
+          "guard": "immediate",
+          "guard_dwell_s": 0.0,
+          "guard_value": null,
+          "handoff_duration_s": 0.0,
+          "handoff_slew_rate_mps3": 0.0,
+          "handoff_type": "immediate",
+          "law_id": "pn-biased",
+          "preactivation_policy": "none",
+          "reference_epoch": "segment_entry",
+          "reset_policy": "segment_entry"
+        }
+      ]
+    },
+    "guidance_tuning": {
+      "accel_cmd_max": 200.0,
+      "boost_alt_hold_altitude_m": 200.0,
+      "boost_alt_hold_cmd_limit_rad": 0.174533,
+      "boost_alt_hold_direct_fin_output": false,
+      "boost_alt_hold_k_rate_damp": 0.0,
+      "boost_alt_hold_kd": 0.25,
+      "boost_alt_hold_ki": 0.034,
+      "boost_alt_hold_kp": 0.15075,
+      "impact_angle_deg": -30.0,
+      "los_rate_filter_cutoff_hz": 5.0,
+      "pn_biased_att_bias_limit_rad": 0.52,
+      "pn_biased_k_att_rad_per_mps2": 0.04,
+      "pn_gain": 2.7,
+      "tau_bias_s": 5.0
+    },
+    "navigation": "ekf15",
+    "navigation_tuning": {
+      "ekf15_cov_floor_accel_bias_m_s2": 0.1,
+      "ekf15_cov_floor_att_rad": 0.0175,
+      "ekf15_cov_floor_gyro_bias_rad_s": 0.02,
+      "ekf15_gravity_leveling_accel_tol_m_s2": 2.0,
+      "ekf15_gravity_leveling_sigma_m_s2": 0.5,
+      "ekf15_reacquire_att_sigma_rad": 0.5,
+      "ekf15_reacquire_gyro_bias_sigma_rad_s": 0.05,
+      "ekf15_reacquire_rejection_accum_threshold": 30.0,
+      "ekf15_reacquire_rejection_decay": 0.9,
+      "ekf15_velocity_attitude_aoa_tol_rad": 0.105,
+      "ekf15_velocity_attitude_min_speed_m_s": 30.0,
+      "ekf_q_diag": [
+        0.05,
+        0.005,
+        0.0001,
+        0.001
+      ],
+      "ekf_r_diag": [
+        4.0,
+        0.04,
+        1.0
+      ]
+    },
+    "status": "pass"
+  },
+  "recommended_mission": {
+    "acceptance": {
+      "metric": "cep",
+      "miss_m": 24.75,
+      "success_radius_m": 100.0,
+      "within_envelope": true
+    },
+    "archetype": "M-B",
+    "derived": true,
+    "derived_at": "2026-07-03T12:00:00Z",
+    "derived_by": "manual GNC-verify (operator scenario: 34° loft → 3500 m cruise(200 m)→pn, sim-tested 6-DOF)",
+    "launch": {
+      "azimuth_deg": 0.0,
+      "elevation_deg": 20.0,
+      "launcher_type": "free_body",
+      "mode": "ground",
+      "site": {
+        "alt_m": 2275,
+        "country": "YE",
+        "lat_deg": 15.333333,
+        "lon_deg": 44.183333,
+        "siteName": "Sanaa (Raj BL5T1 reference)"
+      }
+    },
+    "regime": "ballistic",
+    "status": "pass",
+    "target": {
+      "altitude_m": 0.0,
+      "cross_m": 0.0,
+      "range_m": 3500.0
+    }
+  },
+  "reference_scenario": {
+    "constraints": {
+      "geofence": {
+        "max_altitude_m": 3500.0
+      },
+      "max_g": 25.0
+    },
+    "environment": {
+      "atmosphere": "isa",
+      "atmosphere_profile_id": "raj_v4_bl5t1_legacy",
+      "wind_layers": []
+    },
+    "sensors": {
+      "baro": {
+        "chip_ref": "bmp388"
+      },
+      "gps": {
+        "chip_ref": "ublox-zed-f9p"
+      },
+      "imu": {
+        "chip_ref": "bmi088"
+      },
+      "mag": {
+        "chip_ref": "bmm150"
+      },
+      "mode": "library",
+      "noise_multipliers": {
+        "baro": 1.0,
+        "gps": 1.0,
+        "imu": 1.0,
+        "mag": 1.0
+      },
+      "per_phase": {
+        "boost": {
+          "baro": false,
+          "gps": false,
+          "imu": true,
+          "mag": false
+        },
+        "coast": {
+          "baro": true,
+          "gps": true,
+          "imu": true,
+          "mag": true
+        },
+        "terminal": {
+          "baro": true,
+          "gps": true,
+          "imu": true,
+          "mag": true
+        }
+      }
+    },
+    "sim_policy": {
+      "dt_s": 0.01,
+      "end_time_s": 55.0
+    },
+    "success": {
+      "success": {
+        "miss_distance_m": 100.0
+      }
+    }
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 1
+  },
+  "seekers": [],
+  "stability": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "algorithm_version": 3,
+    "classification": "marginal",
+    "cm_alpha_reference_per_rad": -9.758699,
+    "cn_alpha_per_rad": 13.654812,
+    "critical_loading": "full",
+    "critical_mach": 0.1,
+    "derived": true,
+    "derived_at": "2026-07-31T01:50:10Z",
+    "derived_by": "tools/compute_rocket_stability.py",
+    "derived_from": [
+      "aero.aero_coeffs.csv (Mach, alpha, CN, CM)",
+      "aero.moment_reference_semantics",
+      "aero.moment_reference_point_m (or runtime wet-CG fallback)",
+      "geometry.diameter_m",
+      "mass.cg_dry_body_m",
+      "mass.cg_full_body_m (when authored)",
+      "mass.cg_propellant_body_m (wet-CG fallback only)"
+    ],
+    "mach_max": 1.0,
+    "mach_min": 0.1,
+    "method": "aero_coefficient_slopes",
+    "moment_reference_point_m": 0.572085,
+    "moment_reference_semantics": "fixed_reference_station",
+    "notes": "CP is derived from the authored CN-alpha and CM-alpha slopes at\nevery Mach using the catalog moment-reference station. The cached\nresult is the worst Mach and wet/dry loading state. No draft\ngeometry heuristic participates. >= 1 cal = stable, [0,1) =\nmarginal, < 0 = unstable.\n",
+    "response_type": "non_minimum_phase",
+    "source": "catalog_aero",
+    "static_margin_calibers": 0.714671,
+    "static_margin_dry_calibers": 0.743015,
+    "static_margin_full_calibers": 0.714671,
+    "x_cg_dry_m_from_nose": 0.5684,
+    "x_cg_full_m_from_nose": 0.572085,
+    "x_cp_m_from_nose": 0.664992
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 11.11,
+        "mass_propellant_kg": 1.63
+      },
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "nozzle_exit_area_m2": 0.000804247719,
+        "nozzle_exit_station_from_nose_m": 1.094,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ]
+}

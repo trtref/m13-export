@@ -1,0 +1,23 @@
+schema_version: 1
+id: imu-icm45686
+category: imu
+chip_name: ICM-45686
+manufacturer: TDK InvenSense
+mass_g: 0.03
+dimensions_mm: [2.5, 3.0, 0.91]
+interface: SPI
+nominal_rate_hz: 1600
+stats:
+  accel_range_g: 16
+  gyro_range_dps: 4000
+  max_rate_hz: 8000
+  voltage_v: 3.3
+  operating_voltage_min_v: 1.71
+  operating_voltage_max_v: 3.6
+  current_typ_a: 0.00042
+  current_value_kind: datasheet_typical_low_noise_six_axis
+  current_operating_point: "Low-Noise six-axis at 1600 Hz"
+  source_document: DS-000577
+  source_url: https://invensense.tdk.com/wp-content/uploads/documentation/DS-000577_ICM-45686.pdf
+  source_evidence: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+notes: "Driver-backed IMU for Pixhawk 6X V6X_6/V6X_8 sensor sets."

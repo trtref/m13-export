@@ -1,0 +1,36 @@
+# J-R12.1.1 — Product-card marketing copy for lrasm_lite (LRASM AGM-158C).
+# Open-literature sources: Lockheed Martin LRASM product page + USNI News +
+# Wikipedia AGM-158C LRASM.
+# English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Long-range autonomous anti-ship cruise missile with multi-sensor
+  terminal homing (passive RF + imaging infrared) designed to
+  penetrate advanced integrated air-defence systems in contested
+  maritime environments.
+
+mission_capabilities:
+  - "Autonomous detection, classification, and engagement of surface combatants"
+  - "Multi-sensor terminal guidance (passive RF + IIR) for high clutter rejection"
+  - "Low-observable airframe for reduced detectability"
+  - "Weapon data link for mid-course updates and retargeting"
+  - "Cooperative engagement with networked shooters"
+  - "Stand-off range exceeding 370 km (200 nmi)"
+  - "Day/night, adverse-weather, GPS-denied operations"
+
+potential_targets:
+  - "Surface combatants (destroyers, frigates, corvettes)"
+  - "Amphibious warfare ships"
+  - "Auxiliary and logistics vessels"
+  - "High-value maritime targets in contested A2/AD environments"
+
+notes: |
+  Lite model — outer-mold and mass match the production round, but
+  the turbofan sustainer is modelled as an equivalent synthetic solid
+  motor for SITL. Aero coefficients are synthetic engineering
+  approximations. Marketing copy reflects published Lockheed Martin
+  and US Navy capability claims (open literature only).

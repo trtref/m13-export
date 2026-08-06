@@ -1,0 +1,13 @@
+schema_version: 1
+id: motor-jbr-1500
+category: motor
+name: JBR-1500
+manufacturer: JIHAD
+mass_g: 1450
+dimensions_mm: [480, 98, 98]
+stats:
+  total_impulse_ns: 1500
+  burn_time_s: 2.4
+  isp_s: 220
+  catalog_kind: design_only
+notes: "JIHAD reference motor design; non-driver entry retained by Phase 14.4 decision."

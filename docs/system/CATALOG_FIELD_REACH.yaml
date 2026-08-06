@@ -1,0 +1,1267 @@
+# CATALOG_FIELD_REACH.yaml
+#
+# Rule #98 — Catalog Field Reach Discipline (founded 2026-06-08 in J-RULE-FIX-2026-06-08).
+# Founding registry built in Phase 6 of CATALOG_RUNTIME_WIRE_PLAN.md (J-CATALOG-WIRE.6.RULE98).
+#
+# Purpose: every field read from a catalog asset in DAL >= B must have a declared
+# runtime consumer with grep-verifiable chain:
+#   (a) CSV columns: parser_file -> dataclass_field -> C++ ctor / setter
+#   (b) YAML blocks: yaml block -> declared consumer (warning collector / endpoint / display path)
+#   (c) Companion files: companion file -> declared consumer
+#
+# Cross-references: Rule #14 (schema parity), Rule #16 (UI runtime reach — UI-option
+# converse pair), Rule #23 (single source of truth), Rule #46 (scheduled gains
+# stash-pattern), Rule #67 (provenance), Rule #68 (integrity), Rule #87
+# (chain integrity), Rule #92 (runtime catalog), Rule #99 (input influence —
+# behavioral converse pair).
+#
+# Schema for each entry:
+#   id:                    kebab-case unique identifier
+#   axis:                  csv_column | yaml_block | companion_file
+#   parser_file:           file:line where the asset is read (relative to repo root)
+#   dataclass_field:       the Python dataclass field name (or descriptive label
+#                          for YAML blocks that are parsed into dicts/Pydantic models)
+#   runtime_consumer_path: free-text description of the consumer chain
+#   consumer_kind:         full_runtime | stash_only | display_only | sign_time_provenance
+#   status:                wired | display_only | deprecated | stash_pending
+#   closed_in_session:     the J-... session id that flipped it to wired
+
+schema_version: 1
+authority_domain_registry: docs/system/AUTHORITY_DOMAIN_REGISTRY.yaml
+authority_note: >-
+  Catalog reach proves design/simulation/runtime interpretation for the
+  declared consumer only. Raw catalog, vehicle, and scenario artifacts are
+  forbidden board payloads unless a later signed compiler emits a typed package
+  explicitly allowed by the authority-domain registry.
+
+taxonomy:
+  axis: [csv_column, yaml_block, companion_file]
+  consumer_kind: [full_runtime, stash_only, display_only, sign_time_provenance]
+  status: [wired, display_only, deprecated, stash_pending]
+
+entries:
+  - id: raj-ground-geodetic-target-authority
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/catalog_scenarios.py:_catalog_geodetic_target"
+    dataclass_field: "recommended_mission.target.{lat_deg,lon_deg,alt_m,altitude_mode}"
+    runtime_consumer_path: |
+      rocket_properties.yaml:recommended_mission.target geodetic ground pin
+      -> catalog_scenarios._authoritative_ground_elevation (installed SRTM
+         MSL sample + tile/geoid provenance; stale authored pin fails loud)
+      -> catalog_scenarios._catalog_geodetic_target (terrain-locked Mission
+         target; suppresses targetRelative/targetPose dual authority)
+      -> scenario_run_builder._target_geodetic_from_mission
+      -> RunRequest.target_geodetic MSL-to-HAE resolution
+      -> geodesy.geodetic_to_ned at the actual launch origin
+      -> ClosedLoopRunner target pose with is_ground_surface=true. Page 2.5
+         displays the same ground lock and provenance; changing launch altitude
+         reprojects NED without moving the physical destination.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: raj-stage-machine-causal-ordering
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgStageMachineWire"
+    dataclass_field: "frg_guidance.stage_machine.{pressure_sample_boundary,actuator_phase_boundary}"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_guidance.stage_machine causal fields
+      -> FrgStageMachineWire strict literals
+      -> fused_reserve_loader._stage_machine_from_props
+      -> FusedReserveConfig.set_stage_machine_causal_ordering
+      -> FusedGnc::compute selects q[n-1] for M_stage/guidance and the prior
+         controller phase for actuator mode. Defaults remain current/current.
+      -> FrgGainScheduleCard exposes both effective boundaries.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: raj-launcher-integration-mode
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/missions_launcher_inner_types.py:RailLauncherConfig.integration_mode"
+    dataclass_field: "launch.launcher_config.integration_mode"
+    runtime_consumer_path: |
+      rocket_properties.yaml:launch.launcher_config.integration_mode
+      -> catalog_scenarios builds SimulationScenarioLaunchModeSpec
+      -> RailLauncherConfig strict Literal validation
+      -> RunRequest.launch_mode.launcher_config
+      -> presets._resolve_launcher_config preserves the authored enum
+      -> Simulator::attach_launcher_model
+      -> RailLauncher::parse_config
+      -> RailLauncher::step selects either the generic semi-implicit update or
+         the source-derived output-before-Gill recurrence for translation and
+         rear-support pitch. GET /api/launchers exposes the same C++ registry
+         enum and LauncherConfigForm renders it as a typed selector.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-LAUNCH-GILL-PHASE-PARITY
+
+  - id: frg-terminal-law-and-pressure-envelope
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgTerminalWire"
+    dataclass_field: "RocketProperties.frg_terminal_guidance"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_guidance.terminal
+      -> FrgTerminalWire strict yaw-law/group and contiguous pressure-band validation
+      -> fused_reserve_loader._apply_terminal_law_details
+      -> FusedReserveConfig.set_terminal_yaw_law /
+         add_terminal_command_envelope_band
+      -> FrgGuidance::stage
+      -> frg_pn_biased_stage selects rising/falling qbar authority, vertical
+         range floor, signed launch-to-target pitch axis, source-backed
+         pitch/yaw geometry gates, body-attitude gravity projection, and
+         independent horizontal PN/LOS-rate law
+      -> FrgThreeLoop -> direct-fin command. ClosedLoopRunner projects the
+         active yaw-law discriminator, geometry gate decisions, signed
+         downrange/forward velocity, and bias/pitch/yaw limits into GNC trace;
+         the rocket API returns the same typed catalog block and the operator
+         card shows or authors it.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-TERMINAL-LAW-PARITY
+
+  - id: frg-causal-control-profile
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:RocketProperties.frg_control_profile"
+    dataclass_field: "RocketProperties.frg_control_profile"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile
+      -> FrgCausalControlProfileWire (strict Pydantic validation)
+      -> fused_reserve_loader._apply_causal_control_profile
+      -> FusedReserveConfig.set_profile_*
+      -> FusedGnc::compute launch gate / q-history regime selection /
+      phase-specific filter, typed rate-axis convention, typed raw-rate versus
+      gravity-compensated alpha-dot feedback, frame rotation, integrator, roll
+      and acceleration policies. Raj's terminal regime pages reproduce the
+      rising/falling PilotGain() branches directly from PILOT.CPP; no fitted
+      comparison-output gains are active in the production profile. The
+      acceleration-feedback page also selects
+      current-boundary or recovered previous-filter-boundary output timing;
+      Raj uses the latter because Guidance() consumes the old EMA before
+      AutoPilot() updates it, and authors the exact specific-force gravity
+      divisor (Raj source uses 9.81 m/s²; the generic physical default remains
+      9.80665 m/s²). Acceleration bank rotation consumes modern
+      semantic pitch=-body-Z/g and yaw=body-Y/g channels before applying the
+      authored command signs; legacy Ay/Az indices never cross the boundary
+      -> output-priority shaping -> inverse mix -> phase/q physical-fin cap
+      -> selected actuator model. Raj selects the source second-order
+      derivative-limited servo and Gill-callback FIFO taps; generic rockets
+      retain the zero-order-hold model. The same typed block is returned by
+      the rocket API and is editable as FrgParams.control_profile without
+      carrying mission tetac/psic/zm tables. Runtime trace echoes the selected
+      rate-axis convention, pitch-rate feedback mode, and executed
+      acceleration-feedback boundary semantics.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-CLOSED-LOOP-CAUSAL-EQUIVALENCE
+
+  - id: frg-gain-schedule-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/fused_reserve_loader.py:_load_props"
+    dataclass_field: "catalog frg_gain_schedule mapping / RocketProperties.frg_gain_schedule"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_gain_schedule
+      -> fused_reserve_loader.build_fused_reserve_config
+      -> per-phase rational/scalar gain validation and FusedReserveConfig
+         set_phase_* setters
+      -> FusedGnc direct-fin control on the closed-loop runner. The rocket API
+         projects the same schedule and FrgGainScheduleCard displays the
+         catalog source used by the run.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-M397-CATALOG-APPROVAL-CLOSURE
+
+  - id: frg-guidance-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/fused_reserve_loader.py:_load_props"
+    dataclass_field: "catalog frg_guidance mapping / typed terminal and stage-machine projections"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_guidance
+      -> fused_reserve_loader boost trim / stage machine / terminal / glide
+         parsers
+      -> FusedReserveConfig guidance setters
+      -> FusedGuidance phase-machine output on the closed-loop runner. The
+         rocket API and FrgGainScheduleCard expose the same catalog-authored
+         policy without synthesizing a separated guidance program.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-M397-CATALOG-APPROVAL-CLOSURE
+
+  - id: frg-pitch-rate-feedback
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgControlFrameWire.pitch_rate_feedback"
+    dataclass_field: "FrgControlFrameWire.pitch_rate_feedback"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.phases.*.frame.pitch_rate_feedback
+      -> FrgCausalControlProfileWire strict literal
+      -> fused_reserve_loader._apply_causal_control_profile
+      -> FusedReserveConfig.set_profile_phase_pitch_rate_feedback
+      -> FrgThreeLoop::compute raw body-rate or navigation-derived
+      alpha_dot = pitch_rate + |g(lat,alt)| cos(pitch)/max(|V|,2)
+      -> virtual fins -> direct-fin command. GncTrace echoes the active mode
+      and both the profile editor and live comparison panel expose it.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-ALPHA-DOT-FEEDBACK
+
+  - id: frg-roll-attitude-reference
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgControlFrameWire.roll_attitude_reference"
+    dataclass_field: "FrgControlFrameWire.roll_attitude_reference"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.phases.*.frame.roll_attitude_reference
+      -> FrgCausalControlProfileWire strict literal
+      -> fused_reserve_loader._apply_causal_control_profile
+      -> FusedReserveConfig.set_profile_phase_roll_attitude_reference
+      -> FrgThreeLoop::control_bank_angle_rad composes the accepted
+      body-to-launch-fixed quaternion with the deterministic launch-frame
+      Earth rotation only for launch_inertial
+      -> the same resolved bank drives FrgThreeLoop roll PI/rate rotation,
+      FrgGuidance acceleration-feedback rotation, and FusedGnc output rotation
+      -> direct-fin command. GncTrace echoes both the active typed reference
+      and resolved bank angle; the phase editor exposes the same setting.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-ROLL-ATTITUDE-FRAME-PARITY
+
+  - id: frg-rate-filter-initial-state
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgProfileRateFilterWire.initial_state"
+    dataclass_field: "FrgProfileRateFilterWire.initial_state"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.phases.*.rate_filter.initial_state
+      -> FrgCausalControlProfileWire strict literal
+      -> fused_reserve_loader._apply_causal_control_profile
+      -> FusedReserveConfig.set_profile_phase_rate_filter
+      -> FrgRateFilterConfig.initial_state
+      -> FrgThreeLoop::compute selects first-sample or zero-state memory before
+      the first active EMA update. Raj authors zero_state, matching the active
+      PILOT.CPP launch-gate return before lines 813-815; generic profiles retain
+      first_sample. The typed rocket response and phase editor expose the same
+      effective per-phase value.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-RATE-FILTER-INITIAL-STATE
+
+  - id: frg-regime-gain-max-abs
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgPhaseGainsWire.gain_max_abs"
+    dataclass_field: "FrgPhaseGainsWire.gain_max_abs"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.regime_gains.*.*[].gain_max_abs
+      -> FrgCausalControlProfileWire strict typed channel mapping
+      -> fused_reserve_loader._apply_gain_limits
+      -> FusedReserveConfig.set_regime_gain_limit
+      -> FrgPhaseSchedule::apply_gain_limits after rational/grid evaluation,
+      surface overlay and transition blend
+      -> FusedGnc::compute active gain -> direct-fin command. The rocket API
+      returns the same typed mapping and FrgGainScheduleCard shows/authors it
+      beside its phase, pressure regime, band and catalog/operator provenance.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-DESCENT-GAIN-BOUND
+
+  - id: frg-regime-entry-latched-scale
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgPhaseGainsWire.regime_entry_latched_scale"
+    dataclass_field: "FrgPhaseGainsWire.regime_entry_latched_scale"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.regime_gains.*.*[].regime_entry_latched_scale
+      -> FrgCausalControlProfileWire typed channel mapping
+      -> fused_reserve_loader._apply_regime_entry_latched_scale
+      -> FusedReserveConfig.set_regime_entry_latched_gain_scale
+      -> FusedGnc::compute captures last_resolved_gains_ at the causal
+      pressure-regime/phase edge and holds the scaled channel until the next
+      edge -> active direct-fin command. FrgGainScheduleCard exposes the same
+      per-channel scale beside its phase, regime and band.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-REGIME-ENTRY-GAIN-LATCH
+
+  - id: frg-transition-blend-max-fraction
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgPhaseGainsWire.transition_blend_max_fraction"
+    dataclass_field: "FrgPhaseGainsWire.transition_blend_max_fraction"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.regime_gains.*.*[].transition_blend_max_fraction
+      -> fused_reserve_loader._apply_transition_blend_max_fraction
+      -> FusedReserveConfig.set_regime_transition_blend_max_fraction
+      -> FusedGnc::compute applies a selected-channel capped alpha during and
+      after transition_blend_s -> active direct-fin command. The API and
+      FrgGainScheduleCard display and author the same bounded fraction.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-POST-PEAK-SOURCE-SEMANTICS
+
+  - id: frg-transition-from-previous-edge-source
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgPhaseGainsWire.transition_from_previous_edge_source"
+    dataclass_field: "FrgPhaseGainsWire.transition_from_previous_edge_source"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.regime_gains.*.*[].transition_from_previous_edge_source
+      -> fused_reserve_loader._apply_transition_from_previous_edge_source
+      -> FusedReserveConfig.set_regime_transition_from_previous_edge_source
+      -> FusedGnc::compute preserves the raw gain source that fed the
+      immediately preceding causal edge, applies the active destination
+      band's typed source channel and scale, and uses it as the transition
+      from endpoint -> active direct-fin command. The API and
+      FrgGainScheduleCard expose destination, prior-edge source, scale,
+      phase, regime, band, and provenance.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-BOOST2-CAUSAL-RATE-GAIN-TRANSITION
+
+  - id: frg-regime-entry-latched-from
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgPhaseGainsWire.regime_entry_latched_from"
+    dataclass_field: "FrgPhaseGainsWire.regime_entry_latched_from"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.regime_gains.*.*[].regime_entry_latched_from
+      -> fused_reserve_loader._apply_regime_entry_latched_from
+      -> FusedReserveConfig.set_regime_entry_latched_gain_source
+      -> FusedGnc::compute captures the selected previous source channel and
+      holds source*scale as the destination gain -> direct-fin command. The
+      API and FrgGainScheduleCard expose destination, source and scale.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-POST-PEAK-SOURCE-SEMANTICS
+
+  - id: frg-transition-time-origin
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/schemas.py:FrgPhaseGainsWire.transition_time_origin"
+    dataclass_field: "FrgPhaseGainsWire.transition_time_origin"
+    runtime_consumer_path: |
+      rocket_properties.yaml:frg_control_profile.regime_gains.*.*[].transition_time_origin
+      -> FrgCausalControlProfileWire closed enum
+      -> fused_reserve_loader._TRANSITION_TIME_ORIGIN_TO_INT
+      -> FusedReserveConfig.set_regime_transition_time_origin
+      -> FusedGnc::compute selects nav.t or nav.t-dt as the transition clock
+      -> first destination-sample gain -> direct-fin command. The API and
+      FrgGainScheduleCard expose the same effective clock per regime band.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-SAME-STATE-GAIN-PARITY
+
+  - id: stage-separation-device
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/presets.py:_build_inline_multistage_stages"
+    dataclass_field: "StagePreset.separation_device"
+    runtime_consumer_path: |
+      rocket_properties.yaml:stages[].separation_device
+      -> StagePreset.separation_device
+      -> SimConfig.separation_devices
+      -> Simulator::compute_derivative per-thruster force/moment composition.
+      The same block reaches VehicleDraft and stages_override on an untouched
+      fork, while final/single stages reject it.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG.COMP007-SEPARATION-DEVICE
+
+  - id: aero-enable-high-mach-corrections
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/catalog_scenarios.py:_catalog_aerodynamics"
+    dataclass_field: "VehicleDraft.aerodynamics.enableHighMachCorrections"
+    runtime_consumer_path: |
+      rocket_properties.yaml:aero.enable_high_mach_corrections
+      -> catalog_scenarios._catalog_aerodynamics
+      -> VehicleDraft.aerodynamics.enableHighMachCorrections
+      -> scenario_run_builder._apply_vehicle_draft / buildSharedRunContext
+      -> RunRequest.enable_high_mach_corrections
+      -> presets._make_aero
+      -> AerodynamicsConfig.apply_high_mach_correction
+      -> core_cpp/src/dynamics/aerodynamics.cpp.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-RULE117.CATALOG-FORK-PHYSICAL-IDENTITY
+
+  # ====================================================================
+  # Axis (a) — CSV columns
+  # ====================================================================
+
+  # --- aero_coeffs.csv ---
+  - id: aero-coeffs-mach-axis
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_aero_csv"
+    dataclass_field: "AeroGrid.mach"
+    runtime_consumer_path: |
+      presets._load_aero_csv -> AeroGrid.mach -> presets._aero_from_grid
+      -> BoundedGridInterpolator axes -> AerodynamicsModel ctor
+      (cn_grid + cm_grid + cd_grid lookups by Mach in the tick body).
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: aero-coeffs-alpha-axis
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_aero_csv"
+    dataclass_field: "AeroGrid.alpha_deg"
+    runtime_consumer_path: |
+      Same chain as aero-coeffs-mach-axis but on the alpha axis of the
+      cn/cm/cd grids.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: aero-coeffs-cn-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_aero_csv"
+    dataclass_field: "AeroGrid.cn"
+    runtime_consumer_path: |
+      presets._aero_from_grid -> AerodynamicsModel.cn_grid
+      (BoundedGridInterpolator) -> tick body normal-force evaluation in
+      core_cpp/src/dynamics/aerodynamics.cpp.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: aero-coeffs-cm-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_aero_csv"
+    dataclass_field: "AeroGrid.cm"
+    runtime_consumer_path: |
+      presets._aero_from_grid -> AerodynamicsModel.cm_grid ->
+      pitch-moment evaluation in core_cpp/src/dynamics/aerodynamics.cpp.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: aero-coeffs-cd-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_aero_csv"
+    dataclass_field: "AeroGrid.cd"
+    runtime_consumer_path: |
+      presets._aero_from_grid -> AerodynamicsModel.cd_grid -> drag
+      evaluation in core_cpp/src/dynamics/aerodynamics.cpp.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  # --- thrust_curve.csv ---
+  - id: thrust-curve-time
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_thrust_csv"
+    dataclass_field: "ThrustCurve.time_s"
+    runtime_consumer_path: |
+      presets._load_thrust_csv -> PropulsionModel ctor (time array) ->
+      thrust schedule evaluation in core_cpp/src/dynamics/propulsion.cpp.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: thrust-curve-thrust
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_thrust_csv"
+    dataclass_field: "ThrustCurve.thrust_n"
+    runtime_consumer_path: |
+      presets._load_thrust_csv -> PropulsionModel ctor (thrust array)
+      -> tick body thrust force evaluation.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: thrust-curve-mdot
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_thrust_csv"
+    dataclass_field: "ThrustCurve.mdot_kg_s"
+    runtime_consumer_path: |
+      presets._load_thrust_csv -> PropulsionModel ctor (mdot array) ->
+      mass depletion in MassPropertiesModel via PropulsionModel.mdot().
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FAULT.CAT5.MDOT-WIRE
+
+  # --- damping_coeffs.csv (J-CATALOG-WIRE.1 / Phase 1) ---
+  - id: damping-cmq-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_damping_csv"
+    dataclass_field: "DampingGrid.cmq"
+    runtime_consumer_path: |
+      presets._load_damping_csv -> DampingGrid.cmq ->
+      presets._aero_from_grid (cmq kwarg) -> AerodynamicsModel ctor
+      cmq optional -> BoundedGridInterpolator -> tick body Cmq lookup
+      in core_cpp/src/dynamics/aerodynamics.cpp.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.1
+
+  - id: damping-cnq-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_damping_csv"
+    dataclass_field: "DampingGrid.cnq"
+    runtime_consumer_path: |
+      Same wire chain as damping-cmq-grid but for cnq ->
+      AerodynamicsModel cnq optional -> yaw damping evaluation.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.1
+
+  - id: damping-clp-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_damping_csv"
+    dataclass_field: "DampingGrid.clp"
+    runtime_consumer_path: |
+      Same wire chain as damping-cmq-grid but for clp -> roll damping.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.1
+
+  - id: damping-clnr-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_damping_csv"
+    dataclass_field: "DampingGrid.clnr"
+    runtime_consumer_path: |
+      Same wire chain as damping-cmq-grid but for clnr -> yaw-roll
+      cross damping.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.1
+
+  - id: damping-cyr-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_damping_csv"
+    dataclass_field: "DampingGrid.cyr"
+    runtime_consumer_path: |
+      Same wire chain as damping-cmq-grid but for cyr -> side-force
+      yaw-rate damping.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.1
+
+  # --- fin_deflection_coeffs.csv (CN_d + Cm_d pre-baseline; Cl_d + CH_d Phase 2) ---
+  - id: fin-deflection-cn-d
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_fin_deflection_csv"
+    dataclass_field: "FinDeflectionGrid.cn_d"
+    runtime_consumer_path: |
+      presets._load_fin_deflection_csv -> FinDeflectionGrid.cn_d ->
+      AerodynamicsModel ctor (cn_d_grid) -> fin deflection normal-force
+      evaluation in tick body.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: fin-deflection-cm-d
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_fin_deflection_csv"
+    dataclass_field: "FinDeflectionGrid.cm_d"
+    runtime_consumer_path: |
+      Same chain as fin-deflection-cn-d but for Cm_d -> pitch-moment
+      from fin deflection.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  # J-FIX-AUDIT-2026-06-29 (audit finding #9 / F98 false-positive): these two
+  # were marked `wired/full_runtime` but the PRODUCTION /api/runs builder
+  # (presets._make_aero) never auto-feeds the C++ AerodynamicsModel
+  # cll_delta_2d / ch_delta_2d kwargs from the captured grid. The C++/pybind
+  # runtime wire DOES exist (J-CATALOG-WIRE.2.B-CPP, closed) but the production
+  # auto-feed is deferred — so in the production tick these tables are captured
+  # + echoed (AeroSourceReport diagnostics) but NOT consumed as body moments.
+  # Honest status: stash_pending (Rule #38 / Rule #98). The production auto-feed
+  # convergence is tracked in MOCK_DEBT::
+  # catalog-fin-deflection-cl-d-production-autofeed-pending (+ ch-d sibling).
+  - id: fin-deflection-cl-d
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_fin_deflection_coeffs_csv"
+    dataclass_field: "_FinDeflGrid.cl_d"
+    runtime_consumer_path: |
+      presets._load_fin_deflection_coeffs_csv -> _FinDeflGrid.cl_d ->
+      presets._fin_roll_hinge_slopes_per_rad -> AeroSourceReport echo
+      (RunResponse.aero — BTT roll-authority sizing diagnostics, post-run
+      audit). The C++ AerodynamicsModel cll_delta_2d kwarg + compute_state
+      body roll moment EXIST (J-CATALOG-WIRE.2.B-CPP, closed), but the
+      production builder presets._make_aero does NOT auto-feed cll_delta_2d
+      from the captured grid yet — DEFERRED to J-CATALOG-WIRE.2.B-AUTOFEED.
+      So the production tick captures + echoes the 2-D Cl_d table but does
+      not consume it as a body moment (stash). Tracked in MOCK_DEBT::
+      catalog-fin-deflection-cl-d-production-autofeed-pending.
+    consumer_kind: stash_only
+    status: stash_pending
+    closed_in_session: "J-CATALOG-WIRE.2 (capture); production auto-feed pending J-CATALOG-WIRE.2.B-AUTOFEED"
+
+  - id: fin-deflection-ch-d
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_fin_deflection_coeffs_csv"
+    dataclass_field: "_FinDeflGrid.ch_d"
+    runtime_consumer_path: |
+      Same chain as fin-deflection-cl-d but for CH_d (hinge moment, servo
+      torque sizing): _FinDeflGrid.ch_d -> _fin_roll_hinge_slopes_per_rad ->
+      AeroSourceReport echo. The C++ ch_delta_2d kwarg + per-fin servo-load
+      output exist (J-CATALOG-WIRE.2.B-CPP, closed) but the production
+      auto-feed is DEFERRED to J-CATALOG-WIRE.2.B-AUTOFEED. Captured + echoed,
+      not consumed in the production tick (stash). Tracked in MOCK_DEBT::
+      catalog-fin-deflection-ch-d-production-autofeed-pending.
+    consumer_kind: stash_only
+    status: stash_pending
+    closed_in_session: "J-CATALOG-WIRE.2 (capture); production auto-feed pending J-CATALOG-WIRE.2.B-AUTOFEED"
+
+  # --- roll_aero_coeffs.csv (J-CATALOG-WIRE.3 / Phase 3) ---
+  - id: roll-aero-cll-grid
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_roll_aero_csv"
+    dataclass_field: "_RollAeroGrid.cll"
+    runtime_consumer_path: |
+      presets._load_roll_aero_csv -> _RollAeroGrid (Mach x alpha x
+      def_roll) -> presets._resolve_roll_aero_interpolator ->
+      BoundedGridInterpolator -> presets._aero_from_grid (cll_roll
+      kwarg) -> AerodynamicsModel.cll_roll optional -> tick body
+      roll-moment evaluation in core_cpp/src/dynamics/aerodynamics.cpp.
+      Every current catalog roll table is rectangular and resolves through
+      this chain. A future declared malformed or sparse table fails loudly;
+      there is no live sparse-grid fallback allow-list.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.3
+
+  # --- ca_3d_coeffs_motor_{on,off}.csv (J-CATALOG-WIRE.4 / Phase 4) ---
+  - id: ca-3d-motor-on
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_ca_3d_csv"
+    dataclass_field: "_CaReGrid.ca (motor_on)"
+    runtime_consumer_path: |
+      presets._load_ca_3d_csv (motor_on file) -> _CaReGrid (Mach x
+      alpha x Reynolds) -> presets._resolve_ca_3d_pair ->
+      presets._aero_from_grid (ca_3d_motor_on kwarg) ->
+      AerodynamicsModel.ca_motor_on optional + ca_has_reynolds=true
+      -> tick body Reynolds-aware axial-force lookup.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.4
+
+  - id: ca-3d-motor-off
+    axis: csv_column
+    parser_file: "py_glue/m13_py/server/presets.py:_load_ca_3d_csv"
+    dataclass_field: "_CaReGrid.ca (motor_off)"
+    runtime_consumer_path: |
+      Same chain as ca-3d-motor-on but for motor_off file ->
+      AerodynamicsModel.ca_motor_off optional -> tick body uses
+      motor-off table after burnout. External Mach-linked Reynolds
+      slices (one authored Reynolds anchor per Mach) are not accepted
+      directly as fake 3-D grids: catalog promotion may complete them
+      deterministically with tools/rectangularize_ca_slice.py, preserving
+      the source slices under the rocket provenance directory and proving
+      regeneration in a catalog integration test.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.4
+
+  # --- fin_deflection_drag.csv (cd_delta) — audit finding #8 / Rule #100 ---
+  # J-FIX-AUDIT-2026-06-29: cd_delta (fin-deflection-induced drag) ships in 5
+  # catalog rockets' fin_deflection_drag.csv. The C++ fleet factory auto-feeds
+  # it (rocket_simulator_factory.hpp:471-479 — load_fin_deflection_drag ->
+  # make_fin_drag_interp -> AeroTables.cd_delta -> aero_cfg.compute_fin_drag=true
+  # -> tick drag accumulation). The PRODUCTION /api/runs builder (presets.py)
+  # never parses the file AND hardcodes compute_fin_drag=False (lines 3400,
+  # 3593), so the field reaches the cpp_fleet_runner runtime but NOT the
+  # python_wizard_runs runtime — a real Rule #100 sim-path divergence,
+  # registered in SIM_PATH_DIVERGENCE_ALLOW_LIST.yaml. Flipping production to
+  # compute_fin_drag=True is a physics change that invalidates golden / cert
+  # baselines for the 5 rockets, so the convergence (production auto-feed) is
+  # deferred — tracked in MOCK_DEBT::
+  # catalog-fin-deflection-drag-cd-delta-production-autofeed-pending.
+  - id: fin-deflection-drag-cd-delta
+    axis: csv_column
+    parser_file: "core_cpp/src/fleet/fin_deflection_drag.cpp"
+    dataclass_field: "FinDeflectionDragTable.cd_delta"
+    runtime_consumer_path: |
+      cpp_fleet_runner: load_fin_deflection_drag -> make_fin_drag_interp ->
+      AeroTables.cd_delta -> AerodynamicsModel(compute_fin_drag=true) -> tick
+      fin-drag accumulation. python_wizard_runs / python_mc_harness: NOT
+      consumed (presets._make_aero hardcodes compute_fin_drag=False + never
+      parses fin_deflection_drag.csv). The C++ compute_fin_drag + cd_delta
+      interpolator are pybind-exposed, but the production auto-feed is deferred.
+      Divergence registered in SIM_PATH_DIVERGENCE_ALLOW_LIST.yaml; convergence
+      tracked in MOCK_DEBT::
+      catalog-fin-deflection-drag-cd-delta-production-autofeed-pending.
+    consumer_kind: stash_only
+    status: stash_pending
+    closed_in_session: "cpp_fleet_runner wired (R3.13b); production auto-feed pending J-CATALOG-WIRE.DRAG-AUTOFEED"
+
+  # --- launcher_support_caa.csv (optional support-phase axial surface) ---
+  - id: launcher-support-caa-grid
+    axis: csv_column
+    parser_file: "core_cpp/src/fleet/launcher_support_caa.cpp"
+    dataclass_field: "LauncherSupportCaaTable.caa"
+    runtime_consumer_path: |
+      rocket_properties.aero.launcher_support_caa_csv ->
+      jihad::fleet::load_launcher_support_caa (typed dense Mach x
+      Reynolds_per_m grid) -> rocket_simulator_factory /
+      presets._resolve_launcher_support_caa ->
+      AeroTables.launcher_support_caa -> AerodynamicsModel evaluates the
+      bounded coefficient at the current Mach and rho*V/mu ->
+      Simulator::step copies only the evaluated value into ConstrainedState ->
+      RailLauncher recovered_positive_coefficient_grid support force.
+      Catalog omission leaves the optional slot empty and does not alter
+      other rockets; declaring a missing or malformed file fails loudly.
+      CatalogDataStatusPanel exposes the file load state and content summary
+      to the operator.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-RAJ-LAUNCHER-SUPPORT-CAA-SSOT
+
+  # ====================================================================
+  # Axis (b) — YAML blocks under rocket_properties.yaml
+  # ====================================================================
+
+  - id: meta-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.meta"
+    runtime_consumer_path: |
+      rockets._load_rocket -> RocketProperties.meta -> endpoint
+      responses (display_name, family, id) + audit trails. No tick
+      body consumer (display-only / identity-only).
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: pre-v1.1-baseline
+
+  - id: geometry-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_yaml"
+    dataclass_field: "_YamlProps reference geometry + StagePreset stage-local reference geometry"
+    runtime_consumer_path: |
+      rockets._load_yaml preserves authored ref_area_m2 (derives circular
+      area only when absent) -> presets._stage_preset_from_paths ->
+      StagePreset.{reference_area_m2,length_m,body_diameter_m} ->
+      presets._stage_aero_preset (index-aligned active configuration) ->
+      presets._make_aero -> AerodynamicsModel ctor. Slot 0 uses the intact
+      root-YAML vehicle tuple; every upper-stage slot uses its own authored
+      tuple. MassPropertiesModel translates attached stage-local CGs through
+      authored axial lengths and rebases them when the active stage advances.
+      Tick body consumes these values for force/moment dimensionalisation.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-AERO-STAGE-REFERENCE-INTEGRITY
+
+  - id: stage-fin-set-continuity-identity
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/presets.py:_stage_preset_from_paths"
+    dataclass_field: "StagePreset.fin_set_id"
+    runtime_consumer_path: |
+      stages[].geometry.fin_set_id -> specToDraft StageSpec.finSetId ->
+      Page13Stages shared-hardware summary + draftToSpec stacked-preview
+      deduplication. The same field is preserved through StageOverrideSpec
+      and StagePreset for signed provenance. Aerodynamic behavior remains
+      controlled by the per-configuration fin_location field.
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: J-FIN-CONTINUITY-2026-07-16
+
+  - id: mass-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.mass"
+    runtime_consumer_path: |
+      rockets._load_rocket -> RocketProperties.mass -> presets
+      builders -> MassPropertiesModel ctor (dry mass + propellant
+      mass + CG + inertia). Tick body integrates mass depletion via
+      PropulsionModel.mdot.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: stages-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.stages"
+    runtime_consumer_path: |
+      Per-stage StageDescriptor list -> presets._build_preset_from_entry
+      -> MassPropertiesModel (physical topology, stage mass and separation
+      mode) + propulsion builder. Logical separation conditions and command
+      timing do not come from the catalog; signed GNC supplies them.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: launch-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.launch"
+    runtime_consumer_path: |
+      RocketProperties.launch -> Stage 2 wizard recommended launch
+      attitude / azimuth defaults (operator can override). Read only
+      in the wizard's apply-recommended path; not consumed directly in
+      the tick body (RunRequest.launch_pitch_deg / launch_heading_deg
+      supersede at run time).
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: pre-v1.1-baseline
+
+  - id: aero-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.aero (manifest pointer to CSV files)"
+    runtime_consumer_path: |
+      RocketProperties.aero block lists which CSV files exist + their
+      schema versions. presets._load_aero_csv / _load_damping_csv /
+      _load_roll_aero_csv / _load_ca_3d_csv use it to discover the
+      CSV paths. The block itself is metadata; the CSV columns are
+      the actual runtime consumers (covered by csv_column entries
+      above).
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: pre-v1.1-baseline
+
+  - id: aero-moment-reference-point
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.moment_reference_point_m"
+    runtime_consumer_path: |
+      aero.moment_reference_point_m -> _load_v2_props ->
+      RocketPreset/StagePreset.moment_reference_point_m ->
+      _synthetic_aero/_aero_from_grid -> AerodynamicsModel constructor ->
+      compute_state live-CG normal-force moment transfer. Per-stage aero
+      swaps consume the active configuration's authored station.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-BALLISTIC-PLANT-FIRST-DIVERGENCE-CLOSURE
+
+  - id: aero-reference-diameter
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.aero_reference_diameter_m"
+    runtime_consumer_path: |
+      aero.reference_diameter_m -> _load_v2_props ->
+      StagePreset.reference_diameter_m -> _stage_aero_preset.D_body ->
+      AerodynamicsModel reference diameter -> D/(2V) damping scale and
+      q*S*D dimensional moment scale. When absent it inherits the physical
+      geometry diameter; an operator override traverses StageOverrideSpec.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-AERO-REFERENCE-DIAMETER-PARITY
+
+  - id: aero-low-mach-policy
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.low_mach_policy"
+    runtime_consumer_path: |
+      aero.low_mach_policy -> _load_v2_props ->
+      RocketPreset/StagePreset.low_mach_policy ->
+      _synthetic_aero/_aero_from_grid -> AerodynamicsModel constructor ->
+      init-only first-Mach-interval extension. The tick body then uses the
+      declared coefficient behavior below the original table minimum.
+      The C++ fleet loader/factory consumes the same field and enum.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-BALLISTIC-PLANT-FIRST-DIVERGENCE-CLOSURE
+
+  - id: aero-static-alpha-policy
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.static_alpha_policy"
+    runtime_consumer_path: |
+      aero.static_alpha_policy -> _load_v2_props ->
+      RocketPreset/StagePreset.static_alpha_policy ->
+      _synthetic_aero/_aero_from_grid -> StaticAlphaTablePolicy ->
+      AerodynamicsModel::compute_state selects either an authored-envelope
+      hold or first/last-alpha-interval extrapolation for static CN/CM only.
+      Damping, control and CA keep their independent table-domain contracts.
+      The C++ fleet JSON loader/factory consumes the same field and enum.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-LEGACY-AERO-SAME-STATE-CLOSURE
+
+  - id: aero-force-application-policy
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.force_application_policy"
+    runtime_consumer_path: |
+      aero.force_application_policy -> _load_v2_props ->
+      RocketPreset/StagePreset.force_application_policy ->
+      _synthetic_aero/_aero_from_grid -> ForceApplicationPolicy ->
+      AerodynamicsModel::compute_state selects the modern crossflow/energy
+      projection or direct q*S*C body-axis forces.  The C++ fleet JSON
+      loader/factory consumes the same field and native enum.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-LEGACY-AERO-SAME-STATE-CLOSURE
+
+  - id: aero-sideslip-angle-policy
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.sideslip_angle_policy"
+    runtime_consumer_path: |
+      aero.sideslip_angle_policy -> _load_v2_props ->
+      RocketPreset/StagePreset.sideslip_angle_policy ->
+      _synthetic_aero/_aero_from_grid -> SideslipAnglePolicy ->
+      AerodynamicsModel::compute_state selects conventional full-velocity
+      beta or the independently reduced axial/yaw-plane beta. The C++ fleet
+      JSON loader/factory consumes the same field and closed enum.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-YAW-ANGLE-CONTRACT
+
+  - id: aero-ca-reynolds-coordinate
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.ca_reynolds_coordinate"
+    runtime_consumer_path: |
+      aero.ca_reynolds_coordinate -> _load_v2_props ->
+      RocketPreset/StagePreset.ca_reynolds_coordinate ->
+      _synthetic_aero/_aero_from_grid -> CAReynoldsCoordinate ->
+      AerodynamicsModel::compute_state selects either rho*V*L_ref/mu or
+      rho*V/mu [1/m] for the CA table's third coordinate. Per-stage aero
+      swaps carry the active configuration's explicit table-domain contract.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-BALLISTIC-GENERATED-REFERENCE-PARITY-CLOSURE
+
+  - id: dynamics-inertia-interpolation
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.inertia_interpolation"
+    runtime_consumer_path: |
+      dynamics.inertia_interpolation -> _load_v2_props ->
+      RocketPreset/StagePreset.inertia_interpolation ->
+      presets._build_mass_model -> StagePropertiesConfig enum ->
+      MassPropertiesModel time- and mass-driven inertia evaluators.
+      The C++ fleet loader/factory consumes the same policy.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-BALLISTIC-PLANT-FIRST-DIVERGENCE-CLOSURE
+
+  - id: dynamics-use-inertia-derivative
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_v2_props"
+    dataclass_field: "_YamlProps.use_inertia_derivative"
+    runtime_consumer_path: |
+      dynamics.use_inertia_derivative -> _load_v2_props ->
+      RocketPreset/StagePreset.use_inertia_derivative ->
+      RocketDynamicsConfig.use_inertia_derivative -> Euler rotational
+      equation I*omega_dot = M - omega×Iomega - I_dot*omega.
+      The C++ fleet loader/factory consumes the same policy.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-FRG-BALLISTIC-PLANT-FIRST-DIVERGENCE-CLOSURE
+
+  - id: stability-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.stability"
+    runtime_consumer_path: |
+      RocketProperties.stability.{static_margin_calibers,
+      classification, response_type} -> Rule #18 wizard Stage 3
+      controller picker + endpoint physics-compatibility guard
+      (gnc_factories +
+      _warnings.collect_controller_compatibility_warnings). Also
+      displayed in Stage 1.9 Review.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline (Rule #18 J-R7.RULE18-STAB)
+
+  - id: mission-envelope-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.mission_envelope"
+    runtime_consumer_path: |
+      RocketProperties.mission_envelope.{altitude_max, range_max,
+      max_g_load, launch_modes, ...} -> Stage 2.1 wizard filter
+      (visible archetypes per rocket) + Page 2.2 envelope display +
+      Rule #32 endpoint validation in
+      _warnings.collect_envelope_breach_warnings.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline (J-AIR.5.1 + J-R7.RULE32 series)
+
+  - id: recommended-gnc-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/_warnings.py:_load_recommended_gnc_for_rocket"
+    dataclass_field: "RocketProperties.recommended_gnc (dict)"
+    runtime_consumer_path: |
+      _warnings._load_recommended_gnc_for_rocket ->
+      _warnings.collect_recommended_gnc_divergence_warnings ->
+      app.run_sim warnings list. Emits one warn-severity RunWarning
+      per axis (control / navigation / allocation) when the
+      operator's chosen backend diverges from the catalog
+      recommendation. Display-side: wizard Stage 3 "Apply recommended
+      GNC" button reads it directly.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.5.RECOMMENDED-GNC
+
+  - id: recommended-gnc-actuator-model
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_build_recommended_gnc"
+    dataclass_field: "RecommendedGnc.actuator_model"
+    runtime_consumer_path: |
+      rocket_properties.recommended_gnc.actuator_model ->
+      rockets._build_recommended_gnc -> RecommendedGnc.actuator_model ->
+      web/src/composers/gncSpecToDraft.ts -> GncDraft.actuators ->
+      catalog_scenarios._gnc_draft -> scenario_run_builder._apply_gnc_draft ->
+      RunRequest.actuator_override -> presets._make_simulator ActuatorModel(...)
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-GNC-LIVE-LAB.ALLOCATION-CATALOG-ACTUATOR
+
+  # --- recommended_gnc.control_tuning (J-CAT-CONTROL series, Rule #98) ---
+  # Catalog -> wire linkage for the pid-cascade completeness contract
+  # (CATALOG_CONTROL_COMPLETENESS_PLAN.md Phase 4). The run-wire influence
+  # coverage for each control_params.* field already lives in
+  # INPUT_INFLUENCE_REGISTRY.yaml (control_params.kp_*/ki_*/kd_*/k_att_*/
+  # k_att_i_*/att_integrator_clamp_*/att_integrator_leak_hz/omega_cmd_max/
+  # omega_lpf_*/moment_max_*/integrator_clamp_*); these entries pin the
+  # CATALOG leg: YAML block -> projection -> the same wire fields.
+  - id: recommended-gnc-control-tuning-rate-gains
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/catalog_scenarios.py:_gnc_draft"
+    dataclass_field: "RecommendedGnc.control_tuning (kp/ki/kd per-axis, 9 fields)"
+    runtime_consumer_path: |
+      rocket_properties.recommended_gnc.control_tuning.{kp,ki,kd}_{pitch,yaw,roll}
+      -> catalog_scenarios._gnc_draft (control_draft["params"]) ->
+      scenario_run_builder._apply_gnc_draft -> RunRequest.control_params ->
+      gnc_factories._apply_pid_gains -> PIDCascadeParams.{Kp,Ki,Kd}_rate_* ->
+      C++ PIDCascadeAutopilot rate loop. UI leg: rockets._build_recommended_gnc
+      -> /recommended-gnc -> gncSpecToDraft (perAxisGains) ->
+      GncFlowView.buildCurrentRequest. Influence: INPUT_INFLUENCE_REGISTRY
+      control_params.{kp,ki,kd}_{pitch,roll,yaw}.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CAT-CONTROL.4-INFLUENCE-CONVERGENCE
+
+  - id: recommended-gnc-control-tuning-attitude-loop
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/catalog_scenarios.py:_gnc_draft"
+    dataclass_field: "RecommendedGnc.control_tuning (attitude loop, 11 fields)"
+    runtime_consumer_path: |
+      rocket_properties.recommended_gnc.control_tuning.{k_att_*, k_att_i_*,
+      att_integrator_clamp_*, att_integrator_leak_hz, omega_cmd_max} ->
+      catalog_scenarios._gnc_draft (control_draft["params"]) ->
+      scenario_run_builder._apply_gnc_draft -> RunRequest.control_params ->
+      gnc_factories._apply_pid_gains -> PIDCascadeParams K_att_* /
+      att_integrator_clamp / att_integrator_leak_hz / omega_cmd_max.
+      UI leg: gncSpecToDraft (attitudeLoop) -> buildCurrentRequest.
+      Influence: INPUT_INFLUENCE_REGISTRY control_params.k_att_* etc.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CAT-CONTROL.4-INFLUENCE-CONVERGENCE
+
+  - id: recommended-gnc-control-tuning-rate-loop
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/catalog_scenarios.py:_gnc_draft"
+    dataclass_field: "RecommendedGnc.control_tuning (rate-loop filter/sat/clamp, 8 fields)"
+    runtime_consumer_path: |
+      rocket_properties.recommended_gnc.control_tuning.{omega_lpf_alpha,
+      omega_lpf_cutoff_hz, moment_max_*, integrator_clamp_*} ->
+      catalog_scenarios._gnc_draft (control_draft["params"]) ->
+      scenario_run_builder._apply_gnc_draft -> RunRequest.control_params ->
+      gnc_factories._apply_pid_gains -> PIDCascadeParams omega_lpf_* /
+      moment_max / integrator_clamp. UI leg: gncSpecToDraft (rateLoop) ->
+      buildCurrentRequest. Influence: INPUT_INFLUENCE_REGISTRY
+      control_params.omega_lpf_* / moment_max_* / integrator_clamp_*.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CAT-CONTROL.4-INFLUENCE-CONVERGENCE
+
+  - id: recommended-gnc-control-tuning-expert-kaw
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/catalog_scenarios.py:_gnc_draft"
+    dataclass_field: "RecommendedGnc.control_tuning (expert kaw back-calc, 6 fields)"
+    runtime_consumer_path: |
+      rocket_properties.recommended_gnc.control_tuning.{kaw_att_back_calc_*,
+      kaw_back_calc_*} -> catalog_scenarios._gnc_draft
+      (control_draft["params"]) -> scenario_run_builder._apply_gnc_draft ->
+      RunRequest.control_params -> gnc_factories._apply_pid_gains ->
+      PIDCascadeParams.Kaw_att_back_calc / Kaw_back_calc (0 = legacy
+      conditional rollback; contract expert_policy pins them). UI leg:
+      gncSpecToDraft Stage-5 expert passthrough (control.params) ->
+      buildCurrentRequest verbatim base. Expert audience (schemas
+      audience("expert")) — registered in EXPERT_PARAMS.yaml; influence
+      testing exempted while pinned_zero (value == C++ default bit-exact).
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CAT-CONTROL.4-INFLUENCE-CONVERGENCE
+
+  - id: recommended-gnc-control-tuning-contract
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_build_control_tuning_contract"
+    dataclass_field: "RecommendedGnc.control_tuning_contract"
+    runtime_consumer_path: |
+      rocket_properties.recommended_gnc.control_tuning_contract ->
+      rockets._build_recommended_gnc -> RecommendedGnc.control_tuning_contract
+      (wire, Rule #14 TS mirror RecommendedGncControlTuningContract) +
+      tools/check_catalog_control_completeness.py (CI gate: completeness=full
+      forbids implicit-default-gaps, Rule #13). Provenance metadata, not a
+      runtime physics input — the gate + UI source badges are the consumers.
+    consumer_kind: sign_time_provenance
+    status: wired
+    closed_in_session: J-CAT-CONTROL.1-CONTRACT-GATE
+
+  - id: recommended-mission-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/_warnings.py:_load_recommended_mission_for_rocket"
+    dataclass_field: "RocketProperties.recommended_mission (dict)"
+    runtime_consumer_path: |
+      _warnings._load_recommended_mission_for_rocket ->
+      _warnings.collect_recommended_mission_divergence_warnings ->
+      app.run_sim warnings list. Emits warn-severity RunWarning when
+      operator's chosen mission regime diverges from the catalog
+      recommendation (archetype axis is intentionally not compared —
+      not exposed on RunRequest, Rule #38 honest disclosure).
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.5.RECOMMENDED-MISSION
+
+  - id: validation-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/_warnings.py:_load_validation_for_rocket"
+    dataclass_field: "RocketProperties.validation (dict)"
+    runtime_consumer_path: |
+      _warnings._load_validation_for_rocket ->
+      _warnings.collect_validation_cep_drift_warnings (collector
+      ready, callable today). Compares measured_cep_m vs
+      validation.reference_cep_m with escalating severity (advisory /
+      significant / critical bands per plan section 9 Step 5.4).
+      Reference_source citation echoed in the warning text (Rule #19
+      industry-baseline anchoring). The collector's app.py wire is
+      the MC-aggregator hook (follow-up — collector is the
+      deliverable here).
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: J-CATALOG-WIRE.5.VALIDATION-CEP
+
+  - id: capabilities-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.capabilities"
+    runtime_consumer_path: |
+      RocketProperties.capabilities lists vehicle capabilities
+      (control axes, guidance modes, sensor families). Audit deferred
+      (Phase 5 section 9 Step 5.5) — needs determination whether this
+      is redundant with the per-algorithm
+      applicable_classifications declared in
+      core_cpp/src/gnc/*.deps.yaml. Until the audit lands, the block
+      is display-only.
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: deferred-to-J-CATALOG-WIRE.5.CAPABILITIES
+
+  - id: envelope-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.envelope (manifest metadata)"
+    runtime_consumer_path: |
+      RocketProperties.envelope is manifest-level metadata describing
+      the validity envelope of the catalog data (Mach + alpha +
+      altitude ranges the CSVs were generated for). Used by Stage 1.9
+      Review display + tools/check_envelope_compliance.py (offline
+      audit, not runtime). Not consumed in tick body — the
+      BoundedGridInterpolator itself enforces axis bounds via Rule
+      #32.
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: pre-v1.1-baseline
+
+  - id: provenance-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/_provenance.py:build_catalog_snapshot"
+    dataclass_field: "RocketProperties.provenance (dict)"
+    runtime_consumer_path: |
+      RocketProperties.provenance captures origin / derivation /
+      source citations. _provenance.build_catalog_snapshot includes
+      it in the design sign-time SignManifest (Rule #67). Not consumed in
+      tick body; consumed by active Vehicle/SimulationScenario provenance
+      records. Historical burn/cert-pack producers are absent.
+    consumer_kind: sign_time_provenance
+    status: wired
+    closed_in_session: pre-v1.1-baseline (Rule #67 closure)
+
+  - id: seekers-block
+    axis: yaml_block
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.seekers (dict)"
+    runtime_consumer_path: |
+      RocketProperties.seekers lists IR / RF / laser / camera seeker
+      declarations. Currently consumed by post-run audit display only
+      (Stage 5 verify dashboard reads it for terminal-phase
+      classification). Closed-loop seeker integration (BLOS /
+      fire-and-forget switching) is a Rule #34 approximation-fidelity
+      follow-up — tracked in
+      MOCK_DEBT::catalog-seekers-closed-loop-pending.
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: deferred-to-rule34-seekers-closed-loop
+
+  # ====================================================================
+  # Axis (c) — Companion files
+  # ====================================================================
+
+  - id: gain-table-json-companion
+    axis: companion_file
+    parser_file: "tools/build_gain_schedule.py"
+    dataclass_field: "gain_table.json (per-controller schedule blob)"
+    runtime_consumer_path: |
+      The design campaign produces controller schedules. The GNC sign margin
+      gate currently validates an LQR JGTB v2 artifact and records evidence on
+      the signed GNC record, but FlightGncPackage does not yet preserve the
+      exact blob binding and the board semantic adapter does not install that
+      schedule. The former burn partition builder is removed; the typed
+      gain_table_loader is intentionally retained under FlightGnc/JGTB but has
+      no current package-boot consumer. This entry is transition debt, not runtime
+      reach evidence; it must become wired only after the signed artifact SHA,
+      bytes/metadata, package wire, board loader, and controller installation
+      are proven end-to-end.
+    consumer_kind: stash_only
+    status: stash_pending
+    closed_in_session: pending-flight-gnc-jgtb-binding
+
+  - id: hardware-yaml-companion
+    axis: companion_file
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_hardware_for_rocket"
+    dataclass_field: "HardwareDescriptor"
+    runtime_consumer_path: |
+      hardware.yaml carries the per-rocket hardware wiring (sensor
+      selection, actuator type, IMU model, GPS antenna placement,
+      etc.). Read by the wizard's Stage 1 hardware picker + Rule #18
+      stability derivation (uses inertia from hardware mounts) +
+      signed in the catalog snapshot (Rule #67). Not consumed in tick
+      body directly — the sim builders consume catalog data;
+      hardware.yaml is wizard-side authoring metadata.
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: pre-v1.1-baseline
+
+  - id: datasheet-yaml-companion
+    axis: companion_file
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_datasheet_for_rocket"
+    dataclass_field: "DatasheetSpec"
+    runtime_consumer_path: |
+      datasheet.yaml carries operator-facing reference data
+      (manufacturer, production date, published spec sheet citations,
+      reference photos paths, etc.). Read by the wizard's Stage 1.0
+      rocket picker for display only — never feeds the runtime
+      simulator.
+    consumer_kind: display_only
+    status: display_only
+    closed_in_session: pre-v1.1-baseline
+
+  - id: rocket-properties-json-companion
+    axis: companion_file
+    parser_file: "tools/regenerate_rocket_json.py"
+    dataclass_field: "rocket_properties.json (auto-generated mirror)"
+    runtime_consumer_path: |
+      rocket_properties.json is auto-generated from
+      rocket_properties.yaml by tools/regenerate_rocket_json.py (with
+      section 6.2 Auto-sync helpers). Consumed by offline C++ tooling
+      (rocket_simulator_factory.hpp + apps/fleet_runner). The Python
+      wizard run path uses the YAML directly. Bit-identical content
+      guaranteed by the auto-sync CI gate
+      (tools/regenerate_rocket_json.py --check).
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline
+
+  - id: stage-rocket-properties-yaml-companion
+    axis: companion_file
+    parser_file: "py_glue/m13_py/server/rockets.py:_load_rocket"
+    dataclass_field: "RocketProperties.stages[].rocket_properties (nested)"
+    runtime_consumer_path: |
+      For multi-stage rockets, each stage folder under
+      stages/<stage_id>/ contains its own rocket_properties.yaml +
+      per-stage CSVs. Loaded recursively by rockets._load_rocket.
+      Consumed by the preset builders and MassPropertiesModel for per-stage
+      aero, mass, and propulsion data. The physical stage set remains catalog
+      truth; no separation time or logical trigger is accepted from it.
+    consumer_kind: full_runtime
+    status: wired
+    closed_in_session: pre-v1.1-baseline

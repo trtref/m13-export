@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# JIHAD UniversalSpec v2 — Template: Two-Stage Solid (Booster + Sustainer)
+#
+# Common architecture for tactical ballistic + long-range engagement:
+#   * Stage 1 (booster):  high thrust, short burn, separates clean
+#   * Stage 2 (sustainer): lower thrust, long burn, carries the seeker
+#
+# @req SR-SCHEMA-001 SR-SCHEMA-002 SR-SCHEMA-003 SR-SCHEMA-004 SR-SCHEMA-005
+
+schema_version:
+  major: 2
+  minor: 0
+
+meta:
+  id: "multi_stage_solid_template"
+  display_name: "Two-Stage Solid (Booster + Sustainer)"
+  family: "tactical_ballistic_missile"
+
+geometry:
+  length_m: 8.0
+  diameter_m: 0.35
+  ref_area_m2: 0.09621127501618741      # π·(0.35/2)²
+  fin_count: 4
+  fin_config_type: "X"
+  fin_location_kind: "tail"
+
+mass:
+  mass_dry_kg: 320.0
+  mass_propellant_kg: 480.0
+  cg_dry_body_m:        [4.00, 0.0, 0.0]
+  cg_propellant_body_m: [4.25, 0.0, 0.0]
+  inertia_dry:  {Ixx: 4.0, Iyy: 1700.0, Izz: 1700.0}
+  inertia_full: {Ixx: 4.4, Iyy: 1900.0, Izz: 1900.0}
+
+launch:
+  mode: "ground"
+
+stages:
+  - stage_id: "booster"
+    propellant: "solid"
+    mass:
+      mass_dry_kg: 200.0
+      mass_propellant_kg: 380.0
+    solid:
+      thrust_curve_csv: "stage1_thrust_curve.csv"
+      burn_time_s: 4.0
+      isp_vacuum_s: 245.0
+      nozzle_exit_area_m2: 0.040
+    separation_time_s: 4.5
+
+  - stage_id: "sustainer"
+    propellant: "solid"
+    mass:
+      mass_dry_kg: 120.0
+      mass_propellant_kg: 100.0
+    solid:
+      thrust_curve_csv: "stage2_thrust_curve.csv"
+      burn_time_s: 12.0
+      isp_vacuum_s: 270.0
+      nozzle_exit_area_m2: 0.012
+
+provenance:
+  source: "JIHAD R3.1.5 stock template"
+  notes: >
+    Two solid stages that separate cleanly mid-flight. Use this as a
+    starting point for boost-glide or long-range tactical designs.
+    Tune separation_time_s after sizing the booster impulse. Mass
+    budget is illustrative; real two-stage designs typically iterate
+    on inertia distribution after the separation event is sized.

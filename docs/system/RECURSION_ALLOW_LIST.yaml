@@ -1,0 +1,45 @@
+# RECURSION_ALLOW_LIST.yaml — Rule #26 / JSF-AV 119 (no recursion in flight)
+#
+# Consumed by tools/check_no_recursion_in_flight.py. Each entry suppresses a
+# (file, function) pair that the regex detector flags as "direct self-call"
+# but which is actually NOT recursion — almost always OVERLOAD DELEGATION
+# (a function calling a different overload of the SAME name, distinguishable
+# only by argument count, which a name-only static scanner cannot resolve).
+#
+# An entry is the explicit, reviewed statement: "this name-identical call is
+# a different overload / a genuinely-bounded pattern, not unbounded
+# recursion." Adding an entry requires reading the call site and confirming
+# the target overload differs from the enclosing function.
+#
+# Founding: J-FIX-AUDIT-2026-06-29 (v8 — the Rule #26 sub-gate was
+# policy-only in AGENTS.md; building it surfaced exactly 2 overload-
+# delegation false positives across the whole flight scope, both below).
+#
+# schema:
+#   entries:
+#     - file: <repo-relative path>
+#       function: <unqualified or Class::name>
+#       reason: <why this name-identical call is NOT recursion>
+
+schema_version: 1
+
+entries:
+  - file: core_cpp/src/gnc/l1_adaptive_controller.cpp
+    function: update
+    reason: >
+      Overload delegation, NOT recursion. The 4-argument gain-scheduled
+      L1AdaptiveController::update(x, r, t, gains) (def @168) installs the
+      scheduled params then delegates to the 3-argument core overload
+      update(x, r, t) (decl @hpp:126). Different arity ⇒ a single
+      non-recursive hand-off, statically bounded. The name-only detector
+      cannot tell the two overloads apart.
+
+  - file: embedded/runtime/include/jihad/runtime/rt_logger.hpp
+    function: emit
+    reason: >
+      Overload delegation, NOT recursion. The multi-argument convenience
+      RtLogger::emit(timestamp, level, ...) (def @102) packs a LogRecord
+      and delegates to the single-argument emit(const LogRecord&) (def
+      @86). Different arity ⇒ one non-recursive hand-off. Name-only
+      detection cannot distinguish the convenience overload from the
+      record overload.

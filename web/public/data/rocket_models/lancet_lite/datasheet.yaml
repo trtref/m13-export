@@ -1,0 +1,32 @@
+# J-R12.1.1 — Product-card marketing copy for lancet_lite (Zala Lancet-3).
+# Sources: Zala Aero Group product page, Janes Unmanned Systems,
+# open-source intelligence summaries. English-only per the AGENTS.md
+# SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Compact loitering munition with an electric-propulsion airframe and a
+  visible-light electro-optical seeker, providing on-call precision
+  strike against vehicles and personnel at battalion and brigade scale.
+
+mission_capabilities:
+  - "Persistent loiter over a designated kill box"
+  - "Operator-in-the-loop terminal designation"
+  - "Two-axis gimballed visible-light electro-optical seeker"
+  - "Low acoustic and radar signature for surprise attack"
+  - "Catapult launch from a rapidly deployable cradle"
+  - "Top-attack profile against soft and lightly armored targets"
+
+potential_targets:
+  - "Towed and self-propelled artillery"
+  - "Light armored vehicles and trucks"
+  - "Air-defense radars and launchers"
+  - "Command vehicles and forward command posts"
+  - "Personnel concentrations in the open"
+
+notes: |
+  Lite model — published Zala figures and open-source observations.
+  Visible-light seeker wires through the J-R11.8 visible-seeker stack.

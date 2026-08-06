@@ -1,0 +1,32 @@
+# J-R12.1.1 — Product-card marketing copy for spice_lite (Rafael Spice-1000).
+# Sources: Rafael Spice family product page, Janes Air-Launched Weapons.
+# Open-literature only. English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Unpowered electro-optical precision glide bomb with scene-matching
+  terminal correlation, providing stand-off accuracy against fixed
+  high-value targets without the cost or signature of a propelled missile.
+
+mission_capabilities:
+  - "Air-launched gravity glide profile"
+  - "Visible-light electro-optical seeker with two-axis gimbal"
+  - "Digital scene-matching area correlator (DSMAC) terminal phase"
+  - "GPS / INS mid-course navigation with anti-jam logic"
+  - "Pre-briefed target image library uploaded before launch"
+  - "Steep terminal dive for hardened-target penetration"
+
+potential_targets:
+  - "Hardened command and control bunkers"
+  - "Aircraft shelters and runways"
+  - "Fixed strategic infrastructure"
+  - "Naval vessels in port"
+  - "Stockpiled high-value vehicles or aircraft"
+
+notes: |
+  Lite model — open Rafael figures. Visible-light seeker wires through
+  the J-R11.8 visible-seeker stack; DSMAC correlator is a
+  post-acquisition stub.

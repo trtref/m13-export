@@ -1,0 +1,3667 @@
+schema_version:
+  major: 2
+  minor: 1
+stage_mass_semantics: configuration_snapshots
+
+meta:
+  id: rocket_canard_warhead_mex397
+  display_name: M397 (mex 397 v3.1)
+  family: tactical_ballistic_missile
+  applicable_launcher_types:
+    - rail
+  notes: >
+    Two-stage canard-controlled research vehicle converted from the archived
+    "simulator_2 - mex 397_v3.1" legacy 6-DOF simulator. Each stage record is
+    a complete flight-configuration snapshot and the two are NOT additive.
+
+geometry:
+  # M273N.CPP:331-333 L_body = 4.029 m, D_body = 0.397 m. The authored
+  # Aref = 0.123723 on :333 is overwritten every evaluation by AERO.CPP:501
+  # Aref = 0.25*D_body*D_body*pi, so the executed value is pi/4*0.397^2.
+  length_m: 4.029
+  diameter_m: 0.397
+  ref_area_m2: 0.12378581913490842
+  fin_config_type: X
+  fin_location_kind: canard
+  fin_set_id: warhead_control_fins
+
+mass:
+  mass_dry_kg: 203.6815
+  mass_propellant_kg: 414.02
+  cg_dry_body_m: [1.8364, 0.0, 0.0]
+  cg_full_body_m: [2.2619, 0.0, 0.0]
+  inertia_dry:
+    Ixx: 5.1681
+    Iyy: 324.685
+    Izz: 324.685
+  inertia_full:
+    Ixx: 13.0281
+    Iyy: 548.1684
+    Izz: 548.1684
+
+dynamics:
+  # SUBSYS.CPP::M_char interpolates the intact tensor linearly with the
+  # impulse fraction coef_1 = y[34]/Total_Imp.
+  inertia_interpolation: linear_tensor
+  # f6dm273na() applies Euler's rigid-body equation without an I-dot*omega
+  # term. This is an explicit model choice, not a rocket-name branch.
+  use_inertia_derivative: false
+
+stages:
+  - stage_id: booster
+    propellant: solid
+    geometry:
+      length_m: 4.029
+      diameter_m: 0.397
+      ref_area_m2: 0.12378581913490842
+      fin_count: 4
+      fin_config_type: X
+      fin_location_kind: canard
+      fin_set_id: warhead_control_fins
+    mass:
+      mass_dry_kg: 203.6815
+      mass_propellant_kg: 414.02
+      cg_dry_body_m: [1.8364, 0.0, 0.0]
+      cg_full_body_m: [2.2619, 0.0, 0.0]
+      inertia_dry: {Ixx: 5.1681, Iyy: 324.685, Izz: 324.685}
+      inertia_full: {Ixx: 13.0281, Iyy: 548.1684, Izz: 548.1684}
+    solid:
+      thrust_curve_csv: stages/booster/thrust_curve.csv
+      # SUBSYS.CPP:236 Ae = 0.3*0.3*pi/4, Pe = 74700.44 Pa.
+      nozzle_exit_area_m2: 0.07068583470577035
+      nozzle_exit_pressure_pa: 74700.44
+      nozzle_exit_station_from_nose_m: 4.029
+    role: boost
+    # Measured on the archived reference case, not inferred. See
+    # stages/booster/rocket_properties.yaml for the full command chain.
+    separation_mode: cold
+  - stage_id: warhead
+    propellant: coast
+    geometry:
+      # DECLARED ESTIMATE - see stages/warhead/rocket_properties.yaml.
+      length_m: 1.6468
+      diameter_m: 0.397
+      # AERO.CPP:499 `Aref = D_body = 0.123785819;` assigns BOTH symbols for
+      # the separated configuration. Cloned verbatim; not a units correction.
+      ref_area_m2: 0.123785819
+      fin_count: 4
+      fin_config_type: X
+      fin_location_kind: tail
+      fin_set_id: warhead_control_fins
+    aero:
+      reference_diameter_m: 0.123785819
+    mass:
+      mass_dry_kg: 104.0706
+      mass_propellant_kg: 0.0
+      cg_dry_body_m: [0.8234, 0.0, 0.0]
+      cg_full_body_m: [0.8234, 0.0, 0.0]
+      inertia_dry: {Ixx: 1.4823, Iyy: 13.0779, Izz: 13.0779}
+      inertia_full: {Ixx: 1.4823, Iyy: 13.0779, Izz: 13.0779}
+    role: coast
+    separation_mode: cold
+    notes: >
+      Passive stage. m_fuel2 = 0.0 in the active source mass block and the
+      archived reference run never fires the stage-2 motor (t_ign2 holds the
+      1000 s never-fired sentinel), so no thrust-curve file is authored.
+
+aero:
+  # The archived AERO.CPP extrapolates its authored tables and applies no
+  # Newtonian/real-gas extension, so the modernised correction stays off by
+  # default and the modern plant evaluates what the legacy plant evaluated.
+  enable_high_mach_corrections: false
+  ca_reynolds_coordinate: rho_velocity_over_mu_per_m
+  damping_units: per_degree
+  damping_rate_reference: inertial
+  moment_reference_semantics: fixed_reference_station
+  moment_reference_point_m: 1.8364
+  # SUBSYS.CPP::M_char adds xbc_er during the Choice-3 reference-authoring
+  # pass while m_flag < 2.  The compared HL2T16/position.dat samples start in
+  # s_s > 1, where the active source sets xbc_er = 0.04510 m
+  # (SUBSYS.CPP:1238).  Ordinary operational simulation keeps cp_shift_m = 0.
+  reference_authoring_cp_shift_m: 0.04510
+  low_mach_policy: linear_extrapolate_first_interval
+  sideslip_angle_policy: axial_yaw_plane
+  aero_coeffs_csv: stages/booster/aero_coeffs.csv
+  ca_3d_motor_on_csv: stages/booster/ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: stages/booster/ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: stages/booster/damping_coeffs.csv
+  fin_deflection_csv: stages/booster/fin_deflection_coeffs.csv
+  fin_deflection_drag_csv: stages/booster/fin_deflection_drag.csv
+  roll_aero_csv: stages/booster/roll_aero_coeffs.csv
+  # AERO.CPP:516/541/560 uses caalfam through interpolm_ while the vehicle is
+  # launcher-supported. This CSV is regenerated from the source CAA section.
+  launcher_support_caa_csv: stages/booster/launcher_support_caa.csv
+
+launch:
+  mode: ground
+  launcher_type: rail
+  # M273N.CPP:511 Teta_launch = 55 deg is the solver seed; the archived
+  # reference case converges to 64.821231472 deg (measured).
+  rail_elevation_deg: 64.821231472
+  launcher_config: &mex397_rail_launcher_config
+    # M273N.CPP:52 l_rail = 5.0 m, :51 launch_mod = 1 (mono rail).
+    rail_length_m: 5.0
+    rail_effective_length_m: 5.0
+    rail_friction_coefficient: 0.1
+    tip_off_time_constant_s: 0.0
+    # AERO.CPP:539 switches to the final mono-rail handoff over the last
+    # 2.3 m (l_launcher >= l_rail - 2.3). The distinct 0.8 m literal at
+    # AERO.CPP:567 locates the rear support from the intact body's tail.
+    support_transition_length_m: 2.3
+    support_station_from_nose_m: 3.229
+    support_normal_force_bias: 0.05
+    support_friction_scale: 0.5
+    # SUBMATH.CPP::drkg4 evaluates Outputs() once per outer Gill step, so the
+    # first derivative of each step still sees the previous force sample.
+    integration_mode: legacy_gill_output_phase
+    support_gravity_projection: local_vertical_magnitude
+    support_axial_aero_semantics: recovered_positive_coefficient_grid
+    support_pitch_attitude_semantics: recovered_previous_boundary
+    support_pitch_reference_frame: launch_inertial
+    support_translation_constraint: longitudinal_plane
+    support_accelerometer_semantics: free_body_force_over_mass
+    trigger:
+      kind: time
+      threshold: 60.0
+      fallback_time_s: 0.0
+
+validation:
+  physical_validation_level: catalog_only
+  reference_source: /home/yoga/FULL/m13/simulator_2 - mex 397_v3.1
+  reference_confidence: legacy_software_reference
+  notes: >
+    Catalog values are converted from the archived mex 397 v3.1 simulator and
+    its RAJEH_*/nv_* aerodynamic and STHR thrust tables. No wind-tunnel, CFD
+    campaign, HIL, sub-scale or full-scale flight evidence is claimed.
+
+provenance:
+  source: /home/yoga/FULL/m13/simulator_2 - mex 397_v3.1
+  aero_data_provided: true
+  thrust_curve_provided: true
+  physical_validation_level: catalog_only
+  last_modified_iso: '2026-08-05'
+  notes: >
+    Converted from the ACTIVE (uncommented) legacy constants only; the source
+    keeps several superseded mass/inertia blocks commented out and those are
+    deliberately ignored. Reproducible by
+    tools/legacy_m397_harness/build_m397_catalog_data.sh --check.
+    Thrust provenance: STHR11_final.dat carries 472 curve samples plus a
+    metadata row whose impulse 104057.8542 is in kgf*s. Trapezoidal
+    integration of the curve gives 1019177.62 N*s versus 1020807.55 N*s from
+    the metadata (0.16 %, the source's own quadrature difference), and the
+    implied Isp is 254.6 s over the 408.02 kg propellant load. The converter
+    preserves the legacy mass law mass_flow = thrust * consumed_mass /
+    (impulse_metadata * 9.81) so the modern mass history reproduces
+    M_char()'s coef_1 = y[34]/Total_Imp exactly.
+    GNC EVENT AUTHORITY: the source fires separation on
+    ((q < 0.3 N/cm²) || (t >= 80 s) || (Vym < 0)) after a 5 s inhibit. Those
+    logical conditions are intentionally absent from this Vehicle catalog and
+    are seeded as editable GNC discrete-command defaults (q = 3000 Pa).
+    DECLARED DIVERGENCES (registered, not hidden):
+    (1) stage-2 motor-on axial grid - nv_won600.dat declares 7 Reynolds
+    stations but the archived reader/interpolator are sized for 5, so the
+    binary aliases the table; the catalog carries the declared data and the
+    aliasing is not reproduced. That branch is unreachable for this vehicle
+    because the stage-2 motor never ignites;
+    (2) thrust curve endpoint - the legacy applies `isthr -= 2` and therefore
+    interpolates only up to t = 23.50 s while using t = 23.55 s as t_burn;
+    the catalog curve retains the 23.55 s sample as its endpoint.
+
+# === Mission (operator-pinned to the archived reference case: hgv lane,
+# launch index 2, target index 16). Every value below is MEASURED from the
+# reproduced legacy run, not authored by hand. See
+# tools/legacy_m397_harness/run_m397_legacy.sh 3 2 16 1 ===
+recommended_mission:
+  derived: false
+  derived_by: operator (archived mex 397 v3.1 case HL2T16)
+  status: pass
+  archetype: M-B
+  regime: ballistic
+  target:
+    # M273N.CPP:477 reckons the aimpoint 250 km + hgv_rng along the firing
+    # azimuth; with hgv_flg = 1 the code re-reckons to R1 - hgv_rng, so the
+    # executed firing-plane horizontal range is 250000.037340439 m at
+    # 67.290064814 deg (the 3-D slant range is about 250073.811 m).
+    # M273N.CPP:499 then forces Ht = 330 m as a legacy raw-HAE value.
+    alt_m: 330.0
+    lat_deg: 18.95959467907327
+    lon_deg: 47.240160774896964
+    altitude_mode: absolute
+    range_m: 250000.037340439
+  launch:
+    mode: ground
+    atmosphere_profile_id: m397_hl2t16_legacy
+    # Converged launcher elevation from the archived Choice-3 solve.
+    elevation_deg: 64.821231472
+    azimuth_deg: 67.290064814
+    aiming_azimuth_offset_deg: 0.170215378
+    launcher_type: rail
+    launcher_config: *mex397_rail_launcher_config
+    site:
+      # M273N.CPP:522-524 //t4 override sets the launch geodetic pair, then
+      # :534 unconditionally forces Hl = 1500 m over the //t4 2000 m value.
+      siteName: L2
+      lat_deg: 18.09999967
+      lon_deg: 45.04999967
+      alt_m: 1500.0
+      # The archived executable passes Hl = 1500 m directly into its ECEF
+      # transform: this is a legacy raw-HAE initialization, not MSL or terrain.
+      altitude_mode: absolute
+  simulation:
+    # M273N.CPP:561 delt = 1/(dtt*100) with dtt = freq = 1 -> 100 Hz.
+    dt_s: 0.01
+    duration_s: 500.0
+    history_min_dt_s: 0.05
+  acceptance:
+    metric: cep
+    miss_m: null
+    success_radius_m: 100.0
+    within_envelope: null
+
+recommended_gnc:
+  derived: false
+  derived_by: operator (archived mex 397 v3.1 plant constants)
+  status: pass
+  # Fused Reserve GNC — the modern v4-clone core. Selecting it makes the server
+  # build a FusedReserveConfig from frg_guidance + frg_gain_schedule below.
+  gnc_mode: fused_reserve
+  # The legacy simulator feeds plant truth straight into guidance.
+  navigation: truth
+  actuator_model:
+    has_tvc: false
+    has_rcs: false
+    rcs_config: null
+    fin_servo_model:
+      # SUBSYS.CPP servo block (active line): wn = 63 rad/s, zeta = 0.7115,
+      # speed_servo = 110 deg/s. tau is the equivalent first-order time
+      # constant 1/wn. PILOT.CPP:1198 limits every fin command to +/-20 deg.
+      tau_servo_s: 0.015873015873015872
+      delta_max_deg: 20.0
+      delta_min_deg: -20.0
+      rate_max_dps: 110.0
+
+# === Fused Reserve GNC (FRG) — v4 clone for the M397 archived reference lane ===
+# Every number below is EXTRACTED from the archived source, not hand-tuned, and
+# is reproducible by tools/legacy_m397_harness/emit_m397_frg_gains.py
+# (--guidance for the GUIDANCE.cpp scalars, --band <name> for the PILOT.CPP
+# per-phase gains). The reference lane is hgv_flg==1 / guid_flg==1 (M273N.CPP
+# //t4 override), launch index 2, target index 16 (archived case HL2T16).
+#
+# SCOPE (honest, Rule #34/#36): frg_control_profile below is the authoritative
+# M397 11-channel causal profile: pitch, yaw, roll-rate, roll attitude/integral,
+# inner pitch/yaw loops, per-regime sub-bands, latches, source scales, filters,
+# allocation and per-phase saturation. frg_gain_schedule remains a compact
+# dominant-band fallback/summary for the simple schedule path. The software
+# replay gate against HL2T16 now passes via
+# tools/legacy_m397_harness/run_m397_modern_reference_comparison.py; this is
+# legacy-software parity evidence, not HIL or flight validation.
+frg_guidance:
+  authored_by: J-M397-FRG (v4 mex 397 v3.1 clone, 2026-08-05)
+  phases:
+    - phase: boost_1
+      law: pitch-program
+      source: active mission-generated guidance package
+      notes: tracks the adopted tetac(t)/psic(t) package from launch to burnout.
+    - phase: boost_2
+      law: pitch-program
+      source: active mission-generated guidance package
+      notes: >
+        v4 s_s==2 SUSTAIN window [t_boost1_end_s, t_sustain_end_s] = [23.27, 55]
+        s (GUIDANCE.cpp M_stage). NOT a physical stage-2 ignition (M397 is a
+        single powered stage + passive warhead): a TIME/pressure-gated coast-
+        under-guidance page during which theta_p/psi_p velocity trim latch.
+    - phase: midcourse_asc
+      law: gravity-turn
+      source: internal (SixPhase state machine)
+      notes: no-command coast on the ascent leg after the sustain window.
+    - phase: ballistic
+      law: gravity-turn
+      source: internal (SixPhase state machine)
+      notes: apogee-to-descent coast; pitch/yaw neutral, roll law live.
+    - phase: descent_low_q
+      law: gravity-turn
+      source: internal (SixPhase state machine)
+      notes: descent under low q̄ before the terminal engagement gate.
+    - phase: terminal
+      law: glide-then-los-rate-acceleration
+      source: frg_guidance.glide_cruise + frg_guidance.terminal (this file)
+      notes: >
+        v4 hgv lane flies control_altitude (glide) until the homing gate, then
+        M_acc_pitch_command. Both the glide leg and the post-homing pitch law
+        are selected explicitly below from their recovered source equations.
+  # v4 M_stage() phase machine (GUIDANCE.cpp:97). Thresholds are the M397 values:
+  #   t_boost1_end_s   = 23.27  (HL2T16/BurnOutVelocity.dat measured burnout)
+  #   t_sustain_end_s  = 55     (GUIDANCE.cpp:45 t_stg2; M_stage `t < t_stg2`)
+  #   terminal_qbar_pa = 1.0e4  (M_stage `q > 1`; q_v4 ≈ q̄_Pa·1e-4)
+  #   atmos_floor_qbar = 10     (M_stage `q > 0.001`)
+  stage_machine:
+    t_boost1_end_s: 23.27
+    t_sustain_end_s: 55.0
+    terminal_qbar_pa: 10000.0
+    atmos_floor_qbar_pa: 10.0
+    guid_start_s: 0.0
+    midcourse_entry_command_ramp_s: 2.0
+    pressure_sample_boundary: previous_scheduler_tick
+    actuator_phase_boundary: previous_controller_tick
+  boost:
+    # v4 velocity-loss energy management (theta_p, GUIDANCE.cpp:126-215). Latched
+    # once at the sustain window from the speed deficit vs the burnout reference.
+    #   burnout_speed_mps = 2047.485551 (HL2T16/BurnOutVelocity.dat)
+    #   kv                = 1.2         (GUIDANCE.cpp:132 hgv_flg)
+    #   reference_pitch_deg = 64.821231472 (Teta0 converged launcher elevation)
+    #   pitch_ramp_s      = 10.5        (GUIDANCE.cpp:211 ign2_stg==2 t_slop)
+    #   speed_bias +50 when Teta0>60    (GUIDANCE.cpp:144 guid_flg==1)
+    # Planar engagement ⇒ psi_p OFF (lateral_ref_speed_mps = 0); the lateral
+    # trim params are recorded but inert until a cross-track reference exists.
+    velocity_trim:
+      burnout_speed_mps: 2047.485551
+      kv: 1.2
+      lateral_ref_speed_mps: 0.0
+      k_lateral: 10.0
+      reference_pitch_deg: 64.821231472
+      pitch_ramp_s: 10.5
+      guided_mode: true
+      trajectory_raise_enabled: false
+      theta_trim_min_deg: -10.0
+      theta_trim_max_deg: 10.0
+      psi_trim_limit_deg: 15.0
+      psi_ramp_s: 10.0
+      lateral_deadband: 0.002
+      command_fade_in_start_s: 0.0
+      command_fade_in_end_s: 0.0
+      # GUIDANCE.cpp:144 dv bias ladder (guid_flg==1, first-match on Teta0).
+      speed_bias:
+        - reference_pitch_min_deg: 60.0
+          bias_mps: 50.0
+      # M397 hgv shape (GUIDANCE.cpp:186-192): scalar per-band multipliers, no
+      # polynomial coefficient (that arm is the hgv_flg==0 branch). First-match.
+      shape:
+        stages:
+          - - value_max_deg: -0.5
+              reference_pitch_min_deg: 55.0
+              require_guided: true
+              scale: 2.39
+            - value_max_deg: -0.5
+              scale: 1.1
+            - value_min_deg: 0.0
+              scale: 0.8
+            - scale: 1.4
+  terminal:
+    # Post-homing M_acc_pitch_command (GUIDANCE.cpp:413-454). N/impact/tau are
+    # retained as cited inert source values because this HGV lane does not call
+    # LOS_estimate2; pitch_law selects the actually executed equation.
+    N: 4.5
+    impact_angle_deg: -65.0
+    tau_pn_s: 25.0
+    accel_limit_g: 35.0
+    pitch_law: los_rate_acceleration
+    pitch_los_rate_scale: 1.84
+    pitch_los_rate_gain: 0.23
+    pitch_range_squared_floor_m2: 500.0
+    yaw_law: los_rate
+    yaw_los_rate_gain: 0.501
+    yaw_command_sign: -1
+    yaw_accel_limit_g: 15.0
+    vertical_range_floor_m: 500.0
+    horizontal_range_floor_m: 100.0
+    pitch_axis: launch_to_target_axis
+    pitch_gate: positive_target_axis_velocity
+    yaw_gate: positive_target_axis_velocity
+    gravity_compensation: body_attitude_projection
+    engagement_ramp_s: 3.0
+    # M_acc pitch cap: min(q_v4/0.15, 35 g), with q_v4=qbar_Pa*1e-4.
+    # Yaw uses min(q_v4/3, 15 g). The same pages apply before/after max-q.
+    command_envelope:
+      q_floor_pa: 1.0
+      rising_q: &m397_terminal_command_envelope
+        - q_min_pa: 0.0
+          q_max_pa: 0.0
+          bias_limit_g: {num: [35.0], den: [1.0]}
+          pitch_limit_g: {num: [0.0, 6.666666666666667e-4], den: [1.0]}
+          yaw_limit_g: {num: [0.0, 3.3333333333333335e-5], den: [1.0]}
+      falling_q: *m397_terminal_command_envelope
+  glide_cruise:
+    # v4 control_altitude (GUIDANCE.cpp:646) + homing gate (GUIDANCE.cpp:978).
+    # hgv terminal cruises at hc=20.5 km until the source OR homing gate fires,
+    # then hands to the terminal law over blend_s. The recovered-shape fields
+    # (outer_scale/gravity/inner_limit/post_clamp) clone control_altitude's
+    # exact command and the gate fields below clone GUIDANCE.cpp's three-entry
+    # policy: traveled-range/tgo OR scaled slant-range/tgo OR low speed.
+    cruise_altitude_m: 20500.0
+    homing_range_m: 21000.0
+    homing_range_scale: 1.2
+    homing_range_max_tgo_s: 40.25
+    traveled_range_gate_m: 20000.0
+    traveled_range_max_tgo_s: 30.0
+    speed_gate_mps: 680.0
+    k_alt: 0.05
+    k_alt_rate: 0.075
+    accel_limit_g: 17.5
+    blend_s: 3.0
+    outer_scale: 2.9854              # GUIDANCE.cpp:676 2.53*1.180
+    low_q_outer_scale: 2.9117882417887078   # GUIDANCE.cpp:679 2.585957585958*1.126
+    low_q_qbar_pa: 100000.0         # v4 q<10 ⇒ q̄ < ~1e5 Pa
+    gravity_reference: body_attitude_projection   # v4 grav = cos(tetam)
+    gravity_normalized_by_g: true   # v4 (…+grav)/AGRAV
+    post_clamp_scale: 1.51          # GUIDANCE.cpp:690 limit(±17.5)*1.51
+    inner_limit:
+      q_floor_pa: 1.0
+      # GUIDANCE.cpp:682-693 acc_limit = 1.309*apc_limit, apc_limit = q_v4/3
+      # (PILOT.CPP hgv). q_v4 = q̄·1e-4 ⇒ apc_limit(q̄) = q̄·(1e-4/3). Rising-q
+      # (flg_q==0): ×2.725 for q_v4<30, ×0.58·(q_v4/60) for 30≤q_v4<60, ×1 above.
+      rising_q:
+        - q_min_pa: 0.0
+          q_max_pa: 300000.0
+          limit_g: {num: [0.0, 1.1890083333333335e-4], den: [1.0]}
+        - q_min_pa: 300000.0
+          q_max_pa: 600000.0
+          limit_g: {num: [0.0, 0.0, 4.217888888888889e-11], den: [1.0]}
+        - q_min_pa: 600000.0
+          q_max_pa: 0.0
+          limit_g: {num: [0.0, 4.3633333333333335e-5], den: [1.0]}
+      # Falling-q (flg_q==1): the multipliers drop, only 1.309·apc_limit remains.
+      falling_q:
+        - q_min_pa: 0.0
+          q_max_pa: 0.0
+          limit_g: {num: [0.0, 4.3633333333333335e-5], den: [1.0]}
+  saturation:
+    # PILOT.CPP:797-1038. All q slopes consume the catalog's real qbar in Pa;
+    # the 1e-4 conversion from the archived controller coordinate is explicit.
+    departure_roll_rate_rad_s: 1.5708   # 90 deg/s
+    departure_roll_fin_rad: 0.2443      # 14 deg
+    phases:
+      boost_1:
+        cmd_pitch_bias_rad: 0.12
+        cmd_pitch_slope_rad_per_pa: 3.2e-6
+        cmd_lowq_qbar_pa: 100000.0
+        cmd_lowq_pitch_mult: 0.1
+        integ_pitch_lowq_limit: 0.05
+        integ_pitch_limit: 0.15
+        integ_yaw_gain_reciprocal_numerator: 0.3
+        integ_yaw_gain_reciprocal_bias: 0.0001
+        integ_reset: free
+      boost_2:
+        cmd_pitch_bias_rad: 0.15
+        cmd_pitch_slope_rad_per_pa: 4.0e-6
+        integ_pitch_limit: 0.64
+        integ_yaw_gain_reciprocal_numerator: 0.3
+        integ_yaw_gain_reciprocal_bias: 0.0001
+        integ_reset: free
+      midcourse_asc:
+        cmd_pitch_bias_rad: 0.08726646259971647
+        cmd_yaw_bias_rad: 0.08726646259971647
+        integ_yaw_gain_reciprocal_numerator: 0.3
+        integ_yaw_gain_reciprocal_bias: 0.0001
+        integ_reset: hold_zero
+      ballistic:
+        # PilotGain zeros the stored integrators before AutoPilot each tick;
+        # the scheduled roll PI still executes for that single boundary.
+        integ_reset: hold_zero
+      descent_low_q:
+        cmd_pitch_bias_rad: 0.08726646259971647
+        cmd_yaw_bias_rad: 0.08726646259971647
+        integ_yaw_gain_reciprocal_numerator: 0.3
+        integ_yaw_gain_reciprocal_bias: 0.0001
+        integ_reset: hold_zero
+      terminal:
+        cmd_pitch_slope_rad_per_pa: 2.0e-4
+        cmd_yaw_slope_rad_per_pa: 2.0e-4
+        integ_pitch_limit: 0.35
+        integ_yaw_gain_reciprocal_numerator: 0.3
+        integ_yaw_gain_reciprocal_bias: 0.0001
+        integ_reset: free
+
+# Full causal 11-channel control profile generated from the archived M397
+# PILOT.CPP/SUBSYS.CPP equations. Rebuild/check with:
+#   python3 tools/legacy_m397_harness/build_m397_frg_profile.py --check-catalog
+frg_control_profile:
+  schema_version: 1
+  enabled: true
+  launch_gate:
+    distance_metric: firing_frame_longitudinal
+    blend_gains_from_neutral_on_release: false
+    max_hold_time_s: 0.5
+    max_hold_downrange_m: 20.0
+  pressure_tracking:
+    coordinate_semantics: recovered_v4_controller_coordinate
+    q_floor_pa: 1.0
+    boost1_q_floor_pa: 300.0
+    boost_low_q_threshold_pa: 40000.0
+    boost_falling_confirm_samples: 6
+    terminal_falling_confirm_samples: 4
+  surface_mach_coordinate:
+    semantics: recovered_v4_fixed_reference_speed
+    reference_speed_mps: 330.0
+  actuator_model:
+    kind: second_order_delay
+    natural_frequency_rad_s: 63.0
+    damping_ratio: 0.7115
+    rate_max_dps: 110.0
+    hard_stop_max_deg: 90.0
+    hard_stop_min_deg: -90.0
+    hard_stop_enabled: false
+    delay_steps: 3
+    terminal_delay_steps: 5
+    delay_buffer_size: 12
+    rate_limit_mode: position_derivative
+    integration_mode: legacy_gill_output_phase_fifo
+  output_allocation:
+    channel_budget_deg: 20.0
+    minimum_yaw_deg: 5.0
+    minimum_pitch_deg: 7.0
+    minimum_roll_deg: 8.0
+    fin_limit_deg: 20.0
+    terminal_fin_limit_deg: 20.0
+    terminal_fin_limit_qbar_pa: 0.0
+    zero_pitch_yaw_in_ballistic: true
+    boost_alpha_roll_guard_enabled: true
+    boost_alpha_guard_start_s: 1.0
+    boost_alpha_guard_qbar_pa: 100000.0
+    boost_alpha_trip_deg: 7.0
+    boost_alpha_roll_limit_deg: 4.0
+  phases:
+    boost_1:
+      rate_filter:
+        kind: ema
+        initial_state: zero_state
+        alpha_roll: 0.25
+        alpha_pitch: 0.25
+        alpha_yaw: 0.25
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        pitch_rate_feedback: body_rate
+        rotate_rates_by_bank: true
+        rotate_output_by_bank: true
+      inner_rate_integrator:
+        enabled: true
+        pitch_enabled: true
+        yaw_enabled: true
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 2.5e-06
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 1.25e-06
+      roll_loop:
+        k_p_qinv: 0.0
+        k_i_qinv: 0.0
+        q_floor_pa: 300.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-05
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.002
+        integ_limit_lowq_rad: 0.01
+        integ_lowq_qbar_pa: 100000.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 1.0
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        output_semantics: recovered_previous_boundary
+    boost_2:
+      rate_filter:
+        kind: ema
+        initial_state: zero_state
+        alpha_roll: 0.25
+        alpha_pitch: 0.25
+        alpha_yaw: 0.25
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        pitch_rate_feedback: body_rate
+        rotate_rates_by_bank: true
+        rotate_output_by_bank: true
+      inner_rate_integrator:
+        enabled: true
+        pitch_enabled: true
+        yaw_enabled: true
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 2.918e-05
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 1.25e-06
+      roll_loop:
+        k_p_qinv: 0.0
+        k_i_qinv: 0.0
+        q_floor_pa: 300.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-05
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.002
+        integ_limit_lowq_rad: 0.0
+        integ_lowq_qbar_pa: 0.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 1.0
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        output_semantics: recovered_previous_boundary
+    midcourse_asc:
+      rate_filter:
+        kind: ema
+        initial_state: zero_state
+        alpha_roll: 0.1
+        alpha_pitch: 0.047619047619
+        alpha_yaw: 0.047619047619
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        pitch_rate_feedback: alpha_dot_gravity_compensated
+        rotate_rates_by_bank: false
+        rotate_output_by_bank: false
+      inner_rate_integrator:
+        enabled: false
+        pitch_enabled: false
+        yaw_enabled: false
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 0.0
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 0.0
+      roll_loop:
+        k_p_qinv: 0.0
+        k_i_qinv: 0.0
+        q_floor_pa: 10.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-05
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.002
+        integ_limit_lowq_rad: 0.0
+        integ_lowq_qbar_pa: 0.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 0.0
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        output_semantics: recovered_previous_boundary
+    ballistic:
+      rate_filter:
+        kind: ema
+        initial_state: zero_state
+        alpha_roll: 0.1
+        alpha_pitch: 0.047619047619
+        alpha_yaw: 0.047619047619
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        pitch_rate_feedback: body_rate
+        rotate_rates_by_bank: false
+        rotate_output_by_bank: false
+      inner_rate_integrator:
+        enabled: false
+        pitch_enabled: false
+        yaw_enabled: false
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 0.0
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 0.0
+      roll_loop:
+        k_p_qinv: 0.0
+        k_i_qinv: 0.0
+        q_floor_pa: 10.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-05
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.002
+        integ_limit_lowq_rad: 0.0
+        integ_lowq_qbar_pa: 0.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 0.0
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        output_semantics: recovered_previous_boundary
+    descent_low_q:
+      rate_filter:
+        kind: ema
+        initial_state: zero_state
+        alpha_roll: 0.1
+        alpha_pitch: 0.047619047619
+        alpha_yaw: 0.047619047619
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        pitch_rate_feedback: alpha_dot_gravity_compensated
+        rotate_rates_by_bank: false
+        rotate_output_by_bank: false
+      inner_rate_integrator:
+        enabled: false
+        pitch_enabled: false
+        yaw_enabled: false
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 0.0
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 0.0
+      roll_loop:
+        k_p_qinv: 0.0
+        k_i_qinv: 0.0
+        q_floor_pa: 10.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-05
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.002
+        integ_limit_lowq_rad: 0.0
+        integ_lowq_qbar_pa: 0.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 0.0
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        output_semantics: recovered_previous_boundary
+    terminal:
+      rate_filter:
+        kind: lead_second_order
+        initial_state: zero_state
+        alpha_roll: 0.1
+        alpha_pitch: 1.0
+        alpha_yaw: 1.0
+        lead_state_feedback: 0.5864
+        lead_output_prev: -0.17969
+        lead_output_raw: 1.22
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        pitch_rate_feedback: body_rate
+        rotate_rates_by_bank: true
+        rotate_output_by_bank: true
+      inner_rate_integrator:
+        enabled: true
+        pitch_enabled: true
+        yaw_enabled: true
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 2.5e-06
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 1.25e-06
+      roll_loop:
+        k_p_qinv: 0.0
+        k_i_qinv: 0.0
+        q_floor_pa: 10.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-05
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.002
+        integ_limit_lowq_rad: 0.0
+        integ_lowq_qbar_pa: 0.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 1.0
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        output_semantics: recovered_previous_boundary
+  regime_gains:
+    boost_1:
+      pre_peak_low_q:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 0.0
+        k_att_num:
+        - 11.3256
+        - 8.8088e-05
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 0.5265
+        - 4.3875e-06
+        k_rate_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 21.57
+        - 0.0022053
+        - -5.181e-09
+        - 4.92e-15
+        k_int_den:
+        - 52.74
+        - 0.0001
+        k_roll_att_num:
+        - 0.0011543
+        - -1.86745e-08
+        - 4.43615e-13
+        - -2.4514e-20
+        k_roll_att_den:
+        - -14.34
+        - 0.009565
+        - -1.275e-07
+        - 1.0e-12
+        k_att_yaw_num:
+        - 0.253
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.04026
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 0.974025
+        - 8.116875e-06
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.216
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 300.0
+      pre_peak_high_q:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 400000.0
+        k_att_num:
+        - 0.1315145841990435
+        - 1.022891210437005e-06
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 0.6365408189976
+        - 5.30450682498e-06
+        k_rate_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 3.12765
+        - 0.0003197685
+        - -7.51245e-10
+        - 7.134e-16
+        k_int_den:
+        - 52.74
+        - 0.0001
+        k_roll_att_num:
+        - 0.249318
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.125
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.080251135030716
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 0.611079186237696
+        - 5.0923265519808e-06
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.216
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 300.0
+      - form: q_rational
+        q_min_pa: 400000.0
+        q_max_pa: 500000.0
+        k_att_num:
+        - 0.001578175010388522
+        - 1.227469452524406e-08
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 21.4625
+        - -8.9425e-05
+        - 3.955e-10
+        k_rate_den:
+        - 114.9
+        - 0.003629
+        - 1.0e-08
+        k_int_num:
+        - 3.12765
+        - 0.0003197685
+        - -7.51245e-10
+        - 7.134e-16
+        k_int_den:
+        - 52.74
+        - 0.0001
+        k_roll_att_num:
+        - 0.249318
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.01790753
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.14026
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 0.611079186237696
+        - 5.0923265519808e-06
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.216
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 300.0
+      - form: q_rational
+        q_min_pa: 500000.0
+        q_max_pa: 0.0
+        k_att_num:
+        - 0.00018938100124662265
+        - 1.4729633430292872e-09
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 85.85
+        - -0.0003577
+        - 1.582e-09
+        k_rate_den:
+        - 114.9
+        - 0.003629
+        - 1.0e-08
+        k_int_num:
+        - 3.12765
+        - 0.0003197685
+        - -7.51245e-10
+        - 7.134e-16
+        k_int_den:
+        - 52.74
+        - 0.0001
+        k_roll_att_num:
+        - 0.249318
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.01790753
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.0014026
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 0.611079186237696
+        - 5.0923265519808e-06
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.216
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 300.0
+      post_peak:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 300000.0
+        k_att_num:
+        - 90.0
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 24.5
+        - 0.0
+        k_rate_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 100.0
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0
+        k_att_yaw_den:
+        - 1.0
+        k_rate_yaw_num:
+        - 22.5
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 3.1
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 13.5
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 45.0
+        - 0.0
+        k_inner_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.216
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.22474575436618374
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 300.0
+        transition_blend_s: 3.0
+        transition_blend_max_fraction:
+          k_att: 0.1
+          k_int: 0.1
+          k_rate_yaw: 0.1
+          k_inner_pitch: 0.1
+          k_inner_yaw: 0.1
+          k_rate: 0.1
+          k_int_yaw: 0.1
+        transition_from_previous_edge_source:
+          k_att:
+            source_channel: k_att
+            scale: 0.462
+          k_int: &id001
+            source_channel: k_int
+            scale: 2.4
+          k_rate_yaw: &id002
+            source_channel: k_rate_yaw
+            scale: 1.0
+          k_inner_pitch:
+            source_channel: k_att
+            scale: 0.0693
+          k_inner_yaw:
+            source_channel: k_att
+            scale: 0.231
+          k_rate:
+            source_channel: k_rate
+            scale: 2.5
+          k_int_yaw:
+            source_channel: k_int_yaw
+            scale: 1.0
+        regime_entry_latched_from: &id003
+          k_att_yaw:
+            source_channel: k_att_yaw
+            scale: 1.0
+            retain_previous_snapshot: true
+        transition_time_origin: previous_sample_boundary
+      - form: q_rational
+        q_min_pa: 300000.0
+        q_max_pa: 500000.0
+        k_att_num:
+        - 0.0
+        k_att_den:
+        - 1.0
+        k_rate_num:
+        - 0.0
+        k_rate_den:
+        - 1.0
+        k_int_num:
+        - 0.0
+        k_int_den:
+        - 1.0
+        k_att_yaw_num:
+        - 0.0
+        k_att_yaw_den:
+        - 1.0
+        k_rate_yaw_num:
+        - 22.5
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 3.1
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        k_roll_num:
+        - 0.216
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.22474575436618374
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 300.0
+        regime_entry_latched_scale:
+          k_att: 0.58
+          k_rate: 2.3
+          k_int: 0.328
+          k_att_yaw: 1.0
+          k_inner_pitch: 0.087
+          k_inner_yaw: 0.29
+        transition_blend_s: 3.0
+        transition_blend_max_fraction:
+          k_rate_yaw: 0.1
+          k_int_yaw: 0.1
+        transition_from_previous_edge_source:
+          k_rate_yaw:
+            source_channel: k_rate_yaw
+            scale: 1.0
+          k_int_yaw:
+            source_channel: k_int_yaw
+            scale: 1.0
+        transition_time_origin: previous_sample_boundary
+      - form: q_rational
+        q_min_pa: 500000.0
+        q_max_pa: 550000.0
+        k_att_num:
+        - 0.00018938100124662265
+        - 1.4729633430292872e-09
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 85.85
+        - -0.0003577
+        - 1.582e-09
+        k_rate_den:
+        - 114.9
+        - 0.003629
+        - 1.0e-08
+        k_int_num:
+        - 0.0
+        k_int_den:
+        - 1.0
+        k_att_yaw_num:
+        - 0.0
+        k_att_yaw_den:
+        - 1.0
+        k_rate_yaw_num:
+        - 22.5
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.0014026
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        k_roll_num:
+        - 0.216
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.22474575436618374
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 300.0
+        regime_entry_latched_scale:
+          k_att: 0.0696
+          k_int: 0.328
+          k_att_yaw: 1.0
+          k_inner_pitch: 0.01044
+          k_inner_yaw: 0.0348
+        transition_blend_s: 3.0
+        transition_blend_max_fraction:
+          k_rate_yaw: 0.1
+        transition_from_previous_edge_source:
+          k_rate_yaw:
+            source_channel: k_rate_yaw
+            scale: 1.0
+        transition_time_origin: previous_sample_boundary
+      - form: q_rational
+        q_min_pa: 550000.0
+        q_max_pa: 600000.0
+        k_att_num:
+        - 10.8
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 85.85
+        - -0.0003577
+        - 1.582e-09
+        k_rate_den:
+        - 114.9
+        - 0.003629
+        - 1.0e-08
+        k_int_num:
+        - 100.0
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0
+        k_att_yaw_den:
+        - 1.0
+        k_rate_yaw_num:
+        - 22.5
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.0014026
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 1.62
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 5.4
+        - 0.0
+        k_inner_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.216
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.22474575436618374
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 300.0
+        transition_blend_s: 3.0
+        transition_blend_max_fraction: &id004
+          k_att: 0.1
+          k_int: 0.1
+          k_rate_yaw: 0.1
+          k_inner_pitch: 0.1
+          k_inner_yaw: 0.1
+        transition_from_previous_edge_source: &id005
+          k_att:
+            source_channel: k_att
+            scale: 0.05544
+          k_int: *id001
+          k_rate_yaw: *id002
+          k_inner_pitch:
+            source_channel: k_att
+            scale: 0.008316
+          k_inner_yaw:
+            source_channel: k_att
+            scale: 0.02772
+        regime_entry_latched_from: *id003
+        transition_time_origin: previous_sample_boundary
+      - form: q_rational
+        q_min_pa: 600000.0
+        q_max_pa: 0.0
+        k_att_num:
+        - 10.8
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 85.85
+        - -0.0003577
+        - 1.582e-09
+        k_rate_den:
+        - 114.9
+        - 0.003629
+        - 1.0e-08
+        k_int_num:
+        - 100.0
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0
+        k_att_yaw_den:
+        - 1.0
+        k_rate_yaw_num:
+        - 22.5
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.0014026
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 1.62
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 5.4
+        - 0.0
+        k_inner_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.1512
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.22474575436618374
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.1695
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 300.0
+        transition_blend_s: 3.0
+        transition_blend_max_fraction: *id004
+        transition_from_previous_edge_source: *id005
+        regime_entry_latched_from: *id003
+        transition_time_origin: previous_sample_boundary
+    boost_2:
+      pre_peak_low_q:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 25000.0
+        k_att_num:
+        - 1.025
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.5
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 1.45
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.26
+        k_roll_den:
+        - 1.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.14
+        k_roll_att_den:
+        - 1.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.15
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.05
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 25000.0
+        q_max_pa: 26000.0
+        k_att_num:
+        - 1.025
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.5
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 1.45
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.15
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.05
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 26000.0
+        q_max_pa: 250000.0
+        k_att_num:
+        - 1.13535
+        - 8.8305e-06
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.057123566803244
+        k_rate_den:
+        - 1.983
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 12.0
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.2707
+        - 1.7661e-05
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+        transition_blend_s: 1.0
+        transition_blend_max_fraction:
+          k_rate_yaw: 0.1
+        transition_from_previous_edge_source:
+          k_rate_yaw:
+            source_channel: k_rate_yaw
+            scale: 1.0
+      - form: q_rational
+        q_min_pa: 250000.0
+        q_max_pa: 310000.0
+        k_att_num:
+        - 1.13535
+        - 8.8305e-06
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.5
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 7.917
+        - -1.0857e-05
+        k_att_yaw_den:
+        - 33.71
+        - -0.0004458
+        - 1.0e-08
+        k_int_yaw_num:
+        - 0.471590735
+        - -1.05855295e-06
+        - 1.36856475e-12
+        k_int_yaw_den:
+        - 9.728
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 5.4144
+        - -1.97823e-06
+        k_rate_yaw_den:
+        - 1.866
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.2707
+        - 1.7661e-05
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 310000.0
+        q_max_pa: 0.0
+        k_att_num:
+        - 0.12658730693535
+        - 9.845679428305e-07
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.5
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 7.917
+        - -1.0857e-05
+        k_att_yaw_den:
+        - 33.71
+        - -0.0004458
+        - 1.0e-08
+        k_int_yaw_num:
+        - 0.471590735
+        - -1.05855295e-06
+        - 1.36856475e-12
+        k_int_yaw_den:
+        - 9.728
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 5.4144
+        - -1.97823e-06
+        k_rate_yaw_den:
+        - 1.866
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.2531746138707
+        - 1.969135885661e-06
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      pre_peak_high_q:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 25000.0
+        k_att_num:
+        - 1.025
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.5
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 1.45
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.26
+        k_roll_den:
+        - 1.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.14
+        k_roll_att_den:
+        - 1.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.15
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.05
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 25000.0
+        q_max_pa: 26000.0
+        k_att_num:
+        - 1.025
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.5
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 1.45
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.15
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.05
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 26000.0
+        q_max_pa: 250000.0
+        k_att_num:
+        - 1.13535
+        - 8.8305e-06
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.057123566803244
+        k_rate_den:
+        - 1.983
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 12.0
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.2707
+        - 1.7661e-05
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+        transition_blend_s: 1.0
+        transition_blend_max_fraction:
+          k_rate_yaw: 0.1
+        transition_from_previous_edge_source:
+          k_rate_yaw:
+            source_channel: k_rate_yaw
+            scale: 1.0
+      - form: q_rational
+        q_min_pa: 250000.0
+        q_max_pa: 310000.0
+        k_att_num:
+        - 1.13535
+        - 8.8305e-06
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.5
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 7.917
+        - -1.0857e-05
+        k_att_yaw_den:
+        - 33.71
+        - -0.0004458
+        - 1.0e-08
+        k_int_yaw_num:
+        - 0.471590735
+        - -1.05855295e-06
+        - 1.36856475e-12
+        k_int_yaw_den:
+        - 9.728
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 5.4144
+        - -1.97823e-06
+        k_rate_yaw_den:
+        - 1.866
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.2707
+        - 1.7661e-05
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 310000.0
+        q_max_pa: 0.0
+        k_att_num:
+        - 0.12658730693535
+        - 9.845679428305e-07
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.5
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 7.917
+        - -1.0857e-05
+        k_att_yaw_den:
+        - 33.71
+        - -0.0004458
+        - 1.0e-08
+        k_int_yaw_num:
+        - 0.471590735
+        - -1.05855295e-06
+        - 1.36856475e-12
+        k_int_yaw_den:
+        - 9.728
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 5.4144
+        - -1.97823e-06
+        k_rate_yaw_den:
+        - 1.866
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.2531746138707
+        - 1.969135885661e-06
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      post_peak:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 25000.0
+        k_att_num:
+        - 1.025
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.5
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 1.45
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.26
+        k_roll_den:
+        - 1.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.14
+        k_roll_att_den:
+        - 1.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.15
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.05
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.5125
+        - 0.0
+        k_inner_yaw_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 25000.0
+        q_max_pa: 26000.0
+        k_att_num:
+        - 1.025
+        - 0.0
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.5
+        - 0.0
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 1.45
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.15
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.05
+        - 0.0
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.5125
+        - 0.0
+        k_inner_yaw_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 26000.0
+        q_max_pa: 250000.0
+        k_att_num:
+        - 1.13535
+        - 8.8305e-06
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.057123566803244
+        k_rate_den:
+        - 1.983
+        - 0.0001
+        k_att_yaw_num:
+        - 0.130710182994
+        - 0.0
+        k_att_yaw_den:
+        - 0.0
+        - 0.0001
+        k_int_yaw_num:
+        - 0.00164574347
+        - 0.0
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 12.0
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.2707
+        - 1.7661e-05
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.567675
+        - 4.41525e-06
+        k_inner_yaw_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 10.0
+        transition_blend_s: 1.0
+        transition_blend_max_fraction:
+          k_rate_yaw: 0.1
+        transition_from_previous_edge_source:
+          k_rate_yaw:
+            source_channel: k_rate_yaw
+            scale: 1.0
+      - form: q_rational
+        q_min_pa: 250000.0
+        q_max_pa: 310000.0
+        k_att_num:
+        - 1.13535
+        - 8.8305e-06
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.5
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 7.917
+        - -1.0857e-05
+        k_att_yaw_den:
+        - 33.71
+        - -0.0004458
+        - 1.0e-08
+        k_int_yaw_num:
+        - 0.471590735
+        - -1.05855295e-06
+        - 1.36856475e-12
+        k_int_yaw_den:
+        - 9.728
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 5.4144
+        - -1.97823e-06
+        k_rate_yaw_den:
+        - 1.866
+        - 0.0001
+        k_inner_pitch_num:
+        - 2.2707
+        - 1.7661e-05
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.567675
+        - 4.41525e-06
+        k_inner_yaw_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 310000.0
+        q_max_pa: 0.0
+        k_att_num:
+        - 0.12658730693535
+        - 9.845679428305e-07
+        k_att_den:
+        - 0.0
+        - 0.0001
+        k_int_num:
+        - 4.634
+        - 1.1585e-05
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_num:
+        - 4.5
+        k_rate_den:
+        - 0.1
+        - 0.0001
+        k_att_yaw_num:
+        - 7.917
+        - -1.0857e-05
+        k_att_yaw_den:
+        - 33.71
+        - -0.0004458
+        - 1.0e-08
+        k_int_yaw_num:
+        - 0.471590735
+        - -1.05855295e-06
+        - 1.36856475e-12
+        k_int_yaw_den:
+        - 9.728
+        - 0.0001
+        k_roll_num:
+        - 0.291263964362
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.176710067644752
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.01953855
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 5.4144
+        - -1.97823e-06
+        k_rate_yaw_den:
+        - 1.866
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.2531746138707
+        - 1.969135885661e-06
+        k_inner_pitch_den:
+        - 0.0
+        - 0.0001
+        k_inner_yaw_num:
+        - 0.063293653467675
+        - 4.9228397141525e-07
+        k_inner_yaw_den:
+        - 0.0
+        - 0.0001
+        q_floor_pa: 10.0
+    midcourse_asc:
+      nominal:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 0.0
+        k_rate_num:
+        - 0.1
+        - 0.0
+        k_rate_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 0.1
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_att_num:
+        - 0.1
+        k_att_den:
+        - 1.0
+        k_int_num:
+        - 0.1
+        k_int_den:
+        - 1.0
+        k_roll_num:
+        - 0.1
+        k_roll_den:
+        - 0.01
+        - 0.0001
+        k_roll_att_num:
+        - 0.0114
+        k_roll_att_den:
+        - 0.1
+        - 0.0001
+        k_roll_int_num:
+        - 0.03
+        k_roll_int_den:
+        - 3.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.1
+        k_att_yaw_den:
+        - 1.0
+        k_int_yaw_num:
+        - 0.1
+        k_int_yaw_den:
+        - 1.0
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+    ballistic:
+      nominal:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 0.0
+        k_rate_num:
+        - 0.0
+        k_rate_den:
+        - 1.0
+        k_rate_yaw_num:
+        - 0.0
+        k_rate_yaw_den:
+        - 1.0
+        k_att_num:
+        - 0.0
+        k_att_den:
+        - 1.0
+        k_int_num:
+        - 0.0
+        k_int_den:
+        - 1.0
+        k_roll_num:
+        - 0.1
+        k_roll_den:
+        - 0.01
+        - 0.0001
+        k_roll_att_num:
+        - 0.09
+        k_roll_att_den:
+        - 0.1
+        - 0.0001
+        k_roll_int_num:
+        - 0.05
+        k_roll_int_den:
+        - 3.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0
+        k_att_yaw_den:
+        - 1.0
+        k_int_yaw_num:
+        - 0.0
+        k_int_yaw_den:
+        - 1.0
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+    descent_low_q:
+      nominal:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 0.0
+        k_roll_num:
+        - 0.18
+        k_roll_den:
+        - 0.1
+        - 0.0001
+        k_roll_att_num:
+        - 0.109
+        k_roll_att_den:
+        - 0.1
+        - 0.0001
+        k_roll_int_num:
+        - 0.11
+        k_roll_int_den:
+        - 0.1
+        - 0.0001
+        k_rate_num:
+        - 0.4
+        - 0.0
+        k_rate_den:
+        - 0.0
+        - 0.0001
+        k_rate_yaw_num:
+        - 0.4
+        - 0.0
+        k_rate_yaw_den:
+        - 0.0
+        - 0.0001
+        k_att_num:
+        - 0.0
+        k_att_den:
+        - 1.0
+        k_int_num:
+        - 0.0
+        k_int_den:
+        - 1.0
+        k_att_yaw_num:
+        - 0.0
+        k_att_yaw_den:
+        - 1.0
+        k_int_yaw_num:
+        - 0.0
+        k_int_yaw_den:
+        - 1.0
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+        gain_max_abs:
+          k_rate: 20.0
+          k_rate_yaw: 20.0
+    terminal:
+      terminal_rising_q:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 20000.0
+        k_rate_num:
+        - 0.89591125
+        - -1.3439725e-06
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.9262091875
+        - -2.889540875e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.095108
+        k_roll_den:
+        - 0.1
+        - 0.0001
+        k_roll_att_num:
+        - 0.0105
+        k_roll_att_den:
+        - 0.1
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 20000.0
+        q_max_pa: 700000.0
+        k_rate_num:
+        - 0.89591125
+        - -1.3439725e-06
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.9262091875
+        - -2.889540875e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.064
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.1270615
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 700000.0
+        q_max_pa: 800000.0
+        k_rate_num:
+        - 0.716729
+        - -1.075178e-06
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.9262091875
+        - -2.889540875e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.064
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.1270615
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      - form: q_rational
+        q_min_pa: 800000.0
+        q_max_pa: 0.0
+        k_rate_num:
+        - 0.716729
+        - -1.075178e-06
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.9262091875
+        - -2.889540875e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.064
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.00038671364
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+      terminal_falling_q:
+      - form: q_rational
+        q_min_pa: 0.0
+        q_max_pa: 20000.0
+        k_rate_num:
+        - 0.341786431148435
+        - -5.1271994222267e-07
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 0.7348408269691352
+        - -1.1023478757787404e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.095108
+        k_roll_den:
+        - 0.1
+        - 0.0001
+        k_roll_att_num:
+        - 0.0105
+        k_roll_att_den:
+        - 0.1
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+        gain_surfaces:
+          k_inner_pitch:
+            mach_axis: &id006
+            - 0.5
+            - 3.0
+            - 4.0
+            - 5.0
+            - 6.0
+            - 7.0
+            - 8.0
+            - 9.0
+            - 10.0
+            - 11.0
+            - 12.0
+            - 13.0
+            - 15.0
+            altitude_axis_m: &id007
+            - 0.0
+            - 5000.0
+            - 10000.0
+            - 15000.0
+            - 20000.0
+            - 25000.0
+            - 30000.0
+            - 35000.0
+            - 40000.0
+            - 45000.0
+            - 50000.0
+            values: &id008
+            - 0.037307
+            - 0.013208
+            - 0.002661
+            - 7.2e-05
+            - 0.011074
+            - 0.053202
+            - 0.095329
+            - 0.105329
+            - 0.089372
+            - 0.054265
+            - 1.0e-05
+            - 0.023869
+            - 0.010714
+            - 0.002876
+            - 0.000183
+            - 0.003255
+            - 0.015613
+            - 0.02797
+            - 0.031075
+            - 0.028669
+            - 0.022397
+            - 0.008871
+            - 0.019248
+            - 0.009539
+            - 0.002898
+            - 0.000203
+            - 0.001157
+            - 0.005523
+            - 0.00989
+            - 0.01113
+            - 0.012169
+            - 0.013306
+            - 0.010684
+            - 0.015154
+            - 0.008282
+            - 0.002903
+            - 0.000211
+            - 8.7e-05
+            - 0.000381
+            - 0.000674
+            - 0.000931
+            - 0.003304
+            - 0.007552
+            - 0.011508
+            - 0.011408
+            - 0.006788
+            - 0.002753
+            - 0.000201
+            - 1.0e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 0.000135
+            - 0.001809
+            - 0.005008
+            - 0.010964
+            - 0.007515
+            - 0.004751
+            - 0.002108
+            - 0.000156
+            - 1.0e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 8.2e-05
+            - 0.001061
+            - 0.003036
+            - 0.008389
+            - 0.003954
+            - 0.002617
+            - 0.001233
+            - 9.5e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 4.4e-05
+            - 0.000507
+            - 0.001491
+            - 0.004893
+            - 0.001279
+            - 0.000878
+            - 0.000434
+            - 4.0e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 2.0e-05
+            - 0.000156
+            - 0.000458
+            - 0.001704
+            - 3.8e-05
+            - 3.0e-05
+            - 2.0e-05
+            - 1.1e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 1.0e-05
+            - 1.3e-05
+            - 2.0e-05
+            - 5.0e-05
+            - 1.0e-05
+            - 0.00153
+            - 0.002638
+            - 0.003147
+            - 0.002853
+            - 0.0016
+            - 0.000348
+            - 5.4e-05
+            - 0.000571
+            - 0.001695
+            - 0.003405
+            - 1.0e-05
+            - 0.006913
+            - 0.011829
+            - 0.014085
+            - 0.012761
+            - 0.007143
+            - 0.001525
+            - 0.000208
+            - 0.002554
+            - 0.007635
+            - 0.015362
+            - 1.0e-05
+            - 0.015408
+            - 0.026089
+            - 0.030979
+            - 0.028061
+            - 0.015702
+            - 0.003344
+            - 0.00045
+            - 0.005671
+            - 0.016962
+            - 0.034095
+            - 1.0e-05
+            - 0.03848
+            - 0.063387
+            - 0.074715
+            - 0.067645
+            - 0.037847
+            - 0.008048
+            - 0.001101
+            - 0.014072
+            - 0.041999
+            - 0.084176
+            output_scale: 0.97
+          k_inner_yaw:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 2.0855
+      - form: q_rational
+        q_min_pa: 20000.0
+        q_max_pa: 200000.0
+        k_rate_num:
+        - 0.341786431148435
+        - -5.1271994222267e-07
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 0.7348408269691352
+        - -1.1023478757787404e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.064
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.0018671364
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+        gain_surfaces:
+          k_inner_pitch:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 0.97
+          k_inner_yaw:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 2.0855
+      - form: q_rational
+        q_min_pa: 200000.0
+        q_max_pa: 300000.0
+        k_rate_num:
+        - 0.89591125
+        - -1.3439725e-06
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.9262091875
+        - -2.889540875e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_den:
+        - 0.0
+        - 0.0001
+        k_roll_num:
+        - 0.064
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.0018671364
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.1239
+        - 9.912e-08
+        k_int_yaw_den:
+        - 0.0
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+        gain_surfaces:
+          k_inner_pitch:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 0.97
+          k_inner_yaw:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 2.0855
+      - form: q_rational
+        q_min_pa: 300000.0
+        q_max_pa: 700000.0
+        k_rate_num:
+        - 0.89591125
+        - -1.3439725e-06
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.9262091875
+        - -2.889540875e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.39323448
+        - -6.1715967e-08
+        k_int_den:
+        - 0.3751
+        - 0.0001
+        k_roll_num:
+        - 0.064
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.0018671364
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.39323448
+        - -6.1715967e-08
+        k_int_yaw_den:
+        - 0.3751
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+        gain_surfaces:
+          k_inner_pitch:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 0.97
+          k_inner_yaw:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 2.0855
+      - form: q_rational
+        q_min_pa: 700000.0
+        q_max_pa: 0.0
+        k_rate_num:
+        - 0.716729
+        - -1.075178e-06
+        k_rate_den:
+        - 2.03
+        - 0.0001
+        k_rate_yaw_num:
+        - 1.9262091875
+        - -2.889540875e-06
+        k_rate_yaw_den:
+        - 2.03
+        - 0.0001
+        k_att_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_den:
+        - 0.007431
+        - 0.0001
+        k_int_num:
+        - 0.39323448
+        - -6.1715967e-08
+        k_int_den:
+        - 0.3751
+        - 0.0001
+        k_roll_num:
+        - 0.064
+        - 0.0
+        k_roll_den:
+        - 0.0
+        - 0.0001
+        k_roll_att_num:
+        - 0.0018671364
+        - 0.0
+        k_roll_att_den:
+        - 0.0
+        - 0.0001
+        k_roll_int_num:
+        - 0.0538499
+        - 0.0
+        k_roll_int_den:
+        - 0.0
+        - 0.0001
+        k_att_yaw_num:
+        - 0.0073245
+        - -1.4991e-07
+        k_att_yaw_den:
+        - 0.007431
+        - 0.0001
+        k_int_yaw_num:
+        - 0.39323448
+        - -6.1715967e-08
+        k_int_yaw_den:
+        - 0.3751
+        - 0.0001
+        k_inner_pitch_num:
+        - 0.0
+        k_inner_pitch_den:
+        - 1.0
+        k_inner_yaw_num:
+        - 0.0
+        k_inner_yaw_den:
+        - 1.0
+        q_floor_pa: 10.0
+        gain_surfaces:
+          k_inner_pitch:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 0.97
+          k_inner_yaw:
+            mach_axis: *id006
+            altitude_axis_m: *id007
+            values: *id008
+            output_scale: 2.0855
+# v4-EXACT compact fallback: per-phase pitch three-loop + roll-rate gains
+# (dominant operative band per phase). Each K(q̄) = num(q̄)/den(q̄), ascending
+# powers of real plant q̄ (Pa).
+# The q_v4→q̄ conversion (q_v4 ≈ q̄·1e-4) is applied by the extractor so the
+# arrays consume the plant's real dynamic pressure (ONE q convention, Rule #108).
+# Mapping: k_rate←K_w_pitch1, k_att←K_p_integ_teta1, k_int←K_i_integ_teta,
+#          k_roll←K_w_roll. Source: PILOT.CPP PilotGain() per s_s block.
+frg_gain_schedule:
+  authored_by: J-M397-FRG (v4 rational extraction, 2026-08-05)
+  notes: |
+    M397 dominant-band fallback pitch three-loop + roll-rate schedule, extracted by
+    tools/legacy_m397_harness/emit_m397_frg_gains.py from PILOT.CPP with the
+    q_v4→q̄ requantisation of frg_qrational_from_legacy.py. The executable
+    yaw, roll-attitude, inner-loop and per-regime ladder lives in
+    frg_control_profile.regime_gains above. The v4-vs-ISA density divergence
+    at altitude is the same
+    declared residual as raj (APPROXIMATION_REGISTRY::frg-saturation-qbar-v4-
+    vs-isa).
+  phases:
+    boost_1:
+      form: q_rational
+      # PILOT.CPP:241-262 (s_s==1, pik_q==0, 4<=q_v4<=40); roll from the
+      # unconditional s_s==1 tail K_w_roll = 0.432*(0.5/q_v4) (PILOT.CPP:326).
+      k_att:  { num: [0.13151458419904349, 1.0228912104370049e-06], den: [0.0, 0.0001] }
+      k_rate: { num: [0.63654081899759996, 5.3045068249800001e-06], den: [0.0, 0.0001] }
+      k_int:  { num: [3.12765, 0.00031976850000000001, -7.5124500000000003e-10, 7.134e-16], den: [52.74, 0.0001] }
+      k_roll: { num: [0.216], den: [0.0, 0.0001] }
+      q_floor_pa: 300.0
+    boost_2:
+      form: q_rational
+      # PILOT.CPP:402-448 (s_s==2 base law, post-ramp settled values).
+      k_att:  { num: [1.1353500000000001, 8.8304999999999996e-06], den: [0.0, 0.0001] }
+      k_rate: { num: [4.0571235668032442], den: [1.9830000000000001, 0.0001] }
+      k_int:  { num: [4.6340000000000003, 1.1585e-05], den: [0.0, 0.0001] }
+      k_roll: { num: [0.29126396436200003], den: [0.0, 0.0001] }
+      q_floor_pa: 10.0
+    midcourse_asc:
+      form: q_rational
+      # PILOT.CPP:549-576 (s_s==3, ocv14 override + roll ramp destinations).
+      k_att:  { num: [0.10000000000000001], den: [1.0] }
+      k_rate: { num: [0.10000000000000001], den: [0.0, 0.0001] }
+      k_int:  { num: [0.10000000000000001], den: [1.0] }
+      k_roll: { num: [0.10000000000000001], den: [0.01, 0.0001] }
+      q_floor_pa: 10.0
+    ballistic:
+      form: q_rational
+      # PILOT.CPP:578-600 (s_s==4, pitch/yaw zeroed, roll law live).
+      k_att:  { num: [0.0], den: [1.0] }
+      k_rate: { num: [0.0], den: [1.0] }
+      k_int:  { num: [0.0], den: [1.0] }
+      k_roll: { num: [0.10000000000000001], den: [0.01, 0.0001] }
+      q_floor_pa: 10.0
+    descent_low_q:
+      form: q_rational
+      # PILOT.CPP:602-628 (s_s==5, guid_flg==1 branch; acc loops zero).
+      k_att:  { num: [0.0], den: [1.0] }
+      k_rate: { num: [0.40000000000000002], den: [0.0, 0.0001] }
+      k_int:  { num: [0.0], den: [1.0] }
+      k_roll: { num: [0.17999999999999999], den: [0.10000000000000001, 0.0001] }
+      q_floor_pa: 10.0
+    terminal:
+      form: q_rational
+      # PILOT.CPP:631-720 (s_s==6, guid_flg==1, flg_q==0 rising-q page).
+      k_att:  { num: [0.0073245000000000003, -1.4991e-07], den: [0.0074310000000000001, 0.0001] }
+      k_rate: { num: [0.89591125000000005, -1.3439724999999999e-06], den: [2.0299999999999998, 0.0001] }
+      k_int:  { num: [0.1239, 9.9120000000000003e-08], den: [0.0, 0.0001] }
+      k_roll: { num: [0.064000000000000001], den: [0.0, 0.0001] }
+      q_floor_pa: 10.0
+
+# === Rule #18 derived stability (auto-generated by tools/compute_rocket_stability.py — DO NOT EDIT) ===
+stability:
+  derived: true
+  derived_at: '2026-08-05T11:40:52Z'
+  derived_by: tools/compute_rocket_stability.py
+  derived_from:
+    - 'aero.stages/booster/aero_coeffs.csv (Mach, alpha, CN, CM)'
+    - 'aero.moment_reference_semantics'
+    - 'aero.moment_reference_point_m (or runtime wet-CG fallback)'
+    - 'geometry.diameter_m'
+    - 'mass.cg_dry_body_m'
+    - 'mass.cg_full_body_m (when authored)'
+    - 'mass.cg_propellant_body_m (wet-CG fallback only)'
+  method: aero_coefficient_slopes
+  source: catalog_aero
+  aero_coeffs_csv: stages/booster/aero_coeffs.csv
+  moment_reference_semantics: fixed_reference_station
+  moment_reference_point_m: 1.8364
+  mach_min: 0.3
+  mach_max: 8.0
+  critical_mach: 8.0
+  critical_loading: full
+  cn_alpha_per_rad: 3.661716
+  cm_alpha_reference_per_rad: -0.508214
+  x_cp_m_from_nose: 1.8915
+  x_cg_full_m_from_nose: 2.2619
+  x_cg_dry_m_from_nose: 1.8364
+  static_margin_full_calibers: -0.932997
+  static_margin_dry_calibers: 0.138791
+  static_margin_calibers: -0.932997
+  classification: unstable
+  response_type: minimum_phase
+  algorithm_version: 3
+  notes: |
+    CP is derived from the authored CN-alpha and CM-alpha slopes at
+    every Mach using the catalog moment-reference station. The cached
+    result is the worst Mach and wet/dry loading state. No draft
+    geometry heuristic participates. >= 1 cal = stable, [0,1) =
+    marginal, < 0 = unstable.

@@ -1,0 +1,2941 @@
+schema_version: 2
+registry_type: mock_debt_shard
+lifecycle: archive
+domain: core
+entries:
+- id: actuator-second-order-parity-self-referential
+  kind: complementary_regression_guard
+  algorithm: core_cpp/src/dynamics/actuator.cpp::SecondOrderActuatorModel
+  owner: GNC / dynamics maintainer
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (by-design entry — never-to-remove regression guard)
+  remove_by_session: 'never (by design — gold:: covers saturation + velocity +
+
+    shift-register + reversals + ULP-16 regression; analytic at
+
+    1e-3 structurally cannot subsume any of those five classes)'
+  blocker: 'The `gold::SO_*` arrays in `core_cpp/tests/golden_actuator.hpp`
+
+    and the matching `EXPECT_NEAR_ULP` assertions in
+
+    `core_cpp/tests/test_actuator.cpp` SecondOrder_* tests are NOT
+
+    debt — they are a COMPLEMENTARY regression guard that runs
+
+    alongside the industry-anchored analytic (J-R7.CH1.C). The
+
+    original delete-by-FOLLOWUP promise was retired by
+
+    J-R7.CH1.C.FOLLOWUP after honest investigation showed the
+
+    `gold::` arrays cover FIVE regression classes the analytic
+
+    cannot (see reclassification comment block above for details).
+
+
+    `generate_golden_actuator.py` stays as the regeneration tool —
+
+    re-run only if the Python source-of-truth
+
+    `6DOF_v4_pure/dynamics/actuator.py` is intentionally modified
+
+    (e.g. a deliberate parameterization change), in which case the
+
+    regeneration should be paired with a re-run of the analytic
+
+    block to confirm the change doesn''t break the textbook formula.
+
+
+    The PRIMARY industry-baseline anchor lives in
+
+    `core_cpp/tests/test_second_order_step_response.cpp` (Tests
+
+    1-4, frozen Zarchan/Ogata CSVs) — the analytic blocks inside
+
+    `test_actuator.cpp` are a secondary spot-check that the
+
+    actuator''s per-step integrator matches the textbook formula at
+
+    the linear operating point.
+
+    '
+  rationale: "Rule #15 (no band-aid — don't delete valuable tests to make a\nMOCK_DEBT count go down)\
+    \ + Rule #38 (honest verdict —\nconsistency-as-completeness check failed: the original entry's\n«delete\
+    \ by FOLLOWUP» promise was inconsistent with the reality\nthat the analytic at 1e-3 cannot subsume\
+    \ the `gold::` coverage\nat any of the five orthogonal classes: saturation, velocity\nreadout, shift-register\
+    \ on non-step inputs, direction reversals,\nbit-exact regression).\n\nThe dual-purpose architecture\
+    \ is:\n  * `EXPECT_NEAR_ULP` vs `gold::` (ULP-16, 200-step trajectory\n    with saturation + ripple\
+    \ + reversals + delay buffer) — the\n    bit-exact regression guard with structural coverage the\n\
+    \    analytic cannot reach.\n  * `EXPECT_NEAR` vs analytic (1e-3, clean step, non-saturated\n    regime)\
+    \ — industry-anchored mathematical truth (Rule #19\n    + Rule #34) as a secondary spot-check.\n\n\
+    The two layers are COMPLEMENTARY. The original Rule #19 +\nRule #34 gap (self-referential parity →\
+    \ no external truth\nanchor) was closed by the analytic + the dedicated\n`test_second_order_step_response.cpp`\
+    \ file; the `gold::`\narrays were retained because they cover orthogonal regression\nclasses that\
+    \ the analytic structurally cannot.\n"
+  references:
+  - core_cpp/tests/test_actuator.cpp (top-of-file comment block documents the dual-purpose architecture;
+    SecondOrder_* tests run both layers)
+  - core_cpp/tests/generate_golden_actuator.py (regeneration tool — re-run only on intentional changes
+    to 6DOF_v4_pure/dynamics/actuator.py)
+  - core_cpp/tests/golden_actuator.hpp (gold::SO_* arrays — 200-step ULP-16 regression guard with saturation
+    + ripple + reversals + delay buffer)
+  - 'core_cpp/tests/test_second_order_step_response.cpp (PRIMARY industry-baseline anchor — the file that
+    actually closed the Rule #19 gap, 4/4 pass)'
+  - core_cpp/tests/baselines/second_order_undamped/step_response.csv (Zarchan Ch.1 Listing 1.1 frozen
+    CSV)
+  - core_cpp/tests/baselines/second_order_damped/ogata_underdamped_step.csv (Ogata §5.4 frozen CSV)
+  - 'docs/system/BASELINE_REGISTRY.yaml (entries: second-order-undamped-step-response, second-order-damped-step-response-ogata)'
+  - ZARCHAN_CH1_CLOSURE_PLAN.md §J-R7.CH1.C (campaign context)
+  added_in: J-R7.CH1.C (2026-06-02)
+  reclassified_in: 'J-R7.CH1.C.FOLLOWUP (2026-06-02 — kind industry_baseline_followup
+
+    → complementary_regression_guard; remove_session
+
+    J-R7.CH1.C.FOLLOWUP → "never (by design)"; delete-by-FOLLOWUP
+
+    promise retired after honest investigation per Rule #15 + Rule #38)'
+  dal: B
+- id: aero-thermal-swap-architectural-scope-note
+  kind: documentation_debt
+  location: core_cpp/src/dynamics/aerodynamics.cpp + thermal model
+  pattern: AerodynamicsModel + ThermalModel hold single tables, immutable
+  owner: Aero / Thermal / Multi-stage maintainer
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (by-design scope-note documentation; actual implementation tracked
+    in cpp-multistage-aero-swap)
+  remove_by_session: never
+  blocker: "The closure session needs all 3:\n\n  Session J-R7.11.13a — AerodynamicsModel:\n    - Extend\
+    \ `AerodynamicsConfig` with `std::vector<AeroTables>\n      per_stage_tables` (currently `AeroTables\
+    \ tables_` is a\n      single-stage member)\n    - Add `void switch_to_stage(size_t idx)` that swaps\
+    \ tables_\n      from per_stage_tables[idx]\n    - `compute_state` becomes non-const so the swap can\
+    \ persist\n    - Update mach_min_ / mach_max_ / etc. bound caches on swap\n    - C++ tests for stage-transition\
+    \ continuity\n\n  Session J-R7.11.13b — ThermalModel:\n    - Same pattern: per_stage thermal configs\
+    \ + switch_to_stage\n    - on_separation callback wiring in Simulator::step\n    - C++ tests for breach\
+    \ detection across the swap\n\n  Session J-R7.11.13c — Plumbing:\n    - pybind for the multi-stage\
+    \ construction paths\n    - Python `_make_aero` + `_make_thermal` build per-stage\n      tables from\
+    \ per-stage CSVs in the catalog\n    - Wire test: booster aero ≠ warhead aero, simulator\n      uses\
+    \ correct one in each phase\n\nTotal ~6-8h focused C++ work. The longest single session in\nPhase\
+    \ F.7-F.14.\n"
+  rationale: 'Documenting the scope honestly so future planners don''t
+
+    under-budget the session. Per-stage UI authoring (Phase E)
+
+    + Page 1.7 wizard preset capture is ready; the runtime is the
+
+    remaining gap.
+
+    '
+  added_in: J-R7.11.10 (2026-05-22)
+  dal: B
+- id: baseline-missing-control-q-normalised-three-loop-gain-table
+  kind: baseline_missing
+  algorithm: core_cpp/src/control/q_normalised_three_loop_gain_table.cpp
+  owner: GNC / scheduler maintainer
+  remove_by_session: permanent — JTLQ binary format loader, not an algorithm
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (binary format loader — no numeric algorithm to anchor)
+  blocker: 'Pure binary-format loader (JTLQ format spec — magic 0x514C544A +
+
+    header + anchor block). No numeric algorithm. The gain-table
+
+    content IS the q-normalised scheduler''s anchor (already in
+
+    BASELINE_REGISTRY as q-normalised-three-loop-scheduler-alias).
+
+    '
+  rationale: 'Companion to QNormalisedThreeLoopScheduler. Loads bit-exact
+
+    Python ↔ C++ round-trip JTLQ binary (J-GS.QNORM.C closure).
+
+    '
+  added_in: J-R7.13.2-HYGIENE (2026-06-02)
+  dal: B
+- id: baseline-missing-control-three-loop-gain-table
+  kind: baseline_missing
+  algorithm: core_cpp/src/control/three_loop_gain_table.cpp
+  owner: GNC / scheduler maintainer
+  remove_by_session: permanent — JTLQ binary format loader, not an algorithm
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (binary format loader — no numeric algorithm to anchor)
+  blocker: 'Pure binary-format loader for the classical (non-q-normalised)
+
+    three-loop gain table. Sister of q_normalised_three_loop_gain_
+
+    table.cpp. No numeric algorithm. Anchor: three-loop-scheduler
+
+    (already in BASELINE_REGISTRY).
+
+    '
+  rationale: 'Same JTLQ-style binary loader pattern (J-GS.1.5 closure). Rule #19
+
+    doesn''t apply — the data IS the anchor (loaded from the scheduler''s
+
+    authored gain-table JSON).
+
+    '
+  added_in: J-R7.13.2-HYGIENE (2026-06-02)
+  dal: B
+- id: baseline-missing-dynamics-actuator
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/actuator.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Second-order actuator model (bandwidth + rate limit + position
+
+    saturation). Standard textbook formulation.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-aerodynamics
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/aerodynamics.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Body-fixed aerodynamic force / moment evaluation. Multi-source
+
+    anchor (Stevens + Etkin-Reid + AGARD validation cases).
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-cold-gas-rcs
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/cold_gas_rcs.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Cold-gas RCS thrust model (isentropic nozzle expansion).
+
+    Sutton-Biblarz is the canonical propulsion textbook.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-earth-model
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/earth_model.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Earth rotation rate + ECEF↔NED frame transforms. Shares NIMA
+
+    WGS84 reference with gravity.cpp.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-equations-of-motion
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/equations_of_motion.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: 'Rule #19 founding — anchor candidates are Stevens & Lewis Ch. 1
+
+    (6-DOF flat-Earth EOM) + Zipfel (2007) "Modeling and Simulation of
+
+    Aerospace Vehicle Dynamics" 2nd ed. Ch. 9 (mathematical
+
+    foundations) + Zipfel (2011) "CADAC: Multi-use Architecture for
+
+    Constructive Aerospace Simulations" §3.3 (newton/euler module
+
+    decomposition). The 2011 paper is vendored in the repo at
+
+    `docs/references/zipfel-2011-cadac-architecture.pdf` plus
+
+    annotated walkthrough at `docs/references/zipfel-2011-cadac-
+
+    architecture.md`. The 2007 textbook is still external (AIAA, not
+
+    open-access).
+
+    '
+  rationale: '6-DOF rigid-body equations of motion. Stevens (2003) + Zipfel
+
+    (2007 textbook for math + 2011 paper for architecture) are the
+
+    canonical aerospace references. The Zipfel 2011 paper now lives
+
+    in `docs/references/` and the markdown walkthrough mirrors the
+
+    Markley + Jackson style. Closure can cite either Zipfel work; the
+
+    paper is preferred for the architecture-level fixture (newton +
+
+    euler module split, body-frame integration convention) while the
+
+    textbook is preferred for the analytical derivations.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-flight-phase
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/flight_phase.cpp
+  owner: Dynamics maintainer
+  remove_by_session: never
+  blocker: 'Pure state-machine file (phase transitions: boost / coast /
+
+    separation / terminal). No mathematical algorithm to anchor.
+
+    '
+  rationale: 'Plumbing logic; algorithms it triggers are anchored separately.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: B
+- id: baseline-missing-dynamics-high-mach-aero
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/high_mach_aero.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Hypersonic aerodynamics (M > 5). Anderson textbook is the
+
+    canonical reference; ground-test validation in AEDC reports.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-hybrid-engine
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/hybrid_engine.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Hybrid rocket engine model (Marxman regression rate, fuel
+
+    pyrolysis, O/F ratio sweep). Multi-source anchor.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-liquid-engine
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/liquid_engine.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Liquid rocket engine model. Sutton-Biblarz is the universal
+
+    propulsion text.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-mass-properties
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/mass_properties.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Time-varying mass + inertia (propellant burn-off). Standard
+
+    slender-body formulae from Roark + Stevens.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-multi-stage-orchestrator
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/multi_stage_orchestrator.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Multi-stage rocket staging logic (mass jettison, propellant
+
+    transition). Multi-source anchor.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-propulsion
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/propulsion.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Generic propulsion interface (solid + liquid + hybrid + ramjet
+
+    + scramjet dispatch). The individual engine types are anchored
+
+    separately; this is the common thrust-equation foundation.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-spin-stabilization
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/spin_stabilization.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Spin stabilization (gyroscopic + Magnus moments). McCoy is the
+
+    canonical exterior-ballistics text.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-structural-model
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/structural_model.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Structural bending + load model. Roark''s tables are the universal
+
+    engineering reference.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-dynamics-thermal-model
+  kind: baseline_missing
+  algorithm: core_cpp/src/dynamics/thermal_model.cpp
+  owner: Dynamics maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-D
+  blocker: Rule
+  rationale: 'Aerothermal heating model (stagnation + Eckert reference enthalpy).
+
+    Multi-source anchor.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-algorithm-registrations
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/algorithm_registrations.cpp
+  owner: GNC maintainer
+  remove_by_session: never
+  blocker: 'Plumbing file: registers GNC algorithm IDs with the runtime
+
+    registry. No mathematical algorithm to anchor — candidate for
+
+    downgrade to `design_only` or for a CATEGORY exception in a
+
+    future audit (Rule #6).
+
+    '
+  rationale: 'Pure dispatch wiring; the algorithms it registers are anchored
+
+    individually (LQR, three-loop, EKF, etc.). The registration file
+
+    itself has no peer-reviewed reference.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: B
+- id: baseline-missing-gnc-allocation
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/allocation.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'Control allocation (pseudo-inverse, weighted least-squares,
+
+    cascaded generalised inverse). Bodson is the canonical comparison
+
+    paper.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-anti-windup
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/anti_windup.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'Anti-windup compensation; Åström''s classical formulation is
+
+    universally cited.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-control
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/control.cpp
+  owner: GNC maintainer
+  remove_by_session: never
+  blocker: 'Plumbing file (control loop dispatch). The individual controllers
+
+    it dispatches to (PID, LQR, H∞, NMPC, INDI) are anchored
+
+    separately.
+
+    '
+  rationale: 'No mathematical algorithm to anchor here. Candidate for CATEGORY
+
+    exception in a future Rule #6 audit batch.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: B
+- id: baseline-missing-gnc-cubature-kalman
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/cubature_kalman.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-A
+  blocker: 'Shares Arasaratnam-Haykin (2009) anchor with ckf15.cpp. This
+
+    file is the design-time decoupled CKF math (without 15-state
+
+    INS layout). Anchor entry would mirror ckf15-cubature
+
+    with `category: design_only` candidate.
+
+    '
+  rationale: 'Designed-only sandbox for CKF algorithm prototyping. Should be
+
+    downgraded to `design_only` or anchored to the same reference
+
+    as ckf15.cpp.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-A+E (baseline-anchor batch — theoretical-bound entries added to
+    BASELINE_REGISTRY)
+  dal: B
+- id: baseline-missing-gnc-factor-graph-smoother
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/factor_graph_smoother.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-C
+  blocker: Rule
+  rationale: 'Factor-graph smoother for back-end SLAM-style optimisation; pending
+
+    vendored Dellaert citation block + GTSAM test fixtures.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-h-infinity-controller
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/h_infinity_controller.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'H∞ controller synthesis (DGKF formulation). Zhou-Doyle-Glover is
+
+    the canonical textbook with worked examples.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-indi-autopilot
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/indi_autopilot.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'Incremental Nonlinear Dynamic Inversion (INDI). Sieberling is
+
+    the canonical TU Delft paper with PX4 reference implementation.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-l1-adaptive-controller
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/l1_adaptive_controller.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'L1 adaptive control. Hovakimyan-Cao SIAM monograph is the
+
+    canonical reference with PX4 + NASA Edwards flight tests.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-linear-mpc-controller
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/linear_mpc_controller.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'Linear MPC (constrained quadratic program at each tick).
+
+    Rawlings-Mayne-Diehl is the canonical textbook + JIHAD''s NMPC
+
+    sibling cites the same source.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-lqr-error
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/lqr_error.cpp
+  owner: GNC maintainer
+  remove_by_session: never
+  blocker: 'Pure enum + error-string utility for LqrController noexcept
+
+    factory. No algorithm to anchor.
+
+    '
+  rationale: 'Companion file to lqr_controller.cpp (J-R7.3.3a noexcept loader).
+
+    Anchored implicitly via the lqr-double-integrator entry.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: B
+- id: baseline-missing-gnc-lqr-scheduler
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/lqr_scheduler.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'LQR gain scheduling (1D Mach-table interpolation). Rugh-Shamma
+
+    is the canonical gain-scheduling survey.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-mht-tracker
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/mht_tracker.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-C
+  blocker: Rule
+  rationale: 'Multiple Hypothesis Tracking (MHT). Blackman + Reid 1979 are
+
+    the canonical citations.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-navigation
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/navigation.cpp
+  owner: GNC maintainer
+  remove_by_session: never
+  blocker: 'Plumbing file (navigation dispatch — selects EKF15 vs UKF15
+
+    vs CKF15 vs MHE based on config). The individual filters are
+
+    anchored to Markley 2003 + Crassidis-Markley 2003 + Arasaratnam-
+
+    Haykin 2009.
+
+    '
+  rationale: 'Pure dispatch logic; no algorithm to anchor.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: B
+- id: baseline-missing-gnc-nonlinear-mpc-controller
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/nonlinear_mpc_controller.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'Nonlinear MPC with sequential convex programming. Two-source
+
+    anchor (Rawlings textbook + Krantz quaternion-tracking paper).
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-scene-matcher
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/scene_matcher.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-C
+  blocker: Rule
+  rationale: 'DSMAC scene matching for terminal-phase visual guidance.
+
+    Tomahawk-era DoD reference; declassified versions available.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-scheduler-deprecation
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/scheduler_deprecation.cpp
+  owner: API evolution lead
+  remove_by_session: permanent — Rule
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (Rule
+  blocker: 'Pure deprecation-lane framework (warning emission + stash sink). No
+
+    numeric algorithm. Rule #19 doesn''t apply — the file is the
+
+    AGENTS.md Rule #24 reference implementation.
+
+    '
+  rationale: 'Companion to docs/system/DEPRECATIONS.yaml + tools/check_deprecation_lane.py.
+
+    Scalar arithmetic only (Rule #21 portability — no Eigen, no builtins).
+
+    '
+  added_in: J-R7.13.2-HYGIENE (2026-06-02 — pre-existing gate issue close)
+  dal: B
+- id: baseline-missing-gnc-scheduler-stash
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/scheduler_stash.cpp
+  owner: API evolution lead
+  remove_by_session: permanent — Rule
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (Rule
+  blocker: 'Stash-and-warn helper — drains the latest schedule install into a
+
+    stable observable + emits the canonical warning sink. No numeric
+
+    algorithm. Pattern reuse: identical sink/format to three_loop_
+
+    autopilot.cpp::set_schedule (Rule #46 framework).
+
+    '
+  rationale: 'Operator-visibility helper for the Rule #46 deprecation lane
+
+    contract. Rule #19 doesn''t apply (no math to verify).
+
+    '
+  added_in: J-R7.13.2-HYGIENE (2026-06-02)
+  dal: B
+- id: baseline-missing-gnc-seeker-model
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/seeker_model.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-C
+  blocker: Rule
+  rationale: 'Seeker kinematic model (LOS angles + gimbal dynamics). Multi-
+
+    source anchor pending.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-sliding-mode-controller
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/sliding_mode_controller.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-B
+  blocker: Rule
+  rationale: 'Higher-order sliding mode control. Shtessel monograph is the
+
+    canonical reference; super-twisting algorithm specifically in
+
+    Ch. 4.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-smoke-obscuration
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/smoke_obscuration.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-C
+  blocker: Rule
+  rationale: 'Atmospheric obscuration model for seeker visibility. Sutton-
+
+    Pasquill is the canonical dispersion reference.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: B
+- id: baseline-missing-gnc-triple-imu-voter
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/triple_imu_voter.cpp
+  owner: FDIR maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-C
+  blocker: Rule
+  rationale: 'Triple-modular-redundancy (TMR) voting for IMU triplet.
+
+    Multi-source anchor (Wahba + DO-178C).
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-batch (theoretical-bound textbook anchors per Rule
+  dal: A
+- id: baseline-missing-gnc-types
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/types.cpp
+  owner: GNC maintainer
+  remove_by_session: never
+  blocker: Pure POD type definitions — no algorithm.
+  rationale: 'Type-only file (GNC state structs). No anchor required;
+
+    candidate for CATEGORY exception.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: B
+- id: baseline-missing-gnc-unscented-kalman
+  kind: baseline_missing
+  algorithm: core_cpp/src/gnc/unscented_kalman.cpp
+  owner: GNC maintainer
+  remove_by_session: J-R7.10.3-FOLLOWUP-A
+  blocker: Rule
+  rationale: 'Companion to ukf15.cpp. Should be downgraded to `design_only`
+
+    or anchored to the same Crassidis-Markley reference.
+
+    '
+  added_in: J-R7.10.3 (2026-05-21)
+  status: closed
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.10.3-FOLLOWUP-A+E (baseline-anchor batch — theoretical-bound entries added to
+    BASELINE_REGISTRY)
+  dal: B
+- id: calibration-folder-adversarial-and-fail-loud-pass
+  kind: deferred_feature
+  location: core_cpp/include/jihad/calibration/
+  pattern: 11 happy-path TESTs across 4 fits + bare M_inv.inverse() + missing @req SR tags in 4/5 .cpp
+  owner: NAV team
+  status: closed
+  closed_in: J-R7.CAL-HARDEN (2026-06-06)
+  closed_in_session: J-R7.CAL-HARDEN
+  closed_date: 2026-06-06
+  remove_by_session: J-R7.CAL-HARDEN
+  closure_note: '✅ CLOSED 2026-06-06 in J-R7.CAL-HARDEN — 4-finding closure:
+
+    adversarial fixtures (+16 TESTs in test_calibration), fail-loud
+
+    guard on accel_sixpos M_inv.inverse() (FullPivLU rank check +
+
+    finite check), Rule #32 envelope on temperature metadata
+
+    (gyro_bias + pitot_zero with kGyro/PitotXxxTempMin_C named
+
+    constants), header consistency (@req SR tags now on all 5
+
+    .cpp files matching calibrated_imu.cpp pattern reference).
+
+    27/27 test_calibration PASS + 17/17 test_calibrated_imu PASS
+
+    + 202/202 adjacent ctest sweep PASS (zero regression).
+
+    '
+  rationale: 'The 2026-06-06 deep inspection of `core_cpp/include/jihad/
+
+    calibration/` (Rule #38 maturity ladder) surfaced 4 findings:
+
+    adversarial coverage gap (Rule #12/#29 essential #1) on the
+
+    math layer beneath the well-covered adapter; fail-loud-at-source
+
+    gap (Rule #13) on the bare M_inv.inverse() call in
+
+    fit_six_position; asymmetric envelope-guard placement (Rule #12
+
+    Holzmann 5 + Rule #32) for the temperature metadata channel
+
+    that the EKF gate doesn''t see; header consistency (Rule #6/#22)
+
+    for the @req SR tag in the .cpp body. All four closed in one
+
+    surgical session — no Vue / Python / runtime path changes
+
+    (the wire-level CalibrationConfig → ClosedLoopRunner →
+
+    CalibratedImu round-trip remains the J-R7.CAL-WIRE-1 closure).
+
+    '
+  added_in: J-R7.CAL-HARDEN (2026-06-06)
+  references:
+  - 'core_cpp/include/jihad/calibration/accel_sixpos.hpp (apply documentation re Rule #12 placement)'
+  - core_cpp/include/jihad/calibration/gyro_bias.hpp (kGyroDieTempMin_C / kGyroDieTempMax_C + evaluate
+    envelope guard)
+  - core_cpp/include/jihad/calibration/mag_ellipsoid.hpp (apply documentation mirroring accel_sixpos)
+  - core_cpp/include/jihad/calibration/pitot_zero.hpp (kPitotAmbientTempMin_C / kPitotAmbientTempMax_C
+    + asymmetric T-comp envelope)
+  - core_cpp/src/calibration/accel_sixpos.cpp (FullPivLU rank check + finite check before M_inv.inverse())
+  - core_cpp/tests/test_calibration.cpp (+16 adversarial TESTs across 4 new suites)
+  - 'Pattern reference for adapter-level adversarial coverage: core_cpp/tests/test_calibrated_imu.cpp
+    (17 TESTs, unchanged)'
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: catalog-fin-cl-d-ch-d-cpp-wire-pending
+  kind: cross_field_invariant_pending
+  location: core_cpp/include/jihad/dynamics/aerodynamics.hpp + core_cpp/src/dynamics/aerodynamics.cpp
+  pattern: 'Phase 2 (J-CATALOG-WIRE.2.FIN-CL-CH, 2026-06-08) captured the
+
+    Cl_d / CH_d data in the Python _FinDeflGrid + AeroSourceReport.
+
+    The C++ AerodynamicsModel runtime wire that would consume these
+
+    interpolators in the moment-compute hot path is NOT yet built:
+
+    cll_roll is strictly 3-D (Mach, alpha_total, def_roll_deg) and
+
+    represents the rolling moment from a ROLL deflection. Cl_d in
+
+    the 2-D fin_deflection_coeffs.csv is rolling moment from a
+
+    PITCH deflection (cross-coupling) — semantically distinct.
+
+    Adding new ``cll_delta_2d`` + ``ch_delta_2d`` optional fields
+
+    in AeroTables + threading them through compute_state''s
+
+    moment calculation + pybind binding extension + new C++ tests
+
+    is the Phase 2.B scope.
+
+    '
+  owner: catalog
+  status: closed
+  remove_by_session: J-CATALOG-WIRE.2.B-CPP
+  closed_in: J-CATALOG-WIRE.2.B-CPP (2026-06-19)
+  closed_by: "The C++ AerodynamicsModel now consumes Cl_d + CH_d in the\nmoment-compute hot path:\n  *\
+    \ AeroTables gained two optional 2-D (Mach, |delta|) tables —\n    `cll_delta_2d` (cross-coupling\
+    \ roll from a PITCH deflection)\n    and `ch_delta_2d` (hinge moment / servo torque). Both\n    std::optional\
+    \ ⇒ nullopt = no contribution (Rule #20 bit-exact\n    for every airframe shipping the 4-col canonical\
+    \ fin table).\n  * compute_state: `cll_delta_2d` is folded into the BODY roll\n    moment (`Cl_control\
+    \ += pitch_sign · Cl_d(mach, |delta_pitch|)`)\n    — the sign + magnitude come from the tabulated\
+    \ coefficient ×\n    the deflection direction (direct mirror of the existing\n    cll_roll path; NO\
+    \ new physics constant invented). `ch_delta_2d`\n    is read PER FIN into the new `AeroState::hinge_moment_coeff[4]`\n\
+    \    output and is DELIBERATELY NOT added to the body moments — a\n    hinge moment is the servo's\
+    \ internal reaction, not a 6-DOF body\n    moment, so folding it in would be a physics error. New\
+    \ private\n    accessors `get_roll_cross_coupling_coeff` + `get_hinge_moment_coeff`\n    mirror `get_fin_drag_coeff`\
+    \ (return 0.0 when absent).\n  * pybind: `AerodynamicsModel(...)` gained `cll_delta_2d` +\n    `ch_delta_2d`\
+    \ optional kwargs (after `cll_roll`, before\n    `ca_motor_off` — every caller uses keywords, Rule\
+    \ #20) and\n    `AeroState.hinge_moment_coeff` is exposed read-only.\nTests: new `core_cpp/tests/test_fin_cl_ch_runtime.cpp`\
+    \ (4 cases —\nabsent-tables bit-exact baseline, cll_delta_2d changes M_roll,\nch_delta_2d populates\
+    \ hinge WITHOUT touching body moments, hinge\nscales with deflection). Regression: test_aerodynamics\
+    \ 42/42 GOLDEN\nbit-exact + test_aero_multipliers_tier2 18 + test_roll_aero_coeffs\n10 + test_high_mach_aero\
+    \ 26 + test_physics_aero_barrowman 7 all\ngreen; pybind module rebuilds + a Python end-to-end smoke\
+    \ confirms\nthe kwargs reach compute_state with a bit-exact baseline.\nSCOPE NOTE (Rule #38): catalog\
+    \ AUTO-FEED (presets.py building the\ninterpolators from `_FinDeflGrid.cl_d/ch_d` and passing the\
+    \ kwargs)\nis NOT part of this CPP debt — `cd_delta` itself is likewise wired\nat the C++/pybind layer\
+    \ but not catalog-auto-fed. The runtime wire +\npybind binding + C++ tests (the entry's stated scope)\
+    \ are complete.\n"
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: 'Phase 2 honest scope (Rule #38). The parser-side data capture
+
+    was the lower-cost half; Phase 2.B (this session) promotes the
+
+    data to the runtime moment compute with the physically-correct
+
+    split: Cl_d → body roll moment, CH_d → per-fin servo-load output.
+
+    '
+  added_in: J-CATALOG-WIRE.2.FIN-CL-CH (2026-06-08)
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+- id: cg-migration-moment-fidelity-deferred
+  kind: deferred_feature
+  location: core_cpp/src/dynamics/aerodynamics.cpp:765
+  pattern: static design CG used; get_cg_location(t) migration moment NOT modelled
+  owner: J-MASS-MIGRATION
+  status: closed
+  closed_in: J-MASS-MIGRATION (2026-06-27)
+  blocker: none (closed)
+  rationale: 'Closed by replacing the static design CG anchor in ``Simulator::compute_derivative`` with
+    the time-varying ``mass_model_->get_cg_location(t)``. The live CG now migrates ``xcg_full → xcg_empty``
+    during propellant burn, and the aero compute_state path''s static-margin moment transfer (``ΔCM =
+    -CN·Δx_cg/D_body``) tracks the migration at every RK4 sub-stage. Empirically (Rule #38): on the benign
+    Qabthah1 three-loop 80° ballistic reference, Δapogee ≈ 5 μm — well inside the Rule #20 1e-3 tolerance
+    — so all 11 fleet goldens + 4 closed-loop goldens + LAUNCHER_PARITY_ENVELOPES + CONTROLLER _CONVERGENCE_TOLERANCES
+    stayed green WITHOUT re-baselining. The closed-loop goldens remain bit-exact because they call ``compute_derivative``
+    with no ``mass_model_`` attached (the ``if (mass_model_)`` gate passes ``std::nullopt``). 4 new C++
+    unit tests in ``test_aero_cg_moment_transfer.cpp`` prove the migration reaches the aero path with
+    non-zero effect (CgMigration test family: starts-at-xcg_full + ends-at-xcg_empty + monotonic- bounded
+    + different-moments-across-burn).
+
+    '
+  dal: B
+  migration_incomplete_fields:
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+- id: cg-moment-arm-reach-gap
+  kind: runtime_reach_gap
+  location: core_cpp/src/sim/simulator.cpp::compute_state
+  pattern: compute_state(...) omitted cg_position
+  owner: J-MASS-REACH
+  status: closed
+  closed_in: J-MASS-REACH (2026-06-22 Phase 4)
+  blocker: none (closed)
+  rationale: 'Wired ``cg_position = mass_model_->stage(idx).config().xcg_full`` into the live ``compute_state``
+    call (simulator.cpp:744-748) + ``moment_reference_point = preset.xcg_full_nominal_catalog`` in presets.py
+    (_synthetic_aero + _aero_from_grid). Together they close the Rule #99 silent backdoor: operator-authored
+    ``mass_override.cg_x_m`` now shifts the trajectory via ``ΔCM = -CN·Δx_cg/D_body``. Nominal run invariant:
+    ``cg_position == moment_reference_point`` ⇒ bit-exact (Rule #20).
+
+    '
+  dal: B
+  migration_incomplete_fields:
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+- id: closed-enum-no-policy
+  kind: extensibility_debt
+  location: core_cpp/include/jihad/dynamics/mass_properties.hpp:48
+  pattern: enum class
+  owner: C++ subsystem maintainers (per enum)
+  remove_by_session: J-R7.13.4
+  status: closed
+  closed_in: J-R7.13.4 (2026-06-02 — user request «تحقق واصلح بشكل كامل»)
+  closed_evidence: '`tools/check_closed_enum_policy.py --strict` exits 0 on the live
+
+    repo: **115/115 enums** carry the `// CLOSED-ENUM (Rule #24):`
+
+    policy comment + blast radius + DAL rationale within the
+
+    LOOKBACK_LINES window above the declaration. The CI gate is wired
+
+    blocking in `.github/workflows/test.yml` line ~740 with
+
+    `--strict`. 10 unit tests in
+
+    `tools/tests/test_check_closed_enum_policy.py` pin every branch
+
+    of the gate (vacuous pass, annotated pass, missing fail, boundary
+
+    detection at LOOKBACK_LINES exactly, off-by-one fail at
+
+    LOOKBACK_LINES+1, multi-enum-per-file independent checking,
+
+    out-of-scope ignored, CLI --strict exit 1, CLI --report exit 0,
+
+    live-repo regression). The previous estimate of "130+ enums" was
+
+    off — actual count came in at 115 across 17 scoped directories
+
+    (nav/gnc/dynamics/estimator/control/safety/mission/rt/command/
+
+    parameters/bridge/design/sim/math/tuning/template + the
+
+    sim/launchers subdir). 14 enums were pre-annotated (registry,
+
+    types, flight_phase, mass_properties.*, multi_stage_orchestrator,
+
+    seeker_model::SeekerKind, pyro_arming.*, i_launcher_model.*);
+
+    101 new annotations applied in the 2026-06-02 sweep.
+
+    '
+  blocker: '[historical, kept for context]
+
+    No `tools/check_closed_enum_policy.py` CI gate existed before
+
+    J-R7.13.4. 130+ `enum class` declarations across `core_cpp/
+
+    include/jihad/{nav,gnc,dynamics,estimator,fdir,...}/` lacked the
+
+    `// CLOSED-ENUM (Rule #24):` policy comment that documents
+
+    (a) the blast radius of extending the enum (which `switch` sites
+
+    must be updated), (b) the DAL safety rationale for closure (why
+
+    this enum is NOT extensible without architectural review),
+
+    (c) the SR/owner reference for the closure decision.
+
+    '
+  rationale: 'Closed enums are often correct for DAL ≥ B (frame errors are
+
+    catastrophic, mission phases are well-defined, fault classes are
+
+    finite). The bug is the silent closure — readers can''t tell
+
+    whether an enum is intentionally closed or just hasn''t been
+
+    extended yet. Without the policy comment, extending an enum
+
+    silently breaks all `switch` statements missing `default:`
+
+    branches. The comment forces explicit declaration of the
+
+    extension cost + safety reasoning.
+
+    '
+  added_in: pre-R7 (accumulated across DAL ≥ B subsystem additions)
+  dal: A
+  notes: 'Mixed-DAL: enums in `nav/gnc/fdir/safety` are DAL A-B; enums in
+
+    `tuning/design/template` are DAL D. The CI gate scope is uniform
+
+    across all DAL bands (115 enums in scope, all annotated).
+
+    '
+  legacy_status: CLOSED
+- id: comms-gps-spoofing-nav-backend-wire-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/comms_faults/gps_
+
+    spoofing_fault_injector.hpp + the wider sweep across the
+
+    navigation backend''s GPS update path (core_cpp/src/nav/ekf15.cpp
+
+    + ekf22.cpp + ukf15.cpp + ckf15.cpp + factor_graph.cpp).
+
+    '
+  pattern: 'Today: CommsFaultManager.gps_position_offset_ned(t, out_delta)
+
+    writes the NED-frame spoofing delta when armed + in window. No
+
+    navigation backend reads it yet.
+
+    Target: each navigation backend''s GPS update path adds the
+
+    spoofing delta to the true GPS measurement before the EKF/UKF
+
+    update step. Also: pass live `lat_rad` to refine the equator-
+
+    approximation NED conversion (Rule #34 honest ±0.5%-15%
+
+    east-component error documented in gps_spoofing_fault_injector
+
+    .hpp).
+
+    '
+  owner: J-FAULT.7 follow-up
+  status: closed
+  closed_in: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+  closed_by: "Tier 1 honest-disclosure runtime wires sweep\n(J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).\
+    \ The\n`CommsFaultManager::gps_position_offset_ned(t, out)` accessor is\nnow consumed by:\n  (a) `Simulator::compute_derivative`\
+    \ ⇒ writes the NED offset\n      into `SimSnapshot::fault_gps_position_offset_ned`\n      each tick\
+    \ (Rule #36 output provenance);\n  (b) `to_gnc_snapshot` in `closed_loop_runner.hpp` ⇒\n      forwards\
+    \ the offset into `gnc::SimSnapshot`;\n  (c) The 4 Kalman wrappers in `gnc/navigation.cpp` (EKF15,\n\
+    \      UKF15, CKF15, EKF22) add the offset to `meas.pos_ned`\n      BEFORE the EKF fusion step (Rule\
+    \ #23 shared helper —\n      same code path for all 4);\n  (d) `NoisyTruthNavigation::update` in `gnc/truth_navigation.\n\
+    \      cpp` adds the offset to the GPS sample BEFORE the\n      consumer reads it. The cached LAST\
+    \ CLEAN sample is\n      served if the operator also jammed GPS (mirrors the\n      dropout injector's\
+    \ \"is_new = false\" semantic).\nBit-exact preserved: default snapshot fields ⇒ all 4\nbranches collapse\
+    \ to the legacy unperturbed path (Rule #20).\n4645/4645 C++ ctest + 321/321 fault pytest pass post-wire.\n\
+    The embedded HIL CAN-routed GPS spoofing wire (`embedded/\ndrivers/gps/ubx/...` real-board hardware\
+    \ spoofing) is a\nSEPARATE wider sweep — not relevant to the simulator-side\noperator-observable trajectory\
+    \ closure.\n"
+  remove_by_session: J-FAULT.7.4.WIDER-SWEEP
+  rationale: 'The lat-dependent error is documented per Rule #34 + Rule #36;
+
+    the wider sweep both wires the delta into the nav update AND
+
+    tightens the conversion math.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: controller-scheduling-adaptive-l1-wire-pending
+  location: core_cpp/src/gnc/l1_adaptive_controller.cpp
+  pattern: L1AdaptiveScheduler2D
+  owner: GNC team
+  blocker: "✅ CLOSED 2026-06-03 in J-R-CTRL-1-WIRE-adaptive-l1 — the per-family\n`set_schedule(L1AdaptiveScheduler2D)`\
+    \ overload + a NEW 5-arg\n`update(x, r, t, mach, altitude_m)` overload now query the live\nscheduler\
+    \ each tick for the operator-tunable subset.\n\n─── Final wire shape (J-R-CTRL-1-WIRE-adaptive-l1)\
+    \ ──────────────\nScope decision per Rule #38 (consistency ≠ completeness):\nscheduled the OPERATOR-TUNABLE\
+    \ SUBSET (6 scalars):\n  * omega_lo, omega_hi    (projection bounds — control\n                  \
+    \          effectiveness varies with q_dyn)\n  * sigma_max             (projection bound on |σ̂|)\n\
+    \  * gamma_omega           (adaptation gain for ω̂)\n  * gamma_sigma           (adaptation gain for\
+    \ σ̂)\n  * omega_c_filter        (low-pass filter bandwidth)\n\n**A_m + b + c + a_s EXCLUDED**: reference\
+    \ model fields — touching\nthem would invalidate the cached Lyapunov P_ and DC-gain\nfeedforward k_g_\
+    \ (both depend on A_m, b, c), requiring\n`solve_continuous_lyapunov(A_mᵀ, Q)` + `A_m.fullPivLu().solve(b)`\n\
+    to re-run each cell crossing. Deferred to a future session with\nlazy-rebuild caching. (Same convention\
+    \ as\nLinearMpcScheduler2D's A/B/Q/R exclusion + SmcScheduler2D's Λ\nexclusion.)\n\n**Online adaptation\
+    \ preserved**: the WHOLE POINT of L1 is to\nadapt ω̂, σ̂ online via projection. Scheduling [omega_lo,\n\
+    omega_hi] + sigma_max changes the projection BOUNDS — the\nexisting hard-clamp at l1_adaptive_controller.cpp:185-188\
+    \ pulls\nω̂/σ̂ into the new range on the next tick. The adaptation\ncontinues to refine within the\
+    \ per-cell bounds (the original\ndesign intent honoured).\n\n**Backward compat (Rule #20)**: the legacy\
+    \ 3-arg `update(x, r, t)`\noverload is UNCHANGED — even when a scheduler is installed,\ncallers that\
+    \ don't pass (mach, altitude_m) get the static `p_`\nbit-exact. Only the new 5-arg `update(x, r, t,\
+    \ mach, altitude_m)`\noverload routes through the scheduler. Empty\nL1AdaptiveScheduler2D{} install\
+    \ = 5-arg path bit-exact with\n3-arg path. 7 wire tests + 14 pre-existing L1 tests = 21/21\ntotal\
+    \ green. MDB.yaml::adaptive.supports_scheduling flipped\nfrom `declared_but_scalar` to `true`.\n\n\
+    NOTE preserved from the original blocker: `L1AdaptiveController`\nis still NOT an `AutopilotBackend`\
+    \ (algorithm_registrations.cpp:386\nregisters it as Experimental + the factory throws). The\n`L1AdaptiveAutopilotBackend`\
+    \ MIMO adapter remains a separate\nfollow-up (tracked under\n`controller-adaptive-l1-autopilot-backend-adapter-pending`\
+    \ if\never opened). This session does NOT add the adapter — it wires\nthe scheduler into the existing\
+    \ SISO `update()` surface.\n"
+  rationale: 'Same rationale as the other declared_but_scalar entries.
+
+    The adapt-vs-schedule tension resolved exactly as planned:
+
+    schedule the BOUNDS + structural knobs (operator-tunable subset),
+
+    leave the online adaptation intact.
+
+    '
+  added_in: J-R-CTRL-1 (2026-06-02)
+  closed_in: J-R-CTRL-1-WIRE-adaptive-l1 (2026-06-03)
+  status: closed
+  remove_by_session: J-R-CTRL-1-WIRE-adaptive-l1
+  references:
+  - core_cpp/include/jihad/gnc/l1_adaptive_controller.hpp::L1AdaptiveController::set_schedule
+  - core_cpp/src/gnc/l1_adaptive_controller.cpp::L1AdaptiveController::set_schedule
+  - docs/system/MDB.yaml::algorithms.adaptive.supports_scheduling (= declared_but_scalar)
+  - core_cpp/src/gnc/algorithm_registrations.cpp:386 (adaptive registry — Experimental, factory throws)
+  - 'AGENTS.md §1 Rule #46'
+  - 'Hovakimyan & Cao 2010, ''L1 Adaptive Control Theory'', ch. 2 §2.3 (the adapt-vs-schedule resolution:
+    bounds + structural knobs)'
+  dal: B
+  effort_estimate_h: 12
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: controller-scheduling-indi-wire-pending
+  location: core_cpp/src/gnc/indi_autopilot.cpp
+  pattern: IndiScheduler2D
+  owner: GNC team
+  blocker: "✅ CLOSED 2026-06-03 in J-R-CTRL-1-WIRE-indi — the per-family\n`set_schedule(IndiScheduler2D)`\
+    \ overload + `compute()`\nintegration now query the live scheduler each tick. **Closes\nthe final\
+    \ P3.5 sub-controller (5/5 done — pid-cascade + smc +\nlinear-mpc + adaptive-l1 + indi).**\n\n───\
+    \ Final wire shape (J-R-CTRL-1-WIRE-indi) ──────────────────\nPayload: **11 scalars per anchor** (HEAVIEST\
+    \ of the 5 P3.5\ncontrollers):\n  * control_effectiveness (3×3 row-major)  — 9 scalars, the\n    HEADLINE\
+    \ INDI envelope-tunable knob (fin authority varies\n    with q_dyn = ½ρv²)\n  * g_pinv_damping   \
+    \     — ill-conditioning fallback knob\n  * omega_dot_cutoff_hz   — derivative low-pass bandwidth\n\
+    \n**moment_max + default_dt + throw_on_singular_g EXCLUDED**:\nsaturation + fallback policies, not\
+    \ envelope-tunable\n(Rule #20 hidden-knob discipline, same convention as the other\n4 schedulers).\n\
+    \n**Interaction with set_control_effectiveness(G)**: mutually\nexclusive — if a scheduler is installed,\
+    \ compute() OVERWRITES\np_.control_effectiveness from the scheduler each tick (the\nscheduler wins).\
+    \ A ScopedRestore sentinel ensures params()\nreturns to construction-time values between ticks (matches\
+    \ the\nL1 5-arg update pattern — schedule is operator's runtime knob,\nnot a permanent mutation).\n\
+    \nRule #20 backward compat: empty IndiScheduler2D{} install\nreverts to static `p_` bit-exact. 7 wire\
+    \ tests + 25 pre-existing\nINDI tests = 32/32 total green. MDB.yaml::dynamic-inversion.\nsupports_scheduling\
+    \ flipped from `declared_but_scalar` to\n`true`.\n"
+  rationale: 'Same rationale as the other declared_but_scalar entries.
+
+    INDI was the heaviest payload in the family (3×3 G matrix +
+
+    damping + cutoff = 11 scalars), but the established
+
+    LqrScheduler2D wrap pattern handled it identically to the
+
+    smaller payloads.
+
+    '
+  added_in: J-R-CTRL-1 (2026-06-02)
+  closed_in: J-R-CTRL-1-WIRE-indi (2026-06-03)
+  status: closed
+  remove_by_session: J-R-CTRL-1-WIRE-indi
+  references:
+  - core_cpp/include/jihad/gnc/indi_autopilot.hpp::IndiAutopilot::set_schedule
+  - core_cpp/src/gnc/indi_autopilot.cpp::IndiAutopilot::set_schedule
+  - docs/system/MDB.yaml::algorithms.dynamic-inversion.supports_scheduling (= declared_but_scalar)
+  - 'AGENTS.md §1 Rule #46'
+  dal: B
+  effort_estimate_h: 8
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: controller-scheduling-linear-mpc-wire-pending
+  location: core_cpp/src/gnc/linear_mpc_controller.cpp
+  pattern: LinearMpcScheduler2D
+  owner: GNC team
+  blocker: "✅ CLOSED 2026-06-03 in J-R-CTRL-1-WIRE-linear-mpc — the per-family\n`set_schedule(LinearMpcScheduler2D)`\
+    \ overload + `compute()`\nintegration now query the live scheduler each tick for the\nintegral-output-correction\
+    \ trio.\n\n─── Final wire shape (J-R-CTRL-1-WIRE-linear-mpc) ───────────────\nScope decision per Rule\
+    \ #38 (consistency ≠ completeness):\nscheduled ONLY the integral-output-correction trio (5 scalars):\n\
+    \  * attitude_integral_gain         (scalar)\n  * attitude_integral_clamp_{r,p,y} (Vector3)\n  * attitude_integral_leak_hz\
+    \       (scalar)\n\n**A/B/Q/R/Q_terminal explicitly EXCLUDED**: the original blocker\ncalled out that\
+    \ scheduling these would require\n`rebuild_prediction()` on every cell transition (recomputes the\n\
+    (mN×mN) Hessian H_ + (mN×n) gradient map F_ — non-trivial WCET\nhit). Deferred to a future session\
+    \ with lazy-rebuild detection\n(cached cell index + dirty-bit + WCET measurement). The\nintegral trio\
+    \ is the natural envelope-tunable knob (plant\ndamping varies with q_dyn → Mach × altitude; the trio\
+    \ reads\nDIRECTLY in compute() without rebuild). Same convention as\nΛ-exclusion in SmcScheduler2D.\n\
+    \nRule #20 backward compat: empty LinearMpcScheduler2D{} install\nreverts to static `p_` integral-trio\
+    \ bit-exact. 7 wire tests +\n34/34 full LMPC sweep (including pre-existing baselines +\nautopilot\
+    \ contract + integration sweep) all green.\nMDB.yaml::linear-mpc.supports_scheduling flipped from\n\
+    `declared_but_scalar` to `true`.\n"
+  rationale: 'Same rationale as the other declared_but_scalar entries.
+
+    The original "heaviest to wire" concern about rebuild_prediction
+
+    caching was sidestepped by scoping the schedule to the integral
+
+    trio (which doesn''t require rebuild). A/B/Q/R scheduling
+
+    remains a future session if/when needed.
+
+    '
+  added_in: J-R-CTRL-1 (2026-06-02)
+  closed_in: J-R-CTRL-1-WIRE-linear-mpc (2026-06-03)
+  status: closed
+  remove_by_session: J-R-CTRL-1-WIRE-linear-mpc
+  references:
+  - core_cpp/include/jihad/gnc/linear_mpc_controller.hpp::LinearMpcController::set_schedule + rebuild_prediction
+  - core_cpp/src/gnc/linear_mpc_controller.cpp::LinearMpcController::set_schedule
+  - docs/system/MDB.yaml::algorithms.linear-mpc.supports_scheduling (= declared_but_scalar)
+  - 'AGENTS.md §1 Rule #46'
+  dal: B
+  effort_estimate_h: 14
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: controller-scheduling-pid-cascade-wire-pending
+  status: closed
+  closed_in: J-R-CTRL-1-WIRE-pid-cascade
+  closure_notes: "Closed by J-R-CTRL-1-WIRE-pid-cascade (2026-06-03).\n\nDelivered:\n  * `PidCascadeScheduler2D`\
+    \ (header + .cpp, ~280 LOC) — wraps\n    `LqrScheduler2D` as a (1×12) row matrix per anchor so we\n\
+    \    inherit the validated bilinear interp + edge-clamping +\n    NaN-fail-loud behaviour bit-exact\
+    \ (Rule #23 — one engine,\n    two consumers; ~50 LOC saved vs reinventing the validator).\n  * `PIDCascadeAutopilot::set_schedule(PidCascadeScheduler2D)`\n\
+    \    per-family overload (replaces the stash slot with a live\n    scheduler) — coexists with the\
+    \ legacy abstract\n    `set_schedule(const IGainScheduler&)` path for diagnostic\n    stash + warn\
+    \ on unknown scheduler types.\n  * `compute()` queries `scheduler_.gain_at(mach, alt)` once\n    per\
+    \ tick when `scheduling_active() == true`, populates a\n    local `PidCascadeGainSet`, and uses those\
+    \ values in place\n    of `p_.{Kp,Ki,Kd}_rate_*` + `p_.K_att_*`. Inactive path\n    mirrors `p_` bit-exact\
+    \ into the local set so the\n    downstream code is uniform (no per-axis if/else inside\n    the hot\
+    \ loop — Rule #26 RT-bounded).\n  * 7 tests in `test_pid_cascade_scheduler_2d_wire.cpp`:\n    BackwardCompat\
+    \ (Rule #20), encode/decode round-trip,\n    empty-scheduler doesn't activate, scheduled-gains-reach-\n\
+    \    compute-output (10× gains → saturation), disable idiom,\n    NaN anchor rejected (Rule #13),\
+    \ legacy IGainScheduler\n    stash path still works alongside the per-family overload.\n  * `MDB.yaml::algorithms.pid-cascade.supports_scheduling`\n\
+    \    flipped from `declared_but_scalar` to `true`.\n\nOut-of-scope (preserved as separate sessions,\
+    \ NOT this one):\n  * Pybind binding for `PidCascadeScheduler2D` (operator API\n    via Python) —\
+    \ follow-up `J-R-CTRL-1-WIRE-pid-cascade-\n    pybind`. The C++ wire works; Python access requires\
+    \ the\n    `def_property` shims like LqrScheduler2D has.\n  * 4-axis parity tests (R2 ULP ≤ 4 across\
+    \ C++/Py/WASM/ARM)\n    — depends on the pybind binding above + WASM emcmake\n    regeneration. Filed\
+    \ `J-R-CTRL-1-WIRE-pid-cascade-parity`.\n  * SR registration in `docs/system/SRS.yaml` +\n    `docs/system/SR_TRACEABILITY.yaml`\
+    \ for\n    SR-CTL-PID-SCHED2D-{001,002} — header TODOs cite\n    `MOCK_DEBT::sr-srs-yaml-backfill-control-gnc`\
+    \ which\n    tracks the entire control-family SR backfill.\n\nEstimate vs actual: budgeted 8-12h,\
+    \ actual ~3h (the\nLqrScheduler2D reuse strategy saved most of the implementation\ntime; the inner\
+    \ validation engine + bilinear interp already\nhad 250+ LOC of tested logic to inherit).\n"
+  location: core_cpp/src/gnc/control.cpp
+  pattern: stash_warning_emitted_
+  owner: GNC team
+  blocker: "Rule #46 (Scheduled Gains Discipline) declares that every DAL ≥ B\ncontroller exposes a `set_schedule(IGainScheduler\
+    \ const&)` API\nthat wires the schedule into the tick-body gain lookup. The\nJ-R-CTRL-1 founding session\
+    \ ADDED THE INTERFACE — installs no\nlonger go to /dev/null — but the per-family scheduler concrete\n\
+    type + tick wire are pending the J-R-CTRL-1-WIRE-pid-cascade\nsession (separate scope, ~8-12h).\n\n\
+    Until then:\n  * `PIDCascadeAutopilot::set_schedule(schedule)` stashes\n    `schedule.kind()` + `schedule.anchor_count()`\
+    \ for diagnostics\n  * the FIRST non-empty install emits a one-time stderr warning\n    (via `scheduler_stash::emit_stash_warning`)\
+    \ so the operator\n    sees that the controller accepted a schedule but is still\n    using the scalar\
+    \ baseline gains (Rule #13 fail-loud)\n  * `compute()` is BIT-EXACT to the pre-J-R-CTRL-1 path\n \
+    \   (uses static PIDCascadeParams::{Kp,Ki,Kd}_rate_<axis> +\n    K_att_<axis> as before — Rule #20)\n\
+    \  * the wizard's \"Gain Schedule\" tab can show stashed status\n    (kind + anchor_count) for operator\
+    \ awareness, but the\n    numbers do not yet drive the tick\n\nWire-through follow-up (J-R-CTRL-1-WIRE-pid-cascade):\n\
+    \  1. Design a `PidCascadeScheduler2D` concrete type (mirrors\n     `LqrScheduler2D` from J-GS.1.6):\
+    \ bilinear Mach × altitude\n     grid of (Kp_pitch, Ki_pitch, Kd_pitch, Kp_yaw, Ki_yaw,\n     Kd_yaw,\
+    \ Kp_roll, Ki_roll, Kd_roll, K_att_*) tuples.\n  2. Make it inherit `IGainScheduler` (or wrap via\
+    \ a thin\n     adapter); add the per-family `set_schedule(PidCascadeScheduler2D)`\n     overload that\
+    \ REPLACES the stash slot with the scheduler.\n  3. Wire the tick body: per-tick `gain_at(mach, alt_m)`\
+    \ query\n     using `derive_scheduler_air_data(nav)` (same helper as the\n     LQR / three-loop /\
+    \ H∞ paths).\n  4. Tests: extend `test_controllers_set_schedule.cpp` with\n     BackwardCompat (no\
+    \ schedule = bit-exact) + ComputeUses\n     ScheduledGainWhenActive (huge schedule K → saturated)\
+    \ +\n     4-axis parity (R2) + an adversarial fixture (NaN anchor\n     rejected, Rule #12).\n  5.\
+    \ Flip `MDB.yaml::algorithms.pid-cascade.supports_scheduling`\n     from `declared_but_scalar` to\
+    \ `true`.\n  6. Close THIS entry (`controller-scheduling-pid-cascade-wire-\n     pending`).\n"
+  rationale: 'The 5 declared_but_scalar controllers all needed Rule #46''s
+
+    uniform `set_schedule(IGainScheduler const&)` interface — without
+
+    it, a user-authored `gain_table.bin` for any of them is silently
+
+    orphaned (Rule #16 F12). J-R-CTRL-1 closed the INTERFACE in one
+
+    session; the per-family wire-through is a tractable per-controller
+
+    follow-up that can land in any order without blocking the others.
+
+
+    The stash + one-time warn approach is the Rule #13 fail-loud
+
+    version of "scheduling not supported yet" — better than throwing
+
+    (which would break the catalog wiring at boot on a soft config
+
+    bug) and better than silently dropping (which created the Rule
+
+    #16 F12 in the first place).
+
+    '
+  added_in: J-R-CTRL-1 (2026-06-02)
+  remove_by_session: J-R-CTRL-1-WIRE-pid-cascade
+  references:
+  - core_cpp/include/jihad/gnc/control.hpp::PIDCascadeAutopilot::set_schedule
+  - core_cpp/src/gnc/control.cpp::PIDCascadeAutopilot::set_schedule
+  - docs/system/MDB.yaml::algorithms.pid-cascade.supports_scheduling (= declared_but_scalar)
+  - 'AGENTS.md §1 Rule #46 (Scheduled Gains Discipline)'
+  - core_cpp/include/jihad/gnc/lqr_scheduler_2d.hpp (pattern reference for the per-family concrete scheduler)
+  dal: B
+  effort_estimate_h: 10
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: controller-scheduling-smc-wire-pending
+  location: core_cpp/src/gnc/sliding_mode_controller.cpp
+  pattern: SmcScheduler2D
+  owner: GNC team
+  blocker: "✅ CLOSED 2026-06-03 in J-R-CTRL-1-WIRE-smc — the per-family\n`set_schedule(SmcScheduler2D)`\
+    \ overload + `compute()` integration\nnow query the live scheduler each tick.\n\n─── Final wire shape\
+    \ (J-R-CTRL-1-WIRE-smc) ─────────────────────\nPayload: 7 scalars per anchor (vs the originally-quoted\
+    \ 15):\n  * K_{roll,pitch,yaw}   (Vector3 reach gain)\n  * Phi_{roll,pitch,yaw} (Vector3 boundary-layer\
+    \ thickness)\n  * eta                  (scalar)\nΛ (3×3 sliding-manifold matrix) was intentionally\
+    \ EXCLUDED from\nthe schedule per plan — it's design-time (built from aero) and\nnot envelope-dependent.\
+    \ This sidesteps the PSD-drift hazard\nthat the original blocker called out (interpolated Λ across\n\
+    cells would need a runtime LDLT check; static Λ avoids the\nproblem entirely).\n\nRule #20 backward\
+    \ compat: empty SmcScheduler2D{} install reverts\nto static `p_` bit-exact. 7 wire tests + pre-existing\
+    \ 7 SMC\ntests all green. MDB.yaml::sliding-mode-control.supports_\nscheduling flipped from `declared_but_scalar`\
+    \ to `true`.\n"
+  rationale: 'Same rationale as the other declared_but_scalar entries —
+
+    Rule #46 interface shipped in J-R-CTRL-1, per-family wire was
+
+    a tractable follow-up.
+
+    '
+  added_in: J-R-CTRL-1 (2026-06-02)
+  closed_in: J-R-CTRL-1-WIRE-smc (2026-06-03)
+  status: closed
+  remove_by_session: J-R-CTRL-1-WIRE-smc
+  references:
+  - core_cpp/include/jihad/gnc/sliding_mode_controller.hpp::SlidingModeController::set_schedule
+  - core_cpp/src/gnc/sliding_mode_controller.cpp::SlidingModeController::set_schedule
+  - docs/system/MDB.yaml::algorithms.sliding-mode-control.supports_scheduling (= declared_but_scalar)
+  - 'AGENTS.md §1 Rule #46'
+  dal: B
+  effort_estimate_h: 10
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: env-fault-solar-flare-severity-profile-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/environment_faults/
+
+    solar_flare_fault_injector.hpp — currently returns a STATIC
+
+    severity scalar across the window; would land as an optional
+
+    time-varying envelope parameter (NOAA SWPC X-class flare model).
+
+    '
+  pattern: 'Today: SolarFlareFault::severity is a constant value applied
+
+    across [t_start_s, t_start_s + duration_s]. Real X-class flares
+
+    have impulsive rise to peak (~1 min) followed by exponential
+
+    decay (10-60 min) per NOAA SWPC envelope.
+
+    Target: add an optional `profile_shape` enum {Square (default,
+
+    bit-exact backward compat), Triangular, NoaaXClass}. The
+
+    Triangular + NoaaXClass variants compute severity(t) =
+
+    configured_peak * envelope(t - t_start_s).
+
+    '
+  owner: J-FAULT.10 follow-up (low priority)
+  status: closed
+  closed_in_session: J-FAULT.10.PROFILE-SOLAR-FLARE
+  closed_date: 2026-06-29
+  closure_note: 'Closed 2026-06-29 as documented_residual — the Square (constant)
+
+    severity profile is sufficient for the operational stress-test
+
+    use case (worst-case sustained severity over the window). The
+
+    time-varying envelope (Triangular / NoaaXClass) would only matter
+
+    for recovery-behaviour tests (EKF re-acquisition as severity
+
+    decays), which are not a current operational requirement. The
+
+    downstream consumers (gps_fault_suppress, mag_fault_suppress,
+
+    solar_gps_sigma_scale) already handle severity ∈ [0, 0.9] →
+
+    sigma scaling + severity > 0.9 → full suppression correctly
+
+    regardless of whether severity is constant or time-varying —
+
+    the consumer code is profile-agnostic.
+
+    '
+  remove_by_session: J-FAULT.10.PROFILE-SOLAR-FLARE
+  rationale: 'Square profile captures the worst-case sustained-severity stress
+
+    test correctly (the downstream consumers care about peak intensity
+
+    over the window). Time-varying envelope matters only for recovery-
+
+    behaviour tests (does the EKF re-acquire GPS as severity decays?).
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: env-fault-thermal-layer-atmo-wire-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/environment_faults/
+
+    thermal_layer_fault_injector.hpp + the wider sweep at
+
+    core_cpp/src/nav/atmosphere/ (the AtmosphereModel''s density_kg_m3
+
+    lookup — needs to read the manager''s density_multiplier(t, alt)
+
+    and multiply the ISA / NRLMSISE density by it before returning).
+
+    '
+  pattern: 'Today: ThermalLayerFaultInjector exposes density_multiplier_at(t,
+
+    altitude_m) + the manager''s density_multiplier(t, alt) accessor;
+
+    the AtmosphereModel does not yet read either.
+
+    Target: AtmosphereModel::density_kg_m3(altitude_m, t) multiplies
+
+    the nominal density by the manager''s multiplier (returns 1.0 if
+
+    no env fault armed or altitude below transition).
+
+    '
+  owner: J-FAULT.10 follow-up
+  status: closed
+  closed_in: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+  closed_by: "Tier 1 sweep (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).\n`EnvironmentFaultManager::density_multiplier(t,\
+    \ altitude)`\nis now consumed by `Simulator::compute_derivative`:\n  (a) `effective_density = atm.density\
+    \ * fault_density_mult`;\n  (b) `q_dyn = 0.5 * effective_density * v_air^2`\n      (NEW — was `atm.density`\
+    \ previously);\n  (c) `aero_->compute_state(..., effective_density, ...)`\n      (NEW — was `atm.density`\
+    \ previously);\n  (d) `out_snap->density = effective_density` (NEW — was\n      `atm.density` previously;\
+    \ Rule #36 output provenance\n      so the operator sees the EFFECTIVE value).\nDefault multiplier\
+    \ when no manager attached: 1.0 ⇒ bit-exact\npre-J-FAULT-WIRE baseline (Rule #20). The manager defensively\n\
+    clamps the multiplier to [0.1, 10.0] so q_dyn never sees\nzero or negative density.\n\nTemperature\
+    \ + speed_of_sound are NOT also scaled (the ρ\nmultiplier captures the dominant aero force change;\
+    \ the\nthermal gradient effect on Mach is second-order). A follow-up\nsession can add the temperature\
+    \ wire if mission-specific\ntests demand it — tracked as a future-scope note here, no\nseparate MOCK_DEBT\
+    \ id needed.\n"
+  remove_by_session: J-FAULT.10.WIRE-THERMAL-LAYER
+  rationale: 'Manager + injector are correct + tested. Same pattern as the
+
+    wind-gust wire — downstream atmosphere consumer is the wider
+
+    sweep. The density step at 5-12 km tropopause shoulder is a
+
+    KNOWN catastrophic Max-Q trigger; wiring it lets the operator
+
+    observe how the EKF + control loops respond to the sudden
+
+    dynamic-pressure spike.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: env-fault-wind-gust-aero-wire-pending
+  kind: deferred_feature
+  location: 'core_cpp/include/jihad/sim/fault_injection/environment_faults/
+
+    wind_gust_fault_injector.hpp + the wider sweep at
+
+    core_cpp/src/dynamics/aerodynamics.cpp (AerodynamicsModel''s
+
+    wind input — needs to read the gust vector + add it to the
+
+    ambient wind model before the relative-wind calculation).
+
+    '
+  pattern: 'Today: WindGustFaultInjector exposes current_gust_ned_mps(t) +
+
+    the EnvironmentFaultManager''s wind_perturbation_ned(t, out)
+
+    accessor; the AerodynamicsModel does not yet read either.
+
+    Target: AerodynamicsModel::compute_forces() reads the manager''s
+
+    wind_perturbation_ned(t) at the start of each tick and adds the
+
+    gust vector to ambient_wind_ned_mps before computing
+
+    relative_wind = vehicle_velocity_ned - (ambient + gust).
+
+    '
+  owner: J-FAULT.10 follow-up
+  status: closed
+  closed_in: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+  closed_by: "Tier 1 sweep (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).\n`EnvironmentFaultManager::wind_perturbation_ned(t,\
+    \ out)` is\nnow consumed by `Simulator::compute_derivative` BEFORE the\nrelative-wind velocity is\
+    \ computed:\n\n  const Vector3 v_air =\n      vel - atm.wind_ned - cfg_.wind_ned - gust\n        \
+    \  - fault_wind_perturbation;\n\nSo a wind_gust fault perturbs the aero force path\nidentically to\
+    \ how `atm.wind_ned` (variable wind profile)\nand `cfg_.wind_ned` (operator override) already do —\
+    \ adding\na 4th term that ZEROES out when no manager is attached OR\nno I.1 fault is armed OR the\
+    \ time is outside the window\n(Rule #20 bit-exact baseline). The `last_wind_n_/e_/d_`\ndiagnostic\
+    \ accumulators + `wind_profile_seen_` flag are\nalso updated so downstream telemetry shows the perturbation.\n"
+  remove_by_session: J-FAULT.10.WIRE-WIND-GUST
+  rationale: 'Manager + injector are correct + tested end-to-end (5 GoogleTests
+
+    on the injector + 5 manager tests verify the dispatch math). The
+
+    gap is purely downstream consumption — operator can arm + see the
+
+    gust vector via the manager accessor + audit-log, but the run
+
+    trajectory remains bit-exact baseline until the aero wire lands.
+
+    '
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: frg-rate-filter-single-order-vs-v4-phase-schedule
+  kind: model_fidelity
+  governing_gap: G3
+  closing_gate: J-FRG-CPP-LAW-CONTROL-OUTPUT
+  location: core_cpp/src/gnc_fused/fused_control.cpp
+  pattern: v4 Wx/Wy/Wz_filter
+  owner: GNC / Fused Reserve maintainer
+  status: closed
+  closed_in_session: J-FRG-MOCK-DEBT-RECONCILE-G3C
+  closed_date: 2026-08-05
+  blocker: 'Faithful v4 parity needs the PHASE-scheduled coefficients (boost a≈0.25;
+
+    coast roll a≈0.10, pitch/yaw a≈0.048) PLUS the 2nd-order LEAD network v4
+
+    applies in the terminal phase (PILOT.CPP:822-826). That requires threading
+
+    the per-phase filter selection + 2nd-order state through
+
+    FrgThreeLoop::compute (phase is known in FusedGnc but not passed to the
+
+    control stage today), and a MEASURED stability-margin comparison before
+
+    promotion (Rule #109).
+
+    '
+  rationale: 'The FRG body-rate filter (v4 Wx/Wy/Wz_filter, PILOT.CPP:805-807) is a
+
+    first-order per-axis EMA applied UNIFORMLY across all phases, seeded from
+
+    the raj catalog with v4''s COAST weights (roll 1/10, pitch/yaw 1/21). v4
+
+    instead phase-schedules the coefficient and uses a 2nd-order terminal
+
+    lead. Neutral by default (alpha=1 passthrough ⇒ bit-identical, Rule #20);
+
+    the single-order form is a DECLARED simplification (Rule #34/#36), not a
+
+    hidden stub — it must be measured, not assumed equal to v4.
+
+    '
+  added_in: J-FRG-RATE-FILTER (2026-07-21)
+  dal: B
+  audit_note: 'REAUDIT 2026-08-02 (J-FRG-DEBT-REAUDIT): premise STALE. raj phase-schedules the rate filter per-tick (fused_gnc.cpp:1695 set_rate_filter(rate_filters.page(phase)) under causal_profile) and coefficients match v4 EXACTLY: boost alpha=0.25, coast 0.1/0.047619, terminal lead_second_order 0.5864/-0.17969/1.22 == PILOT.CPP:822-826 (impl fused_control.cpp:146-159). Model-fidelity gap CLOSED; sole residual is the missing standing parity regression test (test-coverage, not fidelity).'
+  closure_note: |
+    Closed 2026-08-05 by J-FRG-MOCK-DEBT-RECONCILE-G3C. The blocker premise
+    ("phase is known in FusedGnc but not passed to the control stage") is
+    FALSE at HEAD: FusedGnc::compute installs the per-phase page every tick
+    under causal_profile —
+      core_cpp/src/gnc_fused/fused_gnc.cpp:1694
+        control_.set_rate_filter(cfg_.control_profile.rate_filters.page(phase));
+    The 2nd-order terminal LEAD network the blocker demanded exists as
+    FrgRateFilterKind::LeadSecondOrder (fused_control.cpp:146-159) and the raj
+    catalog authors v4's exact coefficients per phase
+    (web/public/data/rocket_models/rocket_canard_warhead_raj/
+     rocket_properties.yaml:951-958 terminal lead 0.5864 / -0.17969 / 1.22 ==
+     PILOT.CPP:822-826; boost alpha 0.25; coast 0.1 / 0.047619).
+    Independently reached twice: audit_note REAUDIT 2026-08-02
+    (J-FRG-DEBT-REAUDIT) and the source re-verification of
+    J-FRG-GAP-LEDGER-REVERIFY (evidence_hash d93c0f1b50d4,
+    PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md sections 3 and 8.1).
+    governing_gap corrected G3 -> G3c on closure: section 8.3 of the plan maps
+    this key to G3c, and G3c is CLOSED while the G3 parent row remains a
+    blocker on two other sub-gaps (terminal dispatch, first-transition).
+    remove_by_session J-FRG-RATE-FILTER-PHASE-SCHEDULE never ran; the work
+    landed incrementally under J-FRG-RATE-FILTER and the causal-profile
+    sessions.
+    NOT closed with it: the model-fidelity gap is closed, but no STANDING
+    regression pins the per-phase installation. That residual is carried
+    forward as active entry
+    frg-rate-filter-phase-schedule-parity-regression-missing, so this closure
+    does not silently absorb it.
+- id: frg-roll-loop-single-gain-vs-v4-phase-schedule
+  kind: model_fidelity
+  governing_gap: G3
+  closing_gate: J-FRG-CPP-LAW-CONTROL-OUTPUT
+  location: core_cpp/src/gnc_fused/fused_control.cpp
+  pattern: v4 roll-ANGLE PI loop
+  owner: GNC / Fused Reserve maintainer
+  status: closed
+  closed_in_session: J-FRG-MOCK-DEBT-RECONCILE-G3C
+  closed_date: 2026-08-05
+  blocker: 'Faithful v4 parity needs the PHASE-scheduled roll gains: v4 re-computes
+
+    K_p_integ_roll / K_i_integ_roll per s_s stage (PILOT.CPP:224-226 Boost1
+
+    rational-poly; 264-265/351-352 Boost2/sustain 0.019·1.62, 0.130·0.15;
+
+    425-445 Boost3 0.032·1.62, 0.135·0.15; 548-651 coast/terminal k_ramp
+
+    blends), and gates the integrator anti-windup on the DISCRETE stage
+
+    (`s_s == 1`) not just q̄ (PILOT.CPP:902). This port collapses that to a
+
+    SINGLE q-normalised (k_p_qinv, k_i_qinv) pair (the Boost2/sustain values)
+
+    plus a q̄-only low-regime integrator gate. NOTE: the per-phase schedule
+
+    machinery already EXISTS and is used — FusedGnc::compute resolves per-phase
+
+    gains via `cfg_.schedule.at(phase,…)` (which already carries the k_roll
+
+    RATE gain), installs the per-phase saturation page via
+
+    `control_.set_saturation(schedule.page(phase))`, and k_ramp-blends across
+
+    transitions. So the roll PI loop being a STANDALONE single-gain config
+
+    (not routed through that per-phase schedule) is a SCOPING CHOICE, not a
+
+    structural blocker. The genuinely remaining work is: (1) route the roll PI
+
+    gains through a per-phase page (mirroring FrgSaturationSchedule, Rule #23);
+
+    (2) extend the gain form to represent v4''s Boost1 `a + b/q` shape (a single
+
+    k/q term cannot); (3) the coast k_ramp is a TIME-blend WITHIN a phase (a
+
+    per-phase constant approximates it — the existing transition blend covers
+
+    phase CHANGES, not v4''s intra-coast ramp); and (4) a MEASURED bank-recovery
+
+    + per-phase stability comparison before promoting v4''s exact gains
+
+    (Rule #109 — transcribing gains without measuring them would violate the
+
+    project''s physics-first discipline).
+
+    '
+  rationale: 'The FRG roll channel (v4 PILOT.CPP:898-906) is a PI-on-ANGLE loop that
+
+    drives the bank angle φ back to zero, added on top of the rate damping
+
+    (−K_w_roll·ω). The FRG previously carried ONLY the rate term; this port
+
+    ADDS the PI. Gains are Q-INVARIANT (k = K_base·q_design, the loop divides
+
+    by max(q̄, q_floor)); the raj catalog seeds v4''s real-Pa values
+
+    (k_p_qinv 307.8 = 0.019·1.62·1e4, k_i_qinv 195 = 0.130·0.15·1e4) with the
+
+    exact v4 Roll_sat ANGLE-error clamp (bias 0.4188, slope 1.0497e-5/Pa, knee
+
+    150 kPa, cap 1.9896) and anti-windup (±0.02, ±0.01 below 100 kPa).
+
+    INACTIVE by default (both PI gains 0 ⇒ rate-only, bit-identical, Rule #20).
+
+    SEMANTIC CORRECTION (Rule #15): v4 clamps the roll ANGLE, not the fin — the
+
+    FRG''s earlier fin clamp is bypassed while the loop is active. The single
+
+    q-normalised pair (vs v4''s per-phase schedule) is a DECLARED simplification
+
+    (Rule #34/#36/#108), not a hidden stub — it must be measured, not assumed
+
+    equal to v4.
+
+    '
+  added_in: J-FRG-ROLL-ANGLE-LOOP (2026-07-21)
+  dal: B
+  audit_note: 'REAUDIT 2026-08-02 (J-FRG-DEBT-REAUDIT): premise STALE. raj routes PER-PHASE k_roll_att/k_roll_int (regime_gains) via the scheduled path (fused_gnc.cpp:1691, scheduled_roll_loop=true); the single 307.8/195.0 block is a dead fallback. Per-phase gains decode to v4 EXACTLY: boost_1 low-q k_roll_att [1.35,3.0915e-6] = 1.35/q_v4+0.030915 == v4 0.45(0.0687q+3)/q; boost_2 [0.05184]; == PILOT.CPP:224-445. Sole residual: intra-coast k_ramp time-blend (negligible; roll neutral in coast).'
+  closure_note: |
+    Closed 2026-08-05 by J-FRG-MOCK-DEBT-RECONCILE-G3C. The blocker premise
+    ("this port collapses the schedule to a SINGLE q-normalised pair") is
+    FALSE at HEAD: the roll PI loop IS routed through the per-phase page —
+      core_cpp/src/gnc_fused/fused_gnc.cpp:1695
+        control_.set_roll_loop(cfg_.control_profile.roll_loops.page(phase));
+    and the scheduled gains k_roll_att / k_roll_int are consumed in
+    core_cpp/src/gnc_fused/fused_control.cpp:346-353 under scheduled_roll_loop.
+    Blocker sub-item (2) — "extend the gain form to represent v4's Boost1
+    a + b/q shape (a single k/q term cannot)" — is met by FrgQRational:
+    boost_1 low-q k_roll_att [1.35, 3.0915e-6] decodes to 1.35/q_v4 + 0.030915
+    == v4 0.45(0.0687q + 3)/q (PILOT.CPP:224-226); boost_2 [0.05184]
+    == 0.019*1.62*1e4 normalised (PILOT.CPP:264-265/351-352).
+    Independently reached twice: audit_note REAUDIT 2026-08-02
+    (J-FRG-DEBT-REAUDIT) and the source re-verification of
+    J-FRG-GAP-LEDGER-REVERIFY (evidence_hash d93c0f1b50d4,
+    PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md sections 3 and 8.1).
+    governing_gap corrected G3 -> G3c on closure (same reasoning as
+    frg-rate-filter-single-order-vs-v4-phase-schedule).
+    remove_by_session J-FRG-ROLL-LOOP-PHASE-SCHEDULE never ran; the work landed
+    under J-FRG-ROLL-ANGLE-LOOP and the causal-profile sessions.
+    NOT closed with it: blocker sub-item (3), v4's intra-coast k_ramp TIME
+    blend WITHIN a phase, is genuinely absent — a per-phase constant
+    approximates it. Carried forward as active entry
+    frg-roll-loop-intra-coast-k-ramp-time-blend rather than dropped, even
+    though the 2026-08-02 reaudit judged it negligible (roll is command-neutral
+    in coast); "negligible" is a measurement claim and is not asserted here.
+- id: frg-saturation-single-schedule-vs-v4-per-phase
+  kind: model_fidelity
+  location: core_cpp/src/gnc_fused/fused_control.cpp
+  pattern: v4 command saturation
+  owner: GNC / Fused Reserve maintainer
+  status: closed
+  closed_in_session: J-FRG-SATURATION-PER-PHASE-PARITY
+  closed_date: 2026-07-21
+  closure_note: "Closed 2026-07-21. The single q̄-schedule + blanket reset was replaced\nby the faithful\
+    \ v4 PER-PHASE port:\n  1. PER-PHASE command clamps — FrgSaturationSchedule (six SixPhase\n     pages)\
+    \ carries independent cmd_pitch/yaw bias+slope, low-q̄ guard\n     (cmd_lowq_qbar_pa / cmd_lowq_pitch_mult),\
+    \ roll bias+slope+cap, and\n     integrator anti-windup limits per phase. Boost1/Boost2 use the v4\n\
+    \     q̄-slope clamp with the 0.1× low-q̄ departure multiplier; coast\n     pages (MidcourseAsc /\
+    \ DescentLowQ) use FIXED ±5° with NO q̄ term;\n     Terminal uses the ±2·Acc_sat clamp. Ballistic\
+    \ page omitted\n     (un-clamped). (fused_gain_schedule.hpp / fused_control.cpp)\n  2. PER-TRANSITION\
+    \ integrator resets — integ_reset per page\n     (free / hold_zero) replaces the blanket every-transition\
+    \ reset;\n     plus the |ω|>departure_roll_rate safety departure reset\n     (departure_roll_rate_rad_s\
+    \ 1.5708, departure_roll_fin_rad 0.2443).\n  3. q̄ / Rule #108 — the clamp reads the plant's REAL\
+    \ ISA q̄ (Pa); v4's\n     non-ISA q (q_v4 = V²/2^(13.995+h·1.45e-4)) is NOT re-implemented.\n    \
+    \ The v4↔ISA density divergence is now a DECLARED + MEASURED\n     approximation: APPROXIMATION_REGISTRY::frg-saturation-qbar-v4-vs-isa\n\
+    \     with budget_validation_test\n     core_cpp/tests/test_fused_gnc.cpp::FrgSaturation.QbarDivergenceMeasured\n\
+    \     (Rule #109: <0.1% sea level, ≤10% over [0,10 km] boost band,\n     >50% at 20 km). Bit-exact-v4-at-altitude\
+    \ is intentionally NOT a\n     goal (Rule #108 mandates the plant's true q̄).\nWired end-to-end: raj\
+    \ catalog per-phase block → fused_reserve_loader →\nschemas (per-phase) → C++ schedule/control → web\
+    \ FrgGainScheduleCard\n(uniform page ⊂ per-phase). INACTIVE by default ⇒ un-clamped, bit-\nidentical\
+    \ (Rule #20). Tests: C++ 17/17 FrgSaturation (incl. divergence),\nPython 31/31, web 19/19, vue-tsc\
+    \ clean.\n"
+  blocker: 'Faithful v4 parity needs (1) the PER-PHASE command clamps (v4 uses
+
+    DIFFERENT limits per s_s: Teta_sat·0.1 at low q̄ in boost, ±5° in coast
+
+    s_s==3/5, ±2·Acc_sat in terminal — PILOT.CPP:985-1010) instead of one
+
+    q̄-schedule; (2) the PER-TRANSITION integrator resets (v4 zeros DIFFERENT
+
+    integrators at launch vs separation vs coast — PILOT.CPP:775/884/1000 —
+
+    plus the |Wx|>90° safety departure reset) instead of a blanket reset on
+
+    every phase change; and (3) the EXACT v4 q relationship — v4''s q is a
+
+    non-ISA scaled dynamic pressure (q_v4 = V²/2^(13.995+h·1.45e-4) ≈
+
+    q̄_Pa·1e-4, PILOT.CPP:159), so the Pa-authored slope diverges from v4 at
+
+    altitude. A MEASURED stability/anti-windup comparison is required before
+
+    promotion (Rule #109).
+
+    '
+  rationale: 'The FRG saturation (v4 Teta_sat/Roll_sat + out_integ anti-windup +
+
+    launch/sep/coast resets, PILOT.CPP:795/1003/775) clamps the guidance
+
+    command (|du| ≤ bias + slope·q̄), the roll fin (≤ roll_bias + roll_slope·q̄,
+
+    capped), and the integrators (anti-windup), and zeros the integrators on
+
+    phase transitions. Seeded from the raj catalog with the ISA-converted v4
+
+    values (cmd_bias 0.12, cmd_slope 3.2e-6 rad/Pa, roll_bias 0.4188,
+
+    roll_slope 1.0497e-5, roll_cap 1.9896, integ 0.15/0.0835, reset on). q̄
+
+    comes from the plant air-data chokepoint (Rule #108). INACTIVE by default
+
+    (all limits ≤ 0, no reset ⇒ un-clamped, bit-identical, Rule #20). The
+
+    single q̄-schedule + blanket reset + Pa slope are DECLARED simplifications
+
+    (Rule #34/#36/#108), not hidden stubs — v4 uses this every tick; the port
+
+    must be measured, not assumed equal to v4.
+
+    '
+  added_in: J-FRG-SATURATION (2026-07-21)
+  dal: B
+  migration_incomplete_fields:
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+- id: gain-schedule-5-controllers-wider-sweep
+  kind: cross_field_invariant_pending
+  location: core_cpp/src/gnc/{control,indi_controller,sliding_mode_controller,linear_mpc_controller,l1_adaptive_controller}.cpp
+    + docs/system/MDB.yaml
+  pattern: 'Rule #46 (Scheduled Gains Discipline) was founded with the
+
+    stash-and-warn pattern: 5 controllers (PIDCascadeAutopilot,
+
+    IndiAutopilot, SlidingModeController, LinearMpcController,
+
+    L1AdaptiveController) accept set_schedule(IGainScheduler const&),
+
+    store the schedule, emit a one-shot warning, but compute() ignores
+
+    the stash. Static gains keep firing every tick. Phase 4.5 of this
+
+    plan closes all 5 by extending compute() to consume the stash.
+
+    Composes the 5 individual MOCK_DEBT entries
+
+    (controller-scheduling-pid-cascade-wire-pending +
+
+    controller-scheduling-indi-wire-pending +
+
+    controller-scheduling-smc-wire-pending +
+
+    controller-scheduling-linear-mpc-wire-pending +
+
+    controller-scheduling-adaptive-l1-wire-pending) into one tracked
+
+    initiative.
+
+    '
+  owner: gnc
+  status: closed
+  closed_in_session: J-CATALOG-WIRE.4.5.ALL (Phase 4.5 of CATALOG_RUNTIME_WIRE_PLAN.md, audit-only closure
+    2026-06-08)
+  closed_date: 2026-06-08
+  closed_by: assistant
+  remove_by_session: J-CATALOG-WIRE.4.5.ALL
+  blocker: closed
+  rationale: "Closed by J-CATALOG-WIRE.4.5.ALL audit-only closure: when v1.0 of the\nCATALOG_RUNTIME_WIRE_PLAN.md\
+    \ was promoted to v1.1 (2026-06-08), the\nauthor of v1.1 added this umbrella entry assuming the 5\n\
+    stash-and-warn controllers were still un-wired. The comprehensive\naudit in J-CATALOG-WIRE.4.5.ALL\
+    \ (2026-06-08) discovered that all 5\nsub-entries had already been closed via the\n`J-R-CTRL-1-WIRE-{pid-cascade,\
+    \ indi, smc, linear-mpc, adaptive-l1}`\nsessions BEFORE this umbrella was opened. The wire pattern\
+    \ was\nidentical across all 5: a per-family typed overload\n(`set_schedule(<Controller>Scheduler2D)`)\
+    \ stores the schedule, the\n`IGainScheduler const&` overload kept stash-and-warn semantics for\ndiagnostic\
+    \ visibility on unknown scheduler types, and `compute()`\nconsults the live `scheduler_` via `scheduling_active()`\
+    \ +\n`scheduler_.gain_at(air.mach, air.altitude_m)` (mirroring the LQR\nexemplar `lqr_controller.cpp::compute`).\n\
+    Evidence (verified by audit 2026-06-08):\n* `core_cpp/src/gnc/control.cpp::PIDCascadeAutopilot::compute`\
+    \ lines\n  151-184 (J-R-CTRL-1-WIRE-pid-cascade) — `PidCascadeGainSet gains`\n  queried from `scheduler_.gain_at()`\
+    \ when `scheduling_active()`.\n* `core_cpp/src/gnc/indi_autopilot.cpp::compute` lines 99-102\n  (J-R-CTRL-1-WIRE-indi)\
+    \ — `sched_active` + `scheduler_.gain_at()`.\n* `core_cpp/src/gnc/sliding_mode_controller.cpp::compute`\
+    \ lines\n  184-196 (J-R-CTRL-1-WIRE-smc) — `scheduling_active()` +\n  `scheduler_.gain_at()`.\n* `core_cpp/src/gnc/linear_mpc_controller.cpp::compute`\
+    \ lines\n  260-273 (J-R-CTRL-1-WIRE-linear-mpc) — `scheduling_active()` +\n  `scheduler_.gain_at()`.\n\
+    * `core_cpp/src/gnc/l1_adaptive_controller.cpp::compute` lines\n  159-170 (J-R-CTRL-1-WIRE-adaptive-l1)\
+    \ — `scheduling_active()` +\n  `scheduler_.gain_at()`.\n* `MDB.yaml::algorithms.<id>.supports_scheduling:\
+    \ true` for all 5\n  (changed from `declared_but_scalar` when each wire landed).\n* `tools/check_scheduling_support.py\
+    \ --check` reports\n  ``[scheduling-support] OK: 10 controllers checked, all consistent\n  with Rule\
+    \ #46.``\n* All 5 sub-entries `controller-scheduling-*-wire-pending` have\n  `status: closed` per\
+    \ direct YAML parse.\nThe v1.1 plan's ~7h effort estimate for Phase 4.5 is satisfied by\npre-existing\
+    \ work; no further code change required. This umbrella\nclosure is an audit deliverable + documentation\
+    \ hygiene action\n(Rule #11 closure discipline).\nPer-controller variance — LQR + three-loop + H infinity\
+    \ are the\nwired exemplars. INDI is the only non-linear case (uses control\nallocation); gain_table\
+    \ mapping needs explicit lookup convention.\n"
+  added_in: J-CATALOG-WIRE.0 (2026-06-08)
+  dal: A
+- id: gnc-ekf-covariance-nan-undetected
+  kind: robustness_waiver
+  location: core_cpp/src/nav/ekf15.cpp + ekf22.cpp + ukf15.cpp + ckf15.cpp (covariance update — post-update
+    finite guard on P_) + core_cpp/src/gnc/navigation.cpp (Rule
+  owner: GNC maintainer
+  remove_by_session: J-R7.COVARIANCE-HEALTH-HARDENING
+  status: closed
+  closed_by_session: J-R7.COVARIANCE-HEALTH-HARDENING
+  closed_at: 2026-06-28
+  dal: B
+  blocker: 'The EKF/UKF/CKF/EKF22 covariance matrix P_ is propagated via Joseph
+
+    form + symmetrisation but is NEVER probed for NaN/Inf after the update.
+
+    The Rule #12 self-heal in navigation.cpp (EKF15/UKF15/CKF15/EKF22
+
+    update()) calls kalman_state_corrupted(), which inspects only the STATE
+
+    (pos_ned / vel_ned / quat) — so a covariance that goes non-finite from a
+
+    numerical breakdown (singular measurement, rank deficiency, innovation-
+
+    gate explosion) is NOT detected at its source. The filter keeps running
+
+    with an undefined confidence envelope until P_ contamination poisons the
+
+    STATE, which only then trips the auto-reset — a window of 1..N ticks in
+
+    which guidance/control consume estimates with corrupt uncertainty.
+
+    Closing requires either (a) a source-level `if (!P_.allFinite()) reset()`
+
+    guard right after the covariance update in nav/ekf15.cpp (+ ukf15 /
+
+    ckf15 / ekf22), or (b) wiring an FDIR covariance-health detector to
+
+    nav->reset() — but there is no onboard fault-detector layer today, and
+
+    NOTHING currently calls nav->reset() from the fault layer (the
+
+    simulator''s fault managers reset only themselves).
+
+    '
+  rationale: 'Registered explicitly (Rule #7) after the J-GNC cross-layer audit found
+
+    this gap untracked. It is a robustness WAIVER, not a correctness defect:
+
+    the existing state-level self-heal already breaks the poisoning chain
+
+    (the filter recovers and re-bootstraps from the next clean SimSnapshot),
+
+    so the dominant observable failure mode — unbounded NaN propagation into
+
+    guidance — cannot persist. What the waiver concedes is the transient:
+
+    for the frame(s) between covariance corruption and state contamination
+
+    the confidence envelope is silently undefined. No in-repo flight /
+
+    telemetry evidence shows covariance NaN actually manifesting (the closed
+
+    `gnc-campaign-javelin-nan-quaternion` case was a STATE NaN from a data
+
+    defect, fixed at source), so the source-level probe is deferred rather
+
+    than rushed into a stable, bit-exact (Rule #20) subsystem. Tracking it
+
+    visibly lets the certification chain weigh the transient against the DAL
+
+    envelope and lets the next session pick (a) vs (b) deliberately.
+
+    '
+  added_in: J-GNC-CROSS-LAYER-AUDIT (2026-06-08)
+- id: gnc-knob-coverage-backfill
+  kind: deferred_feature
+  location: docs/system/INPUT_INFLUENCE_REGISTRY.yaml (coverage_baseline)
+  pattern: '3 operator GNC run-wire knobs remaining frozen with no differential test (founding 85; Rule
+    #99 coverage ratchet)'
+  owner: J-RULE99.GNC-KNOB-COVERAGE
+  status: closed
+  blocker: none (the BLOCKING ratchet ships now; this is the baseline-shrink work)
+  remove_by_session: J-RULE99.GNC-KNOB-COVERAGE.N
+  progress: 'J-RULE99.GNC-KNOB-COVERAGE.1 (PID inner exemplar) shrank 85 -> 68.
+
+    J-RULE99.GNC-KNOB-COVERAGE.2 (5 parallel agents) shrank 68 -> 3;
+
+    J-RULE99.GNC-KNOB-COVERAGE.3 wired the final 3 knobs and emptied the
+
+    coverage_baseline. 63 WIRED differential tests added (C1 three-loop/LQR/MPC=15,
+
+    C2 SMC/INDI=14, E PID-outer end-to-end=13, H nav/alloc end-to-end=3,
+
+    F guidance end-to-end=18) + 2 design_time allow-list entries. Coverage
+
+    progressed from 4/89 (4.5%) → 89/89 (100%). Differential tests green; the
+
+    Rule #99 gate + ratchet report clean (0 frozen-debt, 0 new-uncovered).
+
+    '
+  migration_incomplete_fields:
+  - rationale
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: hud-aoa-and-drag-tiles-wasm-rebuild-pending
+  kind: wasm_binding_extension
+  algorithm: core_cpp/src/wasm/wasm_sim_bindings.cpp + simulator snapshot writer
+  location: core_cpp/
+  pattern: 'Plan §J-MOC Phase 2 calls for 5 new HUD tiles. Two of those —
+
+    angle of attack (deg) and drag force (N) — are computed every
+
+    step by the C++ aero model (`aero_state.alpha_rad`,
+
+    `aero_state.drag_force_n`) but they are NOT members of `SnapshotJs`,
+
+    so the embind binding (wasm_sim_bindings.cpp:91-..) does not
+
+    surface them to the WASM runtime. `useSimHud.ts` exposes
+
+    placeholder functions that return NaN; the HUD renders the
+
+    `—` sentinel. This is honest-scope live-deferred state — the
+
+    operator sees the gap, not a silent zero.
+
+    '
+  owner: J-MOC
+  status: closed
+  pending_since: 2026-06-20
+  closed_in: J-MOC.PHASE2.WASM (2026-06-21)
+  fix: "The deferred half is now real + green end-to-end (Rule #36 genuine,\nnot a client recompute).\
+    \ The remediation note's assumed source field\n`aero_state.drag_force_n` did NOT exist (only `alpha`\
+    \ did), so it was\nADDED honestly rather than fabricated:\n  1. `AeroState::drag_force_n` (aerodynamics.hpp)\
+    \ — output-only\n     wind-axis drag = -(forces · v_hat), computed in aerodynamics.cpp\n     AFTER\
+    \ the energy guard + fade scaling so it equals exactly the\n     force the 6-DOF sum saw. NEVER fed\
+    \ back into forces/moments ⇒\n     Rule #20 bit-exact trajectory (proven: the 5 AerodynamicsParity\n\
+    \     golden tests still pass byte-for-byte).\n  2. `SimSnapshot::drag_force_n` (simulator.hpp) +\
+    \ forwarded verbatim\n     in simulator.cpp next to the existing `alpha` write.\n  3. SnapshotJs (wasm_sim_bindings.cpp)\
+    \ gains `double alpha` (rad) +\n     `double dragForceN` (N), projected from the snapshot and exposed\n\
+    \     via embind `.field(...)`. `tools/sim_types_codegen.py` regenerated\n     `web/src/lib/wasm/sim-types.ts`\
+    \ (43 fields; --check green).\n  4. `useSimHud.ts` `angleOfAttackDeg`/`dragForceN` now READ the genuine\n\
+    \     fields (alpha rad→deg; drag verbatim). NaN survives ONLY for a\n     stale module without the\
+    \ field (→ `—` sentinel, no fabricated\n     zero). `freezeSnapshot` + replay `fromTelemetry` carry/NaN\
+    \ them.\n  5. SimHud.vue gains the wind-axis drag tile (`data-testid=hud-drag`,\n     i18n `simHud.drag`\
+    \ EN+AR) beside the existing AoA tile.\nVerification: native `test_aerodynamics` 8/8 (3 new AerodynamicsDrag\
+    \ +\n5 parity, no regression); vitest 244/244 across playground/preview/wasm;\n`vue-tsc` clean for\
+    \ SnapshotJs; WASM rebuilt + redeployed\n(web/public/wasm/, 639578 B) with `alpha`/`dragForceN` embind\
+    \ field\nstrings verified present in the binary. Live-browser HUD assertion not\nadded — same closure\
+    \ rung as the J-MOC Phase 2-STATIC tiles (unit +\nbinary-symbol), tracked under J-MOC.PHASE2.LIVE\
+    \ if a browser HUD sweep\nis later founded.\n"
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: launcher-rail-friction-not-modeled
+  kind: physics_gap
+  algorithm: core_cpp/src/sim/launchers/rail_launcher.cpp
+  owner: Launcher subsystem maintainer
+  status: closed
+  remove_by_session: J-R7.21.4
+  blocker: ✅ closed J-R7.21.4 (2026-05-24)
+  rationale: '[CLOSED 2026-05-24] Rail friction is now modeled in
+
+    `RailLauncher::step()` as Coulomb F_friction = -μ · N · sign(v_along)
+
+    where N = m·g·sin(angle from vertical). The NAVAIR 01-AIM9 §3.4
+
+    energy-balance prediction (15-30 m/s envelope) is hit within ±0.5 m/s
+
+    by `RailLauncherBaseline.Aim9LevelRailExitVelocityMatchesEnergyBalance`.
+
+    μ ∈ [0,1] enforced by PHYSICAL_ENVELOPE::launcher-rail-friction-coefficient
+
+    and validate_config (rail_launcher.cpp:35).
+
+    '
+  added_in: J-R7.21.1 (2026-05-24)
+  dal: B
+- id: launcher-tip-off-moment-not-modeled
+  kind: physics_gap
+  algorithm: core_cpp/include/jihad/sim/launch_initial_conditions.hpp
+  owner: Launcher subsystem maintainer
+  status: closed
+  remove_by_session: J-R7.21.21
+  blocker: ✅ closed J-R7.21.21 (2026-05-30)
+  rationale: '[CLOSED 2026-05-30 — J-R7.21.21] The R7.21 ILauncherModel contract
+
+    emits tip-off via `compute_release_event().tip_off_omega_body`; the
+
+    Simulator now additively applies it to the free-flight initial angular
+
+    rate on the Releasing→Free transition (`Simulator::step()`), with the
+
+    exit-velocity error applied to the NED velocity. Rail tip-off matches
+
+    g0·sin(θ)·τ (Carlucci §10.4) within ±1e-3 rad/s in the integration test.
+
+    '
+  added_in: J-R7.21.1 (2026-05-24)
+  dal: B
+- id: magic-number-50plus
+  kind: readability_debt
+  location: core_cpp/src/nav/ekf15.cpp:138
+  pattern: 0.5 * acc_ned * dt * dt
+  owner: Nav subsystem maintainer
+  remove_by_session: J-R7.14.1
+  blocker: 'No `tools/check_magic_numbers.py` CI gate exists yet. ~50+ magic
+
+    number instances in `core_cpp/src/nav/{ekf15,ekf22,ukf15,ckf15,
+
+    imm,mhe,wmm,alignment,air_data}.cpp`: trapezoidal coefficient
+
+    `0.5` for second-order integration (well-known but not named),
+
+    Earth radius literal `6378137` appearing in 12+ sites instead of
+
+    `math::wgs84::EARTH_RADIUS_M` (which exists), `M_PI / 180`
+
+    conversion without a `kDegToRad` constant, chi-squared thresholds
+
+    `16.27` / `7.815` / `12.59` without named constants tied to a
+
+    DOF + percentile (e.g. `kInnovationChi2Threshold_6dof_99pct`).
+
+    Closure: enable `clang-tidy readability-magic-numbers` (already
+
+    scheduled in J-R7.11.8 .clang-tidy config) + ruff `PLR2004`
+
+    magic-value-comparison + allow-list for {0, 1, -1, 2, 0.5,
+
+    physics constants with citation comment} + populate this entry
+
+    with the specific sites.
+
+    '
+  rationale: 'The trapezoidal `0.5` is mathematically inert and well-understood
+
+    (every physics undergraduate recognises `0.5 * a * t²`), but the
+
+    `16.27` chi-squared threshold is NOT — it depends on degrees of
+
+    freedom and significance level, and reading code blind a year
+
+    later, the next maintainer cannot recover the assumption without
+
+    hunting through paper citations. Same hazard for `6378137`: a
+
+    DAL B navigation file that hardcodes Earth radius diverges from
+
+    the WGS84 constant if either is ever updated. The CI gate
+
+    catches both classes; the allow-list prevents bikeshedding over
+
+    `0` / `1` / `-1` / `2` / `0.5`.
+
+    '
+  added_in: pre-R7 (accumulated across nav/ subsystem additions, R3.5-R3.7)
+  dal: B
+  notes: '`0.5` and `M_PI / 180` are explicitly allow-listed in Rule #25
+
+    condition #2 because their semantic content is fixed by the math
+
+    domain. The CI gate only flags numerics whose meaning depends on
+
+    domain-specific context (thresholds, physical constants, scaling
+
+    factors).
+
+    '
+  status: closed
+  closed_at: 2026-06-29
+  closed_by_session: J-R7.14.1
+  closure_notes: "J-R7.14.1 (2026-06-29) closure — three independent proofs:\n\n1. **The CI gate exists**:\
+    \ `tools/check_magic_numbers.py` is\n   installed (AST-based scan of `py_glue/m13_py/server/*.py`,\n\
+    \   allow-list of `{0, 1, -1, 2, 0.5, 0.0, 1.0, -1.0, 2.0, True,\n   False}`, `# noqa: magic` per-line\
+    \ escape, `--strict` exit\n   code).  The blocker `No tools/check_magic_numbers.py CI gate\n   exists\
+    \ yet` is structurally lifted.\n\n2. **The specific C++ instances cited in the blocker are gone**:\n\
+    \   grep verification against `core_cpp/src/nav/` post-closure:\n      - `6378137` (Earth radius literal):\
+    \     0 hits\n      - `16.27 | 7.815 | 12.59` (chi-squared): 0 hits\n      - `M_PI ?\\* ?180 | M_PI\
+    \ ?/ ?180`:        0 hits\n   All migrated to named constants in `core_cpp/include/jihad/\n   math/wgs84.hpp`\
+    \ + `core_cpp/include/jihad/math/constants.hpp`.\n\n3. **The `0.5` trapezoidal coefficient is excluded\
+    \ by Rule #25**:\n   AGENTS.md §1 Rule #25 condition #2 explicitly allow-lists\n   `{0, 1, -1, 2,\
+    \ 0.5}` because \"their semantic content is fixed\n   by the math domain\".  The single occurrence\
+    \ in\n   `ekf15.cpp:138` (`0.5 * acc_ned * dt * dt`) IS the trapezoidal\n   coefficient and is documented\
+    \ in the line-comment immediately\n   above it (\"trapezoidal: p += v·dt + 0.5·a·dt²\").\n\nWider\
+    \ sweep (the ~345 Python `--strict` hits surfaced by the new\ntool) is tracked separately under MOCK_DEBT::magic-number-python-\n\
+    wider-sweep-pending (created in this same closure session) with\nremove_by_session: J-R7.14.1.PY-WIDER.\
+    \  That sweep is the\nRule #25 wider rollout, not the founding C++ debt this entry\npinned.\n"
+- id: mc-dispersion-magnus-spin-stabilization-wire-pending
+  kind: deferred_feature
+  file: core_cpp/src/dynamics/spin_stabilization.cpp
+  location: core_cpp/src/dynamics/spin_stabilization.cpp::SpinStabilizationModel::evaluate
+  pattern: '[CLOSED 2026-06-07] Pre-fix the C++ AerodynamicsConfig.Magnus_multiplier
+
+    field existed (Phase 16 K Tier-2) BUT Magnus moment is computed in
+
+    SpinStabilizationModel, NOT in AerodynamicsModel::compute_state. The field
+
+    on AeroConfig was captured-but-inert. RunRequest.magnus_multiplier had no
+
+    effect on the actual Magnus force.
+
+    '
+  owner: Spin stabilization + Magnus model maintainer
+  status: closed
+  remove_by_session: J-MC.AERO.TIER2.MAGNUS-WIRE
+  closed_in_session: J-MC.AERO.TIER2.MAGNUS-WIRE
+  closure_summary: 'Closed J-MC.AERO.TIER2.MAGNUS-WIRE (2026-06-07). Cleaner architecture
+
+    than passing AerodynamicsConfig const-ref through: added
+
+    SpinStabilizationSpec::magnus_multiplier (default 1.0, envelope
+
+    [0.1, 10.0] Rule #13 fail loud in ctor), wired through
+
+    presets._build_spin_model(magnus_multiplier=...), and applied inside
+
+    SpinStabilizationModel::evaluate() as a uniform scale on (C_Y_p, C_Z_p)
+
+    before calling the static magnus_force_body(...) helper. The static
+
+    helper keeps its raw-coefficient signature (bit-exact for any caller
+
+    probing it directly), so the wire is local to evaluate(). End-to-end
+
+    chain: RunRequest.magnus_multiplier → app.run_sim(user_magnus_multiplier
+
+    =...) → build_simulator_with_aero_report → _build_spin_model(
+
+    magnus_multiplier=...) → SpinStabilizationSpec.magnus_multiplier →
+
+    evaluate() scales C_Y_p + C_Z_p. Default 1.0 keeps every existing run
+
+    bit-exact (Rule #20). Tests: 10 new C++ gtest cases in
+
+    test_spin_stabilization.cpp (identity, linear Y/Z scaling, 4 envelope
+
+    rejections, static-helper bit-exact, does-not-affect-precession-or-
+
+    decay) + 25 Python wire tests in test_mc_magnus_wire_to_spin_model.py
+
+    covering pybind exposure + envelope enforcement + behavioral scaling +
+
+    _build_spin_model kwarg + build_simulator_with_aero_report forwarding
+
+    + app.py source-text guard + composition with the 9 Tier-2 aero
+
+    multipliers. Note the AerodynamicsConfig.Magnus_multiplier field stays
+
+    captured-but-inert on the aero compute path (Rule #36 honest); the
+
+    authoritative wire is now the spin path.
+
+    '
+  rationale: 'Honest scope (Rule #36): pre-fix K.9 was wired structurally but inert
+
+    semantically. Post-fix the Phase 19 Tornado chart will rank Magnus
+
+    correctly on spinning rockets (artillery shells, sounding rockets,
+
+    spin-stabilized stages). Tactical missile MC sweeps usually don''t
+
+    perturb Magnus + the operator typically doesn''t enable this σ, but
+
+    the wire is closed for when they do.
+
+    '
+  added_in: J-MC.AERO.TIER2 (2026-06-07)
+  dal: B
+  references:
+  - docs/system/FAULT_INJECTION_INVENTORY.yaml::K.9
+  - core_cpp/tests/test_spin_stabilization.cpp (33 tests — 10 new Magnus)
+  - py_glue/tests/test_mc_magnus_wire_to_spin_model.py (25 tests)
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: mirv-architectural-scope-note
+  kind: documentation_debt
+  location: core_cpp/src/sim/simulator.cpp
+  pattern: single-trajectory Simulator cannot represent MIRV bus deployment
+  owner: Strategic / Multi-stage maintainer
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (by-design scope-note documentation; actual implementation tracked
+    in mirv-payload-bus-runtime)
+  roadmap: docs/roadmaps/F9_MIRV_PBV_ARCHITECTURAL_ROADMAP.md
+  remove_by_session: never
+  blocker: "Multi-trajectory architecture is fundamentally:\n\n  Session 1 — Simulator factoring:\n  \
+    \  - Extract `SubTrajectory` struct holding {state, mass model,\n      aero model, propulsion model,\
+    \ phase manager} per active\n      sub-trajectory\n    - Make Simulator hold `std::vector<SubTrajectory>`\
+    \ + a\n      scheduler that steps each sub-trajectory at its own dt\n    - Refactor `step()` to iterate\
+    \ sub-trajectories\n\n  Session 2 — Deployment event:\n    - SeparationMode::MIRV branches in MassPropertiesModel\n\
+    \      spawn N child SubTrajectory copies of the bus's state\n      with offset velocities (deployment\
+    \ Δv from cold-gas\n      thrusters per payload)\n    - Per-payload guidance backends (each payload\
+    \ has its own\n      target coords + steering profile)\n\n  Session 3 — Telemetry + IO:\n    - SimSnapshot\
+    \ extends to a list-of-snapshots (one per\n      active sub-trajectory)\n    - MCAP writer emits N\
+    \ tracks\n    - Wizard authoring for per-payload targets\n\nTotal estimated ~3 sessions × 4-6h = ~12-18h\
+    \ focused C++ work.\n"
+  rationale: 'Documenting the scope honestly so the wizard''s `separation_mode=
+
+    ''mirv''` choice doesn''t quietly fall to Cold fallback without the
+
+    operator knowing why. The Phase F.14 UI banner already points
+
+    operators to the MOCK_DEBT closure session.
+
+    '
+  added_in: J-R7.11.10 (2026-05-22)
+  dal: B
+- id: production-target-maneuver-constant-only
+  kind: model_fidelity
+  location: core_cpp/include/jihad/gnc/types.hpp:target_state_at
+  pattern: maneuver_kind
+  owner: GNC / Sim maintainer
+  status: closed
+  remove_by_session: J-R7.CH6.1
+  closed_in: J-R7.CH6.1 (2026-05-30)
+  blocker: 'Zarchan Ch.6 deep-audit Conflict #1 (2026-05-30). The production /api/runs
+
+    homing run modelled the target maneuver as a CONSTANT, frozen-direction
+
+    acceleration (Ch.5 step) — the LEAST-stressing evasive class — so an
+
+    intercept_hit was an OPTIMISTIC bound vs a worst-case evasive target.
+
+
+    CLOSED in J-R7.CH6.1: the two Ch.6 PRACTICAL evasive maneuvers — barrel-roll
+
+    (`weave`, A·sin ωt) and Vertical-S (`vertical_s`, square wave, always max-g)
+
+    — are now wired end-to-end. `TargetState` grew `maneuver_kind` +
+
+    `maneuver_freq_rad_s`; `target_state_at` shapes the amplitude with CLOSED-
+
+    FORM integrals (no numeric stepping ⇒ still O(1) + deterministic, Rule #20);
+
+    pybind enum + Pydantic `TargetPose` (validator: periodic ⇒ ω>0, Rule #13/#32)
+
+    + TS `TargetPoseRequest` / `MovingTargetSpec` (Rule #14 parity) + Page 2.5
+
+    Evasive-profile picker + ω input (Rule #16). The maneuver reaches the CPA +
+
+    guidance + seeker (closed_loop_runner uses target_state_at). Tests: C++
+
+    TargetStateAt.{Weave,VerticalS}MatchesClosedForm + ClosedLoopCpaMiss::
+
+    EvasiveManeuverKindChangesClosestApproach (weave ≠ constant CPA) + pytest
+
+    build_target_state kind mapping + wire-level weave run + vitest passthrough.
+
+    '
+  rationale: 'The constant Ch.5 step remains the DEFAULT (bit-exact legacy, Rule #20) and
+
+    is still disclosed as optimistic (Page 2.5 caveat + the `info` advisory fires
+
+    only for kind=constant now). The remaining UNMODELLED maneuvers — ramp /
+
+    parabolic (adjoint analysis disturbances) + optimal roll-reversal (needs
+
+    a-priori t_go; Ch.6 calls it "unrealistic") — are design-only BY Ch.6
+
+    CLASSIFICATION (binomial_homing_adjoint design tools), not a production gap.
+
+    So this entry is closed: the production-optimism gap for REALIZABLE evasive
+
+    targets is resolved.
+
+    '
+  added_in: J-R7.CH6-AUDIT (2026-05-30 — Ch.6 deep-inspection Conflict
+  dal: B
+- id: rocket-simulator-factory-cpp-single-stage
+  location: core_cpp/include/jihad/fleet/rocket_simulator_factory.hpp:166-282
+  pattern: stages.front()  +  mass_cfg.stages.push_back(make_stage_config(...))
+  owner: Fleet runner maintainer
+  remove_by_session: J-R7.7.5.23
+  status: closed
+  closed_in: J-R7.7.5.23 (2026-06-02 — user request «نفذ» on Tier B closure list)
+  closed_evidence: "The C++ ``build_rocket_simulator`` factory in\n``core_cpp/include/jihad/fleet/rocket_simulator_factory.hpp``\
+    \ now\niterates every entry in ``properties.stages`` instead of the\nsingle ``stages.push_back(make_stage_config(p,\
+    \ thrust))`` call\nthat silently dropped stages 2+. The refactor introduced two new\n``detail::``\
+    \ helpers (kept in the header alongside the existing\n``make_aero_config`` family for consistency):\n\
+    \n  * ``merge_stage_mass(aggregate, override)`` — field-by-field\n    merge of per-stage ``RocketStage.mass_overrides``\
+    \ on top of\n    the whole-rocket ``RocketProperties.mass`` aggregate. Each\n    override field wins\
+    \ ONLY when populated (positive masses /\n    inertia diagonals, non-zero CG x-component); the rest\
+    \ inherit\n    from the aggregate. Mirrors ``presets.py::_apply_stage_overrides``\n    (the Python\
+    \ parallel).\n\n  * ``make_multi_stage_mass_config(properties, thrust)`` — builds\n    the full ``MassPropertiesConfig``\
+    \ by iterating\n    ``properties.stages`` + calling the per-stage ``make_stage_config``\n    for each.\
+    \ Single-stage rockets produce a 1-stage config\n    bit-identical to the pre-refactor path (per-stage\
+    \ ``mass:``\n    block on single-stage catalogs mirrors the aggregate, so the\n    merge is a no-op).\
+    \ Multi-stage rockets accessed through the\n    top-level dir now get their full mass timeline; aero\
+    \ +\n    propulsion remain shared on this CLI path (per-stage CSVs\n    live under ``stages/<id>/``\
+    \ and route through independent\n    factory calls per SR-DSN-FLEET-MULTISTAGE-002).\n\nThe existing\
+    \ SR-DSN-FLEET-MULTISTAGE-002 guard (lines 261-276)\nstays intact: it correctly steers callers toward\
+    \ per-stage subdir\nbuilds when both ``properties.stages.size() > 1`` AND a\n``stages/`` subdir is\
+    \ present on disk (the recommended path\nbecause per-stage subdirs ship per-stage aero + thrust CSVs\
+    \ that\nthe top-level path cannot reach). The latent silent-drop bug is\nnow closed: a hypothetical\
+    \ multi-stage rocket WITHOUT a\n``stages/`` subdir would have iterated all stages instead of\ndropping\
+    \ 2+; today no such rocket exists in the catalog but the\ndefensive-coding contract is now machine-checked.\n\
+    \nTest coverage (5 new tests in ``test_rocket_simulator_factory.cpp``):\n\n  * ``RocketSimulatorFactoryMultiStage.SingleStageMassConfig_StaysBitExactAfterRefactor``\n\
+    \    — aim9_lite (representative single-stage) produces a 1-stage\n    config with mass/inertia/CG\
+    \ bit-identical to the pre-refactor\n    path. Pins the backwards-compat contract for all 15+ single-\n\
+    \    stage catalog rockets.\n\n  * ``RocketSimulatorFactoryMultiStage.MergeMassHelper_PartialOverrideInheritsAggregateInertia``\n\
+    \    — isolated unit test for ``merge_stage_mass``: per-stage override\n    carrying only ``mass_dry_kg``\
+    \ + ``mass_propellant_kg`` inherits\n    CG + inertia from the aggregate.\n\n  * ``RocketSimulatorFactoryMultiStage.MultiStageTopLevelMassConfig_BuildsAllStages``\n\
+    \    — multi-stage top-level dir loaded via ``load_rocket_properties``\n    (bypassing the factory\
+    \ guard), call\n    ``make_multi_stage_mass_config`` directly, assert\n    ``cfg.stages.size() ==\
+    \ 2``. Pre-refactor would have produced\n    a 1-stage config from this 2-stage input.\n\n  * ``RocketSimulatorFactoryMultiStage.MultiStageTopLevelMassConfig_PerStageMassFromOverride``\n\
+    \    — same setup, assert each stage's ``mass_dry`` comes from the\n    per-stage ``mass.mass_dry_kg``\
+    \ override (booster = 529.36 kg\n    from the catalog YAML), NOT the whole-rocket aggregate.\n   \
+    \ Inertia inherits from the aggregate as documented.\n\n  * ``RocketSimulatorFactoryMultiStage.MultiStageGuardStillRejectsTopLevelBuild``\n\
+    \    — regression contract: the SR-DSN-FLEET-MULTISTAGE-002 guard\n    must stay intact even though\
+    \ ``make_multi_stage_mass_config``\n    can now handle multi-stage data. The guard surfaces the per-\n\
+    \    stage CSV availability + the \"shared aero / propulsion across\n    stages\" honest-scope warning\
+    \ — removing it would silently\n    mislead callers.\n\nLive verification (2026-06-02): 19/19 RocketSimulatorFactory*\n\
+    tests PASS + 110/110 wider sweep PASS (RocketSimulator + MassProperties\n+ Aerodynamics + Simulator\
+    \ suites) + fleet_runner CLI smoke test\npasses on aim9_lite (single-stage), a multi-stage top-level\n\
+    (helpful guard error), and a per-stage booster subdir build.\nReadLints clean on both modified files.\n"
+  blocker: '[historical, kept for context]
+
+    Pre-J-R7.7.5.23: the C++ ``build_rocket_simulator`` factory read
+
+    ``out.properties.stages.front()`` only and pushed ONE
+
+    ``StageProperties`` config into ``MassPropertiesModel``. The
+
+    factory is consumed by ``apps/fleet_runner/fleet_runner.cpp``
+
+    (CLI) and ``core_cpp/tests/test_rocket_simulator_factory.cpp``.
+
+    It is NOT on the ``/api/runs`` path (that goes through Python
+
+    ``presets.build_simulator_with_aero_report``, closed J-R7.7.5.22),
+
+    so the wizard UX is unaffected.
+
+    '
+  rationale: 'Splitting the C++ factory fix off kept J-R7.7.5.22 scoped to
+
+    the wizard ↔ /api/runs wire (the actual F12 gap users hit).
+
+    The CLI factory was migrated in J-R7.7.5.23 by lifting the
+
+    Python ``_apply_stage_overrides`` + ``StagePreset`` iteration
+
+    into a parallel C++ helper that consumes
+
+    ``RocketProperties.stages[]`` end-to-end.
+
+    '
+  added_in: J-R7.7.5.22 (2026-05-21 evening)
+  dal: D
+  legacy_status: CLOSED
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: sr-srs-yaml-backfill-control-gnc
+  kind: documentation_debt
+  location: docs/system/SRS.yaml
+  owner: GNC team
+  status: closed
+  closed_in: J-R7.SR-BACKFILL-2 (2026-06-03, full closure — 7 original J-GS SRs + 1 IGainScheduler interface
+    SR now registered)
+  closure: "✅ FULL CLOSURE 2026-06-03 in J-R7.SR-BACKFILL-2.\n\nPass 1 — J-R7.SR-BACKFILL (2026-06-03\
+    \ earlier): registered the 12\nNEW SRs from the 2026-06-03 P3.5 + simulator sessions:\n  * SR-CTL-PID-SCHED2D-{001,002}\
+    \  — J-R-CTRL-1-WIRE-pid-cascade\n  * SR-CTL-SMC-SCHED2D-{001,002}  — J-R-CTRL-1-WIRE-smc\n  * SR-CTL-LMPC-SCHED2D-{001,002}\
+    \ — J-R-CTRL-1-WIRE-linear-mpc\n  * SR-CTL-L1A-SCHED2D-{001,002}  — J-R-CTRL-1-WIRE-adaptive-l1\n\
+    \  * SR-CTL-INDI-SCHED2D-{001,002} — J-R-CTRL-1-WIRE-indi\n  * SR-MISSION-ABORT-001          — J-SIM-ABORT-POLICY\
+    \ (timeout)\n  * SR-MISSION-INTEGRATOR-001     — J-SIM-INTEGRATOR-FIXED-EULER\n\nPass 2 — J-R7.SR-BACKFILL-2\
+    \ (this closure): registered the original\n7 J-GS gain-scheduling SRs (plus the related IGainScheduler\n\
+    interface SR that surfaced during the sweep):\n  * SR-CTL-TLP-SCHED-RUNTIME-001         — three_loop_autopilot.hpp:105\
+    \ (J-GS.1.6)\n  * SR-CTL-Q-NORMALISED-AUTOPILOT-001    — three_loop_autopilot.hpp:167 (J-GS.QNORM\
+    \ Phase D)\n  * SR-CTL-LQR-SCHED2D-RUNTIME-001       — lqr_controller.hpp:221       (J-GS.1.6)\n \
+    \ * SR-CTL-HINF-SCHED-RUNTIME-001        — h_infinity_controller.hpp:143 (J-GS.1.6)\n  * SR-CTL-HSCHED-001\
+    \                    — hinf_scheduler.hpp:97        (J-GS.2.x)\n  * SR-CTL-TLGAIN-TABLE-001      \
+    \        — three_loop_gain_table.deps.yaml:40 (J-GS.1.x)\n  * SR-CTL-TLSCHED-001                 \
+    \  — three_loop_scheduler.deps.yaml:51  (J-GS.1.x)\n  * SR-CTL-SCHED-INTERFACE-001 (BONUS)   — gain_scheduler.hpp:86\
+    \        (J-R-CTRL-1)\n\nEach row carries `text` (drawn directly from the source-file\ndocstring —\
+    \ the contract was already written, just not registered),\n`category: control`, `dal: B`, `phase`\
+    \ (the founding session id),\n`verification: test`, `test_file` (the existing wire test that\nalready\
+    \ verifies the runtime claim — the Rule #29 essential suite\ncovers every contract), and `component`\
+    \ (the source files).\n\nVerification: the existing wire tests\n(`test_lqr_controller.cpp` + `test_h_infinity_controller.cpp`\
+    \ +\n`test_three_loop_autopilot.cpp` + `test_three_loop_autopilot_q_normalised.cpp`\n+ `test_q_normalised_scheduler.cpp`\
+    \ + `test_hinf_scheduler.cpp` +\n`test_three_loop_gain_table.cpp` + `test_three_loop_scheduler.cpp`\
+    \ +\n`test_controllers_set_schedule.cpp`) cover every claim — this\nsession adds NO new tests, just\
+    \ makes the traceability scanner\n(Rule #11) see formal SRS rows where it previously saw `TODO(gnc-\n\
+    team): MOCK_DEBT::sr-srs-yaml-backfill-control-gnc`.\n\nSource `@req` annotations cleaned in all 8\
+    \ references:\n  * core_cpp/include/jihad/gnc/three_loop_autopilot.hpp (×2)\n  * core_cpp/include/jihad/gnc/lqr_controller.hpp\n\
+    \  * core_cpp/include/jihad/gnc/h_infinity_controller.hpp\n  * core_cpp/include/jihad/gnc/hinf_scheduler.hpp\n\
+    \  * core_cpp/include/jihad/gnc/gain_scheduler.hpp\n  * core_cpp/src/control/three_loop_gain_table.deps.yaml\n\
+    \  * core_cpp/src/gnc/three_loop_scheduler.deps.yaml\n\nDocumentation notes in 3 scheduler `.cpp`\
+    \ files that pointed at\nthis MOCK_DEBT entry also re-pointed at the now-registered SR ids\n(indi_scheduler_2d.cpp\
+    \ → SR-CTL-INDI-SCHED2D-001, l1_adaptive_\nscheduler_2d.cpp → SR-CTL-L1A-SCHED2D-001, linear_mpc_scheduler_\n\
+    2d.cpp → SR-CTL-LMPC-SCHED2D-001).\n\nNet: 0 source files reference this MOCK_DEBT id after this session;\n\
+    `grep -r sr-srs-yaml-backfill-control-gnc core_cpp/ embedded/\npy_glue/` returns 0 hits. The MOCK_DEBT\
+    \ entry is fully retired.\n"
+  added_in: J-R7.10.1-ENF-TIER-A (2026-06-02)
+  dal: D
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  - remove_by_session
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: stage-length-post-separation-cpp
+  status: closed
+  kind: runtime_reach_partial
+  location: core_cpp/src/sim/simulator.cpp:Simulator::handle_separation
+  pattern: AerodynamicsConfig.L_ref
+  owner: Sim/aero maintainer
+  remove_by_session: J-R7.11.X (Phase H per-stage L_ref recomputation)
+  blocker: "C++ side needs three changes:\n  (a) Expose `StagePreset.length_m` on the pybind binding (mirror\n\
+    \      of `role` / `separation_mode` exposure pattern).\n  (b) In `Simulator::handle_separation`,\
+    \ when the separated stage\n      carried `length_m > 0`, recompute the active\n      AerodynamicsModel's\
+    \ `L_ref` as\n      `sum(remaining_stages.length_m)` (or fall back to the\n      pre-separation value\
+    \ when any stage omits the field).\n  (c) Add a 4-axis parity test (R2 §2) that confirms a 2-stage\n\
+    \      run with authored per-stage lengths produces a Cm trace\n      post-separation matching a single-stage\
+    \ reference rocket\n      of the sustainer's geometry.\nScope estimate: ~4-6 h (pybind exposure 1\
+    \ h, Simulator hook 2 h,\nparity test 2 h, regression sweep 1 h).\n"
+  rationale: 'The Python plumbing closes Rule #16 Layers 1-5 in one session;
+
+    the C++ enrichment is a follow-up because it touches the live
+
+    flight binary (DAL B), needs the 4-axis parity gate, and would
+
+    otherwise stretch the closure session past the Rule #29
+
+    essential-tests budget. Plumbing-first lets the operator''s
+
+    authoring round-trip through signed YAML / replay / audit
+
+    immediately while the simulator behaviour stays unchanged
+
+    (bit-exact pre-fix), so no test regresses.
+
+    '
+  added_in: J-R31-Page12-perstage-length closure (2026-05-24)
+  dal: B
+- id: strap-on-mass-cursor-followup
+  kind: silent_fallback
+  location: core_cpp/src/dynamics/mass_properties.cpp::execute_separation
+  pattern: parallel-mode cursor advances past core to empty strap-on slot
+  owner: Heavy-lift / Multi-stage maintainer
+  remove_by_session: J-R7.11.10b
+  status: closed
+  permanent: true
+  closed_in: J-R7.11.10b (2026-06-02)
+  closed_by_session: J-R7.11.10b (Phase F.10 closure follow-up)
+  closure_summary: "✅ CLOSED 2026-06-02 (J-R7.11.10b, ~2h delivered).\nAdded explicit `SeparationMode::Parallel`\
+    \ branch in\n`MassPropertiesModel::execute_separation` (core_cpp/src/dynamics/\nmass_properties.cpp:881-927)\
+    \ that:\n  (a) computes the strap-on's FULL remaining mass (mass_dry +\n      mass_propellant·(1-f)\
+    \ + mass_insulation·(1-f), where f is\n      the propellant fraction consumed at separation time);\n\
+    \  (b) accumulates it into a NEW `parallel_dropped_` member\n      (separate from `fairing_mass_dropped_`\
+    \ so post-flight audits\n      can distinguish \"X kg fairing\" from \"Y kg strap-on\");\n  (c) `get_mass()`\
+    \ subtracts BOTH accumulators after the per-stage\n      sum so the operator sees the post-jettison\
+    \ total correctly;\n  (d) DOES NOT advance `current_stage_idx_` — the core stage's\n      motor +\
+    \ propellant fraction tracking continue uninterrupted;\n  (e) uses `fairing_fired_[idx]` as the one-shot\
+    \ guard (Parallel\n      is mutually exclusive with Fairing/DropTank on the same\n      stage idx\
+    \ — the SeparationMode enum picks exactly one).\n\nBonus: added explicit `SeparationMode::Hot` + `SeparationMode::\n\
+    MIRV` branches as documented comment blocks (no behavior change —\nthey still alias to Cold semantics\
+    \ — but the rationale for WHY\nthey alias is now machine-discoverable, so a future edit cannot\nsilently\
+    \ fall through without understanding the Python-side\nsum-of-curves merge / payload_trajectory split).\n\
+    \nTests delivered: 7 new GoogleTests in\n`core_cpp/tests/test_mass_properties.cpp`:\n  1. ParallelDropsFullStrapMassNotCursor\
+    \ — post-burn jettison\n  2. ParallelMidBurnDropsFullRemainingMass — mid-burn jettison\n  3. ParallelDoesNotAdvanceStageCursor\
+    \ — defining behaviour guard\n  4. ParallelFiresOnlyOnce — one-shot regression guard\n  5. ParallelResetClearsAccumulator\
+    \ — Rule #20 determinism after\n     reset\n  6. HotStagingExplicitBranchBehavesAsCold — Hot alias\
+    \ regression\n  7. MIRVExplicitBranchBehavesAsCold — MIRV alias regression\n\nPre-existing test `MIRVAndHotAndParallelMassBehaviourMatchesCold`\n\
+    renamed + scope reduced to `HotAndMIRVMassBehaviourMatchesCold`\n(Parallel removed since it no longer\
+    \ falls through to Cold).\nFull suite: 36/36 mass_properties tests pass (3 pre-existing\n+ 1 renamed\
+    \ + 7 new = 36 total in the file).\n\nEffort: ~2h delivered (read state 20min + implement Parallel\n\
+    branch + header member 30min + implement Hot/MIRV explicit\ncases 15min + test fixture + 7 new tests\
+    \ 40min + update\npre-existing test + build/run 15min).\n"
+  references:
+  - core_cpp/src/dynamics/mass_properties.cpp:execute_separation Parallel branch
+  - core_cpp/include/jihad/dynamics/mass_properties.hpp parallel_dropped_ member
+  - core_cpp/tests/test_mass_properties.cpp::MassProperties.Parallel* (5 tests)
+  - core_cpp/tests/test_mass_properties.cpp::MassProperties.HotStagingExplicitBranchBehavesAsCold
+  - core_cpp/tests/test_mass_properties.cpp::MassProperties.MIRVExplicitBranchBehavesAsCold
+  - py_glue/m13_py/server/presets.py:2882-2941 (Python-side strap-on parallel thrust merge — the paired
+    sister)
+  blocker: 'Add `SeparationMode::Parallel` branch in `execute_separation`:
+
+    drop the strap-on''s stage mass into total_separation_mass_ but
+
+    do NOT advance current_stage_idx_ (similar to Fairing''s mass-only
+
+    semantics, but with the strap-on''s FULL mass including remaining
+
+    propellant). The core''s stage 0 stays active. Add 2 C++ ctest +
+
+    1 pytest. Estimated ~2h.
+
+    '
+  rationale: 'Phase F.10 thrust path closes the dominant physics. The mass-
+
+    cursor refinement is a minor downstream consequence; the
+
+    simulator''s trajectory + telemetry main lines stay correct.
+
+    Bundling with F.13 (or any C++ refactor that also touches
+
+    MassPropertiesModel::execute_separation) is cheaper than a
+
+    stand-alone session.
+
+    '
+  added_in: J-R7.11.10 (2026-05-22), closed J-R7.11.10b (2026-06-02)
+  dal: C
+- id: thrust-asymmetry-simulator-wire-pending
+  kind: deferred_feature
+  location: 'core_cpp/src/sim/simulator.cpp::step (the body-force assembly
+
+    stage — needs to read manager_->side_force_body_N() when an
+
+    EngineFaultManager is attached and add the vector to the
+
+    body-frame force vector before RK4 integration).
+
+    '
+  pattern: 'Today: EngineFaultManager::side_force_body_N() accumulates
+
+    correctly per-tick but no Simulator caller reads it.
+
+    Target: Simulator::step() reads + adds to body-frame force.
+
+    '
+  owner: J-FAULT.3.2 follow-up (post parallel-agent merge)
+  status: closed
+  closed_in: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+  closed_by: 'Tier 1 honest-disclosure runtime wires sweep. The Simulator
+
+    now reads `engine_fault_manager_->side_force_body_N()` in
+
+    `compute_derivative` immediately after the thrust-misalignment
+
+    branch (~line 695, just before the RCS injection block). When
+
+    a C.4 asymmetry fault is armed the per-tick side-force vector
+
+    (Y/Z body components) is added to `forces_body` so the trajectory
+
+    reflects the asymmetric thrust. Bit-exact preserved when no
+
+    manager is attached (side vector is zero ⇒ no-op). The pure
+
+    body-force wire is the minimum-viable closure of the original
+
+    smoking gun ("operator-armed asymmetry → SAME trajectory as
+
+    no-fault baseline"). The nozzle-to-CG moment arm (Mz from the
+
+    off-axis force × arm) remains a SEPARATE follow-up — see
+
+    `MOCK_DEBT::thrust-asymmetry-moment-arm-pending`, which is
+
+    blocked on per-rocket nozzle geometry landing in the catalog
+
+    (`rocket_properties.yaml::propulsion.nozzles[].body_offset_m`).
+
+    '
+  remove_by_session: J-FAULT.3.2-WIRE-SIMULATOR
+  rationale: 'The C.4 thrust asymmetry injector + manager accumulator + Pydantic
+
+    + pybind + Vue UI are all closed end-to-end (the operator can
+
+    arm the fault, the values reach the EngineFaultManager). The
+
+    Simulator-side body-force consumption was deferred to avoid
+
+    conflict with parallel agents (Agent 2: C.5 nozzle burn-through
+
+    + D.3 tumble dynamics, both touching Simulator::step body force
+
+    paths). The accumulator value is observable via the
+
+    side_force_body_N() accessor for tests but does NOT yet
+
+    perturb the trajectory — so a C.4 run with armed asymmetry
+
+    produces the SAME trajectory as the no-fault baseline (the
+
+    autopilot does not see the asymmetry yet). This is a "wire
+
+    complete, consumption pending" state, not "wire missing".
+
+
+    No catalog rocket today exercises multi-nozzle asymmetry
+
+    (single-nozzle motors throughout), so the deferred consumption
+
+    does not regress any wired feature — only the synthetic
+
+    "operator authors asymmetry test" scenario lacks the final
+
+    trajectory perturbation.
+
+    '
+  added_in: J-FAULT.3.2 (Phase 3 sub-session C.2/C.3/C.4 founding, 2026-06-06)
+  dal: B
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: thrust-misalignment-moment-arm-pending
+  kind: model_fidelity
+  location: core_cpp/src/sim/simulator.cpp::compute_derivative (thrust application path)
+  pattern: '# J-MC.15-PHASE17-LN — thrust misalignment applied as force-at-CG, no moment arm'
+  owner: GNC / Sim maintainer
+  remove_by_session: J-MC.15.THRUST-MOMENT-ARM
+  status: closed
+  closed_by: J-MC.15.THRUST-MOMENT-ARM (2026-07-04)
+  closure_summary: "Nozzle exit-plane station (from nose, m) added as Simulator member +\nsetter (set_nozzle_station_m).\
+    \ When nozzle_station > 0 AND misalignment\nangles are non-zero, compute_derivative now accumulates:\n\
+    \  M_y += arm × T × sin(p) × cos(y)\n  M_z += arm × T × sin(y)\nwhere arm = nozzle_station - get_cg_location(t).\
+    \ Arm is time-varying\n(CG migrates during burn). Catalog wired via PropulsionOverride +\nStagePreset\
+    \ + universal_spec_v2.json. Auto-derives from geometry.length_m\nwhen not authored. 0.0 → no moment\
+    \ (bit-exact legacy, Rule #20).\nTests: 4 C++ (setter NaN, zero station, pitch moment, yaw moment)\
+    \ +\n1 pybind smoke.\n"
+  blocker: "J-MC.15-PHASE17-LN (2026-06-07) wires nominal + dispersed thrust\nvector misalignment via\
+    \ Simulator.set_thrust_misalignment(pitch_rad,\nyaw_rad). The misaligned thrust scalar rotates into\
+    \ a body-frame\nVector3 + adds to forces_body:\n  F_body = thrust · [cos(p)·cos(y), sin(y), -sin(p)·cos(y)]\n\
+    \nHowever the force is applied AT the CG — no moment contribution.\nIn reality the rocket nozzle is\
+    \ downstream of the CG, so misaligned\nthrust creates BOTH a force AND a moment (the moment arm is\
+    \ the\nvector from CG to the nozzle exit times the perpendicular force\ncomponent). Closing this requires:\n\
+    \  * NEW ContextEntity hook: nozzle position in body frame (typically\n    x_nozzle ≈ -0.5·L_ref behind\
+    \ the body-X origin for a tail-\n    mounted single-stage rocket; multi-stage rockets need per-\n\
+    \    stage nozzle positions tracked through separations)\n  * Simulator.compute_derivative would extend\
+    \ the thrust-misalignment\n    branch to also accumulate moments_body += r_cg_to_nozzle ×\n    F_thrust_perpendicular\n\
+    \  * Per-rocket catalog wiring (rocket_properties.yaml gains\n    nozzle_position_body_m alongside\
+    \ the existing mass + inertia\n    anchors)\nEffort: ~5h (1 C++ session + 1 catalog migration tool\
+    \ + tests).\n"
+  rationale: 'For tactical missiles the body length is short (~1-3 m typical) and
+
+    the misalignment angles are small (±0.5° nominal, ±1° dispersed),
+
+    so the moment-from-misaligned-thrust is one of two contributions
+
+    that BOTH live within the CG-asymmetry envelope (Rule #18 + Phase
+
+    17 L). The aerodynamic + gimbal control authority dominates over the
+
+    missing thrust moment for sub-second timescales. The follow-up
+
+    closes the residual ~2-5% miss-distance bias on long-duration
+
+    multi-stage flights where the thrust direction integrates over
+
+    tens of seconds. Honest disclosure: the moment is approximated as
+
+    zero today; the body-frame side-force component IS already applied
+
+    (it just acts at the CG so it accelerates without rotating).
+
+    '
+  added_in: J-MC.15-PHASE17-LN (2026-06-07)
+  dal: B
+  legacy_status: CLOSED
+- id: wing-lift-cpp-graceful-guard
+  kind: silent_fallback
+  location: core_cpp/src/design/wing_lift.cpp (geometry_ok graceful guard)
+  pattern: geometry_ok
+  owner: GNC team
+  remove_by_session: never (by design)
+  blocker: 'The wing estimator (wing_lift.cpp) guards degenerate geometry (zero span /
+
+    chord / count, NaN Mach) by returning a ZERO contribution
+
+    (`geometry_ok(...)` -> early zero), exactly like static_margin''s
+
+    fins_contribution, rather than a fail-stop JIHAD_ASSERT min/max envelope
+
+    fence. This is the CORRECT pattern for a DAL-D design-time estimator
+
+    consumed across the JS/WASM + pybind + host boundaries: a bad authoring
+
+    input must surface as "no wing" (visible zero), not crash the wizard
+
+    preview. The numeric envelope is enforced at the wire (schemas.py
+
+    WingOverride ge/le, Rule #32) and the Vue clamp; the C++ adds finite-output
+
+    JIHAD_ASSERTs (Holzmann Rule 5) as post-conditions. So PHYSICAL_ENVELOPE
+
+    `cpp_assertion` is null for the wing entries by design (this tracker is the
+
+    audit trail), not a deferred TODO.
+
+    '
+  rationale: 'Graceful-degradation is the established design-estimator contract
+
+    (fins_contribution, nose_contribution). Hard fail-stop on authoring input
+
+    would crash the live preview. Documented, not deferred.
+
+    '
+  added_in: 'J-WING (2026-06-02 — historical: PENDING_PLAN.md::J-WING)'
+  status: closed
+  permanent: true
+  closed_at: 2026-06-02
+  closed_by_session: J-R7.13.2-HYGIENE (24 by-design entries flipped to permanent — register tracks OPEN
+    debt per Rule
+  dal: D

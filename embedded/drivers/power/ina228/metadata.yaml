@@ -1,0 +1,25 @@
+schema_version: 1
+id: power-monitor-ina228
+category: power-monitor
+chip_name: INA228 power monitor
+manufacturer: Texas Instruments
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: I2C
+nominal_rate_hz: 20
+stats:
+  bus_voltage_max_v: 85
+  default_address: "0x40"
+  driver_interface: IPower
+  voltage_v: 3.3
+  operating_voltage_min_v: 2.7
+  operating_voltage_max_v: 5.5
+  current_typ_a: 0.00064
+  current_max_a: 0.0011
+  current_value_kind: datasheet_maximum_quiescent_supply
+  source_url: https://www.ti.com/lit/ds/symlink/ina228.pdf
+  source_document: INA228 datasheet Rev A
+  source_evidence: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+  physical_validation_level: catalog_only
+  shunt_ohms_default: 0.002
+notes: "Driver-backed 20-bit bus-voltage, shunt-current, power, energy, and die-temperature monitor; 3.3 V is the authored installation rail, while 2.7-5.5 V is the IC supply range; assembly mass is board-specific."

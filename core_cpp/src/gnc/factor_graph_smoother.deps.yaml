@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Factor-Graph batch smoother
+# (R3.5.3 — Gauss-Newton / Levenberg-Marquardt over an IMU + GPS +
+# Baro + Mag + Constant-Velocity graph).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+#
+# Note on placement: the source lives under core_cpp/src/gnc/ rather
+# than core_cpp/src/nav/ for historical reasons (R3.5.3 landed
+# alongside the gnc-namespaced UnscentedKalman / CubatureKalman
+# experimental estimators).  The algorithm itself is a NAV smoother.
+
+algorithm: factor_graph_smoother
+display_name: "Factor-Graph Batch Smoother (post-flight reanalysis)"
+kind: estimator
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/factor_graph_smoother.cpp
+
+# Pure standalone smoother.  No transitive .cpp deps beyond the
+# always-present types translation unit — Eigen sparse solvers are
+# header-only.
+transitive_deps:
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+# Solver internals use Eigen::SparseMatrix + SparseCholesky (the
+# fixed-lag system is sparse with bandwidth ~ 15·k_keyframes).
+# Single-iteration time grows with keyframe count — typical ~ 1 ms
+# at k = 100 keyframes, ~ 25 ms at k = 1000 (full-flight reanalysis
+# of a 60-s tactical run).  Not a hot-path estimator; runs off the
+# 1 kHz tick on a low-priority thread or, more commonly, in a
+# post-flight `tools/replay_smoother.py` runner.  Restricted to
+# linux + accelerated because (a) the sparse-Cholesky path needs
+# heap headroom (large_stack capability) and (b) the mcu profile
+# already carries EKF15 + UKF15 for online estimation.
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense, eigen_sparse, eigen_decomposition, large_stack, exceptions]
+
+tick_time_us_estimate: 1000
+
+requirements:
+  - SR-NAV-FG-001
+  - SR-NAV-FG-002
+  - SR-NAV-FG-003
+
+owner: NAV team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Activated post-flight (no online wiring) when the operator runs
+  the replay harness or when the flight-log reanalysis pipeline
+  reconstructs an "optimal" trajectory for parity audit against the
+  EKF15 / UKF15 online estimates.  Implements Dellaert & Kaess 2017
+  factor-graph formulation with Forster et al. 2017 on-manifold IMU
+  preintegration.  Not selectable from the mission wizard
+  (`FlightGncPackage.navigation_id`) since it never runs in the
+  control loop — exposed only via the post-flight CLI.  Rule #10
+  consumer surface: post-flight replay tools + parity harness; will
+  be registered explicitly in `docs/system/ALGORITHM_REACH.yaml`
+  when the replay runner lands.

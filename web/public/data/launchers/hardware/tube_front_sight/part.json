@@ -1,0 +1,21 @@
+{
+  "detailScale": 0.5,
+  "mountPoints": [
+    {
+      "name": "base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "nativeAxial": 0.034,
+  "nativeRadius": 0.012,
+  "palette": "tactical",
+  "partClass": "pure-scale",
+  "scaleAxes": {
+    "xz": "diameter",
+    "y": "length"
+  }
+}

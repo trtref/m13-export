@@ -1,0 +1,894 @@
+# Machine-verifiable enforcement truth for every canonical rule.
+#
+# This registry does not load rules and does not change their text. It answers
+# two questions: may a rule honestly be called automatically enforced, and
+# when must every acknowledged enforcement gap become fully enforced?
+
+schema_version: 3
+classification_role: enforcement_truth
+manifest_authority: docs/system/RULES/_MANIFEST.txt
+rule_authority: docs/system/RULES/rule_NN_*.md
+loading_authority: docs/system/RULES/_CONTEXT_MAP.yaml
+loading_impact: none
+
+taxonomy:
+  status: [enforced, gap, guidance]
+  guidance_reason: [human_judgment, retired]
+  gap_priority: [critical, high, medium]
+  gap_gate_status: [planned, partial, exists]
+
+gap_gate_status_definitions:
+  planned: "The target gate file does not exist yet."
+  partial: "The target gate file exists, but its detector or intended scope is incomplete."
+  exists: "The target gate file implements the intended detector, but rollout, legacy debt, tests, or blocking CI wiring remains incomplete."
+
+gap_clock_policy:
+  hard_deadline: true
+  warning_window_days: 14
+  max_extensions: 1
+  max_extension_days: 30
+  priority_sla_days:
+    critical: 30
+    high: 60
+    medium: 90
+
+definitions:
+  enforced: "At least one relevant gate is blocking in CI and has five or more tests."
+  gap: "The requirement is materially automatable, but its blocking coverage is absent, advisory, or incomplete; each gap truthfully declares whether its target gate is planned, partial, or exists and remains under an immutable hard closure deadline."
+  guidance: "The requirement depends on engineering judgment that cannot be validated mechanically, or the rule is retired."
+
+invariants:
+  every_manifest_rule_exactly_once: true
+  enforced_requires_blocking_ci: true
+  enforced_requires_tested_gate: true
+  gap_must_name_closure: true
+  guidance_is_not_mandatory_enforcement: true
+  registry_does_not_change_loading: true
+  every_gap_has_hard_deadline: true
+  gap_deadline_history_is_append_only: true
+  every_gap_declares_gate_status: true
+  planned_gate_must_be_absent: true
+  partial_or_exists_gate_must_exist: true
+  gap_gate_status_cannot_regress: true
+  enforced_status_cannot_regress: true
+
+counts:
+  enforced: 79
+  gap: 33
+  guidance: 6
+
+enforced:
+  1:
+    scope_ar: "منع capability عامة بلا backend وطبقات تشغيل مكتملة."
+    gates:
+      - tool: tools/check_capability_exposure_contracts.py
+        tests: [tools/tests/test_check_capability_exposure_contracts.py]
+  6:
+    scope_ar: "تصنيف مصادر C/C++ إلى flight أو design ومنع التسرب."
+    gates:
+      - tool: tools/source_category_check.py
+        tests: [py_glue/tests/test_source_category_check.py]
+  7:
+    scope_ar: "مطابقة الـmocks الحية ومنع سجل دين ضخم أو متلاعب أو متكرر الهوية أو متجاوز للتصنيف والحدود."
+    gates:
+      - tool: tools/check_mock_debt_registry.py
+        tests: [tools/tests/test_check_mock_debt_registry.py]
+      - tool: tools/scan_mock_debt.py
+        tests: [py_glue/tests/test_mock_debt_register.py]
+  10:
+    scope_ar: "منع خوارزمية مغطاة بمتطلب من البقاء بلا مستهلك."
+    gates:
+      - tool: tools/check_algorithm_reach.py
+        tests: [py_glue/tests/test_algorithm_reach.py]
+  11:
+    scope_ar: "حصر PENDING_PLAN في الحالة النشطة ضمن 10 KiB، وتدوير الإغلاقات إلى أرشيف مبصوم."
+    gates:
+      - tool: tools/check_session_record_location.py
+        tests:
+          - tools/tests/test_check_session_record_location.py
+          - tools/tests/test_archive_pending_session.py
+  13:
+    scope_ar: "منع ابتلاع الاستثناءات الصامت في النطاق التشغيلي."
+    gates:
+      - tool: tools/check_no_silent_except.py
+        tests: [tools/tests/test_check_no_silent_except.py]
+  14:
+    scope_ar: "مطابقة مخططات TypeScript وPython عبر حدود السلك."
+    gates:
+      - tool: tools/check_ts_python_schema_parity.py
+        tests: [py_glue/tests/test_check_ts_python_schema_parity.py]
+  16:
+    scope_ar: "إثبات وصول حقول المشغّل إلى مستهلك runtime."
+    gates:
+      - tool: tools/check_runtime_reachability.py
+        tests: [tools/tests/test_check_runtime_reachability.py]
+      - tool: tools/check_orphan_ratchet.py
+        tests: [tools/tests/test_check_orphan_ratchet.py]
+  17:
+    scope_ar: "اكتمال مقاييس القبول وحدود المتانة للمتحكمات."
+    gates:
+      - tool: tools/check_acceptance_completeness.py
+        tests: [tools/tests/test_check_acceptance_completeness.py]
+  18:
+    scope_ar: "رفض تراكيب الفيزياء والخوارزمية غير المتوافقة."
+    gates:
+      - tool: tools/check_algorithm_applicability.py
+        tests: [tools/tests/test_check_algorithm_applicability.py]
+  19:
+    scope_ar: "اشتراط baseline صناعي مسجل ومختبر للخوارزميات."
+    gates:
+      - tool: tools/check_baseline_anchor.py
+        tests: [tools/tests/test_check_baseline_anchor.py]
+  20:
+    scope_ar: "فرض مدخل زمن بناء صريح وإثبات تطابق صورة مهمة ARM حقيقية عبر شجرتي بناء معزولتين."
+    gates:
+      - tool: tools/check_reproducible_firmware.py
+        tests: [tools/tests/test_check_reproducible_firmware.py]
+  21:
+    scope_ar: "منع افتراضات المترجم والتنسيق الثنائي غير المحمولة."
+    gates:
+      - tool: tools/check_portability.py
+        tests: [py_glue/tests/test_check_portability.py]
+  23:
+    scope_ar: "منع أي تكرار exact جديد أو متسع في ثلاثة ملفات مع ratchet كامل للدين السابق."
+    gates:
+      - tool: tools/check_shared_helper_reuse.py
+        tests: [tools/tests/test_check_shared_helper_reuse.py]
+  24:
+    scope_ar: "فرض registry dispatch ومنع cascades المغلقة غير القابلة للتوسعة."
+    gates:
+      - tool: tools/check_registry_dispatch.py
+        tests: [tools/tests/test_check_registry_dispatch.py]
+  25:
+    scope_ar: "فرض لواحق الوحدات على الحقول العددية."
+    gates:
+      - tool: tools/check_unit_suffixes.py
+        tests: [tools/tests/test_check_unit_suffixes.py]
+  26:
+    scope_ar: "منع allocation غير المحدود داخل hot path."
+    gates:
+      - tool: tools/check_no_alloc_in_hot_path.py
+        tests: [tools/tests/test_check_no_alloc_in_hot_path.py]
+  28:
+    scope_ar: "منع توسع مخالفات casts وnarrowing وpointer/null وvirtual/return-result في نطاق C++ للطيران، مع C-style casts بصفر دين."
+    gates:
+      - tool: tools/check_type_safety.py
+        tests: [tools/tests/test_check_type_safety.py]
+  29:
+    scope_ar: "التحقق آلياً من تصريح اختبارات الإغلاق الأساسية."
+    gates:
+      - tool: tools/check_session_test_coverage.py
+        tests: [tools/tests/test_check_session_test_coverage.py]
+  30:
+    scope_ar: "تغطية implementations المشتقة بعقود interface typed."
+    gates:
+      - tool: tools/check_interface_test_coverage.py
+        tests: [tools/tests/test_check_interface_test_coverage.py]
+  34:
+    scope_ar: "منع ترقية approximation إلى قرار بلا عقد parity."
+    gates:
+      - tool: tools/check_approximation_contract.py
+        tests: [tools/tests/test_check_approximation_contract.py]
+  35:
+    scope_ar: "منع أسماء المؤلفين والمراجع من التحول إلى هوية domain."
+    gates:
+      - tool: tools/check_reference_naming.py
+        tests: [tools/tests/test_check_reference_naming.py]
+  36:
+    scope_ar: "منع قيم KPI مصطنعة أو غير مرتبطة بمصدر backend."
+    gates:
+      - tool: tools/check_output_provenance.py
+        tests: [tools/tests/test_check_output_provenance.py]
+  39:
+    scope_ar: "منع القراءة قبل التهيئة في مصادر الطيران عبر compiler diagnostics وclang-tidy."
+    gates:
+      - tool: tools/check_initialization.py
+        tests: [tools/tests/test_check_initialization.py]
+  40:
+    scope_ar: "منع التعبيرات ذات الآثار الجانبية غير محددة الترتيب."
+    gates:
+      - tool: tools/check_expression_side_effects.py
+        tests: [py_glue/tests/test_check_expression_side_effects.py]
+  41:
+    scope_ar: "فرض استمرارية تسليم الكميات والحالة بين المراحل."
+    gates:
+      - tool: tools/check_quantity_handoff.py
+        tests: [tools/tests/test_check_quantity_handoff.py]
+  42:
+    scope_ar: "منع مكتبات وواجهات النظام المحظورة في DAL مرتفع."
+    gates:
+      - tool: tools/check_forbidden_stdlib.py
+        tests: [tools/tests/test_check_forbidden_stdlib.py]
+  43:
+    scope_ar: "كشف أنماط العمليات الصحيحة غير الآمنة."
+    gates:
+      - tool: tools/check_integer_operators.py
+        tests: [tools/tests/test_check_integer_operators.py]
+  44:
+    scope_ar: "كشف الكود غير القابل للوصول والتعابير عديمة الأثر."
+    gates:
+      - tool: tools/check_no_dead_code.py
+        tests: [tools/tests/test_check_no_dead_code.py]
+  45:
+    scope_ar: "منع الحالة العامة mutable غير المغلفة."
+    gates:
+      - tool: tools/check_global_state.py
+        tests: [tools/tests/test_check_global_state.py]
+  46:
+    scope_ar: "فرض تصريح دعم gain scheduling لكل متحكم."
+    gates:
+      - tool: tools/check_scheduling_support.py
+        tests: [tools/tests/test_check_scheduling_support.py]
+  50:
+    scope_ar: "منع بوابات approve/sign/lock غير المرتبطة بvalidator أو دين مسجل."
+    gates:
+      - tool: tools/check_workflow_gate_content.py
+        tests: [tools/tests/test_check_workflow_gate_content.py]
+  51:
+    scope_ar: "فرض مصدر backend كامل المعدل لكل KPI توقيع."
+    gates:
+      - tool: tools/check_kpi_truth_source.py
+        tests: [tools/tests/test_check_kpi_truth_source.py]
+  52:
+    scope_ar: "منع انجراف enum mirrors المولدة عبر اللغات."
+    gates:
+      - tool: tools/check_enum_codegen_freshness.py
+        tests: [tools/tests/test_cpp_enum_codegen.py]
+  53:
+    scope_ar: "مطابقة حقول الاستجابة بين REST وWS والبروتوكولات."
+    gates:
+      - tool: tools/check_protocol_response_parity.py
+        tests: [tools/tests/test_check_protocol_response_parity.py]
+  54:
+    scope_ar: "ربط أسماء KPI بصيغ ومراجع وحدود آلية."
+    gates:
+      - tool: tools/check_kpi_formula_registry.py
+        tests: [tools/tests/test_check_kpi_formula_registry.py]
+  55:
+    scope_ar: "منع helper سلكي من إسقاط حقول المصدر."
+    gates:
+      - tool: tools/check_wire_helper_completeness.py
+        tests: [tools/tests/test_check_wire_helper_completeness.py]
+  56:
+    scope_ar: "فرض ارتباط labels التشغيلية بحالة البيانات الفعلية."
+    gates:
+      - tool: tools/check_label_semantic_registry.py
+        tests: [tools/tests/test_check_label_semantic_registry.py]
+  57:
+    scope_ar: "فرض عقود edge cases على helpers الحسابية في الواجهة."
+    gates:
+      - tool: tools/check_frontend_helper_adversarial.py
+        tests: [tools/tests/test_check_frontend_helper_adversarial.py]
+  58:
+    scope_ar: "فرض حداثة تدقيق منظومة القواعد ونتائج صريحة append-only بمالك وموعد ودليل، مع حجب الإصدار والتوقيع على النتائج الحرجة/العالية المفتوحة."
+    gates:
+      - tool: tools/check_rule_system_audit_freshness.py
+        tests: [tools/tests/test_check_rule_system_audit_freshness.py]
+      - tool: tools/check_rule_system_audit_outcomes.py
+        tests:
+          - tools/tests/test_check_rule_system_audit_outcomes.py
+          - py_glue/tests/test_cert_pack_rule58.py
+  59:
+    scope_ar: "منع أي بوابة check بلا خمسة اختبارات substantive وأدوار negative/positive/edge/smoke مستقلة، مع تنفيذ كل أدلة الاختبار في CI."
+    gates:
+      - tool: tools/check_gate_test_coverage.py
+        tests: [tools/tests/test_check_gate_test_coverage.py]
+  60:
+    scope_ar: "فرض موعد ثابت وتاريخ append-only لكل advisory gate ولكل enforcement gap، ثم strict أو exact-debt ratchet حاجب."
+    gates:
+      - tool: tools/check_advisory_deadline.py
+        tests:
+          - tools/tests/test_check_advisory_deadline.py
+          - tools/tests/test_advisory_debt_ratchet.py
+          - tools/tests/test_migrate_rule_advisory_deadlines_v2_to_v3.py
+      - tool: tools/check_rule_enforcement_registry.py
+        tests:
+          - tools/tests/test_check_rule_enforcement_registry.py
+          - tools/tests/test_migrate_rule_enforcement_v1_to_v2.py
+  61:
+    scope_ar: "فرض عدم انحسار تغطية القاعدة إلى founding instance."
+    gates:
+      - tool: tools/check_universal_rule_scope.py
+        tests: [tools/tests/test_check_universal_rule_scope.py]
+  64:
+    scope_ar: "حراسة مصفوفة حدود C++/Python/TS/WASM والملفات العامة."
+    gates:
+      - tool: tools/check_cross_language_matrix.py
+        tests: [tools/tests/test_check_cross_language_matrix.py]
+  65:
+    scope_ar: "فرض حد زمني أقصى لحداثة تدقيق نظام القواعد مع عدم سقوط نتائجه أو تجاوز SLA."
+    gates:
+      - tool: tools/check_rule_system_audit_freshness.py
+        tests: [tools/tests/test_check_rule_system_audit_freshness.py]
+      - tool: tools/check_rule_system_audit_outcomes.py
+        tests: [tools/tests/test_check_rule_system_audit_outcomes.py]
+  66:
+    scope_ar: "منع أدلة الاعتماد المتطايرة أو غير القابلة للاستعادة."
+    gates:
+      - tool: tools/check_durable_evidence.py
+        tests: [tools/tests/test_check_durable_evidence.py]
+  67:
+    scope_ar: "فرض تغطية hash لكل مدخلات إعادة إنتاج artifact."
+    gates:
+      - tool: tools/check_artifact_provenance.py
+        tests: [tools/tests/test_check_artifact_provenance.py]
+  68:
+    scope_ar: "منع انجراف وتلاعب مصدر حقيقة كاتلوج الصواريخ."
+    gates:
+      - tool: tools/check_catalog_integrity.py
+        tests: [tools/tests/test_check_catalog_integrity.py]
+  72:
+    scope_ar: "تسجيل الثوابت التقريبية الصلبة ونطاق صلاحيتها."
+    gates:
+      - tool: tools/check_approximation_hardcoded_params.py
+        tests: [tools/tests/test_check_approximation_hardcoded_params.py]
+  74:
+    scope_ar: "فرض invariants متعددة الحقول في سجلات العقود."
+    gates:
+      - tool: tools/check_cross_field_invariants.py
+        tests: [tools/tests/test_check_cross_field_invariants.py]
+  76:
+    scope_ar: "التحقق من وجود وسلامة سلسلة authority عند التوقيع."
+    gates:
+      - tool: tools/check_authority_validation.py
+        tests: [tools/tests/test_check_authority_validation.py]
+  78:
+    scope_ar: "منع تغير hash الصامت بسبب تطور schema."
+    gates:
+      - tool: tools/check_hash_stability.py
+        tests: [tools/tests/test_check_hash_stability.py]
+  79:
+    scope_ar: "منع الحقول القاموسية opaque بلا schema typed."
+    gates:
+      - tool: tools/check_opaque_fields.py
+        tests: [tools/tests/test_check_opaque_fields.py]
+  81:
+    scope_ar: "فرض تفريغ writes المؤجلة قبل side effects."
+    gates:
+      - tool: tools/check_debounced_flush_drainage.py
+        tests: [tools/tests/test_check_debounced_flush_drainage.py]
+  82:
+    scope_ar: "منع نسب اكتمال sign-off غير المرتبطة بالتأليف الحقيقي."
+    gates:
+      - tool: tools/check_completion_ratio_transparency.py
+        tests: [tools/tests/test_check_completion_ratio_transparency.py]
+  84:
+    scope_ar: "مطابقة قبول pre-flight مع dispatch runtime."
+    gates:
+      - tool: tools/check_endpoint_dispatch_consistency.py
+        tests: [tools/tests/test_check_endpoint_dispatch_consistency.py]
+  85:
+    scope_ar: "ربط هوية mesh المرئية بهوية فيزياء المحاكي."
+    gates:
+      - tool: tools/check_visual_physics_identity.py
+        tests: [tools/tests/test_check_visual_physics_identity.py]
+      - tool: tools/check_visual_clamp_ratchet.py
+        tests: [tools/tests/test_check_visual_clamp_ratchet.py]
+  86:
+    scope_ar: "منع composer من قبول children غير قابلة للتشغيل."
+    gates:
+      - tool: tools/check_composer_child_set_closure.py
+        tests: [tools/tests/test_check_composer_child_set_closure.py]
+  87:
+    scope_ar: "فرض اكتمال سلسلة binary والتوقيع والرفع."
+    gates:
+      - tool: tools/check_pipeline_chain_integrity.py
+        tests: [tools/tests/test_check_pipeline_chain_integrity.py]
+  90:
+    scope_ar: "منع بقاء source stamp قديم بعد استبدال قيم KPI."
+    gates:
+      - tool: tools/check_origin_stamp_integrity.py
+        tests: [tools/tests/test_check_origin_stamp_integrity.py]
+  92:
+    scope_ar: "فرض تحقق سلامة الكاتلوج عند كل run تشغيلي."
+    gates:
+      - tool: tools/check_runtime_catalog_verification.py
+        tests: [tools/tests/test_check_runtime_catalog_verification.py]
+  93:
+    scope_ar: "مطابقة strictness القيود مع التعليقات والرموز الرياضية."
+    gates:
+      - tool: tools/check_comment_constraint_semantic_match.py
+        tests: [tools/tests/test_check_comment_constraint_semantic_match.py]
+  96:
+    scope_ar: "حراسة اكتمال نقل payload من الخادم إلى التنفيذ على اللوحة."
+    gates:
+      - tool: tools/check_board_payload_inventory.py
+        tests: [tools/tests/test_check_board_payload_inventory.py]
+  98:
+    scope_ar: "فرض وصول كل catalog asset إلى المستهلك المعلن أو allow-list مبرر."
+    gates:
+      - tool: tools/check_catalog_field_reach.py
+        tests: [tools/tests/test_check_catalog_field_reach.py]
+  99:
+    scope_ar: "إثبات التأثير السلوكي التفاضلي للمدخلات المقبولة."
+    gates:
+      - tool: tools/check_input_influence.py
+        tests: [tools/tests/test_check_input_influence.py]
+  100:
+    scope_ar: "منع تفرع مسارات المحاكاة لنفس الفيزياء."
+    gates:
+      - tool: tools/check_sim_path_convergence.py
+        tests: [tools/tests/test_check_sim_path_convergence.py]
+  101:
+    scope_ar: "إثبات تكافؤ pipeline المحاكاة مع تكوين التنفيذ."
+    gates:
+      - tool: tools/check_pipeline_equivalence.py
+        tests: [tools/tests/test_check_pipeline_equivalence.py]
+  103:
+    scope_ar: "ثبات ظهور domain facts عبر locked/fork/edit."
+    gates:
+      - tool: tools/check_mode_invariant_surface.py
+        tests: [tools/tests/test_check_mode_invariant_surface.py]
+  104:
+    scope_ar: "اكتمال عقد PID الكاتلوجي ومنع defaults الضمنية."
+    gates:
+      - tool: tools/check_catalog_control_completeness.py
+        tests: [tools/tests/test_check_catalog_control_completeness.py]
+  109:
+    scope_ar: "اشتراط اختبار فعلي لكل ميزانية approximation قابلة للقياس."
+    gates:
+      - tool: tools/check_approximation_contract.py
+        tests: [tools/tests/test_check_approximation_contract.py]
+  110:
+    scope_ar: "فصل أدوار evaluation عن execution ومنع التغذية السببية العكسية."
+    gates:
+      - tool: tools/check_semantic_role_flow.py
+        tests: [tools/tests/test_check_semantic_role_flow.py]
+  111:
+    scope_ar: "منع accepted data من البقاء بلا استهلاك سلوكي."
+    gates:
+      - tool: tools/check_input_influence.py
+        tests: [tools/tests/test_check_input_influence.py]
+  112:
+    scope_ar: "منع oracle أو reference truth من الدخول إلى plant التنفيذ."
+    gates:
+      - tool: tools/check_simulation_oracle_isolation.py
+        tests: [tools/tests/test_check_simulation_oracle_isolation.py]
+  113:
+    scope_ar: "وصول قيم الكاتلوج المهمة إلى سطح UI دلالي."
+    gates:
+      - tool: tools/check_catalog_ui_reach.py
+        tests: [tools/tests/test_check_catalog_ui_reach.py]
+  114:
+    scope_ar: "فرض كفاية التمثيل البصري للشكل والبيانات."
+    gates:
+      - tool: tools/check_representation_fidelity.py
+        tests: [tools/tests/test_check_representation_fidelity.py]
+  115:
+    scope_ar: "إغلاق انتقال discriminator وحمولته عبر hydration وPATCH."
+    gates:
+      - tool: tools/check_discriminator_transition_closure.py
+        tests: [tools/tests/test_check_discriminator_transition_closure.py]
+  116:
+    scope_ar: "فرض دلالة حدود الأحداث داخل خطوة التكامل."
+    gates:
+      - tool: tools/check_dynamics_event_semantics.py
+        tests: [tools/tests/test_check_dynamics_event_semantics.py]
+  117:
+    scope_ar: "إثبات تطابق فيزياء catalog reference مع fork غير المعدل."
+    gates:
+      - tool: tools/check_catalog_fork_identity.py
+        tests: [tools/tests/test_check_catalog_fork_identity.py]
+  120:
+    scope_ar: "فرض دليل سلبي على حذف كل مسار وراية ورمز واختبار مستبدل قبل إعلان الإغلاق."
+    gates:
+      - tool: tools/check_replacement_closure.py
+        tests: [tools/tests/test_check_replacement_closure.py]
+
+gaps:
+  2:
+    target_gate: tools/check_hardware_first_release.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.002
+    closure_condition_ar: "بوابة release تربط board وdrivers وHIL evidence وauthority الموقعة."
+    priority: critical
+    priority_rationale_ar: "يمس ادعاء جاهزية العتاد والطيران وسلطة الإصدار مباشرة."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  3:
+    target_gate: tools/check_backend_authority_order.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.003
+    closure_condition_ar: "جرد endpoints الحرجة وإثبات validate→audit→mutation لكل مسار."
+    priority: high
+    priority_rationale_ar: "خلل ترتيب السلطة قد يسمح mutation قبل التحقق أو التسجيل."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  5:
+    target_gate: tools/check_vertical_release_ladder.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.005
+    closure_condition_ar: "منع claim لرُتبة journey أعلى من الدليل instrumented-host/HIL المتاح."
+    priority: critical
+    priority_rationale_ar: "قد يحول دليل software/SIL إلى ادعاء release أو flight غير مسند."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  8:
+    target_gate: tools/check_target_profile_reach.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.008
+    closure_condition_ar: "ربط board profile بالخوارزميات والواجهة ورفض endpoint في بوابة واحدة."
+    priority: critical
+    priority_rationale_ar: "اختيار profile خاطئ قد يربط خوارزمية أو endpoint بلوحة غير صالحة."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  9:
+    target_gate: tools/check_cross_service_wiring_coverage.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.009
+    closure_condition_ar: "جرد كل cross-store/service dependency واختبار non-default لكل edge."
+    priority: high
+    priority_rationale_ar: "الأسلاك غير المختبرة تسمح لخيارات صحيحة ظاهرياً أن تصبح no-op."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  12:
+    target_gate: tools/check_adversarial_coverage.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.012
+    closure_condition_ar: "إثبات fixture عدائي لكل algorithm في نطاق DAL بدلاً من فحص inverse فقط."
+    priority: critical
+    priority_rationale_ar: "نقص التغطية العدائية يترك خوارزميات DAL بلا دليل ضد NaN والحدود."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  22:
+    target_gate: tools/check_function_length.py
+    gate_status: exists
+    tracking: J-RULES.ENFORCEMENT.GAP.022
+    closure_condition_ar: "إغلاق الدين الحالي وقلب فحص طول الدوال من report إلى blocking."
+    priority: medium
+    priority_rationale_ar: "دين maintainability مهم لكنه لا يفتح مسار سلامة مباشر بذاته."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-10-29
+    current_deadline: 2026-10-29
+    extension_count: 0
+    extension_history: []
+  27:
+    target_gate: tools/check_defensive_flow.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.027
+    closure_condition_ar: "تفعيل فحص switch/fallthrough/goto/FP-loop على كامل نطاق DAL."
+    priority: high
+    priority_rationale_ar: "تدفق DAL غير المحروس قد يبتلع حالات enum أو fallthrough حرجة."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  32:
+    target_gate: tools/check_physical_envelope.py
+    gate_status: partial
+    tracking: J-RULES.ENFORCEMENT.GAP.032
+    closure_condition_ar: "إصلاح anchors العشرين الحالية، إضافة اختبارات للبوابة، وربط strict في CI."
+    priority: critical
+    priority_rationale_ar: "قبول قيمة خارج الغلاف الفيزيائي قد ينتج قرار تحكم غير آمن."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  33:
+    target_gate: tools/check_structured_logging.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.033
+    closure_condition_ar: "فرض schema موحدة وevent_type وميزانية log آلية على النطاق التشغيلي."
+    priority: high
+    priority_rationale_ar: "فقدان سجل typed يضعف تشخيص fault وسلسلة أدلة التشغيل."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  37:
+    target_gate: tools/check_ts_hardcoded_physics.py
+    gate_status: exists
+    tracking: J-RULES.ENFORCEMENT.GAP.037
+    closure_condition_ar: "إغلاق مرشحي TypeScript وقلب توسيع hardcoded physics إلى blocking."
+    priority: high
+    priority_rationale_ar: "ثابت فيزيائي في الواجهة قد يضلل القرار ويخالف backend truth."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  47:
+    target_gate: tools/check_param_audience.py
+    gate_status: exists
+    tracking: J-RULES.ENFORCEMENT.GAP.047
+    closure_condition_ar: "إكمال retro-classification للحقول وقلب audience field gate إلى blocking."
+    priority: high
+    priority_rationale_ar: "آلاف الحقول المصنفة جزئياً قد تخفي knobs بلا عقد UI صحيح."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  49:
+    target_gate: tools/check_ui_surface_reach.py
+    gate_status: exists
+    tracking: J-RULES.ENFORCEMENT.GAP.049
+    closure_condition_ar: "تصنيف UI orphans الحالية وقلب فحص الوصول إلى blocking."
+    priority: high
+    priority_rationale_ar: "الوظائف الخفية تمنع المشغّل من الوصول إلى قدرات موجودة ومختبرة."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  62:
+    target_gate: tools/check_registry_taxonomy.py
+    gate_status: partial
+    tracking: J-RULES.ENFORCEMENT.GAP.062
+    closure_condition_ar: "توسيع الحارس من aliases إلى enums الفعلية لكل kind/status/severity."
+    priority: medium
+    priority_rationale_ar: "انجراف taxonomy طويل الأجل يضعف التجميع لكنه أقل فورية من مسار الطيران."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-10-29
+    current_deadline: 2026-10-29
+    extension_count: 0
+    extension_history: []
+  63:
+    target_gate: tools/check_dal_d_coverage.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.063
+    closure_condition_ar: "إضافة scope_dal قابلة للقراءة وفحص كل قاعدة تمس سطح المشغّل."
+    priority: high
+    priority_rationale_ar: "سطح DAL D قد يغير قرار المشغّل رغم خروجه من نطاقات DAL الأعلى."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  70:
+    target_gate: tools/check_workflow_atomicity.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.070
+    closure_condition_ar: "جرد sign/lock/release/deploy وفرض checkable pre-action وOCC."
+    priority: critical
+    priority_rationale_ar: "سباق sign/lock/release قد يعتمد حالة لم تُحفظ أو تحقق نهائياً."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  71:
+    target_gate: tools/check_mutation_concurrency.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.071
+    closure_condition_ar: "جرد كل mutation endpoint وفرض If-Match/expected_version واختبارات السباق."
+    priority: critical
+    priority_rationale_ar: "mutation بلا OCC قد يستبدل قرار سلامة أحدث بحالة stale."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  73:
+    target_gate: tools/check_run_result_identity.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.073
+    closure_condition_ar: "فرض echo لهوية ونسخة المدخلات ومنع عرض نتيجة stale على كل run surface."
+    priority: critical
+    priority_rationale_ar: "نتيجة مرتبطة بمدخلات خاطئة قد تدخل قراراً أو توقيعاً رسمياً."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  75:
+    target_gate: tools/check_dependency_pins.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.075
+    closure_condition_ar: "جرد كل sign-off dependency وإثبات pin والتحقق من drift."
+    priority: critical
+    priority_rationale_ar: "sign-off بلا pin يسمح بتغير dependency بعد إنشاء دليل الاعتماد."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  77:
+    target_gate: tools/check_cross_tab_coherence.py
+    gate_status: exists
+    tracking: J-RULES.ENFORCEMENT.GAP.077
+    closure_condition_ar: "إصلاح المخالفات الأربع الحالية ثم ربط البوابة blocking في CI."
+    priority: high
+    priority_rationale_ar: "تبويبان بحالتين مختلفتين قد يوقعان أو يشغلان draft stale."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  80:
+    target_gate: tools/check_run_vehicle_identity.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.080
+    closure_condition_ar: "فحص كل REST/WS/MC run endpoint لربط الهوية والبيانات الفعلية للمركبة."
+    priority: critical
+    priority_rationale_ar: "تشغيل مركبة غير الموقعة أو عرض هوية غير المنفذة يفسد دليل الرحلة."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  83:
+    target_gate: tools/check_semantic_audience.py
+    gate_status: exists
+    tracking: J-RULES.ENFORCEMENT.GAP.083
+    closure_condition_ar: "تصنيف orphans الدلالية الحالية وقلب الفحص من report إلى blocking."
+    priority: high
+    priority_rationale_ar: "knob معلن للمشغّل بلا execution consumer يمثل قراراً كاذباً."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  88:
+    target_gate: tools/check_disclosure_proximity.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.088
+    closure_condition_ar: "جرد values الحساسة وفرض source/disclosure في نفس سطح القرار."
+    priority: high
+    priority_rationale_ar: "فصل المصدر عن القيمة قد يجعل المشغّل يفسر estimate كحقيقة."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  89:
+    target_gate: tools/check_run_vehicle_mismatch_coverage.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.089
+    closure_condition_ar: "إثبات اتساق هوية المركبة عبر run وcharts وsign-off لكل surface."
+    priority: critical
+    priority_rationale_ar: "اختلاف هوية المركبة بين run والعرض والتوقيع يوقع على شيء لم يُنفذ."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  91:
+    target_gate: tools/check_multi_stage_event_preservation.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.091
+    closure_condition_ar: "فرض حفظ event samples في كل downsampler ومسار history."
+    priority: critical
+    priority_rationale_ar: "إسقاط حدث stage قد يخفي انفصالاً أو انتقالاً حرجاً من الدليل."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  94:
+    target_gate: tools/check_operator_decision_support.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.094
+    closure_condition_ar: "تعميم عقود القرار خارج founding start-blank surfaces."
+    priority: high
+    priority_rationale_ar: "نقص سياق القرار قد يدفع المشغّل لاختيار صالح شكلياً وغير مناسب."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  95:
+    target_gate: tools/check_physical_validation_level.py
+    gate_status: exists
+    tracking: J-RULES.ENFORCEMENT.GAP.095
+    closure_condition_ar: "يعمل الحارس البنيوي وبوابة الإصدار ومسارات sign/lock/release الآن؛ يبقى إغلاق مصفوفة Rule #87 وvalidation_snapshot، ويبدأ الرفض الصلب تلقائياً في 2026-08-30."
+    priority: critical
+    priority_rationale_ar: "خلط مستوى sim مع HIL أو flight يرفع claim فوق الدليل الفيزيائي."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  102:
+    target_gate: tools/check_meaning_contracts.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.102
+    closure_condition_ar: "سجل معنى مغلق للclaims الهندسية واختبارات positive/negative لكل عقد."
+    priority: high
+    priority_rationale_ar: "claim هندسي بلا عقد معنى قد يمر بنيوياً وهو خاطئ دلالياً."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  106:
+    target_gate: tools/check_decision_support_colocation.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.106
+    closure_condition_ar: "جرد أدوات دعم القرار وربط affordance وسياق draft لكل سطح قرار."
+    priority: high
+    priority_rationale_ar: "أداة قرار بعيدة عن draft قد تستخدم سياقاً مختلفاً عن اختيار المشغّل."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-09-29
+    current_deadline: 2026-09-29
+    extension_count: 0
+    extension_history: []
+  107:
+    target_gate: tools/check_campaign_evidence_integrity.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.107
+    closure_condition_ar: "فصل validator مستقل يرفض COMPLETE عند غياب request/B00/GNC/Cinema."
+    priority: critical
+    priority_rationale_ar: "حملة COMPLETE بأدلة ناقصة قد تتقدم إلى اعتماد أو إطلاق غير مستحق."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  108:
+    target_gate: tools/check_physical_truth_single_source.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.108
+    closure_condition_ar: "تعميم حارس النموذج الواحد من atmosphere إلى كل كمية ومستهلك."
+    priority: critical
+    priority_rationale_ar: "نموذجان فيزيائيان لنفس الكمية قد ينتجان trajectory وقراراً متعارضين."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  118:
+    target_gate: tools/check_resource_budget.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.118
+    closure_condition_ar: "قياس flash/RAM/stack/CPU/WCET مقابل budget لكل board."
+    priority: critical
+    priority_rationale_ar: "تجاوز RAM أو WCET على اللوحة قد يسبب فشلاً زمنياً أثناء الطيران."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+  119:
+    target_gate: tools/check_dimensional_consistency.py
+    gate_status: planned
+    tracking: J-RULES.ENFORCEMENT.GAP.119
+    closure_condition_ar: "بناء registry للوحدات والأطر ورسم producer→consumer مع helpers تحويل."
+    priority: critical
+    priority_rationale_ar: "خلط الوحدات أو الأطر عبر السلك قد يغير الأمر الفيزيائي جذرياً."
+    clock_started_at: 2026-07-31
+    original_deadline: 2026-08-30
+    current_deadline: 2026-08-30
+    extension_count: 0
+    extension_history: []
+
+guidance:
+  4:
+    guidance_reason: human_judgment
+    rationale_ar: "صدق تغطية الطبقات والتخصصات حكم مراجعة متعدد المجالات؛ البوابات الجزئية لا تثبت الشمول."
+  15:
+    guidance_reason: human_judgment
+    rationale_ar: "تمييز السبب الجذري من العرض يحتاج فهماً سببياً ولا يمكن إثباته آلياً بصدق."
+  31:
+    guidance_reason: human_judgment
+    rationale_ar: "عمق الفحص وتحديد ما إذا كان الاتساق يعني اكتمالاً عمل مراجعة هندسية."
+  38:
+    guidance_reason: human_judgment
+    rationale_ar: "صياغة verdict صادق ومتناسب مع نطاق الأدلة تحتاج حكماً بشرياً."
+  48:
+    guidance_reason: retired
+    rationale_ar: "القاعدة متقاعدة ومحفوظ رقمها تاريخياً فقط؛ لا التزام تشغيلي لها."
+  105:
+    guidance_reason: human_judgment
+    rationale_ar: "تدقيق مصادر الفيزياء وملاءمة البنية وعزل المتغيرات منهج تشخيص بشري."

@@ -1,0 +1,20 @@
+# JIHAD — root requirements.txt
+#
+# Convention: the authoritative dependency list lives in
+# `py_glue/requirements.txt`. This root-level file simply re-includes
+# it so `pip install -r requirements.txt` works from the project root
+# (as expected by `.github/workflows/test.yml`).
+#
+# Additional dev-only tools (lint, coverage) live here so they do not leak
+# into the runtime list.  CI installs the fully resolved, hash-verified
+# `requirements.lock`; this file remains the human-edited input.
+
+-r py_glue/requirements.txt
+
+# ---------------------------------------------------------------------------
+# Dev tools (CI gates only — not runtime).
+# ---------------------------------------------------------------------------
+ruff>=0.6           # lint gate, P0.8
+pytest-cov>=4       # coverage gate, P0.8
+pyyaml>=6           # used by tools/build_*.py + several tests
+pillow>=9           # offline Sanaa single-source imagery pyramid builder

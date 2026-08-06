@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-07-31T18:12:22Z",
+  "scope": "Raj smart-change comparison through the real modern UI against the preserved legacy result",
+  "smart_changes": {
+    "launcher_far_pitch_gain": 16.5,
+    "base_pitch_stage1_gain": 7.7
+  },
+  "legacy": {
+    "source_tree": "/home/yoga/FULL/m13/‏‏‏‏‏‏simulator_rajeh_v4",
+    "files_modified_during_final_ui_recheck": false,
+    "full_simulation_miss_m": 15.317052,
+    "full_simulation_time_s": 399.596713
+  },
+  "modern_ui": {
+    "scenario_id": "c197b55a-b743-40d1-8669-c82e5c528bb5",
+    "mission_id": "af3d7858-b5e1-47e0-aff1-9d0c2d98e7b3",
+    "vehicle_id": "e46fb873-81e9-45cf-98ca-4f1016ec38c9",
+    "adopted_artifact_sha256": "6b44d86e72c21635472bb873c3f29091e56da8e1f5f420abf3af1bf36fd7a21d",
+    "run_id": "42e20d5796957c0d579359488e3ff2b255b69445f9e11d5da380f3df4166fbf6",
+    "displayed_miss_m": 7.5,
+    "display_precision_m": 0.1,
+    "exact_miss_distance_m": 7.501542964904832,
+    "min_range_m": 7.501900357959815,
+    "time_of_cpa_s": 397.8502686816727,
+    "acceptance_radius_m": 100.0,
+    "hit": true,
+    "physical_hit": null,
+    "impact_event": "ground_impact",
+    "reliable": true,
+    "gnc_trace_samples": 7958,
+    "warnings": [],
+    "request_authority": "browser sent missionId; backend derived the sealed reference tables"
+  },
+  "comparison": {
+    "legacy_minus_modern_exact_m": 7.815509035095168,
+    "modern_exact_miss_reduction_pct": 51.02489065843198,
+    "verdict": "both hit inside 100 m; modern UI replay has the smaller exact miss"
+  },
+  "generated_table_similarity_pct": {
+    "tetac": 99.8285,
+    "psic": 99.2866,
+    "zm_position": 99.9385,
+    "zm_velocity": 99.9122
+  },
+  "mission_envelope_fix": {
+    "old_cached_value": {
+      "max_range_m": 288418.1,
+      "tof_s": 240.0,
+      "termination": "horizon",
+      "atmosphere_profile_id": "midlat_avg_solaravg"
+    },
+    "new_cached_value": {
+      "max_range_m": 517225.4,
+      "tof_s": 389.7,
+      "termination": "ground_impact",
+      "atmosphere_profile_id": "raj_v4_bl5t1_legacy",
+      "range_limit_kind": "empirical_sweep_benchmark",
+      "range_basis": "passive_ballistic_ground_impact_sweep"
+    },
+    "operator_semantics": "an empirical passive sweep is displayed as a benchmark and cannot cause an out-of-envelope error or strict 422 unless a separately validated_upper_bound exists"
+  },
+  "actuation_diagnostic_fix": {
+    "root_cause": "motor_on became true at t=0 while the legal thrust curve still requested 0 N; the former diagnostic treated that ignition-ramp point as an execution loss",
+    "correct_contract": "motor_anomaly requires positive finite base-thrust authority and missing or non-finite executed thrust",
+    "motor_anomaly_count": 0,
+    "saturation_count": 3,
+    "saturation_total_samples": 7958,
+    "ui_status": "warning",
+    "ui_reason": "saturated 3/7958 ticks",
+    "verdict": "no motor failure; the remaining warning is truthful short-duration fin saturation"
+  },
+  "target_collision_semantics": {
+    "physical_hit": null,
+    "meaning": "no physical target radius was authored, so target-body collision was not evaluated",
+    "terrain_impact_verified": true
+  }
+}

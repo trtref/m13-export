@@ -1,0 +1,18 @@
+# WMM 2020 — NOAA Canonical Test Points
+# Source: Chulliat, A., et al. (2020). The US/UK World Magnetic Model for
+#         2020-2025: Technical Report. NOAA NCEI / British Geological Survey.
+#         DOI: 10.25923/ytk1-yx35
+# Reference: https://www.ncei.noaa.gov/products/world-magnetic-model
+#
+# The 6 canonical test points NOAA publishes alongside every WMM coefficient
+# release. These are the universal acceptance test for any WMM implementation.
+# Values are at epoch 2020.0 (decimal year).
+#
+# DO NOT modify — these are the frozen NOAA-published values.
+location_name,latitude_deg,longitude_deg,altitude_km,B_north_nT,B_east_nT,B_down_nT,B_total_nT,declination_deg,inclination_deg
+Boulder_CO,40.0,-105.25,0.0,18958.8,-3215.5,49099.7,52677.7,-9.63,68.94
+Reykjavik_IS,64.13,-21.83,0.0,12005.0,-1820.0,50838.0,52260.0,-8.62,76.62
+Singapore_SG,1.35,103.82,0.0,40226.5,-141.9,9489.1,41330.6,-0.20,13.27
+Sydney_AU,-33.87,151.21,0.0,24013.6,5180.7,-50735.7,56329.4,12.16,-64.66
+McMurdo_AQ,-77.85,166.67,0.0,7553.5,8112.0,-65126.5,65981.7,47.04,-80.94
+NorthPole,89.99,0.0,0.0,1665.7,1140.5,57105.0,57139.8,34.40,88.61

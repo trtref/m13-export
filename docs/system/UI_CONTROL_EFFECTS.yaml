@@ -1,0 +1,92 @@
+schema_version: 2
+registry_type: ui_control_effect_contracts
+purpose: >-
+  One reviewed effect-and-correctness contract per generated UI control instance. Runtime reach or a non-zero output
+  change proves influence only; it does not prove that the direction, magnitude, units, frame, regime, or target-board
+  behavior is correct.
+source_inventory: docs/system/UI_CONTROL_INVENTORY.generated.yaml
+inventory_sha256: cb673d8d9a40f4099d0217f4cf8d1c084dfaf0fd12a04eb9b271b32afd30ca5c
+classification_registry: docs/system/UI_CONTROL_CLASSIFICATION.generated.yaml
+classification_sha256: 23f3128543092b96c04c2c0469687cc3f8146dfae2d0e86fb8dade79856109c4
+initial_classification:
+  registry: docs/system/UI_CONTROL_CLASSIFICATION.generated.yaml
+  unclassified_baseline: docs/system/UI_CONTROL_UNCLASSIFIED_BASELINE.yaml
+  policy: >-
+    Every live instance inherits a definition classification with a named rule and expected consumer. Classification
+    is not verification. The unclassified baseline is an exact shrinking set and is now empty; new IDs, stale IDs,
+    count-only substitutions, scope conflicts, and digest mismatches fail the ratchet.
+taxonomies:
+  effect_scope:
+    - ui_only
+    - authoring_only
+    - simulation
+    - flight
+    - simulation_and_flight
+    - external_side_effect
+  status:
+    - verified
+    - partial
+    - pending
+    - incorrect
+  flight_verification_level:
+    - not_applicable
+    - static_reach
+    - host_replay
+    - hil
+    - flight
+  correctness_oracle:
+    - analytic_formula
+    - industry_reference
+    - golden_baseline
+    - metamorphic_invariant
+    - monotonic_contract
+    - cross_implementation_parity
+    - state_transition_contract
+    - hil_measurement
+    - flight_measurement
+    - custom
+evidence_requirements:
+  all_verified:
+    - intent
+    - ui_behavior.expected_effect
+    - ui_behavior.test_ref
+  ui_only:
+    - disclosure_ref
+    - non_interference_test_ref
+  authoring_only:
+    - semantic_contract_ref
+    - disclosure_ref
+    - non_interference_test_ref
+  simulation:
+    - runtime_reach_ref
+    - simulation.influence_ref
+    - simulation.correctness.observable
+    - simulation.correctness.expected_relation
+    - simulation.correctness.units
+    - simulation.correctness.frame
+    - simulation.correctness.regime
+    - simulation.correctness.tolerance
+    - simulation.correctness.oracle_kind
+    - simulation.correctness.oracle_ref
+    - simulation.correctness.test_ref
+  flight_verified:
+    - flight.verification_level
+    - flight.board_payload_ref
+    - flight.pipeline_equivalence_ref
+    - flight.correctness
+    - flight.board_id
+    - flight.board_serial
+    - flight.firmware_sha256
+    - flight.captured_at
+    - flight.measurement_ref
+  external_side_effect:
+    - external.endpoint_ref
+    - external.consumer_ref
+    - external.durability_ref
+    - external.test_ref
+    - external.failure_test_ref
+  incomplete:
+    - disclosure_ref
+    - tracker
+    - next_step
+contracts: []

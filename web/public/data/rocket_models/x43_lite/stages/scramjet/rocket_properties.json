@@ -1,0 +1,86 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "roll_aero_csv": "roll_aero_coeffs.csv"
+  },
+  "geometry": {
+    "diameter_m": 0.92,
+    "fin_config_type": "",
+    "fin_count": 0,
+    "fin_location_kind": "",
+    "length_m": 3.66,
+    "ref_area_m2": 1.07
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      1.8,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      2.0,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 70.0,
+      "Iyy": 1100.0,
+      "Izz": 1150.0
+    },
+    "inertia_full": {
+      "Ixx": 75.0,
+      "Iyy": 1170.0,
+      "Izz": 1220.0
+    },
+    "mass_dry_kg": 1240.0,
+    "mass_propellant_kg": 60.0
+  },
+  "meta": {
+    "display_name": "Scramjet",
+    "family": "hypersonic_glide_vehicle",
+    "id": "scramjet"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "phase": "G",
+    "source": "Migrated by tools/migrate_lite_to_stages_layout.py from x43_lite/rocket_properties.yaml::stages[stage_id=scramjet] (Phase G J-R7.11.x).",
+    "thrust_curve_provided": true
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 0
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 1240.0,
+        "mass_propellant_kg": 60.0
+      },
+      "propellant": "scramjet",
+      "role": "cruise",
+      "scramjet": {
+        "capture_area_m2": 0.05,
+        "combustor_efficiency_eta_c": 0.85,
+        "design_mach": 7.0,
+        "fuel": "hydrogen",
+        "fuel_heating_value_mj_per_kg": 120.0,
+        "high_enthalpy_correction": true,
+        "inlet_efficiency": 0.55,
+        "inlet_kind": "TwoDimensionalRamp",
+        "isp_vacuum_s": 1500,
+        "mass_propellant_kg": 60.0,
+        "maximum_operating_mach": 10.0,
+        "minimum_lighting_mach": 4.5,
+        "minimum_operating_mach": 5.0,
+        "nozzle_exit_area_m2": 0.18,
+        "ramp_angle_deg": 15.0
+      },
+      "separation_mode": "cold",
+      "stage_id": "main"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "artifacts": {
+    "modern_full_result_after_fix": "/home/yoga/FULL/m13/reports/raj_common_altitude_comparison_2026-07-31/evidence_source_equations_ground_target/modern_full_result_after_fix.json",
+    "modern_full_result_after_fix_sha256": "be1901188812ba0e6853efd664534af6a1787c363e10e8654f4d9a4ef6dd7f88",
+    "modern_generated_after_fix": "/home/yoga/FULL/m13/reports/raj_common_altitude_comparison_2026-07-31/evidence_source_equations_ground_target/modern_generated_after_fix.json",
+    "modern_generated_after_fix_sha256": "8df42183457b97ecdbe5a7f986b844c9dee9078c453d726b260ca7cac9ff69bb"
+  },
+  "full_simulation": {
+    "legacy_terminal_miss_m": 15.317052110730595,
+    "legacy_terminal_time_s": 399.596712773,
+    "miss_difference_m": -8.412811338368382,
+    "modern_final_target_distance_m": 8.738856617583053,
+    "modern_final_time_s": 397.5007000625413,
+    "modern_miss_multiple_of_legacy": 0.45075519247762713,
+    "modern_terminal_miss_m": 6.904240772362214
+  },
+  "generator": {
+    "generated_artifact_sha256": "46d91deebfea6d720089f2e50d7965ac9d31da480ef1a7cec15e0208c555e527",
+    "missing_inputs": [
+      "/home/yoga/FULL/m13/reports/raj_common_altitude_comparison_2026-07-31/evidence_source_equations_ground_target/legacy/tetac.dat",
+      "/home/yoga/FULL/m13/reports/raj_common_altitude_comparison_2026-07-31/evidence_source_equations_ground_target/legacy/psic.dat",
+      "/home/yoga/FULL/m13/reports/raj_common_altitude_comparison_2026-07-31/evidence_source_equations_ground_target/legacy/zm.dat"
+    ],
+    "reason": "no same-input isolated legacy table bundle was supplied; the preserved external comparison remains in comparison.json",
+    "status": "not_performed"
+  },
+  "legacy_source_tree_modified": false,
+  "preserved_prior_artifacts": {
+    "prior_comparison_path": "/home/yoga/FULL/m13/reports/raj_common_altitude_comparison_2026-07-31/comparison.json",
+    "prior_comparison_sha256": "83183f4f4d35ad317dee022d17a945e1fe0002b69b28c832a36af96001bc5aa6"
+  },
+  "schema": "jih-m13-raj-old-modern-post-fix-comparison.v1",
+  "wall_time_s": {
+    "full_simulation": 14.140613793999819,
+    "reference_generation": 176.7038935139999,
+    "total": 190.84450730799972
+  }
+}

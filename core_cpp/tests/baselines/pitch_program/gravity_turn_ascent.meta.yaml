@@ -1,0 +1,46 @@
+algorithm: core_cpp/src/gnc/guidance.cpp
+scenario: gravity_turn_ascent
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    Progress in Astronautics and Aeronautics, Vol. 239, AIAA.
+  locator: "Chapter 12 (Boosters), section 'GRAVITY TURN' + Listing 12.2: aligning the thrust vector with the velocity vector gives a gravity turn; the flight-path angle starts at gamma0 and is bent down by gravity (Fig. 12.11)."
+  url: "Tactical and Strategic Missile Guidance/Chapter_12_Boosters.pdf"
+scenario_description: |
+  Flat-Earth point-mass gravity-turn ascent — the closed-form definition
+  Zarchan Ch.12 gives for PitchProgramGuidance's default (GravityTurn) mode:
+  the thrust acts along the velocity vector (zero angle of attack), so
+    dV/dt     = aT - g*sin(gamma)
+    dgamma/dt = -(g/V)*cos(gamma)
+  with aT = 40 m/s^2 (~4 g), g = 9.80665, gamma0 = 85 deg, V0 = 30 m/s,
+  RK4 at dt = 0.05 s, sampled every 2.0 s to 20 s. The flight-path angle
+  falls from 85 deg toward smaller values exactly as Zarchan Fig. 12.11
+  reports (and a shallow gamma0 would crash the booster — altitude goes
+  negative — which the adversarial test exercises).
+
+tolerance:
+  gamma_deg:
+    tol: "±0.01 deg"
+    justification: "RK4 re-integration with the identical step is bit-near; the loose 0.01 deg covers FP reassociation across compilers (Rule #21)."
+  altitude_m:
+    tol: "±0.5 m"
+  speed_mps:
+    tol: "±0.05 m/s"
+  guidance_alignment_deg:
+    tol: "±1e-6 deg"
+    justification: "PitchProgramGuidance (GravityTurn) must command body +X exactly along the velocity vector — the gravity-turn condition (zero AoA). This is the link from the reference physics to the flight code."
+
+notes: |
+  This baseline anchors TWO things (Rule #19):
+    1. The reference gravity-turn ODE (the frozen CSV) — Zarchan Ch.12.
+    2. That PitchProgramGuidance in GravityTurn mode commands the gravity-turn
+       CONDITION (thrust || velocity, zero AoA) that generates this ODE — the
+       baseline test feeds each row's velocity to the law and asserts the
+       commanded body +X aligns with it.
+
+  The legacy fixed-45-deg "pitch program" (removed in J-R7.RULE41.2) matched
+  NO reference — it held a constant attitude regardless of the rocket or the
+  launch angle (Rule #36/#37). The GravityTurn mode here is the textbook ascent;
+  the Programmed mode is a linear theta(t) ramp gamma0 -> burnout (an open-loop
+  tilt program), both seeded from the operator's launch angle (Rule #41).

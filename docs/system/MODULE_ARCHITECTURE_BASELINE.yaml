@@ -1,0 +1,26 @@
+schema_version: 1
+scope: py_glue/m13_py/server
+new_module_max_bytes: 102400
+policy: >-
+  New modules must remain at or below 100 KiB. Existing oversized modules are
+  exact size ratchets: growth fails, and shrinkage requires lowering the cap.
+legacy_oversized_modules:
+  _warnings.py: 238444
+  app.py: 387142
+  controls_design.py: 148375
+  diagnostic.py: 108811
+  gcs.py: 102709
+  gnc_config.py: 248380
+  gnc_factories.py: 229904
+  hardware_configurations.py: 263801
+  missions.py: 126444
+  presets.py: 506813
+  reference_trajectory.py: 305443
+  rockets.py: 264581
+  schemas.py: 714899
+  vehicles.py: 193418
+  verify.py: 203107
+import_cycle_ratchet:
+  max_cyclic_modules: 46
+  acknowledged_components:
+    - [_authority_validators, _ballistic_impact, _guidance_effective, _run_request_resolution, _run_vehicle_binding, _warnings, acceptance, algorithm_registry, algorithms_meta, app, approvals, batch_runs, burn, catalog_scenarios, cert_pack, controls_design, controls_preview, datasheet_pdf, design_tools, flight_packages, flight_report_pdf, frg_execution, fused_reserve_loader, gain_table_endpoints, gcs, gnc, gnc_compile, gnc_factories, hardware_configurations, launchers, mission_awareness, missions, missions_inner_types, operational_missions, presets, reference_trajectory, rocket_compare_pdf, rocket_product, rockets, scenario_run_builder, scenarios, schemas, subsystem_health, validate, vehicles, verify]

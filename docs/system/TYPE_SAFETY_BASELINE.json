@@ -1,0 +1,12 @@
+{
+  "algorithm": "sha256(sorted(path\\0check\\0message\\0source_line))",
+  "check_counts": {
+    "cppcoreguidelines-narrowing-conversions": 6,
+    "cppcoreguidelines-pro-bounds-pointer-arithmetic": 232,
+    "cppcoreguidelines-pro-type-reinterpret-cast": 22,
+    "cppcoreguidelines-pro-type-static-cast-downcast": 2
+  },
+  "finding_count": 262,
+  "schema_version": 1,
+  "sha256": "45619631b560b8cd1715e797f096c92583d6f402007b1089f966f10b95df6348"
+}

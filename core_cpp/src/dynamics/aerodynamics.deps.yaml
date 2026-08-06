@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Aerodynamics Model (table lookup + Barrowman).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: aerodynamics
+display_name: "Aerodynamics Model (table lookup + Barrowman)"
+kind: dynamics
+category: flight_essential
+
+sources:
+  - core_cpp/src/dynamics/aerodynamics.cpp
+
+transitive_deps:
+  - path: core_cpp/src/dynamics/high_mach_aero.cpp
+    category: flight_optional
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 25
+
+requirements: []
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Mach × alpha aero coefficient interpolation + R3.8.7 Newtonian high-Mach correction. Ships on every flight binary.

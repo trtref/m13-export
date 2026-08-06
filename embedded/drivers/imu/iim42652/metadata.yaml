@@ -1,0 +1,37 @@
+schema_version: 1
+id: imu-iim42652
+category: imu
+chip_name: IIM-42652
+manufacturer: TDK InvenSense
+mass_g: 0.0
+dimensions_mm: [2.5, 3.0, 0.91]
+interface: SPI
+nominal_rate_hz: 8000
+stats:
+  accel_range_g: 16
+  gyro_range_dps: 2000
+  max_rate_hz: 32000
+  board_poll_rate_hz: 2000
+  voltage_v: 3.3
+  operating_voltage_min_v: 1.71
+  operating_voltage_max_v: 3.6
+  current_max_a: 0.00095
+  current_value_kind: datasheet_maximum_low_noise_six_axis
+  current_operating_point: "Low-noise 6-axis mode"
+  source_document: "TDK DS-000440 IIM-42652 datasheet rev 1.3, DC electrical characteristics"
+  source_url: https://www.invensense.tdk.com/en-us/products/inertial-sensors/industrial-motion/iim-42652
+  source_evidence: docs/validation/mpilot-h753/catalog_sources_2026-08-02.md
+  observed_whoami: "0x6f"
+  evidence_ref: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+  dimensions_source: TDK DS-000440 rev 1.3 p9 package outline
+  axis_map_source: >-
+    donor firmware/hal/imu_cal.hpp owner bench 2026-07-16,
+    sha256:23ae0ebffe8fddb0f54afb6425f58c6416b2a3b083d0a74f607efc561fee2dd0
+  physical_validation_level: catalog_only
+notes: >-
+  Driver-backed tertiary IMU for mPilot H753. The donor board observed
+  WHO_AM_I 0x6f on SPI2 and recorded body X=-sensor Y, body Y=+sensor Z,
+  body Z=-sensor X. Dimensions 2.5 x 3.0 x 0.91 mm are the TDK datasheet
+  package outline, not a board measurement. m13 host tests and ARM compilation
+  do not constitute m13 HIL. Package mass remains undeclared by the retained
+  donor evidence.

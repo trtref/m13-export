@@ -1,0 +1,37 @@
+schema_version: 1
+kind: driver_metadata_v1
+description: >
+  Per-driver component metadata consumed by tools/generate_hardware_catalog.py.
+  The C++ driver tree is the backing source of truth; this YAML only supplies
+  operator-facing catalog fields that cannot be inferred from filenames.
+required_fields:
+  - id
+  - category
+  - chip_name
+  - manufacturer
+  - mass_g
+  - dimensions_mm
+  - interface
+  - nominal_rate_hz
+  - stats
+allowed_categories:
+  - imu
+  - baro
+  - mag
+  - gps
+  - pitot
+  - seeker
+  - fin-actuator
+allowed_interfaces:
+  - SPI
+  - I2C
+  - UART
+  - CAN
+  - PWM
+  - CSI
+stat_value_types:
+  - string
+  - number
+notes: >
+  Keep stats scalar-only because hardware_catalog_v2.py exposes
+  HardwareComponentV2.stats as Record[str, str|float|int].

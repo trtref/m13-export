@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the three-loop gain-table binary
+# loader (JTLS format). Consumed by:
+#   * tools/source_category_check.py — Rule #6 audit
+#   * tools/dependency_resolver.py   — package-sliced build
+#   * tools/generate_cmake.py        — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: three_loop_gain_table
+display_name: "Three-Loop Autopilot Gain-Table Loader (JTLS binary)"
+kind: support              # not an algorithm itself — companion to three_loop_scheduler
+category: flight_optional
+
+sources:
+  - core_cpp/src/control/three_loop_gain_table.cpp
+
+# Reuses the IEEE 802.3 CRC32 routine declared in gain_table.cpp.
+# Rule #23 — single source of truth for the polynomial / init / final
+# XOR convention; this loader does not duplicate the function.
+transitive_deps:
+  - path: core_cpp/src/control/gain_table.cpp
+    category: flight_essential
+
+# No offline tuning artifact — the loader is a pure validator/parser.
+# The .bin files it consumes are produced by tools/build_gain_schedule.py
+# (J-GS.1.5, not yet implemented) and ship beside the firmware image
+# (loaded from a FLASH partition by the J-GS.1.9 boot loader).
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+# Single-pass byte scan + 32-byte header check + IEEE 802.3 CRC32 over
+# the body. For a 50-anchor schedule the body is ~3.6 KB → CRC takes
+# ~20 µs on a 480 MHz STM32H7. Runs ONCE at boot, not per-tick.
+tick_time_us_estimate: 0   # boot-only path, no per-tick cost
+
+requirements:
+  # SR-CTL-TLGAIN-TABLE-001 registered in docs/system/SRS.yaml
+  # (J-R7.SR-BACKFILL-2, 2026-06-03).
+  - SR-CTL-TLGAIN-TABLE-001
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# The loader itself has no controller affinity; permissive declaration
+# inherits the three-loop autopilot's classification (stable + marginal).
+applicable_classifications: [stable, marginal]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: draft  # binary format frozen; firmware loader (J-GS.1.9) + writer (J-GS.1.5) TBD
+
+notes: >
+  Binary gain-table loader for the Garnell three-loop autopilot.
+  Sibling of jihad/control/gain_table.hpp (JGTB / LQR). Shares the
+  IEEE 802.3 CRC32 routine via Rule #23 — single source of truth lives
+  in gain_table.cpp. No allocation, no exceptions, no STL containers
+  on the boot path; cross-compiles cleanly under
+  `-fno-exceptions -fno-rtti -ffreestanding`.

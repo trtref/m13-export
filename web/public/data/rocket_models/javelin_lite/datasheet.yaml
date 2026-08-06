@@ -1,0 +1,38 @@
+# J-R11.x — Product-card marketing copy for javelin_lite (FGM-148 Javelin).
+# Open-literature sources: Lockheed Martin / Raytheon Javelin JV public
+# product page + Wikipedia FGM-148 Javelin + US Army PEO Missiles & Space
+# public fact sheet. English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Man-portable fire-and-forget anti-tank guided missile with cooled
+  infrared imaging seeker, soft-launch capability for enclosed-space
+  firing, and top-attack or direct-attack flight profiles against
+  armored vehicles and fortified positions.
+
+mission_capabilities:
+  - "Fire-and-forget engagement with cooled IIR imaging seeker"
+  - "Lock-on before launch (LOBL) with CLU thermal sight"
+  - "Top-attack profile for defeating roof armor (150 m apogee)"
+  - "Direct-attack profile for bunkers and fortifications"
+  - "Soft-launch from enclosed spaces (minimal backblast)"
+  - "Day, night, and adverse weather capability via MWIR imaging"
+  - "Tandem shaped-charge warhead defeats ERA and composite armor"
+  - "Range: 65 m to 4,750 m (Block I+)"
+
+potential_targets:
+  - "Main battle tanks (ERA-equipped, composite armor)"
+  - "Infantry fighting vehicles and armored personnel carriers"
+  - "Fortified positions and bunkers (direct-attack mode)"
+  - "Hardened emplacements and fighting positions"
+  - "Helicopters in hover or slow flight"
+  - "Small watercraft and naval fast-attack craft"
+
+notes: |
+  Public open-literature representation. Qabthah family — Qabthah1 in
+  the codebase is explicitly modelled after FGM-148 Javelin. Marketing
+  copy reflects published Lockheed Martin / Raytheon and US Army
+  capability claims (open literature only).

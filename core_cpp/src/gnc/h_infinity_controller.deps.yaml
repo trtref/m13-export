@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the H-infinity Robust Controller.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: h_infinity_controller
+display_name: "H-infinity Robust Controller"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/h_infinity_controller.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+  - path: core_cpp/src/design/ltr_recovery.cpp
+  - path: core_cpp/src/gnc/hinf_scheduler.cpp
+    category: flight_essential
+    category: flight_optional
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense, timer_1khz]
+
+tick_time_us_estimate: 10
+
+requirements:
+  - SR-CTL-HINF-001
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# robust to uncertainty; costlier
+applicable_classifications: [marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Mixed-sensitivity H∞ design. Gains baked in header as compile-time
+  constants. Activated when FlightGncPackage.control_id == "h_infinity".

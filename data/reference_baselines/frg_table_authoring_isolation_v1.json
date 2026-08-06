@@ -1,0 +1,133 @@
+{
+  "candidates": {
+    "corrected_native_j2_trapezoidal": {
+      "first": {
+        "candidate_state_deg": -0.4945793168985173,
+        "error_deg": -0.02657931689851728,
+        "legacy_state_deg": -0.468,
+        "time_s": 1.09
+      },
+      "last": {
+        "candidate_state_deg": -31.473935224112694,
+        "error_deg": -0.5989352241126937,
+        "legacy_state_deg": -30.875,
+        "time_s": 79.69
+      },
+      "limit_deg": 0.25,
+      "max_abs_deg": 0.5989352241126937,
+      "pass": false,
+      "rmse_deg": 0.5135168136187478,
+      "samples": 132
+    },
+    "former_constant_g0_trapezoidal": {
+      "first": {
+        "candidate_state_deg": -0.4944787206026441,
+        "error_deg": -0.026478720602644057,
+        "legacy_state_deg": -0.468,
+        "time_s": 1.09
+      },
+      "last": {
+        "candidate_state_deg": -31.687283293844477,
+        "error_deg": -0.8122832938444766,
+        "legacy_state_deg": -30.875,
+        "time_s": 79.69
+      },
+      "limit_deg": 0.25,
+      "max_abs_deg": 0.8122832938444766,
+      "pass": false,
+      "rmse_deg": 0.582645977881263,
+      "samples": 132
+    },
+    "native_j2_left_rule_counterfactual": {
+      "first": {
+        "candidate_state_deg": -0.4694479709805031,
+        "error_deg": -0.0014479709805030883,
+        "legacy_state_deg": -0.468,
+        "time_s": 1.09
+      },
+      "last": {
+        "candidate_state_deg": -31.47272701585008,
+        "error_deg": -0.5977270158500794,
+        "legacy_state_deg": -30.875,
+        "time_s": 79.69
+      },
+      "limit_deg": 0.25,
+      "max_abs_deg": 0.5977270158500794,
+      "pass": false,
+      "rmse_deg": 0.512057049716661,
+      "samples": 132
+    }
+  },
+  "case_identity": {
+    "case_id": "raj_v4_bl5t1",
+    "launch_index": 5,
+    "rocket_id": "rocket_canard_warhead_raj",
+    "target_index": 1
+  },
+  "claim_class": "phase_1a_equation_isolation_no_solver_no_tuning",
+  "diagnostic_id": "J-FRG-TABLE-AUTHORING-EQUATION-ISOLATION",
+  "equation_sources": {
+    "corrected_modern": "shared native gravity_j2(SnapshotOut.pos_ecef, mass=1) magnitude",
+    "former_modern": "hardcoded standard g0=9.80665",
+    "integration": "fixed 0.01 s history, trapezoidal state integration",
+    "legacy": "SUBSYS.CPP: Gacc(position)->magg; dy[19]=-magg*cos(tetam)/vm"
+  },
+  "execution": {
+    "history_samples": 8000,
+    "native_runner": {
+      "active_module_path": "/home/yoga/FULL/m13/py_glue/m13_py/jihad_py.cpython-310-x86_64-linux-gnu.so",
+      "active_module_sha256": "22667bef92b8d3fcaa924e9062aba675140529c887e713c71ff77e71f5e6b8a8",
+      "active_profile": "frg-optimized-deterministic-v1",
+      "build_evidence_path": "/home/yoga/FULL/m13/data/reference_baselines/frg_fast_native_build_v1.json",
+      "errors": [],
+      "required_profile": "frg-optimized-deterministic-v1",
+      "status": "pass"
+    },
+    "wall_time_s": 15.541547531000106
+  },
+  "frozen_inputs": {
+    "acceptance_limits_unchanged": true,
+    "aiming_angle_deg": 0.212743,
+    "base_pitch_deg": 64.550662,
+    "launch_heading_deg": 67.077423,
+    "launcher_elevation_deg": 66.789558,
+    "solver_enabled": false
+  },
+  "prior_matrix": {
+    "path": "data/reference_baselines/frg_longitudinal_isolation_matrix_v1.json",
+    "pitch_max_abs_deg": 0.8122832938444731,
+    "pitch_rmse_deg": 0.5826459778812607,
+    "sha256": "c35d4b487a24e464a602d3ded2a1626e82c266b2f5763e1cf9e226df56c962ec"
+  },
+  "production_binding": {
+    "first_row": {
+      "bearing_command_deg": 67.07741118559038,
+      "legacy_pitch_state_deg": -0.4945793168985173,
+      "legacy_relative_heading_deg": 0.21275481440960675,
+      "pitch_command_deg": 64.05608268310148,
+      "time_s": 1.09
+    },
+    "gravity_source": "native gravity_j2(pos_ecef), matching the ECEF design plant and legacy Gacc/magg state equation",
+    "last_row": {
+      "bearing_command_deg": 67.02093085148111,
+      "legacy_pitch_state_deg": -31.473935224112694,
+      "legacy_relative_heading_deg": 0.26923514851887376,
+      "pitch_command_deg": 33.07672677588731,
+      "time_s": 79.69
+    },
+    "max_abs_delta_deg": 3.552713678800501e-15,
+    "tolerance_deg": 1e-12,
+    "verified": true
+  },
+  "schema_version": 1,
+  "status": "partial",
+  "verdict": {
+    "attribution": "gravity_source_defect_closed_residual_requires_longitudinal_plant_trace",
+    "controller_tuning_authorized": false,
+    "gravity_source_fix_improved_parity": true,
+    "integration_endpoint_sensitivity_bound_deg": 0.025131345918014192,
+    "next_action": "trace modern-vs-legacy authoring plant pitch/speed/gravity inputs in Phase 2",
+    "status": "partial",
+    "table_parity_pass": false
+  }
+}

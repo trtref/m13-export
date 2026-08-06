@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Shared flight transaction dependency manifest.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: flight_executive
+display_name: "Shared Navigation-to-Actuator Flight Executive"
+kind: controller
+category: flight_essential
+
+sources:
+  - core_cpp/src/gnc/flight_executive.cpp
+
+transitive_deps:
+  - path: core_cpp/src/gnc/flight_pipeline.cpp
+    category: flight_essential
+  - path: core_cpp/src/dynamics/flight_phase.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 10
+
+requirements:
+  - SR-RT-FLIGHT-TASKS-001
+  - SR-TIM-003
+  - SR-PER-005
+
+owner: GNC team
+dal: B
+
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Scheduler- and I/O-independent validation, temporal authority, phase
+  identity, Guidance -> Autopilot -> Allocator ordering, ZOH and terminal
+  actuator-frame contract shared by simulation and firmware.

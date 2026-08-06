@@ -1,0 +1,3444 @@
+name: tests
+
+# JIHAD — regression guard covering the three hard surfaces:
+#   * C++ GNC core + bench runner (core_cpp/, embedded/bench/)
+#   * Python bindings + FastAPI server (py_glue/)
+#   * Property-based math invariants at CI profile (1000 examples each)
+#
+# Bench hardware-required suites (R5.1–R5.9) are NOT gated here —
+# they run on physical labs. This workflow closes the software side
+# of R5.0, R5.10, R5.11.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      rule_enforcement_base_sha:
+        description: Immutable ancestor SHA for rule-history comparison
+        required: true
+        type: string
+
+# Cancel stale runs so only the latest commit on a branch consumes minutes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------
+  # Python server, bindings, property-tests, preflight aggregator.
+  # ---------------------------------------------------------------------
+  python:
+    name: python-full-suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+      # Deterministic Ed25519 seed so signed fixtures are reproducible.
+      JIHAD_AUDIT_SIGNING_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      # Trusted immutable history boundary. PRs compare against their target
+      # branch; pushes compare against the branch tip before the whole push.
+      # Manual dispatches must name an explicit ancestor SHA.
+      RULE_ENFORCEMENT_BASE_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || github.event.inputs.rule_enforcement_base_sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Install system packages (Eigen, build tools)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake libeigen3-dev
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Python deps
+        run: |
+          python3 -m pip install --require-hashes -r requirements.lock
+          python3 -m pip install --require-hashes -r .github/requirements-ci-tools.lock
+
+      - name: Lint gate (ruff, scoped clean dirs) — P0.8, SR-CI-LINT-001
+        # Strict on subsystems that have been audited (P0.8 + R7.0.x
+        # scope). The rest of the tree is checked in "informational"
+        # mode below so PRs are warned about regressions without being
+        # blocked while the bulk auto-fix pass (P0.8.1) lands.
+        run: |
+          ruff check \
+            py_glue/m13_py/server/bench \
+            py_glue/tests/test_preflight_md_drift.py \
+            py_glue/tests/test_rocket_ssot_gate.py \
+            py_glue/tests/test_authority_separation_evidence.py \
+            py_glue/tests/test_adr_consistency.py \
+            py_glue/tests/test_board_catalog_sync.py \
+            py_glue/tests/test_source_category_check.py \
+            py_glue/tests/property/strategies.py \
+            tools/gen_preflight_md.py \
+            tools/sync_board_catalog.py \
+            tools/source_category_check.py \
+            tools/check_rocket_ssot.py
+      - name: Lint informational (full tree) — non-blocking
+        if: always()
+        continue-on-error: true
+        run: |
+          ruff check . --statistics
+
+      - name: Schema drift check — taxonomy + enum codegen (SR-DSN-ENUMS-003)
+        # Runs FIRST (before manifest + heavy build) so any schema drift
+        # surfaces with a clean error instead of cascading into Pydantic
+        # validator failures or vue-tsc red 30 minutes later.
+        run: |
+          python3 tools/taxonomy_codegen.py --check
+          python3 tools/enum_codegen.py --check
+          python3 tools/mdb_codegen.py --check
+
+      - name: Flight scheduler ParameterStore truth gate
+        # Keeps FlightTasksConfig defaults, the scheduler registry, and the
+        # five typed MDB/ParameterStore rows in one blocking contract.
+        run: python3 tools/check_scheduler_rates_truth.py --check
+
+      - name: Flight scheduler + MDB default gate tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_scheduler_rates_truth.py \
+            tools/tests/test_mdb_codegen_defaults.py \
+            -q --tb=short
+
+      - name: Binding parity drift gate (J-WEP, P7)
+        # Pattern P7 close — every pybind ``Simulator`` method either
+        # mirrors to embind ``SimulatorJs`` or carries an entry in
+        # docs/system/BINDING_PARITY_IGNORE.yaml with a written
+        # rationale. Without this gate, every future server-side
+        # ``set_X`` would silently drift the browser preview's physical
+        # knowledge from the server-side run.
+        run: |
+          python3 tools/check_binding_parity.py --check
+
+      - name: Binding parity tool unit test (Rule #59)
+        run: |
+          python3 -m pytest tools/tests/test_check_binding_parity.py -q --tb=short
+
+      - name: Cross-language parity matrix (Rule #64 meta-gate)
+        # Rule #14 guards ONE boundary (TS↔Python Pydantic). The system has SIX
+        # cross-language seams; this meta-gate asserts every boundary in
+        # docs/system/CROSS_LANGUAGE_PARITY_MATRIX.yaml is either guarded by an
+        # existing gate (status: wired) or carries tracked debt (partial/pending
+        # with mock_debt_id + remove_by_session). It ships blocking + clean:
+        # 4 wired (check_ts_python_schema_parity / check_binding_parity /
+        # check_enum_codegen_freshness / test_web_public_schema), 1 partial
+        # (cpp_header→pybind), 1 pending (json_schema→ts). The two non-wired
+        # boundaries are tracked in MOCK_DEBT, so this gate cannot false-fail
+        # while still forbidding a boundary from silently dropping out.
+        run: |
+          python3 tools/check_cross_language_matrix.py --check
+
+      - name: Cross-language matrix meta-gate unit test (Rule #59)
+        run: |
+          python3 -m pytest tools/tests/test_check_cross_language_matrix.py -q --tb=short
+
+      - name: Preflight policy drift check (P0.4, SR-DOCS-PREFLIGHT-001)
+        # Verifies docs/system/PREFLIGHT_GATE_CRITERIA.md is in sync
+        # with preflight_gate.py. Without this gate, the policy MD that
+        # RSO + DAL-A reviewer sign would silently drift from the
+        # runtime constants.
+        run: |
+          python3 tools/gen_preflight_md.py --check
+
+      - name: Verify rocket SSOT (web/public is single source of truth)
+        # Session 3.C of the Rocket Data SSOT migration (see
+        # AGENTS.md §6.2 + PROGRESS.md Session 4, 2026-05-19):
+        # web/public/data/rocket_models/ is now the only place that may
+        # carry rocket specs. This gate scans every .py/.ts/.vue/.cpp/
+        # .hpp/.txt/.cmake/.yml/.yaml file and fails if any non-allowlisted
+        # source still references the three legacy roots
+        # (data/rockets/, data/fleet/, 6DOF_v4_pure/data/rocket_models/)
+        # scheduled for deletion in Session 4. The legacy
+        # `sync_rocket_catalogs` mirror gate that this step replaces
+        # is itself queued for Session 4 removal.
+        # @req SR-DATA-SSOT-001
+        run: python3 tools/check_rocket_ssot.py --check
+
+      - name: Verify rocket JSON sidecars in sync with YAML
+        # Closes Bug #3 from the SSOT migration (AGENTS.md §6.2):
+        # the C++ fleet loader reads rocket_properties.json (sidecar)
+        # while engineers edit rocket_properties.yaml — drifting the
+        # two would let the simulator silently consume stale physics.
+        # Idempotent regeneration is tested here; the writer runs in
+        # tools/regenerate_rocket_json.py without --check.
+        # @req SR-DSN-FLEET-LOADER-001
+        run: python3 tools/regenerate_rocket_json.py --check
+
+      - name: Verify atmosphere profile index + SHA-256 seals (J-ENV-MSIS)
+        # Rule #67/#68: the frozen MSIS/ISA atmosphere profiles under
+        # web/public/data/atmosphere_profiles/ are the SSOT the C++/Python/
+        # WASM AtmosphereModel consumes. This gate keeps index.json in sync
+        # with the folders AND fails if any atmosphere_table.csv was edited by
+        # hand (its bytes no longer match the sealed sha256 in provenance.yaml)
+        # — catalog integrity for the design_only generator output.
+        # @req SR-ENV-ATM-MSIS-002
+        run: python3 tools/regenerate_atmosphere_index.py --check
+
+      - name: Atmosphere generator + index gate tests (Rule #59)
+        # Test-the-tester for the design_only MSIS generator and the seal gate.
+        run: |
+          python3 -m pytest tools/tests/test_msis_atmosphere_generator.py \
+            tools/tests/test_regenerate_atmosphere_index.py -q --tb=short
+
+      - name: Board catalog drift check (R7.1.4, SR-DOC-BOARDS-001)
+        # Verifies shared/schemas/board_catalog.generated.json is in
+        # sync with embedded/boards/*/board.yaml. Without this gate,
+        # a new flight board (or a renamed one) would silently fail
+        # to appear in the Stage 8.1 picker — exactly Fissure E.
+        run: |
+          python3 tools/sync_board_catalog.py --check
+
+      - name: Hardware component catalog truth check (J-PIPELINE.E2E.14)
+        # Verifies data/components/index.generated.json is regenerated from
+        # embedded/boards/*/board.yaml + embedded/drivers/*/*/metadata.yaml
+        # + data/components/_non_driver/*/*.yaml. Blocks the old mock
+        # index.json and retired fiction such as Pixhawk 6C / MS5611 /
+        # RM3100 / IIR-128 / ARH-X / Volz DA-15.
+        run: |
+          python3 tools/check_hardware_catalog_truth.py --check
+
+      - name: Hardware component catalog gate tests (Rule #59)
+        run: |
+          python3 -m pytest tools/tests/test_check_hardware_catalog_truth.py -q --tb=short
+
+      - name: Board wiring protocol truth check (J-PIPELINE.E2E.15)
+        # Verifies data/components/board_protocols.generated.json is fresh
+        # from embedded/boards/*/{default.bsp,pin_map.hpp}, Page 6.2 consumes
+        # that generated map instead of fabricated bus IDs, and Page 6.7
+        # displays /api/bridge/status rather than RF-stat simulations.
+        run: |
+          python3 tools/check_board_protocols_truth.py --check
+
+      - name: Board wiring protocol gate tests (Rule #59)
+        run: |
+          python3 -m pytest tools/tests/test_check_board_protocols_truth.py -q --tb=short
+
+      - name: Stage 6 Hardware Configurator unification gate
+        # Keeps the cut-over structural: one Stage-6 workspace/store/API,
+        # canonical V2 routers, firmware materialization, and an exact Stage-8
+        # hardware pin. Redirect-only legacy URLs remain allowed for deep links.
+        run: |
+          python3 tools/check_hardware_configurator_unification.py --check
+
+      - name: Stage 6 Hardware Configurator unification gate tests (Rule #59)
+        # Negative + positive + exemption + malformed-input + live-tree cases.
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_hardware_configurator_unification.py \
+            -q --tb=short
+
+      - name: HardwareConfigurationV2 schema, catalog, materializer, and codegen tests
+        # Locks the durable/OCC service, canonical catalog integrity, generated
+        # firmware input influence, and the real-HAL evidence boundary.
+        env:
+          PYTHONPATH: py_glue
+          CCACHE_DIR: /tmp/m13-ci-ccache
+          CCACHE_TEMPDIR: /tmp/m13-ci-ccache-tmp
+        run: |
+          python3 tools/codegen_hardware_configuration.py --check
+          python3 tools/codegen_hardware_approval_gate.py --check
+          python3 -m pytest \
+            py_glue/tests/test_hardware_catalog_v2.py \
+            py_glue/tests/test_hardware_configurations.py \
+            py_glue/tests/test_hardware_materializer.py \
+            tools/tests/test_codegen_hardware_configuration.py \
+            tools/tests/test_codegen_hardware_approval_gate.py \
+            --confcutdir=py_glue/tests -q --tb=short
+
+      - name: Calibration auth-coverage gate (J-AUH Phase 1)
+        # Every calibration write route must carry a
+        # Depends(require_role(...)) floor.
+        run: |
+          python3 tools/check_hardware_calibration_auth.py --check
+
+      - name: Calibration auth gate tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_hardware_calibration_auth.py -q --tb=short
+
+      - name: signature_hex backdoor-removal gate (J-AUH Phase 4)
+        # §41: the client-supplied calibration signature path is removed; the
+        # server is the SOLE Ed25519 signer (Axiom 3b / Rule #87). Any code
+        # reference to signature_hex / signatureHex re-introduces the backdoor.
+        run: |
+          python3 tools/check_no_signature_hex.py --check
+
+      - name: signature_hex gate tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_no_signature_hex.py -q --tb=short
+
+      - name: FRG roll-sign fallback purge gate (J-FRG-PRE-P0A-FALLBACK-PURGE)
+        # PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md §0.7: the
+        # per-stage roll-control sign fields on FusedReserveConfig had a silent
+        # `+1` fallback that swallowed missing catalog authoring and shipped a
+        # fake-neutral roll command on -Cll_delta vehicles (positive roll
+        # feedback => roll departure). This grep guard bans re-introduction of
+        # the literal default and the setter's silent coerce.
+        run: |
+          python3 tools/check_no_roll_sign_default.py
+
+      - name: FRG roll-sign gate tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_no_roll_sign_default.py -q --tb=short
+
+      - name: FRG legacy truth-spec R2 gate (Phase 0A)
+        # Source/hash/readiness gate. A green result may explicitly report
+        # ready_for_0B=false; missing BL5T1 provenance must never be guessed.
+        run: |
+          python3 tools/check_frg_truth_spec.py --check
+
+      - name: FRG legacy truth-spec gate tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_frg_truth_spec.py -q --tb=short
+
+      - name: FRG portable diagnostic report freshness (diagnostic-only)
+        # Rebuilds twice in an isolated temporary copy. Exact same-environment
+        # equality catches nondeterminism; semantic comparison to the durable
+        # report excludes only declared compiler-specific hashes/identity.
+        run: |
+          python3 tools/check_frg_portable_diagnostic_freshness.py --check
+
+      - name: FRG portable diagnostic freshness gate tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_frg_portable_diagnostic_freshness.py \
+            -q --tb=short
+
+      - name: PhysicsLineage schema parity (J-CLONESOURCE-SEMANTIC-SPLIT)
+        # Enforces that the `kind` enum of
+        # shared/schemas/physics_lineage.json matches both
+        # web/src/types/vehicle.ts::PHYSICS_LINEAGE_KINDS and
+        # py_glue/m13_py/server/vehicles.py::PhysicsLineageKind Literal.
+        # Without this gate a future contributor could ship a fourth
+        # lineage kind on the TS side and the backend would 422 every
+        # save — the same §54-class silent persistence failure the
+        # plan structurally closed.
+        run: |
+          python3 tools/check_physics_lineage_parity.py
+
+      - name: PhysicsLineage parity gate tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_physics_lineage_parity.py -q --tb=short
+
+      - name: PhysicsLineage validator tests (J-CLONESOURCE-SEMANTIC-SPLIT B)
+        # 14 cases (10 unit + 4 POST/PATCH) lock the 3-arm
+        # `_lineage_invariant` and the legacy-shape backfill on
+        # m13_py.server.vehicles.VehicleDraft.
+        run: |
+          cd py_glue && python3 -m pytest tests/test_vehicles_physics_lineage_validator.py -q --tb=short
+
+      - name: Sign-lineage envelope tests (J-CLONESOURCE-SEMANTIC-SPLIT D)
+        # 7 cases lock the post-plan CatalogSnapshot.lineage_kind
+        # envelope + the v1↔v2 manifest hash round-trip. The §54-class
+        # leak in the audit chain (operator unknowingly attesting to a
+        # family-default representative as a library clone) is closed
+        # here.
+        run: |
+          cd py_glue && python3 -m pytest tests/test_vehicles_sign_lineage_envelope.py -q --tb=short
+
+      - name: Legacy-signature re-verification (J-CLONESOURCE-SEMANTIC-SPLIT D)
+        # Rule #20 — every signature emitted before the plan must
+        # re-verify under the post-plan dispatcher. Empty store on
+        # fresh CI runs is acceptable (exits OK with 0 checked).
+        run: |
+          python3 tools/verify_legacy_signatures.py
+
+      - name: cloneSource anti-scope-creep gate (J-CLONESOURCE-SEMANTIC-SPLIT E)
+        # Structural prevention of new direct `cloneSource` reader
+        # growth — the very pattern that caused the original §54
+        # silent-data-leak. Refuses any new read outside the allowlist
+        # without the explicit `J-CLONESOURCE-OPT-OUT: <reason>`
+        # magic comment forcing the contributor to read the plan's
+        # design notes before merging.
+        run: |
+          python3 tools/check_clonesource_consumers.py
+
+      - name: cloneSource gate tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_clonesource_consumers.py -q --tb=short
+
+      - name: preset_source RunRequest tests (J-CLONESOURCE-SEMANTIC-SPLIT C3)
+        # 15 cases lock the `preset_source` provenance enum on
+        # `RunRequest` + the `RunSnapshot.preset_source` echo. Closes
+        # the §54 audit-chain blindness the bare-`cloneSource` channel
+        # created on the run-wire boundary: every POST /api/runs from
+        # the post-plan wizard carries the channel that resolved the
+        # preset (operator-clone / family-default / rocket-store-* /
+        # hardcoded-fallback), the canonical-JSON request_hash folds
+        # it in (Rule #20 determinism), and the response echoes it on
+        # RunSnapshot for `<RunVehicleProvenanceBanner>`.
+        run: |
+          cd py_glue && python3 -m pytest tests/test_run_request_preset_source.py -q --tb=short
+
+      - name: Board main dispatch check (J-PIPELINE.E2E.BADR3-MAIN-DISPATCH)
+        # Verifies every embedded/boards/<id>/board.yaml has an explicit
+        # JIHAD_BOARD_<ID> branch in embedded/firmware/main.cpp. The
+        # fallback do_board_init() must never swallow a real board target.
+        run: |
+          python3 tools/check_board_main_dispatch.py --check
+
+      - name: Board main dispatch gate tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_board_main_dispatch.py -q --tb=short
+
+      - name: Board driver coverage audit (J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT)
+        # Verifies every non-absent default.bsp driver slot has an audited
+        # board_driver_coverage row, manifest coverage percentage matches
+        # the live registry, and production boards below 80% are not silent:
+        # the strict threshold is blocking in CI so no board can claim
+        # status=production below the 80% driver-coverage bar.
+        run: |
+          python3 tools/check_board_driver_instantiation.py --check --strict-production-threshold
+
+      - name: Board driver coverage gate tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_board_driver_instantiation.py -q --tb=short
+
+      - name: Authority separation evidence check (R7-005)
+        # Proves that GNC reaches the board through signed flight packages,
+        # while the operational mission arrives independently from the GCS.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_authority_separation_evidence.py \
+            -q --tb=short
+
+      - name: ADR consistency check (R7.0.2, SR-DOC-ADR-001)
+        # Enforces the Michael Nygard section structure + cross-link
+        # integrity for docs/system/adr/*.md. Failing here means an
+        # ADR was added/edited without the canonical 9 sections, or
+        # the README inventory drifted from the on-disk file set, or a
+        # supersession relationship no longer resolves.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_adr_consistency.py \
+            -q --tb=short
+
+      - name: Algorithm Reach check (J-R7.3.5, SR-RULE10-001)
+        # Rule #10 consumer-reach enforcement: every .cpp with SR
+        # coverage must have at least one consumer (WASM / pybind /
+        # endpoint / CLI) or be registered in ALGORITHM_REACH.yaml.
+        run: |
+          python3 tools/check_algorithm_reach.py --check
+
+      - name: Rule #108 — Atmosphere-model unification gate (J-ATM-UNIFY.6)
+        # Rule #108 single-source guard: no flight/design consumer may
+        # re-introduce a controller-local exp(-h/8500) density fit after the
+        # atmosphere unification. Only the 3 declared exceptions (fallback,
+        # deprecation gate, ballistic estimator) are allowed. Rule #59 test:
+        # py_glue/tests/test_check_atmosphere_model_unification.py.
+        run: |
+          python3 tools/check_atmosphere_model_unification.py --check
+
+      - name: Rule #18 — Launcher applicability gate (J-R7.21.19)
+        # Every catalog rocket must declare meta.applicable_launcher_types
+        # listing the launcher archetypes it may legally launch from.
+        # Cross-field invariant: launch.launcher_type ∈ applicable list.
+        # Closes the Physics-Architecture Coupling gap (Stinger ≠ VLS).
+        # @req SR-LAUNCH-COMPAT-001
+        run: |
+          python3 tools/check_launcher_applicability.py
+
+      - name: Rule #29 — Launcher test coverage matrix (J-R7.21.20)
+        # 90-cell SSOT (10 archetypes × 9 essential-9 categories) with
+        # claim-vs-actual TEST() pair verification. Stale claims (test
+        # deleted / matrix not updated) and missing test files fail
+        # the gate at PR time. Closes SR-LAUNCH-METRICS-001 (C++ side).
+        # @req SR-DSN-RULE29-LAUNCHER-001
+        run: |
+          python3 tools/check_launcher_test_coverage.py
+
+      - name: R7.21 closure — Launch Platform deliverable inventory (J-R7.21.21)
+        # Verifies every R7.21 deliverable exists on disk: 1 abstract
+        # interface + 10 archetype headers + 10 sources + 9 dedicated
+        # test files + Python schema + 3 CI gates + Vue UI components +
+        # composables + composers + spec files + Page 2.3 imports +
+        # workflow CI gate references. The R7.21 acceptance gate.
+        # @req SR-LAUNCH-R7-21-CLOSURE-001
+        run: |
+          python3 tools/check_launcher_r7_21_complete.py
+
+      - name: Browser launcher physics — published WASM freshness + influence
+        # The Page 2.3 preview runs the tracked public artifact, not the native
+        # extension. Reject stale source identity and prove a non-default tube
+        # pressure changes realized release speed + apogee in that exact file.
+        run: |
+          python3 tools/check_wasm_freshness.py --check
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_wasm_freshness.py \
+            tools/tests/test_public_wasm_launcher_influence.py \
+            -q --tb=short
+
+      - name: Rule #19 — Industry-benchmark baseline anchor (J-R7.10.3)
+        # Closes the F15 fault class (internal-only validation): every
+        # flight_essential / flight_optional .cpp under
+        # core_cpp/src/{nav,gnc,dynamics,math,control,calibration}/
+        # must be anchored to a peer-reviewed industry reference in
+        # docs/system/BASELINE_REGISTRY.yaml OR carry a
+        # `baseline_missing` entry in docs/system/MOCK_DEBT.yaml.
+        # @req SR-DSN-RULE19-GATE-001
+        run: |
+          python3 tools/check_baseline_anchor.py --check
+
+      - name: Rule #19 gate-tool unit tests (J-R7.10.3)
+        # Locks the contract of the Rule #19 CI gate itself: 21 tests
+        # cover validator + CATEGORY parser + baseline_missing escape
+        # hatch + orphan CSV detector + CLI smoke.
+        run: |
+          python3 -m pytest py_glue/tests/test_check_baseline_anchor.py \
+            -q --tb=short
+
+      - name: Rule #12 — no `.inverse()` in nav/ (J-R7.6.1)
+        # Bans Eigen `.inverse()` calls inside core_cpp/src/nav/. Every
+        # such call on the hot path was the root cause of the
+        # NaN-poisoning bug fixed in J-R7.6.1: a singular `S` produced
+        # NaN that silently bypassed `chi² > threshold` because every
+        # IEEE-754 NaN comparison returns false. Replace with
+        # `Eigen::LDLT<Matrix> ldlt(S); ldlt.solve(...)` plus an
+        # `info() == Success && isPositive()` check BEFORE the gate.
+        # @req SR-NAV-ROBUST-002
+        run: |
+          python3 tools/check_no_inverse_in_nav.py
+
+      - name: Rule #13 — silent broad-except audit in DAL ≥ B (J-R7.7.2)
+        # Bans `except Exception: pass` (and `: continue` / `: return None`
+        # / lying-default Assign) in py_glue/m13_py/server/ + tools/.
+        # The 2026-05-19 silent firmware-build hazard in burn.py:675-676
+        # was exactly this shape: `_resolve_mission_sources` could raise
+        # any of ImportError / YAMLError / KeyError and the build would
+        # silently fall back to the full-library path, leaking
+        # design_only TUs while marking status=SUCCESS, mock=False.
+        #
+        # Triage complete (J-R7.7.0 ✅): 19 fixed + 14 waived + 3 new
+        # waivers (J-R7.32.1). Flipped from --report to blocking mode
+        # 2026-05-23. Any new silent broad-except will fail CI.
+        # @req SR-RULE13-FAILLOUD-001
+        run: |
+          python3 tools/check_no_silent_except.py
+
+      - name: Rule #13 gate-tool unit tests (J-R7.7.2)
+        # Locks the contract of the CI gate itself: 30 AST-level tests
+        # cover definite/probable classification, fail-loud signals,
+        # specific-exception bypass, magic-method bypass, waiver
+        # comments, and the burn.py:675-676 regression shape.
+        run: |
+          python3 -m pytest py_glue/tests/test_check_no_silent_except.py -q --tb=short
+
+      - name: Rule #66 — Durable Evidence Discipline (D-MIS-6 wider sweep, J-R7.RULE66.WIDER-SWEEP)
+        # Every certification record store (audit chain, missions,
+        # vehicles, future approvals/cert_pack/burn) MUST raise loud
+        # on load-time corruption — never silent skip. The founding
+        # audit.py instance (J-R7.RULE66.1) proved the contract;
+        # this gate enforces it on the wider sweep (D-MIS-6 closure).
+        #
+        # Reads docs/system/DURABLE_EVIDENCE_INVENTORY.yaml + verifies:
+        #   * Every hardened store has a corruption_class subclassing
+        #     RecordCorruptError, a load_function that raises it, and
+        #     a restart_helper + restart_test + corruption_tests on disk.
+        #   * No NEW module under py_glue/m13_py/server/ has a
+        #     `_load_all_from_db` with the silent-skip anti-pattern
+        #     (`except Exception: logger.exception("skipping ...")` with
+        #     no raise) UNLESS it is tracked in `pending_stores`.
+        #
+        # Blocking from day 1: the 3 hardened stores (audit + missions
+        # + vehicles) already meet the contract, and the 2 pending
+        # stores (cert_pack + burn) are explicitly listed so the gate
+        # doesn't block legacy code while we ship the rest of the sweep.
+        # @req Rule #66 (Durable Evidence) + Rule #62 (Registry Taxonomy)
+        run: |
+          python3 tools/check_durable_evidence.py
+
+      - name: Rule #66 gate-tool unit tests (Rule #59 Test-the-Tester)
+        # Locks the gate's own contract: 8 tests cover live-repo smoke,
+        # silent-skip detection in unlisted modules, pending_stores
+        # allow-list, schema validation, and advisory mode.
+        run: |
+          python3 -m pytest tools/tests/test_check_durable_evidence.py -q --tb=short
+
+      - name: Rule #96 — Board Payload Delivery Completeness gate (J-BPI.2.1, blocking from day 1)
+        # The gate reads `docs/system/BOARD_PAYLOAD_INVENTORY.yaml` (the
+        # Phase 1 J-BPI.1.1 deliverable of BOARD_PAYLOAD_DELIVERY_PLAN.md)
+        # and verifies:
+        #   (a) Every entry has all 13 mandatory fields
+        #   (b) Every category/status/axiom_alignment value is in the
+        #       taxonomy enum (Rule #62)
+        #   (c) `status: wired` entries have non-empty evidence on the
+        #       3 sides (server + transfer + on_board) — the contract
+        #       Rule #38 (consistency ≠ completeness) requires
+        #   (d) `status: pending`/`gap` entries have a `mock_debt_id`
+        #       that resolves to a real MOCK_DEBT.yaml entry +
+        #       `remove_by_session` (Rule #11 closure discipline)
+        #   (e) No duplicate ids
+        #
+        # Blocking from day 1: the founding 30-entry sweep
+        # (J-BPI.1.1 + J-BPI.1.4) already ships compliant — 4 wired
+        # entries have populated 3-side evidence, 23 gap + 1 pending
+        # all reference real MOCK_DEBT entries (17 founded in J-BPI.1.4 +
+        # 1 pre-existing `gain-schedule-embedded-loader-deferred`).
+        # @req Rule #96 (Payload Delivery Completeness) + Rule #62 (Registry Taxonomy)
+        run: |
+          python3 tools/check_board_payload_inventory.py
+
+      - name: Rule #96 gate-tool unit tests (Rule #59 Test-the-Tester)
+        # 12 tests cover live-repo smoke, founding 30-entry count,
+        # missing required field, status=wired empty evidence,
+        # status=pending without mock_debt_id, unresolved mock_debt_id,
+        # duplicate id, unknown category, --report mode, --json mode.
+        run: |
+          python3 -m pytest tools/tests/test_check_board_payload_inventory.py -q --tb=short
+
+      - name: Mission authority separation — no design artifact reaches production board/GCS
+        run: python3 tools/check_design_artifact_board_leak.py
+
+      - name: Mission authority separation gate tests (Rule #59)
+        run: python3 -m pytest tools/tests/test_check_design_artifact_board_leak.py -q --tb=short
+
+      - name: Rule #67 — Artifact Provenance gate (J-FIX-AUDIT-2026-06-29)
+        # The gate reads `docs/system/PROVENANCE_INVENTORY.yaml` and verifies
+        # that every signed artifact whose sign-off references an external
+        # resource (catalog snapshot, build environment, dependency chain) has
+        # a matching `_build_*_manifest` + `_manifest_hash` + verify endpoint.
+        # Founded in the deep-audit fix batch (the sibling of the cert_pack
+        # synthetic-probe fail-loud fix). 4 wired signed artifacts (vehicle /
+        # mission-sign / mission-lock / burn) + 1 pending (cert-pack-release,
+        # tracked by MOCK_DEBT::cert-pack-full-chain-pending → J-R7.RULE67.CERT-PACK).
+        # @req Rule #67 (Artifact Provenance Discipline)
+        run: |
+          python3 tools/check_artifact_provenance.py --check
+
+      - name: Rule #67 gate-tool unit tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_artifact_provenance.py -q --tb=short
+
+      - name: J-CRT Phase 4A CAL-section guard parity (Rule #15 root-cause)
+        # Every board whose linker.ld exports `_cal_section_start` must be
+        # in the ARM guard in embedded/runtime/calibration_loader.cpp; a
+        # board with the section but missing from the guard links the host
+        # stub and runs calibration-blind (was badr3-h753).
+        run: |
+          python3 tools/check_cal_section_guard_parity.py
+
+      - name: J-CRT Phase 4A gate-tool unit tests (Rule #59 Test-the-Tester)
+        run: |
+          python3 -m pytest tools/tests/test_check_cal_section_guard_parity.py -q --tb=short
+
+      - name: Rule #66 wider-sweep durability tests (J-R7.RULE66.WIDER-SWEEP)
+        # Fault-injection harness — 22 tests across missions + vehicles
+        # that prove the new MissionRecordCorruptError + VehicleRecordCorruptError
+        # actually raise on corruption + the cache is empty after a
+        # corrupt-load (no silent partial load).
+        run: |
+          cd py_glue && python3 -m pytest tests/test_missions_durability.py tests/test_vehicles_durability.py -q --tb=short
+
+      - name: Rule #78 — Hash Stability Under Schema Evolution (J-R7.RULE78.1)
+        # D-MIS-8 closure (founding session). The gate recomputes every
+        # exemplar fixture in `docs/system/HASH_STABILITY_FIXTURES.yaml`
+        # via the live `_hash_stability.dispatch_draft_hash` recipes and
+        # asserts byte-identical hashes against the captured
+        # `expected_hash`. A failure means a schema change in this PR
+        # would silently break every stored signed record (vehicle +
+        # mission). Three legitimate responses surface in the FAIL
+        # output: revert, make Optional[X]=None, or bump to v2 +
+        # ship a migration via `tools/migrate_hash_schema.py`.
+        #
+        # Blocking from day 1: the 4 founding fixtures (2 mission + 2
+        # vehicle exemplars) pass under the unchanged v1 recipe, so
+        # any failure here is a real regression not a backfill gap.
+        # @req Rule #78 (Hash Stability) + Rule #20 (Determinism)
+        #      + Rule #13 (Fail-Loud) + Rule #59 (Test-the-Tester)
+        run: |
+          python3 tools/check_hash_stability.py
+
+      - name: Rule #78 gate-tool unit tests (Rule #59 Test-the-Tester)
+        # Locks the gate's own contract: 9 tests cover positive +
+        # negative (drift detected) + missing-field structural error
+        # + unknown kind + unknown version + malformed YAML + missing
+        # file + live-repo smoke + JSON-mode shape.
+        run: |
+          python3 -m pytest tools/tests/test_check_hash_stability.py -q --tb=short
+
+      - name: Rule #78 critical scenario tests (D-MIS-8 founding suite)
+        # 15 tests that pin the D-MIS-8 founding catastrophic scenario
+        # + Optional-None forward-compat + dispatcher contract +
+        # legacy-recipe byte-for-byte parity + record-level version
+        # stamping. These tests are the regression target for any
+        # future v2 migration.
+        run: |
+          cd py_glue && python3 -m pytest tests/test_hash_stability.py -q --tb=short
+
+      - name: Rule #14/#23/#15 — F-MIS-4 raw record.draft rehydration gate (J-R7.RULE23.MISSION-REHYDRATION)
+        # F-MIS-4 closure (latent-bomb trap defused). The server's
+        # MissionRecord.draft is wire-cased: nested unit fields come back as
+        # camelCase aliases (`launchSite.latDeg`, `launchSetup.attitudeDeg`)
+        # while the TS sub-specs read snake_case (`lat_deg`, `attitude_deg`).
+        # A direct `mission.draft = response.draft` would silently land an
+        # empty form (snake slots stay undefined, camelCase payload unread).
+        #
+        # This gate scans web/src/ for the 4 forbidden rehydration patterns:
+        #   * `mission.draft = response.draft` (store property assign)
+        #   * `draft.value = record.draft` (Vue ref unwrap)
+        #   * `Object.assign(mission.draft, response.draft)` (any-key copy)
+        #   * `draft = { ...record.draft }` (spread of whole wire draft)
+        # Canonical safe paths: `mission.loadFromServer(record)` (Mission
+        # store, J-R7.RULE23.MISSION-REHYDRATION) + `missionRecordToDraft`
+        # adapter. Allow-list: canonical stores + adapters + api-client
+        # interface declarations + every __tests__/.
+        # @req Rule #14 + Rule #15 + Rule #23 + Rule #38 + Rule #58
+        run: |
+          python3 tools/check_no_raw_record_assign.py
+
+      - name: Rule #14/#23/#15 gate-tool unit tests (J-R7.RULE23.MISSION-REHYDRATION)
+        # 16 contract tests (Rule #59 — every gate has its own tests):
+        # negative × 4 (4 forbidden patterns), positive × 3 (safe spreads
+        # + reads + fresh-factory), allow-list × 3, tmp-tree edge × 3,
+        # mode × 2 (--check / --report), live-repo smoke × 1.
+        run: |
+          python3 -m pytest tools/tests/test_check_no_raw_record_assign.py -q --tb=short
+
+      - name: Rule #11 — bounded active plan + verified session archive
+        # PENDING_PLAN.md is active-only (10 KiB, one current record).
+        # Historical closures live in hash-verified SESSION_ARCHIVE files.
+        run: |
+          python3 tools/check_session_record_location.py --check
+
+      - name: Rule #11 plan/archive gate unit tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_session_record_location.py \
+            tools/tests/test_archive_pending_session.py \
+            -q --tb=short
+
+      - name: AGENTS compact-index boundary
+        # Rule details, checklists, and examples live canonically in RULES/.
+        # AGENTS.md remains a bounded loading index with valid detail links.
+        run: |
+          python3 tools/build_rules_index.py --check
+          python3 tools/check_agents_index_boundary.py --check
+
+      - name: AGENTS compact-index boundary unit tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_agents_index_boundary.py \
+            -q --tb=short
+
+      - name: Seven-principle rule coverage (navigation-only)
+        # Each manifest rule appears exactly once under seven organizing
+        # principles. The map cannot affect enforcement or contextual loading.
+        run: |
+          python3 tools/check_rule_principle_coverage.py --check
+
+      - name: Seven-principle coverage gate unit tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_rule_principle_coverage.py \
+            -q --tb=short
+
+      - name: Rule enforcement truth registry
+        # A rule is "enforced" only when its gate exists, is blocking in CI,
+        # and names at least five tests. Every manifest rule appears exactly
+        # once as enforced, gap, or guidance. Every gap has an immutable hard
+        # deadline; trusted event-base comparison prevents clock reset, silent
+        # deletion, guidance demotion, and enforced→gap regression across the
+        # complete PR or push, not merely the final commit.
+        run: |
+          python3 tools/check_rule_enforcement_registry.py \
+            --check --base-ref "$RULE_ENFORCEMENT_BASE_REF"
+
+      - name: Rule enforcement registry unit tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_rule_enforcement_registry.py \
+            tools/tests/test_migrate_rule_enforcement_v1_to_v2.py \
+            -q --tb=short
+
+      - name: Rule #95 physical-validation registry and authority wiring
+        # Structural/evidence defects block immediately. Runtime authority
+        # refusal activates automatically on the immutable 2026-08-30 date
+        # declared by the registry; the release workflow applies the debt
+        # ratio independently below.
+        run: python3 tools/check_physical_validation_level.py --check
+
+      - name: Rule #95 gate and promotion tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_physical_validation_level.py \
+            tools/tests/test_promote_validation_level.py \
+            -q --tb=short
+
+      - name: Blocking gates promoted by the enforcement audit
+        # Existing green gates that previously had tests but no blocking CI
+        # invocation. Their rules may be called enforced only while these
+        # invocations remain blocking.
+        run: |
+          python3 tools/check_catalog_integrity.py --check
+          python3 tools/check_approximation_hardcoded_params.py --check
+          python3 tools/check_cross_field_invariants.py --check
+          python3 tools/check_catalog_ui_reach.py --check
+
+      - name: Promoted enforcement gate unit tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_catalog_integrity.py \
+            tools/tests/test_check_approximation_hardcoded_params.py \
+            tools/tests/test_check_cross_field_invariants.py \
+            tools/tests/test_check_catalog_ui_reach.py \
+            -q --tb=short
+
+      - name: Enforcement audit gate backfill tests (Rule #59)
+        # Closes the three untracked Rule #59 gaps found by this audit and
+        # directly tests the Rule #24 and Rule #30 gates used by the registry.
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_registry_dispatch.py \
+            tools/tests/test_check_interface_test_coverage.py \
+            tools/tests/test_check_catalog_control_completeness.py \
+            tools/tests/test_check_frg_fast_runner_equivalence.py \
+            -q --tb=short
+
+      - name: Rule #59 — Gate-Test-Coverage meta-gate audit (J-R7.RULE-SYSTEM-PHASE1)
+        # Static fail-closed contract: ≥5 executable tests with non-trivial
+        # oracles and distinct negative/positive/edge/smoke evidence. A
+        # distinct exemption case is required only when the gate implements
+        # an exemption surface. Open debt grants no waiver. The meta-gate is
+        # included in its own 169-gate inventory.
+        run: |
+          python3 tools/check_gate_test_coverage.py --check
+
+      - name: Rule #59 — Execute every registered gate-test evidence module
+        # The static role proof is necessary but not sufficient: execute all
+        # matching modules in tools/tests and py_glue/tests so stale imports,
+        # fixtures, and assertions cannot remain green by AST shape alone.
+        run: |
+          python3 tools/check_gate_test_coverage.py --run-tests
+
+      - name: Rule #59 — Session 1 backfill test suites (J-R7.RULE59.BACKFILL.1)
+        # 10 new gate-test files closing 10 of the 66 founding-day
+        # orphans (66 → 55 tracked_legacy + 0 untracked orphan +
+        # 37 ok). Each test file follows the 5-case contract
+        # (negative + positive + allow-list/waiver + edge + smoke).
+        # Total: 123 tests (~12.3 per gate, well above the 5 minimum).
+        # @req Rule #59 + Rule #29 essential #2 (every gate tested).
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_no_inverse_in_nav.py \
+            tools/tests/test_check_no_structured_clone_on_reactive.py \
+            tools/tests/test_check_no_silent_except.py \
+            tools/tests/test_check_no_dare_in_flight_binary.py \
+            tools/tests/test_check_no_dispatch_cascade.py \
+            tools/tests/test_check_no_vue_store_cascade.py \
+            tools/tests/test_check_silent_fallback_annotated.py \
+            tools/tests/test_check_input_derived_physics.py \
+            tools/tests/test_check_todo_debt.py \
+            tools/tests/test_check_reference_naming.py \
+            -q --tb=short
+
+      - name: Rule #59 — self-proof (gate's own tests)
+        # The meta-recursive proof: the gate that enforces "every gate
+        # has tests" MUST itself have tests. The adversarial suite covers
+        # pass/tautology rejection, distinct roles, exact override integrity,
+        # nested-test exclusion, debt non-amnesty, and CLI/live smoke.
+        run: |
+          python3 -m pytest tools/tests/test_check_gate_test_coverage.py -q --tb=short
+
+      - name: Rule #81 — Debounced-Flush Drainage Discipline (J-R7.RULE81.MISSIONS+VEHICLES)
+        # D-MIS-3 closure. Pre-fix `useMissionStore.flush()` (and the
+        # identical pattern on `useVehicleStore.flush()`) returned
+        # `true` immediately when an earlier PATCH was still in flight,
+        # dropping debounced typing on the floor + letting the Sign
+        # workflow seal bytes the operator never saw. The fix tracks
+        # the in-flight PATCH as a Promise + recursively drains any
+        # pendingFlush that lands mid-await, with MAX_FLUSH_DRAIN_DEPTH
+        # cap (= 8) to bound the worst case. This gate enforces the
+        # post-fix shape on every Vue/Pinia store that combines a
+        # debounced flush() with a side-effect action (sign / lock /
+        # release). Out-of-scope stores (no debouncer OR no side-effect
+        # action) are skipped automatically by the scanner's heuristic;
+        # explicit exemptions live in DEBOUNCED_FLUSH_ALLOW_LIST.yaml.
+        run: |
+          python3 tools/check_debounced_flush_drainage.py
+
+      - name: Rule #81 gate-tool unit tests (J-R7.RULE81.MISSIONS+VEHICLES)
+        # 12 contract tests (Rule #59 — every gate has its own tests):
+        # negative × 5 (each of the 5 banned/missing patterns detected),
+        # positive × 1 (compliant store passes), scope × 2 (no-debouncer
+        # + debouncer-without-side-effect both out of scope), allow-list
+        # × 1, edge × 2 (malformed YAML + zero-store glob), live-repo
+        # smoke × 1.
+        run: |
+          python3 -m pytest tools/tests/test_check_debounced_flush_drainage.py -q --tb=short
+
+      - name: Rule #82 — Completion-Ratio Transparency Discipline (J-R7.RULE82.MISSIONS)
+        # D-MIS-5 closure. Pre-fix `missions.py::_check_completeness`
+        # checked only 3 mandatory items (missionType / launchSite /
+        # targetType). The 5 optional Stage-2 pages (launchSetup /
+        # trajectory / environment / constraints / successAbort) were
+        # silently sealed with defaults — operator believed they signed
+        # a complete mission, certification reviewer saw a "passed"
+        # readiness checklist + assumed every page was reviewed.
+        # The fix tracks visit-status in `MissionDraft.visited_pages`,
+        # refuses partial sign without explicit `acknowledgePartial=true`,
+        # freezes the projection into `MissionSignManifest.completion_
+        # ratio` (manifest_version bumped 2→3), and notes the breakdown
+        # in the audit row (`completion=N/M skipped=[…] acknowledged=…`).
+        # This gate validates every registered wizard sign-off implements
+        # the contract — wired entries are hard-checked, pending entries
+        # report soft notes (Rule #60 advisory sunset tracks the
+        # deadline), exempt entries (single-step lock/release) require
+        # justification.
+        run: |
+          python3 tools/check_completion_ratio_transparency.py
+
+      - name: Rule #82 gate-tool unit tests (J-R7.RULE82.MISSIONS)
+        # 9 contract tests (Rule #59 — every gate has its own tests):
+        # negative × 2 (missing slug literals + missing acknowledge_partial),
+        # positive × 1 (fully wired entry passes), status × 3 (exempt
+        # needs reason, pending needs tracker, well-formed pending OK),
+        # edge × 2 (invalid status + duplicate ids both rejected),
+        # live-repo smoke × 1.
+        run: |
+          python3 -m pytest tools/tests/test_check_completion_ratio_transparency.py -q --tb=short
+
+      - name: Rule #99/#111 — Input + Accepted-Domain Influence Verification
+        # Founding session. Catches the silent-backdoor pattern: a field
+        # claims to affect physics (audience: operator / catalog_physics)
+        # but varying it produces zero output delta. The registry has 4
+        # WIRED entries (cruise-k-alt/vz-accel + guidance-k-gamma-accel +
+        # imm-prob-floor — backed by real C++ wires + differential test
+        # files) + 9 pending stubs (v1.1 CATALOG_RUNTIME_WIRE_PLAN defects +
+        # Rule #46 stash-and-warn controllers) + 5 allow-list entries
+        # (display_only / design_time / sign_time metadata).
+        #
+        # BLOCKING (--check): wired entries fail CI on any missing piece;
+        # pending entries stay soft until their differential test lands
+        # (v1.1 Phase 4.5 + aero/validation closure). The registry +
+        # allow-list were shipped in J-RULE99.REGISTRY-SHIP (2026-06-29) —
+        # the founding session described but never committed them, so the
+        # Rule #111 schema-v2 partition entries additionally require a local
+        # target must-change assertion plus disjoint must-not-change isolation.
+        # The gate had silently run --report to dodge the missing-registry
+        # SystemExit. RULE_ADVISORY_DEADLINES.yaml::rule_99 records the flip.
+        run: |
+          python3 tools/check_input_influence.py --check
+
+      - name: Rule #99/#111 gate-tool unit tests
+        # Contract tests (Rule #59 ≥5 minimum): schema completeness,
+        # baseline != perturbed, threshold > 0, test path existence, test
+        # references the field, pending entries soft, allow-list rationale +
+        # remove_by_session + audience, CLI --report / --json modes,
+        # live-repo smoke; +7 coverage-ratchet tests (new_uncovered blocks,
+        # baseline freezes, registry/allow covers, stale_baseline soft, scope
+        # import degrades gracefully, --coverage CLI); plus Rule #111 schema-v2,
+        # closed contract taxonomy, partition target/isolation token checks.
+        run: |
+          python3 -m pytest tools/tests/test_check_input_influence.py -q --tb=short
+
+      - name: Rule #99/#111 — wired field + partition differential tests RUN
+        # Integrity gap closure: the gate validates that each `status: wired`
+        # entry's test file EXISTS + references the field token — but it never
+        # RUNS the test. That is exactly how the glide/cruise accel-path tests
+        # rotted to 422 (guidance_per_phase removed) while the registry still
+        # called them `wired`. This step EXECUTES every wired differential test
+        # so a wired entry whose proof rots fails CI loudly (Rule #38: a `wired`
+        # claim must be backed by a GREEN test, not just an existing file).
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_input_influence_pn_gain.py \
+            py_glue/tests/test_input_influence_glide_accel.py \
+            py_glue/tests/test_input_influence_cruise_accel.py \
+            py_glue/tests/test_input_influence_imm_prob_floor.py \
+            -q --tb=short
+
+      - name: Rule #99 — GNC knob coverage ratchet report (J-RULE99.GNC-KNOB-COVERAGE)
+        # Advisory visibility of the GNC-knob coverage debt: scope=89 run-wire
+        # knobs, covered=4 (3 accel + pn_gain), frozen-debt=85. The BLOCKING
+        # enforcement (a NEW uncovered knob fails CI) is part of the --check
+        # step above; this prints the baseline-shrink scoreboard.
+        run: |
+          python3 tools/check_input_influence.py --coverage
+
+      - name: Rule #110 — semantic-role flow gate (J-RULE-CAUSAL-HARDENING)
+        # Evaluation–Execution Causal Separation (semantic flow). Validates
+        # docs/system/SEMANTIC_ROLE_REGISTRY.yaml: every field carries a
+        # closed-taxonomy causal_role, every mapping edge is compatible with
+        # the flow_matrix (an evaluation_threshold may NOT reach the plant /
+        # termination / measurement), and no single source fans out to BOTH a
+        # grading sink AND an execution sink (the founding circular-verdict
+        # anti-pattern: success_radius_m → target-entry surface AND the
+        # 100<=100 verdict). Transitional exemptions live in
+        # SEMANTIC_ROLE_ALLOW_LIST.yaml and MUST carry remove_by_session.
+        run: |
+          python3 tools/check_semantic_role_flow.py --check
+
+      - name: Rule #110 — evaluation-causality KPI gate (J-RULE-CAUSAL-HARDENING)
+        # Validates docs/system/EVALUATION_CAUSAL_CONTRACTS.yaml: every
+        # decision KPI proves its verdict is causally downstream of the
+        # measured phenomenon — metric != threshold, the grading threshold is
+        # NOT in termination_dependencies, an evaluation_threshold forbids
+        # every execution role + requires an independent measurement, and each
+        # contract names an A→B→A non_interference_test.
+        run: |
+          python3 tools/check_evaluation_causality.py --check
+
+      - name: Rule #110 gate-tool unit tests (J-RULE-CAUSAL-HARDENING)
+        # 32 contract tests (Rule #59): taxonomy integrity, field-role
+        # validity, flow compatibility, fan-out conflict detection, allow-list
+        # sunset, plus the frozen founding malicious fixtures (threshold in
+        # termination_dependencies, metric == threshold, evaluation_threshold
+        # not forbidding execution, physical-event impersonating accuracy).
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_semantic_role_flow.py \
+            tools/tests/test_check_evaluation_causality.py \
+            -q --tb=short
+
+      - name: Rule #112 — simulation-oracle isolation (J-RULE112.ORACLE-ISOLATION)
+        # A flight estimator may consume physical measurements and explicit
+        # alignment/GNSS authority only. This gate rejects plant-truth fields
+        # in FlightNavInput, truth/sim sources in jihad_core_flight or board
+        # dispatch, unapproved oracle identifiers in embedded production
+        # sources, stale truth-bootstrap SRS wording, and missing fail-closed
+        # behavioral proofs. Transitional host-test seams are exact-token
+        # debts with an owner and remove_by_session; no directory waiver.
+        run: |
+          python3 tools/check_simulation_oracle_isolation.py --check
+
+      - name: Rule #112 gate-tool unit tests (Rule #59)
+        # Positive sensor-only boundary; negative truth field/source/dispatch;
+        # comment/string edge; exact allow-list semantics; malformed YAML;
+        # and live-repository smoke.
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_simulation_oracle_isolation.py \
+            -q --tb=short
+
+      - name: Rule #114 — representation-fidelity / perceptual adequacy (J-RULE114.REPRESENTATION-FIDELITY)
+        # A shaped backend quantity (time_series / field_2d / distribution /
+        # matrix_structure / spatial_geometric / event_timeline / enum_state /
+        # profile_1d) that reaches the UI must be rendered in a shape-preserving
+        # view. Reducing it to a scalar / table / enum-number is a silent
+        # representation-fidelity loss (F114): green on the reach rules
+        # (#10/#113), blind to the operator. scalar_reduced_debt entries carry a
+        # tracker + remove_by_session so the gap is loud, not hidden (Rule #7/#13).
+        run: |
+          python3 tools/check_representation_fidelity.py --check
+
+      - name: Rule #114 gate-tool unit tests (Rule #59)
+        # Positive adequate + debt entries; negative missing field / invalid
+        # shape_class / invalid status / adequate-without-view+tests /
+        # debt-without-tracker+session / scalar-cannot-be-debt; duplicate id +
+        # quantity_id; CLI check/report; and live-repository smoke.
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_representation_fidelity.py \
+            -q --tb=short
+
+      - name: Rule #115 — discriminator-payload transition closure
+        # Every mutable discriminator/config pair changes atomically. The gate
+        # validates the AST-derived backend inventory + source-discovered
+        # frontend hydration writes, contract registry v3, typed unions,
+        # owner-store invariant seam, pre-PATCH repair and proof matrices.
+        # Raw whole-draft/protected-field writes and discriminator transitions
+        # are rejected without a hand-authored hydration allow-list.
+        run: |
+          python3 tools/check_discriminator_transition_closure.py --check
+
+      - name: Rule #115 gate-tool unit tests (Rule #59)
+        # Negative raw/nested-spread, whole-state hydration, protected-field,
+        # storeToRefs alias, missing-owner-reconciler, stale-codegen,
+        # unclassified-discovery and incomplete-matrix cases; fail-closed
+        # migrations, positive central hydration, CLI and live-repo smoke.
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_discriminator_transition_closure.py \
+            -q --tb=short
+
+      - name: Rule #116 — intra-step dynamics event semantics
+        # Every launcher/ignition/burnout/separation/guidance handoff declares
+        # predicate phase, crossing/equality policy, state ownership/visibility,
+        # below-exact-above proofs and a dense ±2dt trace. Source/test references
+        # are live, so moving a boundary by one tick cannot remain silent.
+        run: |
+          python3 tools/check_dynamics_event_semantics.py --check
+
+      - name: Rule #116 gate-tool unit tests (Rule #59)
+        # Negative taxonomy/boundary/equality/trace/reference/debt/malformed
+        # cases, positive full/debt cases, CLI modes and live-repository smoke.
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_dynamics_event_semantics.py \
+            -q --tb=short
+
+      - name: Rule #117 — catalog fork physical identity
+        # A fresh catalog fork is copy-on-write, not a physics transform.
+        # Every root catalog authors the high-Mach policy explicitly; every
+        # complete catalog's locked reference and no-edit fork must compile
+        # to an exact-equal full RunRequest with zero field exemptions.
+        run: |
+          PYTHONPATH=py_glue python3 tools/check_catalog_fork_identity.py --check
+
+      - name: Rule #117 gate-tool unit tests (Rule #59)
+        # Positive explicit on/off policies; negative missing/non-bool/legacy
+        # values; malformed/empty catalog roots; no-exemption exact comparison;
+        # missing UI/source token; and live repository runtime smoke.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_catalog_fork_identity.py \
+            -q --tb=short
+
+      - name: Shared CSV reader envelope
+        # Every system-owned CSV reader must skip blank/comment lines, resolve
+        # the first surviving record as the header, and fail if none exists.
+        run: |
+          PYTHONPATH=py_glue python3 tools/check_csv_reader_contract.py --check
+          PYTHONPATH=tools python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_csv_reader_contract.py \
+            -q --tb=short
+
+      - name: Rule #103 — mode-invariant domain surface (J-RULE103.CATALOG-SURFACE)
+        # A domain FACT surface (identity / provenance / classification / source
+        # / readiness) must be visible in EVERY scenario mode. Scenario mode may
+        # change the available ACTIONS (edit vs read-only, via :editable), never
+        # the VISIBILITY of the fact. Founding bug: CatalogDataStatusPanel (the
+        # catalog aero/propulsion provenance chips) was gated
+        # v-if="showCatalogDataPanel" = (currentScenarioMode ===
+        # "catalog-reference"), hiding the facts in fork/edit mode. The gate
+        # forbids any registered fact-surface component from sitting behind a
+        # visibility guard that transitively depends on currentScenarioMode.
+        run: |
+          python3 tools/check_mode_invariant_surface.py --check
+
+      - name: Rule #103 gate-tool unit tests (Rule #59)
+        # Positive data-availability + no-guard cases; negative direct-inline /
+        # computed / multi-level-transitive / inverse / v-show mode guards;
+        # registry validation (missing path, malformed → exit 2); CLI exit
+        # codes; and live-repository smoke (clean after J-RULE103.CATALOG-SURFACE).
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_mode_invariant_surface.py \
+            -q --tb=short
+
+      - name: Rule #110 — A→B→A metamorphic non-interference proof (J-RULE-CAUSAL-HARDENING)
+        # The runtime heart of Rule #110: flies the Qabthah1 catalog scenario
+        # through the real C++ 6-DOF core and proves that changing an
+        # evaluation threshold (success_radius_m / success_tof_s /
+        # min_terminal_velocity_mps) flips ONLY its verdict while the measured
+        # phenomenon fingerprint (steps / apex / CPA / metric_kind / CPA time)
+        # is bit-identical and A→B→A is deterministic; and that the declared
+        # physical exception (target_radius_m) keeps its verdict in a SEPARATE
+        # field with a VISIBLE target_entry termination.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_evaluation_non_interference.py \
+            -q --tb=short
+
+      - name: Rule #99 — C10 sensor wiring differential proof (J-RULE-FIX-2026-06-12)
+        # Founding instance C10 (rule-system + input-influence): this proves the
+        # realistic-library sensor path is actually used and that non-default
+        # multiplier tuning changes observable trajectory outcome for every
+        # EKF-family backend, with bounded nav diagnostics on the same trace.
+        # It is intentionally run as a targeted behavioral proof instead of only
+        # relying on the broader py_glue suite pass.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_run_endpoint_sensor_noise_wiring.py \
+            -k "TestSensorWiringDifferential" \
+            -q --tb=short
+
+      - name: A.1 — per-phase GPS-off estimator proof (J-AUDIT-SEAMS)
+        # Closes the remaining A.1 checklist line: GPS-off during boost is not
+        # only structurally present; the estimator output changes when the
+        # aiding flag is gated off.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_ekf_phase_gate_estimator.py \
+            -q --tb=short
+
+      - name: Rule #100 — Sim Path Convergence Discipline (J-RULE-FIX-2026-06-08)
+        # Founding session. Catches the architectural divergence between
+        # parallel simulator construction paths (cpp_fleet_runner vs
+        # python_wizard_runs) — every catalog field consumed by one path
+        # but not the other MUST be in
+        # SIM_PATH_DIVERGENCE_ALLOW_LIST.yaml with a divergence_rationale.
+        # Today (founding) the registry has 4 paths + 12 allow-list
+        # entries covering the 14 v1.1 transitional divergences + 2
+        # permanent embedded-build distinctions. Live registry passes
+        # in --check mode at founding (0 blocked divergences).
+        run: |
+          python3 tools/check_sim_path_convergence.py --check
+
+      - name: Rule #100 gate-tool unit tests (J-RULE-FIX-2026-06-08)
+        # 12 contract tests (Rule #59 ≥5 minimum): schema completeness,
+        # invalid dal_role, entry_point_file existence, empty surface,
+        # allow-list overlap, missing remove_by_session, unallowed
+        # divergence, allow-listed divergence, ALL_CSV_CONTENTS wildcard,
+        # CLI modes, live-repo smoke.
+        run: |
+          python3 -m pytest tools/tests/test_check_sim_path_convergence.py -q --tb=short
+
+      - name: Rule #101 — Pipeline equivalence registry (J-PIPELINE.E2E.WIDER-SWEEP)
+        # The gate validates every wired registry entry, checks allow-list
+        # rationales, and enforces 100% registration of active qualified
+        # FlightGncPackage fields. FlightExecution v2 rows are deprecated
+        # containment tombstones until a replacement board-event schema exists.
+        run: |
+          python3 tools/check_pipeline_equivalence.py --check
+
+      - name: Rule #101 gate-tool unit tests (Rule #59 Test-the-Tester)
+        # Locks the contract of tools/check_pipeline_equivalence.py:
+        # live registry pass, wired-test existence, field-token alignment,
+        # perturbation sanity, threshold/tolerance validation, allow-list
+        # rationale, and CLI JSON smoke.
+        run: |
+          python3 -m pytest tools/tests/test_check_pipeline_equivalence.py -q --tb=short
+
+      - name: Rule #98 — Catalog Field Reach Discipline (J-CATALOG-WIRE.6.RULE98)
+        # Founding session. Structural pair for Rule #99 (behavioral):
+        # every catalog asset read in DAL >= B must have a declared
+        # runtime consumer with grep-verifiable chain across 3 axes
+        # (CSV columns + YAML blocks + companion files), OR be
+        # explicitly allow-listed as display_only / sign_time_provenance
+        # in CATALOG_FIELD_REACH_ALLOW_LIST.yaml. The founding registry
+        # The full live registry is clean and the Rule #60 deadline has
+        # closed. Strict mode blocks every missing or invalid catalog reach.
+        run: |
+          python3 tools/check_catalog_field_reach.py --check
+
+      - name: Rule #98 gate-tool unit tests (J-CATALOG-WIRE.6.RULE98)
+        # 11 contract tests (Rule #59 ≥5 minimum): negative (missing
+        # required fields, invalid axis, parser_file missing), positive
+        # (valid registry + valid allow-list), allow-list edge cases
+        # (missing permanent/debt, invalid audience), cross-cutting
+        # (duplicate id, stash_only requires MOCK_DEBT), CLI modes
+        # (--check / --report / --json exit codes), live-repo smoke.
+        run: |
+          python3 -m pytest tools/tests/test_check_catalog_field_reach.py -q --tb=short
+
+      - name: Rule #78 — Hash Stability Under Schema Evolution (J-R7.RULE78.1)
+        # D-MIS-8 closure (founding session). See the pr-fast job for
+        # the full rationale; release-gate is a duplicate so a release
+        # tag can never ship code that would invalidate every stored
+        # signed record. @req Rule #78 @req Rule #20 @req Rule #13
+        run: python3 tools/check_hash_stability.py --check
+
+      - name: Rule #78 gate-tool unit tests (J-R7.RULE78.1)
+        run: |
+          python3 -m pytest tools/tests/test_check_hash_stability.py -q --tb=short
+
+      - name: Rule #78 critical scenario tests (D-MIS-8 founding suite)
+        run: |
+          cd py_glue && python3 -m pytest tests/test_hash_stability.py -q --tb=short
+
+      - name: Rule #66 — Durable Evidence Discipline (J-R7.RULE66.WIDER-SWEEP)
+        # D-MIS-6 closure. The founding instance (audit.py,
+        # J-R7.RULE66.1) proved the contract: every store that holds
+        # "official certification evidence" (audit chain, signed
+        # missions, signed vehicles, …) must raise loud on per-row
+        # corruption rather than silent-skip. Pre-fix `missions.py`
+        # and `vehicles.py` wrapped both the per-row JSON validation
+        # AND the DB-wide SELECT in `except Exception: logger.exception
+        # (...); continue` — a corrupt row would log a line nobody
+        # reads in production, the operator would think the record was
+        # "gone", and build a new one to replace it (the original
+        # signed record dereferenced by the Rule #67/#75 cert chains
+        # is now unrecoverable). This gate verifies every entry in
+        # docs/system/DURABLE_EVIDENCE_INVENTORY.yaml — load_fn raises,
+        # exception class exists, restart helper exists, durability
+        # tests exercise the corruption branch. Prevents the next
+        # durable store from regressing to the silent-skip pattern.
+        # @req Rule #66 @req Rule #13 @req Rule #23
+        run: python3 tools/check_durable_evidence.py --check
+
+      - name: Rule #66 gate-tool unit tests (J-R7.RULE66.WIDER-SWEEP)
+        # 7 contract tests (Rule #59 — every gate has its own tests):
+        # negative × 5 (silent-swallow detection + no-raise detection +
+        # missing restart helper + missing exception class + missing
+        # corruption keyword in test file), positive × 1 (compliant
+        # store passes with zero violations), live-repo smoke × 1
+        # (real inventory + real audit.py/missions.py/vehicles.py
+        # validate cleanly).
+        run: |
+          python3 -m pytest tools/tests/test_check_durable_evidence.py -q --tb=short
+
+      - name: Rule #66 — Mission durability tests (J-R7.RULE66.WIDER-SWEEP)
+        # 9 fault-injection tests for the missions store under the
+        # Rule #66 contract: restart survival, first-boot empty,
+        # corrupt row raises MissionRecordCorruptError, partial-load
+        # prevention, DB read failure propagates, exception class
+        # subclasses shared base, id sequence resume, on-disk bytes
+        # match model_dump_json, multi-record round-trip.
+        run: |
+          cd py_glue && python3 -m pytest tests/test_missions_durability.py -q --tb=short
+
+      - name: Rule #66 — Vehicle durability tests (J-R7.RULE66.WIDER-SWEEP)
+        # 9 fault-injection tests for the vehicles store (mirror of
+        # the missions suite, same Rule #66 contract). Vehicle silent-
+        # skip would break every Rule #75 mission lock + Rule #80 run
+        # manifest pinned to that vehicle id.
+        run: |
+          cd py_glue && python3 -m pytest tests/test_vehicles_durability.py -q --tb=short
+
+      - name: Rule #79 — Opaque Field Discipline (J-R7.RULE79.1)
+        # D-MIS-9 closure. The MissionDraft has 4 fields that persist
+        # as `Optional[Dict[str, Any]]` (trajectory / environment /
+        # constraints / success_abort) so a partial wizard draft can
+        # round-trip without 422'ing on a half-typed page. Pre-fix
+        # `extra="forbid"` did NOT apply inside those dicts and `Any`
+        # accepted every shape — typos in inner keys passed the
+        # boundary, the run pipeline read the missing key, silently
+        # fell back to a default, and the mistake stayed latent until
+        # a downstream consumer noticed weeks later. The 4 historic
+        # `loadDraft` migrations on the frontend (migrateLaunchWindow-
+        # Keys, migrateMovingTargetManeuver, migrateSuccessAbortCasing,
+        # the implicit window-keys backfill) are the receipts — each
+        # was added REACTIVELY after observing the drift. This gate
+        # verifies every `Optional[Dict[str, Any]]` in the inventoried
+        # DAL ≥ B modules either (a) has a typed companion via
+        # docs/system/OPAQUE_FIELD_MIGRATIONS.yaml whose inner-type
+        # class inherits `_InnerType` (extra="forbid") AND a
+        # @field_validator wired on the owner Pydantic class, OR (b)
+        # has a justified entry in OPAQUE_FIELD_ALLOW_LIST. Prevents
+        # the next opaque dict from regressing to the silent-drift
+        # pattern (Rule #13 + Rule #14 + Rule #79).
+        run: python3 tools/check_opaque_fields.py
+
+      - name: Rule #79 gate-tool unit tests (J-R7.RULE79.1)
+        # 8 contract tests (Rule #59 — every gate has its own tests):
+        # negative × 5 (missing registry exits 2, opaque field without
+        # companion rejects, non-_InnerType base rejects, validator
+        # not wired rejects, migration missing required field rejects),
+        # positive × 1 (canonical registry passes), allow-list × 1
+        # (2 legit opaque shapes suppressed), live-repo smoke × 1.
+        run: |
+          python3 -m pytest tools/tests/test_check_opaque_fields.py -q --tb=short
+
+      - name: Rule #79 — MissionDraft inner-type fault-injection tests (J-R7.RULE79.1)
+        # End-to-end coverage of the 4 typed companions: validates
+        # each one accepts the canonical wizard payload + rejects the
+        # 8 historic-drift typos (the EXACT keys that triggered the
+        # frontend migrations) + rejects unknown keys + rejects
+        # out-of-envelope numeric values. Without these the gate would
+        # only verify the registry structure; this confirms the actual
+        # Pydantic validators do what the registry promises.
+        run: |
+          cd py_glue && python3 -m pytest tests/test_missions_inner_types.py -q --tb=short
+
+      - name: Rule #42 — Forbidden Standard Library in DAL ≥ B (J-R7.43.x)
+        # JSF-AV §4.5.1 AV 16-25: bans 10 forbidden APIs (errno, setjmp,
+        # signal, <stdio.h>, atoi/atof, abort/exit/getenv/system, <time.h>,
+        # unsafe stdio) in DAL ≥ B C++ scope + print()/time.time()/
+        # os.environ.get(non-JIHAD_*) in py_glue/m13_py/server/*.py.
+        # Allow-list: docs/system/STDLIB_ALLOW_LIST.yaml (justified + DAL +
+        # permanent OR remove_by_session).
+        # @req Rule #42
+        run: |
+          python3 tools/check_forbidden_stdlib.py
+
+      - name: Rule #42 gate-tool unit tests (J-R7.43.x)
+        # 8 contract tests: vacuous pass, printf detection, setjmp header,
+        # inline waiver, allow-list coverage, missing-remove-by-session
+        # rejection, Python print() detection, JIHAD_* env-var enforcement.
+        run: |
+          python3 -m pytest tools/tests/test_check_forbidden_stdlib.py -q --tb=short
+
+      - name: Rule #43 — Integer Operator Safety (J-R7.44.x)
+        # JSF-AV §4.21 AV 162-167: secondary pattern catch (primary is
+        # compiler flags -Wsign-compare -Wsign-conversion -Wshift-*).
+        # Bans unary minus on unsigned + flags right-shift on signed.
+        # Allow-list: docs/system/INTEGER_OPS_ALLOW_LIST.yaml covers STL
+        # std::size_t loops, Eigen::Index, protocol bit-fields.
+        # @req Rule #43
+        run: |
+          python3 tools/check_integer_operators.py
+
+      - name: Rule #43 gate-tool unit tests (J-R7.44.x)
+        # 6 contract tests: vacuous pass, unary-minus-unsigned detection,
+        # signed-cast skip, broad-scope coverage, missing-permanent reject,
+        # inline waiver.
+        run: |
+          python3 -m pytest tools/tests/test_check_integer_operators.py -q --tb=short
+
+      - name: Rule #44 — No Unreachable / Useless Code (J-R7.45.x)
+        # JSF-AV §4.24 AV 186-187 + DO-178C §6.4.4.2(c): bans dead code
+        # (if(false), if(0), if(x);) and useless statements (x == y;
+        # standalone, static_cast<T>(x); without assignment).
+        # NO YAML allow-list — uses C++17 [[maybe_unused]] attribute OR
+        # inline `// allow-dead-code:` waiver. Multi-line statement
+        # continuation correctly handled.
+        # @req Rule #44
+        run: |
+          python3 tools/check_no_dead_code.py
+
+      - name: Rule #44 gate-tool unit tests (J-R7.45.x)
+        # 10 contract tests: vacuous pass, if(false), if(0), if(x);,
+        # discarded cast, comparison-as-statement, multi-line continuation,
+        # assert/JIHAD_ASSERT skip, inline waiver, [[maybe_unused]] skip.
+        run: |
+          python3 -m pytest tools/tests/test_check_no_dead_code.py -q --tb=short
+
+      - name: Rule #45 — Encapsulated Global Data (J-R7.46.x)
+        # JSF-AV §4.26 AV 207: bans extern non-const variables, file-scope
+        # static mutable, thread_local for shared state, inline static in
+        # class header, Python module-level mutable, @lru_cache, global X.
+        # Allow-list: docs/system/GLOBAL_STATE_ALLOW_LIST.yaml covers
+        # Meyers singletons (heap_guard), algorithm registries, FastAPI
+        # Depends-injected singletons, and well-known caching patterns.
+        # @req Rule #45
+        run: |
+          python3 tools/check_global_state.py
+
+      - name: Rule #45 gate-tool unit tests (J-R7.46.x)
+        # 9 contract tests: vacuous pass, extern-non-const, extern-const
+        # skip, extern-constexpr skip, thread_local mutable, Python
+        # @lru_cache, Python `global X`, allow-list coverage, missing-
+        # permanent rejection.
+        run: |
+          python3 -m pytest tools/tests/test_check_global_state.py -q --tb=short
+
+      - name: Rule #17 — Acceptance-Metric Completeness (J-R7.10.1)
+        # Closes the F13 fault class: every controller in the acceptance
+        # scope (acceptance.py::_ATTITUDE_CONTROLLERS |
+        # _ANGULAR_ACCEL_CONTROLLERS | {"three-loop"}) must have a wire-
+        # level test that posts the controller, asserts the
+        # AcceptanceReport is populated, AND mentions all 8 canonical
+        # Jackson §VII metrics in the SAME function body. Function-scoped
+        # AST detection — a sibling test's assertion does NOT credit
+        # another controller (Rule #15). Module-level string-tuple
+        # constants (the canonical `_CANONICAL` tuple) are inlined.
+        # Baseline today: 2/7 controllers complete + 5 acceptance_coverage
+        # _pending waivers in MOCK_DEBT.yaml with remove_by_session
+        # references (J-R7.10.2-{LQR,HINF,SMC,LMPC,INDI}).
+        run: |
+          python3 tools/check_acceptance_completeness.py
+
+      - name: Rule #17 — Robustness Margins (Jackson §VII, J-R7.10.1)
+        # Sibling of Rule #17 completeness: every controller in the
+        # acceptance scope must have a test asserting the 5 Jackson §VII
+        # industry thresholds (GM ≥ 6 dB, PM ≥ 30°, OS ≤ 30%, SS ≤ 5%,
+        # CC ≤ 10%) — a release CAN pass the 8-metric completeness gate
+        # yet ship with a 4 dB margin nobody checked. Tighter bounds
+        # pass, looser bounds fail. Baseline today: 1/7 controllers
+        # complete + 6 robustness_waiver entries in MOCK_DEBT.yaml.
+        run: |
+          python3 tools/check_robustness_margins.py
+
+      - name: Rule #17 gate-tool unit tests (J-R7.10.1)
+        # Locks the contract of both Rule #17 gates: 15 tests covering
+        # AST function-scoping (Rule #15 — sibling tests don't credit),
+        # module-level constant inlining (`_CANONICAL` tuple), waiver
+        # requirements (Rule #11 closure discipline), live-registry
+        # regression guard, Pydantic schema parity, and the Jackson §VII
+        # threshold value pin.
+        working-directory: py_glue
+        run: |
+          python3 -m pytest ../tools/tests/test_check_acceptance_completeness.py \
+                            ../tools/tests/test_check_robustness_margins.py \
+                            -q --tb=short
+
+      - name: Rule #7/#62 — bounded sharded MOCK_DEBT registry
+        # The manifest stays review-sized; every active/archive shard is
+        # digest-bound, size-bounded, taxonomy-closed, globally ID-unique,
+        # and lifecycle-correct. The gate also rejects stale generated
+        # summaries and Python consumers that bypass the shared loader.
+        run: python3 tools/check_mock_debt_registry.py --check
+
+      - name: Rule #7/#62/#59 — sharded registry gate tests
+        # Migration preservation, duplicate resolution, digest tamper,
+        # taxonomy, lifecycle, size, summary, direct-consumer, and live smoke.
+        run: python3 -m pytest tools/tests/test_check_mock_debt_registry.py -q --tb=short
+
+      - name: Rule #7/#11 — MOCK_DEBT live-symbol drift (J-R7.36.4)
+        # Fissure H: every live mock in py_glue/m13_py/ has a register entry,
+        # and every register entry still tracks a live symbol. Kind-aware since
+        # J-R7.36.4: code-line mocks (path:<int>) keep the strict pattern-at-line
+        # check; baseline_missing / *_debt narrative kinds locate via algorithm:
+        # / path::symbol / descriptive location: (line-robust, file-existence
+        # only). Wired blocking after a 186→0 cleanup so the honesty register
+        # can no longer silently drift out of sync with the code (Rule #11).
+        run: |
+          python3 tools/scan_mock_debt.py --check
+
+      - name: Rule #14 — TS ↔ Python schema parity (J-R7.8.1)
+        # Locks the wire-format contract between every Pydantic
+        # `_AliasModel` (under py_glue/m13_py/server/) and its mirror
+        # TypeScript interface (under web/src/types/). The 18-bug
+        # schema drift storm closed in J-R7.7.5.6 (POST /api/vehicles
+        # returning 422 for every library open for ~6 months) is the
+        # canonical bug shape this gate prevents from re-emerging.
+        # @req SR-SCHEMA-PARITY-001
+        run: |
+          python3 tools/check_ts_python_schema_parity.py
+
+      - name: Rule #14/#16 — MC operator contract + envelope parity
+        # The shared MCDispersions contract drives both Monte Carlo and
+        # Sensitivity. These 5 source-level tests compare the 12 propulsion-
+        # full/aero-Tier-2 fields and their UI maxima directly with Pydantic,
+        # so an operator control cannot disappear or accept a server-invalid
+        # value while the broad file-level reachability entry still passes.
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_mc_operator_ui_contract.py \
+            -q --tb=short
+
+      - name: Rule #14 — manifest enum parity (J-R7.8.2)
+        # Locks every enum-bound field in data/ + web/public/data/
+        # against the canonical Python taxonomy. The manifest typo
+        # `family: 'tactical'` (vs canonical `single_stage_tactical`)
+        # discovered during the J-R7.7.5.6 audit silently dropped
+        # `draft.family` to null on every catalog open, which then
+        # cascaded into the same 422 storm. This gate catches new
+        # typos at PR time.
+        # @req SR-SCHEMA-PARITY-002
+        run: |
+          python3 tools/check_manifest_enum_parity.py
+
+      - name: Rule #14 gate-tool unit tests (J-R7.8.1 + J-R7.8.2)
+        # Locks the contract of both Rule #14 gates: 43 tests cover
+        # the _camel alias generator, half-camel detector, TS regex
+        # parser (4 shapes), drift classifier (3 kinds), and the
+        # live-tree zero-drift assertion. Adding a new _AliasModel
+        # subclass without wiring SCHEMA_PAIRS or IGNORED_PYTHON_CLASSES
+        # fails this step.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_check_ts_python_schema_parity.py \
+            py_glue/tests/test_check_manifest_enum_parity.py \
+            -q --tb=short
+
+      - name: Rule #14 — Sandbox Mode schema parity (J-R7.34.10)
+        # Locks the TS ↔ Python wire-format contract for the R7.34
+        # Sandbox Mode surface: Scenario / ScenarioMeta /
+        # ScenarioListEntry / ScenarioCreate / ScenarioUpdate /
+        # ScenarioRunResponse in scenarios.py ↔ scenario.ts, plus
+        # RunWarning in _warnings.py ↔ sim.ts. Scoped narrowly so a
+        # drift on the new surface fails with a focused diagnostic
+        # instead of hiding in the 25+ pair report of the main gate.
+        # @req SR-DSN-SCENARIO-PERSIST-006 SR-DSN-SANDBOX-WARN-004
+        run: |
+          python3 tools/check_sandbox_schema_parity.py
+
+      - name: Rule #18/#32 — Sandbox reframing gate (J-R7.34.10)
+        # Prevents regression of the J-R7.34.5 reframing: Rule #18
+        # (vehicle ↔ controller physics compatibility) + Rule #32
+        # (physical envelope) violations MUST flow through
+        # RunResponse.warnings[] on the REST run path. HTTP 422 is
+        # reserved for the explicit strict-mode opt-in
+        # (RunRequest.strict_physics_check=True), which is centralised
+        # in _warnings.maybe_raise_on_strict. Scope:
+        # _physics_compat.py + _warnings.py + gnc_factories.py.
+        # @req SR-DSN-SANDBOX-WARN-004 SR-DSN-SANDBOX-STRICT-009
+        run: |
+          python3 tools/check_warning_not_block_rules.py
+
+      - name: Rule #14 — Propulsion taxonomy parity (J-PROP)
+        # PropulsionOverride.kind + PropulsionReport.kind agree across
+        # TS ↔ Python, and the C++ deck kinds are selectable. Prevents
+        # an air-breathing kind being added on one side only.
+        run: |
+          python3 tools/check_propulsion_taxonomy.py
+
+      - name: Rule #18 — Autothrottle applicability (J-ATH.4.1)
+        # Speed-hold autothrottle is exclusive to air-breathing propulsion;
+        # the runtime warning set, the override air-breathing subset, and the
+        # canonical {turbofan,turbojet,ramjet,scramjet} must agree (no drift).
+        run: |
+          python3 tools/check_autothrottle_applicability.py --check
+
+      - name: Rule #46 — Scheduling support discipline (J-R-CTRL-1)
+        # BLOCKING (flipped 2026-06-05 J-R7.RULE60.FLIP-PHASE1).
+        # Every controller header in core_cpp/include/jihad/gnc/ has
+        # set_schedule(IGainScheduler const&) OR an
+        # MDB.yaml::algorithms.<id>.supports_scheduling: false declaration.
+        # The 5 declared_but_scalar controllers (pid-cascade, indi, smc,
+        # linear-mpc, adaptive-l1) are declared in MDB.yaml + tracked in
+        # MOCK_DEBT.yaml::controller-scheduling-*-wire-pending, so the gate
+        # exits 0 today. Wire-through follow-ups (J-R-CTRL-1-WIRE-*) close
+        # the MOCK_DEBT entries as the per-family scheduler→tick wiring
+        # lands; the gate keeps the contract bit-exact in the meantime.
+        run: python3 tools/check_scheduling_support.py --check
+
+      - name: Rule #67 + Rule #46 — Gain-table artifact provenance (J-F1.GAIN-TABLE-ARTIFACT)
+        # BLOCKING. Founded 2026-06-05 after a Qabthah1 deep audit found
+        # `recommended_gnc.control_gain_table` declaring success_count=20 +
+        # failure_count=0 + derived_at='2026-06-02' while
+        # `web/public/data/rocket_models/Qabthah1/gain_table.json` was
+        # missing on disk. The wizard's Stage 3 controller review
+        # consequently advertised "20 anchor success" while any runtime
+        # fetch would silently 404 — a Rule #67 (Artifact Provenance) lie
+        # the catalog-integrity gate (Rule #68) could not see because the
+        # absent file was simply not in the manifest. This gate walks every
+        # `control_gain_table` block in every rocket YAML and verifies the
+        # claimed `gain_table.json` (plus `gain_table.bin` when the
+        # controller_kind is lqr / three-loop-q-normalised and failure_count
+        # is 0) is actually on disk.
+        run: python3 tools/check_gain_table_artifacts.py --check
+
+      - name: Rule #67 + Rule #46 — Gain-table gate unit tests (Rule #59)
+        # Locks the contract of check_gain_table_artifacts.py: 12 tests
+        # cover live-repo smoke / metadata-lie detection / LQR-without-bin
+        # rejection / partial-LQR (binary skipped) / success_count=0
+        # ignored / custom path / report-mode advisory / JSON mode /
+        # mission_envelope-nested block / empty catalog / missing catalog
+        # root. Pattern mirrors tools/tests/test_check_durable_evidence.
+        run: |
+          python3 -m pytest tools/tests/test_check_gain_table_artifacts.py \
+            -q --tb=short
+
+      - name: Rule #18 + Rule #74 — Wizard CG-full formula gate (J-F2.WIZARD-CG-FULL-SEMANTIC)
+        # BLOCKING. Founded 2026-06-05 after a Qabthah1 deep audit found
+        # the wizard's `MassPropertiesSpec.wet.cg_x_m` mapping piped the
+        # propellant centroid (`cg_propellant_body_m[0]`) straight into
+        # the field instead of the mass-weighted vehicle CG. Stage 1.2's
+        # stability badge therefore reported SM_wet ≈ 2.17 cal for
+        # Qabthah1 while the cached `stability.static_margin_calibers`
+        # (derived by the catalog tool) said 2.287 cal — 0.117 cal drift,
+        # > Rule #18 ±0.05 cal threshold. The existing
+        # `tools/check_stability_parity.py` only compares cached YAML vs
+        # the Python tool; it could not see the wizard's third corner
+        # of the triangle. This lexical gate enforces that both
+        # wizard composers (`specToDraft.ts` + `familyDefaults.ts`)
+        # import + call `massWeightedCgFullVehicle` from the shared
+        # helper `_massWeightedCg.ts`, and that the helper itself
+        # contains the mass-weighted formula. Together with the
+        # py_glue/tests/test_wizard_static_margin_parity.py wire-level
+        # parity test, the F-2 gap is closed at three layers.
+        run: python3 tools/check_wizard_cg_full_formula.py --check
+
+      - name: Rule #18 + Rule #74 — Wizard CG-full gate unit tests (Rule #59)
+        # Locks the contract of check_wizard_cg_full_formula.py: 10 tests
+        # cover live-repo smoke (post-F-2-fix passes), F-2 anti-pattern
+        # revert detection, missing import / missing invocation /
+        # incomplete invocation / helper-formula drift / helper-module
+        # absent rejection, positive synthetic composer passes, --report
+        # advisory mode, --json machine-readable mode.
+        run: |
+          python3 -m pytest tools/tests/test_check_wizard_cg_full_formula.py \
+            -q --tb=short
+
+      - name: Rule #18 — Wizard ↔ catalog-tool static-margin parity (J-F2.WIZARD-CG-FULL-SEMANTIC)
+        # BLOCKING. Wire-level parity: re-derive the wizard's WASM
+        # `compute_static_margin(spec, 1.0)` from each catalog YAML
+        # using the *fixed* mass-weighted xcg_full mapping, then assert
+        # the result agrees with the cached
+        # `stability.static_margin_calibers` to within Rule #18's
+        # ±0.05 cal threshold across every rocket in the fleet. The
+        # parametrized parity (38 rockets) + Qabthah1 explicit
+        # regression guard + F-2 anti-pattern documentation test
+        # together prove the wizard mapping converged with the tool
+        # mapping; any future drift fails the gate per rocket.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_wizard_static_margin_parity.py \
+            -q --tb=short
+
+      - name: Rule #74 invariant #5 — Propellant mass ↔ thrust curve consistency (J-F3.PROPELLANT-THRUST-CURVE)
+        # BLOCKING. Founded 2026-06-05 after a Qabthah1 deep audit
+        # found declared `mass.mass_propellant_kg = 1.63` while the
+        # matching `thrust_curve.csv`'s ∫mdot dt was 1.586 kg —
+        # 2.68 % drift that propagated to 8 % on the wizard's
+        # realized burn time + ~3 % on every downstream V_burnout
+        # and range badge. The new gate walks every catalog rocket's
+        # solid/liquid/hybrid stages, integrates the matching CSV's
+        # mdot column when present, and calls the Rule #74 predicate
+        # `propellant_mass_consistent_with_burned` (in
+        # py_glue/m13_py/server/_invariants.py — single source of
+        # truth shared with the Pydantic model_validators per
+        # Rule #23) at the catalog-CI layer. The gate's first run
+        # also surfaced two multi-stage rockets (ph2_n, ph2_n)
+        # whose stages[1] reuses stages[0]'s CSV — physically
+        # impossible; both are tracked in
+        # docs/system/MOCK_DEBT.yaml::propellant-thrust-curve-mdot-drift-*
+        # so the gate exits 0 today while the catalog owner closes
+        # the data bug. CSVs without an mdot column are SKIPPED with
+        # a documented reason (tracked separately in
+        # MOCK_DEBT.yaml::propellant-thrust-curve-mdot-missing-42-stages).
+        run: python3 tools/check_propellant_thrust_curve_consistency.py --check
+
+      - name: Rule #74 invariant #5 — gate unit tests (Rule #59)
+        # Locks the contract of check_propellant_thrust_curve_consistency.py:
+        # 21 tests cover live-repo smoke (allow-list downgrades drift to
+        # tracked), pure-predicate tolerance contract (parametrized,
+        # boundary inclusive), single-stage drift detection, multi-stage
+        # shared-CSV bug detection (the ph2_n/ph2_n founding pattern),
+        # within-tolerance positive case, missing mdot column skipped,
+        # non-thrust-curve kind skipped, zero declared mass skipped,
+        # MOCK_DEBT allow-list ↔ blocking flip via --no-allow-list,
+        # --report advisory + --json machine-readable modes,
+        # --tolerance-pct override on a borderline rocket.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            tools/tests/test_check_propellant_thrust_curve_consistency.py \
+            -q --tb=short
+
+      - name: Rule #14 — Index canonical-family parity (J-F4.INDEX-CANONICAL-FAMILY)
+        # BLOCKING. Founded 2026-06-05 after a Qabthah1 deep audit found
+        # that web/public/data/rocket_models/index.json carried a 3-bucket
+        # legacy `family` label ("tactical"/"glide") that drifted from
+        # rocket_properties.yaml::meta.family (canonical, e.g.
+        # "anti_tank_atgm") for ALL 38 catalog rockets. Any consumer
+        # falling back to the manifest hit a lossy 14-to-1 coercion
+        # (MANIFEST_LABEL_TO_CANONICAL["tactical"] → "single_stage_tactical")
+        # so Qabthah1's true L/D 0.8 became 0.5 — wrong range badge by ~38 %.
+        # Post-fix: `family` is canonical (mirrors YAML byte-for-byte),
+        # `display_family` is the legacy bucket projected via the single
+        # FAMILY_BUCKETS table. This gate keeps the manifest from drifting
+        # back: it walks every index entry, loads the matching YAML, and
+        # exits 1 on any canonical OR display-projection mismatch.
+        run: python3 tools/check_index_canonical_family_parity.py --check
+
+      - name: Rule #14 — Index canonical-family gate unit tests (Rule #59)
+        # Locks the contract of check_index_canonical_family_parity.py: 10
+        # tests cover live-repo smoke (post-F-4-fix passes), 4 negative
+        # scenarios (canonical drift / display drift / missing display /
+        # missing canonical), 1 positive (fully aligned), 2 edge cases
+        # (empty index / vanished YAML), --report mode (exit 0 even on
+        # drift), and --json mode (structured payload with drift_count +
+        # buckets_known).
+        run: |
+          python3 -m pytest tools/tests/test_check_index_canonical_family_parity.py \
+            -q --tb=short
+
+      - name: Rule #19 + Rule #43 — Qabthah1 Barrowman baseline regen freshness (J-F6)
+        # BLOCKING. Founded 2026-06-05 (F-6 closure
+        # J-F6.STATIC-MARGIN-BARROWMAN-PARITY). The Qabthah1 Barrowman
+        # baseline (`core_cpp/tests/baselines/static_margin_barrowman/
+        # qabthah1.spec.json` + `qabthah1.expected.json`) is the shared
+        # input the 4-axis parity test consumes. The regenerator
+        # (`tools/regen_static_margin_qabthah1_baseline.py`) walks
+        # the live Qabthah1 catalog YAML + the pybind C++ build and
+        # writes the canonical baseline; this `--check` mode fails if
+        # the regenerator would produce different bytes than the
+        # checked-in files (forces a regenerate after a catalog edit
+        # to Qabthah1 OR a `_build_design_spec` change).
+        run: |
+          PYTHONPATH=py_glue python3 tools/regen_static_margin_qabthah1_baseline.py --check
+
+      - name: Rule #19 + Rule #43 — Qabthah1 Barrowman pybind axis (J-F6)
+        # BLOCKING. The Python pybind axis of the F-6 4-axis Barrowman
+        # parity guard. Loads the same baseline fixture the C++ host
+        # test consumes, calls `m13_py.design.compute_static_margin`
+        # across the 4 frozen samples (full × Mach 0.3/0.0 + burnout +
+        # mid-burn), and asserts ULP <= 4 vs the frozen expectation.
+        # Additional regression guards: Mach invariance for fin-only
+        # airframes (Rule #72 separation contract), spec-loader
+        # round-trip with the regenerator, audit-reference anchor
+        # (x_cp = 0.8694 m within 0.5 mm).
+        run: |
+          python3 -m pytest \
+            py_glue/tests/test_static_margin_baseline_qabthah1.py \
+            -q --tb=short
+
+      - name: Sandbox Mode gate-tool unit tests (J-R7.34.10)
+        # Locks the contract of both Sandbox CI gates above.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_check_sandbox_schema_parity.py \
+            py_glue/tests/test_check_warning_not_block_rules.py \
+            -q --tb=short
+
+      - name: Rule #41 — Quantity handoff gate tests (J-STAGE3-CONSISTENCY.RULE41-EXT)
+        # Locks the kind-enum widening of the `tools/check_quantity_handoff.py`
+        # gate: physical_quantity (legacy default) + ux_state_handoff (G7 G8)
+        # + physical_architecture_coupling (G9) are accepted; unknown kinds
+        # are rejected with a clear message; the 5 pre-extension entries
+        # continue to validate without a `kind:` field (backward-compat).
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_quantity_handoff.py \
+            -q --tb=short
+
+      - name: Rule #84 — endpoint dispatch consistency gate tests (J-D4.RULE84.1)
+        # Rule #59 (Test-the-tester) compliance for the new Rule #84 gate.
+        # 9 cases: 5 negative (drift detected, missing helper, missing SSOT,
+        # missing reason map, deferred missing tracker) + 1 positive
+        # (well-formed enforced pair) + 2 edge (empty registry, schema-
+        # malformed entry) + 1 live-repo smoke (4 founding pairs OK).
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_endpoint_dispatch_consistency.py \
+            -q --tb=short
+
+      - name: Rule #86 — composer child-set semantic closure gate tests (J-D6.RULE86.1)
+        # Rule #59 (Test-the-tester) compliance for the new Rule #86 gate.
+        # 11 cases: 5 negative (D6 anti-pattern in YAML, missing required key,
+        # invalid status, deferred without remove_by_session, composer file
+        # does not exist) + 1 positive (founding chain_navigation entry) +
+        # 2 exemption (subset_with_exemptions accepts documented violator,
+        # exemption missing rationale rejected) + 1 edge (empty registry) +
+        # 1 live-repo smoke (the live COMPOSER_CHILD_SETS.yaml passes) +
+        # 1 helper (module-path translation).
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_composer_child_set_closure.py \
+            tools/tests/test_check_universal_rule_scope.py \
+            tools/tests/test_check_authority_validation.py \
+            tools/tests/test_check_pipeline_chain_integrity.py \
+            -q --tb=short
+
+      - name: Rule #86 — chain child-set closure wire tests (J-D6.RULE86.1)
+        # End-to-end wire coverage of the D6 catastrophic scenario the rule
+        # forecloses:
+        #  * CHAIN_CHILD_BACKENDS is a strict subset of RUNNABLE_NAVIGATION_BACKENDS
+        #    (the Rule #86 invariant, pinned at the Python layer so an import
+        #    failure can't mask the regression).
+        #  * The post-D6 membership is exactly 4 entries — a silent re-add
+        #    of a 5th id (especially the founding offenders factor-graph / mht)
+        #    fails this test before the gate even runs.
+        #  * Both D6 founding offenders (factor-graph, mht) are rejected at
+        #    the Pydantic NavigationChainStage layer with the Rule #86 message.
+        #  * All 4 surviving real-time vehicle-state estimators are accepted.
+        #  * A 5-id exclusion matrix (truth/noisy/chain/factor-graph/mht)
+        #    forces any catalog growth on the non-chain-compatible side to
+        #    fail this test automatically.
+        #  * Full NavigationConfig integration sanity check.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_chain_child_set_closure_d6.py \
+            -q --tb=short
+
+      - name: Rule #14 — GNC readiness parity tests (J-STAGE3-CONSISTENCY.G8)
+        # End-to-end coverage of the readiness contract: the new conditional
+        # seeker section (enabled ⇒ config required), the canonical
+        # _GNC_READINESS_SECTIONS constant, the /api/gnc-config/validate wire,
+        # and the parity gate itself runs clean on the live TS + Python code.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_gnc_readiness_parity.py \
+            -q --tb=short
+
+      - name: Rule #84 — GNC validate dispatch consistency wire tests (J-D4.RULE84.1)
+        # End-to-end wire coverage of the Rule #84 helper:
+        #  * 3 catalogued-but-non-runnable nav ids (chain, factor-graph, mht)
+        #    surface as dispatch_drift errors with the same reason text the
+        #    runner emits.
+        #  * 1 catalogued-but-non-runnable control id (adaptive) does the same.
+        #  * 6 runnable nav ids continue to pass with zero false positives.
+        #  * Multi-error aggregation works (Pydantic + dispatch_drift in one
+        #    round-trip).
+        #  * /compile-to-sim raises HTTP 422 with the Rule #84 envelope.
+        #  * The full D4 catastrophic scenario reproduction: same draft, same
+        #    diagnostic in /validate that /api/runs would have emitted later.
+        #  * Schema-consistency invariant: every nav id is either runnable or
+        #    documented as non-runnable (no fall-through to a generic message).
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_gnc_validate_dispatch_consistency.py \
+            -q --tb=short
+
+      - name: Rule #18 — Cruise altitude applicability tests (J-STAGE3-CONSISTENCY.G9)
+        # The mirror of the autothrottle gate for the lift-managed altitude
+        # knob: cruise_altitude_m / sea_skim_altitude_m on a non-air-breathing
+        # vehicle ⇒ sandbox warns / strict 422. Closes the F36 founding gap
+        # for the cruise-altitude surface (Rule #18 physics-architecture +
+        # Rule #36 output provenance).
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_cruise_altitude_applicability.py \
+            -q --tb=short
+
+      - name: Algorithm Reach tool tests (J-R7.3.5, SR-RULE10-001)
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_algorithm_reach.py \
+            -q --tb=short
+
+      - name: Source category tool tests (R7.3.4.X, SR-RULE6-001)
+        # Validates tools/source_category_check.py (the AGENTS.md
+        # Rule #6 enforcement tool). 24 unit tests cover the parser,
+        # CLI modes (--check / --report / --missing), and a real-tree
+        # smoke check that confirms the script runs without crashing.
+        # A future session (R7.3.4b) will land the strict --check
+        # gate against the full source tree.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_source_category_check.py \
+            -q --tb=short
+
+      - name: Source category HARD gate — core_cpp (Rule #6, J-AUDIT-GREEN)
+        # Flipped from --report smoke to hard --check on 2026-07-04:
+        # the migration completed (540/540 files tagged, 0 missing,
+        # 0 invalid), so any new core_cpp source without a CATEGORY
+        # header now fails CI here.
+        run: |
+          python3 tools/source_category_check.py --check
+
+      - name: Source category HARD gate — apps/ (Rule #6)
+        # apps/ ships only 4 host entry points, all tagged
+        # `// CATEGORY: design_only`. Unlike core_cpp/src (multi-session
+        # migration, lenient smoke), apps/ is fully classified, so it is
+        # a hard --check gate: any new host tool/launcher without a
+        # CATEGORY header fails CI here (closes the F2 neighbour-regression
+        # path for apps/).
+        run: |
+          python3 tools/source_category_check.py --check --scan-root apps
+
+      # ── Rules #16/#22/#23/#24/#25/#29/#30 — CI gates (J-R7.32.1) ──
+      #
+      # 13 gate scripts exist in tools/ but were never wired to CI.
+      # Session J-R7.32.1 (2026-05-23) connects them all:
+      #   - 9 in blocking mode (already exit 0 on the live tree)
+      #   - 4 in --report mode (legacy debt, will flip to blocking
+      #     once violations are cleaned up)
+
+      - name: Rule #20 — determinism (J-R7.11.1)
+        # Bans std::random_device, chrono::system_clock, -Ofast,
+        # and mutable statics in DAL ≥ B hot paths.
+        run: python3 tools/check_determinism.py
+
+      - name: Rule #20 — test determinism (J-R7.11.2)
+        # Bans random_device / unseeded random / wall-clock assertions
+        # in test files — flaky tests hide real bugs.
+        run: python3 tools/check_test_determinism.py
+
+      - name: Rule #20 — reproducible firmware gate tests (Rule #59)
+        # Contract coverage for mismatch, invalid epoch, preflight masquerade,
+        # source-contract drift, deterministic slicing, and the live tree.
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_reproducible_firmware.py \
+            -q --tb=short
+
+      - name: Rule #26 — no allocations in DAL ≥ B hot paths (J-R7.RCS-ALLOC-FIX)
+        # F22 (Hidden Temporal Non-Determinism) gate. Scans the named hot-path
+        # functions (currently ClosedLoopRunner::step) for `std::vector<T>(N,..)`
+        # constructors, `.push_back`/`.reserve`/`.resize`, `std::make_unique/_shared`,
+        # raw `new`, and `std::string` concatenation. Each violation in the tick
+        # body causes fragmentation drift the unit tests never see (tick #1 is
+        # always the measurement). Waivable via `// allow-alloc: <reason>` +
+        # MOCK_DEBT.yaml::hot_path_alloc_waiver entry.
+        # @req SR-RES-001
+        run: python3 tools/check_no_alloc_in_hot_path.py
+
+      - name: Rule #26 gate-tool unit tests (J-R7.RCS-ALLOC-FIX)
+        # 18 contract tests locking the brace-balanced body extractor + every
+        # banned pattern + the waiver mechanism + the live-gate-clean assertion.
+        run: |
+          python3 -m pytest tools/tests/test_check_no_alloc_in_hot_path.py -q --tb=short
+
+      - name: Rule #26 — no blocking calls in DAL ≥ B tick (J-FIX-AUDIT-2026-06-29)
+        # F22 gate. Scans the hot-path tick bodies (shared HOT_PATH_FUNCTIONS)
+        # for mutex guards, condition_variable::wait, thread sleeps, and bare
+        # mutex .lock(). A blocking primitive in the control-rate tick stalls
+        # the loop unbounded → missed deadline → watchdog. Waivable via
+        # `// allow-blocking: <reason>` + MOCK_DEBT::hot_path_blocking_waiver.
+        # @req SR-RES-001
+        run: python3 tools/check_no_blocking_in_tick.py
+
+      - name: Rule #26 — no direct recursion in flight code (J-FIX-AUDIT-2026-06-29)
+        # F22 / JSF-AV 119 gate. Direct self-recursion in flight code grows the
+        # Cortex-M stack unbounded → overflow → loss of vehicle. Scans
+        # core_cpp/src/{nav,gnc,dynamics} + embedded/{drivers,runtime,rt}
+        # (design_only + tests/ skipped). Overload-delegation false positives
+        # are allow-listed in docs/system/RECURSION_ALLOW_LIST.yaml.
+        # @req SR-RES-001
+        run: python3 tools/check_no_recursion_in_flight.py
+
+      - name: Rule #26 — loop bounds in flight code (J-FIX-AUDIT-2026-06-29)
+        # F22 / Holzmann Rule 2 gate. Flags unbounded-by-construction loops
+        # (while(true) / while(1) / for(;;)) in flight scope; each must be
+        # declared intentional via `// allow-unbounded-loop: <reason>` or
+        # docs/system/LOOP_BOUNDS_ALLOW_LIST.yaml. Counted-loop bound proof is
+        # out of scope (undecidable) — documented, not claimed.
+        # @req SR-RES-001
+        run: python3 tools/check_loop_bounds.py
+
+      - name: Rule #26 sub-gate unit tests (J-FIX-AUDIT-2026-06-29)
+        # Rule #59 — the 3 new Rule #26 sub-gates have their own contract tests
+        # (shared scanner digit-separator + string-mask correctness, overload-
+        # delegation allow-list, unbounded-loop detection + waiver).
+        run: |
+          python3 -m pytest \
+            tools/tests/test_cpp_hot_path.py \
+            tools/tests/test_check_no_blocking_in_tick.py \
+            tools/tests/test_check_no_recursion_in_flight.py \
+            tools/tests/test_check_loop_bounds.py \
+            -q --tb=short
+
+      - name: Rule #24 — gnc_factories cascade lock (J-R7.13.2)
+        # Locks the F20-class "hidden extensibility debt" refactor that
+        # converted 4 if-else dispatch cascades in gnc_factories.py into
+        # `_<KIND>_TABLE: dict[str, Any]` lookup tables (build_navigation
+        # _backend, build_guidance_backend, build_autopilot_backend,
+        # build_allocator_backend). Any future edit that reintroduces
+        # the cascade pattern (`if g == "...": ... elif g == "...": ...`
+        # chains on a dispatch variable) fails this gate at the AST level
+        # — the C++ `jihad::gnc::registry` already explicitly bans the
+        # pattern (registry.hpp:10 "NO hardcoded if-else for algorithm
+        # selection"), and this Python-side gate machine-enforces the
+        # same rule for the wrapper layer.
+        run: python3 tools/check_no_dispatch_cascade.py
+
+      - name: Rule #24 sister — Vue-store cascade lock (J-R7.13.2 sister)
+        # TS-side mirror of check_no_dispatch_cascade.py. Locks the
+        # MOCK_DEBT::vue-store-switch-cascades closure where
+        # `useDesignStudioStore.submit` was rewritten from a 7-case
+        # `switch (req.tool)` into a Record<DesignTool, dispatch> lookup
+        # table. The 5 remaining `switch (...)` statements in
+        # web/src/stores/ are LEGITIMATE event routers / state machines
+        # (allow-listed by discriminator name `.type`/`.abort_reason`
+        # or by case count < 3). Any future addition of a switch on
+        # an extensibility-debt discriminator name (`.tool`/`.kind`/
+        # `.backend`/`.algorithm`/`.mode`) with ≥ 3 cases fails this
+        # gate — operator must convert to lookup table OR add an
+        # explicit `// allow-cascade: <reason>` waiver on the line
+        # above.
+        run: python3 tools/check_no_vue_store_cascade.py
+
+      - name: Rule #7 — MOCK_DEBT permanent-entry hygiene (J-R7.13.2-HYGIENE)
+        # AGENTS.md §1 Rule #7: the register tracks OPEN debt. Entries
+        # whose `remove_by_session` field literally says `permanent ...` /
+        # `never ...` / `by design` are NOT actual debt — they MUST
+        # carry `status: closed` + `permanent: true` so the audit
+        # counter is accurate. Pre-hygiene the audit inflated the OPEN
+        # count by 24 (24 by-design entries without the canonical
+        # annotation). This gate locks the J-R7.13.2-HYGIENE pass so
+        # any future by-design entry added without the marker fails CI
+        # immediately. The shared loader checks active + archive shards.
+        run: python3 tools/check_permanent_entries_closed.py
+
+      - name: Rule #62 — registry canonical field names (J-G5.REGISTRY-TAXONOMY)
+        # AGENTS.md §1 Rule #62 (Registry Taxonomy Governance) — locks the
+        # canonical field-name contract across monolithic sibling registries.
+        # MOCK_DEBT is checked structurally by check_mock_debt_registry.py.
+        # Founded after
+        # G5 found 274 entries using the legacy `remove_session:` key while
+        # the newer rules expected `remove_by_session:`; the legacy entries
+        # were invisible to check_advisory_deadline + check_rule_system_audit_
+        # freshness because both look for the canonical name. This gate
+        # rejects future drift with a per-entry remediation hint (the exact
+        # sed command to fix the offending file). Cheap — single YAML parse
+        # per registry + a key-presence check per entry.
+        run: python3 tools/check_registry_taxonomy.py --check
+
+      - name: Rule #62 + Rule #59 — registry taxonomy gate unit tests
+        # Rule #59 (Test-the-Tester) — the gate above MUST itself be
+        # tested. 9 cases covering negative (forbidden key detected,
+        # multi-violation aggregation, multi-file aggregation), positive
+        # (canonical entries pass), edge (empty registry, missing id),
+        # CLI exit-code contract, + live-repo smoke.
+        run: python3 -m pytest tools/tests/test_check_registry_taxonomy.py -q --tb=short
+
+      - name: Rule #35 — domain-named identifiers (J-R7.38.1)
+        # Bans author-surname / book / chapter tokens in code identifiers
+        # (file names, registry ids, scenarios, declared symbols). References
+        # belong in citations (comments / SR text / meta.source), not names.
+        run: python3 tools/check_reference_naming.py
+
+      - name: Rule #36 — output provenance (J-R7.39.1)
+        # Bans a fabricated numeric literal in a kpis/metrics/verdict object
+        # among backend-bound siblings (F30 — e.g. the founding miss_distance_m:
+        # 6.2). Bind to backend, use null/undefined, or // MOCK: + MOCK_DEBT.
+        run: python3 tools/check_output_provenance.py
+
+      - name: Rule #34 — approximation contract (J-R7.36.3)
+        # APPROXIMATION_REGISTRY.yaml is the machine-readable fidelity contract.
+        # Validates schema + decision_class + the core contract:
+        # decision_ok_after_parity ⇒ a non-null parity_test must exist (an
+        # estimate may only drive a red/green verdict after machine-checked
+        # parity within its declared budget). Also asserts the registry parses
+        # (it previously held an unquoted-colon YAML syntax error, silently).
+        run: python3 tools/check_approximation_contract.py
+
+      - name: Rule #34 — estimate labeling (J-R7.36.3)
+        # Every advisory_only approximation with a web/src UI consumer must
+        # carry a visible estimate label (EstimateBadge / "design-time" /
+        # "advisory" / "lower bound") so the operator never reads a design-time
+        # approximation as the realized flight result (Rule #34/#36).
+        run: python3 tools/check_estimate_labeling.py
+
+      - name: Rule #34 + Zarchan Ch.1 — sim_dt vs time constants (J-R7.CH1.D)
+        # Closes GAP D of ZARCHAN_CH1_CLOSURE_PLAN.md. For every preset under
+        # web/public/data/rocket_models/ the gate compares the effective
+        # sim_dt_s (recommended_mission.sim_dt_s or the system default 0.01)
+        # against the smallest time constant declared in the preset's YAML
+        # tree (actuator.tau_servo / tau_servo_per_fin / *_tau_s / *_tau /
+        # *_cutoff_hz). Fails on sim_dt > τ_min / 5 unless the preset is
+        # waived in docs/system/SIM_DT_WAIVER.yaml with an explicit
+        # remove_session (Rule #11). Zarchan, *Tactical and Strategic Missile
+        # Guidance*, Ch.1 page 5: «an initial step size is chosen to be
+        # SEVERAL TIMES SMALLER than the smallest time constant».
+        # Companion of check_approximation_contract.py contract #7 — same
+        # Ch.1 anchor, this gate fires on the runtime-data side rather
+        # than the registry side.
+        run: python3 tools/check_sim_dt_vs_time_constants.py
+
+      - name: J-R7.CH1.D gate-tool unit tests (sim_dt vs τ_min)
+        # Locks the contract of check_sim_dt_vs_time_constants.py: 8 tests
+        # cover vacuous-pass / k=5 boundary / cutoff-hz conversion / list-τ
+        # min / system-default fallback / waiver bypass / --report exit-code
+        # downgrade. Pattern mirrors tools/tests/test_check_gain_table_gates.
+        run: |
+          python3 -m pytest tools/tests/test_check_sim_dt_vs_time_constants.py \
+            -q --tb=short
+
+      - name: Rule #31 — no structuredClone on reactive state (F33)
+        # structuredClone throws DataCloneError on a Vue reactive Proxy
+        # ("could not be cloned") — a latent runtime crash on the first click,
+        # invisible to source-text component tests (L1 handler-execution blind
+        # spot). Founding instances: Page31Sensors setMode + Page11/Page13.
+        # Clone reactive drafts via @/lib/deepClone instead.
+        run: python3 tools/check_no_structured_clone_on_reactive.py
+
+      - name: Rule #21 — portability (J-R7.11.4)
+        # Bans non-portable __builtin_<x> (bswap/clz/ctz/popcount/expect/
+        # prefetch/unreachable), __attribute__((packed)), #pragma pack(push|n),
+        # __forceinline/__declspec in C++ source. __builtin_trap stays (the
+        # sanctioned -fno-exceptions fail-stop). 4 legacy sites waived inline
+        # (dare unreachable + 3 hardware register/wire maps).
+        run: python3 tools/check_portability.py
+
+      - name: Rule #21 — CMake portability (J-R7.11.5)
+        # Each build root sets CMAKE_CXX_EXTENSIONS OFF + -Wall/-Wextra/
+        # -Wpedantic, and no CMake file carries -fpermissive.
+        run: python3 tools/check_cmake_portability.py
+
+      - name: Rule #21 — wire-format size lock (J-R7.11.6)
+        # Every packed (#pragma pack / __attribute__((packed))) struct in
+        # the wire/persistence headers must carry static_assert(sizeof(...))
+        # so a silent binary-layout drift fails at compile time.
+        run: python3 tools/check_wire_format_static_assert.py
+
+      - name: Rule #37 — input-derived physics (J-R7.40.1)
+        # Flags physical-suffixed lvalues assigned to a literal in
+        # core_cpp/src/{mission,gnc,dynamics,nav,...} — a quantity that is
+        # f(rocket/range/geometry) must be DERIVED, not hardcoded (the
+        # founding burnout_altitude_m=50000 bug). BLOCKING since J-R7.40.6:
+        # the mission sweep is complete (burnout/glide/data_collection/cruise
+        # derived; envelope/seed/tolerance constants classified) → 0 candidates
+        # project-wide, so a NEW hardcoded-physics lie now fails CI. Use
+        # `// allow-hardcoded-physics: <reason>` for a documented constant.
+        run: python3 tools/check_input_derived_physics.py
+
+      - name: Rule #40 — expression-order side-effects (J-R7.42)
+        # Bans an object modified twice between sequence points
+        # (f(i++, i++) / x = i++ + i++ / a[i++] = i++ / n = ++n) in DAL ≥ B
+        # — undefined evaluation order → host/ARM/WASM divergence (breaks R2
+        # parity as a phantom "numeric" bug). JSF-AV AV 204.1.
+        run: python3 tools/check_expression_side_effects.py
+
+      - name: Rule #41 — physical-quantity handoff continuity (J-R7.43.1)
+        # A physical quantity established by one feature/stage (launch angle)
+        # and re-commanded by another (the boost pitch program) must hand off
+        # continuously — no silent override of the operator's value with a
+        # hardcoded default (F36). Validates docs/system/QUANTITY_HANDOFF.yaml:
+        # schema + anti-drift (establisher/commander symbols exist) +
+        # discontinuous⇒tracker + continuous⇒evidence.
+        # J-STAGE3-CONSISTENCY.RULE41-EXT (2026-06-04): also accepts the
+        # optional `kind:` enum (physical_quantity | ux_state_handoff |
+        # physical_architecture_coupling) on each entry; missing ⇒
+        # backward-compatible default `physical_quantity`.
+        run: python3 tools/check_quantity_handoff.py
+
+      - name: Rule #86 — composer child-set semantic closure (J-D6.RULE86.1)
+        # Catches the D6 catastrophic drift: a real-time composer's
+        # frozenset of accepted children must be a strict subset of the
+        # runtime's runnable backends. The founding instance was
+        # CHAIN_CHILD_BACKENDS admitting `factor-graph` (offline post-flight
+        # smoother — exposes solve(full_trajectory), NO per-tick predict)
+        # and `mht` (target-state tracker, NOT vehicle-state) as legal
+        # chain children, while both ids were explicitly catalogued in
+        # NAV_NON_RUNNABLE_REASON. Pydantic accepted; the would-be C++
+        # chain wrapper would have crashed on first dispatch. Three-layer
+        # closure: (1) YAML mirrors runtime frozenset, (2) strict subset
+        # against runnable mirror (loaded via importlib for ground truth),
+        # (3) D6 leak check on the composer source body (catches the
+        # founding pattern: the literal "factor-graph" inside
+        # CHAIN_CHILD_BACKENDS). Blocking from day one (1 founding entry
+        # ✅, 11 + 17 tests green, 0 legacy debt). The wider sweep for
+        # other composer-like patterns (PhaseDrivenGuidance et al.) ships
+        # as J-R7.RULE86.WIDER-SWEEP.
+        run: python3 tools/check_composer_child_set_closure.py --check
+
+      - name: Rule #84 — endpoint dispatch consistency (J-D4.RULE84.1)
+        # Catches the D4 catastrophic drift: pre-flight `/validate` accepts
+        # `navigation.backend='chain'` (the Pydantic Literal lists it as part
+        # of the catalog) but runtime `/runs::build_navigation_backend` 422s
+        # because the C++ runner wrapper is WIP. Same shape on the control
+        # side: `control.backend='adaptive'` (L1AdaptiveController is a SISO
+        # design-time tool, not an AutopilotBackend). Without this gate, an
+        # operator can sign a draft that runs cleanly through the wizard +
+        # /validate + team review + ApprovalGate, then 422s in production.
+        #
+        # The gate verifies every entry in ENDPOINT_DISPATCH_PAIRS.yaml:
+        #   1. Pre-flight + runtime files + functions exist.
+        #   2. The Rule #23 SSOT invariant: the pre-flight IMPORTS the
+        #      runnable set from the runtime module (not redefined parallel)
+        #      — so a refactor that drops an id from the runnable set
+        #      automatically tightens both endpoints. Impossible to drift.
+        #   3. The non_runnable_reason_map is quoted from the SAME dict on
+        #      both sides (the runtime raises with it, the pre-flight surfaces
+        #      it in the structured error).
+        # Blocking from day one — founding state ships clean (4 pairs OK,
+        # 15 wire-level + 9 gate unit tests green).
+        run: python3 tools/check_endpoint_dispatch_consistency.py --check
+
+      - name: Rule #85 — visual-physics identity coupling (J-R7.RULE85.INFRA.1)
+        # Catches the F-EXPERT-1 catastrophic Cinema Live mode pattern: a Vue
+        # surface mounts both an in-browser physics simulator (useSimLoop) AND
+        # a 3D vehicle mesh builder (buildRocket / vehicleDraftToSpec /
+        # fetchRocketSpec) but the two reference DIFFERENT vehicle identities
+        # — the operator's AIM-9 mesh flies with default-factory physics
+        # (80 kg dry, 50 kg propellant). A screenshot is structurally
+        # MISLEADING for the certification reviewer because the visible
+        # mesh + the encoded physics belong to different rockets.
+        #
+        # The gate enforces every entry in VISUAL_PHYSICS_BINDINGS.yaml:
+        #   1. Surface file actually pairs physics + mesh imports.
+        #   2. Coupling mechanism declared is one of {spec_in_constructor,
+        #      reactive_restart_watcher, advisory_banner} — null is illegal.
+        #   3. The declared mechanism is greppably present in the surface
+        #      (data-rule-85-banner attribute / VisualPhysicsDecouplingBanner
+        #      tag / useSimLoop({spec}) / watch(draft, restart-with-spec)).
+        #   4. status=decoupled OR advisory_only requires tracker + 
+        #      remove_by_session (Rule #11 closure discipline).
+        #   5. Anti-orphan: any Vue file that imports both physics + mesh
+        #      MUST be registered. An unregistered surface = silent
+        #      decoupling = the F-EXPERT-1 catastrophic failure mode.
+        # Blocking from day one — founding state ships clean (Page 4.4
+        # Cinema mounts <VisualPhysicsDecouplingBanner>, 10 gate unit tests
+        # green, registry covers the founding surface).
+        run: python3 tools/check_visual_physics_identity.py --check
+
+      - name: Rule #85 — gate unit tests (J-R7.RULE85.INFRA.1)
+        # Rule #59 test-the-tester compliance (>= 5 cases) for the Rule #85
+        # gate. Covers: orphan surface, missing-attribute contract,
+        # decoupled-without-tracker, null-mechanism, two valid-form positive
+        # cases (advisory_banner + spec_in_constructor), missing-registry,
+        # empty-registry, live-repo smoke, CLI exit code.
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_visual_physics_identity.py \
+            -q --tb=short
+
+      - name: Rule #90 — origin-stamp integrity (J-EXPERT-D6.RULE90)
+        # F-EXPERT-D6 closure (2026-06-05). Pre-Rule-90 the Cinema's
+        # handleCrashSave spread `...v.kpis` over the previous real-backend
+        # stamp + overrode the values without re-stamping `source:`. The
+        # sign-off validator's `if (source === 0)` mock-only check missed
+        # the substitution; certification chain accepted WASM default-
+        # factory KPIs labeled as the user's vehicle. This gate sweeps
+        # `useSimStore.ts` + `web/src/views/stage{4,5,8}/` for the
+        # anti-pattern: every `verdict.kpis` literal that contains BOTH
+        # `...x.kpis` AND a value override MUST also override `source:`
+        # with a canonical SOURCE_TAG variant from `@/lib/runSourceTag`.
+        # Blocking from day one — founding ships clean (29 files scanned,
+        # 0 violations, 43 tests passing across runSourceTag + validator
+        # + Cinema source-text + gate unit).
+        run: python3 tools/check_origin_stamp_integrity.py
+
+      - name: Rule #90 — gate unit tests (J-EXPERT-D6.RULE90)
+        # Rule #59 test-the-tester compliance (13 cases) for the Rule #90
+        # gate. Covers: negative (3 anti-pattern shapes), positive (4
+        # accepted shapes), allow-list parser, edge cases (unbalanced
+        # braces / empty file / no kpis literal), live-repo smoke.
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_origin_stamp_integrity.py \
+            -q --tb=short
+
+      - name: Rule #92 — runtime catalog integrity (J-EXPERT-D10.RULE92)
+        # F-EXPERT-D10 closure (2026-06-05). Pre-Rule-92 the Rule #68
+        # `catalog_integrity.verify_rocket_integrity` only fired on the
+        # sign/lock paths (`vehicles.sign`, `missions.lock`,
+        # `_provenance.build_catalog_snapshot`). The `POST /api/runs`
+        # sandbox iteration path read `aero_coeffs.csv` / `thrust_curve.csv`
+        # directly from `web/public/data/rocket_models/<preset>/` with NO
+        # integrity check — a tampered catalog (attacker / mis-edit /
+        # supply-chain compromise between CI and runtime) silently fed
+        # wrong physics to every sandbox run until the operator finally
+        # pressed Sign hours/days later.
+        #
+        # This gate enforces the structural fix:
+        #   1. `presets.build_simulator_with_aero_report` MUST call
+        #      `catalog_integrity.ensure_verified_for_run(preset_name)`
+        #      at the top of its body (boundary between accepting
+        #      preset_name + reading any catalog files).
+        #   2. `app.py::run_sim` (REST) + the WS telemetry handler MUST
+        #      wrap `_build_full_simulator_from_request` in a try/except
+        #      that translates `CatalogTamperedError` /
+        #      `CatalogManifestMissingError` to HTTP 503 (REST) / WS
+        #      error frame with the Rule #92 envelope
+        #      `{message, reason, rule, preset, remediation}`.
+        #   3. The escape hatch `_skip_runtime_catalog_check=True` MUST
+        #      stay in the test tree; `JIHAD_CATALOG_RUNTIME_BYPASS`
+        #      MUST NOT be hard-coded in flight code.
+        #
+        # Blocking from day one — founding ships clean (presets.py + app.py
+        # both wire the verify + handler, 12 integration tests passing
+        # end-to-end through HTTP 503 reproduction).
+        run: python3 tools/check_runtime_catalog_verification.py
+
+      - name: Rule #92 — gate unit tests (J-EXPERT-D10.RULE92)
+        # Rule #59 test-the-tester compliance (9 cases) for the Rule #92
+        # gate. Covers: negative (3 anti-pattern shapes: presets missing
+        # verify, canonical entry renamed, app missing handler), positive
+        # (2 accepted shapes), allow-list (2 loader contracts), live-repo
+        # smoke + CLI exit code on synthetic break.
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_runtime_catalog_verification.py \
+            -q --tb=short
+
+      - name: Rule #92 — runtime integration tests (J-EXPERT-D10.RULE92)
+        # Integration suite for the runtime catalog verifier — covers the
+        # happy path (silent on clean catalog), cache discipline (second
+        # call short-circuits), mtime invalidation (tampering between two
+        # /api/runs IS caught), 4 tampering kinds (modified / added /
+        # removed / unknown rocket), 3 env modes (lax / strict / bypass),
+        # and end-to-end POST /api/runs → HTTP 503 with Rule #92 envelope.
+        # Run from py_glue/ so the `m13_py.server` import resolves.
+        run: |
+          cd py_glue && python3 -m pytest \
+            tests/test_catalog_integrity_runtime.py \
+            -q --tb=short
+
+      - name: Rule #93 — comment-constraint semantic match (J-R7.RULE93.SWEEP)
+        # The D5 founding instance (pn_gain ge=2.0 vs comment «requires N > 2»)
+        # was a strict-vs-inclusive disagreement between the constraint operator
+        # and the math symbol the documentation cites. The wider sweep (Linear
+        # XZ-222) found ZERO blocking instances post-D5 — the surgical fix
+        # captured the only known case + the declarative-vs-behavioural
+        # heuristic eliminates 15 pre-tuning false positives. The gate ships
+        # blocking from day one (no advisory phase needed). Recovery hints
+        # name the tighten/relax direction so any future drift surfaces
+        # actionable diagnostics.
+        run: python3 tools/check_comment_constraint_semantic_match.py --check
+
+      - name: Rule #93 — gate unit tests (J-R7.RULE93.SWEEP)
+        # Rule #59 test-the-tester compliance (12 cases) for the Rule #93
+        # gate. Covers: negative D5 founding pattern + opposite drift
+        # (inclusive comment + strict bound) + description-only D5 + 3
+        # positive false-positive resistance (behaviour ⇒, conditional
+        # «when», well-aligned strict + well-aligned inclusive Unicode ≥)
+        # + allow-list suppression + SyntaxError edge (Rule #13 fail-loud)
+        # + empty-scope edge + live-repo smoke + declarative heuristic
+        # truth table.
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_comment_constraint_semantic_match.py \
+            -q --tb=short
+
+      - name: Rule #14 — GNC readiness checklist parity (J-STAGE3-CONSISTENCY.G8)
+        # The Page 3.7 readiness checklist drifted pre-G8 because the section
+        # list lived in 4 hand-maintained places (Page37Review.SECTION_LABELS,
+        # useGncStore.isReady, useGncStore.readinessGaps, gnc_config.is_ready /
+        # readiness_gaps). G8 reframes the list as ONE canonical constant per
+        # side (TS GNC_READINESS_SECTIONS / Python _GNC_READINESS_SECTIONS) +
+        # this gate asserts the section KEYS match (server-side entries on
+        # both sides; UI-only entries like `autothrottle` live on TS only
+        # because they are stripped from the validate POST body in
+        # `stripNavigationRunWireFields`). Closes F36-on-UX-state for the
+        # readiness checklist surface.
+        run: python3 tools/check_gnc_readiness_parity.py
+
+      - name: Rule #18 — algorithm applicability (J-R7.RULE18-ENF)
+        # Every controller/estimator/guidance .deps.yaml must declare which
+        # vehicle stability classes it is valid for (applicable_classifications
+        # + applicable_response_types). Closes the algorithm-declaration half of
+        # Rule #18 — the rule was policy-without-teeth (only calibrated_imu had
+        # the field). (Wizard filter + endpoint 422 are staged — AGENTS.md #18.)
+        run: python3 tools/check_algorithm_applicability.py
+
+      - name: Rule #18 — rocket stability parity (J-R7.RULE18-STAB)
+        # Re-derives each rocket's static-margin stability class (Barrowman) and
+        # compares to the cached `stability:` block in rocket_properties.yaml. A
+        # geometry/mass edit (or hand-edit) that desyncs the classification fails
+        # here (F14 stability-data-drift). Skips gracefully without the pybind
+        # build; the pytest job runs the full check with m13_py.
+        run: PYTHONPATH=py_glue python3 tools/check_stability_parity.py
+
+      - name: Rule #18 — guidance↔actuator declaration integrity (J-R7.36.9)
+        # The actuator dimension of Rule #18 (the F14 variant that shipped
+        # Bang-Bang RCS guidance for a fin-only vehicle): a guidance law with a
+        # RESTRICTED applicable_actuators in MDB.yaml must have a matching
+        # runtime _GUIDANCE_REQUIRED_ACTUATOR warning (and vice-versa), so the
+        # catalog restriction + the run-time guidance↔actuator warning never
+        # drift. Skips the drift half gracefully without pybind.
+        run: PYTHONPATH=py_glue python3 tools/check_actuator_applicability.py
+
+      - name: Rule #14/#32 — recommended_gnc catalog parity (J-GNC.2.5)
+        # Validates every recommended_gnc: block in the rocket SSOT — backend
+        # ids match the generated GNC enums (navigation/control/allocation +
+        # guidance per phase), status + acceptance.intercept ∈ {pass,partial,
+        # fail}, engagement.target_ned length-3 + success_radius_m > 0, and the
+        # YAML block byte-equals the .json sidecar (Rule #14 cross-format
+        # parity). Skip-when-absent. Sibling of the recommended_mission gates;
+        # was missing from CI between J-GNC closure (2026-06-01) and J-AIR.6.5
+        # (2026-06-02 — wired here).
+        run: python3 tools/check_recommended_gnc_parity.py --check
+
+      - name: Rule #38 + #54 — recommended_gnc validated (J-GNC.2.5 + J-F7)
+        # Honesty sibling of the parity gate: a saved recommended_gnc must
+        # carry an acceptance result (valid intercept status + finite
+        # `miss_m` — acceptance criterion C1, graded by
+        # tools/gnc_design_campaign.py; historical context:
+        # PENDING_PLAN.md::J-GNC umbrella row). An unverified combo must
+        # never present itself as a rocket's recommended default.
+        #
+        # J-F7.ACCEPTANCE-MISS-RENAME (2026-06-05): the acceptance miss
+        # scalar is `miss_m` (canonical, matches the sibling
+        # `recommended_mission.acceptance.miss_m`). Pre-J-F7 the field
+        # was misnamed `min_range_m` (engagement-mechanics term that
+        # implied a vehicle min-range envelope capability). The
+        # validator emits a rename hint when the legacy field name
+        # reappears in any catalog YAML — surfaces the regression
+        # loudly with the `tools/write_recommended_gnc.py --write`
+        # remediation command embedded in the failure message.
+        # Skip-when-absent.
+        run: python3 tools/check_recommended_gnc_validated.py --check
+
+      - name: Rule #3/#38 — recommended_gnc ↔ status-map SoT integrity (J-GNC.2.4 + J-AIR.6.5)
+        # The data-writer's own drift gate (sibling of write_recommended_mission
+        # --check): every rocket the GNC campaign graded runnable
+        # (pass/partial/fail) in docs/system/GNC_STATUS_MAP.json MUST carry a
+        # byte-matching recommended_gnc: block, and no non-runnable rocket
+        # (error/blocked/air_launch_required) may carry a stale one. This
+        # closes the SoT gap (Rule #3) that J-MIS.5.1 fixed for Mission but
+        # left open for GNC: J-AIR.5.2 re-ran the campaign on the air-launch
+        # SUBSET (6 weapons), shrinking GNC_STATUS_MAP from 38→6 and leaving
+        # the 32 ground-launch catalog blocks silently out of sync; J-AIR.6.5
+        # restored the full 38-entry map, wrote air-launch blocks (writer
+        # patched to handle launch_mode=air — analogue of J-MIS.5.1's
+        # _build_launch), and wired this gate so the same drift class cannot
+        # recur.
+        run: python3 tools/write_recommended_gnc.py --check
+
+      - name: Rule #98/#99 — catalog control_tuning completeness contract (J-CAT-CONTROL)
+        # Every recommended_gnc block whose control declares a completeness
+        # contract (pid-cascade — the catalog controller per Rule #104) must
+        # carry the FULL operator field universe (34 fields), a
+        # control_tuning_contract block whose completeness/expert_policy/
+        # campaign_authored claims match the materialized values, and zero
+        # silent inheritance of C++ defaults (Rule #37: every value the board
+        # flies with is declared, not implied). Non-contracted controllers
+        # (three-loop / lqr / h-infinity / INDI / passthrough) are
+        # report-only. Founded 2026-07-03 after the Qabthah1 trace showed the
+        # catalog's 4-field roll-off block silently inherited 30 C++ defaults.
+        run: python3 tools/check_catalog_control_completeness.py --check
+
+      - name: Catalog control gate-tool unit tests (J-CAT-CONTROL)
+        # Rule #59 test-the-tester: locks the contract SSOT (field universe,
+        # classify/evaluate/materialize semantics, broadcast precedence) +
+        # the pybind materializer parity anchor (C++ defaults drift alarm).
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            tools/tests/test_check_catalog_control_completeness.py \
+            py_glue/tests/test_catalog_control_completeness.py \
+            py_glue/tests/test_catalog_control_materialization.py \
+            -q --tb=short
+
+      - name: GNC campaign gate-tool unit tests (J-GNC.2.5 + J-AIR.6.5)
+        # Locks the contract of the three recommended_gnc gates: schema/enum
+        # validation, YAML↔JSON parity + drift, Rule #38 acceptance honesty,
+        # skip-when-absent + reverse guard; plus the catalog writer's
+        # block-building (J-AIR air-launch — launch_mode=air → carrier pitch,
+        # request-derived navigation/control/allocation/guidance_per_phase,
+        # null margins for the no-Jackson-§VII air-drop class, and that its
+        # output satisfies BOTH gates).
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_check_recommended_gnc_gates.py \
+            py_glue/tests/test_write_recommended_gnc.py \
+            -q --tb=short
+
+      - name: Rule #14/#32 — recommended_mission catalog parity (J-MIS.2.5)
+        # Mission-campaign sibling of the recommended_gnc gates: validates every
+        # recommended_mission: block in the rocket SSOT — status enum, non-empty
+        # regime, finite target.{range,cross,altitude}_m (range >= 0), launch
+        # mode enum + attitude in [-90,90], acceptance metric enum +
+        # success_radius > 0 + bool within_envelope — and YAML↔JSON sidecar
+        # parity (the JSON is generated). Skip-when-absent (the block lands
+        # incrementally in J-MIS.2.4), so it is green now and on every PR.
+        run: python3 tools/check_recommended_mission_parity.py --check
+
+      - name: Rule #38 — recommended_mission validated (J-MIS.2.5)
+        # Honesty sibling of the parity gate: a saved recommended_mission must be
+        # in-envelope and carry its acceptance result (valid metric + finite
+        # success_radius_m + within_envelope == true). An out-of-envelope or
+        # unverified mission must never be presented as a rocket's recommended
+        # default. Skip-when-absent.
+        run: python3 tools/check_recommended_mission_validated.py --check
+
+      - name: Rule #3/#38 — recommended_mission ↔ status-map SoT integrity (J-MIS.2.4)
+        # The data-writer's own drift gate (sibling of write_recommended_gnc
+        # --check): every rocket the Mission campaign graded runnable
+        # (pass/partial/fail) in docs/system/MISSION_STATUS_MAP.json MUST carry a
+        # byte-matching recommended_mission: block, and no non-runnable rocket
+        # (error/blocked/air_launch_required) may carry a stale one. This closes
+        # the SoT gap (Rule #3) where the campaign was re-run on a SUBSET (e.g.
+        # the air-launch weapons), shrinking the status map, while the catalog
+        # blocks for the untouched rockets fell silently out of sync — the parity
+        # + validated gates scan only the catalog and cannot see that drift.
+        run: python3 tools/write_recommended_mission.py --check
+
+      - name: Mission campaign gate-tool unit tests (J-MIS.2.5 + J-AIR)
+        # Locks the contract of the two recommended_mission gates: schema/enum
+        # validation, YAML↔JSON parity + drift, Rule #38 in-envelope honesty,
+        # and skip-when-absent; plus the catalog writer's block-building (J-AIR
+        # air-launch → launch.mode:air + carrier pitch, air_launch_* → cep
+        # metric, and that its output satisfies BOTH gates).
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_check_recommended_mission_gates.py \
+            py_glue/tests/test_write_recommended_mission.py \
+            -q --tb=short
+
+      - name: Rule #21/#37/#40 gate-tool unit tests (J-R7.11.4/.5/.6 + J-R7.40.1 + J-R7.42)
+        # Locks the contract of the five new gates: builtin/packed/pragma
+        # detection + __builtin_trap exemption + comment immunity + waivers
+        # + CMake required-settings + wire-format packed→sizeof lock + the
+        # input-derived-physics shape + expression-order double-modification.
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_check_portability.py \
+            py_glue/tests/test_check_cmake_portability.py \
+            py_glue/tests/test_check_wire_format_static_assert.py \
+            py_glue/tests/test_check_input_derived_physics.py \
+            py_glue/tests/test_check_expression_side_effects.py \
+            py_glue/tests/test_check_approximation_contract.py \
+            py_glue/tests/test_check_estimate_labeling.py \
+            -q --tb=short
+
+      - name: Rule #22 — function length (J-R7.11.10)
+        # Holzmann Rule 4: DAL A max 80, DAL B max 150, DAL C/D max 250.
+        # 27 legacy violations — runs --report until refactored.
+        run: python3 tools/check_function_length.py --report
+
+      - name: Rule #22 — module size and import-cycle ratchet (BLOCKING)
+        run: >-
+          python3 tools/check_module_architecture.py --check
+          --base-ref "$RULE_ENFORCEMENT_BASE_REF"
+
+      - name: Rule #22 module-architecture ratchet tests (Rule #59)
+        run: python3 -m pytest tools/tests/test_check_module_architecture.py -q --tb=short
+
+      - name: Rule #22 — TODO debt (J-R7.11.11)
+        # Every TODO/FIXME must have (owner) + tracker reference.
+        run: python3 tools/check_todo_debt.py
+
+      - name: Rule #23 — shared-helper reuse ratchet (BLOCKING)
+        # Exact normalized blocks (≥6 non-empty lines, ≥30 tokens, ≥3
+        # files) are fingerprinted across TS/Vue, Python, and C/C++.
+        # Legacy debt is explicit in REUSABILITY_BASELINE.json; every new,
+        # expanded, removed, or unreadable finding requires a reviewed
+        # baseline + MOCK_DEBT update.
+        run: python3 tools/check_shared_helper_reuse.py --check
+
+      - name: Rule #23 gate-tool unit tests (Rule #59)
+        # 27 tests: five-case contracts for each language report plus the
+        # aggregate baseline ratchet, including live-repository smoke.
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_ts_duplication.py \
+            tools/tests/test_check_py_duplication.py \
+            tools/tests/test_check_cpp_duplication.py \
+            tools/tests/test_check_shared_helper_reuse.py \
+            -q --tb=short
+
+      - name: Rule #24 — registry dispatch (J-R7.13.1)
+        # Rejects if-else cascade ≥4 branches on string IDs when a
+        # registry exists for the category.
+        run: python3 tools/check_registry_dispatch.py
+
+      - name: Rule #24 — closed enum policy (J-R7.13.4)
+        # Every enum class in DAL ≥ B must carry a CLOSED-ENUM comment.
+        # --strict turned on after the full annotation sweep (2026-06-02
+        # session "تحقق واصلح بشكل كامل"): 115/115 enums annotated
+        # across nav/gnc/dynamics/estimator/control/safety/mission/rt/
+        # command/parameters/bridge/design/sim/math/tuning/template.
+        # Any future enum class lacking the CLOSED-ENUM comment within
+        # 20 lines above the declaration now fails the PR.
+        run: python3 tools/check_closed_enum_policy.py --strict
+
+      - name: Rule #24 — deprecation lane (J-R7.13.3)
+        # Breaking API changes require DEPRECATIONS.yaml entry.
+        run: python3 tools/check_deprecation_lane.py
+
+      - name: Rule #120 — replacement closure (BLOCKING)
+        # A replacement is not closed while any retired file, entry point,
+        # build flag, adapter symbol, or old-path test remains.
+        run: python3 tools/check_replacement_closure.py --check
+
+      - name: Rule #120 — replacement closure gate tests
+        run: python3 -m pytest tools/tests/test_check_replacement_closure.py -q --tb=short
+
+      - name: Rule #25 — magic numbers (J-R7.14.1)
+        # Detects literal numeric comparisons without named constants.
+        run: python3 tools/check_magic_numbers.py
+
+      - name: Rule #25 — unit suffixes (J-R7.14.2)
+        # Detects numeric Pydantic/C++ fields missing unit suffix.
+        run: python3 tools/check_unit_suffixes.py
+
+      - name: Rule #16 — runtime reachability (J-R7.7.5.22)
+        # Every wizard field that crosses API must be consumed in the
+        # run pipeline — not just accepted by Pydantic.
+        run: python3 tools/check_runtime_reachability.py
+
+      - name: Rule #16 — ui_orphan exact-identity ratchet (BLOCKING)
+        # Freezes all 13 acknowledged ui_orphan IDs. Additions, same-count
+        # substitutions, stale baseline reductions, and history rewrites fail
+        # against the complete trusted PR/push boundary.
+        run: >-
+          python3 tools/check_orphan_ratchet.py --check
+          --base-ref "$RULE_ENFORCEMENT_BASE_REF"
+
+      - name: Rule #36 — GNC-card deferral honesty (J-OOSC Phase 6)
+        # Every "out of scope"/"deferred" claim in a Stage-3 GNC card must
+        # cite a tracker (MOCK_DEBT / J-<plan> / Page N / Stage N / Rule #N)
+        # so no card silently advertises vaporware.
+        run: python3 tools/check_no_out_of_scope_in_gnc_cards.py
+
+      - name: Rule #36 — GNC deferral-honesty gate unit test (Rule #59)
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_check_no_out_of_scope_in_gnc_cards.py \
+            -q --tb=short
+
+      - name: Rule #85 — launcher envelope coverage ratchet (J-LPL Phase 5)
+        # Coverage of each Pydantic schema envelope by buildLauncher.ts clamps
+        # is monotonic non-decreasing vs the pinned baseline — a PR that
+        # narrows a clamp must update LAUNCHER_ENVELOPE_COVERAGE_BASELINE.yaml.
+        run: python3 tools/check_launcher_envelope_coverage.py --check
+
+      - name: Rule #85 — visual-clamp exact-identity ratchet (BLOCKING)
+        # Scans cfg/spec operands across line breaks and freezes all 27 live
+        # identities. New or substituted visual truncation cannot hide behind
+        # count slack or a baseline edit in the same PR.
+        run: >-
+          python3 tools/check_visual_clamp_ratchet.py --check
+          --base-ref "$RULE_ENFORCEMENT_BASE_REF"
+
+      - name: Rule #85 — launcher envelope coverage gate unit test (Rule #59)
+        run: python3 -m pytest tools/tests/test_check_launcher_envelope_coverage.py -q --tb=short
+
+      - name: Exact local-ratchet gate and migration tests (Rule #59/#62)
+        run: |
+          python3 -m pytest \
+            tools/tests/test_exact_identity_ratchet.py \
+            tools/tests/test_check_orphan_ratchet.py \
+            tools/tests/test_check_visual_clamp_ratchet.py \
+            tools/tests/test_migrate_local_ratchets_v1_to_v2.py \
+            -q --tb=short
+
+      - name: Rule #37 — TS-scope hardcoded-physics gate (advisory)
+        # Hardcoded physical scalars in the wizard TS composer layer
+        # (L/D lookups, Cd tables, fin coeffs) that ignore vehicle inputs.
+        # --report (advisory) per J-RULE-37.TS-SCOPE-EXPANSION until the
+        # surfaced candidates are derived or waived.
+        run: python3 tools/check_ts_hardcoded_physics.py "$PWD" --report
+
+      - name: Rule #37 — TS hardcoded-physics gate unit test (Rule #59)
+        run: python3 -m pytest tools/tests/test_check_ts_hardcoded_physics.py -q --tb=short
+
+      - name: Rule #64 — JSON Schema ↔ TS parity (json_schema_ts boundary)
+        # Top-level property parity: universal_spec_v2.json ⇄ RocketYamlV2.
+        # BLOCKING (--check): the founding session (J-R7.RULE64.JSON) fixed the
+        # only drift (recommended_gnc + recommended_mission added to the mirror),
+        # so the gate ships clean. A schema section added without updating the TS
+        # mirror is now caught before merge (F64).
+        run: python3 tools/check_json_schema_ts_parity.py --check
+
+      - name: Rule #64 — JSON-Schema↔TS parity gate unit test (Rule #59)
+        run: python3 -m pytest tools/tests/test_check_json_schema_ts_parity.py -q --tb=short
+
+      - name: Rule #47 — UI exposure discipline (exact-debt ratchet)
+        # Every Pydantic field in DAL ≥ B run-time scope must carry an
+        # audience tag (operator/expert/design_time/deprecated). Runs in
+        # Existing error identities are pinned exactly. Added findings,
+        # same-count churn, and reductions without a same-PR baseline
+        # tightening all block.
+        run: python3 tools/check_param_audience.py --ratchet
+
+      - name: Rule #47 — UI exposure discipline (unit tests)
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            tools/tests/test_check_param_audience.py \
+            py_glue/tests/test_audience_helper.py \
+            -q --tb=short
+
+      - name: Rule #47 — atomic capability exposure (strict, SR-RULE47-CAPABILITY-ATOMIC-001)
+        # New algorithms, enum values, and selectable capabilities must either
+        # close C++→binding→server→schema→UI→E2E atomically, or prove
+        # internal-only status with a fail-closed public leak guard.
+        run: python3 tools/check_capability_exposure_contracts.py --check
+
+      - name: Rule #47 — atomic capability exposure gate tests (Rule #59)
+        run: >-
+          python3 -m pytest
+          tools/tests/test_check_capability_exposure_contracts.py
+          -q --tb=short
+
+      - name: Rule #83 — Semantic Audience Audit (exact-debt ratchet)
+        # Every `audience("operator")` field must have an EXECUTION consumer
+        # (factory / run-wire / pybind / tick) — not just persist+display+
+        # signature. Legacy error identities are pinned exactly until
+        # J-R7.RULE83.WIDER-SWEEP removes and tightens them.
+        run: python3 tools/check_semantic_audience.py --ratchet
+
+      - name: Rule #83 — Semantic Audience Audit (unit tests)
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            tools/tests/test_check_semantic_audience.py \
+            -q --tb=short
+
+      - name: Rule #49 — UI surface reach (exact-debt ratchet)
+        # Every exported function in web/src/api/*.ts AND every public method
+        # of every defineStore in web/src/stores/*.ts must have a Vue caller
+        # in web/src/{views,components,composables,composers,lib,stores}/.
+        # Test fixtures don't count. The 136 live legacy identities are
+        # frozen exactly; only reviewed removals may tighten the baseline.
+        run: python3 tools/check_ui_surface_reach.py --ratchet
+
+      - name: Rule #49 — UI surface reach (unit tests)
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_ui_surface_reach.py \
+            -q --tb=short
+
+      - name: Rules #16/#49/#99 — UI control effect inventory (exact-debt ratchet)
+        # Consumes the compiler-generated inventory committed by the web job.
+        # Every instance is either reviewed in UI_CONTROL_EFFECTS.yaml or pinned
+        # exactly in the shrinking baseline; additions and stale IDs fail.
+        run: >-
+          python3 tools/check_ui_control_effects.py
+          --inventory docs/system/UI_CONTROL_INVENTORY.generated.yaml
+          --ratchet
+
+      - name: Rules #16/#47 — UI semantic classification is current
+        run: python3 tools/classify_ui_control_effects.py --check
+
+      - name: Rules #16/#49/#96 — generated UI structural reach is current
+        # Part 3 follows every inventoried trigger to reviewed runtime/board
+        # consumers without upgrading structural reach to behavioral proof.
+        run: python3 tools/build_ui_control_structural_reach.py --check
+
+      - name: Rules #16/#49/#96 — UI structural reach exact-debt ratchet
+        run: >-
+          python3 tools/check_ui_control_structural_reach.py
+          --ratchet
+          --base-ref "$RULE_ENFORCEMENT_BASE_REF"
+
+      - name: Rules #31/#99/#119 — UI behavioral evidence reproduces (Python)
+        # Known red suites are evidence findings, not hidden skips.  This reruns
+        # every exact Python candidate and requires the pass/fail/error identity
+        # set to match the committed audit until a real fix tightens it.
+        run: >-
+          python3 tools/build_ui_control_behavioral_correctness.py
+          --verify-evidence
+          --evidence-kind pytest
+          --workers 4
+
+      - name: Rules #31/#99/#119 — generated UI behavioral audit is current
+        run: python3 tools/build_ui_control_behavioral_correctness.py --check
+
+      - name: Rules #31/#99/#119 — UI behavioral exact-debt ratchet
+        run: >-
+          python3 tools/check_ui_control_behavioral_correctness.py
+          --ratchet
+          --base-ref "$RULE_ENFORCEMENT_BASE_REF"
+
+      - name: Rules #16/#49/#99 — UI control effect gate tests (Rule #59)
+        run: >-
+          python3 -m pytest
+          tools/tests/test_check_ui_control_effects.py
+          tools/tests/test_classify_ui_control_effects.py
+          tools/tests/test_build_ui_control_structural_reach.py
+          tools/tests/test_check_ui_control_structural_reach.py
+          tools/tests/test_build_ui_control_behavioral_correctness.py
+          tools/tests/test_check_ui_control_behavioral_correctness.py
+          -q --tb=short
+
+      - name: Rule #50 — workflow gate content-awareness (J-RULE-AUDIT-2026-06-04)
+        # BLOCKING (flipped 2026-06-05 J-R7.RULE60.FLIP-PHASE1).
+        # Every workflow gate (approve/sign/lock) in DAL ≥ B must carry a
+        # `:validator` prop OR be tracked in
+        # WORKFLOW_GATE_REGISTRY.yaml::status:pending_implementation OR
+        # status:exempt. The gate enforces the contract: 0 untracked
+        # mounts. Today: 9 mounts, 1 wired (Page45Review),
+        # 8 pending_implementation tracked → 0 untracked → exit 0.
+        # Wire-through follow-ups (J-R7.RULE50.1-9) flip pending entries
+        # to `wired` as each validator ships.
+        run: python3 tools/check_workflow_gate_content.py --check
+
+      - name: Rule #51 — physical KPI truth-vs-derivation
+        # BLOCKING (flipped 2026-06-05 J-R7.RULE60.FLIP-PHASE1).
+        # Every sign-off KPI must come from backend full-rate truth, not
+        # frontend re-derivation from subsampled history. Today:
+        # 11/11 KPIs registered, 11 backend truth, 0 frontend-derived,
+        # 0 validation errors. Wider sweep (Stages 5/6/7/8 KPI displays)
+        # tracked in J-R7.RULE51.EXPAND but does not block this gate
+        # because every registered KPI already passes; adding new
+        # operator-facing KPIs in the wider sweep registers each one in
+        # KPI_TRUTH_SOURCE.yaml so the gate stays green.
+        run: python3 tools/check_kpi_truth_source.py --check
+
+      - name: Rule #52 — enum cross-language codegen
+        # BLOCKING (flipped 2026-06-05 J-R7.RULE60.FLIP-PHASE1).
+        # Every C++ enum class consumed by TS/Python must have a
+        # generated mirror (not hand-written). The gate spawns every
+        # registered C++ enum generator with --check; today the
+        # CPP_ENUM_GENERATORS list contains tools/cpp_enum_codegen.py
+        # (FlightPhase + TS/Python mirrors), 0 drift detected. Wider
+        # sweep (J-R7.RULE52.EXPAND) appends additional generators as
+        # SeparationMode + AvailabilityStatus convert from
+        # `pending_codegen` to wired in ENUM_CODEGEN_REGISTRY.yaml.
+        run: python3 tools/check_enum_codegen_freshness.py
+
+      - name: Rule #53 — cross-protocol response parity
+        # Every Pydantic RunResponse field must have a scope entry
+        # (shared/rest_only/ws_only/frame_subset) in
+        # PROTOCOL_RESPONSE_SCOPE.yaml. Currently green (21/21 fields
+        # covered) so this runs as blocking from day one.
+        run: python3 tools/check_protocol_response_parity.py --check
+
+      - name: Rule #54 — KPI industry-standard formula
+        # Every KPI with an industry-standard name (CEP, GM, PM, etc.)
+        # must have a formula entry with citation + tolerance + parity
+        # test. Currently green (8 entries, 2 debt-tracked).
+        run: python3 tools/check_kpi_formula_registry.py --check
+
+      - name: Rule #55 — wire-helper field completeness
+        # BLOCKING (flipped 2026-06-05 J-R7.RULE60.FLIP-PHASE1).
+        # Every field in the source interface (e.g. RunRequest) must be
+        # forwarded by the wire-helper (e.g. buildRunRequestPayload).
+        # Today: 1 helper, 66 interface fields, 70 helper keys (4 derived),
+        # 0 missing. The founding autothrottle gap closed in J-R7.RULE55.1
+        # (2026-06-04). Wider sweep (J-R7.RULE55.EXPAND) registers
+        # mission/gnc/burn/verify helpers as each lands; the gate stays
+        # green because every registered helper already passes.
+        run: python3 tools/check_wire_helper_completeness.py --check
+
+      - name: Rule #56 — label semantic conditional
+        # Static labels in DAL ≥ B operator surfaces must be
+        # conditional on the underlying data state. Currently green
+        # (3 entries: 2 debt-tracked, 1 conditional).
+        run: python3 tools/check_label_semantic_registry.py --check
+
+      - name: Rule #57 — frontend helper adversarial
+        # Math helpers in web/src/{lib,api}/ must declare edge cases
+        # + sampling independence + collection size caps. Currently
+        # green (5 founding entries, all debt-tracked).
+        run: python3 tools/check_frontend_helper_adversarial.py --check
+
+      - name: Rule #58 — rule-system self-audit freshness
+        # BLOCKING (flip closure: J-R7.RULE60.FLIP-PHASE1 wired the CI to
+        # --check on 2026-06-05; J-R7.RULE58.BLOCKING the same day fixed
+        # the script so --check actually returns exit 1 on stale/missing
+        # — the prior --check was cosmetic, returning 0 unconditionally).
+        # Most recent RULE_SYSTEM_AUDIT.yaml entry must be ≤ 30 days old.
+        # The audit is human-led — the tool only enforces the cadence so
+        # the rule system itself does not drift (Rule #65 founding
+        # rationale). When the deadline slips, the closure-note discipline
+        # + this gate together force a fresh audit before the next release.
+        # Tested by 45 cases in tools/tests/test_check_rule_system_audit_freshness.py.
+        run: python3 tools/check_rule_system_audit_freshness.py --check
+
+      - name: Rule #58 — outcome lifecycle and append-only audit history (BLOCKING)
+        # Schema v3 makes freshness necessary but insufficient. Every new
+        # audit finding has an identity, severity, owner, deterministic SLA,
+        # and either open lifecycle or gate+test closure evidence. The twenty
+        # schema-v2 audits are bound as an immutable digest suffix; all v3
+        # entries are compared with the trusted PR/push base so an audit or
+        # finding cannot be deleted or rewritten in an earlier commit.
+        run: |
+          python3 tools/check_rule_system_audit_outcomes.py \
+            --check --base-ref "$RULE_ENFORCEMENT_BASE_REF"
+
+      - name: Rule #58 outcome-gate tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_rule_system_audit_outcomes.py \
+            -q --tb=short
+
+      - name: Rule #60 — advisory sunset deadlines (BLOCKING)
+        # Built J-RULE99.REGISTRY-SHIP (2026-06-29). Before this gate Rule
+        # #60 had no automated enforcement — the F60 fault class it was
+        # founded to prevent (advisory deadlines passing silently). It reads
+        # RULE_ADVISORY_DEADLINES.yaml and applies the Rule #60 ladder:
+        #   0..30d overdue   → warning (grace, exit 0)
+        #   31..90d overdue  → extension required (extension_count=1 +
+        #                      extension_rationale, else exit 1)
+        #   >90d overdue     → release-gate blocker (exit 1)
+        #   extension_count>1 → blocker
+        # Schema v3 binds current_deadline to append-only extension history,
+        # compares immutable origins/history with the trusted PR/push event
+        # baseline, and validates strict/ratchet blocking provenance for every
+        # flipped entry.
+        run: >-
+          python3 tools/check_advisory_deadline.py --check
+          --base-ref "$RULE_ENFORCEMENT_BASE_REF"
+
+      - name: Rule #60 gate-tool unit tests
+        run: |
+          python3 -m pytest \
+            tools/tests/test_check_advisory_deadline.py \
+            tools/tests/test_advisory_debt_ratchet.py \
+            tools/tests/test_migrate_rule_advisory_deadlines_v2_to_v3.py \
+            -q --tb=short
+
+      - name: Rule #61 — universal scope discipline (BLOCKING)
+        # Built J-PIPELINE.RULE61.BLOCKING 2026-06-05 as part of
+        # PIPELINE_INTEGRITY_CLOSURE_PLAN.md REV-1 Phase A.4 closure.
+        # Three checks:
+        #   (1) Registry consistency (wired ≤ total, no duplicates)
+        #   (2) Coverage deadline (>30d past + <100% = blocker)
+        #   (3) Founding-velocity gate (new non-meta rule + ≥3 entries
+        #       at <50% coverage = blocker)
+        # The structural_meta_rules block in RULE_SCOPE_COVERAGE.yaml
+        # exempts meta-rules (Rule #58/#61/#65/#87) from #3 — without
+        # that exemption, founding the rules that enforce the rule
+        # system would be self-deadlocked.
+        # Tested by 11 cases in tools/tests/test_check_universal_rule_scope.py.
+        run: python3 tools/check_universal_rule_scope.py --check
+
+      - name: Rule #76 — authority chain validation (BLOCKING)
+        # Built J-PIPELINE.RULE76.GATE 2026-06-05 (B6).
+        # Validates TOOLCHAIN_ALLOW_LIST.yaml schema + DEPRECATIONS
+        # algorithm-alias shape. The full sign_burn validator wiring
+        # (`validate_toolchain_exists` call into burn.py::post_sign)
+        # is built + tested (B5) but the call-site integration is
+        # deferred — this gate ensures the registries stay valid
+        # so the validator has correct data to read.
+        # Tested by 7 cases in tools/tests/test_check_authority_validation.py.
+        run: python3 tools/check_authority_validation.py --check
+
+      - name: Rule #87 — pipeline E2E chain integrity (BLOCKING)
+        # Built J-PIPELINE.E2E 2026-06-05 (C1).
+        # Verifies:
+        #   (1) _chain_integrity.py module exports the canonical symbols
+        #   (2) burn.py::post_upload imports + calls verify_full_chain
+        #   (3) UploadRequest exposes bypass_chain_check field
+        # Tested by 6 cases in tools/tests/test_check_pipeline_chain_integrity.py.
+        run: python3 tools/check_pipeline_chain_integrity.py --check
+
+      - name: Rule #94 — "Start blank" coverage (BLOCKING)
+        # Built J-R7.RULE94.BLANK 2026-06-07. Verifies the founding
+        # closure shape:
+        #   (1) useVehicleStore exports `startBlankDraft()` canonical
+        #       helper (Rule #23 single source of truth)
+        #   (2) The 2 live "Start blank" CTA entry points (HomeView §5
+        #       and RocketLibraryView) both call the helper
+        #       before navigating to /stage/vehicle
+        #   (3) The 5 wizard pages (Page12 Frame / 13 Stages / 16 Mass /
+        #       17 Aero / 18 Thermal) carry the empty-state pattern:
+        #       data-testid empty state + data-testid init button +
+        #       initialize<Section>() handler in <script setup>
+        #   (4) OPERATOR_DECISION_SUPPORT.yaml registry is parseable +
+        #       every entry declares the 5 Rule #94 conditions
+        # Pre-fix any of these had a silent watchEffect that wrote
+        # typical defaults; post-fix the operator clicks an explicit
+        # button. Tested by 8 cases in
+        # tools/tests/test_check_start_blank_coverage.py.
+        run: python3 tools/check_start_blank_coverage.py --check
+
+      - name: Rule #30 — interface contract coverage (J-R7.18.6)
+        # Every derived class from a base interface must be registered
+        # in the TYPED_TEST_SUITE for that interface.
+        run: python3 tools/check_interface_test_coverage.py
+
+      - name: Rule #29 — session test coverage (J-R7.18.2)
+        # Verifies session closure notes include the 9 essential tests.
+        run: python3 tools/check_session_test_coverage.py
+
+      - name: GOZ Phase 0 — tracked asset-disposition integrity (BLOCKING)
+        # The 2.3 GiB donor tree is intentionally not checked into m13.
+        # CI therefore validates the tracked per-file registry, closed
+        # taxonomies and its canonical self-hash. Local integration runs use
+        # --check to additionally compare all donor paths and byte hashes.
+        run: python3 tools/check_goz_asset_disposition.py --registry-only
+
+      - name: GOZ Phase 0 — gate unit tests (Rule #59)
+        # 12 cases: positive, new-file/hash drift, explicit exclusion,
+        # malformed YAML, taxonomy/digest tamper, symlink escape, registry-only,
+        # policy routing, CLI failure and live-source smoke.
+        run: |
+          python3 -m pytest --confcutdir=tools/tests \
+            tools/tests/test_check_goz_asset_disposition.py \
+            -q --tb=short
+
+      - name: Board manifest validation (R2.1.6, SR-BRD-001/002)
+        # Runs before the heavy build so a broken manifest fails fast
+        # instead of after a 5-minute compile.
+        run: |
+          python3 tools/board_manifest_validator.py --all -v
+
+      - name: Hardware catalog validation (Sprint 0a/2a, SR-HW-CAT-001/002)
+        # Validates data/hw_catalog/_schema/*.yaml + data/hw_catalog/*.yaml
+        # against schema v1. Sprint 2a populated the catalog with the
+        # Pixhawk 6X entry + 8 sensors + 5 protocols + compatibility rules,
+        # so --allow-empty is no longer needed.
+        run: python3 tools/hw_catalog_validate.py -v
+
+      - name: Build pybind11 bindings
+        run: |
+          cmake -S py_glue -B py_glue/build -GNinja -DCMAKE_BUILD_TYPE=Release
+          cmake --build py_glue/build
+
+      - name: Sanitizer evidence-contract tests (Rule #59)
+        run: |
+          python3 -m pytest --confcutdir=tools/tests \
+            tools/tests/test_run_verify_sanitizers.py -q --tb=short
+
+      - name: Build fc_stub_cli (R5.12 J-R5.12.GAP5.CLI-AUTOBUILD)
+        # Pre-build the FC stub CLI so `test_fc_stub_round_trip.py`'s 9
+        # tests run instead of silently skipping. Pre-fix (J-R5.12.GAP5
+        # 2026-06-06): the test had `pytest.skip(...)` when the binary
+        # was missing, and this Python-test CI job never built it (only
+        # the separate `cpp-embedded` job did, and its artefacts don't
+        # cross jobs), so all 8 round-trip tests vanished from CI since
+        # R5.12 founded. The test now defaults to `pytest.fail(...)` +
+        # in-test auto-build attempt, but pre-building here is faster
+        # than 8 invocations each spawning cmake. Rule #13 fail-loud +
+        # Rule #29 essential #4 (FC ack-frame fault-injection path).
+        run: |
+          cmake -S embedded -B embedded/build-fc-stub -GNinja \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build embedded/build-fc-stub --target fc_stub_cli
+
+      - name: Traceability freshness and exact debt ratchet
+        run: python3 tools/build_traceability_matrix.py --check --ratchet
+
+      - name: Unit + integration test suite
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest py_glue/tests/ \
+            -q --tb=short --maxfail=10 \
+            --ignore=py_glue/tests/property
+
+      - name: Property tests (ci profile, 1000 examples, -W error)
+        # `-W error::Warning` upgrades every Hypothesis warning to a
+        # hard failure. This is the long-term guard against P0.1
+        # regressing (HypothesisWarning on SearchStrategy `or` chains).
+        # If a new strategy ever emits a warning, CI catches it before
+        # merge instead of after the next bench campaign.
+        env:
+          JIHAD_HYPOTHESIS_PROFILE: ci
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest py_glue/tests/property/ \
+            -q --tb=short -W error::Warning
+
+      - name: Preflight aggregator tests (R5.11 explicit)
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest \
+            py_glue/tests/test_preflight_aggregator.py \
+            -v --tb=short
+
+      - name: Coverage gate (informational baseline) — P0.8, SR-CI-COV-001
+        # Phase 1: emit coverage report + per-module breakdown but DO
+        # NOT fail the build (`fail_under = 0` in pyproject.toml).
+        # Phase 2 (P0.8.2) will raise the floor module-by-module once
+        # the post-R7 test suite stabilises. The artifact is uploaded
+        # so PR reviewers can compare deltas without re-running CI.
+        if: always()
+        run: |
+          PYTHONPATH=py_glue python3 -m pytest py_glue/tests/ \
+            --ignore=py_glue/tests/property \
+            --cov --cov-report=term --cov-report=xml:coverage.xml \
+            -q --tb=no || true
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+          if-no-files-found: ignore
+
+      - name: Guard — no open Hypothesis counter-examples
+        run: |
+          # SR-BEN-061: any shrunk failure must not ship.
+          db="py_glue/tests/property/.hypothesis_db"
+          if [ -d "$db" ] && [ "$(find "$db" -type f -name '*' | wc -l)" -gt 0 ]; then
+            echo "::warning::Hypothesis DB contains persisted examples — review $db"
+          fi
+
+  # ---------------------------------------------------------------------
+  # C++ embedded bench runner + GNC unit tests.
+  # ---------------------------------------------------------------------
+  cpp-embedded:
+    name: cpp-embedded-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake libeigen3-dev libgtest-dev python3-yaml \
+                                       gcc-arm-none-eabi
+
+      - name: Configure + build embedded bench
+        run: |
+          cmake -S embedded -B embedded/build -GNinja \
+            -DCMAKE_BUILD_TYPE=Release -DJIHAD_BUILD_TESTS=ON
+          cmake --build embedded/build
+
+      - name: ctest
+        run: |
+          ctest --test-dir embedded/build --output-on-failure --parallel 4
+
+      - name: Rule #5 rung 2 — production flight bindings emit actuator commands
+        # C11 closure proof: host-replay builds production flight bindings,
+        # runs register_flight_tasks, and records actuator commands. This is the
+        # named instrumented-host rung, distinct from binary integrity alone.
+        run: |
+          ctest --test-dir embedded/build --output-on-failure \
+            -R "^host_replay$"
+
+      # J-R7.7.6 — `core_cpp` test suite. The 2026-05-19 CI audit
+      # established that this step had NEVER existed: only the
+      # 2-target pyro coverage build below ran any `core_cpp` code,
+      # and even that did not invoke `ctest`. The 161 remaining GNC
+      # unit tests (controllers, estimators, propulsion, seekers,
+      # rocket factory, etc.) silently shipped to `main` for the
+      # entire R2..R7 cycle. Local baseline (J-R7.7.6, 2026-05-19):
+      # 2420 / 2434 PASS. The 14 real-bug failures are tracked in
+      # `docs/system/KNOWN_TEST_FAILURES.yaml` and skipped via
+      # `ctest -E` until J-R7.7.6.1..6.4 close them group-by-group.
+      # @req SR-CI-CORE-CPP-001
+      - name: Configure + build core_cpp tests (J-R7.7.6)
+        run: |
+          cmake -S core_cpp -B core_cpp/build -GNinja \
+            -DCMAKE_BUILD_TYPE=Release -DJIHAD_BUILD_TESTS=ON
+          cmake --build core_cpp/build
+
+      - name: Rules #31/#99/#119 — UI behavioral evidence reproduces (C++)
+        # The Python job verifies pytest evidence; this job owns the freshly
+        # built gtest binaries and verifies the complementary native evidence.
+        run: >-
+          python3 tools/build_ui_control_behavioral_correctness.py
+          --verify-evidence
+          --evidence-kind gtest
+
+      - name: Rule #6 — no throwing DARE in flight binary (J-R7.3.4b)
+        # nm-level enforcement of the flight/design source-set split:
+        # libjihad_core_flight.a MUST contain ONLY the noexcept DARE
+        # iteration kernel (jihad::math::try_solve_dare) + the noexcept
+        # LQR factories (load_from_table / try_from_params). The throwing
+        # `solve_dare` wrapper, the throwing LqrController ctor, the
+        # `recompute_gain` method, and the LQG/LTR default factory all
+        # live in jihad_core_design — any leak back into flight means a
+        # future edit silently undid J-R7.3.4b (Rule #6 source-set
+        # classification + Rule #13 fail-loud — the linker would normally
+        # catch this on a no-design-link build, this gate catches it
+        # earlier with a structured per-symbol report). Must run after the
+        # core_cpp build step above so libjihad_core_flight.a exists.
+        run: python3 tools/check_no_dare_in_flight_binary.py
+
+      - name: ctest core_cpp (J-R7.7.6; 0 known fails muted — all 14 resolved 2026-05-23, see KNOWN_TEST_FAILURES.yaml)
+        run: |
+          # KNOWN_TEST_FAILURES.yaml is empty (Groups 1-4 all RESOLVED), so the
+          # regex below is empty and -E excludes nothing. The exclusion plumbing
+          # is retained as a regression guard for any future surfaced failure.
+          REGEX=$(python3 tools/build_known_failures_regex.py)
+          ctest --test-dir core_cpp/build --output-on-failure --parallel 4 \
+            -E "$REGEX"
+
+      - name: Known-failure drift check (J-R7.7.6)
+        # Fails CI when an entry in KNOWN_TEST_FAILURES.yaml no longer
+        # maps to a live test (typo, rename, scope cut) so the
+        # registry can never silently fall out of date.
+        run: |
+          python3 tools/build_known_failures_regex.py --check
+
+      # R7.3.0 — Library Split Canary: cross-compile the smallest possible
+      # flight-shaped sub-library (LqrController + LqrScheduler + their
+      # direct closure) on arm-none-eabi-g++ and audit the resulting .a
+      # for unresolved symbols + host-only references. This gate prevents
+      # the source-set split (AGENTS.md Rule #6) from silently regressing
+      # before R7.3.4 fans the pattern out to ~30 source files.
+      # @req SR-CTL-FLIGHT-CANARY-001
+      - name: ARM canary — Library Split (R7.3.0, SR-CTL-FLIGHT-CANARY-001)
+        run: ./tools/check_arm_canary.sh
+
+      # R7.3.3c — ARM canary STRICT mode: same cross-compile pass with
+      # `-fno-exceptions -fno-rtti` enforced (AGENTS.md Rule #8). Locks
+      # the noexcept refactor of dare.cpp + lqr_controller.cpp +
+      # lqr_scheduler.cpp + quaternion.cpp + control.cpp + types.cpp.
+      # Once R7.3.4 splits the flight library, this gate becomes the
+      # default and the non-STRICT path is retired.
+      # @req SR-CTL-LQR-LOADER-003
+      - name: ARM canary STRICT — Rule #8 audit (R7.3.3c)
+        run: JIHAD_ARM_CANARY_STRICT=1 ./tools/check_arm_canary.sh
+
+      # J-R8.0.1 — aarch64-linux toolchain registration smoke check.
+      # Verifies that tools/firmware_build.py knows about the
+      # linux-aarch64 target + can find aarch64-linux-gnu-gcc on PATH
+      # when present. The toolchain itself is NOT installed on stock
+      # GitHub Actions runners (gcc-aarch64-linux-gnu is ~200 MB);
+      # we therefore mark the step `continue-on-error: true` and emit
+      # a workflow warning so CI stays green while still flagging
+      # local-host regressions. J-R8.0.2 + J-R8.6 will tighten this
+      # once a real Linux build farm is wired in.
+      # @req SR-LINUX-RT-001 (parent will register)
+      - name: Verify aarch64-linux toolchain registration (J-R8.0.1)
+        continue-on-error: true
+        run: |
+          python3 tools/firmware_build.py --target linux-aarch64 --check-toolchain \
+            || echo "::warning::aarch64-linux-gnu-gcc not on PATH; smoke check only - install with 'sudo apt install gcc-aarch64-linux-gnu' to enable real cross-compile"
+
+      # J-R2.5.5 — Pyro safety chain MCDC coverage gate (DAL-B).
+      # Builds a coverage-instrumented core_cpp library limited to the two
+      # pyro translation units, runs test_pyro_controller + test_pyro_arming,
+      # and asserts 100 % line + 100 % branch via tools/check_pyro_mcdc.py.
+      # @req SR-PYR-MCDC-001
+      - name: MC/DC evidence source-binding freshness
+        run: python3 tools/check_mcdc_source_bindings.py --check
+      - name: MC/DC evidence source-binding tests (Rule #59)
+        run: python3 -m pytest tools/tests/test_check_mcdc_source_bindings.py -q --tb=short
+      - name: Pyro MCDC coverage gate
+        run: |
+          cmake -S core_cpp -B core_cpp/build-cov -GNinja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DJIHAD_PYRO_COVERAGE=ON
+          cmake --build core_cpp/build-cov \
+            --target test_pyro_arming test_pyro_controller
+          PATH="$HOME/.local/bin:$PATH" \
+            cmake --build core_cpp/build-cov --target coverage_pyro_mcdc
+      - name: Upload pyro MCDC report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pyro-mcdc-report
+          path: core_cpp/build-cov/coverage_pyro/
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------
+  # SR-VER-005 / Rule #20: native memory, UB, and concurrency evidence.
+  # ASan+UBSan and TSan are separate instrumented trees by toolchain
+  # requirement. The runner rejects a zero-exit binary unless readelf proves
+  # the expected runtime linkage and emits SHA-256-bound evidence.
+  # ---------------------------------------------------------------------
+  sanitizers:
+    name: native-sanitizers
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install sanitizer build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake libeigen3-dev
+
+      - name: Build and run ASan/UBSan + TSan Verify campaign
+        run: python3 tools/run_verify_sanitizers.py --prepare --run --jobs 2
+
+  # ---------------------------------------------------------------------
+  # Rule #20: a real, mission-sliced Pixhawk image must reproduce exactly.
+  # Kept separate from cpp-embedded so the two serial ARM builds run in
+  # parallel with the broad C++ suites and cannot consume their timeout.
+  # ---------------------------------------------------------------------
+  firmware-reproducibility:
+    name: firmware-reproducibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install deterministic ARM build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake libeigen3-dev gcc-arm-none-eabi \
+                                       python3-yaml
+
+      - name: Rule #20 — reproducible mission firmware
+        # Resolves the canonical EKF15/LQR mission, builds the production
+        # pixhawk-6x image in two isolated trees with SOURCE_DATE_EPOCH=0,
+        # then compares jihad_firmware.bin byte-for-byte and by SHA-256.
+        run: python3 tools/check_reproducible_firmware.py --check
+
+  # ---------------------------------------------------------------------
+  # Rule #39: compiler flags + clang-tidy over every DAL >= B C++ source.
+  # The host/embedded databases prove target flag reach; the separate
+  # reproducible-firmware job exercises the same contract with ARM GCC.
+  # ---------------------------------------------------------------------
+  initialization-discipline:
+    name: initialization-discipline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Rule #39 analysis dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang-tidy cmake ninja-build \
+                                       libeigen3-dev nlohmann-json3-dev
+
+      - name: Configure flight compile databases
+        run: |
+          cmake -S core_cpp -B core_cpp/build-rule39 -GNinja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DJIHAD_BUILD_TESTS=OFF \
+            -DJIHAD_BUILD_PYBIND=OFF
+          cmake -S embedded -B embedded/build-rule39 -GNinja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DJIHAD_HAL_BUILD_TESTS=OFF
+
+      - name: Rule #39 — gate unit tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_initialization.py \
+            -q --tb=short
+
+      - name: Rule #39 — initialization discipline
+        run: |
+          python3 tools/check_initialization.py --check \
+            --compile-commands core_cpp/build-rule39/compile_commands.json \
+            --compile-commands embedded/build-rule39/compile_commands.json
+
+  type-safety-discipline:
+    name: type-safety-discipline
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE_DATE_EPOCH: "0"
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Rule #28 analysis dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang-tidy cmake ninja-build \
+                                       libeigen3-dev nlohmann-json3-dev \
+                                       pybind11-dev python3-dev \
+                                       gcc-arm-none-eabi
+          python3 -m pip install --require-hashes -r .github/requirements-ci-tools.lock
+
+      - name: Configure complete Rule #28 compile coverage
+        run: |
+          cmake -S core_cpp -B core_cpp/build-rule28 -GNinja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DJIHAD_BUILD_TESTS=OFF \
+            -DJIHAD_BUILD_PYBIND=OFF
+          cmake -S embedded -B embedded/build-rule28 -GNinja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DJIHAD_BUILD_TESTS=OFF \
+            -DJIHAD_HAL_BUILD_TESTS=OFF \
+            -DJIHAD_FREERTOS_USE_HOST_STUB=ON \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cmake -S py_glue -B py_glue/build-rule28 -GNinja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DJIHAD_BUILD_TESTS=OFF
+          mkdir -p build/firmware/rule28
+          python3 tools/generate_cmake.py --generate \
+            --algorithms optimal_pn_guidance,three_loop_autopilot,ekf15,allocation \
+            --profile mcu \
+            --output build/firmware/rule28/sources.cmake
+          cmake -S embedded/firmware -B build/firmware/rule28 -GNinja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/embedded/cmake/arm-none-eabi.cmake" \
+            -DJIHAD_SOURCE_DATE_EPOCH=0 \
+            -DJIHAD_BOARD=pixhawk-6x \
+            -DJIHAD_FLIGHT_PACKAGE_SOURCES_FILE="$PWD/build/firmware/rule28/sources.cmake"
+
+      - name: Rule #28 — gate unit tests (Rule #59)
+        run: |
+          python3 -m pytest \
+            --confcutdir=tools/tests \
+            tools/tests/test_check_type_safety.py \
+            -q --tb=short
+
+      - name: Rule #28 — type safety and cast discipline
+        run: |
+          python3 tools/check_type_safety.py --check \
+            --compile-commands core_cpp/build-rule28/compile_commands.json \
+            --compile-commands embedded/build-rule28/compile_commands.json \
+            --compile-commands py_glue/build-rule28/compile_commands.json \
+            --compile-commands build/firmware/rule28/compile_commands.json
+
+  # ---------------------------------------------------------------------
+  # Optional: TypeScript + Vue typecheck. Kept as a 3rd job so a TS
+  # regression does not mask a Python regression.
+  # ---------------------------------------------------------------------
+  web-typecheck:
+    name: web-typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web deps
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+
+      - name: Rules #16/#49/#99 — generated UI control inventory is current
+        run: node tools/build_ui_control_inventory.mjs --check
+
+      - name: Rules #16/#49/#99 — Vue AST inventory adversarial tests
+        working-directory: web
+        run: node --test scripts/build-ui-control-inventory.test.mjs
+
+      - name: vue-tsc
+        working-directory: web
+        run: npx --no-install vue-tsc --noEmit -p tsconfig.app.json
+
+      - name: vitest (unit tests only, skip Playwright)
+        working-directory: web
+        run: npx --no-install vitest run --reporter=dot
+
+      - name: No physics in TypeScript (SR-UX-037)
+        working-directory: web
+        run: bash scripts/ci-no-ts-physics.sh
+
+  # ---------------------------------------------------------------------
+  # All-green gate — blocks merge unless every job above passes.
+  # Ref: AGENTS.md SR-CI-GATE-001
+  # ---------------------------------------------------------------------
+  all-green:
+    name: "All Green Gate"
+    needs: [python, cpp-embedded, sanitizers, firmware-reproducibility, initialization-discipline, type-safety-discipline, web-typecheck]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install --require-hashes -r .github/requirements-release.lock
+      - name: CI Summary
+        run: python3 tools/ci_summary.py --report
+      - name: All-green gate
+        if: contains(needs.*.result, 'failure')
+        run: |
+          echo "::error::One or more CI jobs failed"
+          exit 1

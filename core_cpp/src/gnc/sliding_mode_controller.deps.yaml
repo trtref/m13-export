@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Sliding Mode Controller (SMC).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: sliding_mode_controller
+display_name: "Sliding Mode Controller (SMC)"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/sliding_mode_controller.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+  - path: core_cpp/src/gnc/smc_scheduler_2d.cpp
+    category: flight_essential
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 8
+
+requirements:
+  - SR-CTL-SMC-001
+  - SR-CTL-SMC-002
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# robust variable-structure; handles all
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Robust nonlinear controller. Chattering-free with boundary layer.
+  Activated when FlightGncPackage.control_id == "smc".

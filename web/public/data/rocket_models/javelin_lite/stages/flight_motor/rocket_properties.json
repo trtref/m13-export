@@ -1,0 +1,75 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "roll_aero_csv": "roll_aero_coeffs.csv"
+  },
+  "geometry": {
+    "diameter_m": 0.127,
+    "fin_config_type": "X",
+    "fin_count": 4,
+    "fin_location_kind": "tail",
+    "length_m": 1.08,
+    "ref_area_m2": 0.012667686977437444
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      0.54,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      0.6,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 0.03,
+      "Iyy": 0.93,
+      "Izz": 0.93
+    },
+    "inertia_full": {
+      "Ixx": 0.035,
+      "Iyy": 1.05,
+      "Izz": 1.05
+    },
+    "mass_dry_kg": 8.8,
+    "mass_propellant_kg": 1.85
+  },
+  "meta": {
+    "display_name": "Flight Motor",
+    "family": "anti_tank_atgm",
+    "id": "flight_motor"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "phase": "G",
+    "source": "Migrated by tools/migrate_lite_to_stages_layout.py from javelin_lite/rocket_properties.yaml::stages[stage_id=flight_motor] (Phase G J-R7.11.x).",
+    "thrust_curve_provided": true
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 0
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 8.8,
+        "mass_propellant_kg": 1.85
+      },
+      "propellant": "solid",
+      "role": "sustain",
+      "separation_mode": "cold",
+      "solid": {
+        "burn_time_s": 1.0,
+        "isp_vacuum_s": 220,
+        "nozzle_exit_area_m2": 0.002,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ]
+}

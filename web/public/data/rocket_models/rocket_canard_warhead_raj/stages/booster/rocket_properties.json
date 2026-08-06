@@ -1,0 +1,85 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "ca_reynolds_coordinate": "rho_velocity_over_mu_per_m",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "damping_rate_reference": "inertial",
+    "damping_units": "per_degree",
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "fin_deflection_drag_csv": "fin_deflection_drag.csv",
+    "launcher_support_caa_csv": "launcher_support_caa.csv",
+    "low_mach_policy": "linear_extrapolate_first_interval",
+    "moment_reference_point_m": 1.995907,
+    "moment_reference_semantics": "fixed_reference_station",
+    "roll_aero_csv": "roll_aero_coeffs.csv",
+    "sideslip_angle_policy": "axial_yaw_plane"
+  },
+  "geometry": {
+    "diameter_m": 0.397,
+    "fin_config_type": "X",
+    "fin_location_kind": "canard",
+    "fin_set_id": "warhead_control_fins",
+    "length_m": 4.188,
+    "ref_area_m2": 0.12378581913490842
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      1.995907,
+      0.0,
+      0.0
+    ],
+    "cg_full_body_m": [
+      2.448802,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 5.450438,
+      "Iyy": 311.273479,
+      "Izz": 311.273479
+    },
+    "inertia_full": {
+      "Ixx": 13.434399,
+      "Iyy": 538.321029,
+      "Izz": 538.321029
+    },
+    "mass_dry_kg": 204.64245,
+    "mass_propellant_kg": 416.748
+  },
+  "meta": {
+    "display_name": "Raj Intact Stage-1 Configuration",
+    "family": "tactical_ballistic_missile",
+    "id": "booster"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-07-16",
+    "notes": "Source stage-1 mass, CG, and inertia describe the complete intact vehicle; this record is not additive with the warhead snapshot. CA retains all 9 populated Reynolds stations; CAD is converted to per-fin deflection drag using the v4 divide-by-four law.",
+    "source": "/home/yoga/FULL/sim/‏‏‏‏‏‏simulator_rajeh_v4/{SUBSYS.CPP,RAJEH_STHR_S1.dat,RAJEH_AERO_S1.dat,RAJEH_CA_ON_S1.dat,RAJEH_CA_OFF_S1.dat,RAJEH_CO_ROLL_S1.dat}",
+    "thrust_curve_provided": true
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 0
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 204.64245,
+        "mass_propellant_kg": 416.748
+      },
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "nozzle_exit_area_m2": 0.07068583470577035,
+        "nozzle_exit_pressure_pa": 74700.0,
+        "nozzle_exit_station_from_nose_m": 4.188,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ]
+}

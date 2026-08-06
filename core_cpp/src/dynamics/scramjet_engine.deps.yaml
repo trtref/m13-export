@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the supersonic-combustion Scramjet
+# Engine primitive (R10.2.1 — X-43A / X-51A class, Mach 5–15).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: scramjet_engine
+display_name: "Scramjet Engine (supersonic-combustion, X-43A class)"
+kind: engine
+category: design_only
+
+sources:
+  - core_cpp/src/dynamics/scramjet_engine.cpp
+
+# Same five R10.0 transitive deps as ramjet_engine.  Scramjet
+# selects Supersonic combustor mode + ignores the inlet's
+# ramjet-tuned Unstart verdict (see header design notes).  All-
+# design_only chain → no F2 leak.
+transitive_deps:
+  - path: core_cpp/src/dynamics/inlet_diffuser.cpp
+    category: design_only
+  - path: core_cpp/src/dynamics/air_capture.cpp
+    category: design_only
+  - path: core_cpp/src/dynamics/combustor.cpp
+    category: design_only
+  - path: core_cpp/src/dynamics/variable_nozzle.cpp
+    category: design_only
+  - path: core_cpp/src/dynamics/propulsion_envelope.cpp
+    category: design_only
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+# Same cost class as ramjet_engine — composes the same five
+# primitives plus a Mach-driven high-enthalpy correction scalar.
+# ~ 10–20 µs per `compute_scramjet_thrust` on host CPU.  Not
+# relevant for flight scheduling on current targets.
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-SCRAMJET-001
+  - SR-DSN-SCRAMJET-002
+  - SR-DSN-SCRAMJET-003
+
+owner: Propulsion team
+dal: D
+status: design_only
+notes: >
+  R10 design-time hypersonic propulsion primitive — never linked into
+  the flight binary on current rocket-boost-glide targets.  Widens
+  the air-breathing useful range from the ramjet ceiling (~ M 5) up
+  to the dissociation/material ceiling (~ M 15).  Single-γ closure
+  pinned to dry-air γ = 1.4 across inlet / combustor / nozzle for
+  test-anchored exit-Mach handoff (see header file-level note);
+  per-section γ lifting deferred until fuel-rich dual-mode lands.
+  Consumer surface (Rule #10): mission wizard Stage 4 +
+  hypersonic-RCA replay tools.

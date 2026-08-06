@@ -1,0 +1,316 @@
+# ─────────────────────────────────────────────────────────────────────
+# JIHAD — Pixhawk 6X (FMUv6X) Board Manifest — primary flight target
+#
+# Adopted: 2026-05-10 (R2 board reconciliation).
+# Replaces: jihad-fc-v1 (custom PCB) which is deferred — see
+# `docs/system/BOARD_DECISION.md` v2.
+#
+# Vendor:   Holybro Pixhawk 6X (https://holybro.com/products/pixhawk-6x)
+# Family:   PX4 FMUv6X reference design (board_id = 53)
+#
+# SCOPE OF PX4 USAGE — IMPORTANT (per PX4_LEVERAGE.md v2):
+#   JIHAD uses PX4 in two modes:
+#     1. Hardware reference: boards/px4/fmu-v6x/ files are read as
+#        silicon datasheets; the JIHAD outputs (this board.yaml,
+#        pin_map.hpp, linker.ld, startup.S) are hand-authored.
+#     2. Vendored fork + adaptation: src/drivers/<sensor>/ trees are
+#        copied into embedded/drivers/<sensor>/ verbatim, BSD-3 header
+#        retained, then modified to use JIHAD HAL (i_imu/i_baro/...),
+#        Eigen types, JIHAD RT scheduler, and DAL-B test harness.
+#   This is the same legal pattern Auterion uses for DO-178C DAL-C
+#   derivative work on PX4.
+#
+# Upstream PX4 reference (used per the dual-mode scope above):
+#   boards/px4/fmu-v6x/default.px4board     ← which sensors are present
+#   boards/px4/fmu-v6x/src/board_config.h   ← which pins they hang off
+#   boards/px4/fmu-v6x/firmware.prototype   ← image_maxsize = 1,966,080 B
+#   src/drivers/imu/invensense/icm{42688p,45686}/ ← vendored to
+#                                                  embedded/drivers/imu/
+#   src/drivers/imu/bosch/bmi088/                 ← vendored
+#   src/drivers/barometer/{bmp388,invensense/icp201xx}/ ← vendored
+#   src/drivers/magnetometer/{bosch/bmm150,isentek/ist8310}/ ← vendored
+#   src/drivers/gps/devices/                              ← vendored
+#   (PX4 tree at: <px4-vendor>/PX4-Autopilot)
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+board_id: pixhawk-6x
+profile: mcu                             # Rule #8: mcu | linux | accelerated
+display_name: "Holybro Pixhawk 6X (FMUv6X)"
+revision: auto                         # Runtime ADC/EEPROM detection; see variants.yaml
+dal_target: B                         # DAL B for board itself; DAL A subsystems (pyro) require add-on shields
+status: prototyped                    # COTS hardware, but JIHAD BSP is not production until driver coverage >=80% + HIL
+driver_coverage_percent: 38.10        # Source-backed implementations; physical HIL remains unclaimed
+physical_validation_level: catalog_only
+variant_catalog: variants.yaml
+variant_detection:
+  method: split_adc_resistor_ladder
+  authority: runtime_only
+  version_adc: { peripheral: ADC3, channel: 14, pin: PH3 }
+  revision_adc: { peripheral: ADC3, channel: 15, pin: PH4 }
+  common_drive_pin: PG0
+  extended_id_source: i2c4_24lc64t_mtd_mft_rev
+  extended_id_eeprom: { peripheral: I2C4, address: "0x50" }
+upstream_reference:
+  source: PX4-Autopilot
+  path: boards/px4/fmu-v6x
+  vendored_at: ../../../<px4-vendor>/PX4-Autopilot
+  px4_board_id: 53
+  image_maxsize_bytes: 1966080
+
+mcu:
+  family: stm32h7
+  part_number: STM32H753IIK6          # LQFP176, 2 MB flash, 1 MB SRAM (per Pixhawk 6X spec)
+  core: cortex-m7
+  fpu: double-precision
+  flash_kb: 2048
+  sram_kb: 1024
+  dtcm_kb: 128
+  itcm_kb: 64
+  axi_ram_kb: 512
+  sysclk_hz: 480000000
+
+# IO coprocessor — Pixhawk 6X-specific safety architecture.
+# The PX4IO STM32F100 handles failsafe PWM out + safety-button + rc-in,
+# and is power-isolated from the main MCU. We treat it as a vendor
+# black-box (driven via UART6 @ 1.5 Mbps, see PX4 board_config.h).
+io_coprocessor:
+  part: STM32F100
+  role: failsafe-pwm + safety-button + rc-input
+  link: usart6
+  link_baud: 1500000
+  vendor_managed: true                # PX4IO firmware shipped by Holybro
+
+clock_tree:
+  source: HSE
+  source_hz: 16000000                 # Pixhawk 6X uses 16 MHz HSE (vs jihad-fc-v1's 25 MHz)
+  # PLL1 derivation (transcribed from PX4 boards/px4/fmu-v6x/nuttx-config/include/board.h
+  # — STM32_PLLCFG_PLL1M..R section). VCO = HSE/M*N = 16/1*60 = 960 MHz.
+  # SYSCLK = VCO/P = 960/2 = 480 MHz. PLL1Q = 240 MHz (FDCAN/SDMMC).
+  pll:
+    m: 1                              # PLLM divider (HSE / 1 = 16 MHz VCO input)
+    n: 60                             # PLLN multiplier (16 MHz * 60 = 960 MHz VCO)
+    p: 2                              # PLL1P → SYSCLK = 480 MHz
+    q: 4                              # PLL1Q → 240 MHz (FDCAN, SDMMC)
+    r: 8                              # PLL1R → 120 MHz (debug trace)
+  peripheral_dividers:
+    ahb: 2                            # HCLK = 240 MHz (D1)
+    apb1: 2                           # PCLK1 = 120 MHz (D2)
+    apb2: 2                           # PCLK2 = 120 MHz (D2)
+    apb3: 2                           # PCLK3 = 120 MHz (D1)
+    apb4: 2                           # PCLK4 = 120 MHz (D3)
+
+memory_map:
+  flash:
+    origin: "0x08000000"
+    length_kb: 2048
+  ram:
+    origin: "0x24000000"
+    length_kb: 512
+  dtcm:
+    origin: "0x20000000"
+    length_kb: 128
+  itcm:
+    origin: "0x00000000"
+    length_kb: 64
+  axi_ram:
+    origin: "0x30000000"
+    length_kb: 288
+  backup_sram:
+    origin: "0x38800000"
+    length_kb: 4
+
+bootloader:
+  kind: px4-bootloader               # Vendor-shipped, DFU-USB compatible
+  vendor_managed: true
+  upload_tool: PX4-Autopilot/Tools/px_uploader.py
+  # J-R2.2.1 signed-firmware overlay was rescoped out 2026-05-17
+  # (fire-and-forget tactical + USB-only flashing → no secure-boot
+  # need). Flashing uses PX4's px_uploader.py directly; the vendor
+  # bootloader still performs its own CRC check on the application
+  # image. See PENDING_PLAN.md §R2.2 v6 amendment.
+
+watchdogs:
+  iwdg_timeout_ms: 200
+  wwdg_window_ms: 50
+
+# ─────────────────────────────────────────────────────────────────────
+# Sensors — the exact IMU tuple is revision-dependent.
+# `variants.yaml` is the canonical source-backed table.  This family-level
+# manifest intentionally does not invent one mixed revision. Runtime starts
+# only the tuple selected by the ADC/EEPROM detector and confirmed by chip ID.
+# ─────────────────────────────────────────────────────────────────────
+sensors:
+  imu_primary:
+    part: ICM-45686
+    bus: SPI1
+    cs_pin: PI9
+    drdy_pin: PF2
+    sample_rate_hz: 1000
+    notes: "V6X_8 canonical candidate only; runtime variant detection remains authoritative"
+  imu_redundant:
+    - part: ICM-45686
+      bus: SPI2
+      cs_pin: PH5
+      drdy_pin: PA10
+      sample_rate_hz: 1000
+    - part: ICM-45686
+      bus: SPI3
+      cs_pin: PI4
+      drdy_pin: PI7
+      sample_rate_hz: 1000
+  gps:
+    part: H-RTK-F9P                  # External module; selected installation fact
+    bus: USART1                      # GPS1 per PX4 fmu-v6x serial table
+    update_rate_hz: 10
+    typical_module: ZED-F9P
+  baro_primary:
+    part: ICP-20100
+    bus: I2C4
+    addr: "0x64"
+    rate_hz: 40
+    drdy: polled
+    notes: "V6X_8 canonical candidate; other revisions select BMP388 per variants.yaml"
+  mag_internal:
+    part: BMM150
+    bus: I2C4
+    addr: "0x10"
+    rate_hz: 100
+    drdy: polled
+    notes: "Internal mag is supplemental; primary mag should be in external GPS module"
+  pitot:
+    part: external                   # Connect via I2C4 / J9 differential pressure port
+    bus: i2c
+    typical_module: MS4525DO
+  seeker:
+    part: external
+    bus: UART8
+    rate_hz: 50
+    notes: "Optional framed serial seeker on the GPS2 connector"
+
+# ─────────────────────────────────────────────────────────────────────
+# Actuators — Pixhawk 6X exposes 16 PWM channels (8 main + 8 aux) plus
+# 2× CAN buses. JIHAD fin servos can use either path:
+#   * PWM/DShot via main outputs (default for prototype phase)
+#   * CANopen via CAN1/CAN2 (preferred for DAL-B with encoder feedback)
+# ─────────────────────────────────────────────────────────────────────
+actuators:
+  servos:
+    primary_bus: pwm                 # 8 main outputs via FMU; 8 aux outputs via PX4IO
+    pwm_channels: 16
+    pwm_rate_hz: 400                 # DShot-compatible
+    canopen_bus: fdcan1              # Optional path for closed-loop encoder feedback
+    canopen_bitrate_bps: 500000       # XQPOWER can-sd-v022 / driver contract
+    canopen_rate_hz: 100
+    fin_count: 4
+    max_deflection_deg: 15.0
+    max_rate_dps: 200.0
+  pyro:
+    on_board: false                  # ❗ Pixhawk 6X has NO on-board pyro driver
+    requires_shield: true            # Add-on board needed (see deferred R2.5 plan)
+    candidate_shield: jihad-pyro-shield-v1  # to be designed under R2.5 if program funds
+    arm_strategy: "external arm-switch + GPIO from FMU AUX5/AUX6 + shorting plug per SR-DRV-009"
+
+# ─────────────────────────────────────────────────────────────────────
+# Power — Pixhawk 6X dual-power input + INA226 monitoring.
+# ─────────────────────────────────────────────────────────────────────
+power:
+  voltage_nominal_v: 5.0
+  voltage_min_v: 4.9                 # Board-side regulated POWER1/POWER2 input
+  voltage_max_v: 5.5
+  brownout_threshold_v: 4.6
+  redundancy: dual                   # POWER1 + POWER2 with auto-switchover
+  monitors:
+    - rail: "EXTERNAL_PM"
+      part: INA226
+      interface: I2C1
+      ina226_addr: "0x41"
+      rate_hz: 10
+      notes: "External Holybro digital PM; not an on-board dual INA226 claim"
+  battery_bms:
+    part: BQ40Z80
+    interface: SMBUS
+    address: "0x0B"
+    rate_hz: 1
+    optional: true
+
+communications:
+  telemetry:
+    part: RFD900x
+    bus: UART7
+    baud: 115200
+    maximum_baud: 1000000
+    logic_level_v: 3.3
+  gps_primary:
+    part: H-RTK-F9P
+    bus: USART1
+    baud: 115200
+    logic_level_v: 3.3
+
+# ─────────────────────────────────────────────────────────────────────
+# No in-flight termination receiver or command is part of this board contract.
+# ─────────────────────────────────────────────────────────────────────
+
+# ─────────────────────────────────────────────────────────────────────
+# Storage — Pixhawk 6X has FRAM (vendor) + microSD slot.
+# ─────────────────────────────────────────────────────────────────────
+storage:
+  config_fram:
+    part: FM25V02A                  # 256-Kbit FRAM, vendor-fitted
+    bus: spi
+    cs_pin: vendor
+    size_kb: 32
+  flight_log_sd:
+    bus: sdmmc
+    min_speed_mb_s: 10
+
+# ─────────────────────────────────────────────────────────────────────
+# Capabilities — consumed by R3.2 Algorithm Registry.
+# Compared to jihad-fc-v1, Pixhawk 6X loses on-board pyro but
+# gains dual baro, ethernet, and proven flight heritage. FTS receiver
+# is not declared on any board post v1.15 (no RF uplink).
+# ─────────────────────────────────────────────────────────────────────
+capabilities:
+  - fins
+  - cal_section                     # J-CRT Phase 4B: linker.ld exports CAL_SECTION → JIHAD_HAS_CAL_SECTION
+  - triple_imu
+  - dual_baro                       # NEW vs jihad-fc-v1
+  - ethernet                        # NEW
+  - dual_power_input                # NEW
+  - canopen_servos
+  - fdcan
+  - pwm_dshot
+  - gps_external
+  - onboard_baro
+  - onboard_mag
+  - onboard_imu
+  # Removed vs jihad-fc-v1:
+  #   - pyro         → requires shield
+  #   - onboard_pitot → external module via I2C4
+
+supply_chain_ref: docs/system/SUPPLY_CHAIN.md
+
+# ─────────────────────────────────────────────────────────────────────
+# What this manifest does NOT specify (intentional):
+#   * Per-pin bus assignments (cs_pin, drdy_pin) — read from PX4
+#     `board_config.h` as a hardware-spec datasheet, then re-encoded
+#     by JIHAD into `pin_map.hpp` per driver (under R2.3, JIHAD-authored).
+#     For the BOARD-CONFIG layer (this file + pin_map.hpp), JIHAD
+#     never imports PX4 C/C++ symbols. The DRIVER layer (vendored
+#     fork) is governed separately by PX4_LEVERAGE.md v2 §2.2.
+#   * Bootloader keys — Pixhawk 6X ships with vendor PX4 bootloader
+#     that performs only a CRC check on the application image. The
+#     J-R2.2.1 Ed25519 signed-firmware overlay was rescoped out
+#     2026-05-17 (v6 amendment, fire-and-forget tactical + USB-only
+#     flashing). Image integrity is the bootloader CRC + physical
+#     security model.
+#   * Pyro shield pin assignments — those manifests live under
+#     `embedded/boards/pixhawk-6x/shields/<shield-id>.yaml` and are
+#     authored when the shield's PCB exists. (FTS shield was removed
+#     2026-05-12 — see top-level note.)
+#   * Sensor driver source code — JIHAD vendors PX4 src/drivers/<sensor>/
+#     trees verbatim into embedded/drivers/<sensor>/, then adapts each
+#     file to JIHAD HAL + types + RT scheduler + DAL-B test harness.
+#     Adaptation per file is tracked in commit messages with the
+#     originating PX4 SHA. See PX4_LEVERAGE.md v2 §2.2.
+# ─────────────────────────────────────────────────────────────────────

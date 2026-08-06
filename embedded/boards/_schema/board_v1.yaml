@@ -1,0 +1,797 @@
+# JIHAD — Board Manifest Schema v1
+# ─────────────────────────────────────────────────────────────────────
+# JSON Schema (YAML-serialized) for `embedded/boards/<id>/board.yaml`.
+# Validated by `tools/board_manifest_validator.py` and enforced in CI.
+# Bump `$id` minor version for additive changes, major for breaking.
+#
+# References:
+#   - embedded/boards/README.md §3 (human-readable field reference)
+#   - docs/system/SRS.yaml  SR-BRD-001, SR-BRD-002
+# ─────────────────────────────────────────────────────────────────────
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://jihad.invalid/schemas/board/v1.4.0"
+title: JIHAD Board Manifest
+type: object
+additionalProperties: false
+
+required:
+  - schema_version
+  - board_id
+  - profile
+  - display_name
+  - mcu
+  - clock_tree
+  - memory_map
+  - capabilities
+  - status
+
+properties:
+
+  schema_version:
+    const: 1
+
+  board_id:
+    type: string
+    pattern: "^[a-z0-9][a-z0-9-]{1,31}$"
+    description: "Directory name under embedded/boards/. Lowercase, alphanum + hyphen."
+
+  profile:
+    type: string
+    enum: [mcu, linux, accelerated]
+    description: "Rule #8 target profile. mcu = exceptions forbidden; linux/accelerated = richer algorithm set."
+
+  display_name:
+    type: string
+    minLength: 1
+    maxLength: 64
+
+  revision:
+    type: string
+    description: "PCB revision (custom boards). Omit for COTS dev boards."
+
+  dal_target:
+    type: string
+    enum: ["A", "B", "C", "D"]
+    description: "Highest DAL for which this board is certifiable."
+
+  status:
+    type: string
+    enum:
+      - draft               # spec-only; no hardware fabricated
+      - prototyped          # one-off bench unit
+      - validated           # passed bench acceptance gates
+      - production          # COTS or in-house batch in mass production
+      - flight-certified    # cleared for flight by an independent reviewer
+      - retired
+
+  physical_validation_level:
+    type: string
+    enum:
+      - catalog_only
+      - cfd_validated
+      - wind_tunnel_validated
+      - pcb_fabricated
+      - hil_bench_tested
+      - sub_scale_flown
+      - full_scale_flown
+    default: catalog_only
+    description: >-
+      Rule #95 physical-reality ladder. This is independent of workflow
+      status; omitted legacy manifests are treated as catalog_only.
+
+  physical_validation_evidence:
+    type: string
+    pattern: "^docs/validation/[A-Za-z0-9._/-]+\\.(?:md|json|yaml|yml|pdf)$"
+    description: >-
+      Durable repository-relative evidence report. Required whenever
+      physical_validation_level is above catalog_only.
+
+  hardware_probe_provider:
+    type: object
+    additionalProperties: false
+    description: >-
+      Source-backed, board-specific contract used to derive the immutable
+      HardwareProbePlan. Presence declares software capability only; it is
+      not physical evidence that a probe or attached device passed.
+    required:
+      - id
+      - contract_version
+      - transport
+      - max_probe_entries
+      - max_report_bytes
+      - command_policy
+      - capabilities
+    properties:
+      id:
+        type: string
+        pattern: "^[a-z0-9][a-z0-9._-]{2,63}$"
+      contract_version: {type: integer, minimum: 1}
+      transport: {type: string, enum: [swd_mailbox]}
+      max_probe_entries: {type: integer, minimum: 1, maximum: 256}
+      max_report_bytes: {type: integer, minimum: 1024, maximum: 65536}
+      command_policy: {type: string, enum: [observation_only]}
+      capabilities:
+        type: array
+        minItems: 1
+        maxItems: 256
+        items: {$ref: "#/$defs/hardware_probe_capability"}
+
+  driver_coverage_percent:
+    type: number
+    minimum: 0
+    maximum: 100
+    description: "Audited non-absent default.bsp driver slots with production instantiation evidence."
+
+  variant_catalog:
+    type: string
+    minLength: 1
+    pattern: "^[A-Za-z0-9._/-]+\\.(?:yaml|yml)$"
+    description: "Board-relative catalog of immutable, runtime-detected hardware variants."
+
+  variant_detection:
+    type: object
+    additionalProperties: false
+    required:
+      - method
+      - authority
+      - version_adc
+      - revision_adc
+      - common_drive_pin
+      - extended_id_source
+      - extended_id_eeprom
+    properties:
+      method: {type: string, enum: [split_adc_resistor_ladder]}
+      authority: {type: string, enum: [runtime_only]}
+      version_adc: {$ref: "#/$defs/adc_identity_channel"}
+      revision_adc: {$ref: "#/$defs/adc_identity_channel"}
+      common_drive_pin: {type: string, minLength: 1}
+      extended_id_source: {type: string, minLength: 1}
+      extended_id_eeprom:
+        type: object
+        additionalProperties: false
+        required: [peripheral, address]
+        properties:
+          peripheral: {type: string, minLength: 1}
+          address: {$ref: "#/$defs/i2c_addr_or_vendor"}
+
+  # ───────────────── COTS provenance (Pixhawk 6X etc.) ──
+  upstream_reference:
+    type: object
+    additionalProperties: false
+    description: "Provenance pointer for COTS boards vendored from an upstream tree (e.g. PX4-Autopilot)."
+    required: [source, path]
+    properties:
+      source:
+        type: string
+        description: "Upstream project name (e.g. 'PX4-Autopilot')."
+      path:
+        type: string
+        description: "Relative path within the upstream tree (e.g. 'boards/px4/fmu-v6x')."
+      vendored_at:
+        type: string
+        description: "Local path where the upstream tree was vendored."
+      commit:
+        type: string
+        description: "Upstream commit hash pinned during vendoring."
+      px4_board_id:
+        type: integer
+        description: "PX4 numeric board_id (COTS provenance, e.g. 53 / 1166)."
+      image_maxsize_bytes:
+        type: integer
+        minimum: 1
+        description: "Application slot size from the vendor firmware.prototype."
+
+  io_coprocessor:
+    # null on single-MCU boards (badr3-h753, micoair-h743 use `~`).
+    # required/properties below only bite when the value is an object.
+    type: ["object", "null"]
+    additionalProperties: false
+    description: "Failsafe / RC-input coprocessor (e.g. PX4IO STM32F100 on Pixhawk 6X). null = explicit absence."
+    required: [part, role, link]
+    properties:
+      part:
+        type: string
+      role:
+        type: string
+      link:
+        type: string
+        description: "Bus / interface name connecting the coprocessor (e.g. 'usart6')."
+      baud:
+        type: integer
+        minimum: 9600
+      link_baud:
+        type: integer
+        minimum: 9600
+        description: "Link baud rate (alias used by Pixhawk 6X PX4IO @ 1.5 Mbps)."
+      vendor_managed:
+        type: boolean
+        description: "True when the coprocessor firmware is vendor-shipped (e.g. PX4IO)."
+
+  # ───────────────── MCU ─────────────────
+  mcu:
+    type: object
+    additionalProperties: false
+    required: [family, part_number, core, flash_kb, sram_kb, sysclk_hz]
+    properties:
+      family:
+        type: string
+        enum: [stm32h7, stm32f7, stm32l4, stm32f4, nxp-mimxrt, ti-tms570]
+      part_number:
+        type: string
+        minLength: 4
+      core:
+        type: string
+        enum: [cortex-m4, cortex-m7, cortex-r5]
+      fpu:
+        type: string
+        enum: ["none", "single-precision", "double-precision"]
+      flash_kb:
+        type: integer
+        minimum: 128
+      sram_kb:
+        type: integer
+        minimum: 16
+      dtcm_kb:
+        type: integer
+        minimum: 0
+      itcm_kb:
+        type: integer
+        minimum: 0
+      axi_ram_kb:
+        type: integer
+        minimum: 0
+      sysclk_hz:
+        type: integer
+        minimum: 24000000
+        maximum: 1000000000
+
+  # ───────────────── Clock Tree ──────────
+  clock_tree:
+    type: object
+    additionalProperties: false
+    required: [source, source_hz, pll]
+    properties:
+      source:
+        type: string
+        enum: [HSE, HSI, CSI, LSE]
+      source_hz:
+        type: integer
+        minimum: 4000000
+      pll:
+        type: object
+        required: [m, n, p]
+        additionalProperties: false
+        properties:
+          m: {type: integer, minimum: 1, maximum: 63}
+          n: {type: integer, minimum: 4, maximum: 512}
+          p: {type: integer, minimum: 1, maximum: 128}
+          q: {type: integer, minimum: 1, maximum: 128}
+          r: {type: integer, minimum: 1, maximum: 128}
+      peripheral_dividers:
+        type: object
+        properties:
+          ahb:  {type: integer, enum: [1, 2, 4, 8, 16]}
+          apb1: {type: integer, enum: [1, 2, 4, 8, 16]}
+          apb2: {type: integer, enum: [1, 2, 4, 8, 16]}
+          apb3: {type: integer, enum: [1, 2, 4, 8, 16]}
+          apb4: {type: integer, enum: [1, 2, 4, 8, 16]}
+
+  # ───────────────── Memory Map ──────────
+  memory_map:
+    type: object
+    additionalProperties: false
+    required: [flash, ram]
+    properties:
+      flash:
+        $ref: "#/$defs/memory_region"
+      ram:
+        $ref: "#/$defs/memory_region"
+      dtcm:
+        $ref: "#/$defs/memory_region"
+      itcm:
+        $ref: "#/$defs/memory_region"
+      axi_ram:
+        $ref: "#/$defs/memory_region"
+      backup_sram:
+        $ref: "#/$defs/memory_region"
+
+  # ───────────────── Bootloader ──────────
+  bootloader:
+    type: object
+    additionalProperties: true
+    required: [kind]
+    properties:
+      kind:
+        type: string
+        enum: [dfu-usb, dfu-uart, jtag-only, px4-bootloader, none]
+
+  # ───────────────── Watchdogs ───────────
+  watchdogs:
+    type: object
+    additionalProperties: false
+    properties:
+      iwdg_timeout_ms:
+        type: integer
+        minimum: 1
+        maximum: 32768
+      wwdg_window_ms:
+        type: integer
+        minimum: 1
+        maximum: 8192
+
+  # ───────────────── Sensors ─────────────
+  sensors:
+    type: object
+    # Named slots below are the canonical roles; boards may also declare
+    # extra slots (baro_primary, baro_redundant, mag_internal, ...) which
+    # validate as a generic sensor (object) or an array of them.
+    additionalProperties:
+      oneOf:
+        - $ref: "#/$defs/sensor_generic"
+        - type: array
+          items: {$ref: "#/$defs/sensor_generic"}
+    properties:
+      imu_primary:
+        $ref: "#/$defs/sensor_imu"
+      imu_redundant:
+        type: array
+        maxItems: 3
+        items:
+          $ref: "#/$defs/sensor_imu"
+      gps:
+        $ref: "#/$defs/sensor_generic"
+      baro:
+        $ref: "#/$defs/sensor_generic"
+      mag:
+        $ref: "#/$defs/sensor_generic"
+      pitot:
+        $ref: "#/$defs/sensor_generic"
+      seeker:
+        $ref: "#/$defs/sensor_generic"
+
+  # ───────────────── Actuators ───────────
+  actuators:
+    type: object
+    additionalProperties: false
+    properties:
+      servos:
+        # Two real shapes across the board set: in-house boards use
+        # {bus, channels} (serial fin links, badr3-h753); COTS PX4 boards
+        # use {primary_bus, pwm_channels, canopen_bus, ...}. No field is
+        # required — the hand-written validator imposes no servo constraint.
+        type: object
+        additionalProperties: false
+        properties:
+          bus: {type: string}
+          bitrate_bps: {type: integer}
+          channels: {type: integer, minimum: 0, maximum: 16}
+          command_rate_hz: {type: number, minimum: 0.1}
+          command_pins:
+            type: array
+            items: {type: string}
+          feedback_pins:
+            type: array
+            items: {type: string}
+          feedback_return_ports_wired: {type: integer, minimum: 0, maximum: 16}
+          feedback_return_ports_total: {type: integer, minimum: 0, maximum: 16}
+          max_deflection_deg: {type: number}
+          max_rate_dps: {type: number}
+          primary_bus: {type: string}
+          pwm_channels: {type: integer, minimum: 0, maximum: 16}
+          pwm_rate_hz: {type: integer, minimum: 1}
+          canopen_bus: {type: string}
+          canopen_bitrate_bps: {type: integer, minimum: 1}
+          canopen_rate_hz: {type: integer, minimum: 1}
+          fin_count: {type: integer, minimum: 0, maximum: 16}
+          notes: {type: string}
+      pyro:                             # DAL A entry — two shapes (mirror _validate_pyro)
+        type: object
+        oneOf:
+          # 1. On-board driver — full DAL-A field set (independent double-vote GPIO).
+          - required: [channels, driver, arm_switch_pin, double_vote_pin]
+            additionalProperties: false
+            properties:
+              channels: {type: integer, minimum: 0, maximum: 8}
+              driver: {type: string}
+              continuity_sense: {type: string}
+              arm_switch_pin: {type: string}
+              double_vote_pin: {type: string}
+              on_board: {type: boolean}
+          # 2. Shield-required — no on-board driver pins (COTS path, Pixhawk/MicoAir).
+          - required: [requires_shield, arm_strategy]
+            additionalProperties: false
+            properties:
+              on_board: {type: boolean}
+              requires_shield: {type: boolean}
+              candidate_shield: {type: string}
+              arm_strategy: {type: string}
+      tvc:
+        type: object
+        properties:
+          gimbal_max_deg: {type: number}
+          slew_rate_dps: {type: number}
+
+  # ───────────────── Power ───────────────
+  power:
+    type: object
+    additionalProperties: false
+    required: [voltage_nominal_v, brownout_threshold_v]
+    properties:
+      voltage_nominal_v: {type: number, minimum: 3.3}
+      voltage_min_v:     {type: number, minimum: 3.0}
+      voltage_max_v:     {type: number}
+      brownout_threshold_v: {type: number, minimum: 2.0}
+      redundancy:
+        type: string
+        enum: [single, dual, triple-input-or]
+      endpoint_allocations:
+        type: object
+        description: >-
+          Source-backed board power allocations keyed by canonical BSP slot.
+          These are board-path engineering limits, not component consumption
+          claims and not substitutes for measured HIL evidence.
+        propertyNames:
+          pattern: "^[a-z][a-z0-9_]*$"
+        additionalProperties:
+          $ref: "#/$defs/endpoint_power_allocation"
+      monitors:
+        type: array
+        items:
+          type: object
+          required: [rail]
+          additionalProperties: false
+          properties:
+            rail: {type: string}
+            part: {type: string}
+            interface: {type: string}
+            ina226_addr: {$ref: "#/$defs/i2c_addr_or_vendor"}
+            ina228_addr: {$ref: "#/$defs/i2c_addr_or_vendor"}
+            address: {$ref: "#/$defs/i2c_addr_or_vendor"}
+            shunt_ohms:
+              type: number
+              exclusiveMinimum: 0
+              description: "Physical current-sense shunt resistance in ohms."
+            measurement_full_scale_a:
+              type: number
+              exclusiveMinimum: 0
+              description: >-
+                Configured current-conversion full scale in amperes. This is
+                not the rail, connector, shunt, or switch continuous-current
+                limit.
+            rate_hz: {type: number, minimum: 0.1}
+            notes: {type: string}
+      bms:
+        type: object
+        additionalProperties: false
+        properties:
+          part: {type: string}
+          interface: {type: string}
+          address: {$ref: "#/$defs/i2c_addr_or_vendor"}
+          rate_hz: {type: number, minimum: 0.1}
+          optional: {type: boolean}
+      battery_bms:
+        type: object
+        additionalProperties: false
+        properties:
+          part: {type: string}
+          interface: {type: string}
+          address: {$ref: "#/$defs/i2c_addr_or_vendor"}
+          rate_hz: {type: number, minimum: 0.1}
+          optional: {type: boolean}
+    allOf:
+      - not:
+          required: [bms, battery_bms]
+
+  # ──────────────── Communications ───────────
+  communications:
+    type: object
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      properties:
+        part: {type: string}
+        bus: {type: string}
+        baud: {type: integer, minimum: 1}
+        maximum_baud: {type: integer, minimum: 1}
+        logic_level_v: {type: number, minimum: 0.1}
+        supply_voltage_v: {type: number, minimum: 0.1}
+        connector_current_limit_a: {type: number, exclusiveMinimum: 0.0}
+        connector_current_limit_basis:
+          type: string
+          enum: [connector_protection]
+        connector_current_limit_source: {type: string, minLength: 1}
+        direction: {type: string, enum: [rx-only, tx-only, bidirectional]}
+        placement: {type: string, enum: [onboard, external]}
+        mdio_address: {type: integer, minimum: 0, maximum: 31}
+        link_rate_bps: {type: integer, minimum: 1}
+        interface_standard: {type: string}
+        power_enable_pin: {type: string}
+        rmii_pins:
+          type: object
+          additionalProperties: false
+          required: [ref_clk, mdio, crs_dv, mdc, rxd0, rxd1, tx_en, txd0, txd1]
+          properties:
+            ref_clk: {type: string}
+            mdio: {type: string}
+            crs_dv: {type: string}
+            mdc: {type: string}
+            rxd0: {type: string}
+            rxd1: {type: string}
+            tx_en: {type: string}
+            txd0: {type: string}
+            txd1: {type: string}
+        routing: {type: string}
+        ownership: {type: string}
+        notes: {type: string}
+      allOf:
+        - if:
+            anyOf:
+              - required: [supply_voltage_v]
+              - required: [connector_current_limit_a]
+              - required: [connector_current_limit_basis]
+              - required: [connector_current_limit_source]
+          then:
+            required:
+              - supply_voltage_v
+              - connector_current_limit_a
+              - connector_current_limit_basis
+              - connector_current_limit_source
+
+  # FTS object REMOVED 2026-05-12 (HARDWARE_MASTER_PLAN.md v1.15):
+  # JIHAD is fire-and-forget tactical (downlink telemetry only, no RF
+  # uplink). Board manifests that still carry an `fts:` block will fail
+  # the top-level additionalProperties:false check, which is exactly the
+  # behaviour we want during transitional cleanup.
+
+  # ───────────────── Storage ─────────────
+  storage:
+    type: object
+    additionalProperties: false
+    properties:
+      config_fram:
+        type: ["object", "null"]        # null = no on-board FRAM (config persisted to SD)
+        properties:
+          part: {type: string}
+          bus:  {type: string}
+          cs_pin: {type: string}
+          size_kb: {type: integer}
+      flight_log_sd:
+        type: object
+        properties:
+          bus: {type: string}
+          min_speed_mb_s: {type: integer, minimum: 1}
+
+  # ───────────────── Capabilities ────────
+  # The vocabulary spans both production boards (Pixhawk 6X, MicoAir H743)
+  # and future targets,
+  # which is why some tokens look duplicated (e.g. baro vs dual_baro,
+  # gps_standard vs gps_external). Adding a new token here is a
+  # SR-BRD-001 schema change — bump board_v1 → board_v2 if downstream
+  # validators or telemetry consumers depend on the closed set.
+  capabilities:
+    type: array
+    minItems: 0
+    uniqueItems: true
+    items:
+      type: string
+      enum:
+        # ── Actuation ──────────────────────────────────────────────
+        - fins
+        - tvc
+        - rcs
+        - canopen_servos
+        - pwm_servos
+        - pwm_dshot                # PX4 — DShot ESC protocol
+        # ── Sensing ────────────────────────────────────────────────
+        - seeker
+        - single_imu
+        - dual_imu                 # added 2026-05-17 for micoair-h743 (2 IMUs: BMI270 + BMI088)
+        - triple_imu
+        - onboard_imu
+        - onboard_mag
+        - onboard_baro
+        - dual_baro                # PX4 — redundant baro pair
+        - onboard_pitot
+        - gps_rtk
+        - gps_standard
+        - gps_external             # PX4 — uses external module via UART
+        # ── Safety / Pyrotechnics (fts capability REMOVED v1.15) ───
+        - pyro
+        # ── Data buses + power ─────────────────────────────────────
+        - fdcan
+        - ethernet                 # PX4 — onboard 100BASE-T1 / 1000BASE-T
+        - dual_power_input         # PX4 — redundant power rails
+        # ── Dev/test only ──────────────────────────────────────────
+        - dev_board_breakouts
+        # ── Bootloader/calibration ─────────────────────────────────
+        - cal_section             # J-CRT Phase 4B: linker.ld exports CAL_SECTION → JIHAD_HAS_CAL_SECTION
+
+  supply_chain_ref:
+    type: string
+    description: "Relative path to the SUPPLY_CHAIN.md that covers this board."
+
+dependentRequired:
+  variant_catalog: [variant_detection]
+  variant_detection: [variant_catalog]
+
+allOf:
+  - if:
+      required: [physical_validation_level]
+      properties:
+        physical_validation_level:
+          not:
+            const: catalog_only
+    then:
+      required: [physical_validation_evidence]
+
+# ─────────────────────────────────────────────────────────────────────
+$defs:
+  hardware_probe_capability:
+    type: object
+    additionalProperties: false
+    required:
+      - probe_key
+      - source_kind
+      - requirement
+      - board_preflight_policy
+      - assemble_policy
+      - observability
+      - sample_schema_id
+      - safety_class
+      - handler_id
+      - source
+    properties:
+      probe_key:
+        type: string
+        pattern: "^[a-z0-9][a-z0-9._/-]{2,127}$"
+      source_kind:
+        type: string
+        enum: [board_core, endpoint]
+      endpoint_slot:
+        type: string
+        pattern: "^[a-z0-9][a-z0-9_]{1,63}$"
+      requirement:
+        type: string
+        enum: [required_onboard, configured_external, board_infrastructure]
+      board_preflight_policy:
+        type: string
+        enum: [required, deferred, prohibited]
+      assemble_policy:
+        type: string
+        enum: [continuous, deferred, prohibited]
+      observability:
+        type: string
+        enum:
+          - identity_and_sample
+          - identity_only
+          - passive_stream
+          - transport_activity_only
+          - connection_not_observable
+          - active_test_prohibited
+      sample_schema_id:
+        type: string
+        enum:
+          - processor_health_v1
+          - imu_v1
+          - mag_v1
+          - baro_v1
+          - power_v1
+          - gnss_fix_v1
+          - serial_frame_health_v1
+          - can_node_health_v1
+          - actuator_feedback_v1
+          - storage_health_v1
+          - phy_identity_v1
+      safety_class:
+        type: string
+        enum:
+          - read_only_passive
+          - non_actuating_identity_query
+          - connection_not_observable
+          - active_test_prohibited
+      handler_id:
+        type: string
+        pattern: "^[a-z0-9][a-z0-9._-]{2,95}$"
+      cadence_hz: {type: number, exclusiveMinimum: 0.0, maximum: 5000.0}
+      freshness_ms: {type: integer, minimum: 1, maximum: 600000}
+      source:
+        type: string
+        pattern: "^[A-Za-z0-9._/+-]+$"
+    allOf:
+      - if:
+          properties: {source_kind: {const: endpoint}}
+          required: [source_kind]
+        then:
+          required: [endpoint_slot]
+      - if:
+          properties: {source_kind: {const: board_core}}
+          required: [source_kind]
+        then:
+          not: {required: [endpoint_slot]}
+
+  adc_identity_channel:
+    type: object
+    additionalProperties: false
+    required: [peripheral, channel, pin]
+    properties:
+      peripheral: {type: string, minLength: 1}
+      channel: {type: integer, minimum: 0}
+      pin: {type: string, minLength: 1}
+
+  endpoint_power_allocation:
+    type: object
+    additionalProperties: false
+    required:
+      - rail_id
+      - supply_voltage_v
+      - current_limit_a
+      - limit_basis
+      - source
+    properties:
+      rail_id: {type: string, minLength: 1}
+      supply_voltage_v: {type: number, exclusiveMinimum: 0.0}
+      current_limit_a: {type: number, exclusiveMinimum: 0.0}
+      limit_basis:
+        type: string
+        enum: [reference_design_regulator_capacity]
+      reference_part: {type: string, minLength: 1}
+      source: {type: string, minLength: 1}
+      notes: {type: string, minLength: 1}
+
+  memory_region:
+    type: object
+    additionalProperties: false
+    required: [origin, length_kb]
+    properties:
+      origin:
+        oneOf:
+          - type: integer
+          - type: string
+            pattern: "^0[xX][0-9a-fA-F]+$"
+      length_kb:
+        type: integer
+        minimum: 1
+
+  i2c_addr_or_vendor:
+    # Either an explicit 7-bit I²C address (0..127) or the "vendor"
+    # sentinel for COTS boards where the address is vendor-managed.
+    oneOf:
+      - {type: integer, minimum: 0, maximum: 127}
+      - {type: string}
+
+  sensor_imu:
+    type: object
+    additionalProperties: false
+    required: [part, bus]
+    properties:
+      part: {type: string}
+      bus: {type: string}
+      cs_pin: {type: string}
+      drdy_pin: {type: string}
+      drdy: {type: string, enum: [dedicated, polled, unknown]}
+      data_ready_mode: {type: string, enum: [dedicated, polled, unknown]}
+      sample_rate_hz: {type: integer, minimum: 1, maximum: 32000}
+      notes: {type: string}
+
+  sensor_generic:
+    type: object
+    additionalProperties: false
+    required: [part, bus]
+    properties:
+      part: {type: string}
+      bus: {type: string}
+      addr:
+        oneOf:
+          - type: integer
+          - type: string
+            pattern: "^0[xX][0-9a-fA-F]+$"
+      cs_pin: {type: string}
+      drdy_pin: {type: string}
+      drdy: {type: string, enum: [dedicated, polled, unknown]}
+      data_ready_mode: {type: string, enum: [dedicated, polled, unknown]}
+      rate_hz: {type: number, minimum: 0.1}
+      update_rate_hz: {type: number, minimum: 0.1}
+      node_id: {type: integer, minimum: 0, maximum: 127}
+      notes: {type: string}
+      typical_module: {type: string}

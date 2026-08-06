@@ -1,0 +1,16 @@
+# Hand-authored 2026-05-19 — synthetic 2-phase thrust profile for tomahawk_lite.
+# Phase 1: MK-106 solid booster, 12 s @ 120 kN avg (total impulse approx 1.44 MN s).
+# Phase 2: Williams F107-WR-402 turbofan cruise approximation, 1188 s @ 3.1 kN
+#          (net sea-level thrust matching public engine data).
+# Mass loss: 380 kg burned in boost (mdot 31.67 kg/s) + 60 kg in cruise
+#          (mdot 0.0505 kg/s, consistent with turbofan SFC). Sum = 440 kg total.
+# Effective Isp from impulse/mass is mixed (solid + air-breathing), so the
+# declared isp_vacuum_s=240 in rocket_properties.yaml is an Isp_eff floor.
+# R10.x ramjet/turbofan engine spec will replace this synthetic blend with a
+# true 2-stage profile when classified aero is not required.
+t_s,thrust_n,mdot_kg_s
+0.0,120000.0,31.67
+12.0,120000.0,31.67
+12.001,3100.0,0.0505
+1200.0,3100.0,0.0505
+1200.001,0.0,0.0

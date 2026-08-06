@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Linear Quadratic Regulator (LQR).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: lqr_controller
+display_name: "Linear Quadratic Regulator (LQR)"
+kind: controller
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/lqr_controller.cpp
+  - core_cpp/src/gnc/lqr_scheduler.cpp
+
+# Files that link into the flight binary alongside this algorithm.
+# Each entry carries its own category so the dependency resolver can
+# detect contradictions (e.g. flight_essential A depending on
+# design_only B = build-time error).
+transitive_deps:
+  - path: core_cpp/src/gnc/lqr_error.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/control/gain_table.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/lqr_scheduler_2d.cpp
+    category: flight_optional
+
+# Offline design artifact (produced by tools/dare_offline_runner.py +
+# tools/pack_gain_table.py). FlightGncPackage v1 does not accept this format;
+# it is not a standalone board payload.
+tuning_artifact:
+  path: data/gain_tables/lqr_attitude_default.bin
+  format: jihad-gain-table-v1
+  produced_by: tools/dare_offline_runner.py + tools/pack_gain_table.py
+  required: true
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense, timer_1khz]
+
+# Worst-case tick time on a Cortex-M7F @ 480 MHz (Pixhawk 6X). 12 µs
+# is the measured budget on the J-R7.3.3a happy path; rises to ~18 µs
+# during a gain-table re-load (rare).
+tick_time_us_estimate: 12
+
+requirements:
+  - SR-CTL-LQR-001
+  - SR-CTL-LQR-002
+  - SR-CTL-LQR-003
+  - SR-CTL-LQR-004
+  - SR-CTL-LQR-005
+  - SR-CTL-LQR-006
+  - SR-CTL-LQR-007
+  - SR-CTL-LQR-LOADER-001
+  - SR-CTL-LQR-LOADER-002
+  - SR-CTL-LQR-LOADER-003
+  - SR-CTL-GAIN-TABLE-001
+  - SR-CTL-GAIN-TABLE-002
+  - SR-CTL-FLIGHT-CANARY-001
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# optimal gains; over-engineered for stable
+applicable_classifications: [marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Available to design and deterministic replay tooling. It is deliberately
+  absent from the FlightGncPackage v1 control allow-list and firmware dispatch
+  table because the signed package has no typed gain schedule. Board activation
+  remains fail-closed until that package contract and ARM/HIL evidence land.

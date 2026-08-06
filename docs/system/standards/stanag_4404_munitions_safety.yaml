@@ -1,0 +1,1112 @@
+schema: jihad.standards.stanag4404
+schema_version: 1.0.0
+standard: STANAG-4404
+standard_title: NATO Standardisation Agreement 4404 (Edition 3, 2008) — Safety Design
+  Requirements and Guidelines for Munition Related Safety Critical Computing Systems
+evidence_purpose: STANAG 4404 (Edition 3, 2008) munitions-safety design-rule compliance
+  mapping for the JIHAD GNC software. Each rule is linked to the SRs in SRS.yaml that
+  satisfy it, plus the code + test files that materialise those SRs. The full rule
+  text is NATO-restricted distribution and is rendered as a placeholder; the JIHAD-side
+  evidence (mapping + traces) is the value of this catalog. An auditor with controlled
+  access to the official publication can apply a reviewed overlay via `tools/apply_stanag_4404_overlay.py`.
+restricted_distribution_note: STANAG 4404 is NATO-restricted distribution. The 'text'
+  field for each rule is intentionally a placeholder (see RESTRICTED_TEXT_PLACEHOLDER).
+  The 'principle' field is sourced from publicly available references (MIL-HDBK-516,
+  UK Def Stan 00-56, NATO unclassified course materials) and is a JIHAD-authored summary,
+  not a verbatim quote.
+generated_utc: '2026-08-03T06:33:49.624344+00:00'
+git_sha: f0071cce
+dirty_inputs: true
+provenance:
+  inputs:
+    docs/system/SRS.yaml: 92da3cd44a1d63dbdab026a9d2bc34ee98acbc22dbc638909a5b941ec9faa376
+    docs/system/traceability_matrix.yaml: c9ec34a61e7cd26fb4602bb6fc44f24510679dce79c3783048ac95e2da37bb1c
+    tools/build_stanag_4404_mapping.py: b2b47178f3883647877d1ff90b6e7dc534d981b7cbae6444c4ba6d5b90439623
+rule_count_total: 27
+rule_families:
+- family: DM
+  family_name: Design & Memory
+- family: RT
+  family_name: Real-time & Scheduling
+- family: FT
+  family_name: Fault-tolerance & Redundancy
+- family: SR
+  family_name: Safety-critical Reasoning
+family_rows:
+- family: DM
+  family_name: Design & Memory
+  rule_count: 8
+  status_counts:
+    closed: 0
+    partial: 0
+    deferred: 8
+    na: 0
+  family_status: deferred
+- family: RT
+  family_name: Real-time & Scheduling
+  rule_count: 6
+  status_counts:
+    closed: 0
+    partial: 3
+    deferred: 3
+    na: 0
+  family_status: partial
+- family: FT
+  family_name: Fault-tolerance & Redundancy
+  rule_count: 5
+  status_counts:
+    closed: 0
+    partial: 1
+    deferred: 4
+    na: 0
+  family_status: partial
+- family: SR
+  family_name: Safety-critical Reasoning
+  rule_count: 8
+  status_counts:
+    closed: 1
+    partial: 1
+    deferred: 6
+    na: 0
+  family_status: partial
+status_counts:
+  closed: 1
+  partial: 5
+  deferred: 21
+  na: 0
+coverage_totals:
+  sr_pair_total: 43
+  sr_pair_with_code: 11
+  sr_pair_with_test: 11
+dependencies:
+  srs_yaml: docs/system/SRS.yaml
+  traceability_matrix: docs/system/traceability_matrix.yaml
+rule_records:
+- id: STANAG-4404-DM-001
+  family: DM
+  family_name: Design & Memory
+  clause: 5.1.1
+  title: No dynamic memory allocation after initialization
+  text: '[NATO restricted — see official publication]'
+  principle: Heap allocations are forbidden in the post-init flight phase. All buffers
+    required by safety-critical paths must be statically sized or pool-allocated before
+    the system enters armed state.
+  dal: A
+  srs:
+  - SR-RT-MEM-001
+  - SR-FLT-NEW-001
+  srs_records:
+  - sr_id: SR-RT-MEM-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-FLT-NEW-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 2
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Enforced in flight firmware via custom allocator that traps on post-init
+    `new`/`malloc`. Audit test exists in embedded/runtime; DAL-A reviewer sign-off
+    still pending.
+- id: STANAG-4404-DM-002
+  family: DM
+  family_name: Design & Memory
+  clause: 5.1.2
+  title: Bounded array indexing
+  text: '[NATO restricted — see official publication]'
+  principle: Every array / index expression in safety-critical code must carry a compile-time
+    bound or a runtime range-check. Implicit truncation or wrap-around is forbidden.
+  dal: A
+  srs:
+  - SR-FLT-BOUNDS-001
+  srs_records:
+  - sr_id: SR-FLT-BOUNDS-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: C++ side uses Eigen fixed-size matrices + gsl::span; embedded side uses explicit
+    length checks. clang-tidy `cppcoreguidelines-pro-bounds-pointer-arithmetic` enforced
+    in CI for core_cpp + embedded.
+- id: STANAG-4404-DM-003
+  family: DM
+  family_name: Design & Memory
+  clause: 5.1.3
+  title: No recursion in safety-critical code
+  text: '[NATO restricted — see official publication]'
+  principle: Recursive function calls are forbidden in code that runs after armed-state
+    entry. Replace with iteration or bounded tail-call elimination.
+  dal: A
+  srs:
+  - SR-RT-NO-RECUR-001
+  srs_records:
+  - sr_id: SR-RT-NO-RECUR-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: deferred
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: No tooling-enforced check yet; static-analysis gate via clang-tidy `misc-no-recursion`
+    planned for J-R5.10 follow-on.
+- id: STANAG-4404-DM-004
+  family: DM
+  family_name: Design & Memory
+  clause: 5.1.4
+  title: Bounded loops
+  text: '[NATO restricted — see official publication]'
+  principle: Every loop in safety-critical code carries a statically provable upper
+    bound, or a watchdog-protected runtime ceiling.
+  dal: B
+  srs:
+  - SR-RT-LOOP-BOUND-001
+  srs_records:
+  - sr_id: SR-RT-LOOP-BOUND-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Hot-path loops are bounded by Eigen matrix dimensions or explicit ceilings;
+    cold-path utility loops not yet audited.
+- id: STANAG-4404-DM-005
+  family: DM
+  family_name: Design & Memory
+  clause: 5.1.6
+  title: No undefined behaviour from arithmetic
+  text: '[NATO restricted — see official publication]'
+  principle: Signed-overflow, division-by-zero, shift-out-of-range, and uninitialised
+    reads are forbidden. UBSan / clang static analyser enforces.
+  dal: A
+  srs:
+  - SR-RT-UBSAN-001
+  srs_records:
+  - sr_id: SR-RT-UBSAN-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: UBSan is enabled in core_cpp/build-cov; embedded build runs subset (UBSan
+    link conflicts with FreeRTOS minimal heap).
+- id: STANAG-4404-DM-006
+  family: DM
+  family_name: Design & Memory
+  clause: 5.1.7
+  title: Safe integer types
+  text: '[NATO restricted — see official publication]'
+  principle: Use of fixed-width integer types (int32_t, uint64_t) is mandatory. `int`
+    / `long` / `short` without explicit width are forbidden in interface signatures.
+  dal: B
+  srs:
+  - SR-RT-INTTYPE-001
+  srs_records:
+  - sr_id: SR-RT-INTTYPE-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Project style guide enforces; clang-tidy `cppcoreguidelines-narrowing-conversions`
+    enabled.
+- id: STANAG-4404-DM-007
+  family: DM
+  family_name: Design & Memory
+  clause: 5.1.9
+  title: Initialisation order determinism
+  text: '[NATO restricted — see official publication]'
+  principle: Cross-translation-unit static initialisation order must be deterministic,
+    either by explicit construct-on-first-use or by single-TU singleton.
+  dal: B
+  srs:
+  - SR-RT-INIT-ORDER-001
+  srs_records:
+  - sr_id: SR-RT-INIT-ORDER-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: deferred
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Project uses `static const` + function-local singletons; no formal audit
+    yet.
+- id: STANAG-4404-DM-008
+  family: DM
+  family_name: Design & Memory
+  clause: 5.2.1
+  title: Forbidden language features
+  text: '[NATO restricted — see official publication]'
+  principle: Exceptions, RTTI, virtual destructors on POD types, and non-trivial copy
+    constructors in interrupt context are forbidden.
+  dal: A
+  srs:
+  - SR-FLT-NOEXCEPT-001
+  srs_records:
+  - sr_id: SR-FLT-NOEXCEPT-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Flight firmware compiled with `-fno-exceptions -fno-rtti`. Host-side ground
+    software (Python + UI) has exceptions enabled — out of scope for STANAG 4404.
+- id: STANAG-4404-FT-001
+  family: FT
+  family_name: Fault-tolerance & Redundancy
+  clause: 5.4.1
+  title: Triple-modular redundancy on critical sensors
+  text: '[NATO restricted — see official publication]'
+  principle: Safety-critical sensor channels (e.g., IMU) provide 2-of-3 voting or
+    equivalent diversity-based mitigation.
+  dal: A
+  srs:
+  - SR-FDI-001
+  - SR-FDI-002
+  - SR-NAV-IMU-VOTER-001
+  srs_records:
+  - sr_id: SR-FDI-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-FDI-002
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-NAV-IMU-VOTER-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 3
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Triple-IMU voter implemented in embedded/runtime (Sprint D, 2026-05-17).
+    Pixhawk 6X carries 3 IMUs; MicoAir parity is the J-R2.6.x-PARITY follow-on.
+- id: STANAG-4404-FT-002
+  family: FT
+  family_name: Fault-tolerance & Redundancy
+  clause: 5.4.2
+  title: Diverse independent computation
+  text: '[NATO restricted — see official publication]'
+  principle: Safety-critical decisions (arming and release) are computed by independent
+    paths and reconciled before actuating.
+  dal: A
+  srs:
+  - SR-FDI-002
+  - SR-PYRO-VOTE-001
+  srs_records:
+  - sr_id: SR-FDI-002
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-PYRO-VOTE-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 2
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Pyro chain uses 3-of-3 GPIO vote (J-R2.5.5). Geofence logic single-path today;
+    redundancy plan deferred.
+- id: STANAG-4404-FT-003
+  family: FT
+  family_name: Fault-tolerance & Redundancy
+  clause: 5.4.3
+  title: Failure mode coverage in FMEA
+  text: '[NATO restricted — see official publication]'
+  principle: Every safety-critical failure mode is identified in the FMEA/FMECA matrix
+    with a documented mitigation + verified test path.
+  dal: A
+  srs:
+  - SR-FDI-001
+  - SR-FDI-004
+  - SR-FDI-006
+  srs_records:
+  - sr_id: SR-FDI-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-FDI-004
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-FDI-006
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: closed
+  coverage:
+    sr_total: 3
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: FAILURE_MATRIX.yaml carries 44 fault entries, all with test_id + recovery_action
+    populated. MIL-STD-882E hazard log inherits the same evidence (44/44 mitigated
+    via FDIR).
+- id: STANAG-4404-FT-004
+  family: FT
+  family_name: Fault-tolerance & Redundancy
+  clause: 5.4.4
+  title: Power-failure safe-state entry
+  text: '[NATO restricted — see official publication]'
+  principle: Loss of primary power must not leave actuators in an unconstrained state.
+    Brown-out detection triggers safe state (typically neutral fins + pyros disarmed).
+  dal: A
+  srs:
+  - SR-FDI-POWER-001
+  - SR-BRIDGE-WATCHDOG-001
+  srs_records:
+  - sr_id: SR-FDI-POWER-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-BRIDGE-WATCHDOG-001
+    dal: B
+    category: bridge_watchdog
+    in_srs_yaml: true
+    code_files: &id003
+    - core_cpp/include/jihad/bridge/watchdog.hpp
+    - core_cpp/src/bridge/bridge_daemon.cpp
+    - core_cpp/src/bridge/watchdog.cpp
+    test_files: &id004
+    - core_cpp/tests/test_watchdog.cpp
+    has_code: true
+    has_test: true
+  code_evidence:
+  - core_cpp/include/jihad/bridge/watchdog.hpp
+  - core_cpp/src/bridge/bridge_daemon.cpp
+  - core_cpp/src/bridge/watchdog.cpp
+  test_evidence:
+  - core_cpp/tests/test_watchdog.cpp
+  compliance: partial
+  compliance_hint: partial
+  coverage:
+    sr_total: 2
+    sr_with_code: 1
+    sr_with_test: 1
+  notes: Brown-out trap implemented in Sprint B; PWM lines pulled to neutral via pull-resistor
+    on actuator shield. Hardware verification on bench is J-R4.7 follow-on.
+- id: STANAG-4404-FT-006
+  family: FT
+  family_name: Fault-tolerance & Redundancy
+  clause: 5.4.6
+  title: Authenticated command authority
+  text: '[NATO restricted — see official publication]'
+  principle: Every command that crosses the air-ground boundary into armed state is
+    authenticated (e.g., Ed25519 signature) before execution.
+  dal: A
+  srs:
+  - SR-SEC-001
+  - SR-CMD-AUTH-001
+  srs_records:
+  - sr_id: SR-SEC-001
+    dal: B
+    category: security
+    in_srs_yaml: true
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-CMD-AUTH-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 2
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Ed25519 signing implemented in audit module (host) + libsodium verifier in
+    embedded/bus/auth. On-chip PKA verification deferred to silicon (R2.2.6 HIL).
+- id: STANAG-4404-RT-001
+  family: RT
+  family_name: Real-time & Scheduling
+  clause: 5.3.1
+  title: Deterministic worst-case execution time
+  text: '[NATO restricted — see official publication]'
+  principle: Every safety-critical task carries a documented WCET bound that has been
+    measured on the target hardware.
+  dal: A
+  srs:
+  - SR-RT-WCET-DWT-001
+  - SR-RT-WCET-TRACE-001
+  srs_records:
+  - sr_id: SR-RT-WCET-DWT-001
+    dal: B
+    category: embedded_runtime
+    in_srs_yaml: true
+    code_files: &id001
+    - embedded/platform/stm32/dwt.cpp
+    - embedded/platform/stm32/include/jihad/platform/stm32/dwt.hpp
+    test_files: &id002
+    - embedded/platform/stm32/tests/test_dwt.cpp
+    has_code: true
+    has_test: true
+  - sr_id: SR-RT-WCET-TRACE-001
+    dal: B
+    category: embedded_runtime
+    in_srs_yaml: true
+    code_files:
+    - embedded/rt/freertos/include/jihad/rt/freertos/wcet_trace.hpp
+    - embedded/rt/freertos/wcet_trace.cpp
+    test_files:
+    - embedded/rt/freertos/tests/test_wcet_trace.cpp
+    has_code: true
+    has_test: true
+  code_evidence:
+  - embedded/platform/stm32/dwt.cpp
+  - embedded/platform/stm32/include/jihad/platform/stm32/dwt.hpp
+  - embedded/rt/freertos/include/jihad/rt/freertos/wcet_trace.hpp
+  - embedded/rt/freertos/wcet_trace.cpp
+  test_evidence:
+  - embedded/platform/stm32/tests/test_dwt.cpp
+  - embedded/rt/freertos/tests/test_wcet_trace.cpp
+  compliance: partial
+  compliance_hint: deferred
+  coverage:
+    sr_total: 2
+    sr_with_code: 2
+    sr_with_test: 2
+  notes: WCET monitor is implemented (DWT cycle counter on H753); actual measurement
+    on Pixhawk 6X is the J-R2.6 hardware-bench blocker.
+- id: STANAG-4404-RT-002
+  family: RT
+  family_name: Real-time & Scheduling
+  clause: 5.3.2
+  title: Watchdog protection on every periodic task
+  text: '[NATO restricted — see official publication]'
+  principle: Every periodic task in armed state is protected by an independent watchdog
+    that resets the system if the task misses its deadline.
+  dal: A
+  srs:
+  - SR-RT-WCET-DWT-001
+  - SR-BRIDGE-WATCHDOG-001
+  - SR-BRIDGE-WATCHDOG-002
+  - SR-BRIDGE-WATCHDOG-003
+  srs_records:
+  - sr_id: SR-RT-WCET-DWT-001
+    dal: B
+    category: embedded_runtime
+    in_srs_yaml: true
+    code_files: *id001
+    test_files: *id002
+    has_code: true
+    has_test: true
+  - sr_id: SR-BRIDGE-WATCHDOG-001
+    dal: B
+    category: bridge_watchdog
+    in_srs_yaml: true
+    code_files: *id003
+    test_files: *id004
+    has_code: true
+    has_test: true
+  - sr_id: SR-BRIDGE-WATCHDOG-002
+    dal: B
+    category: bridge_watchdog
+    in_srs_yaml: true
+    code_files:
+    - core_cpp/include/jihad/bridge/watchdog.hpp
+    - core_cpp/src/bridge/watchdog.cpp
+    test_files:
+    - core_cpp/tests/test_bridge_daemon.cpp
+    - core_cpp/tests/test_watchdog.cpp
+    has_code: true
+    has_test: true
+  - sr_id: SR-BRIDGE-WATCHDOG-003
+    dal: B
+    category: bridge_watchdog
+    in_srs_yaml: true
+    code_files:
+    - core_cpp/include/jihad/bridge/bridge_daemon.hpp
+    - core_cpp/src/bridge/bridge_daemon.cpp
+    test_files:
+    - core_cpp/tests/test_bridge_daemon.cpp
+    has_code: true
+    has_test: true
+  code_evidence:
+  - core_cpp/include/jihad/bridge/bridge_daemon.hpp
+  - core_cpp/include/jihad/bridge/watchdog.hpp
+  - core_cpp/src/bridge/bridge_daemon.cpp
+  - core_cpp/src/bridge/watchdog.cpp
+  - embedded/platform/stm32/dwt.cpp
+  - embedded/platform/stm32/include/jihad/platform/stm32/dwt.hpp
+  test_evidence:
+  - core_cpp/tests/test_bridge_daemon.cpp
+  - core_cpp/tests/test_watchdog.cpp
+  - embedded/platform/stm32/tests/test_dwt.cpp
+  compliance: partial
+  compliance_hint: partial
+  coverage:
+    sr_total: 4
+    sr_with_code: 4
+    sr_with_test: 4
+  notes: PX4 mixer_module-style watchdog implemented in embedded/bridge; 100 ms timeout
+    → neutral state. Per-task watchdog audit on Pixhawk still gated by HIL.
+- id: STANAG-4404-RT-003
+  family: RT
+  family_name: Real-time & Scheduling
+  clause: 5.3.3
+  title: Priority inversion protection
+  text: '[NATO restricted — see official publication]'
+  principle: RTOS scheduler uses priority inheritance or priority ceiling protocols
+    on every safety-shared resource.
+  dal: B
+  srs:
+  - SR-RT-BACKEND-FRTOS-001
+  srs_records:
+  - sr_id: SR-RT-BACKEND-FRTOS-001
+    dal: A
+    category: embedded_runtime
+    in_srs_yaml: true
+    code_files:
+    - embedded/firmware/FreeRTOSConfig.h
+    - embedded/firmware/freertos_handlers.c
+    - embedded/rt/freertos/freertos_scheduler.cpp
+    - embedded/rt/freertos/include/jihad/rt/freertos/freertos_scheduler.hpp
+    test_files:
+    - embedded/rt/freertos/tests/test_flight_tasks_freertos.cpp
+    - embedded/rt/freertos/tests/test_freertos_scheduler.cpp
+    has_code: true
+    has_test: true
+  code_evidence:
+  - embedded/firmware/FreeRTOSConfig.h
+  - embedded/firmware/freertos_handlers.c
+  - embedded/rt/freertos/freertos_scheduler.cpp
+  - embedded/rt/freertos/include/jihad/rt/freertos/freertos_scheduler.hpp
+  test_evidence:
+  - embedded/rt/freertos/tests/test_flight_tasks_freertos.cpp
+  - embedded/rt/freertos/tests/test_freertos_scheduler.cpp
+  compliance: partial
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 1
+    sr_with_test: 1
+  notes: FreeRTOS configured with mutex priority inheritance (configUSE_MUTEXES=1
+    + configUSE_RECURSIVE_MUTEXES=0). Formal priority assignment table deferred to
+    RT engineer.
+- id: STANAG-4404-RT-004
+  family: RT
+  family_name: Real-time & Scheduling
+  clause: 5.3.4
+  title: Bounded interrupt latency
+  text: '[NATO restricted — see official publication]'
+  principle: Worst-case interrupt-disable window in any safety-critical code path
+    is documented and bounded.
+  dal: B
+  srs:
+  - SR-RT-IRQ-LATENCY-001
+  srs_records:
+  - sr_id: SR-RT-IRQ-LATENCY-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: deferred
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: No formal measurement; Sprint A.7 (HIL bench, J-R2.6.2) is the gating session.
+- id: STANAG-4404-RT-005
+  family: RT
+  family_name: Real-time & Scheduling
+  clause: 5.3.6
+  title: Stack-overflow protection
+  text: '[NATO restricted — see official publication]'
+  principle: Each task has a fixed-size stack with an MPU- or canary-protected overflow
+    trap that triggers safe-state entry.
+  dal: A
+  srs:
+  - SR-RT-STACK-GUARD-001
+  srs_records:
+  - sr_id: SR-RT-STACK-GUARD-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: StackGuard implemented in flight_boot (Sprint C/D, 2026-05-17). MPU configuration
+    on Pixhawk H753 deferred to HIL bench.
+- id: STANAG-4404-RT-006
+  family: RT
+  family_name: Real-time & Scheduling
+  clause: 5.3.7
+  title: Time-source integrity
+  text: '[NATO restricted — see official publication]'
+  principle: Wall-clock + monotonic clock are derived from sources whose failure modes
+    are documented and detected by FDIR.
+  dal: B
+  srs:
+  - SR-RT-CLOCK-DRIFT-001
+  srs_records:
+  - sr_id: SR-RT-CLOCK-DRIFT-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: GPS PPS resync for wall-clock; cycle counter (DWT) for monotonic. Clock-drift
+    FDIR test FM-032 covered.
+- id: STANAG-4404-SR-001
+  family: SR
+  family_name: Safety-critical Reasoning
+  clause: 5.5.1
+  title: Range / sanity check on every actuator command
+  text: '[NATO restricted — see official publication]'
+  principle: Every actuator command (fin, TVC, pyro) passes through a range + slew-rate
+    limiter before execution. Out-of-range commands are clamped + flagged.
+  dal: A
+  srs:
+  - SR-FLT-FIN-CLAMP-001
+  - SR-FLT-PYRO-RANGE-001
+  srs_records:
+  - sr_id: SR-FLT-FIN-CLAMP-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-FLT-PYRO-RANGE-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 2
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Fin commands clamped to ±π/2 in Simulator + flight firmware. Slew-rate limiter
+    on TVC implemented. Pyro range check tied to arming sequence.
+- id: STANAG-4404-SR-002
+  family: SR
+  family_name: Safety-critical Reasoning
+  clause: 5.5.2
+  title: Documented safe state
+  text: '[NATO restricted — see official publication]'
+  principle: Each subsystem documents its diagnostic state and its pre-launch safe-output
+    behavior for detected anomalies.
+  dal: A
+  srs: []
+  srs_records: []
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: deferred
+  coverage:
+    sr_total: 0
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Post-launch stop authority is outside the current system. Pre-launch safe
+    outputs and diagnostic reporting are assessed separately.
+- id: STANAG-4404-SR-003
+  family: SR
+  family_name: Safety-critical Reasoning
+  clause: 5.5.3
+  title: Arming sequence — multiple independent conditions
+  text: '[NATO restricted — see official publication]'
+  principle: Transition from disarmed → armed requires ≥ 2 independent conditions
+    to be true simultaneously (e.g., key switch + ground crew acknowledgement).
+  dal: A
+  srs:
+  - SR-FDI-ARM-SEQ-001
+  - SR-PYRO-VOTE-001
+  srs_records:
+  - sr_id: SR-FDI-ARM-SEQ-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-PYRO-VOTE-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 2
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Arming uses 3-of-3 GPIO vote + signed command + hardware key switch. R2.5
+    reviewer-signed (v16, 2026-05-17).
+- id: STANAG-4404-SR-004
+  family: SR
+  family_name: Safety-critical Reasoning
+  clause: 5.5.4
+  title: Independent enable for irreversible events
+  text: '[NATO restricted — see official publication]'
+  principle: Irreversible events (stage separation and ignition) require an independent
+    enable signal in addition to the command itself.
+  dal: A
+  srs:
+  - SR-FDI-IRREVERSIBLE-001
+  srs_records:
+  - sr_id: SR-FDI-IRREVERSIBLE-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Pyro circuit carries hardware-arm shorting plug (J-R2.5.4 COTS chain, 2026-05-17).
+    Plug + command are the two independent enables.
+- id: STANAG-4404-SR-005
+  family: SR
+  family_name: Safety-critical Reasoning
+  clause: 5.5.5
+  title: No safety-critical decision based on a single sensor
+  text: '[NATO restricted — see official publication]'
+  principle: Decisions like ground-impact, apogee, stage-separation must fuse ≥ 2
+    independent sensor sources.
+  dal: B
+  srs:
+  - SR-FDI-STAGING-001
+  - SR-NAV-APOGEE-001
+  srs_records:
+  - sr_id: SR-FDI-STAGING-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-NAV-APOGEE-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: partial
+  coverage:
+    sr_total: 2
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Staging trigger = accelerometer threshold AND timer AND altitude threshold
+    (J-R3.6.5). Apogee uses baro + INS.
+- id: STANAG-4404-SR-006
+  family: SR
+  family_name: Safety-critical Reasoning
+  clause: 5.5.7
+  title: Verified mitigation for every identified hazard
+  text: '[NATO restricted — see official publication]'
+  principle: Every hazard in the safety analysis has a mitigation that has been tested
+    at the integration level.
+  dal: A
+  srs:
+  - SR-FDI-001
+  - SR-FDI-004
+  srs_records:
+  - sr_id: SR-FDI-001
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  - sr_id: SR-FDI-004
+    dal: null
+    category: null
+    in_srs_yaml: false
+    code_files: []
+    test_files: []
+    has_code: false
+    has_test: false
+  code_evidence: []
+  test_evidence: []
+  compliance: deferred
+  compliance_hint: closed
+  coverage:
+    sr_total: 2
+    sr_with_code: 0
+    sr_with_test: 0
+  notes: Inherited via MIL-STD-882E hazard log (44/44 mitigated). FDIR test suite
+    gates CI.
+- id: STANAG-4404-SR-007
+  family: SR
+  family_name: Safety-critical Reasoning
+  clause: 5.5.8
+  title: Configuration-controlled safety-critical software
+  text: '[NATO restricted — see official publication]'
+  principle: Safety-critical binaries carry a signed manifest with git commit + build
+    flags so an auditor can re-derive.
+  dal: B
+  srs:
+  - SR-CERT-003
+  - SR-CERT-004
+  srs_records:
+  - sr_id: SR-CERT-003
+    dal: C
+    category: certification
+    in_srs_yaml: true
+    code_files:
+    - tools/cert_pack_generator.py
+    test_files:
+    - py_glue/tests/test_cert_pack_generator.py
+    has_code: true
+    has_test: true
+  - sr_id: SR-CERT-004
+    dal: C
+    category: certification
+    in_srs_yaml: true
+    code_files:
+    - tools/cert_pack_generator.py
+    test_files:
+    - py_glue/tests/test_cert_pack_generator.py
+    has_code: true
+    has_test: true
+  code_evidence:
+  - tools/cert_pack_generator.py
+  test_evidence:
+  - py_glue/tests/test_cert_pack_generator.py
+  compliance: closed
+  compliance_hint: closed
+  coverage:
+    sr_total: 2
+    sr_with_code: 2
+    sr_with_test: 2
+  notes: Cert pack generator (R3.12) emits DOI-like artifact id + git commit + dependency
+    manifest + optional Ed25519 signature on every section.
+- id: STANAG-4404-SR-008
+  family: SR
+  family_name: Safety-critical Reasoning
+  clause: 5.5.9
+  title: Traceability from requirements to code to tests
+  text: '[NATO restricted — see official publication]'
+  principle: Every safety-critical requirement traces to ≥ 1 code location AND ≥ 1
+    test. Orphan requirements are forbidden for DAL ≥ B.
+  dal: A
+  srs:
+  - SR-TRACEABILITY-001
+  srs_records:
+  - sr_id: SR-TRACEABILITY-001
+    dal: B
+    category: compliance
+    in_srs_yaml: true
+    code_files:
+    - py_glue/m13_py/server/compliance.py
+    - tools/build_traceability_matrix.py
+    - web/src/api/compliance.ts
+    - web/src/components/compliance/TraceabilityPanel.vue
+    - web/src/views/ComplianceDashboardView.vue
+    test_files:
+    - py_glue/tests/test_compliance_traceability_endpoint.py
+    - py_glue/tests/test_traceability_matrix.py
+    - web/src/components/compliance/__tests__/TraceabilityPanel.spec.ts
+    has_code: true
+    has_test: true
+  code_evidence:
+  - py_glue/m13_py/server/compliance.py
+  - tools/build_traceability_matrix.py
+  - web/src/api/compliance.ts
+  - web/src/components/compliance/TraceabilityPanel.vue
+  - web/src/views/ComplianceDashboardView.vue
+  test_evidence:
+  - py_glue/tests/test_compliance_traceability_endpoint.py
+  - py_glue/tests/test_traceability_matrix.py
+  - web/src/components/compliance/__tests__/TraceabilityPanel.spec.ts
+  compliance: partial
+  compliance_hint: partial
+  coverage:
+    sr_total: 1
+    sr_with_code: 1
+    sr_with_test: 1
+  notes: Traceability matrix populator + dashboard tab (Tier 1.9) live since R3.10.7.
+    Current DAL A/B orphan rate audited weekly.

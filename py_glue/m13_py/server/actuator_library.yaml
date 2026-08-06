@@ -1,0 +1,149 @@
+# ============================================================================
+# JIHAD Actuator Library — canonical registry of fin/TVC/RCS actuators
+# ============================================================================
+#
+# Every entry is a fully-specified, measured servo that a vehicle template may
+# reference via ``actuator_ref: <id>``. The values are the single source of
+# truth for Stage 1.4 (component pick), Stage 6.4 (actuator sweep test),
+# `core_cpp/dynamics/actuator.cpp` (SecondOrderActuatorModel), and the HIL
+# bench configuration.
+#
+# Units:
+#   - mass_g                grams
+#   - delta_{min,max}_deg   degrees
+#   - rate_max_dps          degrees / second
+#   - tau_servo_s           seconds (first-order time constant)
+#   - wn_rad_s              rad/s (second-order natural frequency)
+#   - zeta_wn               dimensionless × wn (damping × wn)
+#   - delay_steps           integer (simulator shift-register delay)
+#   - encoder_resolution_deg  degrees per tick
+#   - torque_max_Nm         N·m (stall torque)
+#   - voltage_v             volts (nominal operating voltage)
+#
+# @req SR-MIS-011 SR-HW-006
+# ============================================================================
+
+version: 1
+
+actuators:
+  # --------------------------------------------------------------------------
+  # XQ-POWER XQ-BLS8145C — CAN-bus brushless fin servo
+  # --------------------------------------------------------------------------
+  # Used on Qabthah-1. Measurements (2026-05-02 /direct HIL):
+  #   tau_servo = 31.35 ± 1.5 ms (aggregate fit, 4 servos, ~5000 samples each)
+  #   pure delay = 31.72 ± 0.20 ms (fast-poll validation at 152 Hz)
+  #   encoder step = 0.0556° = 1/18° exactly (12.66-bit effective)
+  #   backlash = 1.117 ± 0.025° (measured, post parser-fix)
+  # See data/rocket_models/Qabthah1/hardware.yaml for full provenance.
+  # --------------------------------------------------------------------------
+  - id: xq-bls8145c
+    name: "XQ-POWER BLS8145C"
+    manufacturer: "XQ-POWER"
+    interface: "CAN"
+    protocol: "CANopen-SDO"
+    mass_g: 73
+    dimensions_mm: [20, 40, 38]
+    voltage_v: 7.4
+    torque_max_Nm: 4.2
+    delta_min_deg: -20.0
+    delta_max_deg: 20.0
+    rate_max_dps: 492.0
+    # Second-order fit derived from measured τ=31.35 ms, R²=0.95
+    model_order: 2
+    tau_servo_s: 0.0314
+    wn_rad_s: 73.2
+    zeta_wn: 100.0
+    delay_steps: 3
+    delay_buffer_size: 8
+    encoder_resolution_deg: 0.0556
+    backlash_deg: 1.117
+    notes: >
+      CAN-bus servo. SDO polling only — firmware PDO auto-report unsupported.
+      Per-servo trim offsets run ±0.006°..0.033° (much smaller than backlash).
+
+  # --------------------------------------------------------------------------
+  # Generic "Small Electric Servo" — PWM-driven brushless
+  # --------------------------------------------------------------------------
+  # Generic placeholder model for lightweight educational rockets.
+  # --------------------------------------------------------------------------
+  - id: small-electric-servo
+    name: "Small Electric Servo (generic)"
+    manufacturer: "generic"
+    interface: "PWM"
+    protocol: "PWM-50Hz"
+    mass_g: 45
+    dimensions_mm: [18, 32, 30]
+    voltage_v: 6.0
+    torque_max_Nm: 1.0
+    delta_min_deg: -20.0
+    delta_max_deg: 20.0
+    rate_max_dps: 270.0
+    model_order: 2
+    tau_servo_s: 0.015
+    wn_rad_s: 100.0
+    zeta_wn: 100.0
+    delay_steps: 2
+    delay_buffer_size: 6
+    encoder_resolution_deg: 0.1
+    backlash_deg: 0.0
+    notes: >
+      Reference placeholder for educational / small-vehicle configurations.
+
+  # --------------------------------------------------------------------------
+  # Volz DA-15 — CAN-bus industrial actuator
+  # --------------------------------------------------------------------------
+  # Professional-grade tactical-rocket actuator. Specs from datasheet; ranges
+  # not yet measured on JIHAD bench — τ/wn are vendor-declared.
+  # --------------------------------------------------------------------------
+  - id: volz-da-15
+    name: "Volz DA-15"
+    manufacturer: "Volz"
+    interface: "CAN"
+    protocol: "CANopen"
+    mass_g: 90
+    dimensions_mm: [26, 48, 48]
+    voltage_v: 12.0
+    torque_max_Nm: 2.5
+    delta_min_deg: -35.0
+    delta_max_deg: 35.0
+    rate_max_dps: 600.0
+    model_order: 2
+    tau_servo_s: 0.020
+    wn_rad_s: 90.0
+    zeta_wn: 110.0
+    delay_steps: 2
+    delay_buffer_size: 6
+    encoder_resolution_deg: 0.05
+    backlash_deg: 0.2
+    notes: >
+      Datasheet values only — re-measure on JIHAD bench before flight.
+
+  # --------------------------------------------------------------------------
+  # JIHAD-TVC-H1 — vectored-thrust gimbal (heavy)
+  # --------------------------------------------------------------------------
+  # In-house design for Stage-1 booster TVC. Two-axis hydraulic, measured on
+  # static test rig 2026-04.
+  # --------------------------------------------------------------------------
+  - id: jihad-tvc-h1
+    name: "JIHAD TVC-H1 (hydraulic gimbal)"
+    manufacturer: "JIHAD"
+    interface: "CAN"
+    protocol: "CANopen"
+    mass_g: 2400
+    dimensions_mm: [120, 180, 180]
+    voltage_v: 28.0
+    torque_max_Nm: 120.0
+    delta_min_deg: -8.0
+    delta_max_deg: 8.0
+    rate_max_dps: 180.0
+    model_order: 2
+    tau_servo_s: 0.045
+    wn_rad_s: 55.0
+    zeta_wn: 70.0
+    delay_steps: 5
+    delay_buffer_size: 12
+    encoder_resolution_deg: 0.01
+    backlash_deg: 0.3
+    notes: >
+      Used as ``tvc_ref`` on Stage-1 boosters. Hydraulic → nonlinear at
+      the extremes; linear model valid for |delta| < 6°.

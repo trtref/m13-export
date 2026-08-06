@@ -1,0 +1,3216 @@
+{
+  "generated_by": "tools/gnc_design_campaign.py",
+  "generated_at": "2026-08-05T01:17:03Z",
+  "count": 33,
+  "results": [
+    {
+      "rocket": "Qabthah1",
+      "archetype": "A1",
+      "archetype_name": "Tail-controlled stable homing",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pn",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "fail",
+      "C1_intercept": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 102.9482847421157,
+        "miss_distance_m": 102.93646548931297,
+        "success_radius_m": 10.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.2972
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 132,
+        "max_altitude_m": 158.4670788234831,
+        "flight_phase_final": 13
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 41976.31783248211,
+      "searched": true,
+      "request": {
+        "preset": "Qabthah1",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 7.98,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "10\u00d73 grid (30/30 ok) [pid-cascade]",
+        "controller_kind": "pid-cascade",
+        "mach_count": 10,
+        "altitude_count": 3,
+        "success_count": 30,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "agm88_lite",
+      "archetype": "A1",
+      "overall": "pass",
+      "air_launch": true,
+      "air_launch_guidance": "glide",
+      "C1_intercept": {
+        "status": "pass",
+        "min_range_m": 51.705034631639094,
+        "success_radius_m": 100.0
+      },
+      "wind_robustness": {
+        "status": "pass",
+        "n_runs": 20,
+        "base_seed": 1195935400,
+        "dispersions": {
+          "wind_sigma_mps": 5,
+          "aero_drag_pct": 15,
+          "launch_pitch_sigma_deg": 0.5,
+          "launch_heading_sigma_deg": 0.5
+        },
+        "max_miss_limit_m": 100.0,
+        "n_valid": 20,
+        "n_unreliable": 0,
+        "miss_mean_m": 58.79046092896215,
+        "miss_radial_p50_m": 56.459346178052705,
+        "miss_max_m": 88.29992362433285,
+        "intercept_rate": 1.0,
+        "per_run_miss_m": [
+          61.01839864581051,
+          51.473253257660055,
+          70.59715444756358,
+          51.25000534720697,
+          72.90388018631724,
+          55.59744365244064,
+          40.7258103647633,
+          35.00382465178995,
+          70.73904644787547,
+          55.68264668083182,
+          68.97521664696616,
+          55.96720870372248,
+          72.71009684413933,
+          53.31386267389354,
+          48.60804139979704,
+          56.459346178052705,
+          30.76051626266635,
+          58.83850648331929,
+          88.29992362433285,
+          76.88503608009395
+        ]
+      },
+      "note": "air-launch catalog-replay GNC verified \u2014 flies 12.4 km with min_range 51.705034631639094 m; wind bank 20/20 pass, worst miss 88.29992362433285 m",
+      "request": {
+        "preset": "agm88_lite",
+        "dt": 0.01,
+        "duration": 200.0,
+        "mission_type": "glide",
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 8000.0,
+          "carrier_speed_mps": 280.0,
+          "carrier_pitch_deg": -26.4,
+          "carrier_heading_deg": -0.06,
+          "launcher_type": "aircraft_pylon"
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "sliding-mode-control",
+        "control_params": {
+          "smc_k_roll": 3,
+          "smc_k_pitch": 10,
+          "smc_k_yaw": 30,
+          "smc_phi_roll": 1,
+          "smc_phi_pitch": 1,
+          "smc_phi_yaw": 1,
+          "smc_eta": 2,
+          "smc_moment_max_roll": 87.73013204,
+          "smc_moment_max_pitch": 292.43377348,
+          "smc_moment_max_yaw": 292.43377348
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "ballistic",
+            "guard": "burnout"
+          },
+          {
+            "law_id": "glide",
+            "guard": "range_to_go_below",
+            "guard_value": 4000
+          },
+          {
+            "law_id": "clos",
+            "guard": "manual"
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            12177.993322664923,
+            -12.752769447642434,
+            -0.0
+          ]
+        },
+        "success_radius_m": 100.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5,
+        "guidance_params": {
+          "lift_drag_ratio": 3.0444875000000002
+        },
+        "sensors": {
+          "mode": "library",
+          "imu": {
+            "chip_ref": "bmi088"
+          },
+          "baro": {
+            "chip_ref": "bmp388"
+          },
+          "mag": {
+            "chip_ref": "bmm150"
+          },
+          "gps": {
+            "chip_ref": "ublox-zed-f9p"
+          },
+          "noise_multipliers": {
+            "imu": 1.0,
+            "gps": 1.0,
+            "baro": 1.0,
+            "mag": 1.0
+          },
+          "per_phase": {
+            "boost": {
+              "imu": true,
+              "gps": false,
+              "baro": true,
+              "mag": false
+            },
+            "coast": {
+              "imu": true,
+              "gps": true,
+              "baro": true,
+              "mag": true
+            },
+            "terminal": {
+              "imu": true,
+              "gps": true,
+              "baro": false,
+              "mag": false
+            }
+          }
+        },
+        "launch_latitude_deg": 15.3694,
+        "launch_longitude_deg": 44.191,
+        "launch_altitude_m": 2255.0
+      },
+      "thrust_to_weight": 9.846,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "aim120_amraam_lite",
+      "archetype": "A1",
+      "overall": "partial",
+      "air_launch": true,
+      "air_launch_guidance": "glide",
+      "C1_intercept": {
+        "status": "partial",
+        "min_range_m": 6651.41972153271,
+        "success_radius_m": 50.0
+      },
+      "note": "air-launch glide GNC verified \u2014 flies the air-drop mission (25.7 km, min_range 6651.41972153271); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "aim120_amraam_lite",
+        "dt": 0.02,
+        "duration": 200.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 9000.0,
+          "carrier_speed_mps": 280.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            11677.9,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5
+      },
+      "thrust_to_weight": 7.387,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "4\u00d73 grid (12/12 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 4,
+        "altitude_count": 3,
+        "success_count": 12,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "aim9_lite",
+      "archetype": "A1",
+      "overall": "partial",
+      "air_launch": true,
+      "air_launch_guidance": "glide",
+      "C1_intercept": {
+        "status": "partial",
+        "min_range_m": 4650.969591343865,
+        "success_radius_m": 50.0
+      },
+      "note": "air-launch glide GNC verified \u2014 flies the air-drop mission (28.5 km, min_range 4650.969591343865); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "aim9_lite",
+        "dt": 0.02,
+        "duration": 200.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 6000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            11393.6,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5
+      },
+      "thrust_to_weight": 12.941,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [lqr]",
+        "controller_kind": "lqr",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "asmp_lite",
+      "archetype": "A4",
+      "archetype_name": "Cruise / waypoint",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "fail",
+      "C1_intercept": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 163.63690640291063,
+        "miss_distance_m": 163.63481664948375,
+        "success_radius_m": 25.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.4724
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 58,
+        "max_altitude_m": 17.095493308760922,
+        "flight_phase_final": 6
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 5642.986118113509,
+      "searched": true,
+      "request": {
+        "preset": "asmp_lite",
+        "dt": 0.02,
+        "duration": 60.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 25.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 5.18,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "bm21_lite",
+      "archetype": "A7",
+      "archetype_name": "Ballistic / unguided artillery",
+      "intercept_metric": "ascent",
+      "recommended": {
+        "navigation": "truth",
+        "control": "passthrough",
+        "allocation": "ballistic-passthrough",
+        "guidance_per_phase": {
+          "boost": "passthrough"
+        },
+        "guidance_program": [
+          {
+            "law_id": "passthrough",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "pass",
+      "C1_intercept": {
+        "status": "pass",
+        "max_altitude_m": 12032.578228563783,
+        "steps": 600,
+        "min_range_m": 3376.9041569866363,
+        "note": "unguided controlled ascent + CEP"
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 600,
+        "max_altitude_m": 12032.578228563783,
+        "flight_phase_final": 10
+      },
+      "C3_acceptance": {
+        "status": "n/a",
+        "reason": "open-loop / passthrough controller (no AcceptanceReport)"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 475479.3770656656,
+      "elapsed_s": 5.08,
+      "request": {
+        "preset": "bm21_lite",
+        "dt": 0.02,
+        "duration": 60.0,
+        "launch_pitch_deg": 45.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "guidance_program": [
+          {
+            "law_id": "passthrough",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            5000.0,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 150.0,
+        "history_min_dt": 0.1
+      },
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "brimstone_lite",
+      "archetype": "A1",
+      "overall": "partial",
+      "air_launch": true,
+      "air_launch_guidance": "glide",
+      "C1_intercept": {
+        "status": "partial",
+        "min_range_m": 2153.858270270211,
+        "success_radius_m": 50.0
+      },
+      "note": "air-launch glide GNC verified \u2014 flies the air-drop mission (13.8 km, min_range 2153.858270270211); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "brimstone_lite",
+        "dt": 0.02,
+        "duration": 200.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 3000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            8404.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5
+      },
+      "thrust_to_weight": 33.0,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [lqr]",
+        "controller_kind": "lqr",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "dart_lite",
+      "archetype": "A6",
+      "archetype_name": "Glide / hypersonic",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "blended",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "pass",
+      "C1_intercept": {
+        "status": "pass",
+        "hit": true,
+        "min_range_m": 4.215275593055078,
+        "miss_distance_m": 3.9718218048106033,
+        "success_radius_m": 30.0,
+        "slant_range_m": 2885.8,
+        "closed_frac": 0.0015
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 601,
+        "max_altitude_m": 38295.15221725348,
+        "flight_phase_final": 4
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 104051.9675428709,
+      "searched": true,
+      "request": {
+        "preset": "dart_lite",
+        "dt": 0.02,
+        "duration": 60.0,
+        "launch_pitch_deg": 78.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "blended",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            600.0,
+            0.0,
+            -2822.7780656870705
+          ]
+        },
+        "success_radius_m": 30.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "tower",
+          "launcher_config": {
+            "tower_height_m": 30.0,
+            "bore_diameter_m": 0.532,
+            "tip_off_time_constant_s": 0.02,
+            "num_engines": 1,
+            "pre_ignition_align_time_s": 0.1,
+            "chamber_pressure_per_engine_peak_Pa": 10000000.0,
+            "chamber_burn_time_s": 56.6,
+            "t_w_release_threshold": 1.2,
+            "swing_arm_retraction_time_s": 0.6,
+            "swing_arm_eccentric_offset_m": 0.05,
+            "gravity_m_s2": 9.80665,
+            "trigger": {
+              "kind": "time",
+              "threshold": 0.01,
+              "fallback_time_s": 7.0
+            }
+          }
+        }
+      },
+      "elapsed_s": 56.96,
+      "C5_determinism": {
+        "status": "pass",
+        "run1_min_range_m": 4.215275593055078,
+        "run2_min_range_m": 4.215275593055078
+      },
+      "gain_schedule": {
+        "status": "not_attempted",
+        "summary": "\u2014"
+      }
+    },
+    {
+      "rocket": "exocet_mm40_lite",
+      "archetype": "A4",
+      "archetype_name": "Cruise / waypoint",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "fail",
+      "C1_intercept": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 100.10009645579223,
+        "miss_distance_m": 100.09875289806276,
+        "success_radius_m": 25.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.289
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 101,
+        "max_altitude_m": 80.68095170371191,
+        "flight_phase_final": 4
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 11473.630334348643,
+      "searched": true,
+      "request": {
+        "preset": "exocet_mm40_lite",
+        "dt": 0.02,
+        "duration": 60.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 25.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 5.3,
+      "gain_schedule": {
+        "status": "not_attempted",
+        "summary": "\u2014"
+      }
+    },
+    {
+      "rocket": "hellfire_lite",
+      "archetype": "A1",
+      "overall": "air_launch_required",
+      "air_launch": true,
+      "air_launch_guidance": "glide",
+      "C1_intercept": {
+        "status": "fail",
+        "min_range_m": 1384.1161230481093,
+        "success_radius_m": 50.0
+      },
+      "note": "air-launch glide GNC verified \u2014 flies the air-drop mission (4.3 km, min_range 1384.1161230481093); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "hellfire_lite",
+        "dt": 0.02,
+        "duration": 200.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 2000.0,
+          "carrier_speed_mps": 80.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            2095.3,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5
+      },
+      "thrust_to_weight": 15.754,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "iskander_lite",
+      "archetype": "A9",
+      "archetype_name": "SRBM ballistic (boost + ballistic coast)",
+      "intercept_metric": "ascent",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "ballistic"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "ballistic",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "pass",
+      "C1_intercept": {
+        "status": "pass",
+        "max_altitude_m": 45507.47898868624,
+        "steps": 332,
+        "min_range_m": 10117.49568019738,
+        "note": "unguided controlled ascent + CEP"
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 332,
+        "max_altitude_m": 45507.47898868624,
+        "flight_phase_final": 254
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 1583365.2876018889,
+      "elapsed_s": 0.23,
+      "request": {
+        "preset": "iskander_lite",
+        "dt": 0.02,
+        "duration": 120.0,
+        "launch_pitch_deg": 70.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "ballistic",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            12000.0,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 100.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "javelin_lite",
+      "archetype": "A8",
+      "archetype_name": "Loitering / top-attack",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "impact-angle"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "impact-angle",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 16.15608057971632,
+        "miss_distance_m": 16.014230010046656,
+        "success_radius_m": 15.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.0466
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 185,
+        "max_altitude_m": 399.6033513687196,
+        "flight_phase_final": 13
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 117021.7215821143,
+      "searched": true,
+      "request": {
+        "preset": "javelin_lite",
+        "dt": 0.02,
+        "duration": 45.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "impact-angle",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 15.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 8.25,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "lancet_lite",
+      "archetype": "A8",
+      "archetype_name": "Loitering / top-attack",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "impact-angle"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "impact-angle",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "fail",
+      "C1_intercept": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 2451.0225092885985,
+        "miss_distance_m": 2451.0224177808113,
+        "success_radius_m": 15.0,
+        "slant_range_m": 2500.2,
+        "closed_frac": 0.9803
+      },
+      "C2_full_flight": {
+        "status": "fail",
+        "steps": 311,
+        "max_altitude_m": 0.0,
+        "flight_phase_final": 2
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 35823.703101267994,
+      "elapsed_s": 84.92,
+      "request": {
+        "preset": "lancet_lite",
+        "dt": 0.02,
+        "duration": 45.0,
+        "launch_pitch_deg": 35.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "impact-angle",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            2500.0,
+            0.0,
+            -30.0
+          ]
+        },
+        "success_radius_m": 15.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "rail"
+        }
+      },
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "4\u00d74 grid (16/16 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 4,
+        "altitude_count": 4,
+        "success_count": 16,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "lrasm_lite",
+      "archetype": "A4",
+      "overall": "partial",
+      "air_launch": true,
+      "air_launch_guidance": "cruise",
+      "C1_intercept": {
+        "status": "partial",
+        "min_range_m": 9796.333223622813,
+        "success_radius_m": 50.0
+      },
+      "note": "air-launch cruise GNC verified \u2014 flies the air-drop mission (23.2 km, min_range 9796.333223622813); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "lrasm_lite",
+        "dt": 0.02,
+        "duration": 200.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 10000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "cruise",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            10509.2,
+            0.0,
+            -50.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5
+      },
+      "thrust_to_weight": 0.3,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "4\u00d74 grid (16/16 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 4,
+        "altitude_count": 4,
+        "success_count": 16,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "m180_is_01_v2",
+      "archetype": "A7",
+      "archetype_name": "Ballistic / unguided artillery",
+      "intercept_metric": "ascent",
+      "recommended": {
+        "navigation": "truth",
+        "control": "passthrough",
+        "allocation": "ballistic-passthrough",
+        "guidance_per_phase": {
+          "boost": "passthrough"
+        },
+        "guidance_program": [
+          {
+            "law_id": "passthrough",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "pass",
+      "C1_intercept": {
+        "status": "pass",
+        "max_altitude_m": 5800.4697213580885,
+        "steps": 600,
+        "min_range_m": 2654.510398257791,
+        "note": "unguided controlled ascent + CEP"
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 600,
+        "max_altitude_m": 5800.4697213580885,
+        "flight_phase_final": 11
+      },
+      "C3_acceptance": {
+        "status": "n/a",
+        "reason": "open-loop / passthrough controller (no AcceptanceReport)"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 419655.36920029804,
+      "elapsed_s": 3.79,
+      "request": {
+        "preset": "m180_is_01_v2",
+        "dt": 0.02,
+        "duration": 60.0,
+        "launch_pitch_deg": 45.0,
+        "navigation_backend": "truth",
+        "control_backend": "passthrough",
+        "allocation_backend": "ballistic-passthrough",
+        "guidance_program": [
+          {
+            "law_id": "passthrough",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            5000.0,
+            0.0,
+            0.0
+          ]
+        },
+        "success_radius_m": 150.0,
+        "history_min_dt": 0.1
+      },
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [pid-cascade]",
+        "controller_kind": "pid-cascade",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "meteor_lite",
+      "archetype": "A1",
+      "archetype_name": "Tail-controlled stable homing",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pn",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 35.0289721477512,
+        "miss_distance_m": 35.02498102279217,
+        "success_radius_m": 10.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.1011
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 300,
+        "max_altitude_m": 2145.5601060539457,
+        "flight_phase_final": 11
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 189801.77191965052,
+      "searched": true,
+      "request": {
+        "preset": "meteor_lite",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 6.34,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [lqr]",
+        "controller_kind": "lqr",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "patriot_lite",
+      "archetype": "A1",
+      "archetype_name": "Tail-controlled stable homing",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pn",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 52.67137079552867,
+        "miss_distance_m": 52.643631599705074,
+        "success_radius_m": 10.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.152
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 300,
+        "max_altitude_m": 2508.76761131763,
+        "flight_phase_final": 11
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 491077.6394557827,
+      "searched": true,
+      "request": {
+        "preset": "patriot_lite",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 256.5,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "patriot_pac3_lite",
+      "archetype": "A1",
+      "archetype_name": "Tail-controlled stable homing",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pn",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 37.731924011021036,
+        "miss_distance_m": 37.71699084507624,
+        "success_radius_m": 10.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.1089
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 300,
+        "max_altitude_m": 2802.153624549309,
+        "flight_phase_final": 11
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 372190.8018245874,
+      "searched": true,
+      "request": {
+        "preset": "patriot_pac3_lite",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 213.54,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "4\u00d73 grid (12/12 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 4,
+        "altitude_count": 3,
+        "success_count": 12,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "rocket_canard_single_Sa_r",
+      "archetype": "A2",
+      "overall": "error",
+      "error": "http 500: Internal Server Error",
+      "request": {
+        "preset": "rocket_canard_single_Sa_r",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 40.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "lqr",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            1500.0,
+            0.0,
+            -450.0
+          ]
+        },
+        "success_radius_m": 10.0,
+        "history_min_dt": 0.1
+      },
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "rocket_canard_single_ba_s",
+      "archetype": "A2",
+      "overall": "error",
+      "error": "http 500: Internal Server Error",
+      "request": {
+        "preset": "rocket_canard_single_ba_s",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 40.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "lqr",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            1500.0,
+            0.0,
+            -450.0
+          ]
+        },
+        "success_radius_m": 10.0,
+        "history_min_dt": 0.1
+      },
+      "gain_schedule": {
+        "status": "not_attempted",
+        "summary": "\u2014"
+      }
+    },
+    {
+      "rocket": "rocket_canard_single_ba_siker_n",
+      "archetype": "A2",
+      "overall": "error",
+      "error": "http 500: Internal Server Error",
+      "request": {
+        "preset": "rocket_canard_single_ba_siker_n",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 40.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "lqr",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            1500.0,
+            0.0,
+            -450.0
+          ]
+        },
+        "success_radius_m": 10.0,
+        "history_min_dt": 0.1
+      },
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "rocket_canard_warhead_ZO_n",
+      "archetype": "A10",
+      "archetype_name": "Multi-stage (booster + warhead) canard",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "dynamic-inversion",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 53.739674738811495,
+        "miss_distance_m": 53.73613715841801,
+        "success_radius_m": 25.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.1551
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 500,
+        "max_altitude_m": 2367.4766301291875,
+        "flight_phase_final": 11
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 0.0,
+        "settling_time_s": 0.0025,
+        "overshoot_pct": 20.772861440037538,
+        "steady_state_error_pct": 0.01249635504487756,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 146.4071044750312,
+        "command_to_motion_lag_ms": 0.0,
+        "command_kind": "angular_accel"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 2324323.8312170883,
+      "searched": true,
+      "request": {
+        "preset": "rocket_canard_warhead_ZO_n",
+        "dt": 0.02,
+        "duration": 50.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "dynamic-inversion",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 25.0,
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 7.72,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "rocket_canard_warhead_ph2_n",
+      "archetype": "A10",
+      "archetype_name": "Multi-stage (booster + warhead) canard",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "dynamic-inversion",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "fail",
+      "C1_intercept": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 81.48642283099908,
+        "miss_distance_m": 81.483477791547,
+        "success_radius_m": 25.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.2352
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 188,
+        "max_altitude_m": 295.8368102740901,
+        "flight_phase_final": 4
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 0.0,
+        "settling_time_s": 0.0025,
+        "overshoot_pct": 20.772861440037538,
+        "steady_state_error_pct": 0.01249635504487756,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 146.4071044750312,
+        "command_to_motion_lag_ms": 0.0,
+        "command_kind": "angular_accel"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 716797.3590171203,
+      "searched": true,
+      "request": {
+        "preset": "rocket_canard_warhead_ph2_n",
+        "dt": 0.02,
+        "duration": 50.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "dynamic-inversion",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 25.0,
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 7.96,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop]",
+        "controller_kind": "three-loop",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "rocket_canard_warhead_raj",
+      "archetype": "A10",
+      "archetype_name": "Multi-stage (booster + warhead) canard",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "dynamic-inversion",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "passthrough",
+          "coast": "igc",
+          "terminal": "igc"
+        },
+        "guidance_program": [
+          {
+            "law_id": "passthrough",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "igc",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "igc",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "fail",
+      "C1_intercept": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 82.06979113764997,
+        "miss_distance_m": 82.06737212048581,
+        "success_radius_m": 25.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.2369
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 388,
+        "max_altitude_m": 316.71288124465536,
+        "flight_phase_final": 4
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 0.0,
+        "settling_time_s": 0.0025,
+        "overshoot_pct": 20.772861440037538,
+        "steady_state_error_pct": 0.01249635504487756,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 146.4071044750312,
+        "command_to_motion_lag_ms": 0.0,
+        "command_kind": "angular_accel"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 1339403.1474724098,
+      "searched": true,
+      "request": {
+        "preset": "rocket_canard_warhead_raj",
+        "dt": 0.01,
+        "duration": 50.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "dynamic-inversion",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "passthrough",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "igc",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "igc",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 25.0
+      },
+      "elapsed_s": 49.12,
+      "gain_schedule": {
+        "status": "not_attempted",
+        "summary": "\u2014"
+      }
+    },
+    {
+      "rocket": "rocket_tail_single_s",
+      "archetype": "A1",
+      "archetype_name": "Tail-controlled stable homing",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pn",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 57.18048252193813,
+        "miss_distance_m": 57.17975836174516,
+        "success_radius_m": 10.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.1651
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 77,
+        "max_altitude_m": 419.5399002556441,
+        "flight_phase_final": 4
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 101461.874825493,
+      "searched": true,
+      "request": {
+        "preset": "rocket_tail_single_s",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 102.23,
+      "gain_schedule": {
+        "status": "not_attempted",
+        "summary": "\u2014"
+      }
+    },
+    {
+      "rocket": "sm2_lite",
+      "archetype": "A1",
+      "archetype_name": "Tail-controlled stable homing",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pn",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "fail",
+      "C1_intercept": {
+        "status": "fail",
+        "hit": false,
+        "min_range_m": 127.99040532125969,
+        "miss_distance_m": 127.97827176856397,
+        "success_radius_m": 10.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.3695
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 77,
+        "max_altitude_m": 49.272842206991996,
+        "flight_phase_final": 4
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 80236.75267736234,
+      "searched": true,
+      "request": {
+        "preset": "sm2_lite",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 127.86,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "sm6_lite",
+      "archetype": "A1",
+      "archetype_name": "Tail-controlled stable homing",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pn",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 27.38912038172261,
+        "miss_distance_m": 27.277363539494534,
+        "success_radius_m": 10.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.0791
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 300,
+        "max_altitude_m": 13107.525817280357,
+        "flight_phase_final": 6
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 2271068.0316198007,
+      "searched": true,
+      "request": {
+        "preset": "sm6_lite",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pn",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 10.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 6.9,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "spice_lite",
+      "archetype": "A1",
+      "overall": "partial",
+      "air_launch": true,
+      "air_launch_guidance": "glide",
+      "C1_intercept": {
+        "status": "partial",
+        "min_range_m": 4368.527599612511,
+        "success_radius_m": 50.0
+      },
+      "note": "air-launch glide GNC verified \u2014 flies the air-drop mission (11.4 km, min_range 4368.527599612511); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "spice_lite",
+        "dt": 0.02,
+        "duration": 200.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 12000.0,
+          "carrier_speed_mps": 240.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            6570.8,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5
+      },
+      "thrust_to_weight": 0.0,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "4\u00d74 grid (16/16 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 4,
+        "altitude_count": 4,
+        "success_count": 16,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "storm_shadow_lite",
+      "archetype": "A4",
+      "overall": "partial",
+      "air_launch": true,
+      "air_launch_guidance": "cruise",
+      "C1_intercept": {
+        "status": "partial",
+        "min_range_m": 1870.8465192376493,
+        "success_radius_m": 50.0
+      },
+      "note": "air-launch cruise GNC verified \u2014 flies the air-drop mission (21.0 km, min_range 1870.8465192376493); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "storm_shadow_lite",
+        "dt": 0.02,
+        "duration": 200.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 9000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "cruise",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            17857.9,
+            0.0,
+            -50.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5
+      },
+      "thrust_to_weight": 4.706,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "4\u00d74 grid (16/16 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 4,
+        "altitude_count": 4,
+        "success_count": 16,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "switchblade_lite",
+      "archetype": "A8",
+      "archetype_name": "Loitering / top-attack",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "impact-angle"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "impact-angle",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "fail",
+      "C1_intercept": {
+        "status": "fail",
+        "hit": null,
+        "min_range_m": 2499.1996944195416,
+        "miss_distance_m": 2499.1996944195416,
+        "success_radius_m": 15.0,
+        "slant_range_m": 2500.2,
+        "closed_frac": 0.9996
+      },
+      "C2_full_flight": {
+        "status": "fail",
+        "steps": 15,
+        "max_altitude_m": 0.26270728618051553,
+        "flight_phase_final": 2
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 6.941892369759976,
+      "elapsed_s": 56.0,
+      "request": {
+        "preset": "switchblade_lite",
+        "dt": 0.02,
+        "duration": 45.0,
+        "launch_pitch_deg": 35.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "impact-angle",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            2500.0,
+            0.0,
+            -30.0
+          ]
+        },
+        "success_radius_m": 15.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1,
+        "launch_mode": {
+          "mode": "ground",
+          "launcher_type": "rail"
+        }
+      },
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [lqr]",
+        "controller_kind": "lqr",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "tomahawk_lite",
+      "archetype": "A4",
+      "archetype_name": "Cruise / waypoint",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "pitch-program",
+          "coast": "pn",
+          "terminal": "pn"
+        },
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 41.68786406635636,
+        "miss_distance_m": 41.68134751055789,
+        "success_radius_m": 25.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.1203
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 562,
+        "max_altitude_m": 3160.0789205862843,
+        "flight_phase_final": 4
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 540878.8805665004,
+      "searched": true,
+      "request": {
+        "preset": "tomahawk_lite",
+        "dt": 0.02,
+        "duration": 60.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "pitch-program",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "pn",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 25.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 209.68,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "4\u00d75 grid (20/20 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 4,
+        "altitude_count": 5,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "tow_lite",
+      "archetype": "A5",
+      "archetype_name": "CLOS / beam-rider (wire-guided)",
+      "intercept_metric": "homing",
+      "recommended": {
+        "navigation": "ekf15",
+        "control": "pid-cascade",
+        "allocation": "fins",
+        "guidance_per_phase": {
+          "boost": "clos",
+          "coast": "clos",
+          "terminal": "clos"
+        },
+        "guidance_program": [
+          {
+            "law_id": "clos",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "clos",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "clos",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ]
+      },
+      "overall": "partial",
+      "C1_intercept": {
+        "status": "partial",
+        "hit": false,
+        "min_range_m": 20.50938570610393,
+        "miss_distance_m": 19.92024007736979,
+        "success_radius_m": 15.0,
+        "slant_range_m": 346.4,
+        "closed_frac": 0.0592
+      },
+      "C2_full_flight": {
+        "status": "pass",
+        "steps": 300,
+        "max_altitude_m": 1439.0032456199808,
+        "flight_phase_final": 11
+      },
+      "C3_acceptance": {
+        "status": "pass",
+        "rise_time_s": 3.1357509304699884,
+        "settling_time_s": 10.97350000000192,
+        "overshoot_pct": 27.33920853624148,
+        "steady_state_error_pct": 0.8855311042237801,
+        "cross_coupling_pct": 0.0,
+        "gain_margin_db": 40.0,
+        "phase_margin_deg": 51.94368316072649,
+        "command_to_motion_lag_ms": 745.9999999999733,
+        "command_kind": "attitude"
+      },
+      "C4_physics_compat": {
+        "status": "pass",
+        "rule18_warnings": []
+      },
+      "peak_q_pa": 173677.01154431142,
+      "searched": true,
+      "request": {
+        "preset": "tow_lite",
+        "dt": 0.02,
+        "duration": 30.0,
+        "launch_pitch_deg": 30.0,
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "clos",
+            "guard": "burnout",
+            "guard_value": null
+          },
+          {
+            "law_id": "clos",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "clos",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            300.0,
+            0.0,
+            -173.20508075688772
+          ]
+        },
+        "success_radius_m": 15.0,
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "history_min_dt": 0.1
+      },
+      "elapsed_s": 106.35,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [lqr]",
+        "controller_kind": "lqr",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    },
+    {
+      "rocket": "x43_lite",
+      "archetype": "A6",
+      "overall": "partial",
+      "air_launch": true,
+      "air_launch_guidance": "glide",
+      "C1_intercept": {
+        "status": "partial",
+        "min_range_m": 7428.386180463157,
+        "success_radius_m": 50.0
+      },
+      "note": "air-launch glide GNC verified \u2014 flies the air-drop mission (14.3 km, min_range 7428.386180463157); precise intercept pending the autopilot-realization gap (MOCK_DEBT)",
+      "request": {
+        "preset": "x43_lite",
+        "dt": 0.02,
+        "duration": 200.0,
+        "launch_mode": {
+          "mode": "air",
+          "carrier_altitude_m": 12000.0,
+          "carrier_speed_mps": 250.0,
+          "carrier_pitch_deg": 0.0
+        },
+        "navigation_backend": "ekf15",
+        "control_backend": "pid-cascade",
+        "control_params": {
+          "kp_roll": 0.0,
+          "ki_roll": 0.0,
+          "kd_roll": 0.0,
+          "k_att_roll": 0.0
+        },
+        "allocation_backend": "fins",
+        "guidance_program": [
+          {
+            "law_id": "glide",
+            "guard": "flight_phase_reached",
+            "guard_value": 11
+          },
+          {
+            "law_id": "pn",
+            "guard": "manual",
+            "guard_value": null
+          }
+        ],
+        "target_pose": {
+          "position_ned": [
+            5851.9,
+            0.0,
+            -0.0
+          ]
+        },
+        "success_radius_m": 50.0,
+        "stop_on_ground_impact": true,
+        "history_min_dt": 0.5
+      },
+      "thrust_to_weight": 0.144,
+      "gain_schedule": {
+        "status": "generated",
+        "summary": "5\u00d74 grid (20/20 ok) [three-loop-q-normalised]",
+        "controller_kind": "three-loop-q-normalised",
+        "mach_count": 5,
+        "altitude_count": 4,
+        "success_count": 20,
+        "failure_count": 0
+      }
+    }
+  ]
+}

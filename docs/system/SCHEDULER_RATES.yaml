@@ -1,0 +1,156 @@
+schema_version: 1
+
+authority:
+  plan: PIPELINE_E2E_INTEGRITY_PLAN_PART2.md
+  session: J-PIPELINE.E2E.13.3.RATE-PROVENANCE-DISPLAY
+  rule: "Rule #101 — Sim-Success-Implies-Flight-Config"
+  summary: >
+    FlightTasksConfig remains the canonical default source for the five
+    board task rates. FlightGncPackage carries the qualified scheduler rates;
+    the board semantic adapter validates them and firmware main.cpp hands them
+    explicitly into register_flight_tasks. The GNC Flight Parameters card
+    exposes the design-side source before package compilation.
+    J-PIPELINE.E2E.13.3
+    echoes the effective run cadence through RunSnapshot.scheduler_rates and
+    renders it beside the Stage 4 Review/Cinema KPI regions.
+
+canonical_source:
+  path: embedded/runtime/include/jihad/runtime/flight_tasks.hpp
+  struct: FlightTasksConfig
+  marker: "@canonical_source scheduler_rates"
+
+wire_source:
+  path: py_glue/m13_py/server/flight_packages.py
+  struct: SchedulerRates
+  field: FlightGncPackage.scheduler_rates
+  writer: py_glue/m13_py/server/_flight_package_wire.py
+  board_decoder: embedded/runtime/flight_package_semantic_adapter.cpp::parse_scheduler_rates
+  firmware_consumer: embedded/firmware/main.cpp::tasks_cfg
+  wired_in_session: J-MISSION-AUTHORITY-SEPARATION
+
+run_provenance_display:
+  wired_in_session: J-PIPELINE.E2E.13.3.RATE-PROVENANCE-DISPLAY
+  backend_snapshot:
+    path: py_glue/m13_py/server/schemas.py::RunSnapshot.scheduler_rates
+    producer: py_glue/m13_py/server/app.py::run
+    source: RunRequest.scheduler_rates
+  frontend_state:
+    type: web/src/api/sim.ts::RunSnapshot.scheduler_rates
+    store: web/src/stores/useSimStore.ts::lastRunSnapshot.schedulerRatesAtRun
+  surfaces:
+    - web/src/views/stage4/SimWizardLayout.vue::RunSchedulerRatesChip
+    - web/src/components/playground/SimHud.vue::RunSchedulerRatesChip
+    - web/src/views/stage4/Page44Cinema.vue::SimHud.scheduler-rates
+  rationale: >
+    Scheduler cadence is KPI provenance. The Review strip and Cinema HUD
+    render the run-snapshot echo beside the KPI grid so changing guidance
+    cadence cannot silently alter results without an adjacent disclosure.
+
+rates:
+  - id: nav_rate_hz
+    default_hz: 1000
+    owner: engineering
+    tunability: fixed
+    params_wired: true
+    ui_surface: web/src/components/gnc/GncFlightParamsCard.vue::readonly_metric
+    ui_exposed_in_session: J-PIPELINE.E2E.13.1.WIZARD-RATE-DISPLAY
+    rationale: >
+      Bound to the production IMU output data rate and the strapdown
+      propagation budget. Changing this requires driver-register and
+      deadline-budget review, not only a wizard scalar.
+
+  - id: control_rate_hz
+    default_hz: 250
+    owner: engineering
+    tunability: fixed
+    params_wired: true
+    ui_surface: web/src/components/gnc/GncFlightParamsCard.vue::readonly_metric
+    ui_exposed_in_session: J-PIPELINE.E2E.13.1.WIZARD-RATE-DISPLAY
+    rationale: >
+      Chosen so nav_rate_hz / control_rate_hz is an integer (1000 / 250 = 4),
+      preserving the nav-to-control seqlock handoff and deadline budget.
+
+  - id: guidance_rate_hz
+    default_hz: 100
+    owner: guidance
+    tunability: params_wired_ui_exposed_expert
+    params_wired: true
+    ui_surface: web/src/components/gnc/GncFlightParamsCard.vue::expert_number_input
+    ui_exposed_in_session: J-PIPELINE.E2E.13.1.WIZARD-RATE-DISPLAY
+    behavior_wired_in_session: J-PIPELINE.E2E.13.2.PIPELINE-EQUIVALENCE-RATE
+    rationale: >
+      Operator-visible expert cadence for guidance_step. The board registrar
+      now schedules guidance independently from control; the scheduler uses a
+      bounded LCM base so 150 Hz is accepted with nav=1000/control=250
+      (base=3000 Hz) while unsafe combinations over 10 kHz fail loud.
+
+  - id: telemetry_rate_hz
+    default_hz: 50
+    owner: operations
+    tunability: params_wired_ui_exposed_expert
+    params_wired: true
+    ui_surface: web/src/components/gnc/GncFlightParamsCard.vue::expert_number_input
+    ui_exposed_in_session: J-PIPELINE.E2E.13.1.WIZARD-RATE-DISPLAY
+    rationale: >
+      Operational visibility vs bus-load tradeoff. The qualified value travels
+      in FlightGncPackage.scheduler_rates to the firmware task registrar and is
+      operator-visible as an expert control on the GNC Flight Parameters card.
+
+  - id: health_rate_hz
+    default_hz: 10
+    owner: engineering
+    tunability: params_wired_ui_exposed_expert
+    params_wired: true
+    ui_surface: web/src/components/gnc/GncFlightParamsCard.vue::expert_number_input
+    ui_exposed_in_session: J-PIPELINE.E2E.13.1.WIZARD-RATE-DISPLAY
+    rationale: >
+      FDIR and health cadence for the current flight task registrar. The
+      qualified value travels in FlightGncPackage.scheduler_rates and is
+      operator-visible as an expert control on the GNC Flight Parameters card.
+
+deferred_rates: []
+
+mdb_component_cadence:
+  status: retired
+  retired_in_session: J-PIPELINE.E2E.12.2.MDB-RATE-RETIRE
+  source_path: docs/system/MDB.yaml::components
+  enforcement:
+    - tools/mdb_codegen.py::validate_mdb rejects components.*.rate_hz
+    - py_glue/tests/test_mdb_components.py::test_codegen_rejects_component_rate_hz
+  rationale: >
+    MDB components describe board hardware slot identity (kind, DAL, SR refs,
+    label). They do not define execution cadence. Actual scheduler rates live
+    in FlightTasksConfig / this registry, and driver chip output rates belong
+    in driver/runtime metadata.
+
+hardware_yaml_imu_rate_hz:
+  status: retired
+  retired_in_session: J-PIPELINE.E2E.12.3.HARDWARE-YAML-IMU-RATE
+  source_glob: web/public/data/rocket_models/**/hardware.yaml::sensors.imu_rate_hz
+  enforcement:
+    - tools/clean_orphan_imu_rate_hz.py --check
+    - tools/tests/test_clean_orphan_imu_rate_hz.py::test_live_catalog_has_no_orphan_imu_rate_hz
+  rationale: >
+    Fleet hardware.yaml snippets describe preset hardware identity and
+    rough sensor quality. They do not configure the board IMU output data
+    rate or runtime scheduler cadence. The flight nav cadence defaults live
+    in FlightTasksConfig and are mirrored through Params::scheduler_rates;
+    production sensor ODR changes belong in driver
+    metadata and register-write code, not in catalog presets.
+
+literal_scan:
+  production_paths:
+    - embedded/runtime/include/jihad/runtime/flight_tasks.hpp
+    - embedded/runtime/flight_tasks.cpp
+    - embedded/firmware/main.cpp
+    - embedded/bench/host_replay/host_replay.hpp
+  allowed_mirrors:
+    - path: embedded/bench/host_replay/host_replay.hpp
+      fields:
+        - nav_rate_hz
+        - guidance_rate_hz
+        - control_rate_hz
+      rationale: >
+        Host replay must mirror the production nav/guidance/control cadence for
+        Rule #5 ladder-rung-2 evidence; drift from FlightTasksConfig is a
+        failure, not an independent source of truth.

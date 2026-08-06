@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the closed-loop PI controller
+# wrapping the R11.3.1 GimbalDynamics primitive (J-R11.3.2).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+#   * tools/check_algorithm_reach.py (R7.3.5)   — Rule #10 consumer-reach gate
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: gimbal_control
+display_name: "Two-Axis Gimbal PI Controller (R11.3.2)"
+kind: gimbal
+category: design_only
+
+sources:
+  - core_cpp/src/gnc/gimbal_control.cpp
+
+# Files that link into the host binary alongside this algorithm.
+# Each entry carries its own category so the dependency resolver can
+# detect contradictions (e.g. flight_essential A depending on
+# design_only B = build-time error).
+transitive_deps:
+  - path: core_cpp/src/gnc/gimbal_dynamics.cpp
+    category: design_only            # R11.3.1 primitive — the wrapped mechanical model
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential       # Scalar + Vector aliases (jihad/common/types.hpp backing TU)
+
+# No runtime tuning artifact — the controller uses static gains from
+# GimbalControlSpec at compile time.  Reviewer-tuned gain tables are
+# produced by Stevens.G3 / G4 / G6 offline tools (Design Reviewer
+# Studio, R7.5) and pasted into GimbalControlSpec.kp_az / ki_az /
+# kp_el / ki_el fields.
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, eigen_dense]
+
+# Design-only — never deployed on a flight target.  ~ 5 µs per
+# step_gimbal_control() on host CPU (one PI update + the wrapped
+# GimbalDynamics::step_gimbal() semi-implicit Euler pair).
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-GIMBAL-CTRL-001
+  - SR-DSN-GIMBAL-INTEGRATION-001
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  R11.3.2 design-time primitive — never linked into the flight binary.
+  Closed-loop position PI controller (Kp, Ki per axis) around the
+  R11.3.1 GimbalDynamics mechanical model, with conditional-integration
+  anti-windup that freezes the per-axis integrator whenever the
+  dynamics primitive's previous-step verdict reports SlewLimited,
+  AccelLimited, Stalled, or InstabilityRisk (Bohn & Atherton 1995).
+  Outputs a GimbalControlResult carrying a GimbalControlVerdict
+  (Tracking < Slewing < Saturated < Stalled < Instability, ordered by
+  severity for trivial std::max cascade across axes).
+
+  Consumer surface (Rule #10):
+    * core_cpp/src/gnc/seeker_model.cpp — the gimballed FOV gate
+      (when SeekerSpec.is_gimballed = true) uses the inline
+      `los_unit_to_az_el()` helper + the inert struct fields from
+      gimbal_control.hpp to decode the body-frame LOS into (az, el)
+      and check it against the mechanical envelope. Verified by
+      inspection of core_cpp/CMakeLists.txt:303 where
+      gimbal_control.cpp lands in `jihad_core_design`, not
+      `jihad_core_flight` — the flight binary does NOT link the
+      `step_gimbal_control` implementation. Strap-down seekers
+      (SeekerSpec.is_gimballed = false) ignore this module entirely;
+      the flight binary path is bit-exact backward-compatible with
+      the pre-R11.3.3 SeekerModel contract.
+    * core_cpp/tests/test_gimbal_control.cpp                  (12 GTests)
+    * core_cpp/tests/test_seeker_model_gimbal_integration.cpp ( 8 GTests)
+
+  Categorised as design_only because the consumer surface inside
+  seeker_model.cpp only references inline helpers + value types from
+  gimbal_control.hpp — no symbol from gimbal_control.cpp links into
+  the flight library.  Reviewer-tuned gain tables live in the
+  Stevens.G3 / G4 / G6 offline pipeline (Design Reviewer Studio,
+  R7.5).

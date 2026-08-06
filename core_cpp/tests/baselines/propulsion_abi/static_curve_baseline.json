@@ -1,0 +1,247 @@
+{
+  "findings": {
+    "simulator_uses_static_curve": true,
+    "simulator_propulsion_member_type": "PropulsionModel",
+    "orchestrator_referenced_in_run_pipeline": [],
+    "orchestrator_is_orphan_wrt_run": true
+  },
+  "baseline": {
+    "spec": {
+      "time_data": [
+        0.0,
+        0.1,
+        0.5,
+        1.0,
+        2.0,
+        3.0,
+        3.5,
+        4.0
+      ],
+      "thrust_data": [
+        0.0,
+        8000.0,
+        9000.0,
+        9000.0,
+        8500.0,
+        7000.0,
+        2000.0,
+        0.0
+      ],
+      "propellant_mass_kg": 40.0,
+      "nozzle_exit_area_m2": 0.01,
+      "reference_pressure_Pa": 101325.0
+    },
+    "samples": [
+      {
+        "t_s": 0.0,
+        "ambient_pressure_Pa": 101325.0,
+        "thrust_N": 0.0,
+        "thrust_base_N": 0.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 0.0,
+        "specific_impulse_s": 0.0,
+        "motor_on": true
+      },
+      {
+        "t_s": 0.0,
+        "ambient_pressure_Pa": 50000.0,
+        "thrust_N": 0.0,
+        "thrust_base_N": 0.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 0.0,
+        "specific_impulse_s": 0.0,
+        "motor_on": true
+      },
+      {
+        "t_s": 0.0,
+        "ambient_pressure_Pa": 1000.0,
+        "thrust_N": 0.0,
+        "thrust_base_N": 0.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 0.0,
+        "specific_impulse_s": 0.0,
+        "motor_on": true
+      },
+      {
+        "t_s": 0.05,
+        "ambient_pressure_Pa": 101325.0,
+        "thrust_N": 4000.0,
+        "thrust_base_N": 4000.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 5.807622504537204,
+        "specific_impulse_s": 70.23295416885482,
+        "motor_on": true
+      },
+      {
+        "t_s": 0.05,
+        "ambient_pressure_Pa": 50000.0,
+        "thrust_N": 4513.25,
+        "thrust_base_N": 4000.0,
+        "thrust_pressure_gain_N": 513.25,
+        "mass_flow_kg_s": 5.807622504537204,
+        "specific_impulse_s": 79.244720100646,
+        "motor_on": true
+      },
+      {
+        "t_s": 0.05,
+        "ambient_pressure_Pa": 1000.0,
+        "thrust_N": 5003.25,
+        "thrust_base_N": 4000.0,
+        "thrust_pressure_gain_N": 1003.25,
+        "mass_flow_kg_s": 5.807622504537204,
+        "specific_impulse_s": 87.84825698633072,
+        "motor_on": true
+      },
+      {
+        "t_s": 0.5,
+        "ambient_pressure_Pa": 101325.0,
+        "thrust_N": 9000.0,
+        "thrust_base_N": 9000.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 13.06715063520871,
+        "specific_impulse_s": 70.23295416885482,
+        "motor_on": true
+      },
+      {
+        "t_s": 0.5,
+        "ambient_pressure_Pa": 50000.0,
+        "thrust_N": 9513.25,
+        "thrust_base_N": 9000.0,
+        "thrust_pressure_gain_N": 513.25,
+        "mass_flow_kg_s": 13.06715063520871,
+        "specific_impulse_s": 74.23818347187311,
+        "motor_on": true
+      },
+      {
+        "t_s": 0.5,
+        "ambient_pressure_Pa": 1000.0,
+        "thrust_N": 10003.25,
+        "thrust_base_N": 9000.0,
+        "thrust_pressure_gain_N": 1003.25,
+        "mass_flow_kg_s": 13.06715063520871,
+        "specific_impulse_s": 78.06197764328856,
+        "motor_on": true
+      },
+      {
+        "t_s": 1.5,
+        "ambient_pressure_Pa": 101325.0,
+        "thrust_N": 8750.0,
+        "thrust_base_N": 8750.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 12.704174228675136,
+        "specific_impulse_s": 70.23295416885482,
+        "motor_on": true
+      },
+      {
+        "t_s": 1.5,
+        "ambient_pressure_Pa": 50000.0,
+        "thrust_N": 9263.25,
+        "thrust_base_N": 8750.0,
+        "thrust_pressure_gain_N": 513.25,
+        "mass_flow_kg_s": 12.704174228675136,
+        "specific_impulse_s": 74.35261859481649,
+        "motor_on": true
+      },
+      {
+        "t_s": 1.5,
+        "ambient_pressure_Pa": 1000.0,
+        "thrust_N": 9753.25,
+        "thrust_base_N": 8750.0,
+        "thrust_pressure_gain_N": 1003.25,
+        "mass_flow_kg_s": 12.704174228675136,
+        "specific_impulse_s": 78.28566402827236,
+        "motor_on": true
+      },
+      {
+        "t_s": 3.2,
+        "ambient_pressure_Pa": 101325.0,
+        "thrust_N": 4999.999999999998,
+        "thrust_base_N": 4999.999999999998,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 7.259528130671503,
+        "specific_impulse_s": 70.23295416885482,
+        "motor_on": true
+      },
+      {
+        "t_s": 3.2,
+        "ambient_pressure_Pa": 50000.0,
+        "thrust_N": 5513.249999999998,
+        "thrust_base_N": 4999.999999999998,
+        "thrust_pressure_gain_N": 513.25,
+        "mass_flow_kg_s": 7.259528130671503,
+        "specific_impulse_s": 77.44236691428776,
+        "motor_on": true
+      },
+      {
+        "t_s": 3.2,
+        "ambient_pressure_Pa": 1000.0,
+        "thrust_N": 6003.249999999998,
+        "thrust_base_N": 4999.999999999998,
+        "thrust_pressure_gain_N": 1003.25,
+        "mass_flow_kg_s": 7.259528130671503,
+        "specific_impulse_s": 84.32519642283553,
+        "motor_on": true
+      },
+      {
+        "t_s": 3.9,
+        "ambient_pressure_Pa": 101325.0,
+        "thrust_N": 400.00000000000045,
+        "thrust_base_N": 400.00000000000045,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 0.5807622504537209,
+        "specific_impulse_s": 70.23295416885485,
+        "motor_on": true
+      },
+      {
+        "t_s": 3.9,
+        "ambient_pressure_Pa": 50000.0,
+        "thrust_N": 913.2500000000005,
+        "thrust_base_N": 400.00000000000045,
+        "thrust_pressure_gain_N": 513.25,
+        "mass_flow_kg_s": 0.5807622504537209,
+        "specific_impulse_s": 160.3506134867666,
+        "motor_on": true
+      },
+      {
+        "t_s": 3.9,
+        "ambient_pressure_Pa": 1000.0,
+        "thrust_N": 1403.2500000000005,
+        "thrust_base_N": 400.00000000000045,
+        "thrust_pressure_gain_N": 1003.25,
+        "mass_flow_kg_s": 0.5807622504537209,
+        "specific_impulse_s": 246.3859823436137,
+        "motor_on": true
+      },
+      {
+        "t_s": 5.0,
+        "ambient_pressure_Pa": 101325.0,
+        "thrust_N": 0.0,
+        "thrust_base_N": 0.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 0.0,
+        "specific_impulse_s": 0.0,
+        "motor_on": false
+      },
+      {
+        "t_s": 5.0,
+        "ambient_pressure_Pa": 50000.0,
+        "thrust_N": 0.0,
+        "thrust_base_N": 0.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 0.0,
+        "specific_impulse_s": 0.0,
+        "motor_on": false
+      },
+      {
+        "t_s": 5.0,
+        "ambient_pressure_Pa": 1000.0,
+        "thrust_N": 0.0,
+        "thrust_base_N": 0.0,
+        "thrust_pressure_gain_N": 0.0,
+        "mass_flow_kg_s": 0.0,
+        "specific_impulse_s": 0.0,
+        "motor_on": false
+      }
+    ]
+  }
+}

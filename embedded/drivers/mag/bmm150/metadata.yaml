@@ -1,0 +1,20 @@
+schema_version: 1
+id: mag-bmm150
+category: mag
+chip_name: BMM150
+manufacturer: Bosch Sensortec
+mass_g: 0.02
+dimensions_mm: [1.56, 1.56, 0.6]
+interface: I2C
+nominal_rate_hz: 100
+stats:
+  field_range_ut: 1300
+  max_rate_hz: 300
+  voltage_v: 3.3
+  default_address: "0x10"
+  current_typ_a: 0.0005
+  current_peak_a: 0.02027
+  current_typ_condition: "regular preset, 10 Hz ODR"
+  current_peak_condition: "measurement phase: VDD max 20 mA plus VDDIO max 270 uA"
+  source_datasheet: "Bosch BST-BMM150-DS001-05 revision 1.4"
+notes: "Driver-backed internal magnetometer for Pixhawk 6X. Peak preserves the sum of the separately published VDD and VDDIO maxima."

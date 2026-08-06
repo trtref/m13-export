@@ -1,0 +1,47 @@
+# J-SRH Phase 4 — exact ui_orphan identity ratchet (schema v2).
+#
+# The v1 count ceiling was not sufficient: it had slack and allowed
+# same-count identity substitution. Schema v2 freezes the complete sorted
+# identity set. A closure must remove identities, tighten the baseline, and
+# append exactly one strictly-decreasing history event. Additions are blocked.
+
+schema_version: 2
+taxonomy:
+  metric:
+    - exact_identity_set_v1
+ratchet_id: ui_runtime_orphans
+source: docs/system/UI_RUNTIME_REACH.yaml::entries[status=ui_orphan]
+metric: exact_identity_set_v1
+baseline:
+  count: 9
+  sha256: eb3a81e7419d73b8ff155b56bd8b235933ef71492d7c3d6f469b875a4a68b7d8
+  identities:
+    - control-autothrottle-deadband-mach
+    - mission-constraints-fuel-reserve
+    - mission-constraints-max-temp
+    - mission-constraints-min-battery
+    - mission-constraints-no-fly-zones
+    - mission-recovery-zone
+    - mission-success-fuel-remaining
+    - mission-success-sensors-healthy
+    - mission-target-area-polygon
+history:
+  - recorded_at: 2026-07-31
+    recorded_in_session: J-LOCAL-RATCHETS-EXACT-CI
+    count: 13
+    sha256: 474c15e57983cb812de58a50c2cb7008e3550392c5c9f39df75d74efe8b299c2
+    rationale: |
+      Reviewed migration from the stale 14-count ceiling to the complete
+      live exact-identity set; additions and substitutions now block.
+  - recorded_at: 2026-08-03
+    recorded_in_session: J-REMOVE-POST-LAUNCH-STOP-AUTHORITY
+    count: 9
+    sha256: eb3a81e7419d73b8ff155b56bd8b235933ef71492d7c3d6f469b875a4a68b7d8
+    rationale: |
+      Removed the four post-launch stop controls together with their
+      backend contracts; the remaining exact orphan identity set is frozen.
+legacy_v1:
+  schema_version: 1
+  ceiling: 14
+  document_sha256: b2107f91312f9c32ce6d4d9d539a7165a7eaf7f32aa7c68d54efd91ccaab2ae2
+  retired_reason: Count-only ceiling retired during exact-identity migration.

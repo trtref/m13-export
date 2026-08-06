@@ -1,0 +1,31 @@
+algorithm: core_cpp/src/math/gravity.cpp
+scenario: wgs84_nima_tr8350_test_points
+source:
+  type: mil_spec
+  citation: |
+    National Imagery and Mapping Agency (2014). Department of Defense
+    World Geodetic System 1984: Its Definition and Relationships with
+    Local Geodetic Systems. NIMA TR8350.2, 4th Edition, Amendment 1.
+  locator: "§4.5 (Somigliana normal gravity formula); §5.1 (J2 zonal harmonic correction); Table 3.5 (canonical constants)"
+  url: https://earth-info.nga.mil/php/download.php?file=coord-wgs84
+
+scenario_description: |
+  WGS84 ellipsoidal normal gravity (Somigliana formula) at three
+  latitudes × two altitudes. The DoD-mandated reference for any
+  flight-dynamics geodesy module.
+
+tolerance:
+  g_magnitude_m_s2:
+    tol: "±5e-5 m/s²"
+    justification: "NIMA Table 3.5 publication precision (5 significant figures)"
+
+notes: |
+  Direction of gravity vector (deflection of the vertical) is not in
+  this fixture — JIHAD's gravity.cpp returns g_NED with the down
+  component being the magnitude; deflection of the vertical is in
+  the WGS84 spec but not modelled in JIHAD (negligible for tactical
+  envelope, <1 arcsecond).
+
+  Altitude correction follows the canonical J2 formulation, not the
+  EGM2008 / EGM96 spherical-harmonic expansion (which is overkill
+  for the JIHAD altitude envelope <100 km).

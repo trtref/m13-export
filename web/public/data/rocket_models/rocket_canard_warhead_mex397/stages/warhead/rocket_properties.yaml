@@ -1,0 +1,103 @@
+schema_version:
+  major: 2
+  minor: 0
+
+meta:
+  id: warhead
+  display_name: M397 Warhead
+  family: tactical_ballistic_missile
+  notes: >
+    Passive separated configuration. The active source mass block sets
+    m_fuel2 = 0.0, so the stage-2 motor carries no propellant; the archived
+    reference run confirms it (t_ign2 stays at the 1000 s never-fired
+    sentinel). The stage-2 thrust file STHR_M591_STG2.dat is read by
+    M273N.CPP:91 but its scaled impulse is Total_Imp2*(m_fuel2/100.6) = 0.
+
+geometry:
+  # DECLARED ESTIMATE. The source never defines a separated-body length:
+  # M273N.CPP:331 sets L_body = 4.029 m once for the intact vehicle and never
+  # reassigns it, and SUBSYS.CPP Xt = 1.8 m is the THRUST application station
+  # (SUBSYS.CPP:1107-1108 moment arm), not a length. The value below is
+  # 2 * cg_dry_body_m[0] = 2 * 0.8234, i.e. a uniform-body reading of the
+  # source CG station. Measured inconsistency of that model: a uniform rod of
+  # this length would give Iyy = m*L^2/12 = 23.52 kg*m^2 against the source
+  # 13.0779 kg*m^2, so the real body is 44 % more mass-concentrated about its
+  # CG than uniform. The length has NO physics consumer here - the axial
+  # Reynolds coordinate is rho*V/mu per metre (no L_ref) and L_body is read
+  # only by the pre-separation launcher station AERO.CPP:567 - so this affects
+  # geometry display only.
+  length_m: 1.6468
+  diameter_m: 0.397
+  # AERO.CPP:499 executes `Aref = D_body = 0.123785819;` after separation.
+  # The single statement assigns BOTH symbols, so the separated configuration
+  # runs with reference AREA 0.123785819 m^2 and reference LENGTH
+  # 0.123785819 m. That is the executed legacy behaviour and is cloned here
+  # verbatim; it is not a units correction.
+  ref_area_m2: 0.123785819
+  fin_config_type: X
+  fin_location_kind: tail
+  fin_set_id: warhead_control_fins
+
+mass:
+  # SUBSYS.CPP active mass block: m_f_stg2 = 104.0706, m_fuel2 = 0.0, so
+  # m_e_stg2 = m_f_stg2. Inertia and CG are constant across the stage.
+  mass_dry_kg: 104.0706
+  mass_propellant_kg: 0.0
+  cg_dry_body_m: [0.8234, 0.0, 0.0]
+  cg_full_body_m: [0.8234, 0.0, 0.0]
+  inertia_dry: {Ixx: 1.4823, Iyy: 13.0779, Izz: 13.0779}
+  inertia_full: {Ixx: 1.4823, Iyy: 13.0779, Izz: 13.0779}
+
+stages:
+  - stage_id: main
+    propellant: coast
+    mass:
+      mass_dry_kg: 104.0706
+      mass_propellant_kg: 0.0
+    role: coast
+    separation_mode: cold
+    notes: Passive stage; zero propellant and intentionally no thrust-curve file.
+
+aero:
+  # See geometry.ref_area_m2: AERO.CPP:499 resets D_body to 0.123785819 for
+  # the separated configuration while the physical body stays 0.397 m.
+  reference_diameter_m: 0.123785819
+  ca_reynolds_coordinate: rho_velocity_over_mu_per_m
+  damping_units: per_degree
+  damping_rate_reference: inertial
+  # The separated branch applies the coefficient moment directly with no
+  # fixed-station-to-live-CG longitudinal transfer.
+  moment_reference_semantics: coefficient_about_live_cg
+  # AERO.CPP:487-488 clamps the separated configuration to Mach [0.3, 8.0].
+  low_mach_policy: hold_lowest_slice
+  static_alpha_policy: linear_extrapolate_boundary_intervals
+  sideslip_angle_policy: axial_yaw_plane
+  force_application_policy: direct_body_coefficients
+  aero_coeffs_csv: aero_coeffs.csv
+  ca_3d_motor_on_csv: ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: damping_coeffs.csv
+  fin_deflection_csv: fin_deflection_coeffs.csv
+  fin_deflection_drag_csv: fin_deflection_drag.csv
+  # AERO.CPP::interpol3rw clamps Mach to [0.3, 8.0] for this roll channel, so
+  # unlike other vehicles in this family every authored Mach row is reachable
+  # and none are dropped.
+  roll_aero_csv: roll_aero_coeffs.csv
+
+provenance:
+  source: /home/yoga/FULL/m13/simulator_2 - mex 397_v3.1/{SUBSYS.CPP,M273N.CPP,AERO.CPP,RAJEH_AERO_S2.dat,nv_won600.dat,RAJEH_CA_OFF_S2.dat,RAJEH_CO_ROLL_S2.dat}
+  aero_data_provided: true
+  thrust_curve_provided: false
+  last_modified_iso: '2026-08-05'
+  notes: >
+    Direct conversion of the archived stage-2 decks by
+    tools/legacy_m397_harness/build_m397_catalog_data.sh. The motor-on axial
+    grid comes from nv_won600.dat, which DECLARES 7 Reynolds stations while
+    the legacy reader sizes CxArrayoncw[7][10][5] (M273NH.H:49) and
+    interpol3cw indexes it with md = 7 (AERO.CPP:78-113). The archived binary
+    therefore aliases stations 6 and 7 back over the table. The catalog
+    carries the DECLARED 7-station data; the archived aliasing is registered
+    as a declared divergence rather than reproduced. That path is only
+    reachable while the stage-2 motor burns, which never happens for this
+    vehicle (m_fuel2 = 0). CH-DEF reaches the hinge-moment channel; CB-DEF,
+    CH-A and CB-A have no modern catalog consumer.

@@ -1,0 +1,172 @@
+# SR_MULTISTAGE_REGISTRY.yaml — Phase H acceptance gate.
+#
+# Canonical registry of all Safety Requirements (SRs) introduced by the
+# J-R7.11 multi-stage completion plan (Phases A→H). Each entry names the
+# SR id, DAL, the phase that introduced it, a one-line summary, and the
+# files that carry the `@req` tag.
+#
+# @req SR-DSN-MULTISTAGE-ACCEPTANCE-001
+
+entries:
+
+  # ── Phase A (J-R7.11.0) ──────────────────────────────────────────
+  - id: SR-DSN-MULTISTAGE-WIRE-001
+    dal: B
+    phase: A (J-R7.11.0)
+    summary: Per-stage mass/propulsion wire from catalog stages/<id>/ → C++ MassPropertiesModel + PropulsionModel.
+    files:
+      - py_glue/m13_py/server/presets.py
+
+  - id: SR-DSN-MULTISTAGE-WIRE-002
+    dal: B
+    phase: A (J-R7.11.0)
+    summary: Wizard-authored per-stage overrides (stages_override on RunRequest) reach _apply_stage_overrides → C++ runtime.
+    files:
+      - py_glue/m13_py/server/presets.py
+      - py_glue/m13_py/server/schemas.py
+
+  # ── Phase B (J-R7.11.1) ──────────────────────────────────────────
+  - id: SR-DSN-MULTISTAGE-ROLE-001
+    dal: C
+    phase: B (J-R7.11.1)
+    summary: Per-stage `role` enum (8 values) captured in StageSpec, round-tripped via /api/vehicles, forwarded to C++ runtime.
+
+  - id: SR-DSN-MULTISTAGE-SEPARATION-001
+    dal: C
+    phase: B (J-R7.11.1)
+    summary: Per-stage `separation_mode` enum (5 values) captured + wired.
+
+  - id: SR-DSN-MULTISTAGE-COAST-001
+    dal: C
+    phase: B (J-R7.11.1)
+    summary: StageKind += 'coast' (zero-thrust passthrough stage for multi-pulse SRM gaps and HGV midcourse).
+
+  # ── Phase C (J-R7.11.2) ──────────────────────────────────────────
+  - id: SR-DSN-MULTISTAGE-LITE-INLINE-001
+    dal: C
+    phase: C (J-R7.11.2)
+    summary: Inline-multi-stage _lite rockets discovered via inline_stages_metadata; 7 rockets promoted to is_multi_stage=True.
+    files:
+      - py_glue/m13_py/server/rockets.py
+      - py_glue/m13_py/server/presets.py
+
+  - id: SR-DSN-MULTISTAGE-TELEMETRY-001
+    dal: C
+    phase: C (J-R7.11.2)
+    summary: SimSnapshot += 6 per-stage telemetry fields (current_stage, num_stages, stage_propellant_remaining, stage_burn_time_remaining, stage_separation_event, total_separated_mass).
+    files:
+      - core_cpp/include/jihad/sim/simulator.hpp
+      - core_cpp/src/sim/simulator.cpp
+      - py_glue/bindings/jihad_py_module.cpp
+
+  # ── Phase D (J-R7.11.3) ──────────────────────────────────────────
+  - id: SR-DSN-MULTISTAGE-3D-001
+    dal: D
+    phase: D (J-R7.11.3)
+    summary: Multi-stage rockets render as N stacked cylinders + N-1 interstage rings with per-stage + separation hotspots via stage_geometries[].
+    files:
+      - web/src/types/rocket.ts
+      - web/src/composers/buildRocket.ts
+      - web/src/composables/useRocketHotspots.ts
+
+  # ── Phase E (J-R7.11.4) ──────────────────────────────────────────
+  - id: SR-DSN-MULTISTAGE-MASS-001
+    dal: C
+    phase: E (J-R7.11.4)
+    summary: Per-stage mass authoring (wet/dry anchors) on Page 1.6 reaches simulator via StageOverrideRequest.mass_properties, replaces slender-cylinder heuristic.
+    files:
+      - web/src/types/vehicle.ts
+      - py_glue/m13_py/server/schemas.py
+      - py_glue/m13_py/server/presets.py
+
+  - id: SR-DSN-MULTISTAGE-AERO-001
+    dal: B
+    phase: E (J-R7.11.4) → F.13a (J-R7.11.13a)
+    summary: Per-stage aero preset captured in draft (Phase E) + C++ Simulator swaps active AerodynamicsModel on separation event (Phase F.13a).
+    files:
+      - core_cpp/include/jihad/sim/simulator.hpp
+      - core_cpp/src/sim/simulator.cpp
+      - py_glue/m13_py/server/presets.py
+
+  - id: SR-DSN-MULTISTAGE-THERMAL-001
+    dal: C
+    phase: E (J-R7.11.4) → F.13b (J-R7.11.13b)
+    summary: Per-stage thermal envelope captured in draft (Phase E) + C++ Simulator swaps active AblationModel on separation event (Phase F.13b).
+    files:
+      - core_cpp/include/jihad/sim/simulator.hpp
+      - core_cpp/src/sim/simulator.cpp
+      - py_glue/m13_py/server/presets.py
+
+  # ── Phase F (J-R7.11.5-14) ──────────────────────────────────────
+  - id: SR-DSN-MULTISTAGE-HOTSTAGING-001
+    dal: B
+    phase: F (J-R7.11.5 cold-coast + J-R7.11.7 sum-of-curves)
+    summary: Per-stage ignition_delay_s reaches FlightPhaseManager + propulsion seam. Positive = cold-coast gap. Negative = Python-side sum-of-curves merge (hot staging thrust overlap).
+    files:
+      - py_glue/m13_py/server/presets.py
+
+  - id: SR-DSN-MULTISTAGE-FAIRING-001
+    dal: B
+    phase: F.8 (J-R7.11.8)
+    summary: Fairing separation event drops mass_dry only, keeps current_stage_idx_, one-shot guard prevents re-firing.
+    files:
+      - core_cpp/include/jihad/dynamics/mass_properties.hpp
+      - core_cpp/src/dynamics/mass_properties.cpp
+
+  - id: SR-DSN-MULTISTAGE-DROPTANK-001
+    dal: C
+    phase: F.11 (J-R7.11.11)
+    summary: DropTank shares Fairing semantics with distinct enum value for operator intent.
+    files:
+      - core_cpp/include/jihad/dynamics/mass_properties.hpp
+
+  - id: SR-DSN-MULTISTAGE-DUAL-THRUST-001
+    dal: C
+    phase: F.12 (J-R7.11.12)
+    summary: Dual-thrust SRM authoring end-to-end (wizard → wire → impulse-weighted preview math).
+    files:
+      - py_glue/m13_py/server/propulsion_preview.py
+      - web/src/api/propulsionPreview.ts
+
+  - id: SR-GNC-DISCRETE-UI-001
+    dal: C
+    phase: J-GNC-DISCRETE-COMMANDS-V2
+    summary: Stage 3 GNC exposes one editable logical command boundary per sequential Vehicle stage boundary; Vehicle supplies topology only, while separation conditions, deterministic command delays, and following-stage ignition offset remain GNC authority.
+    files:
+      - web/src/components/gnc/GncDiscreteCommandsCard.vue
+      - web/src/composers/gncDiscreteCommands.ts
+      - py_glue/m13_py/server/gnc_config.py
+
+  - id: SR-DSN-MULTISTAGE-STRAPON-001
+    dal: B
+    phase: F.10 (J-R7.11.10)
+    summary: Strap-on parallel booster thrust via sum-of-curves at t=0.
+    files:
+      - py_glue/m13_py/server/presets.py
+
+  - id: SR-DSN-MULTISTAGE-MIRV-001
+    dal: B
+    phase: F.9 Session 1 (J-R7.11.9-S1)
+    summary: PayloadTrajectory + Simulator integration + ballistic propagation + impact detection. Sessions 2-3 pending for telemetry stream + wizard UI.
+    files:
+      - core_cpp/include/jihad/sim/payload_trajectory.hpp
+      - core_cpp/src/sim/payload_trajectory.cpp
+      - core_cpp/src/sim/simulator.cpp
+
+  # ── Phase G ──────────────────────────────────────────────────────
+  - id: SR-DSN-MULTISTAGE-CATALOG-G-001
+    dal: D
+    phase: G
+    summary: 7 _lite rockets migrated from inline-stages YAML to canonical stages/<id>/ folder layout.
+    files:
+      # One-shot migration tool retired post-completion. The deliverable is the
+      # migrated catalog itself: every _lite rocket now carries stages/<id>/ folders.
+      - web/public/data/rocket_models/iskander_lite/stages/
+
+  # ── Phase H (acceptance gate) ────────────────────────────────────
+  - id: SR-DSN-MULTISTAGE-ACCEPTANCE-001
+    dal: C
+    phase: H
+    summary: J-R7.11 master plan acceptance gate — SR registry + MOCK_DEBT audit + maturity matrix final + test sweep.
+    files:
+      - docs/system/SR_MULTISTAGE_REGISTRY.yaml

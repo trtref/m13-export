@@ -1,0 +1,222 @@
+# JIHAD — Hardware Catalog: Protocol Schema v1
+# ─────────────────────────────────────────────────────────────────────
+# JSON Schema (YAML-serialized) for `data/hw_catalog/protocols.yaml` entries.
+# Validated by `tools/hw_catalog_validate.py` and enforced in CI per
+# SR-HW-CAT-001.
+#
+# Scope: catalog-level summary for the Hardware Configurator UI's
+# ProtocolStackEditor component. Protocols here represent the on-the-wire
+# byte-level specs JIHAD supports per HARDWARE_MASTER_PLAN.md §5.3.
+# The authoritative wire spec lives in PROTOCOLS.md (per User Rule P3).
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §5.3     10-protocol matrix (v1.2 scope)
+#   docs/system/SRS.yaml             SR-PROT-001
+#   PROTOCOLS.md                     authoritative byte-level spec
+#
+# No post-launch termination protocol or command is part of this schema.
+# ─────────────────────────────────────────────────────────────────────
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://jihad.invalid/schemas/hw_catalog/protocol/v1.0.1"
+title: JIHAD Hardware Catalog — Protocol Entry
+type: object
+additionalProperties: false
+
+required:
+  - schema_version
+  - catalog_id
+  - kind
+  - transport
+  - dal_target
+  - status
+  - protocols_md_section
+  - driver_tokens
+
+properties:
+
+  schema_version:
+    type: string
+    pattern: "^1\\.[0-9]+\\.[0-9]+$"
+
+  catalog_id:
+    type: string
+    pattern: "^[a-z0-9][a-z0-9/_-]{1,63}$"
+    description: "Stable ID, e.g. `mavlink-v2`, `cyphal-v1`, `ubx-m9`, `kca-binary`."
+
+  display_name:
+    type: string
+    minLength: 2
+
+  kind:
+    type: string
+    enum:
+      - telemetry            # MAVLink, custom serial telemetry
+      - mission              # mission file upload, parameter set
+      - rc_input             # SBUS, CRSF, S.BUS2
+      - actuator_output      # PWM/DShot actuator command stream
+      - can_bus              # Cyphal v1, DroneCAN v0 (deferred)
+      - sensor_native        # UBX, IST8310 native, etc.
+      - rtcm                 # RTCM correction stream
+      - power_monitor        # INA226/INA228 native
+      - safety               # autonomous FDIR alerts (downlink-only post v1.15)
+      - bootloader           # signed firmware upload
+
+  transport:
+    type: array
+    minItems: 1
+    description: "Physical transports this protocol can run over."
+    items:
+      type: string
+      enum: [uart, spi, i2c, can, fdcan, ethernet, usb, rf_serial, pwm, dshot]
+
+  driver_tokens:
+    type: array
+    uniqueItems: true
+    description: "Exact BSP driver tokens allowed to consume this application protocol. Empty means no Stage-6 runtime driver exists."
+    items:
+      type: string
+      pattern: "^[A-Za-z0-9_]+$"
+
+  driver_component_ids:
+    type: object
+    minProperties: 1
+    description: >-
+      Optional registration for a board-neutral driver that exists before any
+      BSP selects it. Keys must exactly match driver_tokens; values identify
+      concrete driver metadata components. Endpoint/profile reach remains
+      empty until a board opts in.
+    propertyNames:
+      pattern: "^[A-Za-z0-9_]+$"
+    additionalProperties:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        type: string
+        pattern: "^[a-z0-9][a-z0-9/_-]{1,63}$"
+
+  dal_target:
+    type: string
+    enum: [A, B, C, D]
+    description: "Max DAL claimable for this protocol in JIHAD code path."
+
+  dal_inherited_from:
+    type: string
+    description: "If dal_target=A, source (e.g. vendor certification authority chain)."
+
+  status:
+    type: string
+    enum: [draft, software-closed, validated, production, flight-certified, retired, deferred]
+
+  # ── Authoritative wire-spec reference (User Rule P3) ───────────────
+  protocols_md_section:
+    type: string
+    description: "Section reference in PROTOCOLS.md, e.g. `§3 MAVLink v2`, `§5 Cyphal v1`."
+
+  # ── Implementation pointer ─────────────────────────────────────────
+  implementation:
+    type: object
+    additionalProperties: false
+    properties:
+      cpp_path:
+        type: string
+        description: "Path to C++ driver implementing this protocol."
+      provenance_ref:
+        type: string
+        description: "PROVENANCE.md entry (per PX4_LEVERAGE.md if vendored)."
+      px4_ref:
+        type: string
+        description: "Original PX4 source path if this protocol is a vendored fork."
+
+  # ── Wire-format summary (for UI tooltip — not authoritative) ───────
+  wire_summary:
+    type: object
+    additionalProperties: false
+    properties:
+      framing:
+        type: string
+        enum:
+          - stx-len-payload-crc
+          - cobs
+          - slip
+          - fixed-length
+          - custom
+          - dronecan-v0-multiframe-tail-byte
+          - 0x81-0x7e-160-byte-payload-crc16
+          - 5-byte-request-7-byte-response
+          - CANopen SDO and PDO
+          - fixed framed serial
+          - transparent byte stream
+      crc:
+        type: string
+        enum:
+          - none
+          - xor7
+          - xor7-response-bit6
+          - crc8
+          - crc16-ccitt
+          - crc16-ccitt-signature-seeded
+          - crc16-ccitt-xmodem
+          - crc16-ibm
+          - crc32
+          - CAN data-link CRC
+          - protocol CRC
+          - upper-layer framing
+      encoding:
+        type: string
+        minLength: 1
+      authentication:
+        type: string
+        enum: [none, hmac-sha256, hmac-sha384, hmac-sha512, ed25519, mavlink-v2-signing, upper-layer policy]
+      encryption:
+        type: string
+        enum: [none, aes-128-gcm, aes-256-gcm]
+
+  # ── Performance ────────────────────────────────────────────────────
+  performance:
+    type: object
+    additionalProperties: false
+    properties:
+      max_rate_hz:
+        type: integer
+        minimum: 1
+      max_payload_bytes:
+        type: integer
+        minimum: 1
+      latency_typ_ms:
+        type: number
+        minimum: 0
+
+  # ── Bus requirements ───────────────────────────────────────────────
+  bus_requirements:
+    type: object
+    additionalProperties: false
+    properties:
+      min_baud:
+        type: integer
+        minimum: 1
+        description: "Minimum baud (UART) or bitrate (CAN) required."
+      max_baud:
+        type: integer
+        minimum: 1
+      half_duplex:
+        type: boolean
+      requires_dedicated_bus:
+        type: boolean
+        description: "If true, sensor sharing this bus is rejected by validator."
+
+  # ── Conformance test ───────────────────────────────────────────────
+  conformance:
+    type: object
+    additionalProperties: false
+    properties:
+      test_file:
+        type: string
+        description: "GTest or pytest verifying byte-level conformance to PROTOCOLS.md."
+      golden_capture:
+        type: string
+        description: "Path to recorded byte stream (golden) used by parity tests."
+
+  notes:
+    type: string

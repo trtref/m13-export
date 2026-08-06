@@ -1,0 +1,3170 @@
+{
+  "boards": {
+    "badr3-h753": {
+      "board_id": "badr3-h753",
+      "display_name": "Badr3 H753 (custom single-MCU H7, no IO coprocessor)",
+      "hardware_probe_provider": null,
+      "slots": {
+        "baro": {
+          "address_or_node": "0x76",
+          "bandwidth_hz": 50.0,
+          "binding_domain": "unspecified",
+          "bus_name": "I2C2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_baro_bmp388"
+          ],
+          "component_category": "baro",
+          "component_ids": [
+            "baro-bmp388"
+          ],
+          "data_ready_mode": "unknown",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_baro_bmp388": [
+              "baro-bmp388"
+            ]
+          },
+          "driver_token": "drivers_baro_bmp388",
+          "pin_alias": "0x76",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "baro",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 46
+        },
+        "can_bus": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "FDCAN1/FDCAN2",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_fdcan_pending"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-xqpower-can"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_fdcan_pending": [
+              "fin-actuator-xqpower-can"
+            ]
+          },
+          "driver_token": "drivers_fdcan_pending",
+          "pin_alias": "custom actuator-latch protocol",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "can_bus",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 70
+        },
+        "config_fram": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SPI5",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_storage_fm25v05"
+          ],
+          "component_category": "storage",
+          "component_ids": [
+            "storage-fm25v05"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_storage_fm25v05": [
+              "storage-fm25v05"
+            ]
+          },
+          "driver_token": "drivers_storage_fm25v05",
+          "pin_alias": "CS=PG7",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "config_fram",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 86
+        },
+        "ethernet": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "RMII/LAN8742",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_eth_lan8742_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [
+            "radio-lan8742"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_eth_lan8742_pending": [
+              "radio-lan8742"
+            ]
+          },
+          "driver_token": "drivers_eth_lan8742_pending",
+          "pin_alias": "fixed carrier RMII",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "ETHERNET",
+          "required_peer_slots": [],
+          "slot": "ethernet",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 71
+        },
+        "fc": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "STM32H753IIKx",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "board.yaml"
+          ],
+          "component_category": "fc",
+          "component_ids": [
+            "badr3-h753"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "board.yaml": []
+          },
+          "driver_token": "board.yaml",
+          "pin_alias": "board manifest authority",
+          "protocol": "MCU",
+          "required_peer_slots": [],
+          "slot": "fc",
+          "source": "embedded/boards/badr3-h753/board.yaml",
+          "source_line": 1
+        },
+        "gpio": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "GPIO peripheral",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_gpio_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_gpio_pending": []
+          },
+          "driver_token": "drivers_stm32_gpio_pending",
+          "pin_alias": "board HAL primitive",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "GPIO",
+          "required_peer_slots": [],
+          "slot": "gpio",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 81
+        },
+        "gps": {
+          "address_or_node": null,
+          "bandwidth_hz": 10.0,
+          "binding_domain": "unspecified",
+          "bus_name": "USART/UART native bus",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_gps_ublox_pending"
+          ],
+          "component_category": "gps",
+          "component_ids": [
+            "gps-ubx"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_gps_ublox_pending": [
+              "gps-ubx"
+            ]
+          },
+          "driver_token": "drivers_gps_ublox_pending",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "gps",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 48
+        },
+        "i2c": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "I2C2",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_i2c_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_i2c_pending": []
+          },
+          "driver_token": "drivers_stm32_i2c_pending",
+          "pin_alias": "sensor address",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "i2c",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 80
+        },
+        "imu_primary": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SPI1/SPI2/SPI3/SPI4",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_pending"
+          ],
+          "component_category": "imu",
+          "component_ids": [],
+          "data_ready_mode": "unknown",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_imu_pending": []
+          },
+          "driver_token": "drivers_imu_pending",
+          "pin_alias": "SP1_CS1, SP2_CS1, SP3_CS1, SP3_CS2, SP4_CS1",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_primary",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 45
+        },
+        "power_monitor": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "I2C1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_power_ina228"
+          ],
+          "component_category": "power-monitor",
+          "component_ids": [
+            "power-monitor-ina228"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_power_ina228": [
+              "power-monitor-ina228"
+            ]
+          },
+          "driver_token": "drivers_power_ina228",
+          "pin_alias": "external digital power connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "power_monitor",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 66
+        },
+        "pyro": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "pyro shield harness",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_pyro_can_relay_sa"
+          ],
+          "component_category": "pyro",
+          "component_ids": [
+            "pyro-can-relay-sa"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_pyro_can_relay_sa": [
+              "pyro-can-relay-sa"
+            ]
+          },
+          "driver_token": "drivers_pyro_can_relay_sa",
+          "pin_alias": "external safe-and-arm shield",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "GPIO",
+          "required_peer_slots": [],
+          "slot": "pyro",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 63
+        },
+        "seeker": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "custom seeker UART",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_seeker_serial_pending"
+          ],
+          "component_category": "seeker",
+          "component_ids": [
+            "seeker-gimbal-ir-serial"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_seeker_serial_pending": [
+              "seeker-gimbal-ir-serial"
+            ]
+          },
+          "driver_token": "drivers_seeker_serial_pending",
+          "pin_alias": "framed seeker serial",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SERIAL",
+          "required_peer_slots": [],
+          "slot": "seeker",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 50
+        },
+        "serial": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "USART/UART native bus",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_uart_raw_pending"
+          ],
+          "component_category": "radio",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_uart_raw_pending": []
+          },
+          "driver_token": "drivers_uart_raw_pending",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "serial",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 72
+        },
+        "servo": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "custom servo UART",
+          "capacity": 4,
+          "compatible_driver_tokens": [
+            "drivers_servo_pending"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-pwm-dshot"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_servo_pending": [
+              "fin-actuator-pwm-dshot"
+            ]
+          },
+          "driver_token": "drivers_servo_pending",
+          "pin_alias": "4 framed feedback channels",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SERIAL",
+          "required_peer_slots": [],
+          "slot": "servo",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 53
+        },
+        "spi": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SPI1",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_spi_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_spi_pending": []
+          },
+          "driver_token": "drivers_stm32_spi_pending",
+          "pin_alias": "chip-select from pin_map.hpp",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "spi",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 79
+        },
+        "telemetry": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "USART/UART native bus",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_uart_telemetry_pending"
+          ],
+          "component_category": "radio",
+          "component_ids": [
+            "radio-rfd900x"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_uart_telemetry_pending": [
+              "radio-rfd900x"
+            ]
+          },
+          "driver_token": "drivers_uart_telemetry_pending",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "telemetry",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 69
+        },
+        "timer": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "TIMER peripheral",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_systick_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_systick_pending": []
+          },
+          "driver_token": "drivers_stm32_systick_pending",
+          "pin_alias": "board HAL primitive",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "TIMER",
+          "required_peer_slots": [],
+          "slot": "timer",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 82
+        },
+        "watchdog": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "independent watchdog",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_watchdog_iwdg"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_watchdog_iwdg": []
+          },
+          "driver_token": "drivers_watchdog_iwdg",
+          "pin_alias": "200 ms timeout",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "IWDG",
+          "required_peer_slots": [],
+          "slot": "watchdog",
+          "source": "embedded/boards/badr3-h753/default.bsp",
+          "source_line": 83
+        }
+      },
+      "source_board_yaml": "embedded/boards/badr3-h753/board.yaml",
+      "source_bsp": "embedded/boards/badr3-h753/default.bsp",
+      "source_pin_map": "embedded/boards/badr3-h753/pin_map.hpp"
+    },
+    "micoair-h743": {
+      "board_id": "micoair-h743",
+      "display_name": "MicoAir H743 (single-MCU H7, no IO coprocessor)",
+      "hardware_probe_provider": null,
+      "slots": {
+        "adc": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "ADC peripheral",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_adc_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_adc_pending": []
+          },
+          "driver_token": "drivers_stm32_adc_pending",
+          "pin_alias": "board HAL primitive",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "ADC",
+          "required_peer_slots": [],
+          "slot": "adc",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 54
+        },
+        "baro": {
+          "address_or_node": "0x76",
+          "bandwidth_hz": 50.0,
+          "binding_domain": "onboard",
+          "bus_name": "I2C2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_baro_dps310"
+          ],
+          "component_category": "baro",
+          "component_ids": [
+            "baro-dps310"
+          ],
+          "data_ready_mode": "polled",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_baro_dps310": [
+              "baro-dps310"
+            ]
+          },
+          "driver_token": "drivers_baro_dps310",
+          "pin_alias": "0x76",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "baro",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 29
+        },
+        "battery_bms": {
+          "address_or_node": "0x0b",
+          "bandwidth_hz": 1.0,
+          "binding_domain": "installation",
+          "bus_name": "battery SMBus",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_power_bq40z80"
+          ],
+          "component_category": "bms",
+          "component_ids": [
+            "bms-bq40z80"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_power_bq40z80": [
+              "bms-bq40z80"
+            ]
+          },
+          "driver_token": "drivers_power_bq40z80",
+          "pin_alias": "external smart pack",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SMBUS",
+          "required_peer_slots": [],
+          "slot": "battery_bms",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 44
+        },
+        "can_bus": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "FDCAN1",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_fdcan"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-xqpower-can"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_fdcan": [
+              "fin-actuator-xqpower-can"
+            ]
+          },
+          "driver_token": "drivers_fdcan",
+          "pin_alias": "500 kbps shared controller",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "can_bus",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 48
+        },
+        "fc": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "STM32H743VIT6",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "board.yaml"
+          ],
+          "component_category": "fc",
+          "component_ids": [
+            "micoair-h743"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "board.yaml": []
+          },
+          "driver_token": "board.yaml",
+          "pin_alias": "board manifest authority",
+          "protocol": "MCU",
+          "required_peer_slots": [],
+          "slot": "fc",
+          "source": "embedded/boards/micoair-h743/board.yaml",
+          "source_line": 1
+        },
+        "flight_log_sd": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SDMMC2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_storage_sdmmc_pending"
+          ],
+          "component_category": "storage",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_storage_sdmmc_pending": []
+          },
+          "driver_token": "drivers_storage_sdmmc_pending",
+          "pin_alias": "4-bit flight log storage",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SDMMC",
+          "required_peer_slots": [],
+          "slot": "flight_log_sd",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 60
+        },
+        "gpio": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "GPIO peripheral",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_gpio"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_gpio": []
+          },
+          "driver_token": "drivers_stm32_gpio",
+          "pin_alias": "board HAL primitive",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "GPIO",
+          "required_peer_slots": [],
+          "slot": "gpio",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 53
+        },
+        "gps": {
+          "address_or_node": null,
+          "bandwidth_hz": 10.0,
+          "binding_domain": "installation",
+          "bus_name": "USART3",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_gps_ublox",
+            "drivers_gps_navdata160"
+          ],
+          "component_category": "gps",
+          "component_ids": [
+            "gps-navdata160",
+            "gps-ubx"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_gps_navdata160": [
+              "gps-navdata160"
+            ],
+            "drivers_gps_ublox": [
+              "gps-ubx"
+            ]
+          },
+          "driver_token": "drivers_gps_ublox",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "gps",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 28
+        },
+        "imu_primary": {
+          "address_or_node": null,
+          "bandwidth_hz": 1000.0,
+          "binding_domain": "onboard",
+          "bus_name": "SPI2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_bmi270"
+          ],
+          "component_category": "imu",
+          "component_ids": [
+            "imu-bmi270"
+          ],
+          "data_ready_mode": "polled",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_imu_bmi270": [
+              "imu-bmi270"
+            ]
+          },
+          "driver_token": "drivers_imu_bmi270",
+          "pin_alias": "CS=PA15",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_primary",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 25
+        },
+        "imu_redundant_0": {
+          "address_or_node": null,
+          "bandwidth_hz": 1000.0,
+          "binding_domain": "onboard",
+          "bus_name": "SPI2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_bmi088"
+          ],
+          "component_category": "imu",
+          "component_ids": [
+            "imu-bmi088"
+          ],
+          "data_ready_mode": "polled",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_imu_bmi088": [
+              "imu-bmi088"
+            ]
+          },
+          "driver_token": "drivers_imu_bmi088",
+          "pin_alias": "SPI2_BMI088_ACCEL_CS, SPI2_BMI088_GYRO_CS",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_redundant_0",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 26
+        },
+        "mag": {
+          "address_or_node": "0x0e",
+          "bandwidth_hz": 100.0,
+          "binding_domain": "onboard",
+          "bus_name": "I2C2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_mag_ist8310"
+          ],
+          "component_category": "mag",
+          "component_ids": [
+            "mag-ist8310"
+          ],
+          "data_ready_mode": "polled",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_mag_ist8310": [
+              "mag-ist8310"
+            ]
+          },
+          "driver_token": "drivers_mag_ist8310",
+          "pin_alias": "0x0E",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "mag",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 30
+        },
+        "pitot": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "installation",
+          "bus_name": "I2C",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_pitot_ms4525do_pending"
+          ],
+          "component_category": "pitot",
+          "component_ids": [
+            "pitot-ms4525do"
+          ],
+          "data_ready_mode": "unknown",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_pitot_ms4525do_pending": [
+              "pitot-ms4525do"
+            ]
+          },
+          "driver_token": "drivers_pitot_ms4525do_pending",
+          "pin_alias": "I2C device",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "pitot",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 31
+        },
+        "power_monitor": {
+          "address_or_node": null,
+          "bandwidth_hz": 10.0,
+          "binding_domain": "installation",
+          "bus_name": "I2C1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_power_ina226",
+            "drivers_power_ina228"
+          ],
+          "component_category": "power-monitor",
+          "component_ids": [
+            "power-monitor-ina226",
+            "power-monitor-ina228"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_power_ina226": [
+              "power-monitor-ina226"
+            ],
+            "drivers_power_ina228": [
+              "power-monitor-ina228"
+            ]
+          },
+          "driver_token": "drivers_power_ina226",
+          "pin_alias": "external digital power connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "power_monitor",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 43
+        },
+        "pyro": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "installation",
+          "bus_name": "pyro shield harness",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_pyro_shield_pending"
+          ],
+          "component_category": "pyro",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_pyro_shield_pending": []
+          },
+          "driver_token": "drivers_pyro_shield_pending",
+          "pin_alias": "external safe-and-arm shield",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "GPIO",
+          "required_peer_slots": [],
+          "slot": "pyro",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 39
+        },
+        "serial": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "TELEM/GPS UART",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_uart_raw_pending"
+          ],
+          "component_category": "radio",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_uart_raw_pending": []
+          },
+          "driver_token": "drivers_uart_raw_pending",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "serial",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 49
+        },
+        "servo": {
+          "address_or_node": null,
+          "bandwidth_hz": 400.0,
+          "binding_domain": "installation",
+          "bus_name": "FMU main/aux",
+          "capacity": 10,
+          "compatible_driver_tokens": [
+            "drivers_servo_pwm_dshot"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-pwm-dshot"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_servo_pwm_dshot": [
+              "fin-actuator-pwm-dshot"
+            ]
+          },
+          "driver_token": "drivers_servo_pwm_dshot",
+          "pin_alias": "10 outputs",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "PWM",
+          "required_peer_slots": [],
+          "slot": "servo",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 34
+        },
+        "servo_can": {
+          "address_or_node": null,
+          "bandwidth_hz": 100.0,
+          "binding_domain": "installation",
+          "bus_name": "FDCAN1",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_servo_xqpower_can"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-xqpower-can"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_servo_xqpower_can": [
+              "fin-actuator-xqpower-can"
+            ]
+          },
+          "driver_token": "drivers_servo_xqpower_can",
+          "pin_alias": "500 kbps external CAN connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "servo_can",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 35
+        },
+        "spi": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SPI2",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_spi"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_spi": []
+          },
+          "driver_token": "drivers_stm32_spi",
+          "pin_alias": "chip-select from pin_map.hpp",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "spi",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 52
+        },
+        "telemetry": {
+          "address_or_node": null,
+          "bandwidth_hz": 115200.0,
+          "binding_domain": "installation",
+          "bus_name": "USART1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_uart_telemetry"
+          ],
+          "component_category": "radio",
+          "component_ids": [
+            "radio-rfd900x"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_uart_telemetry": [
+              "radio-rfd900x"
+            ]
+          },
+          "driver_token": "drivers_uart_telemetry",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "telemetry",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 47
+        },
+        "timer": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "TIMER peripheral",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_systick_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_systick_pending": []
+          },
+          "driver_token": "drivers_stm32_systick_pending",
+          "pin_alias": "board HAL primitive",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "TIMER",
+          "required_peer_slots": [],
+          "slot": "timer",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 55
+        },
+        "watchdog": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "independent watchdog",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_watchdog_iwdg"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_watchdog_iwdg": []
+          },
+          "driver_token": "drivers_watchdog_iwdg",
+          "pin_alias": "200 ms timeout",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "IWDG",
+          "required_peer_slots": [],
+          "slot": "watchdog",
+          "source": "embedded/boards/micoair-h743/default.bsp",
+          "source_line": 56
+        }
+      },
+      "source_board_yaml": "embedded/boards/micoair-h743/board.yaml",
+      "source_bsp": "embedded/boards/micoair-h743/default.bsp",
+      "source_pin_map": "embedded/boards/micoair-h743/pin_map.hpp"
+    },
+    "mpilot-h753": {
+      "board_id": "mpilot-h753",
+      "display_name": "mPilot H753 (FMUv6X RC06 carrier)",
+      "hardware_probe_provider": {
+        "capabilities": [
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 20,
+            "freshness_ms": 250,
+            "handler_id": "mpilot.processor_health",
+            "observability": "identity_and_sample",
+            "probe_key": "board/mpilot-h753/core/processor",
+            "requirement": "board_infrastructure",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "processor_health_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "board_core"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 20,
+            "endpoint_slot": "imu_primary",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.imu_primary",
+            "observability": "identity_and_sample",
+            "probe_key": "board/mpilot-h753/imu_primary",
+            "requirement": "required_onboard",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "imu_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 20,
+            "endpoint_slot": "imu_redundant_0",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.imu_redundant_0",
+            "observability": "identity_and_sample",
+            "probe_key": "board/mpilot-h753/imu_redundant_0",
+            "requirement": "required_onboard",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "imu_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 20,
+            "endpoint_slot": "imu_redundant_1",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.imu_redundant_1",
+            "observability": "identity_and_sample",
+            "probe_key": "board/mpilot-h753/imu_redundant_1",
+            "requirement": "required_onboard",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "imu_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 20,
+            "endpoint_slot": "mag",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.mag",
+            "observability": "identity_and_sample",
+            "probe_key": "board/mpilot-h753/mag",
+            "requirement": "required_onboard",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "mag_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 20,
+            "endpoint_slot": "baro",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.baro",
+            "observability": "identity_and_sample",
+            "probe_key": "board/mpilot-h753/baro",
+            "requirement": "required_onboard",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "baro_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 20,
+            "endpoint_slot": "power_monitor_pm1",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.power_pm1",
+            "observability": "identity_and_sample",
+            "probe_key": "board/mpilot-h753/power_monitor_pm1",
+            "requirement": "required_onboard",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "power_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 20,
+            "endpoint_slot": "power_monitor_pm2",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.power_pm2",
+            "observability": "identity_and_sample",
+            "probe_key": "board/mpilot-h753/power_monitor_pm2",
+            "requirement": "required_onboard",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "power_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "required",
+            "cadence_hz": 2,
+            "endpoint_slot": "config_fram",
+            "freshness_ms": 1500,
+            "handler_id": "mpilot.config_fram",
+            "observability": "identity_only",
+            "probe_key": "board/mpilot-h753/config_fram",
+            "requirement": "required_onboard",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "storage_health_v1",
+            "source": "embedded/boards/mpilot-h753/hardware_preflight.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 2,
+            "endpoint_slot": "ethernet",
+            "freshness_ms": 1500,
+            "handler_id": "mpilot.lan8742_identity",
+            "observability": "identity_only",
+            "probe_key": "board/mpilot-h753/ethernet",
+            "requirement": "board_infrastructure",
+            "safety_class": "non_actuating_identity_query",
+            "sample_schema_id": "phy_identity_v1",
+            "source": "embedded/boards/mpilot-h753/peripheral_bringup.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 2,
+            "endpoint_slot": "io_coprocessor",
+            "freshness_ms": 1500,
+            "handler_id": "mpilot.px4io_identity",
+            "observability": "identity_only",
+            "probe_key": "board/mpilot-h753/io_coprocessor",
+            "requirement": "board_infrastructure",
+            "safety_class": "non_actuating_identity_query",
+            "sample_schema_id": "actuator_feedback_v1",
+            "source": "embedded/boards/mpilot-h753/px4io_pwm_out.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 5,
+            "endpoint_slot": "gps_primary",
+            "freshness_ms": 1000,
+            "handler_id": "mpilot.gps_primary",
+            "observability": "passive_stream",
+            "probe_key": "board/mpilot-h753/gps_primary",
+            "requirement": "configured_external",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "gnss_fix_v1",
+            "source": "embedded/boards/mpilot-h753/sensor_buses_init.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 9,
+            "endpoint_slot": "gps_redundant",
+            "freshness_ms": 600,
+            "handler_id": "mpilot.gps_redundant",
+            "observability": "passive_stream",
+            "probe_key": "board/mpilot-h753/gps_redundant",
+            "requirement": "configured_external",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "gnss_fix_v1",
+            "source": "embedded/boards/mpilot-h753/sensor_buses_init.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 2,
+            "endpoint_slot": "telemetry",
+            "freshness_ms": 1500,
+            "handler_id": "mpilot.telemetry_tx_path",
+            "observability": "connection_not_observable",
+            "probe_key": "board/mpilot-h753/telemetry",
+            "requirement": "configured_external",
+            "safety_class": "connection_not_observable",
+            "sample_schema_id": "serial_frame_health_v1",
+            "source": "embedded/boards/mpilot-h753/sensor_buses_init.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 20,
+            "endpoint_slot": "seeker",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.seeker_rx",
+            "observability": "passive_stream",
+            "probe_key": "board/mpilot-h753/seeker",
+            "requirement": "configured_external",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "serial_frame_health_v1",
+            "source": "embedded/boards/mpilot-h753/sensor_buses_init.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 2,
+            "endpoint_slot": "servo_command",
+            "freshness_ms": 1500,
+            "handler_id": "mpilot.ac160_command_path",
+            "observability": "connection_not_observable",
+            "probe_key": "board/mpilot-h753/servo_command",
+            "requirement": "configured_external",
+            "safety_class": "connection_not_observable",
+            "sample_schema_id": "actuator_feedback_v1",
+            "source": "embedded/boards/mpilot-h753/sensor_buses_init.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 20,
+            "endpoint_slot": "servo_feedback",
+            "freshness_ms": 250,
+            "handler_id": "mpilot.ac160_feedback",
+            "observability": "passive_stream",
+            "probe_key": "board/mpilot-h753/servo_feedback",
+            "requirement": "configured_external",
+            "safety_class": "read_only_passive",
+            "sample_schema_id": "actuator_feedback_v1",
+            "source": "embedded/boards/mpilot-h753/sensor_buses_init.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 2,
+            "endpoint_slot": "servo",
+            "freshness_ms": 1500,
+            "handler_id": "mpilot.pwm_path",
+            "observability": "connection_not_observable",
+            "probe_key": "board/mpilot-h753/servo",
+            "requirement": "configured_external",
+            "safety_class": "connection_not_observable",
+            "sample_schema_id": "actuator_feedback_v1",
+            "source": "embedded/boards/mpilot-h753/px4io_pwm_out.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 10,
+            "endpoint_slot": "servo_can",
+            "freshness_ms": 500,
+            "handler_id": "mpilot.xqpower_identity",
+            "observability": "identity_only",
+            "probe_key": "board/mpilot-h753/servo_can",
+            "requirement": "configured_external",
+            "safety_class": "non_actuating_identity_query",
+            "sample_schema_id": "can_node_health_v1",
+            "source": "embedded/boards/mpilot-h753/sensor_buses_init.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "continuous",
+            "board_preflight_policy": "deferred",
+            "cadence_hz": 5,
+            "endpoint_slot": "fuze",
+            "freshness_ms": 1000,
+            "handler_id": "mpilot.l431_presence",
+            "observability": "identity_only",
+            "probe_key": "board/mpilot-h753/fuze",
+            "requirement": "configured_external",
+            "safety_class": "non_actuating_identity_query",
+            "sample_schema_id": "can_node_health_v1",
+            "source": "embedded/boards/mpilot-h753/sensor_buses_init.cpp",
+            "source_kind": "endpoint"
+          },
+          {
+            "assemble_policy": "prohibited",
+            "board_preflight_policy": "prohibited",
+            "endpoint_slot": "ignition",
+            "handler_id": "mpilot.ignition_prohibited",
+            "observability": "active_test_prohibited",
+            "probe_key": "board/mpilot-h753/ignition",
+            "requirement": "configured_external",
+            "safety_class": "active_test_prohibited",
+            "sample_schema_id": "can_node_health_v1",
+            "source": "embedded/boards/mpilot-h753/default.bsp",
+            "source_kind": "endpoint"
+          }
+        ],
+        "command_policy": "observation_only",
+        "contract_version": 1,
+        "id": "mpilot-h753-swd-mailbox-v3",
+        "max_probe_entries": 32,
+        "max_report_bytes": 8192,
+        "transport": "swd_mailbox"
+      },
+      "slots": {
+        "baro": {
+          "address_or_node": "0x76",
+          "bandwidth_hz": 50.0,
+          "binding_domain": "onboard",
+          "bus_name": "I2C2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_baro_bmp388"
+          ],
+          "component_category": "baro",
+          "component_ids": [
+            "baro-bmp388"
+          ],
+          "data_ready_mode": "polled",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_baro_bmp388": [
+              "baro-bmp388"
+            ]
+          },
+          "driver_token": "drivers_baro_bmp388",
+          "pin_alias": "0x76",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "baro",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 9
+        },
+        "config_eeprom": {
+          "address_or_node": "0x51",
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "I2C3",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_storage_24lc64_pending"
+          ],
+          "component_category": "storage",
+          "component_ids": [
+            "storage-24lc64"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_storage_24lc64_pending": [
+              "storage-24lc64"
+            ]
+          },
+          "driver_token": "drivers_storage_24lc64_pending",
+          "pin_alias": "0x51",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "config_eeprom",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 17
+        },
+        "config_fram": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "onboard",
+          "bus_name": "SPI5",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_storage_fm25v05"
+          ],
+          "component_category": "storage",
+          "component_ids": [
+            "storage-fm25v05"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_storage_fm25v05": [
+              "storage-fm25v05"
+            ]
+          },
+          "driver_token": "drivers_storage_fm25v05",
+          "pin_alias": "CS=PG7",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "config_fram",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 18
+        },
+        "ethernet": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "RMII/LAN8742",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_eth_lan8742"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [
+            "radio-lan8742"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_eth_lan8742": [
+              "radio-lan8742"
+            ]
+          },
+          "driver_token": "drivers_eth_lan8742",
+          "pin_alias": "PA1/PA2/PA7 PC1/PC4/PC5 PB11 PG13/PG12; PHY_EN=PG15",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "ETHERNET",
+          "required_peer_slots": [],
+          "slot": "ethernet",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 31
+        },
+        "fc": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "STM32H753IIK6",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "board.yaml"
+          ],
+          "component_category": "fc",
+          "component_ids": [
+            "mpilot-h753"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "board.yaml": []
+          },
+          "driver_token": "board.yaml",
+          "pin_alias": "board manifest authority",
+          "protocol": "MCU",
+          "required_peer_slots": [],
+          "slot": "fc",
+          "source": "embedded/boards/mpilot-h753/board.yaml",
+          "source_line": 1
+        },
+        "flight_log_sd": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SDMMC2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_storage_sdmmc2_pending"
+          ],
+          "component_category": "storage",
+          "component_ids": [
+            "storage-sdmmc2-card"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_storage_sdmmc2_pending": [
+              "storage-sdmmc2-card"
+            ]
+          },
+          "driver_token": "drivers_storage_sdmmc2_pending",
+          "pin_alias": "4-bit flight log storage",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SDMMC",
+          "required_peer_slots": [],
+          "slot": "flight_log_sd",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 19
+        },
+        "fuze": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "installation",
+          "bus_name": "FDCAN2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_fuze_l431_fdcan"
+          ],
+          "component_category": "pyro",
+          "component_ids": [
+            "pyro-l431-fuze"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_fuze_l431_fdcan": [
+              "pyro-l431-fuze"
+            ]
+          },
+          "driver_token": "drivers_fuze_l431_fdcan",
+          "pin_alias": "PB12 RX/PB13 TX AF9; ISO-11898-2; 250 kbps",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "fuze",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 26
+        },
+        "gps_primary": {
+          "address_or_node": null,
+          "bandwidth_hz": 5.0,
+          "binding_domain": "installation",
+          "bus_name": "UART5",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_gps_navdata160",
+            "drivers_gps_ublox"
+          ],
+          "component_category": "gps",
+          "component_ids": [
+            "gps-navdata160",
+            "gps-ubx"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_gps_navdata160": [
+              "gps-navdata160"
+            ],
+            "drivers_gps_ublox": [
+              "gps-ubx"
+            ]
+          },
+          "driver_token": "drivers_gps_navdata160",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": 1.0,
+          "power_limit_kind": "connector_protection",
+          "power_limit_source": "docs/validation/mpilot-h753/catalog_sources_2026-08-02.md",
+          "power_supply_voltage_v": 5.0,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "gps_primary",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 10
+        },
+        "gps_redundant": {
+          "address_or_node": "125",
+          "bandwidth_hz": 9.0,
+          "binding_domain": "installation",
+          "bus_name": "FDCAN1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_gps_dronecan_fix2"
+          ],
+          "component_category": "gps",
+          "component_ids": [
+            "gps-dronecan-fix2"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_gps_dronecan_fix2": [
+              "gps-dronecan-fix2"
+            ]
+          },
+          "driver_token": "drivers_gps_dronecan_fix2",
+          "pin_alias": "board CAN connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "gps_redundant",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 11
+        },
+        "ignition": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "installation",
+          "bus_name": "FDCAN2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_ignition_l431_fdcan_pending"
+          ],
+          "component_category": "pyro",
+          "component_ids": [
+            "pyro-l431-ignition"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_ignition_l431_fdcan_pending": [
+              "pyro-l431-ignition"
+            ]
+          },
+          "driver_token": "drivers_ignition_l431_fdcan_pending",
+          "pin_alias": "PB12 RX/PB13 TX AF9; ISO-11898-2; 250 kbps",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "ignition",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 27
+        },
+        "imu_primary": {
+          "address_or_node": null,
+          "bandwidth_hz": 2000.0,
+          "binding_domain": "onboard",
+          "bus_name": "SPI3",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_lins688bf"
+          ],
+          "component_category": "imu",
+          "component_ids": [
+            "imu-lins688bf"
+          ],
+          "data_ready_mode": "dedicated",
+          "data_ready_pin_aliases": [
+            "PI7"
+          ],
+          "driver_component_ids": {
+            "drivers_imu_lins688bf": [
+              "imu-lins688bf"
+            ]
+          },
+          "driver_token": "drivers_imu_lins688bf",
+          "pin_alias": "CS=PI4",
+          "power_current_limit_a": 0.25,
+          "power_limit_kind": "reference_design_regulator_capacity",
+          "power_limit_source": "docs/validation/mpilot-h753/catalog_sources_2026-08-02.md",
+          "power_supply_voltage_v": 3.3,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_primary",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 5
+        },
+        "imu_redundant_0": {
+          "address_or_node": null,
+          "bandwidth_hz": 1600.0,
+          "binding_domain": "onboard",
+          "bus_name": "SPI1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_icm45686"
+          ],
+          "component_category": "imu",
+          "component_ids": [
+            "imu-icm45686"
+          ],
+          "data_ready_mode": "dedicated",
+          "data_ready_pin_aliases": [
+            "PF2"
+          ],
+          "driver_component_ids": {
+            "drivers_imu_icm45686": [
+              "imu-icm45686"
+            ]
+          },
+          "driver_token": "drivers_imu_icm45686",
+          "pin_alias": "CS=PI9",
+          "power_current_limit_a": 0.25,
+          "power_limit_kind": "reference_design_regulator_capacity",
+          "power_limit_source": "docs/validation/mpilot-h753/catalog_sources_2026-08-02.md",
+          "power_supply_voltage_v": 3.3,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_redundant_0",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 6
+        },
+        "imu_redundant_1": {
+          "address_or_node": null,
+          "bandwidth_hz": 2000.0,
+          "binding_domain": "onboard",
+          "bus_name": "SPI2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_iim42652"
+          ],
+          "component_category": "imu",
+          "component_ids": [
+            "imu-iim42652"
+          ],
+          "data_ready_mode": "dedicated",
+          "data_ready_pin_aliases": [
+            "PA10"
+          ],
+          "driver_component_ids": {
+            "drivers_imu_iim42652": [
+              "imu-iim42652"
+            ]
+          },
+          "driver_token": "drivers_imu_iim42652",
+          "pin_alias": "CS=PH5",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_redundant_1",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 7
+        },
+        "io_coprocessor": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "USART6",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_px4io_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_px4io_pending": []
+          },
+          "driver_token": "drivers_px4io_pending",
+          "pin_alias": "vendor-managed FMU I/O coprocessor",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "io_coprocessor",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 32
+        },
+        "mag": {
+          "address_or_node": "0x10",
+          "bandwidth_hz": 20.0,
+          "binding_domain": "onboard",
+          "bus_name": "I2C4",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_mag_bmm150"
+          ],
+          "component_category": "mag",
+          "component_ids": [
+            "mag-bmm150"
+          ],
+          "data_ready_mode": "polled",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_mag_bmm150": [
+              "mag-bmm150"
+            ]
+          },
+          "driver_token": "drivers_mag_bmm150",
+          "pin_alias": "0x10",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "mag",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 8
+        },
+        "power_monitor_pm1": {
+          "address_or_node": "0x41",
+          "bandwidth_hz": 20.0,
+          "binding_domain": "onboard",
+          "bus_name": "I2C1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_power_ina228"
+          ],
+          "component_category": "power-monitor",
+          "component_ids": [
+            "power-monitor-ina228"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_power_ina228": [
+              "power-monitor-ina228"
+            ]
+          },
+          "driver_token": "drivers_power_ina228",
+          "pin_alias": "INA228 @0x41",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "power_monitor_pm1",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 13
+        },
+        "power_monitor_pm2": {
+          "address_or_node": "0x41",
+          "bandwidth_hz": 20.0,
+          "binding_domain": "onboard",
+          "bus_name": "I2C2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_power_ina228"
+          ],
+          "component_category": "power-monitor",
+          "component_ids": [
+            "power-monitor-ina228"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_power_ina228": [
+              "power-monitor-ina228"
+            ]
+          },
+          "driver_token": "drivers_power_ina228",
+          "pin_alias": "INA228 @0x41",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "power_monitor_pm2",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 14
+        },
+        "secure_element": {
+          "address_or_node": "0x48",
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "I2C4",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_secure_element_a71ch_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_secure_element_a71ch_pending": []
+          },
+          "driver_token": "drivers_secure_element_a71ch_pending",
+          "pin_alias": "0x48 boot-time probe only",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "secure_element",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 20
+        },
+        "seeker": {
+          "address_or_node": null,
+          "bandwidth_hz": 50.0,
+          "binding_domain": "installation",
+          "bus_name": "UART8",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_seeker_serial"
+          ],
+          "component_category": "seeker",
+          "component_ids": [
+            "seeker-gimbal-ir-serial"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_seeker_serial": [
+              "seeker-gimbal-ir-serial"
+            ]
+          },
+          "driver_token": "drivers_seeker_serial",
+          "pin_alias": "PE0 RX/PE1 TX AF8; P6 GPS2; 3.3 V TTL",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "seeker",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 30
+        },
+        "servo": {
+          "address_or_node": null,
+          "bandwidth_hz": 400.0,
+          "binding_domain": "installation",
+          "bus_name": "USART6:PX4IO:P9",
+          "capacity": 6,
+          "compatible_driver_tokens": [
+            "drivers_servo_pwm_dshot"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-pwm-dshot"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_servo_pwm_dshot": [
+              "fin-actuator-pwm-dshot"
+            ]
+          },
+          "driver_token": "drivers_servo_pwm_dshot",
+          "pin_alias": "P9 IO_CH1..6",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "PWM",
+          "required_peer_slots": [],
+          "slot": "servo",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 24
+        },
+        "servo_can": {
+          "address_or_node": null,
+          "bandwidth_hz": 100.0,
+          "binding_domain": "installation",
+          "bus_name": "FDCAN1",
+          "capacity": 4,
+          "compatible_driver_tokens": [
+            "drivers_servo_xqpower_can"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-xqpower-can"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_servo_xqpower_can": [
+              "fin-actuator-xqpower-can"
+            ]
+          },
+          "driver_token": "drivers_servo_xqpower_can",
+          "pin_alias": "500 kbps external CAN connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "servo_can",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 25
+        },
+        "servo_command": {
+          "address_or_node": null,
+          "bandwidth_hz": 100.0,
+          "binding_domain": "installation",
+          "bus_name": "UART4",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_actuator_ac160_uart"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-ac160"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_actuator_ac160_uart": [
+              "fin-actuator-ac160"
+            ]
+          },
+          "driver_token": "drivers_actuator_ac160_uart",
+          "pin_alias": "AC160 command bus",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [
+            "servo_feedback"
+          ],
+          "slot": "servo_command",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 22
+        },
+        "servo_feedback": {
+          "address_or_node": null,
+          "bandwidth_hz": 100.0,
+          "binding_domain": "installation",
+          "bus_name": "USART3_UART7",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_actuator_ac160_uart"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-ac160"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_actuator_ac160_uart": [
+              "fin-actuator-ac160"
+            ]
+          },
+          "driver_token": "drivers_actuator_ac160_uart",
+          "pin_alias": "AC160 identifier-routed feedback",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [
+            "servo_command"
+          ],
+          "slot": "servo_feedback",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 23
+        },
+        "telemetry": {
+          "address_or_node": null,
+          "bandwidth_hz": 115200.0,
+          "binding_domain": "installation",
+          "bus_name": "UART5",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_uart_telemetry"
+          ],
+          "component_category": "radio",
+          "component_ids": [
+            "radio-rfd900x"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_uart_telemetry": [
+              "radio-rfd900x"
+            ]
+          },
+          "driver_token": "drivers_uart_telemetry",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "telemetry",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 29
+        },
+        "voltage_monitor": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "ADC1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_power_adc_rails_pending"
+          ],
+          "component_category": "power-monitor",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_power_adc_rails_pending": []
+          },
+          "driver_token": "drivers_power_adc_rails_pending",
+          "pin_alias": "board rail divider inputs",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "ADC",
+          "required_peer_slots": [],
+          "slot": "voltage_monitor",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 15
+        },
+        "watchdog": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "independent watchdog",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_watchdog_iwdg"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_watchdog_iwdg": []
+          },
+          "driver_token": "drivers_watchdog_iwdg",
+          "pin_alias": "200 ms timeout",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "IWDG",
+          "required_peer_slots": [],
+          "slot": "watchdog",
+          "source": "embedded/boards/mpilot-h753/default.bsp",
+          "source_line": 33
+        }
+      },
+      "source_board_yaml": "embedded/boards/mpilot-h753/board.yaml",
+      "source_bsp": "embedded/boards/mpilot-h753/default.bsp",
+      "source_pin_map": "embedded/boards/mpilot-h753/pin_map.hpp"
+    },
+    "pixhawk-6x": {
+      "board_id": "pixhawk-6x",
+      "display_name": "Holybro Pixhawk 6X (FMUv6X)",
+      "hardware_probe_provider": null,
+      "slots": {
+        "adc": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "ADC peripheral",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_adc_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_adc_pending": []
+          },
+          "driver_token": "drivers_stm32_adc_pending",
+          "pin_alias": "board HAL primitive",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "ADC",
+          "required_peer_slots": [],
+          "slot": "adc",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 60
+        },
+        "baro": {
+          "address_or_node": "0x64",
+          "bandwidth_hz": 40.0,
+          "binding_domain": "variant",
+          "bus_name": "I2C4",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_baro_icp201"
+          ],
+          "component_category": "baro",
+          "component_ids": [
+            "baro-icp201xx"
+          ],
+          "data_ready_mode": "polled",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_baro_icp201": [
+              "baro-icp201xx"
+            ]
+          },
+          "driver_token": "drivers_baro_icp201",
+          "pin_alias": "0x64",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "baro",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 34
+        },
+        "battery_bms": {
+          "address_or_node": "0x0b",
+          "bandwidth_hz": 1.0,
+          "binding_domain": "installation",
+          "bus_name": "battery SMBus",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_power_bq40z80"
+          ],
+          "component_category": "bms",
+          "component_ids": [
+            "bms-bq40z80"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_power_bq40z80": [
+              "bms-bq40z80"
+            ]
+          },
+          "driver_token": "drivers_power_bq40z80",
+          "pin_alias": "external smart pack",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SMBUS",
+          "required_peer_slots": [],
+          "slot": "battery_bms",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 50
+        },
+        "can_bus": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "FDCAN1",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_fdcan1_pending"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-xqpower-can"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_fdcan1_pending": [
+              "fin-actuator-xqpower-can"
+            ]
+          },
+          "driver_token": "drivers_fdcan1_pending",
+          "pin_alias": "1 Mbps CANopen path",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "can_bus",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 54
+        },
+        "config_fram": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SPI5",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_storage_fm25v02a_pending"
+          ],
+          "component_category": "storage",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_storage_fm25v02a_pending": []
+          },
+          "driver_token": "drivers_storage_fm25v02a_pending",
+          "pin_alias": "CS=PG7",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "config_fram",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 65
+        },
+        "fc": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "STM32H753IIK6",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "board.yaml"
+          ],
+          "component_category": "fc",
+          "component_ids": [
+            "pixhawk-6x"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "board.yaml": []
+          },
+          "driver_token": "board.yaml",
+          "pin_alias": "board manifest authority",
+          "protocol": "MCU",
+          "required_peer_slots": [],
+          "slot": "fc",
+          "source": "embedded/boards/pixhawk-6x/board.yaml",
+          "source_line": 1
+        },
+        "flight_log_sd": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SDMMC2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_storage_sdmmc_pending"
+          ],
+          "component_category": "storage",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_storage_sdmmc_pending": []
+          },
+          "driver_token": "drivers_storage_sdmmc_pending",
+          "pin_alias": "4-bit flight log storage",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SDMMC",
+          "required_peer_slots": [],
+          "slot": "flight_log_sd",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 66
+        },
+        "gpio": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "GPIO peripheral",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_gpio_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_gpio_pending": []
+          },
+          "driver_token": "drivers_stm32_gpio_pending",
+          "pin_alias": "board HAL primitive",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "GPIO",
+          "required_peer_slots": [],
+          "slot": "gpio",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 59
+        },
+        "gps": {
+          "address_or_node": null,
+          "bandwidth_hz": 10.0,
+          "binding_domain": "installation",
+          "bus_name": "USART1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_gps_ublox",
+            "drivers_gps_navdata160"
+          ],
+          "component_category": "gps",
+          "component_ids": [
+            "gps-navdata160",
+            "gps-ubx"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_gps_navdata160": [
+              "gps-navdata160"
+            ],
+            "drivers_gps_ublox": [
+              "gps-ubx"
+            ]
+          },
+          "driver_token": "drivers_gps_ublox",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "gps",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 33
+        },
+        "imu_primary": {
+          "address_or_node": null,
+          "bandwidth_hz": 1000.0,
+          "binding_domain": "variant",
+          "bus_name": "SPI1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_icm20649_pending",
+            "drivers_imu_icm42670p_pending",
+            "drivers_imu_icm45686"
+          ],
+          "component_category": "imu",
+          "component_ids": [
+            "imu-icm20649",
+            "imu-icm42670p",
+            "imu-icm45686"
+          ],
+          "data_ready_mode": "dedicated",
+          "data_ready_pin_aliases": [
+            "PF2"
+          ],
+          "driver_component_ids": {
+            "drivers_imu_icm20649_pending": [
+              "imu-icm20649"
+            ],
+            "drivers_imu_icm42670p_pending": [
+              "imu-icm42670p"
+            ],
+            "drivers_imu_icm45686": [
+              "imu-icm45686"
+            ]
+          },
+          "driver_token": "drivers_imu_icm45686",
+          "pin_alias": "CS=PI9",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_primary",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 30
+        },
+        "imu_redundant_0": {
+          "address_or_node": null,
+          "bandwidth_hz": 1000.0,
+          "binding_domain": "variant",
+          "bus_name": "SPI2",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_icm42688p",
+            "drivers_imu_iim42652",
+            "drivers_imu_icm45686",
+            "drivers_imu_iim42653_pending"
+          ],
+          "component_category": "imu",
+          "component_ids": [
+            "imu-icm42688p",
+            "imu-icm45686",
+            "imu-iim42652",
+            "imu-iim42653"
+          ],
+          "data_ready_mode": "dedicated",
+          "data_ready_pin_aliases": [
+            "PA10"
+          ],
+          "driver_component_ids": {
+            "drivers_imu_icm42688p": [
+              "imu-icm42688p"
+            ],
+            "drivers_imu_icm45686": [
+              "imu-icm45686"
+            ],
+            "drivers_imu_iim42652": [
+              "imu-iim42652"
+            ],
+            "drivers_imu_iim42653_pending": [
+              "imu-iim42653"
+            ]
+          },
+          "driver_token": "drivers_imu_icm45686",
+          "pin_alias": "CS=PH5",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_redundant_0",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 31
+        },
+        "imu_redundant_1": {
+          "address_or_node": null,
+          "bandwidth_hz": 1000.0,
+          "binding_domain": "variant",
+          "bus_name": "SPI3",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_imu_bmi088",
+            "drivers_imu_icm20649_pending",
+            "drivers_imu_adis16470_pending",
+            "drivers_imu_icm45686",
+            "drivers_imu_iim42653_pending"
+          ],
+          "component_category": "imu",
+          "component_ids": [
+            "imu-adis16470",
+            "imu-bmi088",
+            "imu-icm20649",
+            "imu-icm45686",
+            "imu-iim42653"
+          ],
+          "data_ready_mode": "dedicated",
+          "data_ready_pin_aliases": [
+            "PI7"
+          ],
+          "driver_component_ids": {
+            "drivers_imu_adis16470_pending": [
+              "imu-adis16470"
+            ],
+            "drivers_imu_bmi088": [
+              "imu-bmi088"
+            ],
+            "drivers_imu_icm20649_pending": [
+              "imu-icm20649"
+            ],
+            "drivers_imu_icm45686": [
+              "imu-icm45686"
+            ],
+            "drivers_imu_iim42653_pending": [
+              "imu-iim42653"
+            ]
+          },
+          "driver_token": "drivers_imu_icm45686",
+          "pin_alias": "CS=PI4",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "imu_redundant_1",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 32
+        },
+        "mag": {
+          "address_or_node": "0x10",
+          "bandwidth_hz": 100.0,
+          "binding_domain": "variant",
+          "bus_name": "I2C4",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_mag_bmm150"
+          ],
+          "component_category": "mag",
+          "component_ids": [
+            "mag-bmm150"
+          ],
+          "data_ready_mode": "polled",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_mag_bmm150": [
+              "mag-bmm150"
+            ]
+          },
+          "driver_token": "drivers_mag_bmm150",
+          "pin_alias": "0x10",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "mag",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 35
+        },
+        "pitot": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "I2C4",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_pitot_ms4525do_pending"
+          ],
+          "component_category": "pitot",
+          "component_ids": [
+            "pitot-ms4525do"
+          ],
+          "data_ready_mode": "unknown",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_pitot_ms4525do_pending": [
+              "pitot-ms4525do"
+            ]
+          },
+          "driver_token": "drivers_pitot_ms4525do_pending",
+          "pin_alias": "J9 external sensor connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "pitot",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 36
+        },
+        "power_monitor": {
+          "address_or_node": null,
+          "bandwidth_hz": 10.0,
+          "binding_domain": "installation",
+          "bus_name": "I2C1",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_power_ina226",
+            "drivers_power_ina228"
+          ],
+          "component_category": "power-monitor",
+          "component_ids": [
+            "power-monitor-ina226",
+            "power-monitor-ina228"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_power_ina226": [
+              "power-monitor-ina226"
+            ],
+            "drivers_power_ina228": [
+              "power-monitor-ina228"
+            ]
+          },
+          "driver_token": "drivers_power_ina226",
+          "pin_alias": "external digital power connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "I2C",
+          "required_peer_slots": [],
+          "slot": "power_monitor",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 49
+        },
+        "pyro": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "pyro shield harness",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_pyro_shield_pending"
+          ],
+          "component_category": "pyro",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_pyro_shield_pending": []
+          },
+          "driver_token": "drivers_pyro_shield_pending",
+          "pin_alias": "external safe-and-arm shield",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "GPIO",
+          "required_peer_slots": [],
+          "slot": "pyro",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 45
+        },
+        "seeker": {
+          "address_or_node": null,
+          "bandwidth_hz": 50.0,
+          "binding_domain": "installation",
+          "bus_name": "UART8",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_seeker_serial"
+          ],
+          "component_category": "seeker",
+          "component_ids": [
+            "seeker-gimbal-ir-serial"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_seeker_serial": [
+              "seeker-gimbal-ir-serial"
+            ]
+          },
+          "driver_token": "drivers_seeker_serial",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "seeker",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 39
+        },
+        "serial": {
+          "address_or_node": null,
+          "bandwidth_hz": 115200.0,
+          "binding_domain": "unspecified",
+          "bus_name": "TELEM/GPS UART",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_uart_raw_pending"
+          ],
+          "component_category": "radio",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_uart_raw_pending": []
+          },
+          "driver_token": "drivers_uart_raw_pending",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "serial",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 55
+        },
+        "servo": {
+          "address_or_node": null,
+          "bandwidth_hz": 400.0,
+          "binding_domain": "installation",
+          "bus_name": "FMU main/aux",
+          "capacity": 16,
+          "compatible_driver_tokens": [
+            "drivers_servo_pwm_dshot"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-pwm-dshot"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_servo_pwm_dshot": [
+              "fin-actuator-pwm-dshot"
+            ]
+          },
+          "driver_token": "drivers_servo_pwm_dshot",
+          "pin_alias": "16 outputs",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "PWM",
+          "required_peer_slots": [],
+          "slot": "servo",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 40
+        },
+        "servo_can": {
+          "address_or_node": null,
+          "bandwidth_hz": 100.0,
+          "binding_domain": "installation",
+          "bus_name": "FDCAN1",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_servo_xqpower_can"
+          ],
+          "component_category": "fin-actuator",
+          "component_ids": [
+            "fin-actuator-xqpower-can"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_servo_xqpower_can": [
+              "fin-actuator-xqpower-can"
+            ]
+          },
+          "driver_token": "drivers_servo_xqpower_can",
+          "pin_alias": "500 kbps external CAN connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "CAN",
+          "required_peer_slots": [],
+          "slot": "servo_can",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 41
+        },
+        "spi": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "SPI1",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_spi_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_spi_pending": []
+          },
+          "driver_token": "drivers_stm32_spi_pending",
+          "pin_alias": "chip-select from pin_map.hpp",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "SPI",
+          "required_peer_slots": [],
+          "slot": "spi",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 58
+        },
+        "telemetry": {
+          "address_or_node": null,
+          "bandwidth_hz": 115200.0,
+          "binding_domain": "installation",
+          "bus_name": "UART7",
+          "capacity": 1,
+          "compatible_driver_tokens": [
+            "drivers_uart_telemetry"
+          ],
+          "component_category": "radio",
+          "component_ids": [
+            "radio-rfd900x"
+          ],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_uart_telemetry": [
+              "radio-rfd900x"
+            ]
+          },
+          "driver_token": "drivers_uart_telemetry",
+          "pin_alias": "board UART connector",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "UART",
+          "required_peer_slots": [],
+          "slot": "telemetry",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 53
+        },
+        "timer": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "TIMER peripheral",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_stm32_systick_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_stm32_systick_pending": []
+          },
+          "driver_token": "drivers_stm32_systick_pending",
+          "pin_alias": "board HAL primitive",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "TIMER",
+          "required_peer_slots": [],
+          "slot": "timer",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 61
+        },
+        "watchdog": {
+          "address_or_node": null,
+          "bandwidth_hz": null,
+          "binding_domain": "unspecified",
+          "bus_name": "independent watchdog",
+          "capacity": null,
+          "compatible_driver_tokens": [
+            "drivers_watchdog_iwdg_pending"
+          ],
+          "component_category": "board-bus",
+          "component_ids": [],
+          "data_ready_mode": "not_applicable",
+          "data_ready_pin_aliases": [],
+          "driver_component_ids": {
+            "drivers_watchdog_iwdg_pending": []
+          },
+          "driver_token": "drivers_watchdog_iwdg_pending",
+          "pin_alias": "200 ms timeout",
+          "power_current_limit_a": null,
+          "power_limit_kind": null,
+          "power_limit_source": null,
+          "power_supply_voltage_v": null,
+          "protocol": "IWDG",
+          "required_peer_slots": [],
+          "slot": "watchdog",
+          "source": "embedded/boards/pixhawk-6x/default.bsp",
+          "source_line": 62
+        }
+      },
+      "source_board_yaml": "embedded/boards/pixhawk-6x/board.yaml",
+      "source_bsp": "embedded/boards/pixhawk-6x/default.bsp",
+      "source_pin_map": "embedded/boards/pixhawk-6x/pin_map.hpp"
+    }
+  },
+  "generated_by": "tools/extract_board_protocols.py",
+  "sources": {
+    "boards": 4,
+    "default_bsp": 4,
+    "pin_map": 4
+  },
+  "version": 1
+}

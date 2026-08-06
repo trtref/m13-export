@@ -1,0 +1,168 @@
+# JIHAD — Evaluation Causal Contracts (Rule #110)
+#
+# Authority: AGENTS.md §1 Rule #110 (+ Rule #17 acceptance-metric completeness,
+# Rule #54 KPI formula identity, Rule #36 provenance). Every DECISION KPI — a
+# threshold/criterion/score that grades a simulation output into pass/fail —
+# declares a contract proving the grade is causally DOWNSTREAM of the measured
+# phenomenon and independent of the threshold that grades it.
+#
+# The founding incident: intercept accuracy was graded by `miss <= radius`
+# while the very same `radius` was the target-entry surface that TERMINATED the
+# run and DEFINED the measured separation. Changing the threshold alone changed
+# when/why the run stopped and what was measured — a circular verdict. This
+# registry forces each decision KPI to name its termination dependencies and to
+# forbid the grading threshold from entering dynamics / control / init /
+# sampling / termination / metric construction.
+#
+# Enforced by tools/check_evaluation_causality.py.
+#
+# ─────────────────────────────────────────────────────────────────────────
+# Per-contract schema:
+#   id                              stable slug
+#   kpi                             human name of the decision KPI
+#   metric                          the measured quantity path (Class.field)
+#   metric_role                     causal role of the metric (measurement|derived_metric)
+#   threshold                       the acceptance threshold path (Class.field)
+#   threshold_role                  causal role of the threshold (evaluation_threshold)
+#   verdict                         the pass/fail output path (Class.field)
+#   evaluator                       file::function that computes verdict = f(metric, threshold)
+#   observation_basis              how/where the metric is observed (the phenomenon)
+#   observation_window             when the metric is sampled (must NOT be bounded by `threshold`)
+#   termination_dependencies        list of termination_condition roles that end the run
+#                                   (each must be independent of `threshold`)
+#   forbidden_threshold_influences  sinks the threshold must never reach
+#   independent_measurement_required  bool — the metric must be measured on a
+#                                   trajectory whose termination does not depend
+#                                   on `threshold`
+#   non_interference_test           py test proving A->B->A: changing threshold
+#                                   alone changes ONLY the verdict, never the
+#                                   trajectory/termination/metric fingerprint
+#   evaluation_status_field         optional path to the evaluated/not_evaluable
+#                                   discriminator (Rule #17) — prevents circular
+#                                   pass when the metric is undefined
+#   status                          enforced | pending (pending ⇒ remove_by_session)
+# ─────────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+
+contracts:
+  # ── Intercept accuracy (the founding-incident KPI, now separated) ─────────
+  - id: intercept-accuracy
+    kpi: Intercept accuracy (CEP hit)
+    metric: MissReport.miss_distance_m
+    metric_role: measurement
+    threshold: RunRequest.success_radius_m
+    threshold_role: evaluation_threshold
+    verdict: MissReport.hit
+    evaluator: py_glue/m13_py/server/app.py::_build_miss_report
+    observation_basis: >-
+      analytic closest-point-of-approach (CPA) resolved at the closing→receding
+      relative-velocity sign change over one straight-line RK4 step; the miss is
+      the geometric |R + V_rel*t_cpa| at that instant.
+    observation_window: >-
+      the CPA instant, detected by relative-velocity geometry — NOT bounded by
+      success_radius_m. The run is not stopped by success_radius_m.
+    termination_dependencies:
+      - RunRequest.stop_on_ground_impact
+      - simulation-horizon (RunRequest duration)
+    forbidden_threshold_influences:
+      - plant_input
+      - control_command
+      - initial_condition
+      - termination_condition
+      - physical_geometry
+      - measurement
+    independent_measurement_required: true
+    non_interference_test: py_glue/tests/test_evaluation_non_interference.py::test_success_radius_only_changes_verdict
+    evaluation_status_field: MissReport.intercepted
+    status: enforced
+
+  # ── Physical-footprint hit (distinct role: physical geometry, not accuracy) ─
+  - id: physical-footprint-hit
+    kpi: Physical-footprint hit (struck target structure)
+    metric: MissReport.miss_distance_m
+    metric_role: measurement
+    threshold: RunRequest.target_radius_m
+    threshold_role: physical_geometry
+    verdict: MissReport.physical_hit
+    evaluator: py_glue/m13_py/server/app.py::_build_miss_report
+    observation_basis: >-
+      the same independently-measured miss (CPA / ballistic-impact CEP) compared
+      against the target's physical footprint size.
+    observation_window: >-
+      the CPA / impact instant — independent of target_radius_m. NOTE: when
+      metric_kind='target_entry' the separation is measured AT the authored
+      radius entry (a termination surface); that path MUST carry metric_kind
+      provenance and is graded as an ENTRY verdict, never re-read as an
+      independent CPA accuracy figure (Rule #110 event-verdict separation).
+    termination_dependencies:
+      - RunRequest.stop_on_ground_impact
+      - ClosedLoopRunner intercept-radius entry (target_entry only)
+    forbidden_threshold_influences:
+      - plant_input
+      - control_command
+      - initial_condition
+    independent_measurement_required: false
+    non_interference_test: py_glue/tests/test_evaluation_non_interference.py::test_target_radius_only_changes_physical_verdict
+    evaluation_status_field: MissReport.metric_kind
+    status: enforced
+
+  # ── Time-on-target ────────────────────────────────────────────────────────
+  - id: time-on-target
+    kpi: Time-on-target (arrival within ToF spec)
+    metric: MissReport.time_of_cpa_s
+    metric_role: measurement
+    threshold: RunRequest.success_tof_s
+    threshold_role: evaluation_threshold
+    verdict: MissReport.tof_met
+    evaluator: py_glue/m13_py/server/app.py::_build_miss_report
+    observation_basis: >-
+      the intercept CPA time (or ballistic impact time) — a measured arrival
+      instant from the real trajectory.
+    observation_window: >-
+      the CPA / impact instant — NOT bounded by success_tof_s. The run is not
+      stopped when the clock reaches success_tof_s.
+    termination_dependencies:
+      - RunRequest.stop_on_ground_impact
+      - simulation-horizon (RunRequest duration)
+    forbidden_threshold_influences:
+      - plant_input
+      - control_command
+      - initial_condition
+      - termination_condition
+      - physical_geometry
+      - measurement
+    independent_measurement_required: true
+    non_interference_test: py_glue/tests/test_evaluation_non_interference.py::test_success_tof_only_changes_verdict
+    evaluation_status_field: MissReport.intercepted
+    status: enforced
+
+  # ── Minimum terminal velocity ─────────────────────────────────────────────
+  - id: min-terminal-velocity
+    kpi: Minimum terminal velocity (impact energy spec)
+    metric: RunResponse.terminal_velocity_mps
+    metric_role: measurement
+    threshold: RunRequest.min_terminal_velocity_mps
+    threshold_role: evaluation_threshold
+    verdict: RunResponse.success.terminal_velocity_met
+    evaluator: py_glue/m13_py/server/app.py::_build_success_report
+    observation_basis: >-
+      the norm of vel_ned at the final simulated state (ground impact or
+      end-of-run) — a real backend value, never fabricated (Rule #36).
+    observation_window: >-
+      the final state — reached by physical termination (ground impact / horizon),
+      NOT gated by min_terminal_velocity_mps.
+    termination_dependencies:
+      - RunRequest.stop_on_ground_impact
+      - simulation-horizon (RunRequest duration)
+    forbidden_threshold_influences:
+      - plant_input
+      - control_command
+      - initial_condition
+      - termination_condition
+      - physical_geometry
+      - measurement
+    independent_measurement_required: true
+    non_interference_test: py_glue/tests/test_evaluation_non_interference.py::test_min_terminal_velocity_only_changes_verdict
+    evaluation_status_field: null
+    status: enforced

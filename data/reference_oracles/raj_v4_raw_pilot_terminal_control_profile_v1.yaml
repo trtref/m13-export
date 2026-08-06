@@ -1,0 +1,85 @@
+schema: jih-m13-frg-control-profile-diagnostic.v1
+profile_id: raj_v4_raw_pilot_terminal_v1
+semantic_role: design_only_control_profile_overlay
+runtime_eligible: false
+base_runtime_profile: raj_v4_adopted_execution_v1
+scope: frg_control_profile.regime_gains.terminal
+source:
+  file: simulator_rajeh_v4/PILOT.CPP
+  sha256: 95c08c6ec6710d1edc22b7b28c645a8a07d1288795c83c17edb16b868a4a1d3e
+  extraction: untouched_PilotGain_terminal_branches
+note: >-
+  This profile preserves the untouched terminal equations from PILOT.CPP for
+  source diagnostics. It is deliberately not the operational Raj profile:
+  the adopted reconstructed old execution applies the named stage-6/channel-2
+  gain patch after PilotGain(), and that executed profile is the catalog
+  runtime authority.
+q_coordinate:
+  name: q_v4
+  relation_to_runtime_pa: q_v4 = q_controller_pa * 1.0e-4
+common:
+  k_att_num: [0.00844245, -1.72791e-7]
+  k_att_den: [0.007431, 0.0001]
+  k_rate_den: [2.03, 0.0001]
+  k_int_den_low: [0.0, 0.0001]
+  k_int_den_high: [0.3751, 0.0001]
+  k_roll_num: [0.064]
+  k_roll_den: [0.0, 0.0001]
+  k_roll_int_num: [0.0538499]
+  k_roll_int_den: [0.0, 0.0001]
+  q_floor_pa: 10.0
+  transition_blend_s: 0.0
+terminal_rising_q:
+  - q_min_pa: 0.0
+    q_max_pa: 200000.0
+    k_rate_num: [1.68791828311435, -2.53262247422257e-6]
+    k_int_num: [0.06795, 9.06e-8]
+    k_roll_att_num: [0.0018671364]
+    inner_yaw_output_scale: 1.15
+  - q_min_pa: 200000.0
+    q_max_pa: 300000.000000001
+    k_rate_num: [0.89566125, -1.3439725e-6]
+    k_int_num: [0.06795, 9.06e-8]
+    k_roll_att_num: [0.0018671364]
+    inner_yaw_output_scale: 1.15
+  - q_min_pa: 300000.000000001
+    q_max_pa: 700000.000000001
+    k_rate_num: [0.89566125, -1.3439725e-6]
+    k_int_num: [0.18, -3.25e-6]
+    k_roll_att_num: [0.0018671364]
+    inner_yaw_output_scale: 1.15
+  - q_min_pa: 700000.000000001
+    q_max_pa: 0.0
+    k_rate_num: [0.716529, -1.075178e-6]
+    k_int_num: [0.18, -3.25e-6]
+    k_roll_att_num: [0.0018671364]
+    inner_yaw_output_scale: 1.15
+terminal_falling_q:
+  - q_min_pa: 0.0
+    q_max_pa: 400000.000000001
+    k_rate_num: [0.89566125, -1.3439725e-6]
+    k_int_num: [0.06795, 9.06e-8]
+    k_roll_att_num: [0.1270615]
+    inner_yaw_output_scale: 1.15
+  - q_min_pa: 400000.000000001
+    q_max_pa: 700000.000000001
+    k_rate_num: [0.89566125, -1.3439725e-6]
+    k_int_num: [0.06795, 9.06e-8]
+    k_roll_att_num: [0.1270615]
+    inner_yaw_output_scale: 1.20
+  - q_min_pa: 700000.000000001
+    q_max_pa: 800000.000000001
+    k_rate_num: [0.716529, -1.075178e-6]
+    k_int_num: [0.06795, 9.06e-8]
+    k_roll_att_num: [0.1270615]
+    inner_yaw_output_scale: 1.20
+  - q_min_pa: 800000.000000001
+    q_max_pa: 0.0
+    k_rate_num: [0.716529, -1.075178e-6]
+    k_int_num: [0.06795, 9.06e-8]
+    k_roll_att_num: [0.00038671364]
+    inner_yaw_output_scale: 1.20
+channel_symmetry:
+  k_att_yaw: k_att
+  k_rate_yaw: k_rate
+  k_int_yaw: k_int

@@ -1,0 +1,28 @@
+{
+  "detailScale": 0.5,
+  "mountPoints": [
+    {
+      "name": "base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "mouth",
+      "position": [
+        0.0,
+        2.4,
+        0.0
+      ]
+    }
+  ],
+  "nativeAxial": 2.4,
+  "nativeRadius": 0.55,
+  "partClass": "pure-scale",
+  "scaleAxes": {
+    "xz": "diameter",
+    "y": "length"
+  }
+}

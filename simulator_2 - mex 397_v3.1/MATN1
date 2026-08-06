@@ -1,0 +1,36 @@
+         Description of the parameter             Units
+ Altitude of the launch point                       (m):
+ Latitude of the launch point                     (deg):
+ Longtitude of the launch point                   (deg):
+ Altitude of the target point                       (m):
+ Latitude of the  target point                    (deg):
+ Longtitude of the  target point                  (deg):
+ Range                                              (m):
+ Firing azimuth angle                             (deg):
+ Aiming azimuth angle                             (deg):
+ Elevation of the launcher                        (deg):
+ Teta0                                            (deg):
+ L_x                                                   :
+ L_y                                                   :
+ L_v                                                (s):
+ L_gama                                         (m/deg):
+ V_star                                           (m/s):
+ J_star                                             (m):
+ Integration increment                            (sec):
+ Interval of output printout                      (sec):
+ Total time of flight                             (sec):
+ Time of run termination                          (sec):
+ Tempreture of Launching                          (deg):
+ Season Definition(1=Summer 2=Spring/Fall 3=winter)    :
+ Wind speed  at launch height                   (m/sec):
+ Wind azimuth  at launch height                   (deg):
+ Wind speed   at height 1000 m                  (m/sec):
+ Wind azimuth at height 1000 m                    (deg):
+ Wind speed   up to height 2000 m               (m/sec):
+ Wind azimuth up to height 2000 m                 (deg):
+ Wind speed   up to height 5000 m               (m/sec):
+ Wind azimuth up to height 5000 m                 (deg):
+ Wind speed   up to height 10000 m              (m/sec):
+ Wind azimuth up to height 10000 m                (deg):
+ Csd 					                :
+ Xsd 						     (m):

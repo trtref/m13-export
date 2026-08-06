@@ -1,0 +1,85 @@
+algorithm: core_cpp/include/jihad/gnc/anti_windup.hpp
+scenario: back_calc_unsaturated_step_response_ki2_ts10ms
+source:
+  type: textbook
+  citation: |
+    Astrom, K. J., & Murray, R. M. (2008). Feedback Systems: An
+    Introduction for Scientists and Engineers. Princeton University
+    Press. ISBN 978-0-691-13576-2.
+    AND
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: |
+    Astrom-Murray Ch.11 "PID Control" — integral action recurrence
+      xi_dot = K_i * e  with back-calculation anti-windup compensation
+      xi_dot = K_i * e − K_aw * (u_unsat − u_sat).
+    Zarchan Ch.1 §"Z Transforms and Difference Equations", Table 1.2 —
+      the unit-step z-transform   X(z) = z / (z − 1)   times the
+      integrator transfer function   G(z) = K_i * T_s / (1 − z⁻¹)
+      yields  Y(z) = K_i * T_s * z² / [(z − 1)²]  whose inverse Z is
+      the ramp  y_n = K_i * T_s * n.
+  url: null
+  page: "Astrom-Murray Ch.11 §11.2; Zarchan p.8–11 Table 1.2"
+  figure: null
+
+scenario_description: |
+  Back-calculation PI integrator step response with K_i = 2.0,
+  T_s = 0.01 s, K_aw = 0 (or, equivalently, any K_aw with the clamp
+  inactive so that u_unsat == u_sat and the back-calc compensation
+  term vanishes). Under these conditions the recursion in
+  `apply_back_calc(integrator, error, u_unsat, u_sat, K_aw, dt)`
+  degenerates to a pure linear discrete integrator
+    xi_n = xi_{n-1} + T_s * (K_i * e_{n-1})
+  whose closed-form for unit step (e_n = 1 ∀n, xi_0 = 0) is the ramp
+    xi_n = K_i * T_s * n
+  exactly the inverse Z transform of the unit-step Z applied to the
+  forward integrator G(z) = K_i * T_s / (1 − z⁻¹).
+
+  The CSV holds 50 samples n = 0..49 produced by the accumulator
+  recurrence (matches what `apply_back_calc` will compute IEEE-754 bit
+  exact). Drift > 1e-12 between this CSV and the implementation
+  indicates a regression in either the update formula or the sign of
+  the back-calc term.
+
+  This is the canonical Rule #19 anchor for `apply_back_calc`.
+  Every consumer in JIHAD that uses back-calculation anti-windup
+  (currently: PID rate-loop integrator, three-loop integral-error
+  channel, future PI controllers) inherits this anchor transitively
+  through the shared header — there is no per-consumer baseline to
+  re-derive.
+
+tolerance:
+  per_sample_xi:
+    tol: "≤ 1e-12 absolute"
+    justification: |
+      The accumulator path  xi += T_s * K_i  with K_i*T_s = 0.02
+      drifts at most ~6e-16 from the closed-form K_i*T_s*n over 50
+      iterations (one-ULP-per-handful of additions, observed
+      empirically). The 1e-12 floor exists to absorb that round-off
+      plus reparse round-trip when the CSV is loaded from text. Any
+      drift larger than 1e-12 between this baseline and the live
+      integrator indicates the update formula has changed sign or
+      forgotten a K_aw guard.
+
+decision_class: parity_anchor
+
+notes: |
+  This anchor covers the UNSATURATED case where the clamp is inactive
+  and the integrator degenerates to a pure linear discrete integrator
+  (Z-transform: G(z) = K_i*T_s / (1 − z⁻¹) per Zarchan Ch.1 Table 1.2,
+  exactly the discrete analog of the continuous 1/s the Astrom-Murray
+  PI integrator implements). The saturation-recovery scenario is
+  covered by `AntiWindupZAnchor.SaturatedStepRecoversAfterClampClear`
+  (adversarial, NOT closed-form — the clamp introduces a nonlinearity
+  and no analytic Z exists for the full recurrence).
+
+  Rule #34 / approximation contract: this integrator is *not* an
+  approximation — it is the exact discrete Forward Euler PI integrator
+  with back-calculation compensation. The unsaturated case is exact
+  closed-form (no dt-halving convergence test needed); the saturated
+  case is bounded-but-nonlinear (handled by the adversarial sibling).
+
+  Closes Zarchan Ch.1 audit GAP E.1 (Z-transform anchor for the
+  PI/back-calc integrator family — sibling of GAP E.2 RateScheduler,
+  closed in `BASELINE_REGISTRY::zoh-first-order-step-response`).

@@ -1,0 +1,44 @@
+# DART/HTV-2 represented launch stack — SR119 component stage.
+# Public thrust/architecture: Northrop Grumman Minotaur IV/V/VI User Guide 2.5.
+# Mass/geometry split: open-literature engineering approximation; SITL only.
+schema_version:
+  major: 2
+  minor: 1
+meta:
+  id: stage2
+  display_name: Minotaur IV Lite SR119
+  family: hypersonic_glide_vehicle
+geometry:
+  length_m: 7.9
+  diameter_m: 2.34
+  ref_area_m2: 4.300840342764427
+mass:
+  mass_dry_kg: 3200.0
+  mass_propellant_kg: 24500.0
+  cg_dry_body_m: [3.95, 0.0, 0.0]
+  cg_propellant_body_m: [3.95, 0.0, 0.0]
+  inertia_dry: {Ixx: 2190.24, Iyy: 17737.787, Izz: 17737.787}
+  inertia_full: {Ixx: 18959.265, Iyy: 153542.716, Izz: 153542.716}
+stages:
+- stage_id: main
+  propellant: solid
+  mass:
+    mass_dry_kg: 3200.0
+    mass_propellant_kg: 24500.0
+  solid:
+    thrust_curve_csv: thrust_curve.csv
+    burn_time_s: 61.0
+    isp_vacuum_s: 308.0
+  role: sustain
+  separation_mode: cold
+aero:
+  aero_coeffs_csv: aero_coeffs.csv
+  ca_3d_motor_on_csv: ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: damping_coeffs.csv
+  roll_aero_csv: roll_aero_coeffs.csv
+provenance:
+  source: Northrop Grumman Minotaur IV/V/VI User Guide 2.5 plus documented open-literature mass approximation.
+  aero_data_provided: true
+  thrust_curve_provided: true
+  notes: Generic axisymmetric launch-stack aero; not CFD or mission ICD data.

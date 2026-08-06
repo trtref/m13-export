@@ -1,0 +1,1180 @@
+{
+  "components": [
+    {
+      "category": "fc",
+      "id": "badr3-h753",
+      "manufacturer": "JIHAD",
+      "mass_g": 0.0,
+      "name": "Badr3 H753 (custom single-MCU H7, no IO coprocessor)",
+      "notes": "Generated from board.yaml; physical mass is not declared in the board manifest.",
+      "stats": {
+        "board_manifest": "embedded/boards/badr3-h753/board.yaml",
+        "driver_coverage_percent": 23.53,
+        "mass_source": "not-declared-in-board-yaml",
+        "mcu": "STM32H753IIKx",
+        "physical_validation_level": "catalog_only",
+        "profile": "mcu",
+        "status": "draft",
+        "sysclk_hz": 400000000
+      }
+    },
+    {
+      "category": "fc",
+      "id": "micoair-h743",
+      "manufacturer": "MicoAir Tech",
+      "mass_g": 0.0,
+      "name": "MicoAir H743 (single-MCU H7, no IO coprocessor)",
+      "notes": "Generated from board.yaml; physical mass is not declared in the board manifest.",
+      "stats": {
+        "board_manifest": "embedded/boards/micoair-h743/board.yaml",
+        "driver_coverage_percent": 70.0,
+        "mass_source": "not-declared-in-board-yaml",
+        "mcu": "STM32H743VIT6",
+        "physical_validation_level": "catalog_only",
+        "profile": "mcu",
+        "status": "prototyped",
+        "sysclk_hz": 480000000
+      }
+    },
+    {
+      "category": "fc",
+      "id": "mpilot-h753",
+      "manufacturer": "mPilot",
+      "mass_g": 0.0,
+      "name": "mPilot H753 (FMUv6X RC06 carrier)",
+      "notes": "Generated from board.yaml; physical mass is not declared in the board manifest.",
+      "stats": {
+        "board_manifest": "embedded/boards/mpilot-h753/board.yaml",
+        "driver_coverage_percent": 76.0,
+        "mass_source": "not-declared-in-board-yaml",
+        "mcu": "STM32H753IIK6",
+        "physical_validation_evidence": "docs/validation/mpilot-h753/board_bench_2026-07-19.md",
+        "physical_validation_level": "pcb_fabricated",
+        "profile": "mcu",
+        "status": "prototyped",
+        "sysclk_hz": 480000000
+      }
+    },
+    {
+      "category": "fc",
+      "id": "pixhawk-6x",
+      "manufacturer": "Holybro",
+      "mass_g": 0.0,
+      "name": "Holybro Pixhawk 6X (FMUv6X)",
+      "notes": "Generated from board.yaml; physical mass is not declared in the board manifest.",
+      "stats": {
+        "board_manifest": "embedded/boards/pixhawk-6x/board.yaml",
+        "driver_coverage_percent": 38.1,
+        "mass_source": "not-declared-in-board-yaml",
+        "mcu": "STM32H753IIK6",
+        "physical_validation_level": "catalog_only",
+        "profile": "mcu",
+        "status": "prototyped",
+        "sysclk_hz": 480000000
+      }
+    },
+    {
+      "category": "imu",
+      "id": "imu-adis16470",
+      "manufacturer": "Analog Devices",
+      "mass_g": 0.0,
+      "name": "ADIS16470",
+      "stats": {
+        "catalog_status": "draft",
+        "evidence_ref": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "interface": "SPI",
+        "mass_source": "not-declared",
+        "physical_validation_level": "catalog_only",
+        "runtime_implementation": "missing",
+        "source_board": "PX4-Autopilot/boards/px4/fmu-v6x",
+        "source_commit": "43cccdea0e57cf92a58562d2d7a1cba0854395f7",
+        "source_path": "data/components/_catalog_only/imu/imu-adis16470.yaml"
+      }
+    },
+    {
+      "category": "imu",
+      "dimensions_mm": [
+        3.0,
+        4.5,
+        0.95
+      ],
+      "id": "imu-bmi088",
+      "manufacturer": "Bosch Sensortec",
+      "mass_g": 0.05,
+      "name": "BMI088",
+      "notes": "Driver-backed IMU. BMI088 is present only on the applicable published Pixhawk 6X sensor-set revisions; it must not be mixed with a Rev8 ICM-45686 set.",
+      "stats": {
+        "accel_range_g": 24,
+        "current_operating_point": "3.0 V, 25 C, gyro ODR 1 kHz",
+        "current_typ_a": 0.00515,
+        "current_value_kind": "datasheet_typical_combined_normal_mode",
+        "driver_path": "embedded/drivers/imu/bmi088",
+        "gyro_range_dps": 2000,
+        "interface": "SPI",
+        "max_rate_hz": 2000,
+        "nominal_rate_hz": 1000.0,
+        "operating_voltage_max_v": 3.6,
+        "operating_voltage_min_v": 2.4,
+        "source_document": "BST-BMI088-DS000-19",
+        "source_evidence": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "imu",
+      "dimensions_mm": [
+        2.5,
+        3.0,
+        0.83
+      ],
+      "id": "imu-bmi270",
+      "manufacturer": "Bosch Sensortec",
+      "mass_g": 0.02,
+      "name": "BMI270",
+      "notes": "Driver-backed primary IMU for MicoAir H743.",
+      "stats": {
+        "accel_range_g": 16,
+        "current_operating_point": "1.8 V, 25 C, accelerometer + gyroscope normal mode at maximum ODR",
+        "current_typ_a": 0.000685,
+        "current_value_kind": "datasheet_typical_combined_normal_mode",
+        "driver_path": "embedded/drivers/imu/bmi270",
+        "gyro_range_dps": 2000,
+        "interface": "SPI",
+        "max_rate_hz": 1600,
+        "nominal_rate_hz": 1000.0,
+        "operating_voltage_max_v": 3.6,
+        "operating_voltage_min_v": 1.71,
+        "source_document": "BST-BMI270-DS000-07",
+        "source_evidence": "docs/validation/micoair-h743/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "imu",
+      "id": "imu-icm20649",
+      "manufacturer": "TDK InvenSense",
+      "mass_g": 0.0,
+      "name": "ICM-20649",
+      "stats": {
+        "catalog_status": "draft",
+        "evidence_ref": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "interface": "SPI",
+        "mass_source": "not-declared",
+        "physical_validation_level": "catalog_only",
+        "runtime_implementation": "missing",
+        "source_board": "PX4-Autopilot/boards/px4/fmu-v6x",
+        "source_commit": "43cccdea0e57cf92a58562d2d7a1cba0854395f7",
+        "source_path": "data/components/_catalog_only/imu/imu-icm20649.yaml"
+      }
+    },
+    {
+      "category": "imu",
+      "id": "imu-icm42670p",
+      "manufacturer": "TDK InvenSense",
+      "mass_g": 0.0,
+      "name": "ICM-42670-P",
+      "stats": {
+        "catalog_status": "draft",
+        "evidence_ref": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "interface": "SPI",
+        "mass_source": "not-declared",
+        "physical_validation_level": "catalog_only",
+        "runtime_implementation": "missing",
+        "source_board": "PX4-Autopilot/boards/px4/fmu-v6x",
+        "source_commit": "43cccdea0e57cf92a58562d2d7a1cba0854395f7",
+        "source_path": "data/components/_catalog_only/imu/imu-icm42670p.yaml"
+      }
+    },
+    {
+      "category": "imu",
+      "dimensions_mm": [
+        2.5,
+        3.0,
+        0.91
+      ],
+      "id": "imu-icm42688p",
+      "manufacturer": "TDK InvenSense",
+      "mass_g": 0.03,
+      "name": "ICM-42688-P",
+      "notes": "Driver-backed IMU for published Pixhawk 6X sensor sets that actually contain ICM-42688-P.",
+      "stats": {
+        "accel_range_g": 16,
+        "current_operating_point": "Low-Noise six-axis",
+        "current_typ_a": 0.00088,
+        "current_value_kind": "datasheet_typical_low_noise_six_axis",
+        "driver_path": "embedded/drivers/imu/icm42688p",
+        "gyro_range_dps": 2000,
+        "interface": "SPI",
+        "max_rate_hz": 8000,
+        "nominal_rate_hz": 1000.0,
+        "operating_voltage_max_v": 3.6,
+        "operating_voltage_min_v": 1.71,
+        "source_document": "DS-000347",
+        "source_evidence": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "source_url": "https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "imu",
+      "dimensions_mm": [
+        2.5,
+        3.0,
+        0.91
+      ],
+      "id": "imu-icm45686",
+      "manufacturer": "TDK InvenSense",
+      "mass_g": 0.03,
+      "name": "ICM-45686",
+      "notes": "Driver-backed IMU for Pixhawk 6X V6X_6/V6X_8 sensor sets.",
+      "stats": {
+        "accel_range_g": 16,
+        "current_operating_point": "Low-Noise six-axis at 1600 Hz",
+        "current_typ_a": 0.00042,
+        "current_value_kind": "datasheet_typical_low_noise_six_axis",
+        "driver_path": "embedded/drivers/imu/icm45686",
+        "gyro_range_dps": 4000,
+        "interface": "SPI",
+        "max_rate_hz": 8000,
+        "nominal_rate_hz": 1600.0,
+        "operating_voltage_max_v": 3.6,
+        "operating_voltage_min_v": 1.71,
+        "source_document": "DS-000577",
+        "source_evidence": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "source_url": "https://invensense.tdk.com/wp-content/uploads/documentation/DS-000577_ICM-45686.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "imu",
+      "dimensions_mm": [
+        2.5,
+        3.0,
+        0.91
+      ],
+      "id": "imu-iim42652",
+      "manufacturer": "TDK InvenSense",
+      "mass_g": 0.0,
+      "name": "IIM-42652",
+      "notes": "Driver-backed tertiary IMU for mPilot H753. The donor board observed WHO_AM_I 0x6f on SPI2 and recorded body X=-sensor Y, body Y=+sensor Z, body Z=-sensor X. Dimensions 2.5 x 3.0 x 0.91 mm are the TDK datasheet package outline, not a board measurement. m13 host tests and ARM compilation do not constitute m13 HIL. Package mass remains undeclared by the retained donor evidence.",
+      "stats": {
+        "accel_range_g": 16,
+        "axis_map_source": "donor firmware/hal/imu_cal.hpp owner bench 2026-07-16, sha256:23ae0ebffe8fddb0f54afb6425f58c6416b2a3b083d0a74f607efc561fee2dd0",
+        "board_poll_rate_hz": 2000,
+        "current_max_a": 0.00095,
+        "current_operating_point": "Low-noise 6-axis mode",
+        "current_value_kind": "datasheet_maximum_low_noise_six_axis",
+        "dimensions_source": "TDK DS-000440 rev 1.3 p9 package outline",
+        "driver_path": "embedded/drivers/imu/iim42652",
+        "evidence_ref": "docs/validation/mpilot-h753/board_bench_2026-07-19.md",
+        "gyro_range_dps": 2000,
+        "interface": "SPI",
+        "max_rate_hz": 32000,
+        "nominal_rate_hz": 8000.0,
+        "observed_whoami": "0x6f",
+        "operating_voltage_max_v": 3.6,
+        "operating_voltage_min_v": 1.71,
+        "physical_validation_level": "catalog_only",
+        "source_document": "TDK DS-000440 IIM-42652 datasheet rev 1.3, DC electrical characteristics",
+        "source_evidence": "docs/validation/mpilot-h753/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.invensense.tdk.com/en-us/products/inertial-sensors/industrial-motion/iim-42652",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "imu",
+      "id": "imu-iim42653",
+      "manufacturer": "TDK InvenSense",
+      "mass_g": 0.0,
+      "name": "IIM-42653",
+      "stats": {
+        "catalog_status": "draft",
+        "evidence_ref": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "interface": "SPI",
+        "mass_source": "not-declared",
+        "physical_validation_level": "catalog_only",
+        "runtime_implementation": "missing",
+        "source_board": "PX4-Autopilot/boards/px4/fmu-v6x",
+        "source_commit": "43cccdea0e57cf92a58562d2d7a1cba0854395f7",
+        "source_path": "data/components/_catalog_only/imu/imu-iim42653.yaml"
+      }
+    },
+    {
+      "category": "imu",
+      "dimensions_mm": [
+        27.0,
+        21.0,
+        10.2
+      ],
+      "id": "imu-lins688bf",
+      "manufacturer": "Undeclared in donor manual",
+      "mass_g": 40.0,
+      "name": "LINS688BF",
+      "notes": "Driver-backed primary IMU for mPilot H753. Donor bench evidence observed PROD_ID 0x4056 and valid 2 kHz bursts; m13 firmware HIL remains pending. The donor manual conflicts internally between a 20 g specification table and 40 g data-format examples; scaling is consistently 1.25 mg/LSB. Mass and dimensions come from LINS688BF User Manual EN Rev.A1, Basic parameters. Typical current is derived transparently from that table's 0.3 W and 3.3 V.\n",
+      "stats": {
+        "accel_format_examples_range_g": 40,
+        "accel_range_g": 20,
+        "current_operating_point": "0.3 W / 3.3 V from Basic parameters table",
+        "current_typ_a": 0.0909090909,
+        "current_value_kind": "manual_power_divided_by_manual_supply_voltage",
+        "driver_path": "embedded/drivers/imu/lins688bf",
+        "evidence_ref": "docs/validation/mpilot-h753/board_bench_2026-07-19.md",
+        "gyro_range_dps": 450,
+        "interface": "SPI",
+        "max_rate_hz": 2000,
+        "nominal_rate_hz": 2000.0,
+        "physical_validation_level": "pcb_fabricated",
+        "power_typ_w": 0.3,
+        "protocol_identity": "ADIS16470-compatible",
+        "source_document": "LINS688BF User Manual EN Rev.A1, Basic parameters",
+        "source_evidence": "docs/validation/mpilot-h753/catalog_sources_2026-08-02.md",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "baro",
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        0.75
+      ],
+      "id": "baro-bmp388",
+      "manufacturer": "Bosch Sensortec",
+      "mass_g": 0.02,
+      "name": "BMP388",
+      "notes": "Driver-backed barometer used by Pixhawk 6X, Badr3, and mPilot H753; 0x76 is the RC06 strap-selected address. The current bound is 33.5 uA/Hz x 50 Hz at the driver's default x16/x2 cookbook.",
+      "stats": {
+        "current_max_a": 0.001675,
+        "current_operating_point": "50 Hz, pressure x16 and temperature x2 oversampling",
+        "current_value_kind": "datasheet_calculated_maximum_at_authored_operating_point",
+        "default_address": "0x76",
+        "driver_path": "embedded/drivers/baro/bmp388",
+        "interface": "SPI",
+        "max_rate_hz": 200,
+        "nominal_rate_hz": 50.0,
+        "operating_voltage_max_v": 3.6,
+        "operating_voltage_min_v": 1.65,
+        "pressure_max_hpa": 1250,
+        "pressure_min_hpa": 300,
+        "source_document": "Bosch BMP388 datasheet BST-BMP388-DS001-07 rev 1.7, table 20",
+        "source_evidence": "docs/validation/mpilot-h753/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp388-ds001.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "baro",
+      "dimensions_mm": [
+        2.0,
+        2.5,
+        1.0
+      ],
+      "id": "baro-dps310",
+      "manufacturer": "Infineon Technologies",
+      "mass_g": 0.02,
+      "name": "DPS310",
+      "notes": "Driver-backed barometer for MicoAir H743.",
+      "stats": {
+        "current_operating_point": "VDD/VDDIO 1.8 V, 25 C, pressure-conversion peak",
+        "current_typ_a": 0.000345,
+        "current_value_kind": "datasheet_typical_peak_pressure_measurement",
+        "default_address": "0x76",
+        "driver_path": "embedded/drivers/baro/dps310",
+        "interface": "I2C",
+        "max_rate_hz": 128,
+        "nominal_rate_hz": 50.0,
+        "pressure_max_hpa": 1200,
+        "pressure_min_hpa": 300,
+        "source_document": "Infineon-DPS310-DataSheet-v01_02-EN",
+        "source_evidence": "docs/validation/micoair-h743/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-dps310-datasheet-en.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "baro",
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        0.72
+      ],
+      "id": "baro-icp201xx",
+      "manufacturer": "TDK InvenSense",
+      "mass_g": 0.02,
+      "name": "ICP-201xx",
+      "notes": "Driver-backed Pixhawk 6X internal barometer. PX4 V6X_1/V6X_6/V6X_8 binds AD0=1 at I2C4 address 0x64. Current is a documented typical value, not a guaranteed maximum.",
+      "stats": {
+        "current_typ_a": 0.000222,
+        "current_typ_condition": "MODE1, 120 Hz ODR; TDK AN-000270 table 2",
+        "default_address": "0x64",
+        "driver_path": "embedded/drivers/baro/icp201xx",
+        "interface": "I2C",
+        "max_rate_hz": 200,
+        "nominal_rate_hz": 120.0,
+        "pressure_max_hpa": 1250,
+        "pressure_min_hpa": 300,
+        "source_application_note": "TDK AN-000270 revision 1.0",
+        "source_datasheet": "TDK DS-000416 revision 1.4",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "mag",
+      "dimensions_mm": [
+        1.56,
+        1.56,
+        0.6
+      ],
+      "id": "mag-bmm150",
+      "manufacturer": "Bosch Sensortec",
+      "mass_g": 0.02,
+      "name": "BMM150",
+      "notes": "Driver-backed internal magnetometer for Pixhawk 6X. Peak preserves the sum of the separately published VDD and VDDIO maxima.",
+      "stats": {
+        "current_peak_a": 0.02027,
+        "current_peak_condition": "measurement phase: VDD max 20 mA plus VDDIO max 270 uA",
+        "current_typ_a": 0.0005,
+        "current_typ_condition": "regular preset, 10 Hz ODR",
+        "default_address": "0x10",
+        "driver_path": "embedded/drivers/mag/bmm150",
+        "field_range_ut": 1300,
+        "interface": "I2C",
+        "max_rate_hz": 300,
+        "nominal_rate_hz": 100.0,
+        "source_datasheet": "Bosch BST-BMM150-DS001-05 revision 1.4",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "mag",
+      "dimensions_mm": [
+        3.0,
+        3.0,
+        1.0
+      ],
+      "id": "mag-ist8310",
+      "manufacturer": "iSentek",
+      "mass_g": 0.02,
+      "name": "IST8310",
+      "notes": "Driver-backed internal magnetometer for MicoAir H743.",
+      "stats": {
+        "current_operating_point": "50 Hz output data rate",
+        "current_typ_a": 0.00032,
+        "current_value_kind": "manufacturer_parameter_at_50_hz",
+        "default_address": "0x0E",
+        "driver_path": "embedded/drivers/mag/ist8310",
+        "field_range_ut": 1600,
+        "interface": "I2C",
+        "max_rate_hz": 200,
+        "nominal_rate_hz": 100.0,
+        "operating_voltage_max_v": 3.6,
+        "operating_voltage_min_v": 1.72,
+        "source_document": "IST8310-product-parameters",
+        "source_evidence": "docs/validation/micoair-h743/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.isentek.com/news.php/products/oo-MMAw5N5",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "mag",
+      "id": "mag-rm3100",
+      "manufacturer": "PNI Sensor",
+      "mass_g": 0.0,
+      "name": "RM3100",
+      "stats": {
+        "catalog_status": "draft",
+        "evidence_ref": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "interface": "I2C",
+        "mass_source": "not-declared",
+        "physical_validation_level": "catalog_only",
+        "runtime_implementation": "missing",
+        "source_board": "PX4-Autopilot/boards/px4/fmu-v6x",
+        "source_commit": "43cccdea0e57cf92a58562d2d7a1cba0854395f7",
+        "source_path": "data/components/_catalog_only/mag/mag-rm3100.yaml"
+      }
+    },
+    {
+      "category": "gps",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "gps-dronecan-fix2",
+      "manufacturer": "protocol",
+      "mass_g": 0.0,
+      "name": "DroneCAN GNSS Fix2 receiver",
+      "notes": "Software-closed bounded Fix2 decoder for mPilot FDCAN1. GPS2 remains diagnostic/hot-standby only; it is not a navigation input until antenna/HIL evidence and a signed voter policy exist.",
+      "stats": {
+        "bitrate_bps": 1000000,
+        "can_frame_format": "classic_can_2_0a",
+        "crc": "CRC-16/CCITT-FALSE (signature-seeded)",
+        "data_type_name": "uavcan.equipment.gnss.Fix2",
+        "data_type_signature": "0xCA41E7000F37435F",
+        "donor_evidence_ref": "goz/\u200f\u200fGNC_STM - \u0646\u0633\u062e\u0629/DOCS/HARDWARE/HW_LIVE_STATUS.md",
+        "donor_validation_level": "donor_bench_only",
+        "driver_path": "embedded/drivers/gps/dronecan",
+        "expected_source_node_id": 125,
+        "interface": "CAN",
+        "interface_voltage_v": 3.3,
+        "max_frames_per_read": 32,
+        "max_payload_bytes": 128,
+        "navigation_policy": "diagnostic_hot_standby_only",
+        "nominal_rate_hz": 9.0,
+        "protocol_id": "protocol/dronecan-fix2-v0",
+        "protocol_name": "DroneCAN v0 Fix2",
+        "rx_fifo_depth": 64,
+        "stale_timeout_ms": 500,
+        "subject_dtid": 1063
+      }
+    },
+    {
+      "category": "gps",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "gps-navdata160",
+      "manufacturer": "unknown",
+      "mass_g": 0.0,
+      "name": "mPilot NavData160 GPS receiver",
+      "notes": "Software-closed bounded decoder for the exact deployed mPilot UART5 GPS1 NavData path. The receiver's commercial model remains unresolved; 5 V and 1 A are the source-backed P3 connector supply envelope, not a claim that the receiver draws 1 A. m13 antenna/HIL evidence remains pending.",
+      "stats": {
+        "baud_max": 115200,
+        "crc": "CRC-16/CCITT-XMODEM",
+        "current_max_a": 1.0,
+        "current_operating_point": "RC06 P3 supply through F1 BSMD0603L-100 1 A polyfuse",
+        "current_value_kind": "connector_polyfuse_protected_upper_bound",
+        "donor_evidence_ref": "goz/\u200f\u200fGNC_STM - \u0646\u0633\u062e\u0629/DOCS/HARDWARE/HW_LIVE_STATUS.md",
+        "donor_validation_level": "donor_bench_only",
+        "driver_path": "embedded/drivers/gps/navdata160",
+        "interface": "UART",
+        "interface_voltage_v": 3.3,
+        "nominal_rate_hz": 5.0,
+        "payload_bytes": 160,
+        "power_contract_scope": "connector installation limit; receiver draw is not separately measured",
+        "protocol_id": "protocol/navdata160",
+        "protocol_name": "mPilot NavData160",
+        "source_document": "RC06 mPilot carrier netlist/BOM, P3 and F1",
+        "source_evidence": "docs/validation/mpilot-h753/catalog_sources_2026-08-02.md",
+        "sync_bytes": "0x81 0x7E",
+        "voltage_v": 5.0
+      }
+    },
+    {
+      "category": "gps",
+      "dimensions_mm": [
+        78.0,
+        78.0,
+        22.0
+      ],
+      "id": "gps-ubx",
+      "manufacturer": "Holybro / u-blox",
+      "mass_g": 117.0,
+      "name": "Holybro H-RTK F9P Rover (ZED-F9P)",
+      "notes": "UBX driver bound to the exact Holybro 5 V H-RTK F9P rover module for canonical configuration. Bare ZED-F9P chip power is not substituted for module power.",
+      "stats": {
+        "baud_default": 115200,
+        "baud_max": 921600,
+        "current_operating_point": "Holybro complete powered module",
+        "current_typ_a": 0.25,
+        "current_value_kind": "manufacturer_approximate_module_consumption",
+        "driver_path": "embedded/drivers/gps/ubx",
+        "interface": "UART",
+        "interface_voltage_v": 3.3,
+        "max_rate_hz": 20,
+        "module_model": "Holybro H-RTK F9P Rover",
+        "nominal_rate_hz": 10.0,
+        "operating_voltage_max_v": 5.25,
+        "operating_voltage_min_v": 4.75,
+        "protocol": "UBX",
+        "receiver": "ZED-F9P",
+        "rtk_max_rate_hz": 8,
+        "source_document": "Holybro H-RTK F9P specification and u-blox ZED-F9P-05B datasheet",
+        "source_evidence": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "source_url": "https://docs.holybro.com/gps-and-rtk-system/zed-f9p-h-rtk-series/specification",
+        "voltage_v": 5.0
+      }
+    },
+    {
+      "category": "pitot",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "pitot-ms4525do",
+      "manufacturer": "TE Connectivity",
+      "mass_g": 0.0,
+      "name": "MS4525DO",
+      "notes": "Driver-backed differential pressure sensor family; exact module mass is installation-specific.",
+      "stats": {
+        "driver_path": "embedded/drivers/pitot/ms4525do",
+        "interface": "I2C",
+        "max_rate_hz": 1000,
+        "nominal_rate_hz": 100.0,
+        "pressure_range_kpa": 7,
+        "voltage_v": 5.0
+      }
+    },
+    {
+      "category": "seeker",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "seeker-gimbal-ir-serial",
+      "manufacturer": "JIHAD",
+      "mass_g": 0.0,
+      "name": "Serial IR gimbal",
+      "notes": "Driver-backed serial IR gimbal interface; exact head mass is installation-specific.",
+      "stats": {
+        "driver_path": "embedded/drivers/seeker/gimbal_ir_serial",
+        "interface": "UART",
+        "interface_voltage_v": 3.3,
+        "los_axes": 2,
+        "nominal_rate_hz": 50.0,
+        "protocol": "framed-serial-crc",
+        "sensor_class": "infrared"
+      }
+    },
+    {
+      "category": "seeker",
+      "dimensions_mm": [
+        25.0,
+        24.0,
+        11.5
+      ],
+      "id": "seeker-rpi-camera-v3",
+      "manufacturer": "Raspberry Pi",
+      "mass_g": 4.0,
+      "name": "Raspberry Pi Camera Module 3",
+      "notes": "Design/simulation camera model only. Raspberry Pi Camera Module 3 requires a Linux Raspberry Pi companion and CSI-2/libcamera; it cannot connect directly to the mPilot STM32H753. A real deployment additionally requires a separately implemented and catalogued companion-to-flight-computer LOS-data bridge.",
+      "stats": {
+        "direct_mcu_connection": "unsupported",
+        "driver_path": "embedded/drivers/seeker/rpi_camera_v3",
+        "frame_rate_hz": 30,
+        "horizontal_fov_deg": 66,
+        "interface": "CSI",
+        "nominal_rate_hz": 30.0,
+        "required_host_interface": "CSI-2/libcamera",
+        "runtime_backend": "mock_only",
+        "runtime_target": "linux_companion",
+        "sensor_class": "visible"
+      }
+    },
+    {
+      "category": "fin-actuator",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "fin-actuator-ac160",
+      "manufacturer": "Undeclared in retained donor evidence",
+      "mass_g": 0.0,
+      "name": "AC160 rotary fin actuator",
+      "notes": "Source-backed DAL-B software driver for the mPilot AC160 UART fabric. Protocol framing and rotary scale are retained from the donor bench record. Sizing capability retains the donor AC160 record: manufacturer-rated 80 N\u00b7m torque, a loaded-fin second-order fit of wn=44.7 rad/s, and an installed command-rate limit observed at approximately 100 deg/s. The torque rating was not independently measured by m13 and the rate value is not a free-speed manufacturer rating. Host tests and ARM compilation do not promote m13 physical validation; m13 actuator HIL evidence remains not captured.",
+      "stats": {
+        "baud": 115200,
+        "center_count": 8191,
+        "channel_count": 4,
+        "command_bus": "UART4",
+        "counts_per_degree": 40,
+        "current_max_a": 1.43,
+        "delta_max_deg": 25.0,
+        "donor_evidence_ref": "docs/validation/mpilot-h753/board_bench_2026-07-19.md",
+        "driver_interface": "IServo",
+        "driver_path": "embedded/drivers/actuator/ac160_uart",
+        "failsafe": "center-on-command-write-failure",
+        "feedback_buses": "UART4_RX,USART3,UART7",
+        "feedback_ports_total": 4,
+        "feedback_ports_wired": 3,
+        "feedback_timeout_ms": 500,
+        "fourth_feedback_port": "unconnected",
+        "interface": "UART",
+        "interface_voltage_v": 3.3,
+        "max_angle_deg": 25,
+        "min_angle_deg": -25,
+        "model_order": 2,
+        "nominal_rate_hz": 100.0,
+        "physical_validation_level": "catalog_only",
+        "protocol": "AC160-RS232-v1",
+        "rate_max_dps": 100.0,
+        "request_frame_bytes": 5,
+        "response_frame_bytes": 7,
+        "serial_format": "8-N-1",
+        "servo_ids": "1,2,3,4",
+        "signal_standard": "RS-232-via-ADM3101E",
+        "torque_max_Nm": 80.0,
+        "voltage_v": 28.0,
+        "wn_rad_s": 44.7
+      }
+    },
+    {
+      "category": "fin-actuator",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "fin-actuator-framed-servo-can",
+      "manufacturer": "Protocol-defined; physical actuator not identified",
+      "mass_g": 0.0,
+      "name": "Configurable 7-bit framed CAN servo bank",
+      "notes": "Generic IServo-over-ICanBus driver for the five-byte 7-bit framed command supplied in RAJ.txt. It is not bound to any board. Servo IDs, standard CAN IDs, bitrate, angle scale and bus-initialisation ownership are constructor configuration. The supplied contract defines transmit commands only, so the driver reports feedback as NOT_SUPPORTED and never relabels commanded values as measured actuator feedback. Host tests and ARM compilation do not provide physical validation.",
+      "stats": {
+        "bitrate_bps_default": "required-when-driver-owns-bus",
+        "can_ids_default": "0x101,0x102,0x103,0x104",
+        "can_standard": "Classic CAN 2.0A",
+        "center_count_default": 8191,
+        "channel_count": 4,
+        "counts_per_degree_default": 40,
+        "donor_evidence_ref": "docs/validation/actuators/framed_servo_can_protocol_2026-08-04.md",
+        "driver_interface": "IServo",
+        "driver_path": "embedded/drivers/actuator/framed_servo_can",
+        "feedback": "not-defined-by-source-contract",
+        "interface": "CAN",
+        "interface_standard": "ISO-11898-2",
+        "max_angle_deg_default": 25,
+        "min_angle_deg_default": -25,
+        "nominal_rate_hz": 100.0,
+        "physical_validation_level": "catalog_only",
+        "protocol": "framed-servo-can-v1",
+        "request_frame_bytes": 5,
+        "servo_ids_default": "1,2,3,4"
+      }
+    },
+    {
+      "category": "fin-actuator",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "fin-actuator-pwm-dshot",
+      "manufacturer": "Generic",
+      "mass_g": 0.0,
+      "name": "PWM/DShot fin actuator",
+      "notes": "Driver-backed PWM/DShot actuator path; servo mass is selected by installation.",
+      "stats": {
+        "channel_count": 4,
+        "driver_path": "embedded/drivers/actuator/pwm_dshot",
+        "dshot": "DShot600-compatible",
+        "interface": "PWM",
+        "interface_standard": "3V3_CMOS_PWM",
+        "nominal_rate_hz": 400.0,
+        "protocol": "PWM-DShot",
+        "pwm_rate_hz": 400
+      }
+    },
+    {
+      "category": "fin-actuator",
+      "dimensions_mm": [
+        40.0,
+        20.0,
+        40.0
+      ],
+      "id": "fin-actuator-xqpower-can",
+      "manufacturer": "XQPOWER",
+      "mass_g": 75.0,
+      "name": "XQPOWER CAN servo",
+      "notes": "Driver-backed CAN fin actuator path.",
+      "stats": {
+        "bitrate_bps": 500000,
+        "bus": "CANopen",
+        "channel_count": 4,
+        "driver_path": "embedded/drivers/actuator/xqpower_can",
+        "feedback": "encoder",
+        "interface": "CAN",
+        "interface_standard": "ISO-11898-2",
+        "nominal_rate_hz": 250.0
+      }
+    },
+    {
+      "category": "battery",
+      "dimensions_mm": [
+        130.0,
+        45.0,
+        42.0
+      ],
+      "id": "battery-li-ion-6s-3500",
+      "manufacturer": "Generic",
+      "mass_g": 410.0,
+      "name": "Li-Ion 6S 3500mAh",
+      "notes": "Hand-curated non-driver power option for wizard mass and power planning.",
+      "stats": {
+        "c_rate": 10,
+        "capacity_mAh": 3500,
+        "source_path": "data/components/_non_driver/battery/battery-li-ion-6s-3500.yaml",
+        "voltage_v": 22.2
+      }
+    },
+    {
+      "category": "battery",
+      "dimensions_mm": [
+        105.0,
+        35.0,
+        30.0
+      ],
+      "id": "battery-lipo-4s-2200",
+      "manufacturer": "Generic",
+      "mass_g": 245.0,
+      "name": "LiPo 4S 2200mAh",
+      "notes": "Hand-curated non-driver power option for wizard mass and power planning.",
+      "stats": {
+        "c_rate": 35,
+        "capacity_mAh": 2200,
+        "source_path": "data/components/_non_driver/battery/battery-lipo-4s-2200.yaml",
+        "voltage_v": 14.8
+      }
+    },
+    {
+      "category": "bms",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "bms-bq40z80",
+      "manufacturer": "Texas Instruments",
+      "mass_g": 0.0,
+      "name": "BQ40Z80 smart battery manager",
+      "notes": "Driver-backed SBS read-only BMS for an explicitly selected external pack. Pixhawk SMBus exposure does not imply that a BQ40Z80 is installed.",
+      "stats": {
+        "cells_max": 4,
+        "current_operating_point": "NORMAL mode, ADC and coulomb counter enabled",
+        "current_typ_a": 0.000663,
+        "current_value_kind": "datasheet_typical_normal_mode",
+        "default_address": "0x0B",
+        "device_supply_max_v": 32.0,
+        "device_supply_min_v": 2.2,
+        "driver_interface": "IBattery",
+        "driver_path": "embedded/drivers/power/bq40z80",
+        "interface": "SMBUS",
+        "interface_voltage_v": 3.3,
+        "nominal_rate_hz": 1.0,
+        "physical_validation_level": "catalog_only",
+        "source_document": "BQ40Z80 datasheet Rev D and SLUUBT5C TRM",
+        "source_evidence": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.ti.com/lit/ds/symlink/bq40z80.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "power-monitor",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "power-monitor-ina226",
+      "manufacturer": "Texas Instruments",
+      "mass_g": 0.0,
+      "name": "INA226 power monitor",
+      "notes": "Driver-backed 16-bit monitor for an external INA226 digital power module. The catalog current is the IC supply load, not measured battery current. Address 0x41 and 500 uOhm shunt describe the retired Holybro PM02D LV variant and must match the selected module.",
+      "stats": {
+        "bus_voltage_max_v": 36,
+        "current_max_a": 0.00042,
+        "current_typ_a": 0.00033,
+        "current_value_kind": "datasheet_maximum_quiescent_supply",
+        "default_address": "0x41",
+        "driver_interface": "IPower",
+        "driver_path": "embedded/drivers/power/ina226",
+        "interface": "I2C",
+        "nominal_rate_hz": 10.0,
+        "operating_voltage_max_v": 5.5,
+        "operating_voltage_min_v": 2.7,
+        "physical_validation_level": "catalog_only",
+        "shunt_ohms_default": 0.0005,
+        "source_document": "INA226 datasheet Rev B",
+        "source_evidence": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.ti.com/lit/ds/symlink/ina226.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "power-monitor",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "power-monitor-ina228",
+      "manufacturer": "Texas Instruments",
+      "mass_g": 0.0,
+      "name": "INA228 power monitor",
+      "notes": "Driver-backed 20-bit bus-voltage, shunt-current, power, energy, and die-temperature monitor; 3.3 V is the authored installation rail, while 2.7-5.5 V is the IC supply range; assembly mass is board-specific.",
+      "stats": {
+        "bus_voltage_max_v": 85,
+        "current_max_a": 0.0011,
+        "current_typ_a": 0.00064,
+        "current_value_kind": "datasheet_maximum_quiescent_supply",
+        "default_address": "0x40",
+        "driver_interface": "IPower",
+        "driver_path": "embedded/drivers/power/ina228",
+        "interface": "I2C",
+        "nominal_rate_hz": 20.0,
+        "operating_voltage_max_v": 5.5,
+        "operating_voltage_min_v": 2.7,
+        "physical_validation_level": "catalog_only",
+        "shunt_ohms_default": 0.002,
+        "source_document": "INA228 datasheet Rev A",
+        "source_evidence": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.ti.com/lit/ds/symlink/ina228.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "storage",
+      "id": "storage-24lc64",
+      "manufacturer": "Microchip Technology",
+      "mass_g": 0.0,
+      "name": "24LC64 EEPROM",
+      "notes": "Bench ACK/read confirms the populated EEPROM and corrected address 0x51. No m13 storage driver exists yet.",
+      "stats": {
+        "board_bus": "I2C3",
+        "capacity_kb": 8,
+        "catalog_status": "prototyped",
+        "evidence_ref": "docs/validation/mpilot-h753/board_bench_2026-07-19.md",
+        "interface": "I2C",
+        "mass_source": "not-declared",
+        "observed_address": "0x51",
+        "physical_validation_level": "catalog_only",
+        "source_path": "data/components/_catalog_only/storage/storage-24lc64.yaml"
+      }
+    },
+    {
+      "category": "storage",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "storage-fm25v05",
+      "manufacturer": "Cypress/Infineon",
+      "mass_g": 0.0,
+      "name": "FM25V05 serial F-RAM",
+      "notes": "Driver-backed 512-Kbit F-RAM used by Badr3 and mPilot H753. The 3 mA load is the manufacturer maximum at 40 MHz and therefore conservatively bounds the board's 10 MHz runtime. Package mass remains undeclared.",
+      "stats": {
+        "capacity_kb": 64,
+        "current_max_a": 0.003,
+        "current_operating_point": "40 MHz SCK worst-case; mPilot runtime uses 10 MHz",
+        "current_value_kind": "datasheet_maximum_active_at_40_mhz",
+        "driver_interface": "IStorage",
+        "driver_path": "embedded/drivers/storage/fm25v05",
+        "interface": "SPI",
+        "max_bus_hz": 40000000,
+        "operating_voltage_max_v": 3.6,
+        "operating_voltage_min_v": 2.0,
+        "physical_validation_level": "catalog_only",
+        "source_document": "Infineon FM25V05 datasheet 001-84497 rev H, DC electrical characteristics",
+        "source_evidence": "docs/validation/mpilot-h753/catalog_sources_2026-08-02.md",
+        "source_url": "https://www.infineon.com/assets/row/public/documents/10/49/infineon-fm25v05-512-kbit-64-k-8-serial-spi-f-ram-datasheet-en.pdf",
+        "voltage_v": 3.3
+      }
+    },
+    {
+      "category": "storage",
+      "id": "storage-sdmmc2-card",
+      "mass_g": 0.0,
+      "name": "mPilot SDMMC2 card",
+      "notes": "The inserted card passed donor-firmware write/read verification. Its vendor and exact part number are not established, and no m13 SDMMC2 driver exists.",
+      "stats": {
+        "bus_width_bits": 4,
+        "catalog_status": "prototyped",
+        "evidence_ref": "docs/validation/mpilot-h753/board_bench_2026-07-19.md",
+        "interface": "SDMMC2",
+        "mass_source": "not-declared",
+        "observed_capacity_gb": 7.95,
+        "observed_card_state": "TRANSFER",
+        "physical_validation_level": "catalog_only",
+        "source_path": "data/components/_catalog_only/storage/storage-sdmmc2-card.yaml"
+      }
+    },
+    {
+      "category": "radio",
+      "id": "radio-lan8742",
+      "manufacturer": "Microchip Technology",
+      "mass_g": 0.0,
+      "name": "LAN8742 Ethernet PHY",
+      "notes": "Fixed carrier PHY retained under the legacy radio/comms catalog taxonomy for identity only. It is board-bus plumbing, never an external installation choice. m13 implements bounded MDIO identity/reset/autoneg/link handling; MAC DMA and the IP stack remain separate network-layer work.",
+      "stats": {
+        "catalog_status": "prototyped",
+        "driver_path": "embedded/drivers/ethernet/lan8742",
+        "evidence_ref": "docs/validation/mpilot-h753/board_bench_2026-07-19.md",
+        "interface": "RMII",
+        "interface_standard": "IEEE 802.3 100BASE-TX / STM32 RMII",
+        "mass_source": "not-declared",
+        "mdio_address": 0,
+        "nominal_rate_hz": 100000000,
+        "observed_ipv4": "192.168.0.2",
+        "observed_link": "up",
+        "physical_validation_level": "catalog_only",
+        "placement": "onboard_only",
+        "source_path": "data/components/_catalog_only/radio/radio-lan8742.yaml"
+      }
+    },
+    {
+      "category": "radio",
+      "dimensions_mm": [
+        30.0,
+        57.7,
+        12.8
+      ],
+      "id": "radio-rfd900x",
+      "manufacturer": "RFDesign",
+      "mass_g": 14.0,
+      "name": "RFD900x",
+      "notes": "Exact RFD900x electrical and mechanical facts from RFDesign. Runtime selection still requires a catalog-linked serial IComm implementation.",
+      "stats": {
+        "baud_max": 1000000,
+        "baud_min": 2400,
+        "catalog_kind": "non_driver_telemetry",
+        "current_peak_a": 1.0,
+        "current_rx_typ_a": 0.06,
+        "current_value_kind": "datasheet_peak_at_30_dbm",
+        "driver_path": "embedded/drivers/radio/rfd900x",
+        "freq_mhz": 915,
+        "interface_voltage_v": 3.3,
+        "nominal_rate_hz": 1000000,
+        "operating_voltage_max_v": 5.5,
+        "source_document": "RFD900x Data Sheet V1.2",
+        "source_evidence": "docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md",
+        "source_path": "data/components/_non_driver/radio/radio-rfd900x.yaml",
+        "source_url": "https://files.rfdesign.com.au/Files/documents/RFD900x%20DataSheet%20V1.2.pdf",
+        "tx_power_dBm": 30,
+        "voltage_v": 5.0
+      }
+    },
+    {
+      "category": "pyro",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "pyro-can-relay-sa",
+      "manufacturer": "JIHAD",
+      "mass_g": 0.0,
+      "name": "CAN-relay safe-and-arm interface",
+      "notes": "DAL-A logic exists, but the relay assembly identity, electrical limits, arm pins, HIL, and independent review remain unavailable; no physical values are inferred.",
+      "stats": {
+        "command_interface": "CAN",
+        "driver_interface": "IPyro",
+        "driver_path": "embedded/drivers/pyro/can_relay_sa",
+        "feedback_interface": "GPIO",
+        "interface": "CAN",
+        "physical_validation_level": "catalog_only"
+      }
+    },
+    {
+      "category": "pyro",
+      "dimensions_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "pyro-l431-fuze",
+      "manufacturer": "Manufacturer not declared",
+      "mass_g": 0.0,
+      "name": "L431 fuze presence monitor",
+      "notes": "Software-closed, non-actuating presence monitor for the removable L431 fuze module on mPilot FDCAN2. A 0x101/0x03 reply proves protocol presence only; it grants no arming or firing authority. m13 target HIL is pending.",
+      "stats": {
+        "actuation_authority": "none",
+        "bitrate_bps": 250000,
+        "board_bus": "FDCAN2",
+        "can_frame_format": "classic_can_2_0a",
+        "check_period_ms": 1000,
+        "donor_evidence_ref": "goz/\u200f\u200fGNC_STM - \u0646\u0633\u062e\u0629/DOCS/HARDWARE/HW_LIVE_STATUS.md",
+        "donor_validation_level": "donor_bench_only",
+        "driver_interface": "IPresenceMonitor",
+        "driver_path": "embedded/drivers/pyro/l431_fuze_presence",
+        "interface": "CAN",
+        "interface_standard": "ISO-11898-2",
+        "physical_validation_level": "catalog_only",
+        "present_latch": "0x03",
+        "request_can_id": "0x100",
+        "request_payload": "0x07",
+        "response_can_id": "0x101",
+        "response_timeout_ms": 200
+      }
+    },
+    {
+      "category": "pyro",
+      "id": "pyro-l431-ignition",
+      "mass_g": 0.0,
+      "name": "L431 ignition interface",
+      "notes": "Donor bench observed output-line changes under owner supervision, but the command-only protocol supplies no acknowledgement, continuity feedback, or independent arm interlock. The physical FDCAN2 route is catalogued; m13 runtime actuation remains deliberately unavailable.",
+      "stats": {
+        "actuation_authority": "blocked",
+        "bitrate_bps": 250000,
+        "board_bus": "FDCAN2",
+        "can_frame_format": "classic_can_2_0a",
+        "catalog_status": "prototyped",
+        "command_can_id": "0x201",
+        "continuity_feedback": "none",
+        "evidence_ref": "docs/validation/mpilot-h753/board_bench_2026-07-19.md",
+        "independent_arm_interlock": "not_evidenced",
+        "interface": "FDCAN",
+        "interface_standard": "ISO-11898-2",
+        "mass_source": "not-declared",
+        "physical_validation_level": "catalog_only",
+        "response_protocol": "none",
+        "source_path": "data/components/_catalog_only/pyro/pyro-l431-ignition.yaml"
+      }
+    },
+    {
+      "category": "motor",
+      "dimensions_mm": [
+        480.0,
+        98.0,
+        98.0
+      ],
+      "id": "motor-jbr-1500",
+      "manufacturer": "JIHAD",
+      "mass_g": 1450.0,
+      "name": "JBR-1500",
+      "notes": "JIHAD reference motor design; non-driver entry retained by Phase 14.4 decision.",
+      "stats": {
+        "burn_time_s": 2.4,
+        "catalog_kind": "design_only",
+        "isp_s": 220,
+        "source_path": "data/components/_non_driver/motor/motor-jbr-1500.yaml",
+        "total_impulse_ns": 1500
+      }
+    },
+    {
+      "category": "motor",
+      "dimensions_mm": [
+        640.0,
+        124.0,
+        124.0
+      ],
+      "id": "motor-jbr-3000",
+      "manufacturer": "JIHAD",
+      "mass_g": 2900.0,
+      "name": "JBR-3000",
+      "notes": "JIHAD reference motor design; non-driver entry retained by Phase 14.4 decision.",
+      "stats": {
+        "burn_time_s": 3.6,
+        "catalog_kind": "design_only",
+        "isp_s": 230,
+        "source_path": "data/components/_non_driver/motor/motor-jbr-3000.yaml",
+        "total_impulse_ns": 3000
+      }
+    }
+  ],
+  "generated_by": "tools/generate_hardware_catalog.py",
+  "sources": {
+    "boards": 4,
+    "catalog_only": 9,
+    "drivers": 27,
+    "non_driver": 5
+  },
+  "version": 2
+}

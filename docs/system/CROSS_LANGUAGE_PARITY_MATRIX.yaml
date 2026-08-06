@@ -1,0 +1,123 @@
+# CROSS_LANGUAGE_PARITY_MATRIX.yaml — Rule #64 (Cross-Language Parity Universal)
+#
+# Rule #14 guards ONE cross-language boundary (TS ↔ Python Pydantic). The system
+# has SIX boundaries where data crosses a language/representation seam. A field
+# renamed on one side without the other → silent garbage (pybind), silent crash
+# (WASM), or schema drift (JSON/YAML). This matrix is the single registry of all
+# six boundaries + which gate guards each + the honest coverage status.
+#
+# The meta-gate `tools/check_cross_language_matrix.py` reads this file and:
+#   - verifies every `status: wired` boundary's `gate` file exists,
+#   - requires `mock_debt_id` + `remove_by_session` for `partial`/`pending`,
+#   - asserts all six canonical boundary ids are present (none silently dropped).
+#
+# HONESTY NOTE (Rule #38): the Rule #64 founding table (AGENTS.md, 2026-06-04)
+# claimed "4 of 6 boundaries unguarded". That table was stale. By the time this
+# matrix shipped (J-RULE64.MATRIX, 2026-06-29) three of those four had gained
+# gates that were built under other rule numbers but never catalogued under
+# Rule #64: check_binding_parity.py (pybind⇄WASM, J-WEP),
+# check_enum_codegen_freshness.py (C++ enum→TS, Rule #52), and the
+# YAML↔Pydantic stack (test_web_public_schema + check_manifest_enum_parity +
+# check_rocket_ssot, SSOT migration 2026-05-19). At matrix-ship the state was
+# 4 wired / 1 partial / 1 pending. J-R7.RULE64.JSON (2026-06-29) built
+# check_json_schema_ts_parity.py and flipped json_schema_ts pending→wired, so
+# the current true state is 5 wired / 1 partial (cpp_header_pybind, deferred —
+# no committed .pyi stub to diff) / 0 pending. This matrix records reality; the
+# AGENTS.md table was corrected in the same session.
+
+schema_version: 1
+
+# Rule #62 — closed taxonomy for the categorical `status` field.
+taxonomy:
+  status:
+    - wired      # boundary has an existing enforcement gate (verified by meta-gate)
+    - partial    # boundary partially guarded; a named sub-part still lacks a gate (tracked)
+    - pending    # boundary has no gate yet (tracked debt with remove_by_session)
+
+boundaries:
+  - id: ts_python_pydantic
+    description: TypeScript wire interfaces ⇄ Python Pydantic request/response models.
+    source: web/src/types/**/*.ts + web/src/api/*.ts
+    target: py_glue/m13_py/server/{schemas,vehicles,missions,gnc_config,...}.py
+    gate: tools/check_ts_python_schema_parity.py
+    ci_invoked: true
+    status: wired
+    founded: "2026-05-20 (Rule #14)"
+
+  - id: cpp_header_pybind
+    description: >-
+      C++ headers (the algorithm source of truth) ⇄ the pybind11 binding +
+      .pyi stub. A new C++ method/field added to a header but not mirrored in the
+      pybind binding is silently invisible to the server.
+    source: core_cpp/include/jihad/**/*.hpp
+    target: py_glue/bindings/jihad_py_module.cpp
+    gate: null
+    ci_invoked: false
+    status: partial
+    guarded_via: >-
+      The DOWNSTREAM half (pybind Simulator surface ⇄ WASM embind) is guarded by
+      tools/check_binding_parity.py. The UPSTREAM half (C++ header → pybind
+      binding completeness) has no dedicated gate yet. NOTE: there is no
+      committed `.pyi` stub (no jihad_py.pyi on disk), so a stub-diff approach is
+      not possible without first generating one — the upstream gate must parse the
+      hand-authored 15k-line binding directly. This is why J-R7.RULE64.PYBIND is
+      genuinely deferred (large + ill-defined contract) rather than quick.
+    mock_debt_id: cross-language-cpp-header-pybind-gate-pending
+    remove_by_session: J-R7.RULE64.PYBIND
+
+  - id: cpp_wasm_embind
+    description: >-
+      Server-side pybind Simulator surface ⇄ browser-side WASM embind surface.
+      Keeps an in-browser preview physically equivalent to the server run.
+    source: py_glue/bindings/jihad_py_module.cpp
+    target: core_cpp/src/wasm/wasm_sim_bindings.cpp
+    gate: tools/check_binding_parity.py
+    ci_invoked: true
+    status: wired
+    founded: "J-WEP (pybind ⇄ embind drift gate)"
+
+  - id: cpp_enum_ts
+    description: >-
+      C++ `enum class` ⇄ generated TS/Python enum mirrors (no hand-written
+      enum maps allowed — Rule #52).
+    source: core_cpp/include/jihad/**/*.hpp (enum class)
+    target: web/src/types/enums/*.generated.ts + Python mirrors
+    gate: tools/check_enum_codegen_freshness.py
+    ci_invoked: true
+    status: wired
+    founded: "2026-06-04 (Rule #52)"
+
+  - id: json_schema_ts
+    description: >-
+      The canonical JSON Schema (universal_spec_v2.json) ⇄ the TS interfaces that
+      consume the catalog. A schema field added without updating the TS interface
+      is unguarded by a dedicated gate (heavily overlapped, but not fully covered,
+      by check_ts_python_schema_parity which guards the runtime wire shapes).
+    source: web/public/data/rocket_models/_schema/universal_spec_v2.json
+    target: "web/src/types/rocket.ts :: interface RocketYamlV2"
+    gate: tools/check_json_schema_ts_parity.py
+    ci_invoked: true
+    status: wired
+    founded: "2026-06-29 (J-R7.RULE64.JSON)"
+    scope_note: >-
+      Top-level property parity: the schema's 16 top-level `properties` keys ⇄
+      the field names of RocketYamlV2 (the self-declared raw-YAML mirror).
+      Founding run found 2 real drifts (recommended_gnc + recommended_mission
+      missing from the mirror — a parallel `propertiesById` typing had emerged
+      to read them, the F64 symptom) and fixed them. Deeper nested per-field
+      parity (meta.*, geometry.*, …) is a documented follow-up; those sub-fields
+      are far more stable than the top-level section list.
+
+  - id: yaml_pydantic
+    description: >-
+      YAML catalog files (rocket_properties.yaml + manifests) ⇄ the JSON Schema +
+      the Pydantic models that consume them. Guarded by a stack of three gates.
+    source: web/public/data/rocket_models/**/*.yaml
+    target: universal_spec_v2.json + Pydantic catalog models
+    gate: py_glue/tests/test_web_public_schema.py
+    additional_gates:
+      - tools/check_manifest_enum_parity.py
+      - tools/check_rocket_ssot.py
+    ci_invoked: true
+    status: wired
+    founded: "2026-05-19 (Rocket Data SSOT migration)"

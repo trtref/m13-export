@@ -1,0 +1,115 @@
+# ─────────────────────────────────────────────────────────────────────
+# micoair-h743 default Board Support Package (secondary flight target — v1).
+#
+# Maps each HAL I* interface to its concrete driver. Co-equal with
+# pixhawk-6x: same JIHAD HAL, same STM32H7 backends (R2.4-Backends),
+# different sensor mix.
+#
+# Drivers below MUST be production-grade per `.windsurfrules` Rule #2.
+# Stubs are flagged explicitly with `_pending` suffix so CI can grep
+# them and refuse to build a `flight=true` profile until they are real.
+#
+# References:
+#   * docs/system/BOARD_DECISION.md v3 (dual-board: pixhawk-6x + micoair-h743)
+#   * docs/system/PX4_LEVERAGE.md v2 §2.2 (vendored fork drivers)
+#   * embedded/boards/micoair-h743/board.yaml (manifest authority)
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+board_id: micoair-h743
+
+drivers:
+  # ───────── Sensors (SR-DRV-001..005) — vendored from PX4 ─────────
+  # MicoAir H743 ships 2 IMUs + 1 baro + 1 mag (vs Pixhawk's 3+2+1).
+  # The canonical MDB component slots project to:
+  imu_primary:      drivers_imu_bmi270                 # SPI2, CS=PA15  | wired by sensor_buses_init.cpp
+  imu_redundant_0:  drivers_imu_bmi088                 # SPI2, gyro CS=PD5, accel CS=PD4 | wired by sensor_buses_init.cpp
+  imu_redundant_1:  absent                             # MicoAir H743 has no third IMU
+  gps:              drivers_gps_ublox                  # USART3 (GPS1=/dev/ttyS2), UBX
+  baro:             drivers_baro_dps310                # I2C2 0x76, internal | wired by sensor_buses_init.cpp
+  mag:              drivers_mag_ist8310                # I2C2 0x0E, rotation R2 | wired by sensor_buses_init.cpp
+  pitot:            drivers_pitot_ms4525do_pending     # I²C external      | R2.3.8 (REUSED)
+
+  # ───────── Actuators ─────────
+  servo:            drivers_servo_pwm_dshot            # TIM1 first 4 of 10 outputs, PWM/DShot
+  servo_can:        drivers_servo_xqpower_can           # FDCAN1, 500 kbps XQPOWER CANopen
+  motor_esc:        absent                              # no propulsion ESC on this airframe rev
+
+  # ───────── DAL A (REQUIRES SHIELD on MicoAir H743) ─────────
+  pyro:             drivers_pyro_shield_pending        # jihad-pyro-shield-v1, R2.5.2 (DAL A)
+  # No in-flight termination receiver or command is present on this board.
+
+  # ───────── Power ─────────
+  power_monitor:    drivers_power_ina226               # external I2C1: INA226 @0x41 or INA228 @0x40
+  battery_bms:      drivers_power_bq40z80              # external pack SMBus @0x0B
+
+  # ───────── Comms ─────────
+  telemetry:        drivers_uart_telemetry             # USART1 (TELEM1=/dev/ttyS0), RFD900x
+  can_bus:          drivers_fdcan                      # production STM32H7 FDCAN1 backend
+  serial:           drivers_uart_raw_pending
+
+  # ───────── Low-level peripherals ─────────
+  spi:              drivers_stm32_spi                  # production SPI2 sensor transport
+  gpio:             drivers_stm32_gpio                 # production CS + peripheral GPIO backend
+  adc:              drivers_stm32_adc_pending          # ADC1 (battery V/I)
+  timer:            drivers_stm32_systick_pending      # SysTick @ 1 ms tick
+  watchdog:         drivers_watchdog_iwdg              # production IWDG, DAL A
+
+  # ───────── Storage ─────────
+  config_fram:      absent                              # MicoAir H743 has no on-board FRAM
+  flight_log_sd:    drivers_storage_sdmmc_pending       # microSD slot
+
+# These four devices are physically populated on every MicoAir H743 covered by
+# this BSP. A flight configuration must retain their exact driver/endpoint
+# tuples; they are not operator-selectable substitutions.
+onboard_drivers:
+  imu_primary:
+    - drivers_imu_bmi270
+  imu_redundant_0:
+    - drivers_imu_bmi088
+  baro:
+    - drivers_baro_dps310
+  mag:
+    - drivers_mag_ist8310
+
+# Connector-attached equipment is selectable only within the electrical and
+# protocol contract of its endpoint. UART, PWM, CAN, I2C and SMBus remain
+# distinct seats even when their drivers implement the same HAL interface.
+installation_drivers:
+  gps:
+    - drivers_gps_ublox
+    - drivers_gps_navdata160
+  pitot:
+    - drivers_pitot_ms4525do_pending
+  servo:
+    - drivers_servo_pwm_dshot
+  servo_can:
+    - drivers_servo_xqpower_can
+  pyro:
+    - drivers_pyro_shield_pending
+  power_monitor:
+    - drivers_power_ina226
+    - drivers_power_ina228
+  battery_bms:
+    - drivers_power_bq40z80
+  telemetry:
+    - drivers_uart_telemetry
+
+# Notes on MicoAir-H743-only differences from Pixhawk 6X:
+#   * Sensor mix: BMI270 + BMI088 (vs ICM-45686 + ICM-42688P + BMI088)
+#   * Baro: DPS310 (vs BMP388 + ICP-201xx pair)
+#   * No PX4IO coprocessor → no failsafe-PWM hardware path; software
+#     watchdog (R4.8.3 + IWDG R2.4.5) is the sole runaway protection.
+#   * 10 PWM channels (vs 16) → fin allocation matrix must respect this
+#     when board_id == micoair-h743.
+
+# ─────────────────────────────────────────────────────────────────────
+# Forbidden combinations (compile-time enforced by board_manifest_validator):
+#   pyro: absent     ← MicoAir-H743 flight build MUST have pyro driver
+#                      (via jihad-pyro-shield-v1 — same shield as pixhawk-6x)
+#   watchdog: absent ← MUST have production watchdog
+#   imu_primary: absent ← at least one IMU is mandatory
+#
+# Acceptance: `tools/board_manifest_validator.py embedded/boards/micoair-h743`
+# returns 0 even with `_pending` driver tokens.
+# ─────────────────────────────────────────────────────────────────────

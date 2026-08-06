@@ -1,0 +1,54 @@
+# Rule #112 transitional exceptions. Exact path + exact identifier only.
+# No entry is permanent: every item names the session that removes the seam.
+schema_version: 1
+rule_number: 112
+entries:
+  - path: embedded/runtime/include/jihad/runtime/flight_tasks.hpp
+    identifier: ISimSnapshotSource
+    reason: >-
+      Host scheduler tests still inject a design-only snapshot through an explicit
+      non-production branch; firmware bindings never populate this pointer.
+    owner: navigation-runtime
+    remove_by_session: J-RULE112.SPLIT-SIM-SCHEDULER-ADAPTER
+  - path: embedded/runtime/include/jihad/runtime/flight_tasks.hpp
+    identifier: SimSnapshot
+    reason: >-
+      The type name appears only in documentation of the explicit host-test carrier;
+      production construction remains the separate sensor-only FlightNavInput path.
+    owner: navigation-runtime
+    remove_by_session: J-RULE112.SPLIT-SIM-SCHEDULER-ADAPTER
+  - path: embedded/runtime/include/jihad/runtime/flight_tasks.hpp
+    identifier: sim_source
+    reason: >-
+      The nullable field selects the isolated host-test adapter while the null branch
+      is guarded as the only production sensor path before task registration.
+    owner: navigation-runtime
+    remove_by_session: J-RULE112.SPLIT-SIM-SCHEDULER-ADAPTER
+  - path: embedded/runtime/include/jihad/runtime/sim_snapshot_source.hpp
+    identifier: ISimSnapshotSource
+    reason: >-
+      This interface is a transitional host-test seam and is not constructed by any
+      board or firmware binding; it will move beside simulation fixtures.
+    owner: navigation-runtime
+    remove_by_session: J-RULE112.SPLIT-SIM-SCHEDULER-ADAPTER
+  - path: embedded/runtime/include/jihad/runtime/sim_snapshot_source.hpp
+    identifier: SimSnapshot
+    reason: >-
+      The host-test seam carries simulator snapshots only to the isolated test branch;
+      production estimators receive the distinct FlightNavInput type.
+    owner: navigation-runtime
+    remove_by_session: J-RULE112.SPLIT-SIM-SCHEDULER-ADAPTER
+  - path: embedded/runtime/flight_tasks.cpp
+    identifier: sim_source
+    reason: >-
+      The explicit non-null branch remains solely for deterministic host scheduler
+      tests; production registration is the null branch with physical-driver guards.
+    owner: navigation-runtime
+    remove_by_session: J-RULE112.SPLIT-SIM-SCHEDULER-ADAPTER
+  - path: embedded/runtime/flight_tasks.cpp
+    identifier: SimSnapshot
+    reason: >-
+      Simulator truth is confined to the explicit host-test branch and never feeds
+      update_flight; this debt removes the branch into a separate design-only adapter.
+    owner: navigation-runtime
+    remove_by_session: J-RULE112.SPLIT-SIM-SCHEDULER-ADAPTER

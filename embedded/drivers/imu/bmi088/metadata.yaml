@@ -1,0 +1,23 @@
+schema_version: 1
+id: imu-bmi088
+category: imu
+chip_name: BMI088
+manufacturer: Bosch Sensortec
+mass_g: 0.05
+dimensions_mm: [3.0, 4.5, 0.95]
+interface: SPI
+nominal_rate_hz: 1000
+stats:
+  accel_range_g: 24
+  gyro_range_dps: 2000
+  max_rate_hz: 2000
+  voltage_v: 3.3
+  operating_voltage_min_v: 2.4
+  operating_voltage_max_v: 3.6
+  current_typ_a: 0.00515
+  current_value_kind: datasheet_typical_combined_normal_mode
+  current_operating_point: "3.0 V, 25 C, gyro ODR 1 kHz"
+  source_document: BST-BMI088-DS000-19
+  source_url: https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf
+  source_evidence: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+notes: "Driver-backed IMU. BMI088 is present only on the applicable published Pixhawk 6X sensor-set revisions; it must not be mixed with a Rev8 ICM-45686 set."

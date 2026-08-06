@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Stateful Earth-Frame Helper (WGS-84 + gravity).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: earth_model
+display_name: "Stateful Earth-Frame Helper (WGS-84 + gravity)"
+kind: dynamics
+category: flight_essential
+
+sources:
+  - core_cpp/src/dynamics/earth_model.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/geodesy.cpp
+    category: flight_essential
+  - path: core_cpp/src/math/gravity.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 8
+
+requirements: []
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Stateful Earth model caching WGS-84 parameters, gravity vector, and ECEF transforms. Ships on every flight binary.

@@ -1,0 +1,26 @@
+schema_version: 1
+hash_algorithm: sha256-full-file
+scope: DAL-B pyro structural-coverage evidence
+limitations: >-
+  These hashes invalidate stale line/branch evidence after source edits. They
+  do not convert branch coverage into literal condition-independence MC/DC.
+bindings:
+  - id: pyro-controller-structural-coverage
+    source: core_cpp/src/safety/pyro_controller.cpp
+    source_sha256: b1dc04406d92db7bd97ed4b9954244ba2cfe0a5b0520d3ba3669e80e99573570
+    evidence:
+      - docs/system/MCDC_MATRIX.md
+      - docs/system/standards/mcdc_pyro.yaml
+    tests:
+      - core_cpp/tests/test_pyro_controller.cpp
+    review_required_after_change: true
+
+  - id: pyro-arming-structural-coverage
+    source: core_cpp/src/safety/pyro_arming.cpp
+    source_sha256: 7d980ee4a805def33287de88b765dc966a5716835fc3eb7d36bce88079b279f4
+    evidence:
+      - docs/system/MCDC_MATRIX.md
+      - docs/system/standards/mcdc_pyro.yaml
+    tests:
+      - core_cpp/tests/test_pyro_arming.cpp
+    review_required_after_change: true

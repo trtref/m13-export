@@ -1,0 +1,23 @@
+schema_version: 1
+id: imu-bmi270
+category: imu
+chip_name: BMI270
+manufacturer: Bosch Sensortec
+mass_g: 0.02
+dimensions_mm: [2.5, 3.0, 0.83]
+interface: SPI
+nominal_rate_hz: 1000
+stats:
+  accel_range_g: 16
+  gyro_range_dps: 2000
+  max_rate_hz: 1600
+  voltage_v: 3.3
+  operating_voltage_min_v: 1.71
+  operating_voltage_max_v: 3.6
+  current_typ_a: 0.000685
+  current_value_kind: datasheet_typical_combined_normal_mode
+  current_operating_point: "1.8 V, 25 C, accelerometer + gyroscope normal mode at maximum ODR"
+  source_document: BST-BMI270-DS000-07
+  source_url: https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf
+  source_evidence: docs/validation/micoair-h743/catalog_sources_2026-08-02.md
+notes: "Driver-backed primary IMU for MicoAir H743."

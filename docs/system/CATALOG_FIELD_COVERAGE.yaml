@@ -1,0 +1,458 @@
+# CATALOG_FIELD_COVERAGE.yaml
+#
+# J-CAT-SCEN.4 — reverse catalog coverage registry.
+#
+# Direction: UI/wizard field -> authoritative source classification.
+# Complements CATALOG_FIELD_REACH.yaml, whose direction is catalog asset ->
+# runtime/display consumer. This registry answers a different question:
+# "When the wizard shows this value in catalog-reference mode, may it be
+# represented as catalog truth, or must it be shown as scenario/operator input
+# or a missing-catalog-input gap?"
+
+schema_version: 2
+
+taxonomy:
+  owner:
+    - catalog-owned
+    - scenario-owned
+    - operator-owned
+    - derived
+    - runtime-result
+    - missing-catalog-input
+  missing_policy:
+    - catalog-value-required
+    - missing-catalog-input
+    - operator-choice-required
+    - scenario-default-only
+    - derived-from-catalog
+    - runtime-result-only
+  required_for:
+    - catalog-reference-display
+    - catalog-reference-direct-run
+    - customize-seed
+  applies_when_operator:
+    - equals
+    - not_equals
+
+entries:
+  # ------------------------------------------------------------------
+  # Vehicle identity / physical source. Stage YAML + CSV reach is already
+  # governed by CATALOG_FIELD_REACH.yaml; this registry prevents the UI from
+  # relabeling derived/scenario data as catalog truth.
+  # ------------------------------------------------------------------
+
+  - id: vehicle-identity-display-name
+    stage: vehicle
+    ui_field: vehicle.identity.displayName
+    ui_files:
+      - web/src/views/stage1/Page10Entry.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.meta.display_name
+    catalog_registry_ids:
+      - rocket-properties-meta-display-only
+    missing_policy: catalog-value-required
+    required_for:
+      - catalog-reference-display
+      - customize-seed
+    notes: |
+      Display-only identity. It may label the scenario, but must never drive
+      simulator physics.
+
+  - id: vehicle-physical-catalog-clone
+    stage: vehicle
+    ui_field: vehicle.draft.cloneSource
+    ui_files:
+      - web/src/composers/specToDraft.ts
+      - web/src/views/stage1/VehicleWizardLayout.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.stages
+      - rocket_properties.aero
+    catalog_registry_ids:
+      - stages-block
+      - aero-block
+    missing_policy: catalog-value-required
+    required_for:
+      - catalog-reference-display
+      - catalog-reference-direct-run
+      - customize-seed
+    completeness_check: false
+    notes: |
+      The server stores cloneSource as provenance. Stage-level physics live in
+      stage manifests + CSV files, so catalog_scenarios.py does not re-validate
+      those assets while building the scenario seed.
+
+  # ------------------------------------------------------------------
+  # Mission. These entries are consumed by catalog_scenarios.py when it
+  # stamps catalogCompleteness for a catalog-reference scenario.
+  # ------------------------------------------------------------------
+
+  - id: mission-recommended-profile-block
+    stage: mission
+    ui_field: mission.recommendedMission
+    ui_files:
+      - web/src/composables/useMissionBaseline.ts
+      - web/src/views/stage2/MissionWizardLayout.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_mission
+    catalog_registry_ids:
+      - recommended-mission-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: recommended_mission"
+    required_for:
+      - catalog-reference-direct-run
+      - customize-seed
+
+  - id: mission-recommended-profile-status
+    stage: mission
+    ui_field: mission.recommendedMission.status
+    ui_files:
+      - web/src/composables/useMissionBaseline.ts
+      - web/src/views/stage2/MissionWizardLayout.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_mission.status
+    catalog_registry_ids:
+      - recommended-mission-block
+    missing_policy: missing-catalog-input
+    status_path: rocket_properties.recommended_mission.status
+    gap_on_values:
+      partial: "recommended_mission.status is partial"
+      fail: "recommended_mission.status is fail"
+    completion_gap: "missing-catalog-input: recommended_mission.status"
+    required_for:
+      - catalog-reference-direct-run
+
+  - id: mission-launch-mode-consistency
+    stage: mission
+    ui_field: mission.launchMode.mode
+    ui_files:
+      - web/src/views/stage2/Page21MissionType.vue
+      - web/src/views/stage2/Page23LaunchSetup.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.launch.mode
+      - rocket_properties.recommended_mission.launch.mode
+    catalog_registry_ids:
+      - launch-block
+      - recommended-mission-block
+    missing_policy: missing-catalog-input
+    consistency:
+      left_path: rocket_properties.launch.mode
+      right_path: rocket_properties.recommended_mission.launch.mode
+      gap_template: "launch.mode conflict: launch.mode={left} recommended_mission.launch.mode={right}"
+    completion_gap: "missing-catalog-input: recommended_mission.launch.mode"
+    required_for:
+      - catalog-reference-direct-run
+      - catalog-reference-display
+
+  - id: mission-launch-site-geodetic-origin
+    stage: mission
+    ui_field: mission.launchSite.{lat_deg,lon_deg,alt_m}
+    ui_files:
+      - web/src/views/stage2/Page22LaunchSite.vue
+      - web/src/stores/useSimStore.ts
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_mission.launch.site
+    catalog_registry_ids:
+      - recommended-mission-block
+    missing_policy: missing-catalog-input
+    zero_zero_zero_policy: reject_as_catalog_truth
+    completion_gap: "missing-catalog-input: recommended_mission.launch.site"
+    required_for:
+      - catalog-reference-direct-run
+      - catalog-reference-display
+    notes: |
+      Null Island is not catalog evidence. Catalog reference mode must render a
+      missing input instead of turning absent site data into 0/0/0.
+
+  - id: mission-target-relative-template
+    stage: mission
+    ui_field: mission.target.relativeRangeCrossAltitude
+    ui_files:
+      - web/src/views/stage2/Page25TargetDetails.vue
+      - web/src/lib/missionTarget.ts
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_mission.target
+    catalog_registry_ids:
+      - recommended-mission-block
+    prohibited_catalog_paths:
+      - rocket_properties.envelope.range_max_km
+      - rocket_properties.envelope.range_typical_km
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: recommended_mission.target"
+    required_for:
+      - catalog-reference-direct-run
+    notes: |
+      Envelope range is a vehicle capability, not a target. The wizard may
+      display range_max_km as envelope context but must not turn it into a
+      target or trajectory seed.
+
+  - id: mission-target-geodetic-point
+    stage: mission
+    ui_field: mission.target.geo.{lat_deg,lon_deg,alt_m}
+    ui_files:
+      - web/src/views/stage2/Page25TargetDetails.vue
+      - web/src/lib/missionTarget.ts
+    owner: operator-owned
+    catalog_paths: []
+    catalog_registry_ids: []
+    missing_policy: operator-choice-required
+    zero_zero_zero_policy: reject_as_catalog_truth
+    required_for:
+      - customize-seed
+    notes: |
+      A geodetic target is operator/scenario data unless the catalog later adds
+      an explicit target template with coordinates. 0/0/0 is never catalog truth.
+
+  # ------------------------------------------------------------------
+  # GNC. Catalog recommendations may seed backend ids only when the
+  # recommended_gnc block is present and not partial/fail.
+  # ------------------------------------------------------------------
+
+  - id: gnc-recommended-stack-block
+    stage: gnc
+    ui_field: gnc.recommendedGnc
+    ui_files:
+      - web/src/components/wizard/RecommendedGncCard.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_gnc
+    catalog_registry_ids:
+      - recommended-gnc-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: recommended_gnc"
+    required_for:
+      - catalog-reference-direct-run
+      - customize-seed
+
+  - id: gnc-recommended-stack-status
+    stage: gnc
+    ui_field: gnc.recommendedGnc.status
+    ui_files:
+      - web/src/components/wizard/RecommendedGncCard.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_gnc.status
+    catalog_registry_ids:
+      - recommended-gnc-block
+    missing_policy: missing-catalog-input
+    status_path: rocket_properties.recommended_gnc.status
+    gap_on_values:
+      partial: "recommended_gnc.status is partial"
+      fail: "recommended_gnc.status is fail"
+    completion_gap: "missing-catalog-input: recommended_gnc.status"
+    required_for:
+      - catalog-reference-direct-run
+
+  - id: gnc-navigation-backend
+    stage: gnc
+    ui_field: gnc.navigation.backend
+    ui_files:
+      - web/src/components/gnc/GncNavigationCard.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_gnc.navigation
+    catalog_registry_ids:
+      - recommended-gnc-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: recommended_gnc.navigation"
+    required_for:
+      - catalog-reference-direct-run
+
+  - id: gnc-control-backend
+    stage: gnc
+    ui_field: gnc.control.backend
+    ui_files:
+      - web/src/components/gnc/GncControlCard.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_gnc.control
+    catalog_registry_ids:
+      - recommended-gnc-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: recommended_gnc.control"
+    applies_when:
+      path: rocket_properties.recommended_gnc.gnc_mode
+      operator: not_equals
+      value: fused_reserve
+    required_for:
+      - catalog-reference-direct-run
+
+  - id: gnc-allocation-backend
+    stage: gnc
+    ui_field: gnc.allocation.backend
+    ui_files:
+      - web/src/components/gnc/GncAllocationCard.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_gnc.allocation
+    catalog_registry_ids:
+      - recommended-gnc-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: recommended_gnc.allocation"
+    applies_when:
+      path: rocket_properties.recommended_gnc.gnc_mode
+      operator: not_equals
+      value: fused_reserve
+    required_for:
+      - catalog-reference-direct-run
+
+  # J-CAT-LIVE §3.4 / J-GNC-FP — the legacy boost/coast/terminal `perPhase`
+  # guidance bucket was REMOVED (guidance_program is the only sequencing
+  # path). This entry now tracks the authored guidance PROGRAM and sources
+  # the precise `recommended_gnc.guidance.program` list, not the parent
+  # `guidance` block.
+  - id: gnc-guidance-program
+    stage: gnc
+    ui_field: gnc.guidance.program
+    ui_files:
+      - web/src/components/gnc/GncGuidanceCard.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.recommended_gnc.guidance.program
+    catalog_registry_ids:
+      - recommended-gnc-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: recommended_gnc.guidance.program"
+    applies_when:
+      path: rocket_properties.recommended_gnc.gnc_mode
+      operator: not_equals
+      value: fused_reserve
+    required_for:
+      - catalog-reference-direct-run
+
+  - id: gnc-control-gain-source
+    stage: gnc
+    ui_field: gnc.control.gains
+    ui_files:
+      - web/src/components/gnc/GncControlCard.vue
+      - web/src/components/gnc/GncGainSchedulePanel.vue
+    owner: derived
+    catalog_paths:
+      - rocket_properties.recommended_gnc.control_gain_table
+      - rocket_properties.recommended_gnc.control_tuning
+    catalog_registry_ids:
+      - recommended-gnc-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: recommended_gnc.control_gain_table|control_tuning"
+    applies_when:
+      path: rocket_properties.recommended_gnc.gnc_mode
+      operator: not_equals
+      value: fused_reserve
+    required_for:
+      - catalog-reference-direct-run
+    notes: |
+      Numeric control gains must come from either an explicit scheduled-gain
+      manifest or explicit scalar control_tuning. Static-only catalog rockets
+      do not need a fabricated gain table. The scenario builder may not
+      synthesize either source.
+
+  - id: gnc-fused-reserve-gain-schedule
+    stage: gnc
+    ui_field: gnc.fusedReserve.gains
+    ui_files:
+      - web/src/components/gnc/FrgGainScheduleCard.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.frg_gain_schedule
+    catalog_registry_ids:
+      - frg-gain-schedule-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: frg_gain_schedule"
+    applies_when:
+      path: rocket_properties.recommended_gnc.gnc_mode
+      operator: equals
+      value: fused_reserve
+    required_for:
+      - catalog-reference-direct-run
+    notes: |
+      The fused core owns its direct-fin gain schedule. The separated
+      controller gain-table/scalar-tuning contract does not apply in this
+      explicitly selected mode.
+
+  - id: gnc-fused-reserve-guidance
+    stage: gnc
+    ui_field: gnc.fusedReserve.guidance
+    ui_files:
+      - web/src/components/gnc/FrgGainScheduleCard.vue
+    owner: catalog-owned
+    catalog_paths:
+      - rocket_properties.frg_guidance
+    catalog_registry_ids:
+      - frg-guidance-block
+    missing_policy: missing-catalog-input
+    completion_gap: "missing-catalog-input: frg_guidance"
+    applies_when:
+      path: rocket_properties.recommended_gnc.gnc_mode
+      operator: equals
+      value: fused_reserve
+    required_for:
+      - catalog-reference-direct-run
+    notes: |
+      The fused core owns the phase machine and boost/glide/terminal guidance
+      policy, so a classical recommended_gnc.guidance.program is neither read
+      nor fabricated in this mode.
+
+  - id: gnc-autothrottle-defaults
+    stage: gnc
+    ui_field: gnc.autothrottle.defaults
+    ui_files:
+      - web/src/stores/useGncStore.ts
+      - web/src/stores/useSimStore.ts
+    owner: operator-owned
+    catalog_paths: []
+    catalog_registry_ids: []
+    missing_policy: operator-choice-required
+    required_for:
+      - customize-seed
+    notes: |
+      Autothrottle is an operator/scenario choice until the catalog carries an
+      explicit recommended_gnc.autothrottle block.
+
+  # ------------------------------------------------------------------
+  # Simulation. Reference-mode sim settings are scenario policy, not rocket
+  # truth, unless a future catalog schema adds explicit simulation defaults.
+  # ------------------------------------------------------------------
+
+  - id: sim-integrator-policy
+    stage: sim
+    ui_field: sim.integrator
+    ui_files:
+      - web/src/stores/useSimStore.ts
+      - web/src/views/stage4/SimWizardLayout.vue
+    owner: scenario-owned
+    catalog_paths: []
+    catalog_registry_ids: []
+    missing_policy: scenario-default-only
+    required_for:
+      - customize-seed
+
+  - id: sim-duration-and-step-policy
+    stage: sim
+    ui_field: sim.{dt_s,end_time_s}
+    ui_files:
+      - web/src/stores/useSimStore.ts
+      - web/src/views/stage4/SimWizardLayout.vue
+    owner: scenario-owned
+    catalog_paths: []
+    catalog_registry_ids: []
+    missing_policy: scenario-default-only
+    required_for:
+      - customize-seed
+
+  - id: sim-output-trajectory
+    stage: sim
+    ui_field: sim.results.trajectory
+    ui_files:
+      - web/src/stores/useSimStore.ts
+      - web/src/components/gnc/GncLiveComparisonPanel.vue
+    owner: runtime-result
+    catalog_paths: []
+    catalog_registry_ids: []
+    missing_policy: runtime-result-only
+    required_for: []

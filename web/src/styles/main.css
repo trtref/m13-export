@@ -1,0 +1,483 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   JIHAD Mission Control — global styles
+   See DESIGN_VISION.md §2 (philosophy) & §14 (tokens), UI_REFERENCES.md.
+
+   Typography stack matches Linear:
+     • InterVariable as primary, with system fallbacks
+     • IBM Plex Sans Arabic for RTL Arabic UI, loaded locally
+     • Linear's two stylistic OpenType variants (cv01, ss03)
+     • Tabular figures for telemetry numerics
+     • Tight letter-spacing throughout (−0.011em body)
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+  --motion-fast: 200ms;
+  --motion-base: 250ms;
+  --motion-slow: 320ms;
+  --ease-aerospace: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Linear-style elevation tokens (CSS custom properties for non-Tailwind contexts) */
+  --color-bg-marketing: #010102;
+  --color-bg-primary: #08090a;
+  --color-bg-panel: #0f1011;
+  --color-bg-tint: #141516;
+  --color-bg-secondary: #1c1c1f;
+  --color-bg-tertiary: #232326;
+  --color-bg-quaternary: #28282c;
+
+  --color-text-primary: #f7f8f8;
+  --color-text-secondary: #c2c9d8;
+  --color-text-tertiary: #a8b0bd;
+  --color-text-quaternary: #8f98a6;
+
+  --color-border-primary: #23252a;
+  --color-border-secondary: #34343a;
+  --color-border-tertiary: #3e3e44;
+
+  --color-accent: #4fb8d6;
+  --color-accent-hover: #7ac9df;
+  --color-accent-tint: #0f1f25;
+
+  /* Linear's two OpenType variants (Inter Variable cv01 + ss03):
+     cv01 = single-storey ‘a’, ss03 = open digit shapes. */
+  --font-latin-sans:
+    'InterVariable', 'Inter', 'SF Pro Display', -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+  --font-arabic-sans:
+    'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial,
+    sans-serif;
+  --font-ui-sans: var(--font-latin-sans);
+  --font-display-sans: var(--font-latin-sans);
+  --font-settings: 'cv01', 'ss03';
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html[lang='ar'],
+html[dir='rtl'] {
+  --font-ui-sans: var(--font-arabic-sans);
+  --font-display-sans: var(--font-arabic-sans);
+  --font-settings: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-ui-sans);
+    /* Linear's OpenType variants: cv01 (single-storey a) + ss03 (open digits) */
+    font-feature-settings: var(--font-settings, 'cv01', 'ss03');
+    /* Body baseline: Linear runs 15px / 23px / -0.011em letter-spacing. */
+    font-size: 0.9375rem;
+    line-height: 1.4375rem;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Variable-axis optical-size auto (Inter responds via opsz) */
+    font-variation-settings: 'opsz' auto;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display-sans);
+    /* Linear uses 590 (semibold) for headings, NOT 600/700. */
+    font-weight: 590;
+    /* Linear ships -0.022em on display, -0.018em on h2/h3. We pick a sensible mid. */
+    letter-spacing: -0.022em;
+    line-height: 1.15;
+  }
+
+  html[dir='rtl'] body {
+    letter-spacing: 0;
+    font-variation-settings: normal;
+  }
+
+  html[dir='rtl'] h1,
+  html[dir='rtl'] h2,
+  html[dir='rtl'] h3,
+  html[dir='rtl'] h4,
+  html[dir='rtl'] h5,
+  html[dir='rtl'] h6 {
+    letter-spacing: 0;
+  }
+
+  /* Numerical values use mono for stability (telemetry/properties readouts) */
+  .num,
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family:
+      'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', 'Menlo',
+      'Consolas', monospace;
+    font-variant-numeric: tabular-nums;
+    /* Mono looks better at slightly tighter tracking on dark UIs */
+    letter-spacing: -0.005em;
+  }
+
+  /* Scrollbar — Linear-style: thin, almost invisible until hover */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: theme('colors.line.DEFAULT');
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.line.strong');
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+
+  /* Selection — Linear-style soft accent fill */
+  ::selection {
+    background: theme('colors.accent.DEFAULT' / 30%);
+    color: theme('colors.text.primary');
+  }
+
+  /* Focus ring — DESIGN_VISION §2 (subtle, aerospace, accessible) */
+  :focus-visible {
+    outline: 2px solid theme('colors.accent.DEFAULT');
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* ── Semantic type roles (J-GNC-TYPE-SCALE) ──────────────────────────────
+     The design system already ships a proper compact scale — micro (11) /
+     mini (12) / tiny (13) / regular (15) / large (18) — but it had ~zero
+     adoption: ONE call site in the whole of `src`. The operator surfaces
+     instead reimplemented those same sizes ad hoc with 222 arbitrary
+     `text-[Npx]` declarations spanning 7, 8, 9, 10, 11 and 15 px.
+
+     That is why nothing on the screen reads as more important than anything
+     else, and the cause is arithmetic, not taste:
+
+       * seven distinct sizes were crowded into the 7–12 px band, so adjacent
+         "levels" differ by 1 px — ratios of 1.10–1.14×. Type hierarchy needs
+         roughly 1.2× per step to be perceptible, so size could not signal
+         rank at all;
+       * `text-3xs` — the token the Tailwind config itself annotates as
+         "ALL CAPS labels" — accounted for 534 of 742 scale uses (72%). The
+         caps-label treatment WAS the default body style, so caps could not
+         signal emphasis either. 110 of 130 uppercase sites also add
+         letter-spacing, compounding it.
+
+     These roles restore rank by declaring INTENT instead of pixels. The
+     load-bearing rule is the last one: uppercase belongs to exactly one role.
+     Once caps mark data labels and nothing else, they become a signal again
+     rather than ambient noise. */
+
+  /* The subject of a card or section. Sentence case ON PURPOSE — this is the
+     element that must win, and it wins by contrast with the caps labels
+     around it, not by being one more shouting line. */
+  .type-title {
+    @apply text-tiny font-medium tracking-tight text-text-primary normal-case;
+  }
+
+  /* Explanatory prose: rationale, provenance sentences, empty-state copy. */
+  .type-body {
+    @apply text-mini font-normal tracking-snug text-text-secondary normal-case;
+  }
+
+  /* Micro caps. THE ONLY ROLE PERMITTED TO USE `uppercase`. Reserved for the
+     short label that names an adjacent datum ("APOGEE", "RUN END STATE"). */
+  .type-label {
+    @apply text-3xs font-medium uppercase tracking-wide text-text-tertiary;
+  }
+
+  /* Numeric readouts sitting next to a `.type-label`. */
+  .type-value {
+    @apply text-mini font-medium tabular-nums text-text-primary normal-case;
+  }
+
+  /* Secondary metadata: hashes, timestamps, source tags. Deliberately NOT
+     caps — provenance is frequent, and frequent shouting is noise. */
+  .type-meta {
+    @apply text-micro font-normal tracking-snug text-text-muted normal-case;
+  }
+
+  /* Panel — base container for cards / wizard pages.
+     Linear-style: panel surface (#0f1011), 1px hairline, soft shadow. */
+  .panel {
+    @apply rounded-md border border-line bg-graphite-panel shadow-panel;
+  }
+
+  /* Surface variants (Linear elevation hierarchy) */
+  .surface-panel {
+    background-color: var(--color-bg-panel);
+  }
+  .surface-tint {
+    background-color: var(--color-bg-tint);
+  }
+  .surface-secondary {
+    background-color: var(--color-bg-secondary);
+  }
+  .surface-tertiary {
+    background-color: var(--color-bg-tertiary);
+  }
+  .surface-quaternary {
+    background-color: var(--color-bg-quaternary);
+  }
+
+  /* Subtle CRT-scan overlay for cinematic moments (opt-in via class) */
+  .scan-lines::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(79, 184, 214, 0.01) 0px,
+      rgba(79, 184, 214, 0.01) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode: screen;
+  }
+
+  /* Accent bar — used on the left edge of approval panels */
+  .accent-bar {
+    @apply absolute inset-y-0 left-0 w-px bg-accent;
+    box-shadow: 0 0 12px theme('colors.accent.DEFAULT');
+  }
+
+  /* ----------------------------------------------------------
+     Linear-style hero / page-top backgrounds
+     ---------------------------------------------------------- */
+
+  /* Soft cyan radial glow at top-center, fading to bg-primary.
+     Use on full-bleed marketing / mission-control hero sections. */
+  .hero-glow {
+    background:
+      radial-gradient(
+        circle at 50% -10%,
+        rgba(79, 184, 214, 0.1) 0%,
+        rgba(79, 184, 214, 0.04) 25%,
+        transparent 60%
+      ),
+      var(--color-bg-primary);
+  }
+
+  /* Two-stop radial vignette at top-left (Linear's signature for sub-pages). */
+  .hero-vignette {
+    background:
+      radial-gradient(
+        80% 60% at 0% 0%,
+        rgba(79, 184, 214, 0.08) 0%,
+        rgba(79, 184, 214, 0.02) 35%,
+        transparent 70%
+      ),
+      var(--color-bg-primary);
+  }
+
+  /* Marketing-deep background for landing / terminal screens. */
+  .surface-marketing {
+    background-color: var(--color-bg-marketing);
+  }
+
+  /* Linear-style faint dot pattern (24px lattice; 1px dot at 6% white). */
+  .dot-grid {
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+    background-position: 0 0;
+  }
+
+  /* Linear-style hairline divider on top edge (1px, fades horizontally) */
+  .hairline-top::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(255, 255, 255, 0.08) 30%,
+      rgba(255, 255, 255, 0.08) 70%,
+      transparent
+    );
+  }
+
+  /* Frosted-glass panel (used for floating toolbars, command palette) */
+  .glass-panel {
+    background: rgba(15, 16, 17, 0.72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* ----------------------------------------------------------
+     Spline-style 3D ambience helpers
+     ---------------------------------------------------------- */
+
+  /* Defined cyan glow halo — place behind a 3D centerpiece (rocket, model)
+     to give it the "sitting in light" feel from Spline scenes. */
+  .spotlight-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .spotlight-glow::before {
+    content: '';
+    aspect-ratio: 1;
+    width: 60vmin;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(79, 184, 214, 0.22) 0%,
+      rgba(79, 184, 214, 0.1) 22%,
+      rgba(79, 184, 214, 0.04) 45%,
+      transparent 70%
+    );
+    filter: blur(28px);
+  }
+
+  /* Aurora orbs — 3 floating soft blobs (Spline marketing signature).
+     Place inside a relative container with overflow:hidden. */
+  .aurora-orbs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .aurora-orbs::before,
+  .aurora-orbs::after {
+    content: '';
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    opacity: 0.55;
+  }
+  .aurora-orbs::before {
+    top: 8%;
+    left: 12%;
+    width: 38vmax;
+    height: 38vmax;
+    background: radial-gradient(
+      circle,
+      rgba(79, 184, 214, 0.25),
+      transparent 60%
+    );
+    animation: aurora-drift-a 22s ease-in-out infinite;
+  }
+  .aurora-orbs::after {
+    bottom: 6%;
+    right: 8%;
+    width: 32vmax;
+    height: 32vmax;
+    background: radial-gradient(
+      circle,
+      rgba(122, 201, 223, 0.18),
+      transparent 60%
+    );
+    animation: aurora-drift-b 28s ease-in-out infinite;
+  }
+
+  @keyframes aurora-drift-a {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(8vmax, 6vmax);
+    }
+  }
+  @keyframes aurora-drift-b {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(-6vmax, -4vmax);
+    }
+  }
+
+  /* Spline-style multi-layer shadow (real depth, not a flat drop) */
+  .shadow-spline {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.2),
+      0 4px 8px rgba(0, 0, 0, 0.15),
+      0 16px 32px rgba(0, 0, 0, 0.12),
+      0 32px 64px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(theme('colors.line.dim') 1px, transparent 1px),
+      linear-gradient(90deg, theme('colors.line.dim') 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  /* Linear-tight tracking shortcuts (when Tailwind class isn't enough) */
+  .tracking-display {
+    letter-spacing: -0.022em;
+  }
+  .tracking-body {
+    letter-spacing: -0.011em;
+  }
+  .text-text-tertiary {
+    color: var(--color-text-tertiary);
+  }
+  .text-text-muted {
+    color: var(--color-text-quaternary);
+  }
+  .fill-text-muted {
+    fill: var(--color-text-quaternary);
+  }
+  .stroke-text-muted {
+    stroke: var(--color-text-quaternary);
+  }
+  /* Tabular numerics — use on telemetry readouts */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

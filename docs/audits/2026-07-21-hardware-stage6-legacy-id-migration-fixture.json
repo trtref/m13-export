@@ -1,0 +1,416 @@
+{
+  "artifact_kind": "jihad.hardware_stage6_legacy_id_migration_fixture",
+  "decision_sha256": "bbaf0ae6d9f174c50f2999277845f5857cade93f23ea75bb50868256f9a47825",
+  "decisions": [
+    {
+      "canonical_id": "board/badr3-h753",
+      "disposition": "mapped",
+      "legacy_id": "badr3-h753",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/baro-bmp388",
+      "disposition": "mapped",
+      "legacy_id": "baro-bmp388",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/baro-dps310",
+      "disposition": "mapped",
+      "legacy_id": "baro-dps310",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/baro-icp201xx",
+      "disposition": "mapped",
+      "legacy_id": "baro-icp201xx",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/battery-li-ion-6s-3500",
+      "disposition": "mapped",
+      "legacy_id": "battery-li-ion-6s-3500",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/battery-lipo-4s-2200",
+      "disposition": "mapped",
+      "legacy_id": "battery-lipo-4s-2200",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/bms-bq40z80",
+      "disposition": "mapped",
+      "legacy_id": "bms-bq40z80",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/fin-actuator-pwm-dshot",
+      "disposition": "mapped",
+      "legacy_id": "fin-actuator-pwm-dshot",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/fin-actuator-xqpower-can",
+      "disposition": "mapped",
+      "legacy_id": "fin-actuator-xqpower-can",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/gps-ubx",
+      "disposition": "mapped",
+      "legacy_id": "gps-ubx",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/imu-bmi088",
+      "disposition": "mapped",
+      "legacy_id": "imu-bmi088",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/imu-bmi270",
+      "disposition": "mapped",
+      "legacy_id": "imu-bmi270",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/imu-icm42688p",
+      "disposition": "mapped",
+      "legacy_id": "imu-icm42688p",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/imu-icm45686",
+      "disposition": "mapped",
+      "legacy_id": "imu-icm45686",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/mag-bmm150",
+      "disposition": "mapped",
+      "legacy_id": "mag-bmm150",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/mag-ist8310",
+      "disposition": "mapped",
+      "legacy_id": "mag-ist8310",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "board/micoair-h743",
+      "disposition": "mapped",
+      "legacy_id": "micoair-h743",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/motor-jbr-1500",
+      "disposition": "mapped",
+      "legacy_id": "motor-jbr-1500",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/motor-jbr-3000",
+      "disposition": "mapped",
+      "legacy_id": "motor-jbr-3000",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/pitot-ms4525do",
+      "disposition": "mapped",
+      "legacy_id": "pitot-ms4525do",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "board/pixhawk-6x",
+      "disposition": "mapped",
+      "legacy_id": "pixhawk-6x",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/power-monitor-ina226",
+      "disposition": "mapped",
+      "legacy_id": "power-monitor-ina226",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/power-monitor-ina228",
+      "disposition": "mapped",
+      "legacy_id": "power-monitor-ina228",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/radio-rfd900x",
+      "disposition": "mapped",
+      "legacy_id": "radio-rfd900x",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/seeker-gimbal-ir-serial",
+      "disposition": "mapped",
+      "legacy_id": "seeker-gimbal-ir-serial",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": "component/seeker-rpi-camera-v3",
+      "disposition": "mapped",
+      "legacy_id": "seeker-rpi-camera-v3",
+      "reason": "Generated component identity is preserved under its canonical namespace.",
+      "source": "components.index",
+      "source_path": "data/components/index.generated.json"
+    },
+    {
+      "canonical_id": null,
+      "disposition": "retired",
+      "legacy_id": "ark/fmu-v6x",
+      "reason": "No on-disk BSP/pin-map exists; the board cannot enter a flight configuration.",
+      "source": "hw_catalog.boards",
+      "source_path": "data/hw_catalog/boards.yaml"
+    },
+    {
+      "canonical_id": null,
+      "disposition": "retired",
+      "legacy_id": "cuav/x7-plus",
+      "reason": "No on-disk BSP/pin-map exists; the board cannot enter a flight configuration.",
+      "source": "hw_catalog.boards",
+      "source_path": "data/hw_catalog/boards.yaml"
+    },
+    {
+      "canonical_id": "board/micoair-h743",
+      "disposition": "mapped",
+      "legacy_id": "micoair/h743",
+      "reason": "Exact board identity is represented by the on-disk MicoAir H743 BSP.",
+      "source": "hw_catalog.boards",
+      "source_path": "data/hw_catalog/boards.yaml"
+    },
+    {
+      "canonical_id": null,
+      "disposition": "retired",
+      "legacy_id": "px4/fmu-v6c",
+      "reason": "No on-disk BSP/pin-map exists; the board cannot enter a flight configuration.",
+      "source": "hw_catalog.boards",
+      "source_path": "data/hw_catalog/boards.yaml"
+    },
+    {
+      "canonical_id": "board/pixhawk-6x",
+      "disposition": "mapped",
+      "legacy_id": "px4/fmu-v6x",
+      "reason": "Exact board identity is represented by the on-disk Pixhawk 6X BSP.",
+      "source": "hw_catalog.boards",
+      "source_path": "data/hw_catalog/boards.yaml"
+    },
+    {
+      "canonical_id": null,
+      "disposition": "retired",
+      "legacy_id": "px4/fmu-v6x-rt",
+      "reason": "No on-disk BSP/pin-map exists; the board cannot enter a flight configuration.",
+      "source": "hw_catalog.boards",
+      "source_path": "data/hw_catalog/boards.yaml"
+    },
+    {
+      "canonical_id": "protocol/cyphal-v1",
+      "disposition": "mapped",
+      "legacy_id": "cyphal-v1",
+      "reason": "Application protocol identity is preserved under the canonical namespace.",
+      "source": "hw_catalog.protocols",
+      "source_path": "data/hw_catalog/protocols.yaml"
+    },
+    {
+      "canonical_id": "protocol/dshot",
+      "disposition": "mapped",
+      "legacy_id": "dshot",
+      "reason": "Application protocol identity is preserved under the canonical namespace.",
+      "source": "hw_catalog.protocols",
+      "source_path": "data/hw_catalog/protocols.yaml"
+    },
+    {
+      "canonical_id": "protocol/mavlink-v2",
+      "disposition": "mapped",
+      "legacy_id": "mavlink-v2",
+      "reason": "Application protocol identity is preserved under the canonical namespace.",
+      "source": "hw_catalog.protocols",
+      "source_path": "data/hw_catalog/protocols.yaml"
+    },
+    {
+      "canonical_id": "protocol/sbus",
+      "disposition": "mapped",
+      "legacy_id": "sbus",
+      "reason": "Application protocol identity is preserved under the canonical namespace.",
+      "source": "hw_catalog.protocols",
+      "source_path": "data/hw_catalog/protocols.yaml"
+    },
+    {
+      "canonical_id": "protocol/ubx",
+      "disposition": "mapped",
+      "legacy_id": "ubx",
+      "reason": "Application protocol identity is preserved under the canonical namespace.",
+      "source": "hw_catalog.protocols",
+      "source_path": "data/hw_catalog/protocols.yaml"
+    },
+    {
+      "canonical_id": "component/imu-bmi088",
+      "disposition": "mapped",
+      "legacy_id": "bosch/bmi088",
+      "reason": "Exact sensor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/imu-bmi270",
+      "disposition": "mapped",
+      "legacy_id": "bosch/bmi270",
+      "reason": "Exact sensor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/mag-bmm150",
+      "disposition": "mapped",
+      "legacy_id": "bosch/bmm150",
+      "reason": "Exact sensor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/baro-bmp388",
+      "disposition": "mapped",
+      "legacy_id": "bosch/bmp388",
+      "reason": "Exact sensor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": null,
+      "disposition": "unmappable",
+      "legacy_id": "featherweight/pyro-computer",
+      "reason": "No canonical selectable pyro part or runtime-authoritative driver exists.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/baro-dps310",
+      "disposition": "mapped",
+      "legacy_id": "infineon/dps310",
+      "reason": "Exact sensor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/mag-ist8310",
+      "disposition": "mapped",
+      "legacy_id": "isentek/ist8310",
+      "reason": "Exact sensor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/imu-icm42688p",
+      "disposition": "mapped",
+      "legacy_id": "tdk/icm-42688p",
+      "reason": "Exact sensor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/imu-icm45686",
+      "disposition": "mapped",
+      "legacy_id": "tdk/icm-45686",
+      "reason": "Exact sensor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/baro-icp201xx",
+      "disposition": "mapped",
+      "legacy_id": "tdk/icp-20100",
+      "reason": "The canonical ICP-201xx driver family explicitly includes ICP-20100.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": "component/power-monitor-ina226",
+      "disposition": "mapped",
+      "legacy_id": "ti/ina226",
+      "reason": "Exact power-monitor part and driver family are preserved.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    },
+    {
+      "canonical_id": null,
+      "disposition": "unmappable",
+      "legacy_id": "ublox/zed-f9p",
+      "reason": "The canonical GPS row is a generic UBX driver, not a procured ZED-F9P part; automatic conversion would erase identity.",
+      "source": "hw_catalog.sensors",
+      "source_path": "data/hw_catalog/sensors.yaml"
+    }
+  ],
+  "legacy_id_inventory_sha256": "549198dd919b1b35bf3a17bafef20116059b16c60ce7c1b9d78b048ac985db82",
+  "schema_version": 1,
+  "scope": [
+    "data/hw_catalog",
+    "data/components"
+  ],
+  "source_file_sha256": {
+    "data/components/index.generated.json": "be24ba122423c03873043426224e26114b1596fcbe7df7c7f7772221cb5a1f5a",
+    "data/hw_catalog/boards.yaml": "eb32b87f6029385eee2feb0826735f18a7b2dbd9a1dd6883ef31a36461e06dbc",
+    "data/hw_catalog/protocols.yaml": "f1fe016105a9d001577ff3df4242912005afdc9c0473d5a63dd9db32235a2137",
+    "data/hw_catalog/sensors.yaml": "d64eedca4d39617ef2794c6f02b54ab1e96c4ec08033e22f8434c46c2e61bc7d"
+  },
+  "summary": {
+    "mapped": 43,
+    "retired": 4,
+    "total": 49,
+    "unmappable": 2
+  }
+}

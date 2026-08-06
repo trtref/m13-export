@@ -1,0 +1,46 @@
+# ============================================================================
+# Hardware Configuration — Custom tail-fin s
+# ============================================================================
+#
+# τ_servo refresh: 2026-06-02 J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR.
+# Hand-authored placeholder replaced with the HS-422-class
+# tactical-floor datasheet value (25 ms). 2nd-order wn / zeta_wn
+# parameters preserved — separate audit per MOCK_DEBT::
+# actuator-second-order-parity-self-referential.
+
+# ==========================================================================
+# خصائص المشغلات (Actuator Properties)
+# ==========================================================================
+actuator:
+  type: Small Electric Servo
+  motor: brushless
+  model: 2
+  # τ refreshed to 25 ms (HS-422-class tactical fin servo).
+  # Reference: Hitec HS-422 datasheet 0.16 s/60° @ 4.8 V →
+  # equivalent first-order τ ≈ 25 ms. 25 ms is the canonical
+  # tactical-class floor used by `J-R7.CH1.D.ACTUATOR-CATALOG-
+  # FLOOR` for every custom canard / tail-fin preset in this
+  # catalog so the Zarchan Ch.1 sim-dt audit has one consistent
+  # baseline.
+  # Zarchan Ch.1 compliance: at sim_dt=10 ms this gives ratio=0.40
+  # which EXCEEDS Zarchan's k=5 limit (0.20) but SATISFIES JIHAD's
+  # k=2 RK4-aware limit. See `SIM_DT_WAIVER.yaml` for the rk4-
+  # relaxed-tactical PERMANENT waiver entry. The 2nd-order wn /
+  # zeta_wn parameters below remain at the original author-time
+  # values; refining them to match the new τ is tracked separately
+  # under `MOCK_DEBT::actuator-second-order-parity-self-referential`
+  # (out of scope for the catalog-floor session).
+  tau_servo: 0.025
+  wn: 100.0
+  zeta_wn: 100.0
+  delay_steps: 2
+  delay_buffer_size: 6
+  delta_max: 20.0
+  delta_min: -20.0
+  rate_max: 270.0
+  n_actuators: 4
+  delta_trim: [0.0, 0.0, 0.0, 0.0]
+  delta_scale: [1.0, 1.0, 1.0, 1.0]
+  backlash: 0.0
+  torque_max_Nm: 5.0
+  voltage: 7.4

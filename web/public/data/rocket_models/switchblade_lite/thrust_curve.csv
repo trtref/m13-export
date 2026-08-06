@@ -1,0 +1,10 @@
+# Switchblade 300 — small electric pusher prop. The v2 propellant enum has
+# no 'electric' value, so this stage is encoded as a long-burn 'solid'
+# placeholder (15 min cruise) with a constant low-thrust profile equivalent
+# to the published ~100 mph dash speed (~45 m/s) for a 2.5 kg airframe.
+t_s,thrust_n,mdot_kg_s
+0.0,18.0,0.0
+60.0,18.0,0.0
+600.0,18.0,0.0
+900.0,0.0,0.0
+901.0,0.0,0.0

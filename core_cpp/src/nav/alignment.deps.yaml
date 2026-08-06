@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Initial INS Alignment (leveling + gyrocompassing).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: alignment
+display_name: "Initial INS Alignment (leveling + gyrocompassing)"
+kind: navigation
+category: flight_essential
+
+sources:
+  - core_cpp/src/nav/alignment.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/math/geodesy.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 10
+
+requirements: []
+
+owner: NAV team
+dal: B
+status: production
+notes: >
+  Pre-flight attitude alignment — coarse leveling + fine gyrocompassing. Required for any inertial-aided estimator regardless of EKF/UKF flavour.

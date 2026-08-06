@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Static + Temperature-Compensated Gyro Bias.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: gyro_bias
+display_name: "Static + Temperature-Compensated Gyro Bias"
+kind: calibration
+category: flight_essential
+
+sources:
+  - core_cpp/src/calibration/gyro_bias.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: NAV team
+dal: B
+status: production
+notes: >
+  Static gyro bias estimation from stationary samples. Temperature-compensated mode uses polynomial fit over thermal sweep.

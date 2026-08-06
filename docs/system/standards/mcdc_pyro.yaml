@@ -1,0 +1,68 @@
+# JIHAD — Pyro safety chain MCDC coverage manifest
+# ─────────────────────────────────────────────────────────────────────
+# @req SR-PYR-MCDC-001
+#
+# This file documents which translation units are pinned to 100 %
+# line + 100 % branch coverage by the J-R2.5.5 gate. The gate runs
+# in CI as `coverage_pyro_mcdc` (see core_cpp/tests/CMakeLists.txt)
+# and is enforced by `tools/check_pyro_mcdc.py`.
+#
+# Note on terminology: gcc + gcovr provide line + branch coverage, not
+# literal condition-independence MC/DC.  This DAL-B manifest records that
+# structural evidence without upgrading its meaning.  A DAL-A claim requires
+# a qualified MC/DC-capable tool and explicit independence pairs.
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: "1.0.0"
+
+gate:
+  name: coverage_pyro_mcdc
+  cmake_target: coverage_pyro_mcdc
+  cmake_option: JIHAD_PYRO_COVERAGE
+  checker: tools/check_pyro_mcdc.py
+  thresholds:
+    line_pct: 100.0
+    branch_pct: 100.0
+
+# Files pinned to 100 % line + branch.
+files:
+  - path: core_cpp/src/safety/pyro_controller.cpp
+    dal: B
+    sr_refs: [SR-HW-IGNITER-001, SR-DRV-007, SR-DRV-008]
+    rationale: "Pyro state machine + 3-of-3 GPIO interlock — the lowest software gate before COTS pyro driver. JIHAD's sole DAL-B-claimed defence against spurious ignition."
+
+  - path: core_cpp/src/safety/pyro_arming.cpp
+    dal: B
+    sr_refs: [SR-PYR-ARM-001, SR-PYR-ARM-002, SR-PYR-ARM-003, SR-PYR-ARM-004, SR-DRV-009]
+    rationale: "Two-person rule + countdown + arming-key orchestrator — produces the launch-authority token that pyro_controller.fire() requires."
+
+# Test executables that drive the coverage.
+test_executables:
+  - name: test_pyro_controller
+    test_count: 42
+    file: core_cpp/tests/test_pyro_controller.cpp
+  - name: test_pyro_arming
+    test_count: 69
+    file: core_cpp/tests/test_pyro_arming.cpp
+
+# Engineering decisions made to reach 100 % branch coverage without
+# spurious gcov branches:
+design_choices:
+  - choice: "if-else chain instead of switch in evaluate_arming()"
+    reason: "gcc emits a jump-table for switches over enums, which produces a non-coverable implicit `default` branch. Flattening to an if-else chain yields one branch per case that gcov tracks cleanly."
+    file: core_cpp/src/safety/pyro_arming.cpp
+    function: evaluate_arming
+
+  - choice: "no audit call in uninitialized branch of try_authorize"
+    reason: "audit_ is private and only assigned inside initialize(); when initialized_ is false, audit_ is structurally guaranteed null. Calling `if (audit_) audit_->on_arm_attempt(...)` here would create a false-only branch (gcov line 217)."
+    file: core_cpp/src/safety/pyro_arming.cpp
+    function: try_authorize
+
+# Last verified PASS — manually update on each release. CI is the
+# source of truth between releases.
+last_verified:
+  date: "2026-05-17"
+  commit: "release/r2-pre"
+  test_count: 111
+  pyro_controller: { lines: "157/157", branches: "82/82", line_pct: 100.0, branch_pct: 100.0 }
+  pyro_arming:    { lines: "175/175", branches: "104/104", line_pct: 100.0, branch_pct: 100.0 }

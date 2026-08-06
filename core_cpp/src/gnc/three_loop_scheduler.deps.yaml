@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Garnell three-loop autopilot
+# Mach × altitude scheduler. Consumed by:
+#   * tools/source_category_check.py — Rule #6 audit
+#   * tools/dependency_resolver.py   — package-sliced build
+#   * tools/generate_cmake.py        — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: three_loop_scheduler
+display_name: "Three-Loop Autopilot Scheduler (Mach × altitude bilinear)"
+kind: support              # not a controller itself — feeds three_loop_autopilot
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/three_loop_scheduler.cpp
+
+# Pulls in the three-loop autopilot's ThreeLoopAutopilotParams struct
+# (so the scheduler can return a fully-formed params object), plus the
+# LqrError enum (Rule #23 — reuse the noexcept-status convention).
+# control.cpp + types.cpp are the standard flight_essential transitive
+# kernel that any GNC support TU includes.
+transitive_deps:
+  - path: core_cpp/src/gnc/three_loop_autopilot.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/lqr_error.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+
+# Schedule data ships as a JTLS .bin file alongside the firmware
+# (loaded at boot by the J-GS.1.9 partition reader). For host runs
+# the scheduler can also be constructed in-memory from a Python-
+# produced anchor list (J-GS.1.7 pybind exposure, not yet done).
+tuning_artifact: null  # binary is per-rocket; produced by tools/build_gain_schedule.py (J-GS.1.5)
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+# Per-tick cost: one std::upper_bound on the Mach axis (typically 5
+# anchors → 3 comparisons), one on the altitude axis (typically 4 →
+# 2 comparisons), then 4 multiply-adds per scalar gain × 7 scalars =
+# ~30 FP ops. Well under 5 µs on a Cortex-M7 @ 480 MHz; the wider
+# budget is set conservatively to match three_loop_autopilot's tick
+# allocation.
+tick_time_us_estimate: 5
+
+requirements:
+  # SR-CTL-TLSCHED-001 registered in docs/system/SRS.yaml
+  # (J-R7.SR-BACKFILL-2, 2026-06-03).
+  - SR-CTL-TLSCHED-001
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# Inherits from three_loop_autopilot.deps.yaml (limited gain margin —
+# not suitable for unstable airframes).
+applicable_classifications: [stable, marginal]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: draft  # API frozen; pybind exposure + runtime wiring + UI follow in J-GS.1.6..3.x
+
+notes: >
+  2-D (Mach × altitude) bilinear gain scheduler for the Garnell three-
+  loop autopilot. Companion of LqrScheduler (1-D Mach). Returns a
+  fully-formed ThreeLoopAutopilotParams struct per query — the four
+  scheduled scalars (k_a, k_q, k_d, k_roll) plus the 3-axis moment_max
+  saturation vector are interpolated independently. Non-scheduled
+  fields (T_a, K_i_a, accel_int_clamp, default_dt) inherit the
+  ThreeLoopAutopilotParams default constructor. Reuses the LqrError
+  enum for noexcept-factory failure modes (Rule #23 — the failure
+  semantics are byte-for-byte the same as the 1-D scheduler).

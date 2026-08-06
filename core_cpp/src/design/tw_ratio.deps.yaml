@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Thrust-to-Weight Ratio Calculator.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: tw_ratio
+display_name: "Thrust-to-Weight Ratio Calculator"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/design/tw_ratio.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Liftoff thrust-to-weight ratio from DesignSpec. Quick-check for minimum T/W launch criterion.

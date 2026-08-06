@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Launch Initial Conditions (air-launch + ship-launch).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: launch_initial_conditions
+display_name: "Launch Initial Conditions (air-launch + ship-launch)"
+kind: dynamics
+category: flight_optional
+
+sources:
+  - core_cpp/src/dynamics/launch_initial_conditions.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-LAUNCH-AIR-001
+  - SR-LAUNCH-AIR-002
+  - SR-LAUNCH-SHIP-001
+  - SR-LAUNCH-SHIP-002
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Air-launch separation + ship-launch deck-motion initial-condition generators. One-time computation at phase transition.

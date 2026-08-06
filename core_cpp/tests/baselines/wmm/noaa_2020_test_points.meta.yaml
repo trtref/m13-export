@@ -1,0 +1,43 @@
+algorithm: core_cpp/src/nav/wmm.cpp
+scenario: noaa_2020_test_points
+source:
+  type: industry_standard
+  citation: |
+    Chulliat, A., et al. (2020). The US/UK World Magnetic Model for
+    2020-2025: Technical Report. NOAA National Centers for Environmental
+    Information / British Geological Survey. DOI 10.25923/ytk1-yx35.
+  locator: "Appendix A (degree/order 12 Gauss coefficients g_n^m / h_n^m); Appendix B (secular variation); §5 test points table"
+  url: https://www.ncei.noaa.gov/products/world-magnetic-model
+scenario_description: |
+  WMM2020 spherical-harmonic expansion of Earth's main magnetic field
+  (degree/order 12) + secular variation (degree/order 12). The 6 NOAA
+  canonical test points (Boulder, Reykjavik, Singapore, Sydney, Antarctica,
+  near-North-Pole) are the universal acceptance test for any WMM
+  implementation. Epoch: 2020.0 decimal year.
+
+tolerance:
+  B_north_nT:
+    tol: "±10 nT"
+    justification: "NOAA-published tolerance for WMM implementations"
+  B_east_nT:
+    tol: "±10 nT"
+  B_down_nT:
+    tol: "±10 nT"
+  B_total_nT:
+    tol: "±10 nT"
+  declination_deg:
+    tol: "±0.01°"
+  inclination_deg:
+    tol: "±0.01°"
+
+notes: |
+  WMM2020 coefficients are valid through 2024 (or 2025 transitional period).
+  WMM2025 update will require swapping the coefficient header in
+  `core_cpp/include/jihad/nav/wmm_coeffs_2020.hpp` + a fresh set of test
+  points from the new NOAA release.
+
+  Note: the McMurdo and NorthPole values illustrate the high-declination
+  cases that test the spherical-harmonic evaluation near singular
+  points. The B_total invariant (sum of squares) is the strongest
+  acceptance signal because it does not depend on the local NED frame
+  orientation.

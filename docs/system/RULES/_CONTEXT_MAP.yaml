@@ -1,0 +1,380 @@
+# Context Map — which rules to load when touching each area.
+#
+# Purpose: when an agent (human or AI) works on a file in the listed area,
+# they read AGENTS.md (the index, always) + only the rule files listed here.
+# This keeps the per-task context small while preserving every rule.
+#
+# Schema:
+#   areas:
+#     <area_name>:
+#       description: short string
+#       file_patterns:  # glob-like prefixes, matched against the file path
+#         - "py_glue/m13_py/server/burn.py"
+#         - "embedded/firmware/**"
+#       rules: [67, 70, 87]  # rule numbers; resolve to docs/system/RULES/rule_NN_*.md
+#       notes: optional string with extra hints
+#
+# Matching rule: a file is "in" an area if its path matches ANY listed prefix.
+# A file can be in multiple areas — the union of their rules is loaded.
+#
+# Convention: rule numbers never change. New rule = new entry in AGENTS.md index
+# + new file in docs/system/RULES/ + (if it touches an area) add to that area here.
+
+schema_version: 1
+
+areas:
+  # ====================================================================
+  # BACKEND / PIPELINE
+  # ====================================================================
+  backend_pipeline:
+    description: "FastAPI server, run pipeline, factory construction, presets"
+    file_patterns:
+      - "py_glue/m13_py/server/app.py"
+      - "py_glue/m13_py/server/presets.py"
+      - "py_glue/m13_py/server/gnc_factories.py"
+      - "py_glue/m13_py/server/sim_runner.py"
+      - "py_glue/m13_py/server/scenario_run_builder.py"
+      - "py_glue/m13_py/server/flight_packages.py"
+      - "py_glue/m13_py/server/local_plant_factory.py"
+      - "py_glue/m13_py/server/_warnings.py"
+    rules: [1, 3, 9, 10, 13, 16, 18, 23, 24, 47, 84, 99, 100, 101, 108, 109, 110, 111, 112, 113]
+
+  catalog_runtime_surface:
+    description: "Rocket catalog parsing, typed status APIs, run schemas, and catalog-to-UI semantics"
+    file_patterns:
+      - "py_glue/m13_py/server/rockets.py"
+      - "py_glue/m13_py/server/schemas.py"
+      - "py_glue/m13_py/server/presets.py"
+      - "web/src/api/rockets.ts"
+      - "web/src/api/sim.ts"
+      - "web/src/composers/loadCatalogAeroTables.ts"
+      - "web/src/views/stage1/CatalogDataStatusPanel.vue"
+      - "web/src/views/stage1/Page17Aerodynamics.vue"
+      - "web/src/types/vehicle.ts"
+      - "py_glue/m13_py/server/catalog_scenarios.py"
+      - "py_glue/m13_py/server/scenario_run_builder.py"
+      - "tools/check_catalog_fork_identity.py"
+    rules: [1, 3, 14, 16, 36, 47, 55, 88, 98, 99, 111, 113, 114, 117]
+
+  burn_pipeline:
+    description: "Firmware build, burn manifest, flash/upload, toolchain"
+    file_patterns:
+      - "py_glue/m13_py/server/burn.py"
+      - "py_glue/m13_py/server/firmware_upload.py"
+      - "py_glue/m13_py/server/partition_builder.py"
+      - "tools/firmware_build.py"
+      - "tools/dependency_resolver.py"
+    rules: [2, 6, 7, 13, 66, 67, 70, 75, 76, 87, 95, 96, 101]
+
+  catalog_provenance:
+    description: "Catalog files, snapshots, sealed hashes, provenance manifests"
+    file_patterns:
+      - "py_glue/m13_py/server/_provenance.py"
+      - "py_glue/m13_py/server/catalog_integrity.py"
+      - "py_glue/m13_py/server/_record_durability.py"
+      - "py_glue/m13_py/server/_hash_stability.py"
+      - "tools/build_catalog_manifest.py"
+      - "tools/check_catalog_integrity.py"
+      - "tools/regenerate_rocket_json.py"
+      - "web/public/data/rocket_models/**"
+    rules: [20, 23, 67, 68, 78, 92, 98, 111, 113, 117]
+
+  mission_records:
+    description: "Ground-side simulation scenario draft, design sign-off, and vehicle evidence pin"
+    file_patterns:
+      - "py_glue/m13_py/server/missions.py"
+      - "web/src/api/simulationScenarios.ts"
+      - "web/src/stores/useSimulationScenarioStore.ts"
+    rules: [11, 14, 66, 67, 70, 71, 75, 76, 77, 78, 79, 82, 115]
+
+  vehicle_records:
+    description: "Vehicle draft, sign, deep merge, OCC"
+    file_patterns:
+      - "py_glue/m13_py/server/vehicles.py"
+    rules: [11, 14, 66, 67, 70, 71, 78]
+
+  audit_log:
+    description: "Audit chain, durability, tamper-evidence"
+    file_patterns:
+      - "py_glue/m13_py/server/audit.py"
+      - "py_glue/m13_py/server/security.py"
+      - "py_glue/m13_py/server/approvals.py"
+    rules: [13, 45, 66, 75]
+
+  verify_cert_pack:
+    description: "Stage 5 verify + certification pack release"
+    file_patterns:
+      - "py_glue/m13_py/server/verify.py"
+      - "py_glue/m13_py/server/cert_pack.py"
+      - "py_glue/m13_py/server/acceptance.py"
+    rules: [13, 17, 19, 50, 67, 75, 87, 95]
+
+  # ====================================================================
+  # FRONTEND / UI
+  # ====================================================================
+  wizard_ui:
+    description: "Vue wizard pages, stores, components"
+    file_patterns:
+      - "web/src/views/stage1/**"
+      - "web/src/views/stage2/**"
+      - "web/src/views/stage3/**"
+      - "web/src/views/stage4/**"
+      - "web/src/stores/**"
+      - "web/src/components/wizard/**"
+      - "web/src/composables/**"
+      - "web/src/composers/**"
+    rules: [1, 9, 14, 16, 23, 31, 36, 47, 49, 55, 73, 80, 82, 88, 89, 94, 99, 101, 103, 106, 113, 114, 115]
+
+  wizard_launcher:
+    description: "Launcher config wizard"
+    file_patterns:
+      - "web/src/views/stage2/Page23LaunchSetup.vue"
+      - "web/src/components/wizard/launchers/**"
+      - "py_glue/m13_py/server/launchers.py"
+    rules: [14, 16, 41, 47, 55, 79, 99, 115]
+
+  gnc_wizard:
+    description: "GNC config wizard (Stage 3)"
+    file_patterns:
+      - "web/src/views/stage3/**"
+      - "py_glue/m13_py/server/gnc_config.py"
+      - "py_glue/m13_py/server/gnc.py"
+    rules: [1, 16, 18, 46, 47, 49, 55, 83, 84, 86, 94, 99, 103, 104, 105, 106, 114]
+
+  run_response_display:
+    description: "RunResponse/KPI display, badges, banners (Page 4.x, Stage 5/8)"
+    file_patterns:
+      - "web/src/views/stage4/Page4*.vue"
+      - "web/src/views/stage5/**"
+      - "web/src/views/stage8/**"
+      - "web/src/components/verify/**"
+      - "web/src/components/playground/**"
+      - "web/src/api/sim.ts"
+      - "web/src/lib/runSourceTag.ts"
+    rules: [17, 36, 50, 51, 52, 53, 54, 56, 73, 80, 85, 88, 89, 90, 94, 103, 110, 114]
+
+  api_clients:
+    description: "TS API client wrappers (web/src/api/*)"
+    file_patterns:
+      - "web/src/api/**"
+    rules: [14, 16, 47, 49, 55, 113, 115]
+
+  i18n_types:
+    description: "TS types + i18n messages"
+    file_patterns:
+      - "web/src/types/**"
+      - "web/src/i18n/**"
+    rules: [14, 47, 103, 113, 115]
+
+  # ====================================================================
+  # C++ CORE
+  # ====================================================================
+  cpp_algorithms:
+    description: "GNC algorithms (controllers, guidance, nav estimators)"
+    file_patterns:
+      - "core_cpp/src/nav/**"
+      - "core_cpp/src/gnc/**"
+      - "core_cpp/include/jihad/nav/**"
+      - "core_cpp/include/jihad/gnc/**"
+    rules: [6, 12, 17, 19, 20, 21, 26, 27, 28, 29, 30, 32, 43, 44, 45, 47, 99, 105, 108, 112, 116]
+
+  cpp_dynamics_sim:
+    description: "Dynamics models + simulator + sensor models"
+    file_patterns:
+      - "core_cpp/src/dynamics/**"
+      - "core_cpp/src/sim/**"
+      - "core_cpp/include/jihad/dynamics/**"
+      - "core_cpp/include/jihad/sim/**"
+    rules: [6, 12, 20, 26, 27, 32, 47, 98, 99, 100, 101, 105, 108, 111, 112, 116]
+
+  cpp_math_design:
+    description: "Math + design-only modules"
+    file_patterns:
+      - "core_cpp/src/math/**"
+      - "core_cpp/src/design/**"
+      - "core_cpp/include/jihad/math/**"
+    rules: [6, 12, 20, 32, 34, 72, 106, 109]
+
+  design_studio_ui:
+    description: "Operator design-support surfaces (Stevens tools, guidance what-if, tuners)"
+    file_patterns:
+      - "web/src/views/design-studio/**"
+      - "web/src/views/DesignReviewerStudioView.vue"
+      - "web/src/components/gnc/guidance-analysis/**"
+      - "web/src/components/gnc/GncGuidanceAnalysisPanel.vue"
+      - "web/src/views/TunerStudioView.vue"
+      - "web/src/api/designStudio.ts"
+      - "web/src/api/controlsPreview.ts"
+      - "py_glue/m13_py/server/design_tools.py"
+      - "py_glue/m13_py/server/controls_preview.py"
+      - "py_glue/m13_py/server/controls_design.py"
+    rules: [1, 10, 16, 23, 34, 36, 47, 49, 88, 89, 94, 106, 108, 109, 111, 114]
+
+  cpp_bridge_runtime:
+    description: "Bridge daemon, runtime, schedulers"
+    file_patterns:
+      - "core_cpp/src/bridge/**"
+      - "core_cpp/src/rt/**"
+      - "core_cpp/src/io/**"
+    rules: [13, 20, 26, 33, 42, 45]
+
+  cpp_bindings:
+    description: "pybind + WASM bindings"
+    file_patterns:
+      - "py_glue/bindings/**"
+      - "core_cpp/src/wasm/**"
+    rules: [14, 20, 47, 64, 112]
+
+  cpp_tests:
+    description: "C++ test files"
+    file_patterns:
+      - "core_cpp/tests/**"
+    rules: [12, 19, 29, 30, 59, 111, 112, 116]
+
+  # ====================================================================
+  # EMBEDDED / FIRMWARE
+  # ====================================================================
+  embedded_drivers:
+    description: "Device drivers (IMU/GPS/baro/...)"
+    file_patterns:
+      - "embedded/drivers/**"
+      - "embedded/hal/**"
+    rules: [2, 6, 21, 28, 42, 95, 112]
+
+  embedded_runtime:
+    description: "RTOS, scheduler, flight tasks, firmware main"
+    file_patterns:
+      - "embedded/runtime/**"
+      - "embedded/rt/**"
+      - "embedded/firmware/**"
+      - "embedded/fc_stub/**"
+    rules: [2, 5, 6, 13, 20, 26, 33, 42, 87, 96, 101, 112]
+
+  embedded_boards:
+    description: "Board support packages, board.yaml"
+    file_patterns:
+      - "embedded/boards/**"
+      - "tools/sync_board_catalog.py"
+      - "tools/board_manifest_validator.py"
+    rules: [2, 8, 95]
+
+  embedded_protocols:
+    description: "Wire formats, bridge protocol, MCAP"
+    file_patterns:
+      - "embedded/protocols/**"
+      - "core_cpp/include/jihad/control/gain_table.hpp"
+    rules: [21, 26]
+
+  # ====================================================================
+  # CI / TOOLS / GATES
+  # ====================================================================
+  ci_gates:
+    description: "CI gate scripts (tools/check_*.py)"
+    file_patterns:
+      - "tools/check_*.py"
+    rules: [7, 11, 13, 14, 16, 29, 47, 58, 59, 60, 61, 62, 65, 115, 116]
+
+  tools_scripts:
+    description: "Non-gate tools (codegen, mutators, runners)"
+    file_patterns:
+      - "tools/build_*.py"
+      - "tools/migrate_*.py"
+      - "tools/generate_*.py"
+      - "tools/regenerate_*.py"
+      - "tools/sync_*.py"
+      - "tools/watch_*.py"
+    rules: [11, 14, 20, 23, 67, 68, 115]
+
+  github_workflows:
+    description: "CI workflows"
+    file_patterns:
+      - ".github/workflows/**"
+    rules: [29, 47, 58, 59, 60, 61, 65]
+
+  # ====================================================================
+  # DOCS / REGISTRIES
+  # ====================================================================
+  docs_registries:
+    description: "System registries (YAML/MD under docs/system/)"
+    file_patterns:
+      - "docs/system/MOCK_DEBT.yaml"
+      - "docs/system/UI_RUNTIME_REACH.yaml"
+      - "docs/system/QUANTITY_HANDOFF.yaml"
+      - "docs/system/PHYSICAL_ENVELOPE.yaml"
+      - "docs/system/APPROXIMATION_REGISTRY.yaml"
+      - "docs/system/BASELINE_REGISTRY.yaml"
+      - "docs/system/DEPRECATIONS.yaml"
+      - "docs/system/MDB.yaml"
+      - "docs/system/BOARD_PAYLOAD_INVENTORY.yaml"
+      - "docs/system/CROSS_FIELD_INVARIANTS.yaml"
+      - "docs/system/ORACLE_ISOLATION_CONTRACTS.yaml"
+      - "docs/system/ORACLE_ISOLATION_ALLOW_LIST.yaml"
+      - "docs/system/DISCRIMINATOR_TRANSITION_CONTRACTS.yaml"
+      - "docs/system/DYNAMICS_EVENT_SEMANTICS.yaml"
+      - "docs/system/CAPABILITY_EXPOSURE_CONTRACTS.yaml"
+      - "docs/system/REPLACEMENT_CLOSURE_CONTRACTS.yaml"
+    rules: [7, 11, 23, 47, 59, 62, 75, 78, 112, 115, 116, 120]
+
+  agents_md_itself:
+    description: "AGENTS.md, RULES_HISTORY.md, rule files themselves"
+    file_patterns:
+      - "AGENTS.md"
+      - "docs/system/RULES/**"
+      - "docs/system/RULES_HISTORY.md"
+    rules: [11, 58, 62]
+
+  plans:
+    description: "PLANS/, PENDING_PLAN.md, PROGRESS.md"
+    file_patterns:
+      - "PLANS/**"
+      - "PENDING_PLAN.md"
+      - "PROGRESS.md"
+    rules: [11]
+
+  # ====================================================================
+  # SEMANTIC BOUNDARY — where roles are converted, verdicts are graded
+  # (Rule #99 input-influence, #102 meaning-contract, #110 causal sep.)
+  # ====================================================================
+  semantic_boundary:
+    description: >
+      Composers, adapters, fallbacks, request-builders, response-mappers,
+      evaluators, termination logic, and KPI/threshold registries — every
+      site where a value's causal role can drift or an evaluation threshold
+      can leak into execution. Rule #110 (Evaluation–Execution Causal
+      Separation) + its enforcement/interpretation layers (#99, #102, #17,
+      #54, #36) apply here.
+    file_patterns:
+      - "docs/system/SEMANTIC_ROLE_REGISTRY.yaml"
+      - "docs/system/SEMANTIC_ROLE_ALLOW_LIST.yaml"
+      - "docs/system/EVALUATION_CAUSAL_CONTRACTS.yaml"
+      - "tools/check_semantic_role_flow.py"
+      - "tools/check_evaluation_causality.py"
+      - "py_glue/m13_py/server/scenario_run_builder.py"
+      - "py_glue/m13_py/server/catalog_scenarios.py"
+      - "py_glue/tests/test_evaluation_non_interference.py"
+      - "py_glue/tests/_causal_influence_helpers.py"
+    rules: [17, 36, 54, 99, 102, 110, 111, 112, 117]
+
+  # ====================================================================
+  # PARITY / CROSS-LANGUAGE TESTS
+  # ====================================================================
+  parity_tests:
+    description: "tests/parity/, cross-language tests"
+    file_patterns:
+      - "tests/parity/**"
+      - "py_glue/tests/**"
+      - "web/tests/**"
+    rules: [9, 14, 29, 64, 112]
+
+  # ====================================================================
+  # META — applied to every task
+  # ====================================================================
+  always:
+    description: "Rules that apply regardless of file touched"
+    file_patterns: ["**"]
+    rules: [11, 13, 15, 20, 120]
+    notes: |
+      Always-loaded core: session closure discipline (#11),
+      fail-loud (#13), root-cause discipline (#15), determinism (#20),
+      and replacement closure (#120). These five anchor every task; the
+      area-specific rules layer on top.

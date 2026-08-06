@@ -1,0 +1,34 @@
+schema_version: 1
+profile_id: raj_v4_bl5t1_legacy
+model: legacy_raj_atmosp
+evaluator: legacy_layered_raj_v4
+wind_model: none
+wind_is_estimate: false
+date_utc: legacy-reference
+lat_deg: 15.333333
+lon_deg: 44.183333
+ground_altitude_m: 2200.0
+f107: null
+f107a: null
+ap: null
+alt_min_m: 0
+alt_max_m: 116000
+row_count: 118
+physical_validation_level: legacy_software_reference
+generator: tools/convert_legacy_atmosphere.py
+source_atmo_bin_sha256: 2b8be4d1a28787b8edd62a2b7e6468e0b2bdd1eb449d2166232f8cc8051cce31
+source_atmosp_cpp_sha256: 4814d2ba6f03b52e1dbfb79014346bd9573417a7caf06984879312fe659c85cf
+source_m273n_cpp_sha256: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+source_reference_laun_sha256: 39b23c8fdbd8928f87d17acb75006ddf5f38747ce2e5b37c19e139026086114b
+legacy_layers_sha256: dfd660168c7027425a2bbba3a6a282f2496643643f5d1a1789d516094425377f
+legacy_config_sha256: 4c2ed366fff1f5de809ccc2eb289ec2337e51d989e17750917aba72e2ce259a8
+bundle_sha256: 60c54a11764eaac241461fb4d3e120e22986a75a1e5728fce387bf4d647ed970
+sha256: 779a15f49cf63732e1d0219c6d4b751e87a5cd1c5fad22e33cec903de5df8765
+notes:
+- Exact software-reference port of Raj-v4 ATMOSP.CPP + ATMO.BIN table 0.
+- The display CSV is sampled; runtime uses the sealed 158-layer sidecar.
+- 'Launch geodetics come from the executed-binary override (M273N.CPP::main1 //t4
+  block (unconditional assignment)): 15.333333 deg N, 44.183333 deg E, 2200.0 m. The
+  laun.dat rows 1-3 (16.457392 deg N, 1807.0 m) were authored but never flown (J-FRG-PLANT-ISOLATION).'
+- 'Season + surface temperature from BL5T1/laun.dat: season 2, 25.000 deg C, zero
+  wind.'

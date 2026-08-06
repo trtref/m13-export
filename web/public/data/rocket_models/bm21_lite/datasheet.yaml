@@ -1,0 +1,32 @@
+# J-R12.1.1 — Product-card marketing copy for bm21_lite (BM-21 Grad).
+# Sources: SIPRI, Janes Land-Based Air Defence, open-literature
+# 122 mm artillery references. English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Unguided 122 mm fin-stabilized artillery rocket for the BM-21 Grad
+  multiple-launch rocket system, delivering massed area effects at
+  battery and battalion scale.
+
+mission_capabilities:
+  - "Area saturation fires from a 40-tube launch vehicle"
+  - "Rapid full-salvo release in under 20 seconds"
+  - "All-terrain truck-mounted shoot-and-scoot mobility"
+  - "Compatible with HE-frag, smoke, and incendiary warheads"
+  - "Indirect fire from defilade positions"
+  - "Low unit cost enables high expenditure rates"
+
+potential_targets:
+  - "Massed infantry and light vehicles in the open"
+  - "Forward operating bases and assembly areas"
+  - "Air-defense and artillery positions"
+  - "Logistic depots and rear-area supply nodes"
+  - "Choke points and unimproved road networks"
+
+notes: |
+  Lite model — unguided ballistic rocket; no seeker, no maneuver
+  control. Used in the JIHAD fleet to validate unguided ballistic
+  trajectory + dispersion analysis.

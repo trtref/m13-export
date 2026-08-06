@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — WGS-84 Geodesy (LLA ↔ ECEF, Vincenty distance).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: geodesy
+display_name: "WGS-84 Geodesy (LLA ↔ ECEF, Vincenty distance)"
+kind: navigation
+category: flight_essential
+
+sources:
+  - core_cpp/src/math/geodesy.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 5
+
+requirements: []
+
+owner: NAV team
+dal: B
+status: production
+notes: >
+  WGS-84 coordinate transforms — LLA↔ECEF, radii of curvature, Vincenty geodesic distance. Bit-exact parity with Python EarthModel.

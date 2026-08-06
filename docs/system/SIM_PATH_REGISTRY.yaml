@@ -1,0 +1,163 @@
+# JIHAD — Simulator Construction Path Registry
+#
+# Authority: AGENTS.md §1 Rule #100 (Sim Path Convergence Discipline).
+#
+# Every simulator construction path in DAL ≥ B MUST be registered
+# here with its declared catalog_consumption_surface (the set of
+# catalog field ids from CATALOG_FIELD_REACH.yaml — Rule #98 — that
+# the path consumes).
+#
+# The CI gate `tools/check_sim_path_convergence.py` computes the
+# symmetric difference between every pair of paths. Any field consumed
+# in path A but not path B MUST have an entry in
+# `SIM_PATH_DIVERGENCE_ALLOW_LIST.yaml` with a divergence_rationale.
+#
+# Schema (per entry):
+#   id                              kebab-case unique path identifier
+#   entry_point_file                file containing the construction function
+#   entry_point_function            function/class that builds the Simulator
+#   dal_role                        production | production_secondary
+#                                   | fleet_runner | test_only | embedded_build
+#   catalog_consumption_surface     List[catalog_field_id] from
+#                                   CATALOG_FIELD_REACH.yaml. Today these are
+#                                   declared by hand; when Rule #98 founding
+#                                   ships (v1.1 Phase 6) the gate will
+#                                   cross-validate.
+#   notes                           1-3 sentences
+
+schema_version: 1
+
+taxonomy:
+  dal_role:
+    - production              # /api/runs path used by the wizard + cert pipeline
+    - production_secondary    # MC harness, sensitivity sweeps (share production path)
+    - fleet_runner            # apps/fleet_runner CLI (C++ canonical surface)
+    - test_only               # gtest fixtures, not in production
+    - embedded_build          # firmware build packager (manifest + SHA only today)
+
+# ============================================================
+# FOUNDING ENTRIES (J-RULE-FIX-2026-06-08)
+# ============================================================
+# The 4 active simulator construction paths in DAL ≥ B today.
+# The catalog_consumption_surface fields use ids that will be defined
+# in CATALOG_FIELD_REACH.yaml when v1.1 Phase 6 founds Rule #98.
+
+paths:
+  - id: cpp_fleet_runner
+    entry_point_file: apps/fleet_runner/fleet_runner.cpp
+    entry_point_function: main
+    dal_role: fleet_runner
+    catalog_consumption_surface:
+      - aero-cd-grid
+      - aero-cn-grid
+      - aero-cm-grid
+      - thrust-curve-time
+      - thrust-curve-thrust
+      - thrust-curve-mdot
+      - fin-deflection-cn-d
+      - fin-deflection-cm-d
+      - fin-deflection-cl-d           # consumed by C++ (Python wizard drops it — v1.1 Phase 2 closes)
+      - fin-deflection-ch-d           # consumed by C++ (Python wizard drops it)
+      - fin-deflection-drag-cd-delta  # #8 — C++ fleet factory auto-feeds (compute_fin_drag=true); Python /api/runs hardcodes False (J-FIX-AUDIT-2026-06-29: was missing here, making the allow-list entry dead weight — now the gate models the real divergence)
+      - damping-cmq-grid              # consumed by C++ (Python wizard drops it — v1.1 Phase 1)
+      - damping-cnq-grid              # consumed by C++ (Python wizard drops it)
+      - damping-clp-grid              # consumed by C++ (Python wizard drops it)
+      - damping-clnr-grid             # optional, where present
+      - damping-cyr-grid              # optional, where present
+      - roll-aero-cll-grid            # consumed by C++ (Python wizard drops it — v1.1 Phase 3)
+      - ca-3d-motor-on                # consumed by C++ (Python wizard drops it — v1.1 Phase 4)
+      - ca-3d-motor-off               # consumed by C++ (Python wizard drops it)
+      - meta-block
+      - geometry-block
+      - mass-block
+      - fin-set-block
+      - propellant-block
+      - stability-classification      # Rule #18 — wired
+      - mission-envelope-block        # Rule #18 — wired
+      - stage-burnout-separation-delay
+      - aero-moment-reference-point
+      - aero-low-mach-policy
+    notes: |
+      The C++ canonical surface. Reads the full catalog including all
+      secondary aerodynamics tables. Used by apps/fleet_runner CLI for
+      batch sweeps. Until v1.1 Phases 1-4 close, this path consumes a
+      strict superset of what python_wizard_runs consumes — the 14
+      defects in CATALOG_RUNTIME_WIRE_PLAN.md v1.1.
+
+  - id: python_wizard_runs
+    entry_point_file: py_glue/m13_py/server/app.py
+    entry_point_function: run_sim
+    dal_role: production
+    catalog_consumption_surface:
+      - aero-cd-grid
+      - aero-cn-grid
+      - aero-cm-grid
+      - thrust-curve-time
+      - thrust-curve-thrust
+      - thrust-curve-mdot           # post J-FAULT.CAT5.MDOT-WIRE
+      - fin-deflection-cn-d         # post J-R7.48
+      - fin-deflection-cm-d
+      - meta-block
+      - geometry-block
+      - mass-block
+      - fin-set-block
+      - propellant-block
+      - stability-classification    # Rule #18 — wired
+      - mission-envelope-block      # Rule #18 — wired
+      - stage-burnout-separation-delay
+      - aero-moment-reference-point
+      - aero-low-mach-policy
+    notes: |
+      The production path for cert pipeline (wizard + sign-off chain).
+      Until v1.1 closure, this path is a strict subset of
+      cpp_fleet_runner — the divergence is tracked by the 14 founding
+      entries in SIM_PATH_DIVERGENCE_ALLOW_LIST.yaml.
+
+  - id: python_mc_harness
+    entry_point_file: py_glue/m13_py/server/app.py
+    entry_point_function: _run_fleet_trial
+    dal_role: production_secondary
+    catalog_consumption_surface:
+      # Mirrors python_wizard_runs (uses the same build_simulator path).
+      - aero-cd-grid
+      - aero-cn-grid
+      - aero-cm-grid
+      - thrust-curve-time
+      - thrust-curve-thrust
+      - thrust-curve-mdot
+      - fin-deflection-cn-d
+      - fin-deflection-cm-d
+      - meta-block
+      - geometry-block
+      - mass-block
+      - fin-set-block
+      - propellant-block
+      - stability-classification
+      - mission-envelope-block
+      - stage-burnout-separation-delay
+      - aero-moment-reference-point
+      - aero-low-mach-policy
+    notes: |
+      Production Fleet acceptance dispatches every trial through the exact
+      python_wizard_runs /api/runs run_sim path, then binds the full-rate
+      target miss and request hash into durable evidence. The standalone
+      mc_runner CLI still uses the same presets.build_simulator construction
+      surface, but emits evidence_version=1 and is not accepted for signing.
+      Inherits the wizard path's divergences from cpp_fleet_runner.
+
+  - id: embedded_build_catalog_pack
+    entry_point_file: tools/firmware_build.py
+    entry_point_function: pack_catalog_for_board
+    dal_role: embedded_build
+    catalog_consumption_surface:
+      # Manifest + SHA only today. Full CSV contents bridge deferred
+      # to BOARD_PAYLOAD_DELIVERY_PLAN.md Phase 3g.4. The divergence
+      # from cpp_fleet_runner + python_wizard_runs is legitimate
+      # because the board loads contents from NVM, not from the build
+      # pack itself.
+      - catalog-manifest-sha
+    notes: |
+      Embedded firmware build packs catalog manifest + SHA only.
+      Full CSV contents bridge to embedded NVM is deferred. The
+      legitimate divergence is tracked in
+      SIM_PATH_DIVERGENCE_ALLOW_LIST.yaml::embedded-build-catalog-contents-deferred.

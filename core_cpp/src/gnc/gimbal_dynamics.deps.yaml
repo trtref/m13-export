@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Two-Axis Gimbal Dynamics
+# primitive (R11.3.1 — Ekstrand 2001 / Hilkert 2008 / Zarchan Ch. 16 /
+# Garnell Ch. 12 damped second-order seeker-head model).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: gimbal_dynamics
+display_name: "Two-Axis Gimbal Dynamics (inertially stabilised seeker head)"
+kind: gimbal
+category: design_only
+
+sources:
+  - core_cpp/src/gnc/gimbal_dynamics.cpp
+
+# Pure value-type primitive — no transitive .cpp deps beyond the
+# always-present types translation unit.  Eigen is not used; the
+# model operates on std::array<Scalar, 2> per-axis.
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+# Design-only primitive; ~ 3 µs per `step_gimbal()` on host CPU
+# (two semi-implicit Euler steps + clamps).  Production seeker
+# hardware uses ASIC current loops + BLDC commutation that
+# compile out of this file entirely.
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-GIMBAL-001
+  - SR-DSN-GIMBAL-002
+  - SR-DSN-GIMBAL-003
+
+owner: GNC team
+dal: B
+status: design_only
+notes: >
+  R11.3 design-time primitive — never linked into the flight binary.
+  Models the mechanical response of an inertially-stabilised seeker
+  head (azimuth + elevation) with body-isolation, hard slew /
+  acceleration saturation, mechanical-stop angle limits, and cross-
+  axis gyroscopic coupling.  Negative damping deliberately surfaces
+  as `InstabilityRisk` rather than spec rejection so simulation
+  observes divergence quantitatively.  Consumer surface (Rule #10):
+  seeker simulation studies, image-jitter analysis, LOS-rate
+  bandwidth budgeting for proportional-navigation guidance laws
+  (`OptimalPnGuidance`).  Production flight code uses hardware-
+  specialised drivers under `embedded/drivers/seeker/`.

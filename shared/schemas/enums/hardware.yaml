@@ -1,0 +1,46 @@
+# =============================================================================
+# Hardware Domain Enums (SR-DSN-ENUMS-001, DAL C)
+# =============================================================================
+# Lifecycle / health / connectivity status reported by component drivers.
+# =============================================================================
+
+schema_version: 1
+domain: hardware
+
+enums:
+  - name: ComponentHealth
+    description: "Aggregate health status reported by the hardware twin per component."
+    dal: C
+    values:
+      - id: online
+        description: "Component is responding and within nominal range."
+      - id: offline
+        description: "Component is not responding — connection lost."
+      - id: degraded
+        description: "Component responding but with elevated errors / out-of-range readings."
+      - id: unknown
+        description: "Status not yet determined (pre-init / between probes)."
+
+  - name: CalibrationStatus
+    description: "Calibration freshness state per sensor."
+    dal: C
+    values:
+      - id: fresh
+        description: "Calibrated within the validity window."
+      - id: stale
+        description: "Calibration is past validity but still usable for warning-level use."
+      - id: missing
+        description: "No calibration on file — sensor must not be used."
+
+  - name: ActuatorInterface
+    description: "Wiring bus used to drive an actuator."
+    dal: B
+    values:
+      - id: CAN
+        description: "CAN/FDCAN bus — high-bandwidth deterministic."
+      - id: PWM
+        description: "PWM signal — legacy hobby-grade servos."
+      - id: UART
+        description: "UART serial command — mid-tier digital servos."
+      - id: RS-485
+        description: "RS-485 multi-drop — industrial actuator bus."

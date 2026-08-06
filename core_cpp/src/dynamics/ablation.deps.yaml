@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the Thermal-Protection-System
+# Ablation Model (R3.8.2 — stagnation-point heat-flux ↔ mass loss ↔
+# nose-tip recession ↔ CG shift on a hypersonic glider).
+# Consumed by:
+#   * tools/source_category_check.py (R7.3.4.X) — Rule #6 audit
+#   * tools/dependency_resolver.py   (R7.2.2)   — package-sliced build
+#   * tools/generate_cmake.py        (R7.2.3)   — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+#
+# Note on naming: this manifest is named `ablation.deps.yaml` while
+# the source TU is `ablation_model.cpp`.  The shorter algorithm id
+# matches the canonical name used by the mission wizard /
+# `FlightGncPackage` and by SR-AER-ABL-001..005.
+
+algorithm: ablation
+display_name: "TPS Ablation (Sublimation + Charring nose-tip recession)"
+kind: other
+category: design_only
+
+sources:
+  - core_cpp/src/dynamics/ablation_model.cpp
+
+# Standalone primitive — no transitive .cpp deps beyond Eigen/std
+# headers.  Coupled to the simulator via the equations_of_motion
+# integration pass (per SR-AER-ABL-005 wiring), not via direct link.
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+# Design-time primitive; runs at the sim tick (1 ms) rather than the
+# control tick, but only inside Monte-Carlo dispersion studies and
+# hypersonic-glide validation harnesses.  ~ 1 µs per
+# `step(dt, StepInputs)` on host CPU — three arithmetic operations
+# plus a pyrolysis-threshold branch in the Charring mode.
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-AER-ABL-001
+  - SR-AER-ABL-002
+  - SR-AER-ABL-003
+  - SR-AER-ABL-004
+  - SR-AER-ABL-005
+
+owner: GNC team
+dal: B
+status: design_only
+notes: >
+  R3.8.2 hypersonic TPS primitive — supports two ablation regimes
+  (sublimation-limited graphite / carbon-carbon; charring PICA /
+  AVCOAT / Phenolic with pyrolysis threshold).  Coupled into the
+  6-DoF integrator under SR-AER-ABL-005 (DAL B mass-flow / CG
+  migration on dart_lite-class hypersonic vehicles).  Never enters
+  the flight binary — production charring-TPS controllers will use
+  a hardware-validated lookup map rather than the closed-form
+  Anderson/Tauber model used here.  Consumer surface (Rule #10):
+  Monte-Carlo dispersion studio + hypersonic vehicle stability
+  analyser.  When the dedicated `dart_lite` build profile lands in
+  R8, the ablation model graduates to `flight_optional` with a
+  matching `vehicle simulation design TPS selector` selector.

@@ -1,0 +1,74 @@
+# Aero for lrasm_lite (family=anti_ship_missile) — winged subsonic cruise missile.
+# Ref area: body cross-section S_ref = 0.2376 m^2 (pi/4 * 0.55^2).
+#
+# Lift (Cn) + moment (Cm): body+tail family build-up (Nielsen "Missile
+#   Aerodynamics" wing-body lift carry-over, DTIC ADA359244; Fleeman "Tactical
+#   Missile Design" 2nd ed, AIAA, component normal-force build-up). The fixed
+#   WING's lift (dCN) + induced drag are ADDED on top of this body+tail grid by
+#   the lifting-surface model (core_cpp/src/design/wing_lift.cpp, J-WING) — this
+#   grid is body+tail only, so wing lift is not double-counted.
+#
+# Drag (Cd = body+tail zero-lift + body induced; wing induced added separately):
+#   anchored to NASA TN wind-tunnel data for a REPRESENTATIVE swept-wing +
+#   aft-tail SUBSONIC cruise missile (NTRS 19730001275, Mach 0.50-2.86):
+#   drag-rise Mach ~0.95 (NOT 0.8), trims near (L/D)max at M=0.95, subsonic
+#   max L/D well above the supersonic 3.5. Subsonic body CD0 ~0.13-0.14 on body
+#   cross-section ref (fineness 7.8, turbofan-filled base) per the Fleeman
+#   component drag build-up (skin friction + base + wing profile). Transonic
+#   peak (M=1.0) + supersonic decline retained from the family profile.
+#
+# NOT the classified LRASM CFD table (AGM-158C aero is proprietary/ITAR — not
+# public, confirmed across Lockheed Martin / Janes / SAR / NASA NTRS). This is a
+# representative published-anchored engineering aero for SITL — documented as
+# representative, NOT fabricated as exact (Rule #2/#36/#38). Tier-B CFD residual:
+# MOCK_DEBT::cruise-aero-fidelity. Prior revision used an unphysical subsonic
+# CD0~0.28 (L/D~1.3); corrected here to the NASA-TN drag-rise + Fleeman CD0.
+Mach,alpha_deg,Cd,Cn,Cm
+0.1,0.0,0.13,0.0,-0.0
+0.1,2.0,0.138,0.176,-0.13
+0.1,5.0,0.18,0.44,-0.325
+0.1,10.0,0.33,0.88,-0.65
+0.1,15.0,0.58,1.32,-0.975
+0.1,20.0,0.93,1.76,-1.3
+0.5,0.0,0.13,0.0,-0.0
+0.5,2.0,0.138,0.172,-0.128
+0.5,5.0,0.18,0.43,-0.32
+0.5,10.0,0.33,0.86,-0.64
+0.5,15.0,0.58,1.29,-0.96
+0.5,20.0,0.93,1.72,-1.28
+0.8,0.0,0.14,0.0,-0.0
+0.8,2.0,0.148,0.168,-0.126
+0.8,5.0,0.19,0.42,-0.315
+0.8,10.0,0.34,0.84,-0.63
+0.8,15.0,0.59,1.26,-0.945
+0.8,20.0,0.94,1.68,-1.26
+1.0,0.0,0.34,0.0,-0.0
+1.0,2.0,0.348,0.164,-0.124
+1.0,5.0,0.39,0.41,-0.31
+1.0,10.0,0.54,0.82,-0.62
+1.0,15.0,0.79,1.23,-0.93
+1.0,20.0,1.14,1.64,-1.24
+1.2,0.0,0.28,0.0,-0.0
+1.2,2.0,0.288,0.16,-0.122
+1.2,5.0,0.33,0.4,-0.305
+1.2,10.0,0.48,0.8,-0.61
+1.2,15.0,0.73,1.2,-0.915
+1.2,20.0,1.08,1.6,-1.22
+1.5,0.0,0.195,0.0,-0.0
+1.5,2.0,0.203,0.156,-0.12
+1.5,5.0,0.245,0.39,-0.3
+1.5,10.0,0.395,0.78,-0.6
+1.5,15.0,0.645,1.17,-0.9
+1.5,20.0,0.995,1.56,-1.2
+2.0,0.0,0.18,0.0,-0.0
+2.0,2.0,0.188,0.152,-0.116
+2.0,5.0,0.23,0.38,-0.29
+2.0,10.0,0.38,0.76,-0.58
+2.0,15.0,0.63,1.14,-0.87
+2.0,20.0,0.98,1.52,-1.16
+3.0,0.0,0.18,0.0,-0.0
+3.0,2.0,0.188,0.14,-0.11
+3.0,5.0,0.23,0.35,-0.275
+3.0,10.0,0.38,0.7,-0.55
+3.0,15.0,0.63,1.05,-0.825
+3.0,20.0,0.98,1.4,-1.1

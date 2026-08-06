@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2308090a' stroke='%234fb8d6'/%3E%3Cpath d='M16 6v20M10 19l6-13 6 13' fill='none' stroke='%23f7f8f8' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <title>Aerodynamics · prototype</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#aero-workspace">Skip to aerodynamic inputs</a>
+    <div class="prototype-note" role="note">
+      <strong>PROTOTYPE · DISCUSSION ONLY</strong
+      ><span>Local deterministic sample</span>
+    </div>
+
+    <div class="shell">
+      <header class="topbar">
+        <div class="record-line">
+          <span class="num">STAGE 01 · 1 / 8</span><span>Vehicle</span
+          ><span class="dot" aria-hidden="true"></span
+          ><strong>Qabthah1 variant</strong>
+        </div>
+        <span class="source-label"
+          ><i aria-hidden="true"></i> Local sample</span
+        >
+      </header>
+
+      <nav class="wizard" aria-label="Vehicle wizard pages">
+        <ol>
+          <li>
+            <button type="button" title="Prototype navigation only">
+              1.0 Identity
+            </button>
+          </li>
+          <li>
+            <button type="button" title="Prototype navigation only">
+              1.1 Class
+            </button>
+          </li>
+          <li>
+            <button type="button" title="Prototype navigation only">
+              1.2 Frame
+            </button>
+          </li>
+          <li>
+            <button type="button" title="Prototype navigation only">
+              1.3 Stages
+            </button>
+          </li>
+          <li>
+            <button type="button" title="Prototype navigation only">
+              1.4 Mass
+            </button>
+          </li>
+          <li>
+            <button class="active" aria-current="page" type="button">
+              1.5 Aero
+            </button>
+          </li>
+          <li>
+            <button type="button" title="Prototype navigation only">
+              1.6 TPS
+            </button>
+          </li>
+          <li>
+            <button type="button" title="Prototype navigation only">
+              1.7 Review
+            </button>
+          </li>
+        </ol>
+      </nav>
+
+      <main id="aero-workspace" class="workspace">
+        <section class="work-column" aria-label="Aerodynamic inputs">
+          <header class="page-heading">
+            <p class="eyebrow">PAGE 1.5 · STAGE 1</p>
+            <h1>Aerodynamics</h1>
+            <p>Validate the source and see its effect on the vehicle.</p>
+          </header>
+
+          <div
+            id="status-row"
+            class="status-row valid"
+            role="status"
+            aria-live="polite"
+          >
+            <span id="status-mark" class="status-mark" aria-hidden="true"
+              >✓</span
+            >
+            <strong id="status-title">VALID FOR THIS POINT</strong>
+            <span id="status-detail" class="num"
+              >Mach 2.60 · AoA 4.2° · 4 cells interpolated</span
+            >
+            <span id="status-source" class="status-source"
+              >Source: local sample</span
+            >
+          </div>
+
+          <section class="section" aria-labelledby="operating-title">
+            <div class="section-head">
+              <h2 id="operating-title">Operating point</h2>
+              <span class="section-note"
+                >source axes · M 0.2–4.5 · α −5°…10°</span
+              >
+            </div>
+            <div class="input-list">
+              <div class="input-row">
+                <label for="mach-range"
+                  ><span>Mach</span
+                  ><output
+                    id="mach-output"
+                    class="num"
+                    for="mach-range mach-number"
+                    >2.60</output
+                  ></label
+                >
+                <input
+                  id="mach-range"
+                  type="range"
+                  min="0"
+                  max="5"
+                  step="0.01"
+                  value="2.60"
+                  aria-label="Mach, zero to five"
+                />
+                <input
+                  id="mach-number"
+                  class="num value-input"
+                  type="number"
+                  min="0"
+                  max="5"
+                  step="0.01"
+                  value="2.60"
+                  aria-label="Mach value"
+                />
+              </div>
+              <div class="input-row">
+                <label for="aoa-range"
+                  ><span>Angle of attack <b>α</b></span
+                  ><output
+                    id="aoa-output"
+                    class="num"
+                    for="aoa-range aoa-number"
+                    >4.2°</output
+                  ></label
+                >
+                <input
+                  id="aoa-range"
+                  type="range"
+                  min="-10"
+                  max="15"
+                  step="0.1"
+                  value="4.2"
+                  aria-label="Angle of attack, minus ten to fifteen degrees"
+                />
+                <input
+                  id="aoa-number"
+                  class="num value-input"
+                  type="number"
+                  min="-10"
+                  max="15"
+                  step="0.1"
+                  value="4.2"
+                  aria-label="Angle of attack value"
+                />
+              </div>
+              <div class="input-row">
+                <label for="beta-range"
+                  ><span>Sideslip <b>β</b></span
+                  ><output
+                    id="beta-output"
+                    class="num"
+                    for="beta-range beta-number"
+                    >0.3°</output
+                  ></label
+                >
+                <input
+                  id="beta-range"
+                  type="range"
+                  min="-5"
+                  max="5"
+                  step="0.1"
+                  value="0.3"
+                  aria-label="Sideslip, minus five to five degrees"
+                />
+                <input
+                  id="beta-number"
+                  class="num value-input"
+                  type="number"
+                  min="-5"
+                  max="5"
+                  step="0.1"
+                  value="0.3"
+                  aria-label="Sideslip value"
+                />
+                <small>context only</small>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="section effect-section"
+            aria-labelledby="effect-title"
+          >
+            <div class="section-head">
+              <h2 id="effect-title">Effect on vehicle</h2>
+              <span class="section-note">normalized coefficients</span>
+            </div>
+            <div class="effect-list">
+              <div class="effect-row" data-effect-row="CA">
+                <div class="effect-name"><b>CA</b><span>Drag</span></div>
+                <div class="effect-track"><span id="ca-bar"></span></div>
+                <output id="ca-value" class="num">0.340</output
+                ><span
+                  id="effect-arrow-ca"
+                  class="effect-arrow ca"
+                  aria-hidden="true"
+                  >←</span
+                >
+              </div>
+              <div class="effect-row" data-effect-row="CN">
+                <div class="effect-name">
+                  <b>CN</b><span>Normal force</span>
+                </div>
+                <div class="effect-track"><span id="cn-bar"></span></div>
+                <output id="cn-value" class="num">0.745</output
+                ><span
+                  id="effect-arrow-cn"
+                  class="effect-arrow cn"
+                  aria-hidden="true"
+                  >↑</span
+                >
+              </div>
+              <div class="effect-row" data-effect-row="CM">
+                <div class="effect-name">
+                  <b>CM</b><span>Pitching moment</span>
+                </div>
+                <div class="effect-track moment"><span id="cm-bar"></span></div>
+                <output id="cm-value" class="num">−0.036</output
+                ><span
+                  id="effect-arrow-cm"
+                  class="effect-arrow cm"
+                  aria-hidden="true"
+                  >↺</span
+                >
+              </div>
+            </div>
+            <p class="formula-note">Normalized only: D/(qS), N/(qS), M/(qSd)</p>
+            <details class="edit-sample">
+              <summary>Edit sample value</summary>
+              <div class="edit-controls">
+                <label for="edit-key"
+                  >Coefficient<select id="edit-key">
+                    <option value="CA">CA · drag</option>
+                    <option value="CN">CN · normal force</option>
+                    <option value="CM">CM · pitching moment</option>
+                  </select></label
+                ><label for="edit-value"
+                  >Value<input
+                    id="edit-value"
+                    class="num"
+                    type="number"
+                    step="0.001"
+                    value="0.340"
+                    inputmode="decimal" /></label
+                ><button id="reset-edit" type="button">Reset</button>
+              </div>
+              <p id="edit-message" class="edit-message" role="alert" hidden></p>
+            </details>
+          </section>
+
+          <details id="source-details" class="source-disclosure">
+            <summary>
+              View source table
+              <span class="summary-meta">4 cells · bilinear interpolation</span>
+            </summary>
+            <div class="source-content">
+              <div class="source-head">
+                <span id="table-title">CA · Mach × AoA</span
+                ><span>Local deterministic sample</span>
+              </div>
+              <div class="table-scroll"><table id="source-table"></table></div>
+              <p id="table-note">
+                The highlighted four cells are used for this operating point. No
+                extrapolation.
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <section class="vehicle-column" aria-labelledby="vehicle-title">
+          <div class="vehicle-caption">
+            <span id="vehicle-title">Vehicle preview</span
+            ><span>local sample geometry</span>
+          </div>
+          <div class="vehicle-stage">
+            <svg
+              id="vehicle-svg"
+              viewBox="0 0 520 650"
+              role="img"
+              aria-labelledby="vehicle-svg-title vehicle-svg-desc"
+            >
+              <title id="vehicle-svg-title">
+                Aerodynamic effect on Qabthah1 vehicle
+              </title>
+              <desc id="vehicle-svg-desc">
+                Silver vertical rocket with relative wind, drag, normal force
+                and pitching moment arrows. CP and CG are fixed geometry
+                markers.
+              </desc>
+              <defs>
+                <linearGradient id="metal" x1="0" x2="1">
+                  <stop offset="0" stop-color="#30363b" />
+                  <stop offset=".22" stop-color="#b7c0c5" />
+                  <stop offset=".46" stop-color="#f5f7f7" />
+                  <stop offset=".62" stop-color="#8b9499" />
+                  <stop offset=".84" stop-color="#e2e7e9" />
+                  <stop offset="1" stop-color="#343a3e" />
+                </linearGradient>
+                <linearGradient id="fin" x1="0" x2="1">
+                  <stop offset="0" stop-color="#3a4146" />
+                  <stop offset=".55" stop-color="#9aa3a8" />
+                  <stop offset="1" stop-color="#3d4449" />
+                </linearGradient>
+                <marker
+                  id="m-cyan"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="5"
+                  markerHeight="5"
+                  orient="auto"
+                >
+                  <path d="M0,0L10,5L0,10Z" fill="#4fb8d6" />
+                </marker>
+                <marker
+                  id="m-amber"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="5"
+                  markerHeight="5"
+                  orient="auto"
+                >
+                  <path d="M0,0L10,5L0,10Z" fill="#d9aa37" />
+                </marker>
+                <marker
+                  id="m-red"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="5"
+                  markerHeight="5"
+                  orient="auto"
+                >
+                  <path d="M0,0L10,5L0,10Z" fill="#d96868" />
+                </marker>
+              </defs>
+              <g
+                id="wind-lines"
+                stroke="#4fb8d6"
+                stroke-width="1.2"
+                opacity=".38"
+                fill="none"
+              >
+                <path d="M32 128H206" />
+                <path d="M16 210H206" />
+                <path d="M10 292H206" />
+                <path d="M18 374H206" />
+                <path d="M34 456H206" />
+              </g>
+              <g
+                id="wind-label"
+                fill="#7099a7"
+                font-family="ui-monospace,monospace"
+                font-size="10"
+              >
+                <text x="22" y="105">RELATIVE WIND</text>
+              </g>
+              <g id="rocket" aria-label="Qabthah1 local geometry">
+                <path
+                  d="M231 200 Q233 124 260 68 Q287 124 289 200Z"
+                  fill="url(#metal)"
+                  stroke="#eef2f3"
+                  stroke-opacity=".4"
+                />
+                <path
+                  d="M231 196H289V503H231Z"
+                  fill="url(#metal)"
+                  stroke="#e9edef"
+                  stroke-opacity=".25"
+                />
+                <path
+                  d="M234 394 184 483 187 536 235 516Z"
+                  fill="url(#fin)"
+                  stroke="#c7d0d4"
+                  stroke-opacity=".32"
+                />
+                <path
+                  d="M286 394 336 483 333 536 285 516Z"
+                  fill="url(#fin)"
+                  stroke="#c7d0d4"
+                  stroke-opacity=".32"
+                />
+                <path d="M235 414 213 477 233 468Z" fill="#697278" />
+                <path d="M285 414 307 477 287 468Z" fill="#697278" />
+                <path
+                  d="M244 503 237 566H257L260 503ZM260 503 263 566H283L276 503Z"
+                  fill="#343b3f"
+                  stroke="#c7d0d4"
+                  stroke-opacity=".3"
+                />
+                <path
+                  d="M235 195H287M235 269H287M235 349H287M235 437H287M238 497H282"
+                  fill="none"
+                  stroke="#202528"
+                  stroke-width="2"
+                />
+                <path
+                  d="M249 111Q257 84 260 77V495H249Z"
+                  fill="#fff"
+                  opacity=".22"
+                />
+              </g>
+              <line
+                id="body-axis"
+                x1="260"
+                y1="70"
+                x2="260"
+                y2="570"
+                stroke="#9aa5ac"
+                stroke-width="1"
+                stroke-dasharray="4 6"
+                opacity=".34"
+              />
+              <path
+                id="aoa-arc"
+                d="M260 119 A42 42 0 0 1 264 119"
+                fill="none"
+                stroke="#4fb8d6"
+                stroke-width="1.5"
+              />
+              <text
+                id="aoa-label"
+                x="284"
+                y="112"
+                fill="#b8dce5"
+                font-size="11"
+                font-family="ui-monospace,monospace"
+              >
+                α 4.2°
+              </text>
+              <g id="vectors" fill="none" stroke-linecap="round">
+                <line
+                  id="drag-vector"
+                  x1="260"
+                  y1="285"
+                  x2="181"
+                  y2="285"
+                  stroke="#d9aa37"
+                  stroke-width="2.5"
+                  marker-end="url(#m-amber)"
+                />
+                <line
+                  id="normal-vector"
+                  x1="260"
+                  y1="285"
+                  x2="260"
+                  y2="205"
+                  stroke="#4fb8d6"
+                  stroke-width="2.5"
+                  marker-end="url(#m-cyan)"
+                />
+                <path
+                  id="moment-vector"
+                  d="M216 380 A45 45 0 0 1 304 380"
+                  stroke="#d96868"
+                  stroke-width="2.2"
+                  marker-end="url(#m-red)"
+                />
+              </g>
+              <g
+                id="vector-labels"
+                font-family="ui-monospace,monospace"
+                font-size="10"
+              >
+                <text id="drag-label" x="126" y="271" fill="#d9aa37">
+                  CA drag
+                </text>
+                <text id="normal-label" x="270" y="202" fill="#4fb8d6">
+                  CN normal
+                </text>
+                <text id="moment-label" x="310" y="385" fill="#d96868">
+                  CM restoring
+                </text>
+              </g>
+              <g
+                id="geometry-markers"
+                font-family="ui-monospace,monospace"
+                font-size="10"
+              >
+                <line x1="292" y1="231" x2="342" y2="231" stroke="#4fb8d6" />
+                <circle cx="292" cy="231" r="3" fill="#4fb8d6" />
+                <text x="349" y="235" fill="#4fb8d6">CP</text>
+                <line x1="292" y1="350" x2="342" y2="350" stroke="#d9aa37" />
+                <circle cx="292" cy="350" r="3" fill="#d9aa37" />
+                <text x="349" y="354" fill="#d9aa37">CG</text>
+                <path
+                  d="M326 236V345M322 240l4-6 4 6M322 341l4 6 4-6"
+                  stroke="#a0a8ad"
+                />
+                <text x="338" y="295" fill="#a0a8ad">static margin</text>
+              </g>
+              <g id="unavailable" hidden>
+                <rect
+                  x="132"
+                  y="267"
+                  width="256"
+                  height="42"
+                  fill="#0b0d0e"
+                  stroke="#7d6334"
+                />
+                <text
+                  x="260"
+                  y="284"
+                  text-anchor="middle"
+                  fill="#d9aa37"
+                  font-size="10"
+                  font-family="ui-monospace,monospace"
+                >
+                  OUTSIDE SOURCE RANGE
+                </text>
+                <text
+                  x="260"
+                  y="299"
+                  text-anchor="middle"
+                  fill="#88919a"
+                  font-size="9"
+                  font-family="ui-monospace,monospace"
+                >
+                  NO RESPONSE SHOWN
+                </text>
+              </g>
+            </svg>
+          </div>
+          <div id="vehicle-state" class="vehicle-state valid">
+            <strong id="vehicle-state-title">Stable at this point</strong
+            ><span id="vehicle-sentence"
+              >Normal force rises with α and the restoring moment remains
+              negative.</span
+            >
+          </div>
+          <div class="readouts">
+            <span>CA <b id="readout-ca" class="num">0.340</b></span
+            ><span>CN <b id="readout-cn" class="num">0.745</b></span
+            ><span>CM <b id="readout-cm" class="num">−0.036</b></span>
+          </div>
+          <p class="geometry-note">
+            CP/CG geometry preview · fixed for this sample
+          </p>
+        </section>
+      </main>
+
+      <footer class="footer-controls">
+        <button type="button" title="Prototype navigation only">← Back</button
+        ><span>Prototype navigation only</span
+        ><button type="button" title="Prototype navigation only">
+          Continue →
+        </button>
+      </footer>
+      <div id="live-region" class="sr-only" aria-live="polite"></div>
+    </div>
+    <script src="assets/app.js" defer></script>
+  </body>
+</html>

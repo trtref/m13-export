@@ -1,0 +1,148 @@
+schema_version: 1
+inventory_id: J-FRG-TRUTH-SPEC-GATE-R2
+dependency_closure: g0_blocked_indefinite_after_exhaustive_local_recovery
+unlisted_input_policy: missing_and_blocks_0B_until_transcript_binds_exact_bytes
+ready_for_0B: false
+g0_decision: BLOCKED_INDEFINITE
+taxonomy:
+  status:
+    - present
+    - missing
+    - present_unbound
+    - present_disqualified
+  origin:
+    - legacy_bundle
+    - repository
+    - external_unrecovered
+    - deterministic_recovery
+  required_by:
+    - truth_spec
+    - historical_oracle_replay
+    - source_rebuild
+    - portable_harness
+    - catalog_integrity
+entries:
+  - id: historical-mex-binary
+    status: present
+    present: true
+    path: legacy:mex_sim.mexw64
+    hash: 9333bd7ae177712cf5f6286985a9b8f0650d82e42aa5ba8d10758a59482a43fd
+    size: 141824
+    required_by: [truth_spec, historical_oracle_replay]
+    origin: legacy_bundle
+    blocks_0B: false
+  - id: historical-source-closure
+    status: present
+    present: true
+    path: legacy:mex_sim.h
+    hash: 0b48c6fab7f8dd5ae1df31b029f49d677aa084b1ab7e5ac6a506f06ae4c2c3d9
+    size: 953
+    required_by: [truth_spec, source_rebuild, portable_harness]
+    origin: legacy_bundle
+    blocks_0B: false
+  - id: historical-atmosphere-table
+    status: present
+    present: true
+    path: legacy:ATMO.BIN
+    hash: 2b8be4d1a28787b8edd62a2b7e6468e0b2bdd1eb449d2166232f8cc8051cce31
+    size: 15168
+    required_by: [historical_oracle_replay, source_rebuild, portable_harness]
+    origin: legacy_bundle
+    blocks_0B: false
+    note: ATMOSP.CPP opens lowercase atmo.bin; the archived file is uppercase ATMO.BIN. Windows is case-insensitive; a portable lane must declare the mapping.
+  - id: historical-default-char-input
+    status: present
+    present: true
+    path: legacy:CHAR.DAT
+    hash: 0b4b4821d0f3cc8760cf406d2d5d826932ad733dd338ea91d6ab6e1365d9f029
+    size: 288
+    required_by: [historical_oracle_replay]
+    origin: legacy_bundle
+    blocks_0B: false
+  - id: historical-default-launch-input
+    status: present
+    present: true
+    path: legacy:LAUN.DAT
+    hash: a2ea627080934019e85c441c5d9adf2e0bb3c7ce025bb6c02dd8e5247141c83b
+    size: 736
+    required_by: [historical_oracle_replay]
+    origin: legacy_bundle
+    blocks_0B: false
+  - id: historical-default-error-input
+    status: present
+    present: true
+    path: legacy:ERROR.DAT
+    hash: 98552b54de13b0fbb5707711f44355fed987326b061e9d1042f979478b836d18
+    size: 504
+    required_by: [historical_oracle_replay]
+    origin: legacy_bundle
+    blocks_0B: false
+  - id: candidate-matlab-driver
+    status: present_disqualified
+    present: true
+    path: legacy:R2000_SimMex_v03.m
+    hash: 1b14239da626f8ef717b2430c2784ba068e99d822ed7e00f688fe41b67b869d3
+    size: 3311
+    required_by: [historical_oracle_replay]
+    origin: legacy_bundle
+    blocks_0B: false
+    note: Source semantics rule this script out as the BL5T1 generator. The active script uses launp0=1, target ids 30/31/32/33/34/35/26/27, and nchoice=5; BL5T1 requires launp0=5, TrgtCnt0=1, and the case-copy path runs only for nchoice 3 or 4. The .asv also uses launp0=1 and cannot address BL5T1.
+  - id: bl5t1-generating-matlab-driver
+    status: missing
+    present: false
+    path: null
+    hash: null
+    size: null
+    required_by: [historical_oracle_replay]
+    origin: external_unrecovered
+    blocks_0B: true
+    missing_reason: No recovered MATLAB driver selects launp0=5 and TrgtCnt0=1 with the nchoice 3/4 generation-copy sequence. The available current script and autosave are positively disqualified by their active values.
+  - id: catalog-reference-json
+    status: present
+    present: true
+    path: repo:web/public/data/rocket_models/rocket_canard_warhead_raj/reference_trajectories/raj_v4_bl5t1.json
+    hash: d8ee6f823d8bfad03ed6593c5e1d1265d68417581b22f08c399c27afee303735
+    size: 107167
+    required_by: [catalog_integrity]
+    origin: repository
+    blocks_0B: false
+    note: Integrity evidence only; it is not proof of the generator sequence or effective MEX configuration.
+  - id: portable-harness-scaffold
+    status: present
+    present: true
+    path: repo:tools/legacy_trace_harness/legacy_trace_main.cpp
+    hash: bc4add1b988a526353be3b3ee98374a13cee9ee7a2fb72e7d3e0b6f2507b19a1
+    size: 3555
+    required_by: [portable_harness]
+    origin: repository
+    blocks_0B: false
+  - id: bl5t1-raw-input-bundle
+    status: present
+    present: true
+    path: repo:data/reference_oracles/raj_v4_bl5t1/RAW_BUNDLE_MANIFEST.yaml
+    hash: 9430cb81af9301e26f6082189a9965ea347e4f70f3ae602145de34cd043e9321
+    size: 3651
+    required_by: [historical_oracle_replay, source_rebuild, portable_harness]
+    origin: deterministic_recovery
+    blocks_0B: false
+    note: Exact eight-file content recovered and verified against every SHA-256 embedded in raj_v4_bl5t1.json. Six outputs are lossless JSON projections using sealed fprintf formats; laun.dat is the unique SHA-constrained higher-precision solution; target3.dat is an exact-hash copy. This proves bytes, not invocation order.
+  - id: bl5t1-generation-transcript
+    status: missing
+    present: false
+    path: null
+    hash: null
+    size: null
+    required_by: [historical_oracle_replay]
+    origin: external_unrecovered
+    blocks_0B: true
+    missing_reason: The JSON-introduction commit, current driver, zero-byte DIARY files, local archives, Git history/stash/unreachable objects, and sibling simulation trees do not record the selected invocation, ordered prior runs, case/noise arguments, effective working directory, MEX load/unload state, or output-to-JSON command. Exact raw-byte and archived-member matches do not supply that sequence evidence.
+  - id: historical-matlab-mex-toolchain
+    status: missing
+    present: false
+    path: null
+    hash: null
+    size: null
+    required_by: [historical_oracle_replay, source_rebuild]
+    origin: external_unrecovered
+    blocks_0B: true
+    missing_reason: PE inspection recovers timestamp 2026-07-14T23:21:56Z-like header data, linker 14.44, VCRUNTIME140.dll, libmx.dll, and libmex.dll, but neither the current tree nor any of eight local RAR archives contains the exact MATLAB release, compiler identity/configuration, flags, Windows runtime build, build command, or build transcript for the current MEX.

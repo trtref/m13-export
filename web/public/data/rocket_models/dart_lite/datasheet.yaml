@@ -1,0 +1,32 @@
+# J-R12.1.1 — Product-card marketing copy for dart_lite.
+# Generic open-literature HGV reference (DARPA HTV-2 + CSIS/RAND public
+# estimates). English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Generic unpowered hypersonic glide vehicle delivered to apogee by a
+  separate booster, then coasting in the upper atmosphere along a
+  maneuvering glide trajectory to defeat conventional air defenses.
+
+mission_capabilities:
+  - "Long-range conventional prompt strike profile"
+  - "Hypersonic glide phase at Mach 5 and above"
+  - "Cross-range maneuver to defeat point-defenses"
+  - "Pull-up and dive terminal profile for precision impact"
+  - "Re-entry vehicle aerothermal management"
+  - "Compatible with multiple booster stack configurations"
+
+potential_targets:
+  - "Time-critical strategic infrastructure"
+  - "Hardened command and control nodes"
+  - "Defended high-value military targets"
+  - "Theater-range standoff strike points"
+
+notes: |
+  Lite model — used in the JIHAD fleet to exercise the high-Mach
+  aerodynamics correction, TPS ablation model, and hypersonic
+  envelope guards. Mass and geometry are generic, not a specific
+  vehicle.

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Predicted Impact Point (PIP) Predictor.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: pip_predictor
+display_name: "Predicted Impact Point (PIP) Predictor"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/mission/pip_predictor.cpp
+
+transitive_deps:
+  - path: core_cpp/src/mission/lambert_ballistic.cpp
+    category: design_only
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Forward-propagation PIP predictor for range-safety and geofence boundary evaluation.

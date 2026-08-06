@@ -1,0 +1,242 @@
+# JIHAD — KPI Truth Source Registry (Rule #51)
+#
+# Authority: AGENTS.md §1 Rule #51 — Physical KPI Truth-vs-Derivation.
+# Every KPI that enters acceptance gates, certification evidence, or
+# operator sign-off MUST come from a backend truth field computed at
+# full-rate (integration ticks) — NOT re-derived in the frontend from
+# the subsampled history snapshots.
+#
+# Frontend re-derivation is permitted ONLY for secondary informational
+# displays (scrubber readouts, ground-track polylines) and must carry
+# an explicit `(at scrubber)` label so the operator knows it is not
+# the sign-off value.
+#
+# Founded 2026-06-04 (J-RULE-AUDIT-2026-06-04) — Stage 4 deep
+# inspection surfaced 4 sign-off KPIs derived from subsampled JS
+# snapshots instead of backend full-rate truth.
+#
+# Schema (per entry):
+#   kpi              the KPI name as it appears in verdict.kpis or sidecar reports
+#   path             file:function that produces the displayed value
+#   truth_source     'backend' | 'frontend_derived' | 'hybrid'
+#   backend_field    the C++/Pydantic field name (when truth_source='backend')
+#   audience         'sign_off' | 'advisory'
+#   parity_test      test file + describe block enforcing frontend == backend
+#   remove_by_session migration target (when truth_source != 'backend')
+
+schema_version: 1
+entries:
+  # ─── Stage 4 sign-off KPIs (Page 4.5 verdict.kpis) ──────────────────
+  - kpi: apogee_m
+    path: web/src/api/sim.ts::mapRunResponse
+    truth_source: backend
+    backend_field: RunResponse.max_altitude
+    audience: sign_off
+    parity_test: web/src/api/__tests__/sim.spec.ts (existing — snapshot peak vs run.max_altitude)
+    notes: |
+      ✅ Already backend truth on the `meta.apogee_m` field — the dual-
+      source concern (Finding D1-A) is the SCRUBBER index, not the KPI
+      itself. The scrubber re-derivation lives in `apogeeIndex` and
+      needs the "(at scrubber)" label (Rule #51 §secondary surfaces).
+
+  - kpi: max_q_pa
+    path: web/src/api/sim.ts::mapRunResponse
+    truth_source: backend
+    backend_field: RunResponse.peak_q_pa
+    audience: sign_off
+    parity_test: py_glue/tests/test_run_response_kpi_truth_source.py::TestWirePayload::test_peak_q_pa_is_lower_bound_on_subsampled_history
+    notes: |
+      ✅ CLOSED 2026-06-04 (J-R7.RULE51.1). The C++ Simulator already
+      tracked the peak via `Simulator::peak_q_pa_` on every integration
+      tick (`simulator.cpp:774`); the pre-fix gap was that this truth
+      never reached `RunResponse` as a top-level field — `app.py`
+      re-derived `peak_alt` from the subsampled `hist` and the
+      frontend re-derived `max_q_pa` from `samples[].q`, both losing
+      the 0.05 s boost-coast peak.
+
+      Fix:
+        * `schemas.RunResponse.peak_q_pa: float` (REQUIRED).
+        * `app.py` pulls `float(sim.peak_q_pa)` and wires it into the
+          response next to `peak_alt = float(sim.peak_geofence_altitude_m)`.
+        * TS `RunResponse.peak_q_pa?: number` (optional shim — Pydantic
+          required, fixtures use ?? subsampled fallback).
+        * `mapRunResponse` lands it on `meta.max_q_pa` directly.
+        * Wire-level parity test enforces tick-rate peak >= subsampled
+          history max on every round-trip.
+
+      A pre-fix subsampling that hid a 17 kPa peak in the 0.05 s
+      boost-coast transition can no longer silently sign as PASS.
+
+  - kpi: max_g
+    path: web/src/api/sim.ts::mapRunResponse
+    truth_source: backend
+    backend_field: RunResponse.peak_lateral_g
+    audience: sign_off
+    parity_test: py_glue/tests/test_run_response_kpi_truth_source.py::TestWirePayload::test_peak_lateral_g_finite_non_negative
+    notes: |
+      ✅ CLOSED 2026-06-04 (J-R7.RULE51.2). The C++ Simulator already
+      tracked the FULL acceleration-vector magnitude as
+      `Simulator::peak_g_load_` (`|a_body|/g_earth`, `simulator.cpp:740`).
+      The pre-fix gap was that this truth never reached `RunResponse`
+      as a top-level field — the frontend re-derived `maxG` as
+      `1 + |dvx/dt| / 9.81` where `dvx = next.speed - prev.speed`
+      (scalar speed derivative). That formula loses every lateral
+      component: a sustained 5 g turn with constant scalar speed
+      reads 1 g, off by 400% (Rule #17 acceptance gate violation).
+
+      Fix:
+        * `schemas.RunResponse.peak_lateral_g: float` (REQUIRED).
+        * `app.py` pulls `float(sim.peak_g_load)` and wires it.
+        * TS `RunResponse.peak_lateral_g?: number` (optional shim).
+        * `mapRunResponse` lands it on `meta.maxG`.
+        * Per-sample `g` was simultaneously rewritten to use the
+          vector finite difference of `vel_ned` (Δv⃗/Δt) so the
+          scrubber readout matches the formula the truth field
+          uses. The two now agree at the integration-tick boundary.
+
+      A 5 g lateral turn now correctly reports 5 g — pre-fix it
+      would have reported 1 g and passed Rule #17 acceptance.
+
+  - kpi: flight_time_s
+    path: web/src/api/sim.ts::mapRunResponse
+    truth_source: backend
+    backend_field: RunResponse.final_time
+    audience: sign_off
+    parity_test: web/src/api/__tests__/sim.spec.ts (existing)
+    notes: |
+      ✅ Backend truth. Caveat: `final_time` is the *last integration
+      tick*. For a ground-impact run it equals impact time; for a technical
+      failure it equals the last trustworthy sample; otherwise it equals the
+      configured horizon. `impact_event.kind` is the authoritative sibling
+      discriminator (`ground_impact | target_intercept | failed | horizon`).
+
+  # ─── J-R7.RULE-MC (D3) closures ────────────────────────────────────
+  - kpi: mc_radial_p50_m + mc_radial_p50_ci_{low,high}_m
+    path: py_glue/m13_py/server/app.py::run_montecarlo
+    truth_source: backend
+    backend_field: |
+      MonteCarloResponse.miss_radial_p50_m
+      MonteCarloResponse.miss_radial_p50_ci_low_m
+      MonteCarloResponse.miss_radial_p50_ci_high_m
+    audience: sign_off
+    parity_test: |
+      py_glue/tests/test_mc_dispersions.py::TestBootstrapCi
+      py_glue/tests/test_mc_dispersions.py::TestHonestNaming
+    notes: |
+      ✅ CLOSED 2026-06-04 (J-R7.RULE-MC D3-C + D3-D).
+
+      The MC point estimate is the 50th percentile of per-trial radial
+      miss distances; the 95% CI is the percentile-bootstrap CI of
+      that median (Efron-Tibshirani 1993, B=1000). The legacy
+      `miss_cep_m` field is kept as a deprecation-tagged alias for
+      pre-J-R7.RULE-MC consumers; new code reads `miss_radial_p50_m`
+      and the two CI fields together. Page 4.1 + Page 4.6 render
+      "Radial 50th percentile (CEP alias)" + "95% CI [low, high]"
+      so the operator sees the uncertainty band before signing —
+      pre-fix the bare 6.2 m point estimate hid a real ±35% half-
+      width at n=10 trials.
+
+  - kpi: mc_dispersions_applied (multi-stage mass/cg)
+    path: py_glue/m13_py/server/app.py::_apply_mc_dispersions
+    truth_source: backend
+    backend_field: MonteCarloResponse.dispersions_applied (incl. multi-stage)
+    audience: advisory
+    parity_test: |
+      py_glue/tests/test_mc_dispersions.py::TestMultiStageDispersion
+    notes: |
+      ✅ CLOSED 2026-06-04 (J-R7.RULE-MC D3-B).
+
+      Pre-fix `_apply_mc_dispersions` checked only `run.mass_override`
+      (single-stage path) and silently put `mass`/`cg` requests in
+      `skipped` for EVERY multi-stage scenario — the operator who
+      set `mass_sigma=5%` on a two-stage rocket got 0% actual
+      dispersion. The new path additionally walks `run.stages_override`
+      and perturbs each stage's `mass_properties.wet/dry.{mass_kg,
+      cg_x_m}` by the SAME factor (a coherent rocket-wide mass-
+      fraction sample, not per-stage independent draws). When no
+      stage carries `mass_properties` the disclosure remains as
+      `skipped` (Rule #36 — honest, never fabricated).
+
+  - kpi: mc_dim_independence (independent per-dim sub-RNGs)
+    path: py_glue/m13_py/server/app.py::_mc_sub_rng + _MC_DIM_SALT
+    truth_source: backend
+    backend_field: n/a (algorithmic guarantee, not a wire field)
+    audience: sign_off
+    parity_test: |
+      py_glue/tests/test_mc_dispersions.py::TestSubRngIndependence
+    notes: |
+      ✅ CLOSED 2026-06-04 (J-R7.RULE-MC D3-A).
+
+      Pre-fix one `random.Random(trial_seed)` drew sequentially for
+      all six axes — wind (3 draws), pitch, heading, mass, cg,
+      aero_drag — so the draws were CORRELATED by RNG state. A trial
+      that landed wind=+3σ could not also land mass=−2σ independently.
+      The new `_mc_sub_rng(trial_seed, dim)` derives an INDEPENDENT
+      per-dimension RNG via Knuth multiplicative hash (constant
+      0x9E3779B1 — the golden-ratio salt set) so the six axes sample
+      from independent streams. Same `trial_seed` ⇒ same joint draw
+      (Rule #20 determinism preserved). Test
+      `test_independent_dims_independent_perturbations` proves the
+      mass draw is unaffected by whether wind sigma was configured —
+      pre-fix this test FAILED.
+
+  - kpi: miss_distance_m
+    path: web/src/stores/useSimStore.ts::finalize (line 760)
+    truth_source: backend
+    backend_field: "RunResponse.miss.miss_distance_m OR RunResponse.miss.min_range_m"
+    audience: sign_off
+    parity_test: web/src/api/__tests__/sim.spec.ts (existing — closed-loop CPA + ballistic)
+    notes: |
+      ✅ Backend truth — analytic CPA from the C++ runner, with the
+      `'—'` sentinel for no-engagement-target runs. The MAJOR-2 closure
+      (Zarchan Ch.2/Ch.3) wired this in J-R7.71 with full provenance.
+
+  # ─── Sidecar acceptance metrics (Rule #17 Jackson §VII gates) ─────
+  - kpi: gain_margin_db
+    path: web/src/stores/useSimStore.ts::finalize -> verdict.acceptance
+    truth_source: backend
+    backend_field: AcceptanceReport.gain_margin_db
+    audience: sign_off
+    parity_test: core_cpp/tests/test_acceptance_margins.cpp
+    notes: |
+      ✅ Backend truth via C++ AcceptanceLoopModel computed on the
+      canonical linear short-period airframe (Rule #34 approximation,
+      tracked in APPROXIMATION_REGISTRY). The wire passes the value
+      through unchanged.
+
+  - kpi: phase_margin_deg
+    path: web/src/stores/useSimStore.ts::finalize -> verdict.acceptance
+    truth_source: backend
+    backend_field: AcceptanceReport.phase_margin_deg
+    audience: sign_off
+    parity_test: core_cpp/tests/test_acceptance_margins.cpp
+    notes: |
+      ✅ Backend truth. Same provenance as gain_margin_db.
+
+  - kpi: impactSite (Cesium pin)
+    path: web/src/api/sim.ts::mapRunResponse (meta.impactSite + meta.impactEvent)
+    truth_source: backend
+    backend_field: RunResponse.impact_event
+    audience: advisory
+    parity_test: py_glue/tests/test_impact_classifier.py
+    notes: |
+      Backend emits a typed end-of-run discriminator
+      (`RunResponse.impact_event: ImpactEvent { kind, t_s, altitude_m,
+      reason }`) sourced from the simulator result:
+
+        * FlightPhase::Impact (13) ⇒ kind = 'ground_impact'
+        * numerical/navigation failure ⇒ kind = 'failed'
+        * any other final phase ⇒ kind = 'horizon'
+
+      `Page43Map.vue::drawTrack` reads `meta.impactEvent.kind` and
+      switches both the pin colour AND the label:
+
+        * 'ground_impact' ⇒ red ground-strike marker, "IMPACT"
+        * 'failed'        ⇒ amber technical-failure marker
+        * 'horizon'       ⇒ grey "END (HORIZON)"
+        * null (mock)     ⇒ neutral grey "PREVIEW END"
+
+      `meta.impactSite.alt` reflects the honest end-of-run altitude.
+
+      Label-semantic registry entry: cesium-impact-pin
+      (`LABEL_SEMANTIC_REGISTRY.yaml`).

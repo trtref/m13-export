@@ -1,0 +1,70 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv"
+  },
+  "geometry": {
+    "diameter_m": 0.348,
+    "fin_config_type": "X",
+    "fin_count": 4,
+    "fin_location_kind": "tail",
+    "length_m": 5.78,
+    "ref_area_m2": 0.0951
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      2.6,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      3.5,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 4.504,
+      "Iyy": 830.5,
+      "Izz": 830.5
+    },
+    "inertia_full": {
+      "Ixx": 10.142,
+      "Iyy": 1870.3,
+      "Izz": 1870.3
+    },
+    "mass_dry_kg": 262.5,
+    "mass_propellant_kg": 347.5
+  },
+  "meta": {
+    "display_name": "Sustainer",
+    "family": "anti_ship_missile",
+    "id": "sustainer"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "phase": "G",
+    "source": "Migrated by tools/migrate_lite_to_stages_layout.py from exocet_mm40_lite/rocket_properties.yaml::stages[stage_id=sustainer] (Phase G J-R7.11.x).",
+    "thrust_curve_provided": true
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 0
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 262.5,
+        "mass_propellant_kg": 347.5
+      },
+      "propellant": "solid",
+      "role": "sustain",
+      "separation_mode": "cold",
+      "solid": {
+        "burn_time_s": 150.0,
+        "isp_vacuum_s": 220,
+        "nozzle_exit_area_m2": 0.015,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ]
+}

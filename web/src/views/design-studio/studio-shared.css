@@ -1,0 +1,210 @@
+/**
+ * Shared styles for every Design Reviewer Studio tab.
+ *
+ * Imported once per tab from `<script setup>` so Vite deduplicates the
+ * CSS and the rules apply globally (the class names are namespaced
+ * with `ds-tab__*` to avoid collisions).
+ */
+
+.ds-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ds-tab__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+.ds-tab__hint {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+.ds-tab__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.ds-tab__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ds-tab__field--full {
+  grid-column: 1 / -1;
+}
+.ds-tab__label {
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ds-tab__field input,
+.ds-tab__field select,
+.ds-tab__field textarea {
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  background: white;
+}
+.ds-tab__field input[type='range'] {
+  padding: 0;
+}
+.ds-tab__field textarea {
+  resize: vertical;
+  font-size: 11px;
+}
+.ds-tab__output {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #4b5563;
+}
+.ds-tab__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ds-tab__btn {
+  padding: 8px 16px;
+  background: #1f2937;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ds-tab__btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+.ds-tab__btn--ghost {
+  background: white;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+}
+.ds-tab__progress {
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ds-tab__progress-bar {
+  height: 100%;
+  background: #2563eb;
+  transition: width 0.2s ease-out;
+}
+.ds-tab__progress-bar--done {
+  background: #16a34a;
+}
+.ds-tab__progress-bar--err {
+  background: #dc2626;
+}
+.ds-tab__error {
+  padding: 12px 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #991b1b;
+}
+.ds-tab__error pre {
+  margin: 6px 0 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ds-tab__result {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .ds-tab__result {
+    grid-template-columns: 1fr;
+  }
+}
+.ds-tab__plot {
+  width: 100%;
+  height: 360px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px;
+}
+.ds-tab__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ds-tab__metrics {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 16px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.ds-tab__metrics dt {
+  color: #6b7280;
+  font-weight: 500;
+}
+.ds-tab__metrics dd {
+  margin: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: #1f2937;
+}
+.ds-tab__details {
+  font-size: 12px;
+}
+.ds-tab__details summary {
+  cursor: pointer;
+  color: #6b7280;
+  padding: 6px 0;
+}
+.ds-tab__details summary:hover {
+  color: #1f2937;
+}
+.ds-tab__matrix {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 8px;
+  margin: 4px 0 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+.ds-tab__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.ds-tab__table th,
+.ds-tab__table td {
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  text-align: right;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+.ds-tab__table th {
+  background: #f9fafb;
+  font-weight: 600;
+  color: #6b7280;
+  font-size: 11px;
+  text-transform: uppercase;
+}

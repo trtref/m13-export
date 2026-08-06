@@ -1,0 +1,33 @@
+# J-R12.1.1 — Product-card marketing copy for iskander_lite (9K720 Iskander-M).
+# Sources: CSIS Missile Threat 9K720 entry, Janes Strategic Weapon Systems.
+# Open-literature only. English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Short-range solid-propellant ballistic missile launched from a
+  road-mobile transporter-erector-launcher, with a quasi-ballistic
+  trajectory and terminal maneuver to complicate intercept by
+  modern point-defense systems.
+
+mission_capabilities:
+  - "Road-mobile launch from a transporter-erector-launcher"
+  - "Quasi-ballistic trajectory with low apogee"
+  - "Terminal maneuver to defeat point-defense intercepts"
+  - "Inertial navigation augmented by satellite update"
+  - "Single-stage solid-propellant boost to burnout"
+  - "Conventional or specialty warhead payloads"
+  - "All-weather, day/night operation"
+
+potential_targets:
+  - "Forward command posts and headquarters"
+  - "Air bases and runway infrastructure"
+  - "Air-defense battery sites"
+  - "Logistic hubs and ammunition depots"
+  - "Fortified positions and bunkers"
+
+notes: |
+  Lite model — open-literature mass and envelope only. Marketing copy
+  reflects published CSIS, Janes, and RAND characterizations.

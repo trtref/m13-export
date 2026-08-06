@@ -1,0 +1,276 @@
+# JIHAD — Workflow Gate Registry (Rule #50)
+#
+# Authority: AGENTS.md §1 Rule #50 — Workflow Gate Content-Awareness.
+# Every workflow gate (approve/sign/lock/release) in DAL ≥ B must
+# declare its business-rule validator so the gate cannot sign off on
+# a payload that fails its semantic preconditions.
+#
+# The ApprovalGate component receives `payload: unknown` (typeless) +
+# `acknowledged` checkbox + upstream-stage gate. Pre-Rule #50 those were
+# the only inputs to `canSign`, so a run with envelope violations or failed acceptance
+# could still be signed. Rule #50 requires every consumer to add a
+# `:validator` prop that inspects the payload's `verdict.status`,
+# acceptance margins, envelope violation flags, and fidelity tags BEFORE
+# the acknowledgment is even reachable.
+#
+# Updated: 2026-06-04 (founding — J-RULE-AUDIT-2026-06-04).
+#
+# Schema (per entry):
+#   gate                 the component instance (e.g. ApprovalGate(simulate))
+#   page                 wizard page number (e.g. "4.5")
+#   payload_type         the TS interface name (e.g. SimDraft)
+#   validator            file:function path producing ValidationResult
+#                        { ok: boolean, blockers: string[], warnings: string[] }
+#   business_rules       human-readable list of the checks the validator enforces
+#   backend_mirror       endpoint that mirrors the validator (defense-in-depth)
+#   test                 test file + describe block
+#   exempt               true ONLY for DAL D gates with operator-impact = 0
+#   exempt_rationale     why content-blind is acceptable (only when exempt: true)
+
+schema_version: 1
+entries:
+  # ─── Stage 4 Simulate sign-off (Cinema Page 4.4) — Rule #50 founding gate ──
+  # J-R7.RULE50.1 closure (2026-06-04, D5 founding incident):
+  #   * Frontend gate: `web/src/components/ApprovalGate.vue` now accepts
+  #     an optional `:validator` prop. When supplied the validator runs
+  #     on every render, docks `canSign` on its `ok` flag, and surfaces
+  #     the `reason` string in a red `[data-testid=
+  #     approval-gate-validator-block]` banner.
+  #   * Cinema wire: `CinemaProgressionDock.vue` imports the canonical
+  #     `isSimulateRunSignable`, blocks stale run identity, and passes the
+  #     validator into ApprovalGate. The retired Page45Review route no longer
+  #     owns authority; Cinema is Stage 4's single mounted surface.
+  #   * Backend mirror: `POST /api/approvals` now accepts
+  #     `verdictSnapshot` in the body and, for `stageId='simulate'`,
+  #     re-runs `_check_simulate_signable` in
+  #     `py_glue/m13_py/server/approvals.py`. A rejection raises 422
+  #     with the same operator-visible reason AND writes a `reject`
+  #     audit row tagged `Rule #50 reject: <reason>` (Rule #13 fail-loud).
+  #   * Tests: 15 TS validator unit + 8 ApprovalGate source-text +
+  #     4 Page45 wire = 27 vitest, plus 22 pytest covering all 8 branches
+  #     unit + 6 wire-level. Cross-language parity (Rule #14) preserved.
+  - gate: ApprovalGate(stage="simulate")
+    page: "4.4 (CinemaProgressionDock)"
+    payload_type: SimDraft
+    validator: web/src/lib/workflowGateValidator.ts::isSimulateRunSignable
+    status: wired
+    closure_session: J-R7.RULE50.1
+    closure_date: 2026-06-04
+    business_rules:
+      - "draft != null (operator authored a sim)"
+      - "verdict != null (operator ran Page 4.1)"
+      - "verdict.status === 'pass' (not 'fail', 'running', 'idle')"
+      - "verdict.kpis.source !== 0 (not a mock-preview run)"
+      - "!verdict.envelope?.violated (Stage 2.8 max-Q + geofence)"
+      - "!verdict.gLoad?.violated"
+      - "verdict.acceptance?.gain_margin_db === undefined || >= 6 (Rule #17, Jackson §VII)"
+      - "verdict.acceptance?.phase_margin_deg === undefined || >= 30 (Rule #17)"
+      - "verdict.kpis.los_fidelity === undefined (Zarchan Ch.7 idealized-LOS warning absent)"
+      - "verdict.kpis.maneuver_fidelity === undefined (truth-target-accel APN warning absent)"
+    backend_mirror: py_glue/m13_py/server/approvals.py::_check_simulate_signable
+    test:
+      - web/src/lib/__tests__/workflowGateValidator.spec.ts (15 unit)
+      - web/src/components/__tests__/approval_gate_rule50_validator.spec.ts (8 source-text)
+      - web/src/components/wizard/__tests__/CinemaProgressionDock.spec.ts (3 mount)
+      - web/src/views/stage4/__tests__/Page44Cinema.progression.spec.ts (2 wire)
+      - py_glue/tests/test_approvals_rule50.py (22: 14 unit + 8 wire-level)
+
+  # ─── Stage 5 Verify sign-off — G2 catastrophic closure ──
+  - gate: ApprovalGate(stage="verify")
+    page: "5.5"
+    payload_type: VerifyDraft
+    # Per Rule #23 single source-of-truth, the validator lives alongside
+    # `isSimulateRunSignable` in `workflowGateValidator.ts` (not the
+    # separate file the pre-fix registry promised). The promise pointed
+    # to `verifySignOffValidator.ts::validateVerifySignOff`; the actual
+    # closure uses `workflowGateValidator.ts::isVerifyReportSignable`.
+    # The path documented here is the one consumers MUST import.
+    validator: web/src/lib/workflowGateValidator.ts::isVerifyReportSignable
+    status: wired
+    closed_in_session: J-PIPELINE.G2-VERIFY-VALIDATOR
+    closed_date: 2026-06-05
+    business_rules:
+      - "lastAggregateJobId != null (at least one Run all suites click)"
+      - "lastOverallStatus === 'pass' (aggregate verdict from the orchestrator)"
+      - "every suite['property','differential','sentinel','sanitizer'].status === 'pass' (defensive per-suite cross-check)"
+      - "no suite at status='skip' (registry rule #2 — every certification suite must run)"
+      - "lastSignedHash != null (Rule #75 chain link sealed via the G1 Sign-verify-report button)"
+    deferred_business_rules:
+      - rule: "fleet acceptance dashboard: 0 rockets in 'fail' status"
+        reason: |
+          Requires an async fetch from /api/fleet/acceptance — the
+          validator MUST stay a pure function (Rule #20 deterministic,
+          Rule #26 no I/O in the render path). Tracked in
+          MOCK_DEBT::workflow_gate_content_debt::verify-fleet-acceptance-check-pending
+          for a parent-page pre-flight implementation in
+          J-PIPELINE.G2-FLEET-CHECK.
+    backend_mirror: py_glue/m13_py/server/approvals.py::_check_verify_signable
+    test:
+      - web/src/lib/__tests__/workflowGateValidator.spec.ts (13 unit, isVerifyReportSignable matrix)
+      - web/src/views/stage5/__tests__/page55_review.spec.ts (3 source-text — validator wire + import + comment block)
+      - py_glue/tests/test_approvals_rule50_verify.py (19 = 12 unit + 7 wire-level)
+    closure_evidence: |
+      G2 catastrophic closure. Pre-fix Page55Review.vue mounted
+      <ApprovalGate stage-id="verify" :payload="verify.draft" ...>
+      WITHOUT a `:validator` prop — the default `canSign` formula
+      (accessible && acknowledged && payloadHash) was content-blind so
+      an operator could approve a verify audit row over a payload of
+      4 idle suites. Backend `approvals.py::submit()` had no Stage-5
+      branch in its Rule #50 mirror, so even a programmatic 422 didn't
+      fire. The audit chain captured `verify approved by operator-X`
+      over `{ suites: { property:{status:'idle'}, ... } }` — the
+      reviewer reading the audit months later would trust the row,
+      the verify had never run, the DO-178C §11.13 evidence chain
+      would be silently corrupted.
+
+      Six-layer fix (mirrors the J-R7.RULE50.1 D5 simulate closure):
+        1. `workflowGateValidator.ts::isVerifyReportSignable` —
+           pure validator over `VerifyDraft` enforcing 4 ladder
+           rules (aggregate-run + aggregate-pass + per-suite + G1
+           signed) with operator-readable reason strings.
+        2. `workflowGateValidator.spec.ts` — 13 unit tests covering
+           every branch + the F50 founding scenario + rejection-order
+           contracts.
+        3. `Page55Review.vue` — `<ApprovalGate :validator="isVerifyReportSignable" />`
+           + import statement + 24-line comment block documenting
+           why the prop matters + Rule #13 + Rule #75 cross-references.
+        4. `page55_review.spec.ts` — 3 source-text contracts pinning
+           the import + the prop + the comment block (lint-level
+           guard against future regression).
+        5. `approvals.py::_check_verify_signable` — Python mirror of
+           the TS validator (Rule #14 cross-language parity); the
+           branch matrix maps 1:1 to the TS version + the same
+           reason strings surface in the 422 detail.
+        6. `submit()` body — Stage-5 dispatch alongside the existing
+           Stage-4 simulate dispatch; reject rows go to the audit
+           chain with `Rule #50 reject:` prefix so a security review
+           can grep them.
+
+      Tests (35 total — 13 TS unit + 3 TS source-text + 12 backend
+      unit + 7 backend wire-level) all passing. Rule #14 cross-language
+      parity verified by paired branch matrices on both sides.
+
+      F50 catastrophic closure — the verify gate is no longer
+      content-blind. The 1 deferred business rule (fleet acceptance
+      check) is tracked under `MOCK_DEBT::workflow_gate_content_debt::
+      verify-fleet-acceptance-check-pending` with `pending_session:
+      J-PIPELINE.G2-FLEET-CHECK`.
+    mock_debt_ref: workflow_gate_content_debt::approval-gate-content-blind
+
+  # ─── Stage 1 Vehicle sign-off (Page 1.9) ──
+  - gate: ApprovalGate(stage="vehicle")
+    page: "1.9"
+    payload_type: VehicleDraft
+    validator: web/src/lib/workflowGateValidator.ts::validateVehicleSignOff
+    status: wired
+    closure_session: J-R7.RULE50.4
+    closure_date: 2026-06-28
+    business_rules:
+      - "draft.family !== null (canonical taxonomy)"
+      - "draft.frame.length_m > 0 && diameter_m > 0 (geometry authored)"
+      - "draft.massProperties != null || draft.stages.length >= 2 (mass authored)"
+      - "draft.stages.length === 1 OR every stage has propulsion authored"
+      - "no Rule #18 stability incompatibility warning"
+    backend_mirror: py_glue/m13_py/server/approvals.py::_check_vehicle_signable
+    test:
+      - web/src/lib/__tests__/workflowGateValidator.spec.ts (validateVehicleSignOff)
+      - py_glue/tests/test_approvals_rule50_stages.py
+    mock_debt_ref: workflow_gate_content_debt::approval-gate-content-blind
+
+  # ─── Stage 2 Mission sign-off (Page 2.10) ──
+  - gate: ApprovalGate(stage="mission")
+    page: "2.10"
+    payload_type: SimulationScenarioDraft
+    validator: web/src/lib/workflowGateValidator.ts::validateMissionSignOff
+    status: wired
+    closure_session: J-R7.RULE50.5
+    closure_date: 2026-06-28
+    business_rules:
+      - "draft.missionClass !== null"
+      - "draft.target != null (engagement target authored)"
+      - "draft.launchSite.lat_deg + lon_deg + alt_m authored"
+      - "draft.success.success authored"
+      - "Page 2.9 generated reference is optional; no active-reference tuple is a valid opt-out"
+      - "when adopted, reference hash/case/input identity/runtime acceptance match the durable artifact"
+    backend_mirror: py_glue/m13_py/server/approvals.py::_check_mission_signable
+    test:
+      - web/src/lib/__tests__/workflowGateValidator.spec.ts (validateMissionSignOff)
+      - py_glue/tests/test_approvals_rule50_stages.py
+    mock_debt_ref: workflow_gate_content_debt::approval-gate-content-blind
+
+  # ─── Stage 3 GNC sign-off (Page 3.7) ──
+  - gate: ApprovalGate(stage="gnc")
+    page: "3.7"
+    payload_type: GncDraft
+    validator: web/src/lib/workflowGateValidator.ts::validateGncSignOff
+    status: wired
+    closure_session: J-R7.RULE50.6
+    closure_date: 2026-06-28
+    business_rules:
+      - "draft.navigation.backend !== null"
+      - "draft.guidance.perPhase has at least 'boost' or 'terminal' law"
+      - "draft.control.backend !== null"
+      - "draft.allocation.backend !== null"
+      - "no Rule #18 controller/guidance incompatibility warning vs draft.vehicle.stability"
+    backend_mirror: py_glue/m13_py/server/approvals.py::_check_gnc_signable
+    test:
+      - web/src/lib/__tests__/workflowGateValidator.spec.ts (validateGncSignOff)
+      - py_glue/tests/test_approvals_rule50_stages.py
+    mock_debt_ref: workflow_gate_content_debt::approval-gate-content-blind
+
+  # ─── Stage 6 Hardware sign-off (unified workspace review mode) ──
+  - gate: ApprovalGate(stage="hardware")
+    page: "6 (HardwareConfiguratorView mode=review)"
+    payload_type: "HardwareApprovalIdentity + HardwareFindingWaiverRequest[]"
+    validator: web/src/lib/workflowGateValidator.ts::validateHardwareSignOff
+    declarative_contract: shared/contracts/hardware_approval_gate_v1.json
+    generator: tools/codegen_hardware_approval_gate.py
+    generated_consumers:
+      - web/src/lib/hardwareApprovalGate.generated.ts::validateHardwareApprovalPayload
+      - py_glue/m13_py/server/hardware_approval_gate_generated.py::validate_hardware_approval_payload
+    parity_corpus: shared/contracts/hardware_approval_gate_v1.json::parity_corpus
+    status: wired
+    closure_session: J-HW-CONFIG-UNIFY
+    closure_date: 2026-07-21
+    business_rules:
+      - "identity.configurationId is a non-empty durable HardwareConfigurationV2 id"
+      - "identity.version is an integer >= 1"
+      - "identity.configurationHash is non-empty"
+      - "identity.topologyFingerprint is non-empty"
+      - "identity.signedHash is non-empty"
+      - "every current warning has exactly one non-empty operator waiver reason"
+      - "error findings are non-waivable and always reject approval"
+      - "waiver actor + UTC timestamp are server-authored and persisted in the audit chain"
+      - "backend resolves the exact current signed record and rechecks authority; browser-local readiness booleans are never trusted"
+    backend_authority: py_glue/m13_py/server/approvals.py::_evaluate_hardware_signable
+    durable_waiver_record: py_glue/m13_py/server/approvals.py::HardwareFindingWaiverRecord
+    test:
+      - web/src/lib/__tests__/workflowGateValidator.spec.ts (validateHardwareSignOff)
+      - py_glue/tests/test_approvals_rule50_stages.py
+      - py_glue/tests/test_approvals.py::test_hardware_direct_api_cannot_waive_error_or_forge_attribution
+      - py_glue/tests/test_audit_durability.py::test_typed_hardware_waiver_survives_audit_restart
+      - tools/tests/test_codegen_hardware_approval_gate.py
+    mock_debt_ref: workflow_gate_content_debt::approval-gate-content-blind
+
+  # ─── Stage 7 Validate sign-off (Page 7.5) ──
+  - gate: ApprovalGate(stage="validate")
+    page: "7.5"
+    payload_type: ValidateDraft
+    validator: web/src/lib/workflowGateValidator.ts::validateValidateSignOff
+    status: wired
+    closure_session: J-R7.RULE50.8
+    closure_date: 2026-06-28
+    business_rules:
+      - "compliance dashboard: AIAA G-077 + DO-178C + MIL-STD-882E all 'compliant'"
+      - "traceability matrix: every SR in scope has implementation + test rows"
+      - "no MOCK_DEBT entry with severity >= 'high' open for the stage"
+    backend_mirror: py_glue/m13_py/server/approvals.py::_check_validate_signable
+    test:
+      - web/src/lib/__tests__/workflowGateValidator.spec.ts (validateValidateSignOff)
+      - py_glue/tests/test_approvals_rule50_stages.py
+    mock_debt_ref: workflow_gate_content_debt::approval-gate-content-blind
+
+# ─── Exemptions (DAL D content-blind acknowledgments — rare) ───────────
+# Empty list at founding. Any addition requires DAL B reviewer signoff
+# AND a description of why the workflow has zero operator-impact.
+exemptions: []

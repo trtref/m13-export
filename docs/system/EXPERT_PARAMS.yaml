@@ -1,0 +1,1263 @@
+# JIHAD — Expert-Audience Pydantic Parameter Registry
+#
+# Authority: AGENTS.md §1 Rule #47 (UI Exposure Discipline / Backend
+# Param Audience Taxonomy).
+#
+# Founded:   2026-06-03 (J-UI-REACH-PH0.4 — UI_PARAMETER_REACH_PLAN.md
+#            Phase 0).
+#
+# ─────────────────────────────────────────────────────────────────────
+# WHAT THIS FILE IS FOR
+# ─────────────────────────────────────────────────────────────────────
+#
+# Rule #47 carves every Pydantic field in the DAL ≥ B run-time path
+# into one of four `audience` buckets:
+#
+#   operator     → wizard knob; needs Vue input + ModifiedBadge +
+#                  UI_RUNTIME_REACH.yaml entry. NOT tracked here.
+#   expert       → API / test / notebook / CLI only. **THIS REGISTRY**.
+#   design_time  → belongs in `core_cpp/src/design/` or `tools/`.
+#                  MUST NOT appear in run-time scope. NOT tracked here
+#                  (the gate just rejects them outright).
+#   deprecated   → MOCK_DEBT.yaml entry with `remove_by_session`.
+#                  NOT tracked here.
+#
+# `tools/check_param_audience.py` (Phase 0.2 — built next) enforces:
+#
+#   • every `audience: expert` field has an entry in this file
+#   • the entry's `consumer` paths exist on disk
+#   • the entry's `consumer_test` resolves to a real test
+#   • the field's Pydantic `description` contains a `Consumer:` token
+#
+# Phase R (8 sessions, J-AUDIT-AUDIENCE.1..8) populates this registry
+# retroactively for the ~150-200 expert-audience fields already in the
+# codebase. Phase 1-11 sessions then add NEW expert entries here in
+# the same commit as the Pydantic field that carries the tag.
+#
+# ─────────────────────────────────────────────────────────────────────
+# SCHEMA (per entry)
+# ─────────────────────────────────────────────────────────────────────
+#
+#   id                kebab-case unique identifier (= field's
+#                     "<module>-<class>-<field>" by convention)
+#   field             dotted path: <module>.py::<ClassName>.<field_name>
+#                     (snake_case Python name — NOT the camelCase alias)
+#   pydantic_path     repo-relative file path of the Pydantic model
+#                     (e.g. py_glue/m13_py/server/gnc_config.py)
+#   consumer          list of repo-relative paths that consume the
+#                     field (tests, pybind bindings, CLI tools,
+#                     notebooks under docs/notebooks/). At least one
+#                     MUST exist for the gate to pass.
+#   consumer_test     repo-relative path to the primary test that
+#                     exercises the field via the consumer surface.
+#                     The gate confirms the file exists. (Can equal
+#                     one of the `consumer` entries.)
+#   rationale         1-3 sentences explaining WHY this field is
+#                     expert-only (clutter / advanced math / rare
+#                     workflow / DAL boundary). Read by reviewers
+#                     when deciding whether to re-classify to
+#                     `operator`.
+#   dal               A | B | C | D — informational, mirrors the
+#                     field's DAL inheritance from its parent model.
+#   added_in          session id when this entry was first added
+#                     (e.g. J-AUDIT-AUDIENCE.1 for retroactive
+#                     entries, J-UI-REACH-PH<N>.<M> for forward).
+#   notes             optional — cross-references to MOCK_DEBT, PR
+#                     discussions, reviewer signoffs.
+#
+# Re-classification escalation: if an operator requests a UI for an
+# `expert`-tagged field, file a ticket → reviewer signoff →
+# re-tag as `operator` → add to Phase 1-11 backlog → remove from
+# this registry (one entry per migration commit).
+#
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+entries:
+# ── J-VEHICLE-UI-IDENTITY-COHERENCE (2026-07-31) ────────────────────
+- id: _provenance.ProvenanceVerification.artifact_id
+  field: _provenance.py::ProvenanceVerification.artifact_id
+  pydantic_path: py_glue/m13_py/server/_provenance.py
+  consumer:
+  - web/src/views/stage1/Page19Review.vue
+  consumer_test: py_glue/tests/test_vehicles_provenance.py
+  rationale: |
+    Machine-consumed response correlation metadata, not an operator command.
+    Consumer: Page19Review binds an asynchronous provenance result to the
+    exact vehicle record before rendering any verdict.
+  dal: B
+  added_in: J-VEHICLE-UI-IDENTITY-COHERENCE
+- id: _provenance.ProvenanceVerification.artifact_version
+  field: _provenance.py::ProvenanceVerification.artifact_version
+  pydantic_path: py_glue/m13_py/server/_provenance.py
+  consumer:
+  - web/src/views/stage1/Page19Review.vue
+  consumer_test: py_glue/tests/test_vehicles_provenance.py
+  rationale: |
+    Machine-consumed response correlation metadata, not an operator command.
+    Consumer: Page19Review rejects a provenance result from a stale vehicle
+    revision before displaying it.
+  dal: B
+  added_in: J-VEHICLE-UI-IDENTITY-COHERENCE
+- id: _provenance.ProvenanceVerification.artifact_hash
+  field: _provenance.py::ProvenanceVerification.artifact_hash
+  pydantic_path: py_glue/m13_py/server/_provenance.py
+  consumer:
+  - web/src/views/stage1/Page19Review.vue
+  consumer_test: py_glue/tests/test_vehicles_provenance.py
+  rationale: |
+    Machine-consumed response correlation metadata, not an operator command.
+    Consumer: Page19Review rejects a provenance result that does not match
+    the currently verified signed hash.
+  dal: B
+  added_in: J-VEHICLE-UI-IDENTITY-COHERENCE
+- id: vehicles.VehiclePageVisitReceipt.vehicle_id
+  field: vehicles.py::VehiclePageVisitReceipt.vehicle_id
+  pydantic_path: py_glue/m13_py/server/vehicles.py
+  consumer:
+  - web/src/stores/useVehicleStore.ts
+  consumer_test: py_glue/tests/test_vehicles_completion_ratio.py
+  rationale: |
+    Internal API correlation metadata, not an editable vehicle parameter.
+    Consumer: useVehicleStore refuses a receipt for a different workspace.
+  dal: B
+  added_in: J-VEHICLE-UI-IDENTITY-COHERENCE
+- id: vehicles.VehiclePageVisitReceipt.page_slug
+  field: vehicles.py::VehiclePageVisitReceipt.page_slug
+  pydantic_path: py_glue/m13_py/server/vehicles.py
+  consumer:
+  - web/src/stores/useVehicleStore.ts
+  consumer_test: py_glue/tests/test_vehicles_completion_ratio.py
+  rationale: |
+    Internal API correlation metadata, not an editable vehicle parameter.
+    Consumer: useVehicleStore correlates the durable receipt to a route open.
+  dal: B
+  added_in: J-VEHICLE-UI-IDENTITY-COHERENCE
+- id: vehicles.VehiclePageVisitReceipt.visited_at
+  field: vehicles.py::VehiclePageVisitReceipt.visited_at
+  pydantic_path: py_glue/m13_py/server/vehicles.py
+  consumer:
+  - web/src/api/vehicles.ts
+  consumer_test: py_glue/tests/test_vehicles_completion_ratio.py
+  rationale: |
+    Audit timestamp returned for API inspection, not an operator-controlled
+    value. Consumer: API clients distinguish idempotent replay from new rows.
+  dal: B
+  added_in: J-VEHICLE-UI-IDENTITY-COHERENCE
+- id: vehicles.VehiclePageVisitReceipt.visited_pages
+  field: vehicles.py::VehiclePageVisitReceipt.visited_pages
+  pydantic_path: py_glue/m13_py/server/vehicles.py
+  consumer:
+  - web/src/stores/useVehicleStore.ts
+  consumer_test: py_glue/tests/test_vehicles_completion_ratio.py
+  rationale: |
+    Server-owned evidence projection, not an editable vehicle parameter.
+    Consumer: useVehicleStore renders completion from the returned projection.
+  dal: B
+  added_in: J-VEHICLE-UI-IDENTITY-COHERENCE
+- id: gnc_config.ImuOverrides.accel_bias_drift_per_c
+  field: gnc_config.py::ImuOverrides.accel_bias_drift_per_c
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_thermal_bias_drift.py
+  - notebooks/imu_thermal_chamber_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_thermal_bias_drift.py
+  rationale: 'Accelerometer bias temperature coefficient (m/s² per °C). Measured in
+
+    a thermal chamber (R5 §7.1 Tier-1 bench, $908 procurement) — a
+
+    one-time per-IMU calibration that lives in a notebook, not the wizard.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.accel_bias_rw_density
+  field: gnc_config.py::ImuOverrides.accel_bias_rw_density
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_bias_random_walk.py
+  - docs/references/zarchan_ch4_imu_models.md
+  consumer_test: py_glue/tests/test_imu_bias_random_walk.py
+  rationale: 'Accelerometer bias random-walk amplitude spectral density ((m/s²)/√s).
+
+    Same researcher surface as gyro_bias_rw_density.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.accel_nonortho_xy
+  field: gnc_config.py::ImuOverrides.accel_nonortho_xy
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_six_position_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Accelerometer XY-axis non-orthogonality (small-angle rad). Falls out
+
+    of the same six-position tumble calibration least-squares fit as the
+
+    scale factors. Lab-bench, not wizard-tuned.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.accel_nonortho_xz
+  field: gnc_config.py::ImuOverrides.accel_nonortho_xz
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_six_position_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Accelerometer XZ-axis non-orthogonality — six-position bench output.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.accel_nonortho_yz
+  field: gnc_config.py::ImuOverrides.accel_nonortho_yz
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_six_position_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Accelerometer YZ-axis non-orthogonality — six-position bench output.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.accel_scale_factor_x
+  field: gnc_config.py::ImuOverrides.accel_scale_factor_x
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_six_position_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Accelerometer X-axis scale factor — derived from a six-position tumble
+
+    calibration on a level table (Tier-1 lab bench, not flight time). The
+
+    Stage 3.1 wizard exposes the 1st-tier noise + bias knobs the operator
+
+    actually tunes per mission; this 3-axis scale calibration is a separate
+
+    lab workflow done once per IMU build and persisted via API/notebook.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.accel_scale_factor_y
+  field: gnc_config.py::ImuOverrides.accel_scale_factor_y
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_six_position_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Accelerometer Y-axis scale factor — same six-position tumble calibration
+
+    workflow as accel_scale_factor_x; bench-derived, not wizard-tuned.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.accel_scale_factor_z
+  field: gnc_config.py::ImuOverrides.accel_scale_factor_z
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_six_position_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Accelerometer Z-axis scale factor — same six-position tumble calibration
+
+    workflow as accel_scale_factor_x; bench-derived, not wizard-tuned.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_bias_drift_per_c
+  field: gnc_config.py::ImuOverrides.gyro_bias_drift_per_c
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_thermal_bias_drift.py
+  - notebooks/imu_thermal_chamber_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_thermal_bias_drift.py
+  rationale: 'Gyroscope bias temperature coefficient (rad/s per °C). Same thermal-
+
+    chamber workflow as accel_bias_drift_per_c.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_bias_rw_density
+  field: gnc_config.py::ImuOverrides.gyro_bias_rw_density
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_bias_random_walk.py
+  - docs/references/zarchan_ch4_imu_models.md
+  consumer_test: py_glue/tests/test_imu_bias_random_walk.py
+  rationale: 'Gyroscope bias random-walk amplitude spectral density ((rad/s)/√s).
+
+    Zarchan Ch.4 advanced sensor model — bias drift driven by white noise
+
+    instead of a static offset. Researcher surface; the wizard defaults to
+
+    static bias (bit-identical legacy, see J-R7.65).
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_g_sens_x
+  field: gnc_config.py::ImuOverrides.gyro_g_sens_x
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_g_sensitivity.py
+  - docs/references/zarchan_ch4_imu_models.md
+  consumer_test: py_glue/tests/test_imu_g_sensitivity.py
+  rationale: 'Gyroscope X-axis g-sensitivity coefficient (rad/s per g) — the cross-
+
+    coupling between linear acceleration and rate output. Researcher surface
+
+    studying high-g flight regimes (Zarchan Ch.4); not a wizard tuning knob.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_g_sens_y
+  field: gnc_config.py::ImuOverrides.gyro_g_sens_y
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_g_sensitivity.py
+  - docs/references/zarchan_ch4_imu_models.md
+  consumer_test: py_glue/tests/test_imu_g_sensitivity.py
+  rationale: 'Gyroscope Y-axis g-sensitivity coefficient — same research surface.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_g_sens_z
+  field: gnc_config.py::ImuOverrides.gyro_g_sens_z
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_g_sensitivity.py
+  - docs/references/zarchan_ch4_imu_models.md
+  consumer_test: py_glue/tests/test_imu_g_sensitivity.py
+  rationale: 'Gyroscope Z-axis g-sensitivity coefficient — same research surface.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_nonortho_xy
+  field: gnc_config.py::ImuOverrides.gyro_nonortho_xy
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_rate_table_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Gyroscope XY-axis non-orthogonality — rate-table calibration output.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_nonortho_xz
+  field: gnc_config.py::ImuOverrides.gyro_nonortho_xz
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_rate_table_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Gyroscope XZ-axis non-orthogonality — rate-table calibration output.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_nonortho_yz
+  field: gnc_config.py::ImuOverrides.gyro_nonortho_yz
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_rate_table_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Gyroscope YZ-axis non-orthogonality — rate-table calibration output.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_scale_factor_x
+  field: gnc_config.py::ImuOverrides.gyro_scale_factor_x
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_rate_table_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Gyroscope X-axis scale factor — derived from a rate-table calibration
+
+    spinning each axis at a known rate. Lab-bench workflow done once per
+
+    IMU build, not a wizard tuning knob the operator visits per mission.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_scale_factor_y
+  field: gnc_config.py::ImuOverrides.gyro_scale_factor_y
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_rate_table_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Gyroscope Y-axis scale factor — same rate-table workflow; bench-derived.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.ImuOverrides.gyro_scale_factor_z
+  field: gnc_config.py::ImuOverrides.gyro_scale_factor_z
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_imu_calibration_advanced.py
+  - notebooks/imu_rate_table_calibration.ipynb
+  consumer_test: py_glue/tests/test_imu_calibration_advanced.py
+  rationale: 'Gyroscope Z-axis scale factor — same rate-table workflow; bench-derived.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.SensorFaultInjection.gps_dropout
+  field: gnc_config.py::SensorFaultInjection.gps_dropout
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - J-SENSOR-FAULT-INJECTION (planned session)
+  - py_glue/tests/test_sensor_fault_injection.py (planned)
+  consumer_test: py_glue/tests/test_sensor_fault_injection.py
+  rationale: 'GPS dropout window fault scenario (Rule #12 adversarial). Same gate as
+
+    gyro_stuck — validator rejects until J-SENSOR-FAULT-INJECTION lands
+
+    (MOCK_DEBT::sensors-faults-not-wired).
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.SensorFaultInjection.gyro_stuck
+  field: gnc_config.py::SensorFaultInjection.gyro_stuck
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - J-SENSOR-FAULT-INJECTION (planned session)
+  - py_glue/tests/test_sensor_fault_injection.py (planned)
+  consumer_test: py_glue/tests/test_sensor_fault_injection.py
+  rationale: 'Gyro stuck-at-value fault scenario (Rule #12 adversarial). Forward-
+
+    declared on the wire for TS↔Python parity (Rule #14) but the validator
+
+    currently rejects populated values (MOCK_DEBT::sensors-faults-not-wired)
+
+    because no Python or C++ code reads the field — accepting it silently
+
+    would be Rule #16 F12 silent vaporware + a Rule #36 lie on the result.
+
+    Will be wired by J-SENSOR-FAULT-INJECTION as a test-author surface
+
+    (Page 3.1 advertises it as a future Page 3.3 feature).
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.SensorFaultInjection.imu_saturate
+  field: gnc_config.py::SensorFaultInjection.imu_saturate
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - J-SENSOR-FAULT-INJECTION (planned session)
+  - py_glue/tests/test_sensor_fault_injection.py (planned)
+  consumer_test: py_glue/tests/test_sensor_fault_injection.py
+  rationale: 'IMU saturation window fault scenario (Rule #12 adversarial). Same gate.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.SensorFaultInjection.mag_anomaly
+  field: gnc_config.py::SensorFaultInjection.mag_anomaly
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - J-SENSOR-FAULT-INJECTION (planned session)
+  - py_glue/tests/test_sensor_fault_injection.py (planned)
+  consumer_test: py_glue/tests/test_sensor_fault_injection.py
+  rationale: 'Magnetometer anomaly fault scenario (Rule #12 adversarial). Same gate.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: gnc_config.SensorsConfig.faults
+  field: gnc_config.py::SensorsConfig.faults
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - J-SENSOR-FAULT-INJECTION (planned session)
+  - py_glue/tests/test_sensor_fault_injection.py (planned)
+  consumer_test: py_glue/tests/test_sensor_fault_injection.py
+  rationale: 'Holder for the four SensorFaultInjection sub-fields. Tagged expert
+
+    because (a) all four children are expert (test-author surface), and
+
+    (b) the wizard always ships faults: null — Page 3.1 advertises Page 3.3
+
+    as the future home. Validator rejects populated blocks until
+
+    J-SENSOR-FAULT-INJECTION lands (MOCK_DEBT::sensors-faults-not-wired).
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.4
+- id: schemas.AirBreathingPropulsionOverride.lapse_exponent
+  field: schemas.py::AirBreathingPropulsionOverride.lapse_exponent
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_air_breathing_deck.py
+  consumer_test: py_glue/tests/test_air_breathing_deck.py
+  rationale: 'Altitude-lapse exponent for the (rho/rho0)^n correction. The engine-
+
+    class default (~0.85 for turbofan, ~1.0 for turbojet) is researcher-
+
+    calibrated; operators almost never tune this.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.AirBreathingPropulsionOverride.ram_coeff_per_mach
+  field: schemas.py::AirBreathingPropulsionOverride.ram_coeff_per_mach
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_air_breathing_deck.py
+  consumer_test: py_glue/tests/test_air_breathing_deck.py
+  rationale: 'Ram-rise coefficient c in ram(M)=1+c*M. Engine-class defaults (0 for
+
+    fan-dominated, >0 for jet) come from deck calibration data — advanced.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.AirBreathingPropulsionOverride.tsfc_kg_per_n_s
+  field: schemas.py::AirBreathingPropulsionOverride.tsfc_kg_per_n_s
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_air_breathing_deck.py
+  - tools/regenerate_thrust_curves.py
+  consumer_test: py_glue/tests/test_air_breathing_deck.py
+  rationale: 'Advanced engine-class deck calibration override. The engine-class
+
+    default (turbofan/turbojet/ramjet/scramjet) covers 99% of operator
+
+    workflows; researchers calibrating a non-stock deck use this knob.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.NavigationParams.ekf_q_diag
+  field: schemas.py::NavigationParams.ekf_q_diag
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_navigation_factory_ekf_tuning.py
+  consumer_test: py_glue/tests/test_navigation_factory_ekf_tuning.py
+  rationale: 'EKF/UKF/CKF process-noise SPECTRAL DENSITIES (4 or 7 entries by filter
+
+    size). Advanced filter tuning — the C++ defaults are well-tuned for
+
+    tactical missiles; operators rarely retune the spectral densities.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.NavigationParams.ekf_r_diag
+  field: schemas.py::NavigationParams.ekf_r_diag
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_navigation_factory_ekf_tuning.py
+  consumer_test: py_glue/tests/test_navigation_factory_ekf_tuning.py
+  rationale: 'EKF/UKF/CKF per-sensor measurement variances (3 or 4 entries by filter
+
+    size). The EKF defaults match nominal sensor datasheets; researchers
+
+    exploring degraded-sensor scenarios tune via this knob.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.PropulsionOverride.dt
+  field: schemas.py::PropulsionOverride.dt
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - tools/regenerate_thrust_curves.py
+  - py_glue/tests/test_propulsion_factory.py
+  consumer_test: py_glue/tests/test_propulsion_factory.py
+  rationale: 'Forward-Euler step size for the offline pre-bake. 0.01 s is plenty for
+
+    tactical-class engines — smaller dt is a researcher knob for fine
+
+    regression-rate capture in academic studies.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.PropulsionOverride.max_duration_s
+  field: schemas.py::PropulsionOverride.max_duration_s
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_propulsion_factory.py
+  consumer_test: py_glue/tests/test_propulsion_factory.py
+  rationale: 'Safety cap on the offline pre-bake loop. Real engines deplete propellant
+
+    well before the cap; raised only when a researcher is exploring an
+
+    unusually long-burn study profile.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.RunRequest.history_min_dt
+  field: schemas.py::RunRequest.history_min_dt
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_sim_runner_history.py
+  consumer_test: py_glue/tests/test_sim_runner_history.py
+  rationale: 'Snapshot output-rate cap. 0.05 s default keeps RunResponse.history
+
+    bounded; tooling that replays MCAP at higher resolution tunes via this
+
+    knob — operators rarely touch it.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerLosNoise.estimate_target_maneuver
+  field: schemas.py::SeekerLosNoise.estimate_target_maneuver
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_target_maneuver_estimator.py
+  consumer_test: py_glue/tests/test_target_maneuver_estimator.py
+  rationale: 'Toggle the Zarchan Ch.7 three-state target-maneuver estimator (Listing
+
+    7.4). Operators typically work with truth-fed APN — the estimator path
+
+    is an academic reproduction toggle.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerLosNoise.filter_beta
+  field: schemas.py::SeekerLosNoise.filter_beta
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_los_filter.py
+  consumer_test: py_glue/tests/test_seeker_los_filter.py
+  rationale: 'Zarchan Ch.7 two-state fading-memory factor β ∈ [0, 1). Smart default
+
+    (0.8 with noise, 0.0 without) covers 99% of operator workflows; advanced
+
+    filter tuning belongs to Ch.7 homing-loop researchers.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerLosNoise.sample_rate_hz
+  field: schemas.py::SeekerLosNoise.sample_rate_hz
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_los_sample_rate.py
+  consumer_test: py_glue/tests/test_seeker_los_sample_rate.py
+  rationale: 'Decoupled seeker sample rate Ts^-1 (Hz). Smart default 10 Hz (Ts=0.1 s)
+
+    is the Zarchan Ch.7 nominal — advanced sample-rate decoupling for
+
+    researchers studying Ts/H quantisation.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerLosNoise.seed
+  field: schemas.py::SeekerLosNoise.seed
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_los_noise_seed.py
+  consumer_test: py_glue/tests/test_seeker_los_noise_seed.py
+  rationale: 'RNG seed for the LOS noise sequence. Monte Carlo drivers override with
+
+    base_seed+i per trial (Rule #20 determinism); operators almost never set
+
+    this manually.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerOverride.arw_sigma_rad
+  field: schemas.py::SeekerOverride.arw_sigma_rad
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_factory.py
+  consumer_test: py_glue/tests/test_seeker_factory.py
+  rationale: 'Angle-random-walk std-dev — diagnostic only. The post-run analyser uses
+
+    deterministic zero samples for nominal-case runs; this field exists for
+
+    researchers studying noise-injection sensitivity.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerOverride.bias_sigma_rad
+  field: schemas.py::SeekerOverride.bias_sigma_rad
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_factory.py
+  consumer_test: py_glue/tests/test_seeker_factory.py
+  rationale: 'LOS bias std-dev — diagnostic only (same justification as
+
+    arw_sigma_rad). Analyser uses deterministic zero samples for nominal
+
+    runs.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerOverride.sun_zenith_rad
+  field: schemas.py::SeekerOverride.sun_zenith_rad
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_optical.py
+  consumer_test: py_glue/tests/test_seeker_optical.py
+  rationale: 'Sun zenith hint (Optical seeker only). The wizard doesn''t expose this
+
+    knob yet — defaults match typical nominal-case engagements; researchers
+
+    studying lighting-conditions override.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.atmospheric_attenuation_db
+  field: schemas.py::SeekerReport.atmospheric_attenuation_db
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_atmospheric.py
+  consumer_test: py_glue/tests/test_seeker_atmospheric.py
+  rationale: 'R11.2 atmospheric model output. Operators see the net SNR; the per-link
+
+    attenuation is for researchers calibrating the propagation model.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.background_snr_mean_db
+  field: schemas.py::SeekerReport.background_snr_mean_db
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_clutter.py
+  consumer_test: py_glue/tests/test_seeker_clutter.py
+  rationale: 'Mean background SNR across locked snapshots (R11.2 clutter). Researcher
+
+    metric for clutter-rejection model calibration.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.countermeasure_events
+  field: schemas.py::SeekerReport.countermeasure_events
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_countermeasures.py
+  consumer_test: py_glue/tests/test_seeker_countermeasures.py
+  rationale: 'Per-event countermeasure log (R11.5). Operators see the net miss; the
+
+    event timeline is for researchers studying CM-survivability.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.detector_noise_floor_dn
+  field: schemas.py::SeekerReport.detector_noise_floor_dn
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_image_formation.py
+  consumer_test: py_glue/tests/test_seeker_image_formation.py
+  rationale: 'Detector noise floor in raw DN (R11.0). Image-formation diagnostic for
+
+    research; operators look at the SNR-domain metrics instead.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.dsmac_correlation_peak
+  field: schemas.py::SeekerReport.dsmac_correlation_peak
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_dsmac.py
+  consumer_test: py_glue/tests/test_seeker_dsmac.py
+  rationale: 'DSMAC scene-match correlation peak (R11.6). Researcher metric for
+
+    terrain-correlation seeker performance.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.dsmac_position_fix_m
+  field: schemas.py::SeekerReport.dsmac_position_fix_m
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_dsmac.py
+  consumer_test: py_glue/tests/test_seeker_dsmac.py
+  rationale: 'DSMAC position-fix error (R11.6 terrain correlation). Researcher metric;
+
+    operators read the net miss instead.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.gimbal_max_los_rate_dps
+  field: schemas.py::SeekerReport.gimbal_max_los_rate_dps
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_gimbal.py
+  consumer_test: py_glue/tests/test_seeker_gimbal.py
+  rationale: 'Max LOS rate the gimbal had to track (R11.3 gimbal dynamics). Researcher
+
+    metric for gimbal-authority sizing.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.gimbal_settling_time_s
+  field: schemas.py::SeekerReport.gimbal_settling_time_s
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_gimbal.py
+  consumer_test: py_glue/tests/test_seeker_gimbal.py
+  rationale: 'Gimbal settling time after step command (R11.3 gimbal dynamics).
+
+    Advanced gimbal-dynamics researcher metric.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.gimbal_slew_saturation_events
+  field: schemas.py::SeekerReport.gimbal_slew_saturation_events
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_gimbal.py
+  consumer_test: py_glue/tests/test_seeker_gimbal.py
+  rationale: 'Number of gimbal slew-rate saturation events (R11.3). Researcher metric
+
+    for assessing whether gimbal authority is sized correctly.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.per_band_snr_db
+  field: schemas.py::SeekerReport.per_band_snr_db
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_per_band_snr.py
+  consumer_test: py_glue/tests/test_seeker_per_band_snr.py
+  rationale: 'Per-band SNR breakdown (R11.1 + R11.2 extended physics). Multispectral
+
+    signature analysis is researcher territory; operators look at the main
+
+    peak_snr_db / final_snr_db.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.psf_fwhm_arcsec
+  field: schemas.py::SeekerReport.psf_fwhm_arcsec
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_image_formation.py
+  consumer_test: py_glue/tests/test_seeker_image_formation.py
+  rationale: 'Image-formation PSF FWHM (R11.0 detector physics). Extended physics
+
+    metric for researchers studying optical-path image quality.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.scene_type
+  field: schemas.py::SeekerReport.scene_type
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_clutter.py
+  consumer_test: py_glue/tests/test_seeker_clutter.py
+  rationale: 'Echoed dominant scene type fed to the clutter model. Researcher trace
+
+    for R11.2 clutter regressions.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SeekerReport.weather_condition
+  field: schemas.py::SeekerReport.weather_condition
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_atmospheric.py
+  consumer_test: py_glue/tests/test_seeker_atmospheric.py
+  rationale: 'Echoed weather profile (R11.2). Audit trail for the atmospheric model
+
+    input — researcher use; not an operator KPI.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: schemas.SensorsConfig.faults
+  field: schemas.py::SensorsConfig.faults
+  pydantic_path: py_glue/m13_py/server/gnc_config.py
+  consumer:
+  - py_glue/tests/test_sensor_fault_injection.py (planned, J-SENSOR-FAULT-INJECTION)
+  consumer_test: py_glue/tests/test_sensor_fault_injection.py
+  rationale: Module-prefix alias for gnc_config.SensorsConfig.faults — the class is defined in gnc_config.py
+    but re-exported via schemas.py, so the gate sees it under both modules. See the gnc_config-prefixed
+    entry for the full rationale.
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.1
+- id: vehicles.AerodynamicsSpec.spin_magnus_coefficient
+  field: vehicles.py::AerodynamicsSpec.spin_magnus_coefficient
+  pydantic_path: py_glue/m13_py/server/vehicles.py
+  consumer:
+  - core_cpp/src/dynamics/spin_stabilization.cpp
+  - py_glue/tests/test_spin_toggle_e2e.py
+  consumer_test: py_glue/tests/test_spin_toggle_e2e.py
+  rationale: 'Spin-induced lateral force (Magnus) coupling coefficient consumed by the
+
+    C++ spin-stabilization branch. Operators select the spin stabilization
+
+    mode and the initial spin rate on Page 1.7; the Magnus coupling itself
+
+    is a CFD / wind-tunnel-derived parameter that lives in the catalog YAML
+
+    and is surfaced here only for researchers running sensitivity sweeps via
+
+    RunRequest.aerodynamics overrides or direct catalog edits. Not part of
+
+    the wizard''s primary tuning surface.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.2
+- id: vehicles.AerodynamicsSpec.spin_rolling_damping_coefficient
+  field: vehicles.py::AerodynamicsSpec.spin_rolling_damping_coefficient
+  pydantic_path: py_glue/m13_py/server/vehicles.py
+  consumer:
+  - core_cpp/src/dynamics/spin_stabilization.cpp
+  - py_glue/tests/test_spin_toggle_e2e.py
+  consumer_test: py_glue/tests/test_spin_toggle_e2e.py
+  rationale: 'Rolling damping derivative (Clp) for the spin-physics model. Damping
+
+    derivatives are CFD / wind-tunnel data per Rule #47 plan ("damping
+
+    derivatives if directly editable cmq, cnq, clp, cnr, cyr → design_time"),
+
+    but since the field already lives in the run-time AerodynamicsSpec
+
+    envelope, it is tagged `expert` (with consumer pointer to the C++
+
+    spin-stabilization path) rather than `design_time` (which would force
+
+    relocation out of the run-time scope and break wire compatibility).
+
+    Researchers tune via catalog edits or RunRequest.aerodynamics overrides.
+
+    '
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.2
+- id: vehicles.SeekerOverride.arw_sigma_rad
+  field: vehicles.py::SeekerOverride.arw_sigma_rad
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_factory.py
+  consumer_test: py_glue/tests/test_seeker_factory.py
+  rationale: Module-prefix alias for schemas.SeekerOverride.arw_sigma_rad — the class is defined in schemas.py
+    but re-exported via vehicles.py, so the gate sees it under both modules.
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.2
+- id: vehicles.SeekerOverride.bias_sigma_rad
+  field: vehicles.py::SeekerOverride.bias_sigma_rad
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_factory.py
+  consumer_test: py_glue/tests/test_seeker_factory.py
+  rationale: Module-prefix alias for schemas.SeekerOverride.bias_sigma_rad — re-exported via vehicles.py.
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.2
+- id: vehicles.SeekerOverride.sun_zenith_rad
+  field: vehicles.py::SeekerOverride.sun_zenith_rad
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_seeker_optical.py
+  consumer_test: py_glue/tests/test_seeker_optical.py
+  rationale: Module-prefix alias for schemas.SeekerOverride.sun_zenith_rad — re-exported via vehicles.py.
+  dal: B
+  added_in: J-AUDIT-AUDIENCE.2
+
+# ─── J-UI-REACH-PH2.1 (2026-06-03) — Outer attitude-loop anti-windup ──
+#
+# The PH2.1 surface added 11 operator fields (Page 3.4 attitude-loop
+# tuning panel) + 3 ``expert`` anti-windup back-calculation gains. The
+# Kaw_att_back_calc_{axis} gains are excluded from the operator UI per
+# the PH2.1 plan: back-calculation is a rare workflow — operators set
+# the clamp + leak via the panel and accept the legacy conditional
+# rollback. Researchers tuning a stiff airframe (e.g. for noise
+# rejection studies) reach them via ``RunRequest.control_params`` on
+# the API directly.
+
+- id: schemas.ControlParams.kaw_att_back_calc_roll
+  field: schemas.py::ControlParams.kaw_att_back_calc_roll
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_attitude_loop_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_pid_gains
+  consumer_test: py_glue/tests/test_run_endpoint_attitude_loop_wire.py
+  rationale: |
+    Attitude integrator anti-windup back-calculation gain (roll axis).
+    Default 0.0 ⇒ legacy conditional rollback (the operator-acceptable
+    default that 268 parity tests rely on). > 0 corrects the integrator
+    toward the saturated output:
+        omega_int_roll += Kaw · (u_sat − u_unsat) · dt
+    This is a smoother anti-windup than the conditional rollback but
+    requires careful tuning per airframe — rare workflow, advanced
+    researcher control. Excluded from Page 3.4 operator UI per PH2.1
+    plan; operators set the simpler ``att_integrator_clamp_*`` clamp +
+    ``att_integrator_leak_hz`` leak via the panel.
+  dal: B
+  added_in: J-UI-REACH-PH2.1
+
+- id: schemas.ControlParams.kaw_att_back_calc_pitch
+  field: schemas.py::ControlParams.kaw_att_back_calc_pitch
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_attitude_loop_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_pid_gains
+  consumer_test: py_glue/tests/test_run_endpoint_attitude_loop_wire.py
+  rationale: |
+    Attitude integrator anti-windup back-calculation gain (pitch axis).
+    See ``kaw_att_back_calc_roll`` for the full rationale — same
+    semantics applied to pitch.
+  dal: B
+  added_in: J-UI-REACH-PH2.1
+
+- id: schemas.ControlParams.kaw_att_back_calc_yaw
+  field: schemas.py::ControlParams.kaw_att_back_calc_yaw
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_attitude_loop_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_pid_gains
+  consumer_test: py_glue/tests/test_run_endpoint_attitude_loop_wire.py
+  rationale: |
+    Attitude integrator anti-windup back-calculation gain (yaw axis).
+    See ``kaw_att_back_calc_roll`` for the full rationale — same
+    semantics applied to yaw.
+  dal: B
+  added_in: J-UI-REACH-PH2.1
+
+# ─── J-UI-REACH-PH2.2 (2026-06-03) — Rate-loop anti-windup back-calc ──
+#
+# Rate-loop counterpart to the attitude-loop entries above. Same
+# rationale: back-calc is a rare workflow; operators set the simpler
+# ``integrator_clamp_*`` clamp and accept the legacy conditional
+# rollback. Researchers tuning a stiff airframe (noise rejection
+# studies, high-bandwidth tracking) reach these via API.
+#
+# Pre-PH2.2 the C++ ``Kaw_back_calc`` field was a complete pybind
+# orphan (Rule #46-style F46) — the binding did not exist at all. PH2.2
+# adds the binding (``def_property`` + ``Eigen::Ref<const Vector3>`` +
+# ``Vector3(v)`` copy, matching PH2.1 ``Kaw_att_back_calc`` pattern)
+# alongside surfacing it as an expert parameter; the C++ apply path
+# (control.cpp:244) has been live since Phase 9.8 but no Python caller
+# could reach it before this session.
+
+- id: schemas.ControlParams.kaw_back_calc_roll
+  field: schemas.py::ControlParams.kaw_back_calc_roll
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_rate_loop_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_pid_gains
+  consumer_test: py_glue/tests/test_run_endpoint_rate_loop_wire.py
+  rationale: |
+    Rate-loop integrator anti-windup back-calculation gain (roll axis).
+    Default 0.0 ⇒ legacy conditional rollback (the operator-acceptable
+    default that 268 parity tests rely on). > 0 corrects the integrator
+    toward the saturated output:
+        omega_int_roll += Kaw · (u_sat − u_unsat) · dt
+    Smoother anti-windup than the conditional rollback but requires
+    careful tuning per airframe — rare workflow, advanced researcher
+    control. Excluded from Page 3.4 operator UI per PH2.2 plan;
+    operators set the simpler ``integrator_clamp_*`` clamp via the
+    panel. Pre-PH2.2 the C++ field was a complete pybind orphan —
+    binding was added in PH2.2.
+  dal: B
+  added_in: J-UI-REACH-PH2.2
+
+- id: schemas.ControlParams.kaw_back_calc_pitch
+  field: schemas.py::ControlParams.kaw_back_calc_pitch
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_rate_loop_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_pid_gains
+  consumer_test: py_glue/tests/test_run_endpoint_rate_loop_wire.py
+  rationale: |
+    Rate-loop integrator anti-windup back-calculation gain (pitch axis).
+    See ``kaw_back_calc_roll`` for the full rationale.
+  dal: B
+  added_in: J-UI-REACH-PH2.2
+
+- id: schemas.ControlParams.kaw_back_calc_yaw
+  field: schemas.py::ControlParams.kaw_back_calc_yaw
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_rate_loop_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_pid_gains
+  consumer_test: py_glue/tests/test_run_endpoint_rate_loop_wire.py
+  rationale: |
+    Rate-loop integrator anti-windup back-calculation gain (yaw axis).
+    See ``kaw_back_calc_roll`` for the full rationale.
+  dal: B
+  added_in: J-UI-REACH-PH2.2
+
+# ─── J-UI-REACH-PH2.3 (2026-06-03) — Three-loop cold-start fallback dt
+#
+# The three-loop autopilot's ``default_dt`` is the dt the first
+# ``compute()`` call uses when ``nav.t`` is unset (replay-from-cold
+# scenarios). After the first tick the autopilot always uses
+# dt = nav.t − last_t computed by the closed-loop runner, so this
+# default never affects steady-state behaviour. Operators do not tune
+# it (it has no operator-relevant tradeoff — the runtime dt comes from
+# the closed-loop runner, not this knob). Researchers debugging cold-
+# start replays can adjust it via API.
+
+- id: schemas.ControlParams.three_loop_default_dt
+  field: schemas.py::ControlParams.three_loop_default_dt
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_three_loop_accel_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_three_loop_gains
+  consumer_test: py_glue/tests/test_run_endpoint_three_loop_accel_wire.py
+  rationale: |
+    Three-loop autopilot first-tick fallback dt (used only when
+    ``nav.t`` is unset on the first ``compute()`` call). C++ default
+    0.001 s. After the first tick the autopilot uses dt = nav.t −
+    last_t from the closed-loop runner, so this default does NOT
+    affect steady-state simulation. Operator-irrelevant — pure
+    cold-start replay debug knob. Excluded from Page 3.4 operator UI
+    per PH2.3 plan; researchers reach it via API for
+    replay-from-cold scenarios.
+  dal: B
+  added_in: J-UI-REACH-PH2.3
+
+# ─── J-UI-REACH-PH3.1 (2026-06-03) — INDI expert (numerics + replay) ──
+#
+# INDI is the Sieberling-Chu-Mulder inner-loop autopilot. The 5
+# operator-tunable knobs are surfaced on Page 3.4 (ω̇ cutoff + DAL-B
+# fault toggle + per-axis moment saturation). The 2 expert knobs below
+# are reachable via API for advanced researcher control:
+#
+#   * ``indi_g_pinv_damping`` — Tikhonov term for the damped pseudo-
+#     inverse fallback when G is ill-conditioned. 1e-6 default is
+#     researcher-validated for the Sieberling-Chu-Mulder canonical
+#     airframe. Operator does not tune it (it is numerics, not
+#     control policy).
+#   * ``indi_default_dt`` — first-tick fallback dt when ``nav.t`` is
+#     unset (cold-start replay). After the first tick the autopilot
+#     uses dt = nav.t − last_t from the closed-loop runner, so this
+#     default has no steady-state effect. Operator-irrelevant.
+
+- id: schemas.ControlParams.indi_g_pinv_damping
+  field: schemas.py::ControlParams.indi_g_pinv_damping
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_indi_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_indi_params
+  consumer_test: py_glue/tests/test_run_endpoint_indi_wire.py
+  rationale: |
+    INDI damped pseudo-inverse Tikhonov term (dimensionless). Active
+    only when G is ill-conditioned AND ``throw_on_singular_g=False``.
+    The damped-pseudo-inverse output is (Gᵀ·G + λ·I)⁻¹·Gᵀ — λ here
+    biases the inversion toward zero for the under-determined modes.
+    1e-6 default is researcher-validated for the Sieberling-Chu-Mulder
+    canonical airframe. Operator does NOT tune it (numerics, not
+    control policy). Researcher use only — advanced INDI numerics
+    workflow (e.g. studying degraded-G regimes during fault injection).
+  dal: B
+  added_in: J-UI-REACH-PH3.1
+
+- id: schemas.ControlParams.indi_default_dt
+  field: schemas.py::ControlParams.indi_default_dt
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_indi_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_indi_params
+  consumer_test: py_glue/tests/test_run_endpoint_indi_wire.py
+  rationale: |
+    INDI first-tick fallback dt (used only when ``nav.t`` is unset on
+    the first ``compute()`` call — replay-from-cold scenarios). C++
+    default 0.001 s. After the first tick the autopilot uses dt =
+    nav.t − last_t from the closed-loop runner. Operator-irrelevant
+    — pure cold-start replay debug knob. Same rationale as
+    ``three_loop_default_dt`` (PH2.3); researcher use only.
+  dal: B
+  added_in: J-UI-REACH-PH3.1
+
+# ─── J-UI-REACH-PH3.3 (2026-06-03) — Linear MPC QP solver expert knobs
+#
+# The 4 BoxQp solver tuning knobs reach the LMPC controller via the
+# nested ``LinearMpcParams.qp_opts`` struct. They are numerics, not
+# control policy — operator never tunes them. Researchers reach them
+# via API for numerical-robustness / convergence research.
+
+- id: schemas.ControlParams.lmpc_qp_max_iters
+  field: schemas.py::ControlParams.lmpc_qp_max_iters
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_lmpc_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_lmpc_params
+  consumer_test: py_glue/tests/test_run_endpoint_lmpc_wire.py
+  rationale: |
+    LMPC ADMM QP solver max iterations before declaring non-
+    convergence. C++ default 200 is canonical-airframe-validated.
+    Operator never tunes — solver numerics, not control policy.
+    Researcher use only: numerical-robustness studies on degraded
+    plants or constraint-tight QP problems.
+  dal: B
+  added_in: J-UI-REACH-PH3.3
+
+- id: schemas.ControlParams.lmpc_qp_eps_pri
+  field: schemas.py::ControlParams.lmpc_qp_eps_pri
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_lmpc_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_lmpc_params
+  consumer_test: py_glue/tests/test_run_endpoint_lmpc_wire.py
+  rationale: |
+    LMPC ADMM primal-residual tolerance (∞-norm of x − z). C++
+    default 1e-6. Researcher use only.
+  dal: B
+  added_in: J-UI-REACH-PH3.3
+
+- id: schemas.ControlParams.lmpc_qp_eps_dual
+  field: schemas.py::ControlParams.lmpc_qp_eps_dual
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_lmpc_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_lmpc_params
+  consumer_test: py_glue/tests/test_run_endpoint_lmpc_wire.py
+  rationale: |
+    LMPC ADMM dual-residual tolerance (∞-norm of ρ·(z − z_prev)).
+    C++ default 1e-6. Researcher use only.
+  dal: B
+  added_in: J-UI-REACH-PH3.3
+
+- id: schemas.ControlParams.lmpc_qp_rho
+  field: schemas.py::ControlParams.lmpc_qp_rho
+  pydantic_path: py_glue/m13_py/server/schemas.py
+  consumer:
+  - py_glue/tests/test_run_endpoint_lmpc_wire.py
+  - py_glue/m13_py/server/gnc_factories.py::_apply_lmpc_params
+  consumer_test: py_glue/tests/test_run_endpoint_lmpc_wire.py
+  rationale: |
+    LMPC ADMM penalty parameter ρ. Larger ⇒ faster primal convergence
+    but slower dual; canonical 1.0 is a good compromise for n ≤ 64
+    problems (the size we hit on the LMPC attitude problem). C++
+    default 1.0. Researcher use only.
+  dal: B
+  added_in: J-UI-REACH-PH3.3

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Newton-Euler 6-DoF Equations of Motion.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: equations_of_motion
+display_name: "Newton-Euler 6-DoF Equations of Motion"
+kind: dynamics
+category: flight_essential
+
+sources:
+  - core_cpp/src/dynamics/equations_of_motion.cpp
+
+transitive_deps:
+  - path: core_cpp/src/dynamics/mass_properties.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 35
+
+requirements: []
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Newton-Euler rigid-body derivative core. Computes translational + rotational accelerations from forces, moments, and mass properties.

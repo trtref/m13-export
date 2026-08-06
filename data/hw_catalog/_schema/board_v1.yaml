@@ -1,0 +1,262 @@
+# JIHAD — Hardware Catalog: Board Schema v1
+# ─────────────────────────────────────────────────────────────────────
+# JSON Schema (YAML-serialized) for `data/hw_catalog/boards.yaml` entries.
+# Validated by `tools/hw_catalog_validate.py` and enforced in CI per
+# SR-HW-CAT-001.
+#
+# Scope distinction (HARDWARE_MASTER_PLAN.md §4):
+#   L1 board manifest   (`embedded/boards/<id>/board.yaml`) — full HW spec
+#                                                              for compile/link
+#   L2 catalog entry    (this schema)                        — user-facing
+#                                                              summary for UI
+#                                                              selection
+#
+# A catalog entry MAY reference an L1 manifest (`l1_manifest_path`) but
+# the catalog must be self-sufficient for the BoardPicker UI to render
+# without loading the manifest.
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §3a.1    SR-HW-CAT-001, SR-HW-CAT-002
+#   HARDWARE_MASTER_PLAN.md §5.1     The 13 COTS boards (v1.2 scope)
+#   docs/system/SRS.yaml             SR-BRD-001..014, SR-HW-CAT-001/002
+# ─────────────────────────────────────────────────────────────────────
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://jihad.invalid/schemas/hw_catalog/board/v1.0.0"
+title: JIHAD Hardware Catalog — Board Entry
+type: object
+additionalProperties: false
+
+required:
+  - schema_version
+  - catalog_id
+  - vendor
+  - product
+  - tier
+  - dal_target
+  - status
+  - capabilities
+
+properties:
+
+  schema_version:
+    type: string
+    pattern: "^1\\.[0-9]+\\.[0-9]+$"
+    description: "SemVer (per SR-HW-CAT-002). Must exist in version.yaml."
+
+  catalog_id:
+    type: string
+    pattern: "^[a-z0-9][a-z0-9/_-]{1,63}$"
+    description: "Stable ID, e.g. `px4/fmu-v6x`, `micoair/h743`. Lowercase + slash + hyphen + underscore."
+
+  l1_manifest_path:
+    type: string
+    pattern: "^embedded/boards/[a-z0-9-]+/board\\.yaml$"
+    description: "Optional pointer to the L1 board manifest (must exist if `status >= validated`)."
+
+  vendor:
+    type: object
+    additionalProperties: false
+    required: [name, type]
+    properties:
+      name:
+        type: string
+        minLength: 2
+      type:
+        type: string
+        enum: [cots, in-house, deferred]
+      website:
+        type: string
+        format: uri
+      contact_email:
+        type: string
+        format: email
+
+  product:
+    type: object
+    additionalProperties: false
+    required: [name, family]
+    properties:
+      name:
+        type: string
+        minLength: 2
+        description: "Display name for BoardPicker UI."
+      family:
+        type: string
+        enum: [pixhawk, holybro, cuav, ark, m130, micoair, nucleo, sitl, custom]
+      revision:
+        type: string
+        description: "PCB revision if applicable."
+      datasheet_url:
+        type: string
+        format: uri
+
+  tier:
+    type: integer
+    minimum: 1
+    maximum: 5
+    description: "1=Tier-1 production fleet, 2=Tier-2 PX4 ref, 3=Tier-3 dev/HIL, 4=Tier-4 SITL, 5=Tier-5 deferred."
+
+  dal_target:
+    type: string
+    enum: [A, B, C, D]
+    description: "Maximum DAL claimable when this board is used. v1.2 scope: B max for JIHAD code."
+
+  dal_inherited_from:
+    type: string
+    description: "If dal_target > B, source of inheritance (e.g. `vendor cert: NASA RDC #PX-2024-001`)."
+
+  status:
+    type: string
+    enum:
+      - draft               # spec-only, no hardware
+      - prototyped          # bench unit
+      - software-closed     # host GTest + ARM cross-compile + binding pass
+      - validated           # passed acceptance gates
+      - production          # COTS or batch in production
+      - flight-certified    # cleared for flight by independent reviewer
+      - retired
+
+  capabilities:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      type: string
+      enum:
+        # ── Actuation ──────────────────────────────────────────────
+        - fins
+        - tvc
+        - rcs
+        - canopen_servos
+        - pwm_servos
+        - pwm_dshot
+        # ── Sensing ────────────────────────────────────────────────
+        - seeker
+        - single_imu
+        - dual_imu                  # v1.16 — MicoAir H743 (BMI270 + BMI088)
+        - triple_imu
+        - onboard_imu
+        - onboard_mag
+        - onboard_baro
+        - dual_baro
+        - onboard_pitot
+        - gps_rtk
+        - gps_standard
+        - gps_external
+        # ── Safety / Pyrotechnics ──────────────────────────────────
+        - pyro_cots                 # COTS arm switch + igniter (v1.2 default)
+        # fts_cots REMOVED 2026-05-12 — tactical scope, fire-and-forget,
+        #   no RF uplink (see HARDWARE_MASTER_PLAN.md v1.15).
+        # recovery_cots REMOVED 2026-05-11 — tactical scope (see v1.13).
+        # ── Data buses + power ─────────────────────────────────────
+        - fdcan
+        - cyphal
+        - mavlink
+        - ethernet
+        - dual_power_input
+        # ── Dev/test only ──────────────────────────────────────────
+        - dev_board_breakouts
+        - hil_ready
+
+  mcu_summary:
+    type: object
+    additionalProperties: false
+    description: "Short MCU info for UI. Authoritative MCU spec lives in L1 manifest."
+    required: [family, core, sysclk_mhz]
+    properties:
+      family:
+        type: string
+        enum: [stm32h7, stm32f7, stm32l4, stm32f4, nxp-mimxrt, ti-tms570, sitl]
+      core:
+        type: string
+        enum: [cortex-m4, cortex-m7, cortex-r5, x86_64]
+      sysclk_mhz:
+        type: integer
+        minimum: 24
+        maximum: 1000
+      flash_kb:
+        type: integer
+        minimum: 0
+      sram_kb:
+        type: integer
+        minimum: 0
+
+  buses_available:
+    type: array
+    description: "Top-level buses (used by SensorAssignmentBoard)."
+    items:
+      type: object
+      additionalProperties: false
+      required: [kind, name]
+      properties:
+        kind:
+          type: string
+          enum: [spi, i2c, uart, can, fdcan, ethernet, usb, pwm, gpio]
+        name:
+          type: string
+          description: "Logical bus name, e.g. `SPI1`, `I2C2`, `CAN1`."
+        max_speed_hz:
+          type: integer
+          minimum: 1
+        slots:
+          type: integer
+          minimum: 0
+          description: "Number of independent CS lines or device slots on this bus."
+
+  power:
+    type: object
+    additionalProperties: false
+    description: "Power budget summary for UI compatibility check (SR-HW-VAL-002 (c))."
+    properties:
+      voltage_nominal_v:
+        type: number
+        minimum: 3.3
+      voltage_min_v:
+        type: number
+      voltage_max_v:
+        type: number
+      psu_budget_w:
+        type: number
+        minimum: 0
+        description: "Max sustained 5V power available for sensors + accessories."
+      brownout_threshold_v:
+        type: number
+
+  pricing:
+    type: object
+    additionalProperties: false
+    description: "Indicative pricing for procurement (UI display only, not authoritative)."
+    properties:
+      currency:
+        type: string
+        enum: [USD, EUR, GBP, JPY]
+      moq:
+        type: integer
+        minimum: 1
+        description: "Minimum order quantity from primary vendor."
+      unit_price:
+        type: number
+        minimum: 0
+      lead_time_weeks:
+        type: integer
+        minimum: 0
+
+  supply_chain:
+    type: object
+    additionalProperties: false
+    description: "Pointer to SUPPLY_CHAIN.md entry (per SR-BRD-009)."
+    properties:
+      ref_path:
+        type: string
+        description: "Path to SUPPLY_CHAIN.md section."
+      sources:
+        type: integer
+        minimum: 1
+        description: "Number of qualified supply sources (≥ 2 per SR-BRD-009 unless single-source justified)."
+      single_source_justification:
+        type: string
+
+  notes:
+    type: string
+    description: "Free-form notes for UI tooltip."

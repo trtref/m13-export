@@ -1,0 +1,275 @@
+# ─────────────────────────────────────────────────────────────────────
+# JIHAD — MicoAir H743 Board Manifest — secondary flight target
+#
+# Adopted: 2026-05-17 (R2 dual-board addition).
+# Co-equal with: pixhawk-6x (primary). The two boards SHARE the same
+# STM32H7 family + JIHAD HAL backends (R2.4-Backends, 6/6 closed),
+# differ only in clock source (HSE 8 vs 16 MHz), peripheral routing,
+# sensor mix, and PWM channel count. See `docs/system/BOARD_DECISION.md`
+# v3 for the dual-board rationale.
+#
+# Vendor:   MicoAir Tech (https://micoair.com/) — MicoAir H743 board
+#           (sometimes shipped as MicoAir743). PX4 board family
+#           `boards/micoair/h743/` carries `board_id = 1166`.
+# Family:   PX4-derived single-MCU H7 design (no IO coprocessor).
+#
+# SCOPE OF PX4 USAGE — IMPORTANT (per PX4_LEVERAGE.md v2):
+#   Same dual-mode pattern used for pixhawk-6x:
+#     1. Hardware reference: boards/micoair/h743/ files are read as
+#        silicon datasheets; the JIHAD outputs (this board.yaml,
+#        pin_map.hpp, linker.ld, startup.S) are hand-authored.
+#     2. Vendored fork + adaptation: src/drivers/<sensor>/ trees are
+#        copied into embedded/drivers/<sensor>/ verbatim, BSD-3 header
+#        retained, then modified to use JIHAD HAL.
+#
+# Upstream PX4 reference (used per the dual-mode scope above):
+#   boards/micoair/h743/default.px4board     ← which sensors are present
+#   boards/micoair/h743/src/board_config.h   ← pin assignments
+#   boards/micoair/h743/src/spi.cpp          ← SPI bus device map
+#   boards/micoair/h743/src/i2c.cpp          ← I²C bus map
+#   boards/micoair/h743/firmware.prototype   ← image_maxsize = 1,966,080 B
+#   boards/micoair/h743/nuttx-config/include/board.h ← clock tree
+#   src/drivers/imu/bosch/bmi088/                    ← vendored (R2.3.3)
+#   src/drivers/imu/bosch/bmi270/                    ← vendored (R2.3.X-bmi270, NEW)
+#   src/drivers/barometer/dps310/                    ← vendored (R2.3.X-dps310, NEW)
+#   src/drivers/magnetometer/isentek/ist8310/        ← vendored (R2.3.7b, reused)
+#   (PX4 tree at: <px4-vendor>/PX4-Autopilot)
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+board_id: micoair-h743
+profile: mcu                             # Rule #8: mcu | linux | accelerated
+display_name: "MicoAir H743 (single-MCU H7, no IO coprocessor)"
+revision: A
+dal_target: B                         # Same DAL as pixhawk-6x; DAL-A subsystems (pyro) require add-on shields
+status: prototyped                    # COTS hardware, but JIHAD BSP is not production until driver coverage >=80% + HIL
+driver_coverage_percent: 70.00        # 14/20 non-absent BSP slots have concrete runtime drivers
+upstream_reference:
+  source: PX4-Autopilot
+  path: boards/micoair/h743
+  vendored_at: ../../../../<px4-vendor>/PX4-Autopilot
+  px4_board_id: 1166
+  image_maxsize_bytes: 1966080         # 1.875 MB application slot — same as pixhawk-6x
+
+mcu:
+  family: stm32h7
+  part_number: STM32H743VIT6           # LQFP100 (smaller package than Pixhawk's H753 LQFP176); 2 MB flash, 1 MB SRAM
+  core: cortex-m7
+  fpu: double-precision
+  flash_kb: 2048
+  sram_kb: 1024
+  dtcm_kb: 128
+  itcm_kb: 64
+  axi_ram_kb: 512
+  sysclk_hz: 480000000
+
+# No IO coprocessor — single-MCU design. ALL PWM/CAN/UART/SPI/I²C
+# traffic is driven directly by the H743. This eliminates the PX4IO
+# IOPacket protocol stack but means there is NO hardware fail-safe
+# PWM path; the JIHAD watchdog (R2.4.5 IWDG) + R4.8.3 software
+# watchdog are the sole protection against runaway servos.
+io_coprocessor: ~                      # null — explicit absence
+
+clock_tree:
+  source: HSE
+  source_hz: 8000000                   # MicoAir H743 uses 8 MHz HSE (vs Pixhawk 6X's 16 MHz)
+  # PLL1 derivation transcribed from MicoAir's
+  # boards/micoair/h743/nuttx-config/include/board.h:
+  #   STM32_BOARD_XTAL = 8 MHz
+  #   STM32_PLLCFG_PLL1M = DIVM1(1)
+  #   STM32_PLLCFG_PLL1N = N1(120)
+  # → VCO = HSE/M*N = 8/1*120 = 960 MHz (same VCO target as Pixhawk!).
+  # → SYSCLK = VCO/P = 960/2 = 480 MHz (identical SYSCLK).
+  # → PLL1Q = 240 MHz (SDMMC). FDCAN selects the 8 MHz HSE kernel clock.
+  pll:
+    m: 1                               # PLLM divider (HSE / 1 = 8 MHz VCO input)
+    n: 120                             # PLLN multiplier (8 MHz * 120 = 960 MHz VCO)
+    p: 2                               # PLL1P → SYSCLK = 480 MHz
+    q: 4                               # PLL1Q → 240 MHz (SDMMC)
+    r: 8                               # PLL1R → 120 MHz (debug trace)
+  peripheral_dividers:
+    ahb: 2                             # HCLK = 240 MHz (D1)
+    apb1: 2                            # PCLK1 = 120 MHz (D2)
+    apb2: 2                            # PCLK2 = 120 MHz (D2)
+    apb3: 2                            # PCLK3 = 120 MHz (D1)
+    apb4: 2                            # PCLK4 = 120 MHz (D3)
+
+memory_map:
+  flash:
+    origin: "0x08000000"
+    length_kb: 2048
+  ram:
+    origin: "0x24000000"
+    length_kb: 512
+  dtcm:
+    origin: "0x20000000"
+    length_kb: 128
+  itcm:
+    origin: "0x00000000"
+    length_kb: 64
+  axi_ram:
+    origin: "0x30000000"
+    length_kb: 288                     # SRAM1 (128) + SRAM2 (128) + SRAM3 (32)
+  backup_sram:
+    origin: "0x38800000"
+    length_kb: 4
+
+bootloader:
+  kind: px4-bootloader                 # Vendor-shipped, DFU-USB compatible (board_id 1166)
+  vendor_managed: true
+  upload_tool: PX4-Autopilot/Tools/px_uploader.py
+  # Same v6 amendment as pixhawk-6x: J-R2.2.1 signed-firmware overlay
+  # rescoped out 2026-05-17. Image integrity = vendor CRC + physical
+  # security model.
+
+watchdogs:
+  iwdg_timeout_ms: 200
+  wwdg_window_ms: 50
+
+# ─────────────────────────────────────────────────────────────────────
+# Sensors — MicoAir H743 sensor mix.
+# Pin assignments transcribed from
+# `boards/micoair/h743/src/board_config.h` + `src/spi.cpp` + `src/i2c.cpp`.
+# These are NOT placeholders — the silicon is on the vendor PCB.
+# ─────────────────────────────────────────────────────────────────────
+sensors:
+  imu_primary:
+    part: BMI270
+    bus: spi                           # SPI2, CS = PA15, rotation R0
+    cs_pin: vendor                     # PX4 manages — see board_config.h
+    sample_rate_hz: 1000
+    notes: "Bosch BMI270 — primary IMU on MicoAir H743 (newer-gen vs BMI088)"
+  imu_redundant:
+    - part: BMI088                     # Reused driver from R2.3.3 (pixhawk-6x)
+      bus: spi                         # SPI2, gyro CS = PD5, accel CS = PD4, rotation R6
+      cs_pin: vendor
+      sample_rate_hz: 1000
+  gps:
+    part: external                     # No on-board GNSS — uses external GPS module via UART
+    bus: uart                          # USART3, exposed by PX4 as GPS1=/dev/ttyS2
+    update_rate_hz: 10
+    typical_module: ZED-F9P            # Same as pixhawk-6x — vendor-agnostic
+  baro_primary:
+    part: DPS310                       # Infineon DPS310 (vs Pixhawk's BMP388 + ICP-201xx pair)
+    bus: i2c                           # I²C (a=118 = 0x76)
+    rate_hz: 50
+    data_ready_mode: polled            # upstream board exposes only I2C2 for this device
+  mag_internal:
+    part: IST8310                      # Reused driver from R2.3.7b (pixhawk-6x)
+    bus: i2c                           # rotation R2
+    rate_hz: 100
+    data_ready_mode: polled            # upstream board exposes only I2C2 for this device
+    notes: "Internal mag is supplemental; primary mag should be in external GPS module"
+  pitot:
+    part: external                     # Connect via I²C external connector
+    bus: i2c
+    typical_module: MS4525DO           # Same external pitot as pixhawk-6x
+
+# ─────────────────────────────────────────────────────────────────────
+# Actuators — MicoAir H743 exposes 10 PWM channels (vs Pixhawk's 16).
+# No second CAN bus on this PCB. FDCAN1 has one runtime owner; an authored
+# flight configuration may bind it to the supported XQPower path only once.
+# ─────────────────────────────────────────────────────────────────────
+actuators:
+  servos:
+    primary_bus: pwm                   # 10 main outputs via FMU
+    pwm_channels: 10
+    pwm_rate_hz: 400                   # DShot-compatible
+    canopen_bus: fdcan1                # XQPOWER CANopen (DRIVERS_XQPOWER_CAN=y)
+    canopen_bitrate_bps: 500000
+    canopen_rate_hz: 100               # XQPower runtime PDO interval = 10 ms
+    fin_count: 4
+    max_deflection_deg: 15.0
+    max_rate_dps: 200.0
+  pyro:
+    on_board: false                    # ❗ MicoAir H743 has NO on-board pyro driver
+    requires_shield: true              # Add-on board needed (same shield strategy as pixhawk-6x)
+    candidate_shield: jihad-pyro-shield-v1
+    arm_strategy: "external arm-switch + GPIO from FMU + shorting plug per SR-DRV-009"
+
+# ─────────────────────────────────────────────────────────────────────
+# Power — MicoAir H743 has single-input power (no dual redundancy like
+# Pixhawk 6X). I2C1 is an external connector: the board enables the INA family
+# in its firmware image but does not auto-start one as internal silicon.
+# ─────────────────────────────────────────────────────────────────────
+power:
+  voltage_nominal_v: 5.0
+  voltage_min_v: 4.5
+  voltage_max_v: 5.5
+  brownout_threshold_v: 4.3
+  redundancy: single                   # Single power input — only one POWER rail
+  monitors:
+    - rail: "POWER1"
+      part: external
+      interface: I2C1
+      ina226_addr: "0x41"
+      ina228_addr: "0x40"
+      rate_hz: 10
+      notes: "Connector-installed INA226 (0x41) or INA228 (0x40); not on-board silicon"
+  bms:
+    part: BQ40Z80
+    interface: SMBUS
+    address: "0x0B"
+    rate_hz: 1
+    optional: true
+
+communications:
+  telemetry:
+    part: RFD900x
+    bus: USART1
+    baud: 115200
+    maximum_baud: 1000000
+    logic_level_v: 3.3
+
+# ─────────────────────────────────────────────────────────────────────
+# Storage — MicoAir H743 has microSD slot. No FRAM (Pixhawk 6X-only).
+# ─────────────────────────────────────────────────────────────────────
+storage:
+  config_fram: ~                       # null — no on-board FRAM. Config persisted to SD card.
+  flight_log_sd:
+    bus: sdmmc
+    min_speed_mb_s: 10
+
+# ─────────────────────────────────────────────────────────────────────
+# Capabilities — consumed by R3.2 Algorithm Registry.
+# Compared to pixhawk-6x: dual_imu (not triple), single_baro (not dual),
+# single_power_input (not dual), no ethernet, no PX4IO failsafe.
+# Gains: smaller package, single-MCU simplicity, lower power.
+# ─────────────────────────────────────────────────────────────────────
+capabilities:
+  - fins
+  - cal_section                        # J-CRT Phase 4B: linker.ld exports CAL_SECTION → JIHAD_HAS_CAL_SECTION
+  - dual_imu                           # 2 IMUs vs pixhawk-6x's 3
+  - canopen_servos
+  - fdcan
+  - pwm_dshot
+  - gps_external
+  - onboard_baro
+  - onboard_mag
+  - onboard_imu
+  # Compared to pixhawk-6x:
+  #   - triple_imu        ← only 2 IMUs on MicoAir H743
+  #   - dual_baro         ← only 1 baro (DPS310) on MicoAir H743
+  #   - dual_power_input  ← single power input on MicoAir H743
+  #   - ethernet          ← not present on MicoAir H743
+  #   - px4io_failsafe    ← no IO coprocessor on MicoAir H743
+  # Removed (same as pixhawk-6x):
+  #   - pyro               → requires shield
+  #   - onboard_pitot      → external module via I²C
+
+supply_chain_ref: docs/system/SUPPLY_CHAIN.md
+
+# ─────────────────────────────────────────────────────────────────────
+# What this manifest does NOT specify (intentional, mirrors pixhawk-6x):
+#   * Per-pin bus assignments (cs_pin, drdy_pin) — read from PX4
+#     `boards/micoair/h743/src/board_config.h` as a hardware-spec
+#     datasheet, then re-encoded by JIHAD into `pin_map.hpp`.
+#   * Bootloader keys — vendor PX4 bootloader handles CRC.
+#   * Pyro shield pin assignments — same shield as pixhawk-6x; manifest
+#     lives at `embedded/boards/micoair-h743/shields/<id>.yaml` when
+#     authored.
+#   * Sensor driver source code — JIHAD vendors PX4 src/drivers/<sensor>/
+#     trees verbatim into embedded/drivers/<sensor>/. The 2 NEW drivers
+#     (BMI270 + DPS310) needed for this board are tracked in
+#     PENDING_PLAN.md as J-R2.3.X-bmi270 + J-R2.3.X-dps310.
+# ─────────────────────────────────────────────────────────────────────

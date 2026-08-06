@@ -1,0 +1,28 @@
+{
+  "detailScale": 1.0,
+  "mountPoints": [
+    {
+      "name": "base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "attach_point",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "nativeAxial": 0.6,
+  "nativeRadius": 6.0,
+  "partClass": "pure-scale",
+  "scaleAxes": {
+    "xz": "host_size",
+    "y": "length"
+  }
+}

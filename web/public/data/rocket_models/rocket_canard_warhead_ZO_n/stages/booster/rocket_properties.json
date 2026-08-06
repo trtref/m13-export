@@ -1,0 +1,73 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "roll_aero_csv": "roll_aero_coeffs.csv"
+  },
+  "geometry": {
+    "diameter_m": 0.544,
+    "fin_config_type": "X",
+    "fin_location_kind": "canard",
+    "length_m": 7.31715,
+    "ref_area_m2": 0.2324
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      3.254,
+      -0.0,
+      -0.0
+    ],
+    "cg_propellant_body_m": [
+      4.205,
+      -0.0,
+      -0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 31.76,
+      "Iyy": 3264.7,
+      "Izz": 3264.7
+    },
+    "inertia_full": {
+      "Ixx": 87.43,
+      "Iyy": 6233.3,
+      "Izz": 6233.3
+    },
+    "mass_dry_kg": 699.0,
+    "mass_propellant_kg": 1492.78
+  },
+  "meta": {
+    "display_name": "Booster",
+    "family": "tactical_ballistic_missile",
+    "id": "booster"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-05-12",
+    "notes": "Cloned by tools/clone_rockets_from_6dof.py from 6DOF_v4_pure/data/rocket_models/rocket_canard_warhead_ZO_n; v1→v2 migration via tools/migrate_v1_to_v2.py.",
+    "source": "6DOF_v4_pure/data/rocket_models/rocket_canard_warhead_ZO_n",
+    "thrust_curve_provided": true
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 0
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 699.0,
+        "mass_propellant_kg": 1492.78
+      },
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "nozzle_exit_area_m2": 0.159,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ]
+}

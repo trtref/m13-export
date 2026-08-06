@@ -1,0 +1,34 @@
+# J-R12.1.1 — Product-card marketing copy for sm6_lite (RIM-174 ERAM).
+# Sources: Raytheon RIM-174 ERAM public brochure, USN fact sheets,
+# Janes Naval Weapon Systems. English-only per the AGENTS.md SSOT
+# convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Extended-range naval surface-to-air missile providing fleet-wide
+  area defense against aircraft, cruise missiles, and terminal-phase
+  ballistic threats, with a dual-mode seeker for engagement of targets
+  beyond the launching ship's radar horizon.
+
+mission_capabilities:
+  - "Vertical launch from naval Mk-41 / Mk-57 cells"
+  - "Two-stage solid-propellant boost-and-sustain profile"
+  - "Dual-mode semi-active and active radar terminal seeker"
+  - "Engagement of targets beyond the launching ship's radar horizon"
+  - "Cooperative engagement via fleet data network"
+  - "Naval surface combat secondary role"
+  - "Layered area defense against terminal ballistic threats"
+
+potential_targets:
+  - "Fixed-wing aircraft and bombers at long range"
+  - "Cruise missiles in over-the-horizon engagements"
+  - "Terminal-phase short-range ballistic missiles"
+  - "High-speed maneuvering air threats"
+  - "Naval surface combatants (secondary role)"
+
+notes: |
+  Lite model — open Raytheon and USN figures. Dual-mode seeker is
+  representative; classified RF tables not modeled.

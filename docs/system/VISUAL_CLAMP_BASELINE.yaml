@@ -1,0 +1,58 @@
+# J-LPL Phase 5 STATIC HALF — exact visual-clamp identity ratchet (schema v2).
+#
+# The v1 line-local count missed multi-line calls, retained slack, and allowed
+# same-count substitution. Schema v2 scans across whitespace and freezes each
+# cfg/spec operand plus its occurrence ordinal. Additions are blocked; a
+# removal requires exact baseline tightening plus one append-only event.
+
+schema_version: 2
+taxonomy:
+  metric:
+    - exact_identity_set_v1
+ratchet_id: launcher_visual_clamps
+source: web/src/composers/buildLauncher.ts::clamp(cfg|spec operand)
+metric: exact_identity_set_v1
+baseline:
+  count: 27
+  sha256: 29dcb1f4877422d532a45c794e171a09e530b4c8d8effec028d043e042c0e5e2
+  identities:
+    - cfg.apron_radius_m#1
+    - cfg.bore_diameter_m#1
+    - cfg.bore_diameter_m#2
+    - cfg.canister_inner_diameter_m#1
+    - cfg.canister_length_m#1
+    - cfg.cells_per_row#1
+    - cfg.erector_length_m#1
+    - cfg.num_engines#1
+    - cfg.pylon_drop_m#1
+    - cfg.rail_effective_length_m#1
+    - cfg.rail_elevation_deg#1
+    - cfg.rail_friction_coefficient#1
+    - cfg.rail_length_m#1
+    - cfg.rail_length_m#2
+    - cfg.rows#1
+    - cfg.silo_depth_m#1
+    - cfg.silo_inner_diameter_m#1
+    - cfg.target_erection_angle_deg#1
+    - cfg.tip_off_time_constant_s#1
+    - cfg.tower_height_m#1
+    - cfg.tower_width_m#1
+    - cfg.truck_length_m#1
+    - cfg.truck_width_m#1
+    - cfg.tube_inner_diameter_m#1
+    - cfg.tube_inner_diameter_m#2
+    - cfg.tube_length_m#1
+    - cfg.tube_length_m#2
+history:
+  - recorded_at: 2026-07-31
+    recorded_in_session: J-LOCAL-RATCHETS-EXACT-CI
+    count: 27
+    sha256: 29dcb1f4877422d532a45c794e171a09e530b4c8d8effec028d043e042c0e5e2
+    rationale: |
+      Reviewed migration from the stale count ceiling to all 27 live call
+      identities, including six multi-line calls that v1 did not count.
+legacy_v1:
+  schema_version: 1
+  ceiling: 28
+  document_sha256: f8b9a2cd0b8a8aca58adf001f1542f7c3feefd6a8d85673928d95fb8f84b0bb9
+  retired_reason: Count-only ceiling retired during exact-identity migration.

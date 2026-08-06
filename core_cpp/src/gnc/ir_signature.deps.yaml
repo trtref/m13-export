@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — IR Target Signature (Hudson / Wolfe & Zissis).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: ir_signature
+display_name: "IR Target Signature (Hudson / Wolfe & Zissis)"
+kind: seeker
+category: design_only
+
+sources:
+  - core_cpp/src/gnc/ir_signature.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-IRSIG-001
+  - SR-DSN-IRSIG-002
+  - SR-DSN-IRSIG-003
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Planck-law + emissivity + atmospheric-path IR signature primitive. MWIR / LWIR / SWIR bands.

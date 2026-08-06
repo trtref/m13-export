@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Forward-Euler Ballistic Impact Predictor + MC Dispersion.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: impact_predictor
+display_name: "Forward-Euler Ballistic Impact Predictor + MC Dispersion"
+kind: estimator
+category: design_only
+
+sources:
+  - core_cpp/src/estimator/impact_predictor.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-IMP-CPP-001
+  - SR-IMP-CPP-002
+  - SR-IMP-CPP-003
+  - SR-IMP-CPP-004
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Ballistic-with-drag impact predictor + Monte-Carlo dispersion pass. Box-Muller RNG matches Python gauss() for parity.

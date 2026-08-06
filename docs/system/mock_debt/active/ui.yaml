@@ -1,0 +1,2678 @@
+schema_version: 2
+registry_type: mock_debt_shard
+lifecycle: active
+domain: ui
+entries:
+- id: accel-cmd-max-rename-followup
+  kind: readability_debt
+  location: web/src/{types,api,stores}/*.ts + py_glue/m13_py/server/{schemas,gnc_config}.py + tests
+  pattern: accel_cmd_max → accel_cmd_max_mps2 (unit suffix matching the i18n label)
+  owner: GNC schema + wizard maintainer
+  remove_by_session: J-R7.14.2.RENAME
+  blocker: 'The wire field name `accel_cmd_max` lacks a unit suffix despite
+
+    its i18n label saying `"Accel command cap (m/s²)"` and the
+
+    adjacent `accel_cmd_max_mps2` field in controlsPreview.ts using
+
+    the correct suffix.  Rename scope: ~40 sites across TS interface
+
+    definitions (gnc.ts, sim.ts), TS stores (useSimStore.ts,
+
+    gnc-lock-config.ts, GncFlowView.vue), Python Pydantic
+
+    (GuidanceParams.accel_cmd_max), Python tests (~10 files), and
+
+    i18n strings.  Breaking change for any signed records that
+
+    carry the old name — schema migration tool required (similar
+
+    to tools/migrate_universal_spec_v2_to_v3.py pattern).
+
+    '
+  rationale: 'Spun out of unit-suffix-gaps (J-R7.14.2) closure.  The original
+
+    entry pinned the founding blocker (no CI gate).  Now the gate
+
+    exists (`tools/check_unit_suffixes.py`) and `accel_cmd_max` is
+
+    in the gate''s LEGACY_ALLOWLIST so it does not noise on every
+
+    run, but the rename itself is a separate session because it
+
+    breaks backward compatibility for signed records and touches
+
+    ~40 sites.
+
+    '
+  added_in: J-R7.14.2 closure (2026-06-29)
+  dal: B
+  status: open
+- id: aero-csv-synthetic-9-rockets
+  kind: synthetic_aero_placeholder
+  location: web/public/data/rocket_models/{exocet_mm40_lite,aim120_amraam_lite,patriot_pac3_lite,rocket_canard_single_ba_s}
+  pattern: '# F-AERO-3 (J-R-AERO-3, 2026-06-02): closes silent default-fallback (Rule #13)'
+  owner: Aero / fleet maintainer
+  remove_by_session: J-R-AERO-3-MEASURED
+  status: open
+  rationale: 'The catalog needed working aero tables to close the Rule #13 silent-
+
+    default-fallback gap (AerodynamicsModel reverted to Cmq=-5, Cnq=-5,
+
+    Clp=-0.1 + inert fins). Generating measured CFD / wind-tunnel data for
+
+    9 rockets is not feasible in a single session — months of compute +
+
+    facility time. The pragmatic close-the-hazard path is synthetic
+
+    placeholders scaled from the closest published archetype reference
+
+    (aim9_lite for tactical, meteor_lite for medium-range AAM,
+
+    patriot_lite for SAM with ×0.7 hit-to-kill factor, ZO_n for canard).
+
+    Every header declares this explicitly so the next engineer knows the
+
+    data is engineering-estimate fidelity, not measurement.
+
+    '
+  blocker: "Replacing with real measured data requires:\n  1. CFD pass (RASAero II or DATCOM) for each\
+    \ rocket — needs the\n     full geometry (fin chord, sweep, taper, root attachment) which\n     the\
+    \ lite catalog does not author today (Rule #18 stability\n     derivation uses heuristic fins).\n\
+    \  2. Wind-tunnel test data — Mach × alpha sweep for body damping +\n     Mach × delta sweep for fin\
+    \ effectiveness + Mach × alpha ×\n     def_roll sweep for roll-from-fin-deflection.\n  3. Vendor data\
+    \ sheets (rare for export-controlled missiles).\nNone of these is on the critical path for the wizard\
+    \ / simulator\noperating envelope — synthetic placeholders are fit-for-purpose\nfor SITL acceptance\
+    \ metrics + design-feedback bands. Real data\nreplaces them per-rocket as it becomes available.\n"
+  references:
+  - web/public/data/rocket_models/exocet_mm40_lite/{damping,roll_aero,fin_deflection}_coeffs.csv
+  - web/public/data/rocket_models/aim120_amraam_lite/{damping,roll_aero,fin_deflection}_coeffs.csv
+  - web/public/data/rocket_models/patriot_pac3_lite/{damping,roll_aero,fin_deflection}_coeffs.csv
+  - web/public/data/rocket_models/rocket_canard_single_ba_s/fin_deflection_coeffs.csv (replaces broken
+    alpha-only; backup preserved as fin_deflection_coeffs_alpha_only_backup.csv)
+  - core_cpp/tests/test_aero_csv_coverage.cpp (F-AERO-3 regression guard — asserts every synthetic CSV
+    loads cleanly + carries F-AERO-3 provenance triple in the header)
+  - 'core_cpp/tests/test_fin_deflection_coeffs.cpp::EveryCommittedRocketLoadsCleanlyOrIsKnownSkip (updated:
+    loaded ≥18 → ≥23, skipped 5 → 4 — ba_s moved from known-skip to loadable)'
+  - 'AGENTS.md §1 Rule #13 (fail-loud — no silent fallback), Rule #34 (approximation fidelity contract),
+    Rule #38 (inspection verdict honesty)'
+  added_in: J-R-AERO-3 (2026-06-02)
+  dal: B
+- id: atmosphere-planetary-pluggability-deferred
+  kind: deferred_feature
+  location: web/src/lib/atmosphere/index.ts
+  pattern: AtmosphereModel interface extracted; only EarthIsa1976 concrete impl ships
+  owner: Cinema / Stage 4 maintainer
+  status: open
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'Future planetary missions (Mars / Lunar / Venus rockets) will need
+
+    concrete non-Earth atmosphere models. The pluggable interface is in
+
+    place (J-CINEMA.3.2 — `AtmosphereModel` + `densityKgM3(alt, model?)` /
+
+    `speedOfSoundMs(alt, model?)`), but the concrete implementations are
+
+    intentionally NOT written yet.
+
+    '
+  rationale: 'Rule #24 (Extensibility / YAGNI) — the extension should land at the
+
+    moment of need, not pre-emptively. The JIHAD catalog (35 rockets in
+
+    web/public/data/rocket_models/) is Earth-only; there is no pending
+
+    planetary requirement. Writing Mars/Lunar/Venus models now would be
+
+    speculative dead code. The interface extraction (this session) is the
+
+    right amount of preparation: when the first planetary rocket lands, a
+
+    new `MarsAtmosphere implements AtmosphereModel` plugs in without
+
+    touching the HUD.
+
+    '
+  references:
+  - CINEMA_LIVE_MODE_PLAN.md REV-3 §6 (J-CINEMA.3.2)
+  - web/src/lib/atmosphere/index.ts (interface + EarthIsa1976)
+  - web/src/lib/atmosphere/__tests__/atmosphere_earth.spec.ts
+  added_in: J-CINEMA.3.2 (2026-06-05 — atmosphere interface extraction)
+  dal: D
+  migration_incomplete_fields:
+  - remove_by_session
+- id: catalog-seekers-closed-loop-pending
+  kind: cross_field_invariant_pending
+  location: core_cpp/src/gnc/*_guidance.cpp + web/public/data/rocket_models/*/rocket_properties.yaml
+  pattern: 'Catalog seekers[] block (5 rockets) describes the seeker physics
+
+    (FOV, gimbal limits, signal-to-noise model). Today used only for
+
+    post-run audit display. The wizard runtime uses simplified PN
+
+    guidance instead of closing the seeker loop. This is a Rule #34
+
+    approximation-fidelity gap with a published assumption that needs
+
+    a separate session to wire (not in this Phase 5 scope).
+
+    '
+  owner: gnc
+  status: open
+  remove_by_session: J-RULE34-SEEKER-CLOSED-LOOP
+  blocker: Out-of-scope for the catalog wire plan. The seeker closed-loop is a Rule
+  rationale: 'Tracked here so the catalog audit doesn''t claim coverage of
+
+    something it didn''t ship. Phase 5 explicitly opens this entry
+
+    and defers it; closing happens in J-RULE34-SEEKER-CLOSED-LOOP.
+
+    '
+  added_in: J-CATALOG-WIRE.0 (2026-06-08)
+  dal: B
+- id: cesium-tileserver-self-host-followup
+  kind: deferred_feature
+  file: web/src/components/cesium/CesiumViewer.vue
+  pattern: 'Esri World Imagery is fetched directly from
+
+    `server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer`
+
+    with no API key. Acceptable for development + small-team operations
+
+    (the J-R7.8.1 layered fallback keeps the wizard alive when Esri is
+
+    unreachable), but Esri''s "casual use" attribution + ToS does not
+
+    cover heavy production traffic without a hosted-services contract.
+
+    Production deployments serving multiple operators per day should
+
+    stand up an on-premise `tileserver-gl` (or equivalent) instance,
+
+    flip the imagery URL in `CesiumViewer.vue:setup` to point at it,
+
+    and document the attribution. The split-provider architecture in
+
+    that file is intentionally structured to make the swap a one-line
+
+    URL change (no other code touches the provider).
+
+    '
+  status: open
+  remove_by_session: J-CESIUM-HIRES.SELF-HOST
+  owner: Operations / web platform
+  blocker: 'Operational decision — picking the tile provenance (OSM-derived
+
+    vs commercial satellite license) + provisioning the on-prem host.
+
+    Default development experience stays on Esri until the on-prem
+
+    stack lands.
+
+    '
+  rationale: 'The split-provider architecture (NE II base + provider-on-top primary)
+
+    lets us swap the network-side provider without touching the entity
+
+    overlay code or the camera flyTo logic. The env override
+
+    `VITE_JIHAD_CESIUM_OFFLINE` lets air-gapped certification benches
+
+    run today (NE II base layer remains, low resolution but visible).
+
+    '
+- id: constraints-fuel-reserve-operational
+  kind: ui_orphan
+  location: web/src/views/stage2/Page28Constraints.vue (minFuelRemainingPct)
+  pattern: cfg.minFuelRemainingPct — Reserves section, persisted to SimulationScenarioDraft.constraints
+  owner: GNC / mission-planning maintainer
+  remove_by_session: J-R7.FUEL-BUDGET (guidance fuel-budget / Verify advisory)
+  blocker: 'The 6-DOF run does not model a throttle/fuel-budget manager.
+
+    For a ballistic flight propellant depletes to
+
+    ~0 at burnout, so a run-level "reserve honored?" check would always
+
+    read violated — i.e. there is no honest sim consumer. Wiring it honestly requires a
+
+    guidance/propulsion fuel-budget model (future) or a Verify-stage
+
+    advisory that compares propellant-remaining-at-cutoff to the reserve.
+
+    '
+  rationale: 'Persisted to the mission.yaml contract (operational/planning record),
+
+    which IS a legitimate consumer (Rule #10 operational layer). The Reserves
+
+    section is explicitly labelled as planning/operational limits (Rule #36).
+
+    '
+  added_in: J-NO-POST-LAUNCH-STOP (updated 2026-08-03)
+  dal: C
+  status: open
+- id: constraints-max-temp-structural
+  kind: ui_orphan
+  location: web/src/views/stage2/Page28Constraints.vue (max_temp_c)
+  pattern: cfg.max_temp_c — Reserves section, persisted to SimulationScenarioDraft.constraints
+  owner: structures / thermal maintainer
+  remove_by_session: J-STRUCT-THERMAL-VERIFY (airframe structural-thermal model)
+  blocker: '"Max temp" is a STRUCTURAL/avionics temperature limit (default 80 C).
+
+    The 6-DOF sim has no airframe-interior thermal model. The only
+
+    temperatures it computes are the aerodynamic stagnation/recovery
+
+    temperature (thousands of K at high Mach) and the ablating nose-tip TPS
+
+    surface temperature — NEITHER is the airframe structural temperature,
+
+    so mapping max_temp_c onto them would be a semantic lie (Rule #36).
+
+    An honest wire needs a structural-thermal model (heat soak into the
+
+    airframe) feeding a Verify-stage / in-flight thermal check.
+
+    '
+  rationale: 'Persisted to the mission.yaml contract for the operational + future
+
+    structural-thermal-verify consumer. Labelled as an operational limit in
+
+    the UI Reserves note. Distinct from the TPS ablation surface-temperature
+
+    (which IS modelled and reported via AblationReport). R7.PAGE28-RESERVE-CLAMP
+
+    bounds the persisted value to [-100, 300] C (clampRange — signed, since
+
+    cold-soak environments are legitimate) so the contract is always plausible
+
+    even while the run consumer is deferred.
+
+    '
+  added_in: J-NO-POST-LAUNCH-STOP (updated 2026-08-03)
+  dal: C
+  status: open
+- id: constraints-min-battery-hw
+  kind: ui_orphan
+  location: web/src/views/stage2/Page28Constraints.vue (minBatteryV)
+  pattern: cfg.minBatteryV — Reserves section, persisted to SimulationScenarioDraft.constraints
+  owner: embedded / power-management maintainer
+  remove_by_session: J-FW-POWER-MONITOR (firmware battery-voltage monitoring)
+  blocker: 'Minimum battery voltage is a hardware power-monitor limit enforced by
+
+    the flight computer''s BMS, NOT by the trajectory sim — the 6-DOF model
+
+    has no electrical/battery-discharge state. Wiring it as a run input
+
+    would fabricate a battery model (Rule #36). Its real enforcement
+
+    consumer is the embedded power-management layer (board BMS / firmware),
+
+    not core_cpp/src/sim.
+
+    '
+  rationale: 'Persisted to the mission.yaml contract for the operational + firmware
+
+    layers (Rule #4 layer 5/8 — drivers/operations). Honest consumer is the
+
+    flight-computer power monitor (future board-side enforcement). Labelled
+
+    as an operational limit in the UI Reserves note. R7.PAGE28-RESERVE-CLAMP
+
+    bounds the persisted value to [0, 100] V (clampInput) so the contract is
+
+    always plausible even while the run consumer is deferred.
+
+    '
+  added_in: J-NO-POST-LAUNCH-STOP (updated 2026-08-03)
+  dal: C
+  status: open
+- id: constraints-no-fly-zones-polygon
+  kind: ui_orphan
+  location: web/src/views/stage2/Page28Constraints.vue (noFlyZonesEnabled)
+  pattern: cfg.noFlyZonesEnabled — boolean toggle, no polygon geometry yet
+  owner: web / mission-planning maintainer
+  remove_by_session: 5c.4 (Cesium polygon editor + containment reporting)
+  blocker: 'The toggle is a boolean intent flag with NO zone geometry — the Cesium
+
+    polygon editor that authors the keep-out polygons is deferred to 5c.4.
+
+    Without polygon coordinates there is nothing to test containment
+
+    against. When 5c.4 lands, polygon containment shall record a planning
+
+    and qualification violation without commanding the flight.
+
+    '
+  rationale: 'Recording the boolean intent into the mission contract is the
+
+    legitimate consumer until 5c.4. The UI tooltip already discloses
+
+    "Polygon editor on the Cesium globe lands in 5c.4."
+
+    '
+  added_in: J-NO-POST-LAUNCH-STOP (updated 2026-08-03)
+  dal: C
+  status: open
+- id: cruise-aero-fidelity
+  kind: model_fidelity
+  location: web/public/data/rocket_models/lrasm_lite/aero_coeffs.csv (published-anchored aero, NASA TN
+    + Fleeman + Nielsen) + tools/cruise_autothrottle_probe.py (measurement)
+  pattern: Tier-B aero (representative, not CFD)
+  owner: Aero / GNC maintainer
+  remove_by_session: J-AERO.CFD.x
+  blocker: 'The remaining fidelity gap for an air-breathing cruise missile (lrasm_lite)
+
+    to sustain LEVEL cruise + hit. After J-PROP (live turbofan) + J-ATH (speed-
+
+    hold autothrottle) the SPEED control is built + verified (probe: Mach-hold
+
+    error ~30% → ~16%, throttle modulates, supersonic excursion tamed). After
+
+    J-AERO (2026-06-02) the AERO DATA is upgraded: aero_coeffs.csv was re-anchored
+
+    to PUBLISHED representative data — NASA TN NTRS 19730001275 (wind-tunnel test
+
+    of a swept-wing + aft-tail SUBSONIC cruise missile, Mach 0.50-2.86) + Fleeman
+
+    "Tactical Missile Design" (AIAA) + Nielsen "Missile Aerodynamics" (DTIC
+
+    ADA359244) — correcting a prior unphysical subsonic CD0~0.28 (L/D~1.3) to a
+
+    realistic drag polar (subsonic CD0~0.14, drag-rise moved 0.8 → ~0.95 per the
+
+    NASA TN). MEASUREMENT now PROVES the binding constraint is NOT the aero data:
+
+    with the corrected aero the missile STILL sinks ~7900 m, AND when commanded a
+
+    SUSTAINABLE low cruise altitude (1000 m) it descends straight THROUGH it to
+
+    the ground without levelling (cruise-altitude diagnostic). So the prior
+
+    "this is an AERO-DATA gap, not a control gap" diagnosis was WRONG (Rule #15):
+
+    the binding constraint is the CRUISE AUTOPILOT REALIZATION — it cannot arrest
+
+    the descent from a high (8 km) release nor hold a commanded cruise altitude —
+
+    tracked in `air-launch-glide-cruise-autopilot-realization`. The EXACT LRASM
+
+    CFD table remains classified/proprietary (confirmed across Lockheed Martin /
+
+    Janes / SAR / NASA NTRS — not public; fabricating it = Rule #2/#36 violation),
+
+    so this entry is now only the Tier-B CFD fidelity of the (already physically-
+
+    reasonable, published-anchored) aero — NO LONGER the binding limit on level
+
+    cruise. CLOSURE of level-cruise + hit = the autopilot-realization item;
+
+    CLOSURE of this entry = a CFD / Missile-DATCOM run for the exact planform.
+
+    '
+  rationale: 'Rule #38 honest grading: the autothrottle (J-ATH) and the live turbofan
+
+    (J-PROP) close the SPEED-control side measurably (probe verified). The
+
+    remaining lrasm cruise-hold + hit gap is isolated SOLELY to aero-data
+
+    fidelity (lift), with a clear closure path (CFD/DATCOM). Faking the aero to
+
+    force a `pass` would violate Rule #2/#36.
+
+    '
+  partially_closed_in: 'J-WING (2026-06-02; historical: PENDING_PLAN.md::J-WING) — the LIFT side
+
+    now has a Tier-A analytical wing model. lrasm declares its wing
+
+    (geometry.wing_set);
+
+    the lifting-surface CN reaches the aero grid (Rule #16) and the ANALYTICAL
+
+    level-cruise trim alpha at the 8 km cruise band drops from 30 deg (stall /
+
+    sink) to 4.7 deg (feasible) — see tools/wing_lift_probe.py.
+
+    HONEST CLOSED-LOOP CAVEAT (Rule #38, measured by re-running
+
+    tools/cruise_autothrottle_probe.py WITH the wing now present): lrasm''s full
+
+    air-launch closed-loop run STILL sinks ~7900 m (altitude drift ~7912 m with
+
+    the autothrottle, ~7950 m without). The wing model being analytically
+
+    sufficient (4.7 deg trim) is necessary-but-NOT-sufficient — the closed-loop
+
+    cruise autopilot does not establish + hold that trim alpha, so the wing''s
+
+    CN_alpha (CN = CN_alpha·alpha) is not converted into level-flight lift. So
+
+    the remaining lrasm level-cruise residual is split between TWO open items,
+
+    NOT just Tier-B aero: (a) the cruise-autopilot REALIZATION (fly at the
+
+    lift-generating alpha) — tracked in
+
+    `air-launch-glide-cruise-autopilot-realization`; and (b) the Tier-B aero
+
+    fidelity (synthetic body CSV + Tier-A wing estimate are not CFD-measured) —
+
+    this entry + `wing-lift-tier-a-estimate`. The wing MODEL itself is built,
+
+    reaches the run, and is bit-exact for wingless airframes; what it does NOT
+
+    do alone is make lrasm cruise level in closed loop.
+
+
+    J-AERO (2026-06-02, user: "ابحث في الويب ... جدها واغلق الفجوى") — the aero
+
+    DATA dimension (b) upgraded + cited, and the root cause DEFINITIVELY
+
+    re-attributed by measurement. Web/literature search confirmed the EXACT
+
+    LRASM (AGM-158C) aero is classified/proprietary (not public), so it cannot
+
+    be obtained or fabricated (Rule #2/#36). INSTEAD aero_coeffs.csv was re-
+
+    anchored to PUBLISHED representative data (NASA TN NTRS 19730001275 swept-
+
+    wing subsonic cruise missile + Fleeman TMD + Nielsen), fixing the unphysical
+
+    L/D~1.3 (subsonic CD0 0.28 → 0.14; drag-rise 0.8 → ~0.95). Re-running
+
+    cruise_autothrottle_probe + a cruise-altitude diagnostic PROVED the corrected
+
+    aero does NOT change the closed-loop sink (still ~7900 m; descends through a
+
+    commanded 1000 m cruise altitude to ground) ⇒ the BINDING constraint is the
+
+    cruise-autopilot realization (a), NOT aero (b). 152 lrasm tests still green.
+
+    '
+  added_in: J-ATH.6 (2026-06-02)
+  dal: B
+  status: open
+- id: csv-grid-completeness
+  kind: catalog_data_integrity
+  location: 'web/public/data/rocket_models/rocket_canard_warhead_ZO_n/stages/warhead/aero_coeffs.csv
+
+    web/public/data/rocket_models/rocket_canard_warhead_ph2_n/stages/warhead/aero_coeffs.csv
+
+    '
+  pattern: grid not rectangular OR header missing delta column
+  owner: catalog maintainer
+  status: open
+  remove_by_session: J-R-CSV-GRID-COMPLETENESS
+  blocker: '2 catalog CSVs fail the grid-integrity check (separate from the
+
+    J-R-CSV-ENV envelope work — these were failing BEFORE the envelope
+
+    gates landed and continue to fail after). Each file is either
+
+    missing rows from the (Mach × alpha) or (Mach × delta) grid, or
+
+    ships a header that the schema-tolerant fin parser cannot resolve.
+
+
+    Closure path: re-author each CSV via the synthetic generator
+
+    (`tools/migrate_fleet_to_rockets.py` for the aero side, manual fill
+
+    for the fin side) so the grid is dense + the header matches one of
+
+    the accepted aliases.
+
+    '
+  rationale: 'These rockets pass the wizard / draft persistence checks but FAIL
+
+    at run-time when the runtime tries to load their CSVs. The runtime
+
+    currently falls back to synthetic aero / inert fins when the catalog
+
+    CSV fails to load, which masks the issue (Rule #36 — fabricated
+
+    output). Cleanest closure: fix the CSVs so the runtime uses the
+
+    hand-authored data the operator expects.
+
+    '
+  added_in: J-R-CSV-ENV (2026-06-03 — discovered during the catalog sweep)
+  dal: D
+- id: design-feedback-multistage-booster-mass-mirror
+  location: web/src/composers/draftToDesignSpec.ts:217
+  pattern: const mass = draft.massProperties
+  owner: Wizard UX maintainer
+  remove_by_session: J-R7.11-FOLLOWUP (Phase F — design-feedback per-stage mass)
+  blocker: '`vehicleDraftToDesignSpec` emits ONE WASM `DesignSpec` (single mass
+
+    blob). Reading per-stage masses requires either (a) a per-stage
+
+    DesignSpec loop in the design-feedback composable + an aggregate the
+
+    C++ estimator can consume, or (b) the WASM estimator gaining a
+
+    multi-stage entry point. Both are larger than a wizard tweak and
+
+    depend on the Phase F multi-stage design-feedback work.
+
+    '
+  rationale: 'CONTAINED, not silent: the WASM design-feedback estimator + the
+
+    Page 1.9 review badges read the single rocket-level
+
+    `draft.massProperties` blob, which for a multi-stage draft is the
+
+    BOOSTER''s anchors mirrored by `Page16Mass.vue:230`
+
+    (`const rocketLevel = ...`). So the static margin / T/W / max-Q /
+
+    ballistic / control-authority CARDS estimate against the booster''s
+
+    mass + the SUSTAINER''s fins + propulsion
+
+    (`vehicleDraftToDesignSpec` reads `lastStage` for geometry,
+
+    `draft.massProperties` for mass) — a mixed design point. Every
+
+    affected card carries an `<EstimateBadge>` (Rule #34) and the
+
+    footnotes name the 6-DoF run + the derived `stability` block
+
+    (Rule #18) as authoritative. The authoritative RUN pipeline already
+
+    consumes per-stage mass (`stages_override`, closed in J-R7.11.4
+
+    Phase E), so the SIGNED artifact + the simulation are correct —
+
+    only the design-time PREVIEW on Page 1.9 uses the booster-mirror
+
+    mass for a multi-stage draft.       Single-stage drafts are unaffected
+
+    (the rocket-level blob IS the whole vehicle). Documented at the
+
+    source in `Page16Mass.vue:226-229` ("Phase F migrates them to read
+
+    `draft.stages[].massProperties` directly").
+
+    '
+  added_in: J-R7.31.PAGE19-AUDIT (2026-05-30 — Page 1.9 Rule
+  dal: D
+  status: open
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: disclosure-proximity-wider-sweep-pending
+  kind: ui_orphan
+  file: web/src/views/{stage4,stage8,hardware_twin}/
+  pattern: "Rule #88 (Disclosure Proximity Discipline) was founded on the Cinema\nHUD (Page 4.4) where\
+    \ F-EXPERT-D2 surfaced: the 3 banners above the\ncanvas (Rule #85 VisualPhysics + Rule #73 Staleness\
+    \ + Rule #75\nProvenance) lived geographically separated from the bottom-right\nKPI grid where the\
+    \ operator actually reads Apogee / Speed / G-load.\nThe Cinema HUD now mounts <SimHudSourceBadge>\
+    \ INSIDE its KPI grid\ncard (same visual region as the 8 KPIs).\n\nSix other surfaces in DAL ≥ B display\
+    \ KPIs and need the SAME\ninline source-tag pattern to close Rule #88's wider scope:\n\n  1. web/src/views/stage4/Page45Review.vue\
+    \       # KPI cards\n  2. web/src/views/stage4/Page42Charts.vue        # Plotly readouts\n  3. web/src/views/stage4/Page43Map.vue\
+    \           # Cesium pin labels\n  4. web/src/views/stage4/Page46Compare.vue       # comparison cells\n\
+    \  5. web/src/views/stage8/                        # sign-off displays\n  6. web/src/views/hardware_twin/\
+    \                 # live HW KPIs\n\nUntil these are wired, an operator can still bypass the disclosure\n\
+    on those surfaces by reading the KPI without scrolling up to the\nbanner stack. The 6 surfaces are\
+    \ LESS catastrophic than Cinema\nLive (which is the only one where the physics itself is wrong —\n\
+    the others use the REST /api/runs path which Rule #80 already\nidentity-binds to the operator's vehicle),\
+    \ but they still trigger\nF-EXPERT-D2 if the operator misses a Rule #73 staleness banner.\n"
+  status: open
+  remove_by_session: J-EXPERT-D2.RULE88.WIDER
+  founding_session: J-EXPERT-D2.RULE88 (2026-06-05)
+  references:
+  - 'AGENTS.md §1 Rule #88 — Disclosure Proximity Discipline'
+  - web/src/components/playground/SimHudSourceBadge.vue (founding component)
+  - web/src/components/playground/SimHud.vue (mounts badge inside KPI grid card)
+  - web/src/views/stage4/Page44Cinema.vue (founding integration + hudSource computed)
+  - web/src/components/playground/__tests__/SimHudSourceBadge.spec.ts (30 tests)
+  - web/src/views/stage4/__tests__/page44_cinema_rule88_source.spec.ts (5 wiring tests)
+  - docs/system/RULE_SCOPE_COVERAGE.yaml::rule_number=88 (1/7 coverage)
+  - PENDING_PLAN.md — J-EXPERT-D2.RULE88 closure row
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  - rationale
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: fault-injection-rcs-finloss-ui-template-pending
+  status: open
+  kind: deferred_feature
+  files:
+  - web/src/components/gnc/GncFaultInjectionPanel.vue (no template sub-sections for rcsStuckOpen / rcsFailedOff
+    / finLoss yet — script-side handlers + setters + activeCount are wired)
+  remove_by_session: J-FAULT.UI-WIDER-SWEEP
+  rationale: 'J-FAULT.2.3 (Phase 2 B.5) + J-FAULT.2.4 (Phase 2 B.6+B.7) shipped
+
+    the full wire end-to-end EXCEPT for the Vue <template> sub-sections
+
+    that let the operator author the 3 new faults from the wizard
+
+    panel UI. The script-side toggle handlers (toggleRcsStuckOpen /
+
+    toggleRcsFailedOff / toggleFinLoss) + the field setters
+
+    (setRcsStuckOpenThrusterIdx / setRcsFailedOffStartS /
+
+    setFinLossTLossS / etc.) + the activeCount aggregator + the
+
+    reset path are all wired in <script setup>, so the operator can
+
+    author by direct draft mutation (e.g. from a notebook over the
+
+    REST API). The Vue <template> additions are deferred to keep the
+
+    Phase 2 founding session scope tight — the wider sweep will add
+
+    the 3 collapse panels (mirroring the tvc-stuck pattern) + the
+
+    PERMANENT-physics amber banner for finLoss (Rule #56 label
+
+    semantic conditional).
+
+
+    Also deferred to the same wider sweep: Vue mount tests for the 3
+
+    new sub-sections (currently the spec.ts file has 42 passing
+
+    tests covering the 8 sensor faults + B.1-B.4 actuator faults
+
+    but no rcs* / finLoss tests yet).
+
+    '
+  added_in: J-FAULT.2.3 (closure of B.5 fin_loss + B.6+B.7 RCS faults — Phase 2 reaches 7/7 wired)
+  references:
+  - web/src/components/gnc/GncFaultInjectionPanel.vue::toggleRcsStuckOpen / toggleRcsFailedOff / toggleFinLoss
+  - web/src/components/gnc/GncFaultInjectionPanel.vue (template ends at tvc-stuck sub-section line 1474;
+    the 3 new sub-sections will follow the same div/label/input pattern)
+  - docs/system/FAULT_INJECTION_INVENTORY.yaml::B.5 / B.6 / B.7 (notes block in each entry references
+    this MOCK_DEBT)
+  dal: D
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: frg-mode-only-open-loop-rest-ws
+  kind: ui_orphan
+  governing_gap: G7a/G7b
+  closing_gate: J-FRG-MODE-DISPATCH-EFFECTIVE-COMPILER
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: GNC / runtime dispatch maintainer
+  status: open
+  remove_by_session: J-FRG-MODE-DISPATCH-EFFECTIVE-COMPILER
+  blocker: REST and WebSocket mode contracts do not yet prove identical closed-loop dispatch and behavior.
+  rationale: Accepting a mode string is not evidence that the requested runtime law executes.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: B
+- id: frg-ui-per-phase-lock-and-live-stack
+  kind: ui_orphan
+  governing_gap: G8a/G8b/G8c
+  closing_gate: J-FRG-UI-LIVE-STACK-ACCEPTANCE
+  location: PLANS/FUSED_RESERVE_GNC/00_FUSED_RESERVE_GNC_PLAN.md
+  owner: Web / GNC integration maintainer
+  status: open
+  remove_by_session: J-FRG-UI-LIVE-STACK-ACCEPTANCE
+  blocker: Per-phase authoring, lock semantics, and live-stack execution evidence are not yet a verified
+    UI-to-runtime journey.
+  rationale: A rendered schedule card does not prove signed runtime influence.
+  added_in: J-FRG-TRUTH-SPEC-GATE-R2 (2026-07-22)
+  dal: D
+- id: g12-operator-choice-snapshot-wider-sweep
+  kind: deferred_feature
+  location: py_glue/m13_py/server/schemas.py::RunSnapshot
+  pattern: "G12 (Rule #80 expansion) closed the LAUNCHER instance of a\nbroader class: every operator-tagged\
+    \ choice in `SimulationScenarioDraft`\nthat rides the run wire needs identity echo in `RunSnapshot`,\notherwise\
+    \ the operator can swap it post-Run + sign a Mission\nReport citing the value they remember picking\
+    \ while the report\nKPIs reflect the new value. The G12 fix snapshots\n`launch_mode_at_run` only —\
+    \ the same gap exists for:\n  - `target` (kind + lat/lon/alt + maneuver) — swap target,\n    guidance\
+    \ solution changes, miss distance changes, banner\n    stays silent\n  - `launch_site` (lat/lon/alt)\
+    \ — swap site, gravity field +\n    WMM + Coriolis change, banner silent\n  - `guidance_per_phase`\
+    \ / `navigation_backend` / `control_\n    backend` / `allocation_backend` — swap a GNC backend on\n\
+    \    Stage 3, trajectory differs, banner silent\n  - `mission_type` (Rule #48 mission regime) — swap\
+    \ regime,\n    homing chain differs, banner silent\n  - propulsion overrides, thermal overrides, aero\
+    \ overrides\n"
+  owner: Run wire / wizard maintainer
+  status: open
+  remove_by_session: J-RULE94.OPERATOR-CHOICE-SNAPSHOT
+  blocker: 'Needs the Rule #94 founding session: a generalized
+
+    `operator_choices` snapshot driven AUTOMATICALLY from the
+
+    `audience("operator")` Pydantic tags (Rule #47) so adding a
+
+    new operator-tagged field automatically pins its identity. The
+
+    G12 point-fix on `launch_mode_at_run` proves the pattern works;
+
+    generalising avoids a per-field session every time the user
+
+    surfaces a new instance (Rule #61 universal-scope discipline +
+
+    Rule #15 root-cause).
+
+    '
+  rationale: "G12 was raised after J-FIX-WIZARD-BACKEND-IDENTITY closed the\nvehicle side (Rule #80) —\
+    \ the operator immediately surfaced the\nmirror gap on the launcher. The point-fix\n(J-G12.LAUNCHER-PROVENANCE)\
+    \ closes the launcher instance\nend-to-end (schema + server echo + TS interface + store\ncomputeds\
+    \ + banner chip + mismatch warning + 12 wire tests + 6\nmount tests). The wider sweep is deferred\
+    \ because Rule #94\nrequires:\n  1. Audit of every `audience(\"operator\")` field in `SimulationScenarioDraft`\n\
+    \     that crosses into `RunRequest` (estimate: 12-20 fields).\n  2. Decision on snapshot granularity\
+    \ (whole `SimulationScenarioDraft`\n     subset vs per-field echo vs hash-of-relevant-subset).\n  3. Banner UX\
+    \ for N chips (the current banner handles 2\n     chips comfortably — 20 chips needs a collapsible\n\
+    \     drawer pattern).\n  4. CI gate (`tools/check_operator_choice_snapshot.py`)\n     that verifies\
+    \ every `audience(\"operator\")` field\n     crossing into RunRequest has an echo in RunSnapshot.\n\
+    \  5. ≥ 6 Rule #59 gate tests + wire tests + mount tests.\nEffort estimate: ~10 hours. The launcher\
+    \ point-fix shipped\nbecause the SG-12 scenario is catastrophic + the operator\nsurfaced it specifically.\
+    \ The wider sweep ships when the next\noperator surfaces a target / site / GNC instance OR when\n\
+    operator-tagged field count crosses a threshold making the\nad-hoc per-field approach untenable.\n"
+  added_in: J-G12.LAUNCHER-PROVENANCE (2026-06-05)
+  dal: B
+- id: gain-schedule-agm88-lqr-dare-nonconvergence
+  kind: physics_honest_gap
+  location: web/public/data/rocket_models/agm88_lite/
+  pattern: agm88_lite full-CSV LQR build failed 0/20 anchors with exit 3 — Riccati (DARE) solver did not
+    converge on this canard-augmented airframe at any (Mach × altitude) anchor on the brief-recommended
+    `--mach-grid 0.5,1.0,1.5,2.0,3.0 --alt-grid 0,5000,10000,20000` grid
+  owner: GNC campaign maintainer
+  status: open
+  remove_by_session: J-GS.5.3 (folded into the larger 7-fail LQR-DARE fleet pass — see `gnc-campaign-lqr-dare-canard-nonconvergence`)
+  blocker: 'agm88_lite is HARM (high-speed anti-radiation missile, A1) — its
+
+    lite catalogue carries the full 7-CSV aero buildup (aero,
+
+    ca_3d × 2, damping, fin_deflection, roll, thrust). LQR DARE
+
+    failure on every anchor is the same canard-class
+
+    non-convergence signature already tracked by
+
+    `MOCK_DEBT::gnc-campaign-lqr-dare-canard-nonconvergence` for
+
+    other rockets in the fleet. The brief noted exactly this case:
+
+    "A1 tactical: try LQR first, fall back to three-loop"; J-GS.5.2
+
+    did not attempt the three-loop fallback for agm88 (would have
+
+    spent another ~20s rebuild on a rocket that''s already covered
+
+    by the `agm88` field in the FOLLOWUP set + would have stolen
+
+    one of the 5 slots from a more diverse pick).
+
+    '
+  rationale: 'Honest skip rather than burn a rocket slot on a known
+
+    LQR-fail-archetype-where-three-loop-not-yet-tried. Plan: when
+
+    J-GS.5.3 sweeps the 7 LQR-fail-survivors, agm88 gets re-tried
+
+    with three-loop (just like patriot_lite which was the catalog
+
+    analogue here — agm88''s status_map.recommended is `h-infinity`
+
+    so LQR was always expected to be a long shot).
+
+    '
+  added_in: J-GS.5.2 (2026-06-02 — partial batch of 5)
+  dal: D
+- id: gain-schedule-exocet_mm40-missing-aero-csvs
+  kind: physics_honest_gap
+  location: web/public/data/rocket_models/exocet_mm40_lite/
+  pattern: 'exocet_mm40_lite folder + stages/booster/ contain ONLY aero_coeffs.csv + thrust_curve.csv
+    (no fin_deflection_coeffs.csv, no damping_coeffs.csv, no ca_3d_coeffs_motor_{on,off}.csv, no roll_aero_coeffs.csv)
+    — all 3 controllers (LQR + three-loop + H∞) failed 0/20 anchors with `KeyError: ''fin_deflection_csv''`'
+  owner: Rocket catalog maintainer
+  status: open
+  remove_by_session: J-GS.5.3-CSV-FOLLOWUP (regenerate the 5 missing aero CSVs from public Aerospatiale
+    / MBDA references; same pattern as `gain-schedule-fleet-missing-csvs` for aim120 + patriot_pac3)
+  blocker: 'Per-anchor diagnostic (J-GS.5.3 inline diagnostic via
+
+    `build_schedule` directly): every anchor fails with
+
+    `KeyError: ''fin_deflection_csv''` because the three-loop / LQR /
+
+    H∞ designer all require the control-authority derivative (Cn_δ)
+
+    from `fin_deflection_coeffs.csv`. The catalog stage only carries
+
+    `aero_coeffs.csv` (static buildup) + `thrust_curve.csv`.
+
+    Compare with siblings that DO succeed (sm2_lite, asmp_lite,
+
+    rocket_canard_warhead_ph2_n — all carry the full 7-CSV buildup).
+
+    This is identical to the `gain-schedule-fleet-missing-csvs`
+
+    catalog-hygiene gap (aim120_amraam_lite + patriot_pac3_lite)
+
+    already documented from J-GS.5.2.
+
+    '
+  rationale: 'This is NOT a GNC stack failure — it is a catalog data gap. The
+
+    exocet_mm40_lite folder was authored when only the public-budget
+
+    aero was reproducible; the dynamic + control CSVs were deferred
+
+    to a future expansion. J-GS.5.3 documents the gap honestly rather
+
+    than silently fabricating a schedule (Rule #36 — output provenance
+
+    + Rule #38 — honest skip rather than fake success). Recovery path:
+
+    regenerate the 5 missing CSVs from public Aerospatiale MM40 Block
+
+    3 references (a follow-up to the J-GS.5.2-CSV-FOLLOWUP work that
+
+    will handle aim120 + patriot_pac3 — same pattern).
+
+    '
+  added_in: J-GS.5.3 (2026-06-02 — 7-fail batch)
+  dal: D
+- id: gain-schedule-fleet-aero-magnitude-only-airframes
+  kind: physics_honest_gap
+  location: web/public/data/rocket_models/rocket_canard_single_ba_s/
+  pattern: >-
+    One airframe remains non-migrable through
+    tools/adapt_fin_deflection_csv_3d_to_2d.py. Its 4-column
+    (Mach,alpha_deg,CNd,CMd) table has the wrong axis for a fin-deflection
+    schedule. Renaming alpha to delta would infer author intent and violate
+    Rule #36.
+  owner: GNC campaign maintainer
+  status: open
+  remove_by_session: >-
+    J-GS.5.4-AERO-DATA-QUALITY-AUDIT: recover the source convention for
+    rocket_canard_single_ba_s, regenerate signed aero CSVs, or explicitly
+    classify the airframe as design-only.
+  blocker: >-
+    The remaining airframe predates the canonical sign convention. Closure
+    requires source recovery or CSV regeneration, not an adapter guess.
+  migration_incomplete_fields:
+  - rationale
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: gain-schedule-fleet-missing-csvs
+  kind: physics_honest_gap
+  location: 'web/public/data/rocket_models/{aim120_amraam_lite,patriot_pac3_lite}/
+
+    '
+  pattern: rocket folders only contain aero_coeffs.csv + thrust_curve.csv (no fin_deflection_coeffs.csv,
+    no damping_coeffs.csv) — three-loop + LQR designers both require those CSVs to compute control-authority
+    + damping derivatives
+  owner: Rocket catalog maintainer
+  status: open
+  remove_by_session: J-GS.5.2-CSV-FOLLOWUP (regenerate the missing CSVs from public aero references for
+    these 2 rockets)
+  blocker: 'Both rockets failed `tools/build_gain_schedule.py` with exit 3
+
+    (0/20 anchors succeeded) when invoked under J-GS.5.2 with the
+
+    brief-recommended A2-SAM grid (`--mach-grid 0.5,1.5,2.5,3.5,4.5
+
+    --alt-grid 0,10000,20000,30000 --controller three-loop`). Root
+
+    cause confirmed by `ls web/public/data/rocket_models/{aim120_amraam_lite,patriot_pac3_lite}/*.csv`:
+
+    both folders contain ONLY `aero_coeffs.csv` + `thrust_curve.csv`.
+
+    Compare with neighbouring entries that DO succeed
+
+    (`patriot_lite`, `sm6_lite`, `hellfire_lite`, `agm88_lite`,
+
+    `x43_lite` — all carry 7 CSVs: aero, ca_3d motor-on / motor-off,
+
+    damping, fin_deflection, roll, thrust).
+
+    The three-loop designer (`design_three_loop_schedule` in
+
+    `controls_design.py`) needs both `Cn_delta` (from
+
+    `fin_deflection_coeffs.csv` — control authority) and `Cm_q` (from
+
+    `damping_coeffs.csv` — pitch damping derivative) to solve the
+
+    inner-loop time constant + outer-loop bandwidth. With only the
+
+    static aero coefficients available it correctly returns
+
+    `design_error` per anchor rather than fabricating numbers
+
+    (Rule #36 + Rule #38).
+
+    '
+  rationale: 'This is NOT a gate / scheduler / CLI bug — it is a catalog data
+
+    gap. The 2 lite rockets were authored against the public Janes /
+
+    Wikipedia / open-source budget where ONLY the static aero
+
+    buildup was reproducible, and the dynamic + control CSVs were
+
+    deferred to a future expansion. J-GS.5.2 documents the gap +
+
+    skips the 2 rockets; the brief''s contract ("If any rocket fails
+
+    entirely, skip + log + try the next") is honoured by replacing
+
+    them with `patriot_lite` + `sm6_lite` (functionally similar SAMs
+
+    with the missing CSVs already authored).
+
+    '
+  added_in: J-GS.5.2 (2026-06-02 — partial batch of 5)
+  dal: D
+- id: gain-schedule-page-router-wireup-deferred
+  kind: deferred_feature
+  location: web/src/types/gnc.ts + web/src/router/index.ts
+  pattern: no gain-schedule slug in GNC_PAGES; no Page34bGainSchedule case in gncPageComponentFor
+  owner: Frontend / Wizard maintainer
+  status: open
+  remove_by_session: J-GS.3.5
+  blocker: 'Deliberate scope split in the parallel-agent wave — J-GS.3.4 shipped
+
+    the Vue page component (1036 LoC + 21 mount tests), J-GS.3.5 ships
+
+    the wizard wiring. The page is fully functional in isolation; only
+
+    the `GNC_PAGES` registration + router slug map + footer/nav tab
+
+    remain. Verified by grep: zero "gain-schedule" / "Page34bGainSchedule"
+
+    references in `web/src/types/gnc.ts` and `web/src/router/index.ts`.
+
+    '
+  rationale: 'Operators do NOT see a "Gain Schedule" tab in the Stage 3 wizard.
+
+    The Page34bGainSchedule.vue component is reachable only via direct
+
+    URL injection. The underlying store + endpoints work end-to-end if
+
+    a developer hand-routes to it, but the production operator path is
+
+    blocked. ~5h to wire: add a `GncPageMeta` row (slug `gain-schedule`,
+
+    number `3.4b`, title `Gain Schedule`, alwaysAccessible: false)
+
+    between `control` and `allocation`; add the `case ''gain-schedule'':
+
+    return ''Page34bGainSchedule''` arm in `gncPageComponentFor()`;
+
+    verify `useGncReachability()` does not gate the tab behind a
+
+    missing dependency.
+
+    '
+  added_in: J-GS.6.3 (2026-06-02 — closure aggregation)
+  dal: D
+- id: gain-schedule-rocket-canard-single-Sa_r-lipschitz-archetype-outlier
+  kind: lipschitz_archetype_outlier
+  location: web/public/data/rocket_models/rocket_canard_single_Sa_r/gain_table.json
+  pattern: '`single_stage_tactical` (→ A1_tactical) canard with measured
+
+    |Δk|/ΔMach up to 7286 (~146× A1 general bound of 50/Mach) and
+
+    |Δk|/Δalt up to 0.63 (~63× A1''s 0.01/m). Per-rocket Lipschitz
+
+    override sized to measured + ≥30% margin (mach 9500, alt 0.85).
+
+    Same family as `rocket_canard_single_ba_siker_n` (6000/0.60) —
+
+    canard fin authority produces wider envelope swings than
+
+    canonical ATGM/AAM A1 airframes. Schedule is fully populated
+
+    (20/20 anchors PASS three-loop design — no partial gaps).
+
+    '
+  owner: GNC campaign maintainer
+  status: open
+  remove_by_session: 'J-GS.5.4-CANARD-TACTICAL-ARCHETYPE-REVIEW — re-classify this +
+
+    ba_siker_n + spice_lite as a new A1c_tactical_canard
+
+    sub-archetype once a 3rd similar rocket lands in the catalog;
+
+    OR keep individual per-rocket overrides if the canard-tactical
+
+    family stays small (current LIPSCHITZ_BOUNDS already documents
+
+    the pattern for repeat occurrences).
+
+    '
+  blocker: 'None for operational use — the schedule is valid within the
+
+    declared envelope. The override is honest documentation of
+
+    higher-than-A1 gain rates, not a defect. The MOCK_DEBT entry
+
+    exists to flag the archetype-classification review for catalog
+
+    taxonomy maintainers, not to block ship.
+
+    '
+  migration_incomplete_fields:
+  - rationale
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: gain-schedule-tier-c-cm-alpha-zero-neutrally-stable-airframes
+  kind: physics_honest_gap
+  location: web/public/data/rocket_models/rocket_canard_single_ba_s/
+  pattern: >-
+    One rocket parses successfully but fails three-loop, LQR, and H∞
+    synthesis because Cm_α is approximately zero. The airframe is neutrally
+    stable, so pole-placement cannot derive a nonzero airframe frequency.
+  owner: GNC team (Rule
+  status: open
+  remove_by_session: J-GS.5.2-CONTINUED-FOLLOWUP-indi-fallback (the design_three_loop error message names
+    INDI/H∞ as the recommended fallback; INDI requires a different controller family — see `core_cpp/src/gnc/indi_autopilot.cpp`
+    — which does NOT use pole-placement and can stabilize neutrally-stable airframes via incremental nonlinear
+    dynamic inversion)
+  blocker: >-
+    This is an airframe-physics gap, not a parser or catalog-wiring gap.
+    rocket_canard_single_ba_s needs INDI routing, relaxed H∞ research, or an
+    explicit design-fidelity classification.
+  rationale: 'Rule #18 (physics-architecture coupling) already classifies
+
+    the controllers — three-loop is incompatible with neutrally-
+
+    stable airframes. The Tier C sweep surfaces this at SCHEDULE
+
+    BUILD time (not just at run time), proving the routing is
+
+    consistent. INDI is the structural fix; this entry tracks
+
+    the remaining rocket awaiting that controller-family port.
+
+    '
+  references:
+  - 'AGENTS.md Rule #18 (physics-architecture coupling — Cm_α threshold for three-loop applicability)'
+  - core_cpp/src/gnc/indi_autopilot.cpp (the recommended fallback controller family)
+  - py_glue/m13_py/server/controls_design.py::_design_three_loop_from_airframe (the source of the 'airframe
+    frequency ~0' error message)
+  - MOCK_DEBT.yaml::gain-schedule-rocket-canard-single-Sa-n-design-nonconvergence (sister entry for a
+    4th canard rocket — same DARE non-convergence pattern, different controller family)
+  added_in: J-GS.5.2-CONTINUED (2026-06-02 night — Tier C sweep)
+  dal: B
+- id: gain-schedule-tier-c-lqr-dare-fail-with-three-loop-succeed
+  kind: physics_honest_gap
+  location: 'web/public/data/rocket_models/{aim120_amraam_lite,
+
+    patriot_pac3_lite}/
+
+    '
+  pattern: '2 rockets succeed at three-loop synthesis (gain_table.json
+
+    written, 12/12 anchors) but fail LQR (`LqrError.SolverDidNot
+
+    Converge` on every anchor) and H∞ (`RuntimeError: design_lqg_l...`
+
+    on every anchor). The three-loop schedule alone is sufficient
+
+    for the wizard + run-pipeline to consume; LQR + H∞ are
+
+    OPTIONAL alternatives. Tracked here so a future LQR-fidelity
+
+    session can investigate why DARE doesn''t converge for these
+
+    two specific airframes when three-loop succeeded.
+
+    '
+  owner: GNC team (LQR DARE solver tuning)
+  status: open
+  remove_by_session: J-GS.5.2-CONTINUED-FOLLOWUP-lqr-dare-tuning (try larger initial covariance, longer
+    max-iter, or scaled-state DARE formulation — see `core_cpp/src/math/dare.cpp` + Bryson & Ho 1975 §5.3
+    for the iteration scheme)
+  blocker: "LQR DARE non-convergence is a known intermittent issue in\nthe J-GS catalog — `MOCK_DEBT::gnc-campaign-lqr-dare-canard-\n\
+    nonconvergence` already tracks the canard-class pattern.\naim120_amraam_lite and patriot_pac3_lite\
+    \ are NOT canard\nairframes (aim120 has mid-body strakes acting as tail fins;\npatriot_pac3 has tail\
+    \ fins). Their DARE non-convergence is\na different root cause — likely the q-swing across the\nMach\
+    \ 0.5..2 × alt 0..5km grid produces too-divergent (A, B)\nmatrices for the default DARE initial covariance\
+    \ to converge.\n\nFix paths (deferred):\n(a) **Larger initial covariance / longer max-iter** — easy\n\
+    \    first try. ~30 min.\n(b) **Scaled-state DARE** — normalize state by q before\n    solving, then\
+    \ de-normalize the gains. Larger refactor\n    (~2-4h) but matches the q-normalised three-loop approach\n\
+    \    (J-GS.QNORM rollout).\n(c) **Accept three-loop-only catalog coverage** — the wizard\n    + run\
+    \ pipeline default to three-loop; LQR is an opt-in\n    alternative. Both rockets DO have a working\
+    \ gain table\n    today, just via three-loop only. Could leave as-is.\n\nThis entry tracks the OPPORTUNITY\
+    \ — not a blocker for any\nrun today.\n"
+  rationale: 'Rule #38 honest disclosure of partial coverage. The
+
+    catalog gains 2 rockets (aim120 + patriot_pac3) via three-
+
+    loop; the LQR + H∞ gap is a fidelity-completeness opportunity,
+
+    not a regression. Documented separately from
+
+    `gain-schedule-tier-c-cm-alpha-zero-neutrally-stable-airframes`
+
+    because the root cause is different (DARE numerical, not
+
+    airframe physics — three-loop succeeded so the airframe IS
+
+    designable, just not via LQR/H∞ at default settings).
+
+    '
+  references:
+  - core_cpp/src/math/dare.cpp (the iteration scheme; LqrError.SolverDidNotConverge raised here)
+  - py_glue/m13_py/server/controls_design.py::design_lqr_schedule (the call site)
+  - MOCK_DEBT.yaml::gnc-campaign-lqr-dare-canard-nonconvergence (sister canard pattern — different root
+    cause family)
+  - web/public/data/rocket_models/aim120_amraam_lite/gain_table.json (three-loop succeeded — 12/12 anchors)
+  - web/public/data/rocket_models/patriot_pac3_lite/gain_table.json (three-loop succeeded — 12/12 anchors)
+  added_in: J-GS.5.2-CONTINUED (2026-06-02 night — Tier C sweep)
+  dal: B
+- id: gain-schedule-tier-c-missing-fin-deflection-csv-yaml-block
+  kind: ui_orphan
+  location: 'web/public/data/rocket_models/{exocet_mm40_lite,
+
+    rocket_tail_single_s}/rocket_properties.yaml
+
+    '
+  pattern: '2 rockets fail `tools/build_gain_schedule.py` with
+
+    `KeyError: ''fin_deflection_csv''` on every anchor (12/12) because
+
+    their `rocket_properties.yaml::aero` block does NOT carry a
+
+    `fin_deflection_csv:` field, so `_resolve_fin_interpolators`
+
+    returns (None, None, None, None) and the controller design
+
+    cannot extract Cn_δ / Cm_δ. Verified empirically 2026-06-02 night
+
+    by the J-GS.5.2-CONTINUED sweep.
+
+    '
+  owner: GNC campaign maintainer (catalog data, not parser/code)
+  status: open
+  remove_by_session: J-GS.5.2-CONTINUED-FOLLOWUP-fin-csv-yaml-wiring (add the missing `fin_deflection_csv:`
+    field to each rocket's `aero` block; if the rocket's directory has no fin CSV at all, generate a synthetic
+    one matching the family's canonical Cn_δ/Cm_δ template per `tools/migrate_fleet_to_rockets.py` — once
+    that tool is built)
+  blocker: "3 catalog entries are PARTIAL — they have valid aero +\ndamping CSVs and runnable in the simulator,\
+    \ but their YAML\nblock is missing the `fin_deflection_csv:` field that points\nto the fin control-effectiveness\
+    \ table. Without it, no\ncontroller (three-loop / LQR / H∞) can be designed.\n\nFix paths (Rule #15\
+    \ — pick exactly ONE per rocket):\n(a) **Add field + author CSV** — if real fin data exists for\n\
+    \    the rocket (per its source datasheet), author a canonical\n    4-col `Mach,delta_deg,Cnd,Cmd`\
+    \ CSV and wire it in. Highest\n    fidelity, requires datasheet research.\n(b) **Add field + synthetic\
+    \ CSV** — copy the family's reference\n    fin template (e.g. exocet_mm40 family ≈ harpoon_lite,\n\
+    \    which already has fin data) with appropriate scaling.\n    Rule #38 honest provenance comment\
+    \ in the CSV header.\n(c) **Document as STRUCTURAL-FIN-ONLY** — if the rocket genuinely\n    has no\
+    \ movable fins (e.g. body-lift waverider), flag it in\n    the YAML so the gain-schedule tool short-circuits\
+    \ with a\n    clean \"no fin authority\" message instead of `KeyError`.\n\nPer the J-GS.5.2-CONTINUED\
+    \ brief: \"If exit 3 again, SKIP +\nlog\" — these 3 rockets are SKIPPED + logged here rather than\n\
+    silently swapping in a wrong-shape default.\n"
+  rationale: 'Rule #38 honest disclosure. The Tier C sweep (12 rockets × 3
+
+    controllers = 36 builds) classified failures by root cause;
+
+    these 3 rockets share the most actionable gap (data catalog
+
+    wiring, not physics or code). Splitting them off into a
+
+    dedicated MOCK_DEBT entry makes the closure scope crisp + the
+
+    remove_by_session pointer (J-GS.5.2-CONTINUED-FOLLOWUP-fin-
+
+    csv-yaml-wiring) creates a single-shot follow-up that can land
+
+    all 3 in one session.
+
+    '
+  references:
+  - py_glue/m13_py/server/presets.py::_resolve_fin_interpolators (returns 4×None when fin_deflection_csv
+    block is missing)
+  - tools/build_gain_schedule.py (exit 3 on every-anchor failure)
+  - py_glue/m13_py/server/controls_design.py::design_three_loop_schedule / design_lqr_schedule / design_hinf_schedule
+    (KeyError site)
+  added_in: J-GS.5.2-CONTINUED (2026-06-02 night — Tier C sweep)
+  dal: B
+- id: gain-schedule-wasm-binding-deferred
+  kind: deferred_feature
+  location: core_cpp/src/wasm/wasm_bindings.cpp
+  pattern: EMSCRIPTEN_BINDINGS(jihad_gain_schedule) block authored but not compiled
+  owner: WASM / Frontend maintainer
+  status: open
+  remove_by_session: J-GS.1.8.EMCC
+  blocker: 'Emscripten compiler not available in the current environment + CI
+
+    does not yet provision Emscripten. The Embind C++ block exists today;
+
+    what remains is a real browser consumer plus the actual
+
+    `emcmake cmake -B build-wasm
+
+    -DJIHAD_BUILD_WASM=ON …` + `cmake --build build-wasm` step + the
+
+    parity test that pins WASM output ≡ native C++ ≡ Python
+
+    ULP ≤ 4 (Rule R2 4-axis parity).
+
+    '
+  rationale: "J-GS.1.8 SCAFFOLD landed 2026-06-02:\n  1. `EMSCRIPTEN_BINDINGS(jihad_gain_schedule)` block\
+    \ appended to\n     `core_cpp/src/wasm/wasm_bindings.cpp` — exposes\n     LqrScheduler2D + ThreeLoopScheduler\
+    \ + HinfScheduler envelope\n     accessors + 2 free functions (`interpolate_lqr_gain_flat`,\n    \
+    \ `interpolate_three_loop_gain_flat`) that take flat arrays\n     and return the bilinearly-interpolated\
+    \ gain. H∞ free\n     function deferred to a follow-up — n_K varies per design\n     so the flat-array\
+    \ contract needs more thought.\nUntil Emscripten lands in CI, the WASM `.wasm` artifact is not\nproduced\
+    \ and no frontend preview consumes this binding. The server fetch path\n(`GET /api/rockets/{id}/gain-table`)\
+    \ remains the authoritative\nsource for the full K matrices (Rule #36 — UI shows the\nbackend's gain\
+    \ table; any future WASM preview remains a convenience\nlayer on top of it).\n"
+  added_in: J-GS.6.3 (2026-06-02 — closure aggregation); scaffold landed J-GS.1.8 (2026-06-02)
+  dal: D
+- id: gain-schedule-wasm-design-parity-deferred
+  kind: deferred_feature
+  location: py_glue/tests/test_gain_schedule_r2_parity.py
+  pattern: Python ↔ C++ design parity is closed; WASM design parity remains unproved
+  owner: Frontend / WASM maintainer
+  status: open
+  remove_by_session: J-GS.6.2-WASM
+  blocker: >-
+    Produce the Emscripten artifact in CI and add a deterministic test that
+    compares the WASM scheduler output with the Python and native C++ design
+    references within the declared ULP budget.
+  rationale: >-
+    This entry covers only the design/SIL presentation axis. It is not evidence
+    that a schedule is accepted by FlightGncPackage or consumed by firmware.
+    Board delivery for scheduled controllers is tracked independently by
+    MOCK_DEBT::flight-gnc-scheduled-controller-package-hil and remains
+    fail-closed until typed package, board consumer, and ARM/HIL evidence exist.
+  added_in: J-MISSION-AUTHORITY-SEPARATION (2026-08-05)
+  dal: D
+- id: gcs-live-demo-telemetry
+  location: web/src/views/GcsLiveView.vue:324
+  pattern: function startDemoTelemetry()
+  owner: GCS UX maintainer
+  remove_by_session: J-R7.9.x
+  blocker: 'Stage-4 engine bridge (`runEngine`) requires a pre-locked mission
+
+    + mission-file before it can stream into a live flight. Until the
+
+    bridge daemon (P3.5 R4.9.x closure) can attach to a *running*
+
+    flight without a Stage-4 hand-off, the demo injector remains the
+
+    only way to exercise the cockpit charts during dev / QA.
+
+    '
+  rationale: "Pre-J-R7.8.6 this auto-started from `onLaunch()` with no badge,\nno operator confirmation,\
+    \ and no `mock` flag in the wire payload\n— so the cockpit animated through a closed-form altitude\
+    \ / speed\n/ G profile keyed off Cape Canaveral coordinates and looked\nexactly like a real flight\
+    \ (BUG-06 in the 2026-05-20 sweep).\n\nPost-fix the injector is opt-in only:\n  * Confirm modal must\
+    \ be accepted before any frame is sent.\n  * Every frame carries `mock: true` on the wire (server-side\n\
+    \    `TelemetryFrame.mock` is the persistent provenance flag).\n  * A permanent danger-coloured banner\
+    \ sits below the GCS top\n    bar while frames are streaming, surfacing this debt id.\n  * Toast errors\
+    \ are raised when the backend rejects a frame\n    (no silent stop).\nThe post-flight archive + cert-pack\
+    \ pipelines exclude\n`mock=true` frames from real-flight evidence (Rule #7 + Rule #11\nconverse).\n"
+  added_in: J-R7.8.6 (2026-05-20)
+  dal: C
+  status: open
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: gnc-controller-design-schedule-generators-pending
+  kind: deferred_feature
+  location: 'web/src/components/gnc/GncGainSchedulePanel.vue +
+
+    core_cpp/src/gnc/control/indi_autopilot.cpp (compute() already
+
+    consumes scheduler_.gain_at(mach,alt)). The frontend
+
+    SCHEDULE_SUPPORT=''scalar'' marker is honest: no design_*_schedule
+
+    generator exists to flip it to ''full''.
+
+    '
+  pattern: 'Today: the 3 C++ schedulers (indi/linear-mpc/l1) exist and are
+
+    consumed at runtime, and their wire MOCK_DEBT closed 2026-06-03.
+
+    The frontend reports SCHEDULE_SUPPORT=''scalar'' because there is
+
+    no design_*_schedule generator to synthesise a full Mach×alt gain
+
+    table from the aerodynamic deck. Target: design_*_schedule
+
+    generators so SCHEDULE_SUPPORT can honestly flip to ''full''.
+
+    '
+  owner: J-CSW residual (GNC scheduling)
+  status: open
+  remove_by_session: J-CSW-DESIGN-SCHEDULE-GENERATORS
+  blocker: 'Blocked on aerodynamic validation (Rule #36 / Rule #95): a
+
+    design_*_schedule generator must derive per-(Mach,alt) gains from
+
+    a validated aero deck — fabricating them from catalog_only data
+
+    would assert physical fidelity that does not exist.
+
+    '
+  rationale: 'The runtime path is complete (J-CSW core SUPERSEDED — schedulers
+
+    exist + consumed). The genuine residual is the design-time gain
+
+    synthesis, which is gated on aero validation, not on code.
+
+    '
+  added_in: J-OOSC closure (2026-06-23)
+  dal: B
+- id: gnc-surface-per-stage-history-timeline
+  kind: deferred_feature
+  location: web/src/api/sim.ts::mapRunResponse
+  pattern: current_stage / stage_separation_event not forwarded to TelemetrySample
+  owner: GNC UI team
+  status: open
+  added_in: J-GNC-SURFACE (2026-07-05)
+  remove_by_session: TBD
+  rationale: 'Work B ships propulsion / Q-α / atmosphere / ground-track history
+
+    curves, but NOT the per-stage Gantt from history[]: mapRunResponse
+
+    does not forward SnapshotOut.current_stage / stage_separation_event /
+
+    total_separated_mass_kg to TelemetrySample (only a heuristic
+
+    stage-event index set lands in meta). The per-stage timeline strip is
+
+    deferred until those fields are forwarded; no fabricated stage strip is
+
+    shown in the meantime (Rule #36).
+
+    '
+  dal: D
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: gnc-surface-target-accel-truth-overlay
+  kind: physics_honest_gap
+  location: web/src/components/gnc/GncLiveComparisonPanel.vue::drawTargetAccelEst
+  pattern: target-maneuver estimate shown estimate-only (no truth overlay)
+  owner: GNC UI team
+  status: open
+  added_in: J-GNC-SURFACE (2026-07-05)
+  remove_by_session: TBD
+  rationale: 'Work C draws the 3-state target-maneuver acceleration ESTIMATE
+
+    (nav.target_accel_est_ned) but NOT a measured-vs-truth overlay: the
+
+    injected truth (target_pose.acceleration_ned) is a run-level constant,
+
+    not carried per gnc_trace tick. The chart is labelled "estimate" (not
+
+    "vs truth") so it never fabricates a truth line (Rule #36). Closing it
+
+    cleanly needs the injected target accel echoed per-tick on the trace.
+
+    '
+  dal: D
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: hil-mode-switch-ui-pending
+  kind: ui_orphan
+  file: py_glue/m13_py/server/audit.py
+  pattern: '`POST /api/audit/mode-switch` + `append_mode_switch()` shipped in
+
+    J-R4.10.3 (XZ-110, 2026-06-04) but have ZERO Vue caller. The page
+
+    that drives the toggle (`web/src/views/stage4/Page46HilMode.vue`
+
+    or equivalent) does not exist — its parent session J-R4.10.2 is
+
+    ⏸ pending the firmware build (J-R4.10.1, 🛑 blocked by Sprint
+
+    A.7 + R2.6 + R7.3.4).
+
+    '
+  status: open
+  remove_by_session: J-R4.10.2
+  dal: B
+  rationale: "Rule #1 backend-first was satisfied by landing the chain hook\nfirst — when J-R4.10.2 builds\
+    \ the UI toggle, it will POST to\n`/api/audit/mode-switch` with a body shaped exactly like\n`ModeSwitchRequest`\
+    \ (camelCase aliases work because\n`populate_by_name=True`). The TS wrapper (`simApi.appendModeSwitch`\n\
+    or a typed helper in `web/src/api/audit.ts`) is intentionally NOT\nadded today: doing so without a\
+    \ Vue page that calls it would\ncreate the canonical Rule #49 `ui_orphan` (exported function\nwith\
+    \ zero callers), so the TS surface ships in J-R4.10.2\ntogether with the page.\n\nClosing J-R4.10.2:\n\
+    \  1. Build `Page46HilMode.vue` with the three-mode picker\n     (`sim-only`/`hil-soft`/`hil-hard`)\
+    \ + a reason textarea\n     (required per `ModeSwitchRequest.reason.min_length=1`).\n  2. On `@change`,\
+    \ the page calls a new `simApi.appendModeSwitch`\n     (or `auditApi.appendModeSwitch`) which POSTs\
+    \ to\n     `/api/audit/mode-switch` with `{fromMode, toMode, reason,\n     missionId?, simulated?}`.\n\
+    \  3. Add wire-level mount test mirroring\n     `test_audit_mode_switch.py::test_three_mode_ramp_writes_linked_chain`.\n\
+    \  4. Wire the eventual `<HilModeProvenanceBanner>` (Rule #36 + Rule\n     #80 sibling) so the Cinema/Verify\
+    \ pages can render WHICH mode\n     a frame came from.\n\nUntil closed: the chain hook exists + is\
+    \ fully durable (Rule #66)\n+ is fully provable (Rule #19 frozen seed test), but no operator\ncan\
+    \ fire a row through it from the UI. The bench harness CAN call\n`append_mode_switch()` directly (the\
+    \ internal helper is exposed\nfor exactly this) — see `test_append_mode_switch_internal_helper_*`\n\
+    for the call shape.\n"
+  references:
+  - py_glue/m13_py/server/audit.py::append_mode_switch
+  - py_glue/m13_py/server/audit.py::append_mode_switch_endpoint
+  - py_glue/tests/test_audit_mode_switch.py (9/9 tests pass)
+  - PENDING_PLAN.md row 3486 (J-R4.10.2)
+  - AGENTS.md Rule
+  - Linear XZ-110
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: livelab-kpi-source-badge-pending
+  kind: deferred_feature
+  location: 'web/src/views/stage3/GncFlowView.vue:1680-1697
+
+    (data-testid="gnc-command-kpis" — Miss + Apogee KPI strip)
+
+    '
+  pattern: 'KPI strip renders lab.currentTrajectory?.meta values with no
+
+    <SimHudSourceBadge>. The component exists at
+
+    web/src/components/playground/SimHudSourceBadge.vue (7 variants,
+
+    fully tested) but is not mounted in the GNC Live Lab.
+
+    '
+  owner: GNC Live Lab maintainer
+  status: open
+  remove_by_session: J-LIVELAB-KPI-SOURCE-BADGE
+  blocker: "Requires staleness tracking on `currentTrajectory`:\n  1. Capture `vehicle.serverVersion`\
+    \ at run time → store as\n     `currentRunVehicleVersion` on the trajectory meta or the\n     `useGncLiveComparison`\
+    \ store.\n  2. Add a `currentStale` computed comparing the captured version\n     to the live `vehicle.serverVersion`.\n\
+    \  3. Derive the `SimHudSource` discriminant:\n     - `replay-stale` when currentStale (amber, Rule\
+    \ #73)\n     - `mismatch-vehicle` when vehicle switched (RED, Rule #89)\n     - `replay-sandbox` when\
+    \ unsigned draft (sky, Rule #75)\n     - `replay-signed` when signed vehicle (emerald, Rule #75)\n\
+    \     - `idle` when no trajectory yet (self-hides)\n  4. Mount <SimHudSourceBadge> inside the KPI\
+    \ strip div.\nA badge without this logic would show false \"live sim\" on stale\ndata — worse than\
+    \ no badge (Rule #36 false safety).\n"
+  rationale: 'The KPI strip is the operator''s primary read surface in the GNC
+
+    Live Lab. Without a source badge, stale KPIs from a failed re-run
+
+    after a vehicle switch are indistinguishable from fresh KPIs.
+
+    Rule #88 (Disclosure Proximity) requires the disclaimer in the
+
+    SAME visual region as the number; Rule #89 (Vehicle Identity
+
+    Continuity) requires a RED warning on vehicle switch; Rule #85
+
+    (Visual-Physics Coupling) requires the source label to travel
+
+    with the KPI. The Cinema/Stage-4 SimHud already has this; the
+
+    Live Lab does not.
+
+    '
+  added_in: J-LIVELAB-WIRE-SWEEP (2026-06-29)
+  dal: B
+  references:
+  - web/src/components/playground/SimHudSourceBadge.vue (the component)
+  - web/src/components/playground/__tests__/SimHudSourceBadge.spec.ts (7 variants tested)
+  - web/src/composables/useGncLiveLabSummary.ts (missText/apogeeText source)
+  - 'AGENTS.md §Rule #88 (Disclosure Proximity)'
+  - 'AGENTS.md §Rule #89 (Vehicle Identity Continuity)'
+  - 'AGENTS.md §Rule #85 (Visual-Physics Coupling)'
+- id: mission-success-fuel-remaining-deferred
+  kind: ui_orphan
+  location: web/src/views/stage2/Page29Success.vue (success.minFuelRemainingPct)
+  pattern: cfg.success.minFuelRemainingPct — success criteria, persisted to SimulationScenarioDraft.success
+  owner: GNC / propulsion maintainer
+  remove_by_session: J-FUEL-FRACTION-SIGNAL (unified solid+liquid fuel-fraction-at-impact)
+  blocker: '"Fuel remaining ≥ X%" is an honest success gate in principle (the mass
+
+    timeline exists), but PropulsionReport.propellant_fraction is only
+
+    available for liquid/hybrid runs (None for solid). Wiring it now would be
+
+    available on some runs and silently absent on others — a half-available
+
+    gate (Rule #36). Needs a unified solid+liquid fuel-fraction-remaining-at-
+
+    impact signal derived from the mass timeline + dry-mass + initial
+
+    propellant, exposed for every run.
+
+    '
+  rationale: 'Persisted to the mission.yaml contract (planning record) — a legitimate
+
+    operational consumer (Rule #10). Default is 0 ⇒ inactive, so no operator
+
+    surprise today. UI labels the field "planning only".
+
+    '
+  added_in: R7.PAGE29-REACH (2026-05-31)
+  dal: C
+  status: open
+- id: mission-success-sensors-healthy-deferred
+  kind: ui_orphan
+  location: web/src/views/stage2/Page29Success.vue (success.requireAllSensorsHealthy)
+  pattern: cfg.success.requireAllSensorsHealthy — success criteria, persisted to SimulationScenarioDraft.success
+  owner: NAV / sim maintainer
+  remove_by_session: J-SENSOR-FAULT-INJECTION (sensor-failure model in the sim)
+  blocker: 'The 6-DOF sensor models inject noise but never FAIL during a run, so there
+
+    is no "sensor health at impact" signal to gate on. Wiring it would require
+
+    a sensor-fault-injection model; fabricating a health verdict from the
+
+    noise-only models is a Rule #36 lie. Deferred until a fault-injection
+
+    sensor model lands (mirrors the IMU realism work in J-R7.20.x).
+
+    '
+  rationale: 'Persisted to the mission.yaml contract (planning record). UI labels the
+
+    field "planning only". Default true, but no run consumer reads it, so the
+
+    run stays bit-exact (Rule #20).
+
+    '
+  added_in: R7.PAGE29-REACH (2026-05-31)
+  dal: C
+  status: open
+- id: mission-target-area-polygon-authoring
+  kind: ui_orphan
+  location: web/src/views/stage2/Page25TargetDetails.vue
+  pattern: area shape polygon/rectangle
+  owner: Mission wizard / Cesium globe maintainer
+  status: open
+  remove_by_session: J-R5c.4-GLOBE-DRAWING
+  blocker: 'Page 2.5''s area target supports three shapes (circle / polygon / rectangle)
+
+    but only the CIRCLE is authorable in the wizard (centre lat/lon + radius,
+
+    wired end-to-end → target_pose + success_radius_m — J-R7.80). polygon /
+
+    rectangle need a per-vertex coordinate editor, which lands with the Cesium
+
+    globe drawing tool (Stage 5c.4). Until then the two buttons are DISABLED
+
+    with a WIP tooltip (Rule #16 option b) so the operator cannot pick a shape
+
+    whose location the wizard cannot set — previously the picker was fully
+
+    interactive but the geometry stayed at the [0,0,50] bootstrap default, so a
+
+    polygon/rectangle area silently aimed at lat0/lon0 (null island). Run-side
+
+    honesty is preserved: missionTargetToPose.polygonCentroidDeg returns null
+
+    for < 1 real vertex pair (Rule #36 — no fabricated centre), and a
+
+    scenario-supplied polygon with real vertices still aims at its centroid.
+
+    '
+  rationale: 'Disabled-in-UI WIP feature with no authoring surface yet; registered with a
+
+    remove_session (Rule #16 option b + Rule #7) rather than shipping a
+
+    fully-interactive picker that aims at null island. The circle path (the
+
+    default + most common area shape) is fully wired, so this is a
+
+    missing-shape gap, not a broken-area gap.
+
+    '
+  added_in: J-R7.80 (2026-05-30 — Page 2.5 Rule
+  dal: C
+- id: multi-stage-playwright-e2e-missing
+  location: web/e2e/
+  pattern: no Playwright spec visits /stage/vehicle/stages and runs 2-stage flight
+  owner: Wizard UX maintainer
+  remove_by_session: J-R7.7.5.23
+  status: open
+  blocker: 'The original J-R7.7.5.21 closure claimed "Playwright e2e:
+
+    2-stage flight cascade" as bullet 7 of the multi-stage wiring,
+
+    but no such spec exists in `web/e2e/`. Pytest + vitest coverage
+
+    is solid for both catalog and wizard paths (16 backend + 1
+
+    wire-level frontend tests after J-R7.7.5.22), but Rule #5
+
+    requires a full Mission Journey test that walks Stage 0 →
+
+    1.0 → 1.1 → 1.2 → 1.3 (adds 2nd stage) → … → Sign & Save
+
+    → Run → asserts upper-stage altitude is reachable.
+
+    '
+  rationale: 'Mission Journey test is a separate effort with its own
+
+    complexity (Cesium initialization in headless Playwright,
+
+    WASM load timing, RC mock backend). Splitting it off keeps
+
+    J-R7.7.5.22 focused on the actual runtime gap. The pytest
+
+    wire-level test plus the vitest payload assertion together
+
+    cover the contract — the Playwright journey would catch UI
+
+    regressions ahead of contract drift.
+
+    '
+  added_in: J-R7.7.5.22 (2026-05-21 evening)
+  dal: D
+  legacy_status: OPEN
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: operator-provenance-reach-badge-pending
+  kind: deferred_feature
+  location: 'web/src/components/gnc/ (every Stage-3 card) — no live badge shows
+
+    whether the current edit reaches sim-only vs the signed flight
+
+    image. The J-OPI plan''s resolver was superseded (built on the
+
+    false BASELINE-overlay model).
+
+    '
+  pattern: 'Today: the operator cannot tell, per field, whether an edit reaches
+
+    sim-only or sim+flight-image. The superseded J-OPI badge read the
+
+    false BASELINE-overlay scheme. Target: a badge driven by the REAL
+
+    board-payload reach model (BOARD_PAYLOAD_INVENTORY.yaml, Rules
+
+    #96/#98/#99/#101) so it classifies each field correctly.
+
+    '
+  owner: future plan (operator provenance, post board-payload reach model)
+  status: open
+  remove_by_session: J-OPI-REACH-BADGE-REAL-MODEL
+  blocker: 'Needs a reach-state model derived from BOARD_PAYLOAD_INVENTORY.yaml
+
+    (which fields a given board payload actually carries to flight).
+
+    That model is a separate deliverable; a badge built before it would
+
+    misclassify every field (the reason the original J-OPI was deferred).
+
+    '
+  rationale: 'J-OPI was DEFERRED (not superseded-nil) because the operator-value
+
+    is real but its original resolver was false. The honest version is
+
+    a distinct future plan gated on the board-payload reach model.
+
+    '
+  added_in: J-OOSC closure (2026-06-23)
+  dal: B
+- id: page13-wasm-streaming-fallback-noise
+  kind: silent_fallback
+  location: web/src/lib/wasm/jihad-core.ts
+  pattern: instantiateStreaming
+  owner: WASM pipeline maintainer
+  status: open
+  remove_by_session: J-R7.31.18-followup
+  blocker: "Page 1.3 (Stages) emits 2 console.error messages on first mount:\n  1. \"wasm streaming compile\
+    \ failed: TypeError: Failed to fetch\"\n  2. \"falling back to ArrayBuffer instantiation\"\nThese\
+    \ come from the Emscripten-generated `jihad_core.js` loader\nattempting `WebAssembly.instantiateStreaming`\
+    \ first; the streaming\nfetch is aborted (likely by a Vite HMR race during dev or by\nVue's component-mount/unmount\
+    \ cycle), so the loader falls back\nto ArrayBuffer instantiation which succeeds. Functionally the\n\
+    WASM loads fine — no operator-visible failure — but the two\nconsole.error messages pollute the audit.\n\
+    Both `jihad_core.wasm` and `jihad_core.js` are served correctly\n(HTTP 200 on direct GET); the abort\
+    \ happens browser-side.\n"
+  rationale: 'Emscripten''s default loader uses `instantiateStreaming` for
+
+    perf; the fallback is correct behaviour but the LOGGER emits
+
+    `console.error` rather than `console.info`. Replacing the loader
+
+    to swallow the abort silently (or upgrading to a streaming
+
+    fetch that survives unmount) is a focused J-R7.31.18-followup
+
+    session — meanwhile the audit baseline simply does not include
+
+    Page 1.3 yet (`docs/system/BROWSER_CONSOLE_BASELINE.yaml`
+
+    comment block calls this out explicitly).
+
+    '
+  added_in: J-R7.31.17 audit (2026-05-24)
+  dal: D
+- id: passthrough-control-stage-3-6-tuning-exposure
+  kind: deferred_feature
+  location: web/src/views/stage3/Page36Tuning.vue::SLIDERS
+  pattern: passthrough not in SLIDERS-organized-by-controller
+  owner: wizard maintainer
+  remove_by_session: J-STAGE-3-6-TUNING-EXPANSION
+  status: open
+  blocker: 'Stage 3.6 today shows a flat list of 10 sliders (PN gain,
+
+    Outer Kp, ...) without controller-aware filtering. With
+
+    `passthrough` selected the operator sees the PID gains that
+
+    have no effect (the C++ runner doesn''t read them when the
+
+    autopilot is passthrough). The closure session organises the
+
+    sliders by selected controller (passthrough = empty group +
+
+    hint "no tunable parameters"; pid-cascade = PID gains; lqr =
+
+    Q/R sliders; etc.) The J-NCS plan stopped at the a11y fix
+
+    (J-NCS.C1) because the full reorganisation is a larger
+
+    design surface.
+
+    '
+  rationale: 'Discovered during J-NCS.B2 walkthrough — the template loads
+
+    the passthrough chain but Stage 3.6 still shows the full
+
+    slider set. Honest UX gap; not a runtime correctness issue.
+
+    '
+  added_in: J-NCS.C1 (2026-06-05)
+  dal: D
+- id: physics-rendering-keplerian-backend-pending
+  kind: ui_backend_gap
+  location: core_cpp/include/jihad/mission/.gitkeep
+  pattern: keplerian.hpp not present
+  owner: GNC + UI maintainer
+  remove_by_session: J-R7.35.4
+  blocker: core_cpp + WASM binding work (~6h)
+  rationale: 'PHYSICS_RENDERING_PLAN F42 (Orbital Mission Visualizer) requires a
+
+    Keplerian orbit propagator in C++ (`core_cpp/include/jihad/mission/keplerian.hpp`)
+
+    plus a WASM binding for `orbit_points()` and
+
+    `elements_to_cartesian()`. Today the closest existing module is
+
+    `core_cpp/src/mission/lambert_ballistic.cpp` which solves the
+
+    transfer problem but not free orbit propagation. The UI side
+
+    (`MissionOrbitView.vue` + 5 sliders) is straightforward once the
+
+    backend lands.
+
+    '
+  added_in: J-R7.31.36 (2026-05-24)
+  dal: D
+  status: open
+- id: physics-rendering-pressure-field-surface-pending
+  kind: ui_surface_pending
+  location: web/src/views/stage4/Page42Charts.vue
+  pattern: no analysis tab hosting pressure-field renderer
+  owner: UI/UX maintainer
+  remove_by_session: J-R7.35.5
+  blocker: surface design (~4h, no backend changes)
+  rationale: 'PHYSICS_RENDERING_PLAN F37 (pressure field via Newtonian impact
+
+    theory + streamlines) needs a parent surface. Page 4.4 Cinema is
+
+    driven by the live sim and is not the right host (analysts want
+
+    pause + rotate + inspect). The most natural placement is a new
+
+    tab in `Page42Verify.vue` ("Flow analysis") or an analysis pane
+
+    on `Page12Vehicle.vue`. Math is straightforward (Cp(θ) =
+
+    2·sin²(θ), per-vertex from mesh normals × velocity direction) —
+
+    blocker is purely surface-design + Rule #16 runtime reachability
+
+    audit.
+
+    '
+  added_in: J-R7.31.36 (2026-05-24)
+  dal: D
+  status: open
+- id: physics-rendering-webgl-hud-deferred
+  kind: ui_polish_deferred
+  location: web/src/views/stage4/Page44Cinema.vue
+  pattern: DOM HUD overlay (existing) — no SDF text WebGL HUD yet
+  owner: UI/UX maintainer
+  remove_by_session: J-R7.35.6
+  blocker: deferred until DOM HUD shows measurable performance cost
+  rationale: 'PHYSICS_RENDERING_PLAN F44 (WebGL-native HUD with SDF text) is
+
+    Phase E polish. The existing DOM HUD in Page44Cinema (SimHud +
+
+    manual divs) renders at 60 fps with no measurable cost. Moving
+
+    to WebGL HUD provides cinematic integration but no functional
+
+    improvement. Defer until profiling shows DOM HUD is on the
+
+    critical path or the cinematic mode is locked-in for film export.
+
+    Background research: `msdf-bmfont` for the font atlas, custom
+
+    `ShaderMaterial` for screen-space rendering.
+
+    '
+  added_in: J-R7.31.36 (2026-05-24)
+  dal: D
+  status: open
+- id: qabthah1-alt-pid-loop-sensitivity-rule104
+  kind: deferred_feature
+  location: web/public/data/rocket_models/Qabthah1/rocket_properties.yaml (control_tuning.alt_hold_*)
+  pattern: single-loop direct-fin altitude PID on a low-Iyy (≈1.08) wingless airframe
+  owner: GNC control maintainer
+  status: open
+  remove_by_session: J-QABTHAH1-INNER-RATE-LOOP-REDESIGN
+  blocker: 'The single-loop direct-fin altitude-hold PID is under-damped on this
+
+    low-Iyy wingless airframe: the P∝q̄ term rails at cmd_limit=5° through the
+
+    whole loft (t=0.8–2.5s) then desaturates near the 200m hold, where the
+
+    fast pitch mode rings. The 5° saturation actually STABILISES the loop —
+
+    a Rule #105 isolation sweep showed raising authority destabilises it
+
+    (kp 0.26 ⇒ ecef misses 118m; cmd_limit 10° ⇒ flat apex 838m / miss 3256m).
+
+    Getting sub-10m honestly needs an inner rate loop / cascade redesign, not
+
+    a catalog gain (the acceptance note already flags this).
+
+    '
+  rationale: 'After J-QABTHAH1-DENSITY-DATUM both frames schedule from the true site
+
+    air (ρ≈0.94) and CONVERGE at kp=0.20: flat miss=33.3m, ecef miss=30.5m
+
+    (Δ2.8m), both HIT within the 100m radius. The residual gap is a physics-
+
+    model difference (flat const-g vs ecef spherical+centrifugal) AMPLIFIED
+
+    by this sensitive loop (Rule #104), not a controller bug — the controller
+
+    is frame-invariant at the command level (test 12
+
+    FlatAndMslViewsOfSameStateBitIdentical). ~30m is the honest performance;
+
+    the historical 2.70/3.37/4.30m figures were a sea-level-density illusion.
+
+    '
+  added_in: J-QABTHAH1-DENSITY-DATUM (2026-07-13)
+  dal: B
+- id: rule-89-ci-gate-pending
+  kind: gate_test_backfill_debt
+  location: tools/check_run_vehicle_mismatch_coverage.py
+  pattern: 'Rule #89 founding session built the banner + computed + 64 tests
+
+    but did NOT ship the CI gate that would enforce <RunVehicleMismatch
+
+    Banner> on every surface displaying run results. Pattern follows
+
+    tools/check_visual_physics_identity.py (Rule #85): AST/grep over
+
+    web/src/views/stage*/*.vue, find surfaces that import useSimStore
+
+    + display verdict.kpis OR a SimHud telemetry snapshot, require
+
+    that they ALSO import + mount RunVehicleMismatchBanner OR carry
+
+    a documented exemption in RULE_SCOPE_COVERAGE.yaml::rule_number=89.
+
+    '
+  owner: CI/CD maintainer
+  status: open
+  founding_session: J-EXPERT-D4.RULE89
+  remove_by_session: J-R7.RULE89.GATE
+  notes:
+  - Without the gate, the wider sweep (rule-89-wider-sweep-pending) can ship incrementally without a regression-catching
+    mechanism.
+  - 'Pattern reference: tools/check_visual_physics_identity.py (Rule #85 sibling gate, same regex/AST
+    shape).'
+  - 'Test pattern reference: tools/tests/test_check_visual_physics_identity.py (Rule #59 compliance —
+    5+ unit tests).'
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: rule-89-wider-sweep-pending
+  kind: ui_orphan
+  location: web/src/views/stage{5,8}/**/*.vue
+  pattern: 'Rule #89 founding session (J-EXPERT-D4.RULE89, 2026-06-05) covered
+
+    Stage 4 surfaces only: Page 4.3 Map + Page 4.4 Cinema + Page 4.5
+
+    Review + Page 4.6 Compare (4/6 of the run-result surfaces). The
+
+    wider sweep extends <RunVehicleMismatchBanner> to Stage 5 verify
+
+    surfaces + Stage 8.x sign-off surfaces (Page 8.5 Cert, etc.) so
+
+    every sign-off gate that consumes verdict.kpis has the dedicated
+
+    vehicle-switch barrier in addition to Rule #50 ApprovalGate''s
+
+    validator (which checks acceptance metrics, not identity).
+
+    '
+  owner: Stage 5/8 maintainer
+  status: open
+  founding_session: J-EXPERT-D4.RULE89
+  remove_by_session: J-R7.RULE89.WIDER-SWEEP
+  notes:
+  - 'Rule #89 founding closure covered 4/6 surfaces; this entry tracks the remaining 2 (Stage 5 verify
+    + Stage 8 sign-off).'
+  - 'Pattern: import RunVehicleMismatchBanner + mount with @re-run handler + place BEFORE RunStalenessBanner
+    in the template.'
+  - 'Related: rule-89-ci-gate-pending tracks the tools/check_run_vehicle_mismatch_coverage.py gate that
+    would catch this gap automatically.'
+  - 'Cross-reference: AGENTS.md §1 Rule #89, RULE_SCOPE_COVERAGE.yaml::rule_number=89'
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: rule-91-chart-wire-pending
+  kind: ui_orphan
+  location: web/src/views/stage4/Page42Charts.vue + Page43Map.vue + Page44Cinema.vue + Page45Review.vue
+  pattern: "Rule #91 founding shipped meta.stageEventIndices but the\ndownsampler callers (Plotly chart,\
+    \ Cesium track, Three.js trail,\nscrubber) do NOT yet pass `stageEvents: meta.stageEventIndices`\n\
+    in their RequiredSampleIndices argument. Without this wire-up\nthe indices exist on the dataset but\
+    \ the chart still strides\nthrough them.\n\nThe wider sweep:\n  1. Each call site adds `stageEvents:\n\
+    \     dataset.meta.stageEventIndices` to its `downsampleSamples`\n     options object.\n  2. Plotly\
+    \ chart draws labeled vertical markers (`shapes` +\n     `annotations`) at each event index (`ignition`\
+    \ / `burnout`\n     / `separation` / `thrust_step`).\n  3. Cesium track marks the events with billboard\
+    \ pins.\n  4. Page 4.5 scrubber adds \"Jump to next stage event\" buttons.\n"
+  owner: Stage 4 maintainer
+  status: open
+  founding_session: J-EXPERT-D7.RULE91
+  remove_by_session: J-R7.RULE91.CHART-WIRE
+  notes:
+  - 'Pattern: the apogee + maxQ indices are ALREADY passed today; stageEvents follows the same shape.'
+  - 'Test pattern: extend each surface''s existing downsample test with a multi-stage fixture + assert
+    the Plotly shapes array carries one entry per event.'
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: rule-91-ci-gate-pending
+  kind: gate_test_backfill_debt
+  location: tools/check_multi_stage_event_preservation.py
+  pattern: 'Rule #91 founding session built the detector + downsampler
+
+    contract + Cinema/Page 4.x wire-up tests, but did NOT ship the
+
+    CI gate that would enforce the pattern on a new Stage 4 surface
+
+    added LATER. The gate mirrors `tools/check_visual_physics_
+
+    identity.py` (Rule #85 sibling): scan `web/src/views/stage4/**`
+
+    for `downsampleSamples(` calls + verify each one passes
+
+    `stageEvents:` in the must-set.
+
+    '
+  owner: CI/CD maintainer
+  status: open
+  founding_session: J-EXPERT-D7.RULE91
+  remove_by_session: J-R7.RULE91.GATE
+  notes:
+  - 'Pattern reference: tools/check_visual_physics_identity.py + tools/check_origin_stamp_integrity.py.'
+  - 'Test pattern reference: tools/tests/test_check_origin_stamp_integrity.py (Rule #59 compliance — 13
+    unit tests).'
+  migration_incomplete_fields:
+  - blocker
+  - rationale
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+  rationale: Preserved during the schema-v2 lossless migration; the v1 entry did not record a rationale.
+- id: rule23-ts-vue-exact-duplication-baseline
+  kind: reusability_debt
+  status: open
+  location: web/src/**/*.{ts,vue}
+  pattern: exact-normalized-six-line-block-v1
+  fingerprint_root_sha256: 5cefebff098936ea2e5a7e989fc2b8747cab08fbc72ba9bac27ecb1caa0bf090
+  finding_count: 221
+  owner: Frontend maintainers
+  remove_by_session: J-RULE23.DEDUP.TS-VUE
+  blocker: 'Extract the 221 baseline exact blocks incrementally. Every accepted
+
+    reduction must update `REUSABILITY_BASELINE.json` and this count/root
+
+    in the same reviewed session; the blocking ratchet rejects both new
+
+    duplication and an unrecorded baseline change.
+
+    '
+  rationale: 'Complete machine inventory at Rule #23 enforcement flip. A finding is
+
+    exactly six consecutive non-empty normalized lines with at least 30
+
+    lexical tokens present in at least three files. This aggregate entry
+
+    is cryptographically bound to every stored fingerprint; it is not an
+
+    allow-list for future blocks.
+
+    '
+  added_in: J-RULE23.SHARED-HELPER-REUSE (2026-07-26)
+  dal: D
+- id: sensors-per-phase-gate-scope
+  kind: ui_orphan
+  location: core_cpp/src/gnc/truth_navigation.cpp (NoisyTruthNavigation/TruthNavigation)
+  pattern: perPhase matrix inert for nav=noisy/truth + imu column
+  owner: NAV team
+  remove_by_session: J-SENSOR-PHASE-GATE-NOISY (per-phase gate for noisy/truth path)
+  blocker: 'NoisyTruthNavigation does not fuse measurements — it corrupts truth with
+
+    its internal sensor models and emits a full state every tick. To honour a
+
+    per-phase GPS/baro/mag gate it would need a measurement-availability
+
+    concept it does not currently have (e.g. hold last output / inflate output
+
+    noise when a sensor is "off"). Designing that faithfully (vs. fabricating a
+
+    degradation — Rule #36) is deferred. Truth is perfect-knowledge by
+
+    definition; gating it is meaningless.
+
+    '
+  rationale: 'The realistic per-phase navigation use case (drop GPS during boost, etc.)
+
+    is an ESTIMATOR concern — it only changes the answer when a filter fuses
+
+    aiding measurements.       The EKF/UKF/CKF family (the production flight
+
+    estimators) is fully gated as of J-R7.SENSOR-PHASE. The noisy/truth
+
+    backends are design-time iteration aids, so the inert matrix there is low
+
+    impact. The wizard NOW WARNS (J-R7.9.4 — Page 3.1
+
+    `sensor-phase-gate-inert-warning`) when nav=truth/noisy AND a gateable
+
+    GPS/Baro/Mag cell is disabled, so the matrix is no longer a silently-inert
+
+    UI option (Rule #16 disclosure done). What stays deferred here is the
+
+    FAITHFUL per-phase model for the noisy/truth backends — designing a real
+
+    measurement-availability degradation (hold-last / inflate output noise)
+
+    rather than fabricating one (Rule #36) is the remaining work this entry
+
+    tracks.
+
+    '
+  added_in: J-R7.SENSOR-PHASE (2026-05-31)
+  disclosure_done: J-R7.9.4 (Page 3.1 inert-gate warning, 2026-05-31)
+  dal: B
+  status: open
+- id: sim-store-mock-preview-optin
+  location: web/src/stores/useSimStore.ts:3200
+  pattern: function runMockPreview()
+  owner: Wizard UX maintainer
+  remove_by_session: J-R8.x
+  blocker: Stage 4 dev panel deprecation (PENDING_PLAN.md §UX cleanup)
+  rationale: 'The previous behaviour silently swapped a failed `/api/runs`
+
+    response for `generateMockTelemetry({ seed: 42 })` and reported
+
+    `status: ''pass''` (F9 silent-fallback hazard, see
+
+    ROCKET_ENGINEERING_GAPS.md). The fail-loud catch landed in
+
+    J-R7.X; the deterministic generator survives **only** as
+
+    `runMockPreview()` for the dev / offline-UX panel. Verdicts
+
+    it produces are tagged `kpis.source = 0` + `error = ''mock-preview''`
+
+    so Stage 5 verify / audit refuses to sign them. Removed when
+
+    the dev panel itself is split into its own Vue page (J-R8.x).
+
+    '
+  added_in: J-R7.X (2026-05-20)
+  dal: D
+  status: open
+  migration_incomplete_fields:
+  - kind
+  kind: unspecified_legacy
+- id: stage1-page-length-debt
+  kind: maintainability_debt
+  location: web/src/views/stage1/ + identity/ (10 files over the 250-LOC convention)
+  pattern: 'Vue file (template + script) > 250 LOC — Rule #22 §"Function length" convention extended to
+    composite file length per the J-R7.31.20 precedent'
+  owner: Wizard UX maintainer
+  status: open
+  remove_by_session: J-STAGE1-LENGTH-SPLIT-* (one per file, scheduled tail-of-backlog)
+  blocker: "File-length inventory captured 2026-06-03 afternoon:\n\n  | LOC  | × 250  | File         \
+    \                                               |\n  |------|--------|-------------------------------------------------------------|\n\
+    \  | 1275 | 5.10×  | web/src/views/stage1/Page19Review.vue                       |\n  | 1151 | 4.60×\
+    \  | web/src/views/stage1/Page13Stages.vue                       |\n  | 1093 | 4.37×  | web/src/views/stage1/Page17Aerodynamics.vue\
+    \                 |\n  |  612 | 2.45×  | web/src/views/stage1/Page12Frame.vue                    \
+    \    |\n  |  563 | 2.25×  | web/src/views/stage1/Page16Mass.vue                         |\n  |  538\
+    \ | 2.15×  | web/src/views/stage1/VehicleWizardLayout.vue                |\n  |  512 | 2.05×  | web/src/views/stage1/identity/IdentityFamilyPicker.vue\
+    \      |\n  |  376 | 1.50×  | web/src/views/stage1/Page18Thermal.vue                      |\n  | \
+    \ 370 | 1.48×  | web/src/views/stage1/Page11MissionClass.vue                 |\n  |  349 | 1.40× \
+    \ | web/src/views/stage1/CatalogDataStatusPanel.vue             |\n\nThe `useVehicleStore.ts` (1112\
+    \ LOC, store path NOT Vue) is\ntracked separately under a future J-STORE-LENGTH-DEBT — its\nsurface\
+    \ is fundamentally different (Pinia state + actions +\ncomputeds + persistence + sync + 5 migrations\
+    \ + error\nreporting), and the J-R7.31.20 precedent does not directly\napply.\n\nThe 3 small wins\
+    \ (Page10Entry 94 + IdentityNameField 84 +\nIdentitySourcePicker 212 LOC) are ALREADY under the convention\n\
+    and STAY excluded from this debt entry — they are the canonical\n\"thin host\" + \"single-concern\
+    \ sub-component\" exemplars the\nfuture splits should target.\n"
+  rationale: 'Why this is documented as deferred debt, not actioned in this
+
+    session: the 4 sessions that landed earlier the same afternoon
+
+    (J-STAGE1-CLEANUP-ORPHANS + J-STAGE1-WING-REGISTRY +
+
+    J-STAGE1-MOUNT-{12,16,17,18}) shipped ~1100 LOC of NEW test code
+
+    + 8 NEW registry entries + 2 NEW MOCK_DEBT entries. Splitting
+
+    10 production files in the same afternoon would risk masking
+
+    regressions from the test additions (Rule #15 — no
+
+    band-aid-shaped-as-cleanup). Each file''s split is its own
+
+    session (~3h budget) that ports the J-R7.31.20 pattern (extract
+
+    sub-components under a thematic subfolder like `identity/` →
+
+    shrink the host to a thin composition + page-diff panel +
+
+    footer + canContinue predicate → port the 4 pre-existing
+
+    .spec.ts files to test the host''s composition contract + each
+
+    sub-component''s own concern).
+
+
+    The 10 files are ordered by LOC descending in the table above
+
+    so the future scheduler can pick the largest ROI first. Page 1.9
+
+    Review (1275 LOC) is the biggest win — its template carries 4
+
+    review surfaces (acceptance metrics + design verdict + stability
+
+    classification + signed-state banner) that naturally extract to
+
+    4 sub-components.
+
+
+    Why the J-R7.31.20 precedent is the right pattern, not a
+
+    monolithic refactor: the audit found EVERY function inside the
+
+    10 files is < 80 LOC (Rule #22 literal text PASSES). The debt
+
+    is ONLY the aggregate file length, which means the fix is
+
+    ALWAYS "extract a sub-component", never "split a function".
+
+    A monolithic refactor (e.g., introduce a shared `<WizardForm>`
+
+    framework) would over-engineer the surface — the 4 Stage 1
+
+    pages have genuinely different shapes (wing geometry vs mass
+
+    anchors vs CSV upload vs ablation toggle).
+
+
+    No CI gate is added for this debt today because Rule #22''s
+
+    `tools/check_function_length.py` (mentioned in AGENTS.md
+
+    §Rule #22 enforcement, J-R7.11.10) is the LITERAL-text gate
+
+    and would not flag composite file length — adding a separate
+
+    file-length gate is a R8.x infrastructure session, not a
+
+    single-page split.
+
+    '
+  references:
+  - AGENTS.md §Rule
+  - MOCK_DEBT.yaml::page10-rule22-maintainability-split (J-R7.31.20 founding precedent for the split pattern)
+  - PENDING_PLAN.md::J-STAGE1-LENGTH-DEBT (this entry's closure row)
+  added_in: J-STAGE1-LENGTH-DEBT (2026-06-03)
+  dal: D
+- id: stage4-run-overrides-legacy-slot-no-ui
+  kind: backend_orphan
+  status: open
+  location: web/src/types/sim.ts + web/src/stores/useSimStore.ts (legacy saved-scenario runOverrides compatibility,
+    no wizard authoring surface)
+  pattern: simDraft.runOverrides remains accepted from saved scenarios and Compare requests, while new
+    Stage-4 UI authoring is intentionally retired
+  owner: Sim / UX team
+  remove_by_session: J-RUN-OVERRIDES-RETIRE
+  blocker: 'The unused Stage-4 editor was removed by explicit user decision on
+
+    2026-07-15. Legacy values still survive in saved scenario snapshots,
+
+    Compare, and the single-run precedence path. Removing that slot in the
+
+    same change would silently alter old scenario behaviour. Closure requires
+
+    a versioned migration/retirement of `SimDraft.runOverrides` (or an
+
+    explicit audience reclassification), not re-mounting a hidden UI.
+
+    '
+  rationale: 'Keeps backward compatibility visible as debt and prevents the registry
+
+    from claiming that an operator-facing input exists. The three numeric
+
+    quantities remain actively authorable through Stage 2 mission fields;
+
+    strict physics remains available to direct API/certification callers.
+
+    '
+  added_in: J-RUN-OVERRIDE-EDITOR-REMOVE (2026-07-15)
+  dal: B
+- id: thermal-envelope-check-deferred
+  kind: deferred_feature
+  location: core_cpp/src/dynamics/thermal_model.cpp + Page18Thermal.vue (deleted UI)
+  pattern: C++ ThermalModel implemented but never wired through RunRequest
+  owner: Thermal / Wizard maintainer
+  status: open
+  remove_by_session: J-R10.x
+  blocker: "To enable this feature the work is roughly:\n  1. Materials catalog (mass_kg, cp_J_kgK, emissivity,\n\
+    \     absorptivity_solar, exposed_area_m2, aero_heat_fraction)\n     per component class — wizard\
+    \ can not author the 9 fields\n     ThermalComponentSpec needs without it. Synthesise from\n     rocket\
+    \ geometry + material lookup, or expose explicit\n     Page 1.8 controls.\n  2. `RunRequest.enable_component_thermal_check:\
+    \ bool` +\n     `RunRequest.thermal_components: Optional[List[...]]`.\n  3. `presets.py::_build_thermal_model(thermal_spec,\
+    \ geometry)`\n     that constructs ThermalModel + attaches to Simulator.\n  4. `Simulator::attach_thermal_model()`\
+    \ + tick body calls\n     `thermal_->step({airspeed, density, solar_zenith}, dt)`\n     and surfaces\
+    \ `ThermalCheck` in the run response.\n  5. Stage 4 `ThermalReportPanel.vue` (mirror of\n     `AblationReportPanel.vue`)\
+    \ consuming the check verdict.\n  6. Adversarial / baseline / wire-level / e2e tests per\n     Rule\
+    \ #29 essential test suite.\n  7. SR coverage: SR-ENV-001/002/003 already exist, would extend\n  \
+    \   to SR-ENV-004 (run-time envelope verification).\nEstimated 6-10 hours total.\n"
+  rationale: 'For ~80% of the JIHAD fleet (tactical short-duration < 30 s),
+
+    thermal soak does not begin to diffuse inward before flight
+
+    ends — the lumped-mass time constant of typical airframe
+
+    metals is 30-120 s. For the 20% that DOES need it
+
+    (hypersonic cruise, HGV, ICBM RV, re-entry), the existing
+
+    AblationModel captures the worst-case thermal physics (TPS
+
+    material loss + nose recession + CG shift drives trajectory
+
+    change). The deferred component-temperature breach check is
+
+    reliability / certification analysis, not flight simulation:
+
+    it tells you "did the avionics survive?", not "did the rocket
+
+    fly the right path?". Worth wiring when a real hypersonic
+
+    use case lands (X-51 implementation, certified re-entry
+
+    mission, etc.) — not before.
+
+
+    The deletion closes a Rule #16 silent lie (UI promised
+
+    Stage 4 breach detection that did not happen) and a Rule #13
+
+    silent-fallback hazard (operator might have made TPS material
+
+    choices based on green badges that came from no calculation).
+
+    '
+  closure_notes: "The vaporware UI controls were removed in J-R7.31.36:\n  * Page 1.8 `enableSoakModel`\
+    \ checkbox + description deleted\n  * Page 1.8 `limits[]` per-component table (4 default entries)\n\
+    \    + add/remove helpers deleted\n  * Page renamed \"Thermal limits\" → \"Thermal Protection (TPS)\"\
+    \n  * `ThermalSpec` (Python + TypeScript) pruned to the 4 wired\n    ablation fields\n  * `ThermalLimit`\
+    \ class deleted from both languages\n  * `tools/check_ts_python_schema_parity.py` `ThermalLimit`\n\
+    \    pair removed\n  * Page 1.9 review row label updated: \"thermal envelope set\"\n    → \"TPS configured\"\
+    \ to match the narrower scope\n  * `UI_RUNTIME_REACH.yaml` gained 4 new entries for the wired\n  \
+    \  ablation fields (previously undocumented despite being\n    fully wired)\nThe C++ `ThermalModel`\
+    \ class is preserved — it ships clean\nunit tests + pybind11 binding + Sutton-Graves static helper\n\
+    (still consumed by AblationModel). When the feature returns it\nbuilds on the existing class without\
+    \ rework.\n"
+  added_in: J-R7.31.36 (2026-05-25)
+  dal: C
+- id: tvc-rcs-stabilization-physics-gap
+  kind: ui_orphan
+  location: web/src/views/stage1/Page17Aerodynamics.vue:669-677
+  pattern: stabilizationMode tvc/rcs accepted on wire but runtime ignores
+  owner: GNC / Dynamics maintainer
+  remove_by_session: J-R7.14.x (Stage 3.5 allocator routing — TVC gimbal model + RCS thruster model)
+  blocker: "The C++ Simulator accepts StabilizationMode::Tvc and ::Rcs via\npybind (jihad_py_module.cpp:4891-4892)\
+    \ and stores the enum, but\nno physics model is attached:\n  - TVC needs a gimbal actuator model (nozzle\
+    \ deflection →\n    moment) wired into the allocator + dynamics tick.\n  - RCS needs the existing\
+    \ ColdGasRcs model (cold_gas_rcs.cpp)\n    wired as an allocator backend + attitude-only control regime.\n\
+    Until then, the operator sees 4 cards but only 2 (fin, spin)\nchange the trajectory. The banner on\
+    \ Page 1.7 discloses this\nhonestly (\"wizard-side hint only\"). Stage 3.5 (GNC allocator\nconfiguration)\
+    \ will route the choice into the correct allocator\nso FinAllocator is hidden when tvc/rcs is active.\n"
+  rationale: 'Rule #16 requires every UI option to have a runtime consumer or
+
+    a tracked MOCK_DEBT entry. The tvc/rcs modes are intentionally
+
+    forward-declared (the enum is stable, the wire shape is stable,
+
+    the allocator registry already has TVCAllocator + RCSAllocator
+
+    implementations) — the gap is the runtime wiring from the wizard
+
+    choice to the allocator picker on Stage 3.5.
+
+    '
+  honest_disclosure_note: 'J-R7.31.35 Gap F closure (2026-05-25): the server now emits a
+
+    `rule-16-stabilization-physics-gap` info-severity `RunWarning`
+
+    for both `tvc` and `rcs` modes via
+
+    `_warnings.py::collect_stabilization_physics_gap_warnings`. The
+
+    Stage 4 RunWarningsBanner renders it inline so the operator sees
+
+    the gap in-flow — they no longer have to rely on Page 1.7''s
+
+    local banner text. Direct-API callers (curl, pybind, fleet
+
+    scripts) now see the warning in `RunResponse.warnings[]` for
+
+    the first time. The physics gap itself (no gimbal model / no
+
+    RCS attachment from this picker) is UNCHANGED — the closure
+
+    is honest disclosure, not physics wiring.
+
+    21 new pytest contracts in
+
+    `py_glue/tests/test_stabilization_physics_gap_warning.py`
+
+    (15 collector unit + 6 wire-level FastAPI TestClient).
+
+
+    J-R7.CH6.6 (2026-05-30 — Ch.6 audit doc-drift): the misleading code
+
+    comments that claimed TVC physics worked were corrected to match this
+
+    entry. `simulator.hpp` StabilizationMode doc said "the existing
+
+    ActuatorModel + AerodynamicsModel chain handles the gimbal angle" and
+
+    "wizard-side hints that re-route the existing pipeline" — both FALSE
+
+    (compute_derivative branches only on Spin; Tvc/Rcs fly fin-only). Fixed in
+
+    simulator.hpp + the duplicated phrasing in schemas.py (Field description
+
+    "re-route the existing pipeline") + vehicle.ts (Rule #15 converse — same
+
+    claim in 3 places). The comments now state Tvc/Rcs are FORWARD-DECLARED,
+
+    fly identical to Fin, and cite this entry + the advisory. PHYSICS gap
+
+    UNCHANGED — still scheduled J-R7.14.x.
+
+    '
+  added_in: J-R7.31.2 (2026-05-23 — Page 1.7 deep inspection)
+  dal: C
+  status: open
+- id: wasm-design-spec-aero-full-csv
+  kind: ui_orphan
+  location: web/src/lib/wasm/useDesignFeedback.ts
+  pattern: Custom-CSV Cd + HighMach correction not represented in badge overlay
+  owner: WASM / Design Feedback maintainer
+  remove_by_session: J-R7.32.2 (DesignSpec C++ aero extension — requires WASM rebuild)
+  blocker: "The C++ DesignSpec struct has no aero-coefficient fields. Adding\n`ca_multiplier` + `aero_grid`\
+    \ to the Embind binding requires:\n  1. Extend `wasm_bindings.cpp::DesignSpec` value_object\n  2.\
+    \ Rebuild WASM with emcc\n  3. Update `types.ts::DesignSpec` interface\n  4. Update `estimate_ballistic_3dof`\
+    \ to honour the new fields\nThe TS-only fold (J-R7.32.1) covers the CA multiplier knob\nwhich is the\
+    \ most commonly adjusted field. The CSV + high-mach\ncases are lower priority (CSV users run full\
+    \ sim, high-mach is\nniche for HGV operators).\n"
+  rationale: 'TS-only fold via cd_override closes 80% of the badge-parity
+
+    gap (CA multiplier drives Range/Max-g/Pressure badges). The
+
+    remaining 20% (CSV + high-mach) requires a WASM ABI change
+
+    that is not justified until the next emcc rebuild cycle.
+
+    '
+  added_in: J-R7.32.1 (2026-05-23)
+  dal: D
+  status: open
+- id: web-typecheck-legacy-debt
+  kind: silent_fallback
+  file: web/tsconfig.app.json + .github/workflows/test.yml::web-typecheck
+  pattern: vue-tsc --noEmit -p tsconfig.app.json exits 2 with 12 pre-existing TS errors; CI does NOT block
+    on them
+  status: open
+  owner: web-platform
+  dal: D
+  added_in: pre-J-MIS-CURRENT-TARGET-FIX (legacy)
+  remove_by_session: J-WEB-TYPECHECK-CLEAN-12
+  blocker: 'The `web-typecheck` CI job (`.github/workflows/test.yml:1145-1172`)
+
+    runs `npx vue-tsc --noEmit -p tsconfig.app.json` and is wired into
+
+    the blocking `all-green` gate (`needs: [python, cpp-embedded,
+
+    web-typecheck]`). Despite that, 12 TS errors are currently
+
+    checked in on main — so EITHER (a) the job has been green
+
+    because vue-tsc was last clean and someone bypassed CI to merge
+
+    regressions, or (b) the gate has been silently red for some
+
+    time. Either way, the 12 errors prove the gate is NOT enforcing
+
+    the contract today. This is the SAME Rule #15 root cause that
+
+    let F12+F39 (`mission.draft.currentTarget` never-existing field
+
+    read by Pages 2.3 / 3.3 / 4.5) hide for releases — until the
+
+    Stage 2 deep inspection (2026-06-04) caught it manually. The
+
+    12 errors must be triaged: either fixed in J-WEB-TYPECHECK-CLEAN-12
+
+    or registered individually here with their own remove_by_session.
+
+    '
+  rationale: "Inventory of the 12 errors (snapshot 2026-06-04, after J-MIS-CURRENT-\nTARGET-FIX closed\
+    \ the 6 currentTarget ones):\n  1.  SaveStatusBanner.vue:64 — TS6133 unused `Ref` import.\n  2.  SaveStatusBanner.spec.ts:44\
+    \ — TS6133 unused `beforeEach`.\n  3.  couplingRules.spec.ts:19 — TS2739 DesignSpec missing\n    \
+    \  has_wing/wing/payload_mass_kg (test fixture stale vs schema).\n  4.  gainTableSpecToDraft.ts:73\
+    \ — TS2322 enum widening\n      (\"three-loop-q-normalised\" not in the narrowed union).\n  5.  useDesignStudioStore.ts:162\
+    \ — TS2741 missing `saturation`\n      method in the design-tools registry mock.\n  6.  catalog_data_status_panel.spec.ts:41\
+    \ — TS2558 wrong type\n      arg count.\n  7.  catalog_data_status_panel.spec.ts:49 — TS2345 stale\
+    \ type.\n  8.  page36_a11y.spec.ts:115 — TS2352 unsafe cast.\n  9.  page36_a11y.spec.ts:118 — TS2352\
+    \ unsafe cast.\n  10. AeroReportPanel.vue:41 — TS2339 `d_ref_m` not on AeroReport.\n  11. page45_pn_saturation_bound.spec.ts:22\
+    \ — TS6133 unused `ref`.\n  12. use_cp_cg_markers.spec.ts:58 — TS2322 DesignSpec missing\n      properties.\n\
+    \nNone of these are run-blocking on their own (8 of the 12 are in\ntests; the 4 production files have\
+    \ edge-case TS2322/TS2741 that\nvite's looser dev-server check tolerates). But the AGGREGATE is\n\
+    that the CI gate cannot tell a NEW regression apart from the\nLEGACY noise — exactly how F12+F39 hid.\
+    \ The fix is one session\nthat either repairs the 12 or hoists them into a per-file\n`// @ts-expect-error`\
+    \ with this MOCK_DEBT id, so a future\ncurrentTarget-style typo fails the gate immediately (Rule #15\n\
+    root cause closed — instead of \"the gate has been red for\nmonths\", \"the gate is green and any\
+    \ new red is THIS commit\").\n"
+- id: wing-incidence-page12-ui-deferred
+  kind: ui_deferred
+  location: web/src/views/stage1/Page12Frame.vue (wing panel template — 6 of 7 inputs exposed)
+  pattern: WingSetSpec.incidence_deg has wire + clamp seam but no operator input
+  owner: Wizard UX maintainer
+  remove_by_session: J-WING-INCIDENCE-UI
+  blocker: 'No live operator surface to author `incidence_deg`. The wire
+
+    and schema accept the value (default 0.0 ⇒ wingless-lift
+
+    baseline, bit-exact pre-wing fleet). The C++ aero pipeline
+
+    consumes it via `_wing_incidence_offsets` →
+
+    `wing_incidence_cn0` at the subsonic cruise Mach 0.80
+
+    reference band → `AerodynamicsConfig.wing_cn0_incidence` +
+
+    `wing_cm0_incidence` (zero-alpha lift + moment offsets).
+
+    Until J-WING-INCIDENCE-UI lands an input row in the wing
+
+    panel template, operators authoring a cruise / anti-ship
+
+    missile with a fixed-incidence wing (e.g. Harpoon''s +1° wing
+
+    incidence to trim cruise alpha to 0°) cannot express that
+
+    configuration from the wizard — they must edit the catalog
+
+    YAML directly or accept the default 0° (wing lift comes
+
+    entirely from body alpha).
+
+    '
+  rationale: 'The 6 visible inputs cover the standard cruise / glide
+
+    missile design surface (panels + planform + position). The
+
+    asymmetric incidence offset is an advanced trim parameter
+
+    that 80%+ of cruise / anti-ship designs leave at 0° because
+
+    they rely on body alpha for lift. Documenting it as deferred
+
+    (not as silent vaporware) keeps Rule #38 inspection-verdict
+
+    discipline honest while making the future J-WING-INCIDENCE-UI
+
+    session easy: it just adds one `<input>` row + a `ModifiedBadge`
+
+    wrapper to the wing panel template — the clamp + wire are
+
+    already in place.
+
+    '
+  added_in: J-STAGE1-WING-REGISTRY (2026-06-03)
+  status: open
+  dal: D
+- id: wing-lift-wasm-rebuild
+  kind: silent_fallback
+  location: web/src/lib/wingLift.ts (TS mirror) + core_cpp/src/wasm/wasm_bindings.cpp (wing bindings)
+  pattern: TS mirror
+  owner: Web / GNC maintainer
+  remove_by_session: J-WING.WASM.x
+  blocker: 'The Stage-1 wing live-preview uses a TypeScript mirror of the C++ wing-lift
+
+    math (web/src/lib/wingLift.ts) because the deployed WASM binary predates the
+
+    wing model and no emcc toolchain is available in this environment to rebuild
+
+    it. The C++ wing bindings ARE registered (wasm_bindings.cpp +
+
+    web/src/lib/wasm/types.ts), so a future `emcc` rebuild makes the WASM
+
+    natively wing-aware and the TS mirror is retired. The mirror is parity-tested
+
+    against the SAME frozen Helmbold/Polhamus baseline as the C++ test
+
+    (web/src/lib/__tests__/wingLift.spec.ts vs core_cpp/tests/test_wing_lift.cpp),
+
+    so it cannot silently drift. Until the rebuild, the deployed WASM
+
+    `compute_static_margin` ignores the (extra) wing fields on the DesignSpec
+
+    (Embind reads only its registered fields), so the wing''s CP-shift in the live
+
+    static-margin badge is applied by the TS `applyWingToMargin` helper.
+
+    '
+  rationale: 'No emcc here ⇒ a parity-tested TS mirror is the only way to show the wing
+
+    preview now. Rule #23 tension (duplicated math) is bounded by the shared
+
+    frozen baseline + documented retirement on WASM rebuild. The backend run
+
+    path (catalog + wing_override) uses the C++ SSOT via pybind — only the
+
+    browser preview uses the mirror.
+
+    '
+  added_in: 'J-WING (2026-06-02 — historical: PENDING_PLAN.md::J-WING)'
+  dal: D
+  status: open
+- id: wire_helper_completeness_debt::livelab-initial-speed-trajectory-launch-state
+  kind: deferred_feature
+  file: web/src/views/stage3/GncFlowView.vue
+  pattern: '`buildCurrentRequest` (the GNC Live-Lab cyan run builder) does NOT
+
+    forward `initial_speed_m_s`, which Stage 4
+
+    (`useSimStore.startMockRun`) forwards from the Page 2.6
+
+    trajectory-shape launch state (`trajLaunch.initial_speed_mps`).
+
+    Surfaced by the Rule #55 `vue_function` gate when
+
+    `buildCurrentRequest` was registered (J-GNC-LIVELAB-WIRE-GUARD,
+
+    2026-06-29). Declared in
+
+    `WIRE_HELPER_REGISTRY.yaml::buildCurrentRequest.missing_fields` so
+
+    the gate stays green + honest (Rule #38) rather than half-fixed.
+
+    '
+  owner: Wizard/sim wire maintainer
+  status: open
+  added_in: J-GNC-LIVELAB-WIRE-GUARD (2026-06-29)
+  remove_by_session: J-LIVELAB-TRAJ-LAUNCH-STATE
+  dal: D
+  effort_estimate_h: 4
+  rationale: 'NOT a simple field-forward. `initial_speed_m_s` is coupled to a
+
+    BROADER launch-state divergence: the shared composer
+
+    (`buildSharedRunContext`) derives launch pitch/heading from the
+
+    Page 2.3 setup ONLY, NOT the Page 2.6 selected trajectory solution
+
+    that Stage 4 prefers (`useTrajLaunch ? trajLaunch.pitch_rad :
+
+    setupPitch`). Forwarding ONLY the initial speed (without the
+
+    shape''s pitch/heading) would create a MISMATCHED launch state —
+
+    speed from the shape, attitude from Page 2.3 — which is worse than
+
+    the current consistent omission (Rule #15 no band-aid). The
+
+    complete fix adds the full trajectory-shape launch state
+
+    (pitch + heading + speed) to the shared composer so all three
+
+    builders (Stage 4, cyan, reference) converge on one source
+
+    (Rule #23). Scoped to its own session because it touches the
+
+    launch-state derivation, not just a wire copy.
+
+    '
+  references:
+  - web/src/views/stage3/GncFlowView.vue::buildCurrentRequest
+  - web/src/composers/buildSharedRunContext.ts (launch pitch/heading from launchSetup only)
+  - web/src/stores/useSimStore.ts::effInitialSpeedMps (trajLaunch.initial_speed_mps)
+  - docs/system/WIRE_HELPER_REGISTRY.yaml::buildCurrentRequest.missing_fields[initial_speed_m_s]
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.

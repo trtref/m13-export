@@ -1,0 +1,123 @@
+schema_version: 1
+decision_id: J-FRG-G0-PROVENANCE-DECISION
+g0_status: BLOCKED_INDEFINITE
+decided_at: 2026-07-22
+ready_for_0B: false
+taxonomy:
+  g0_status:
+    - BLOCKED_INDEFINITE
+  evidence_class:
+    - exact_content_match
+    - source_semantics
+    - version_mismatch
+    - partial_binary_metadata
+    - absent_after_exhaustive_search
+  disposition:
+    - supports_raw_identity
+    - disproves_candidate_binding
+    - insufficient_for_transcript
+    - insufficient_for_toolchain
+  secondary_evidence_role:
+    - diagnostic_only
+operational_impact:
+  prevents_phase_0B: true
+  prevents_milestone_a: true
+  prevents_parity_badge: true
+  explanation: No trustworthy H0-SEQ oracle can be reproduced without the generating driver, ordered invocation transcript, and exact MATLAB/MEX build environment.
+engineering_comparator_amendment:
+  decision_id: FRG-SUPPORT-053
+  decided_at: 2026-07-25
+  active_bundle: repo:data/reference_oracles/raj_v4_bl5t1/RAW_BUNDLE_MANIFEST.yaml
+  superseded_bundle_archive: repo:data/reference_oracles/raj_v4_bl5t1_historical_frozen_v1
+  effect: The user explicitly adopted the hermetic reconstructed full-system run as the active BL5T1 engineering comparison authority.
+  does_not_change:
+    - g0_status
+    - historical_equivalence_claimed
+    - historical_oracle_eligibility
+    - milestone_a_eligibility
+    - parity_badge_eligibility
+unresolved_dependencies:
+  - bl5t1-generation-transcript
+  - historical-matlab-mex-toolchain
+  - bl5t1-generating-matlab-driver
+secondary_evidence:
+  role: diagnostic_only
+  permitted_claims:
+    - implementation_diagnostic
+    - source_semantics_comparison
+  forbidden_claims:
+    - historical_oracle
+    - v4_parity
+    - milestone_a_acceptance
+    - parity_badge
+  note: A portable port may expose behavior and aid debugging, but it cannot replace H0-SEQ or authorize tuning against the historical JSON.
+parallel_work_allowed_without_parity_claim:
+  - provenance_recovery
+  - portable_port_diagnostic_instrumentation
+  - fail_closed_safety_and_ci_hardening
+  - documentation_and_catalog_provenance_repair
+parallel_work_forbidden_until_g0_closes:
+  - fidelity_tuning
+  - legacy_parameter_transfer
+  - phase_0b_oracle_reproduction
+  - milestone_a_or_parity_claim
+search_scope:
+  - scope: current_v4_tree
+    result: No non-empty diary, transcript, mex build log, mexopts file, or BL5T1-generating driver was found.
+  - scope: sibling_simulation_trees
+    result: The current v4 MEX exists in one byte-identical sibling copy; no transcript accompanies either copy.
+  - scope: eight_local_rar_archives
+    result: Only simulator_rajeh_v2.rar contains BL5T1; its output bytes match, but its driver, MEX, and M273N source do not match current v4.
+  - scope: git_history_stash_and_unreachable_objects
+    result: BL5T1 raw files and a generation transcript are absent; the JSON and candidate v4 artifacts first appear together without invocation evidence.
+  - scope: current_mex_binary_metadata
+    result: PE timestamp, linker 14.44, and runtime imports are visible, but exact MATLAB release, compiler configuration, flags, runtime build, and command are absent.
+evidence:
+  - id: archived-bl5t1-byte-identity
+    evidence_class: exact_content_match
+    disposition: supports_raw_identity
+    source_locator: external:/home/yoga/FULL/sim/ayhem/*simulator_rajeh_v2.rar
+    source_sha256: e54531658983932d50afe0e7e3cbd32ac920557dc3384635bbae49ceff8ea92a
+    archived_member_timestamp: "2026-07-02 16:55:50"
+    member_sha256:
+      BurnOutVelocity.dat: 3433e6e71bbe27dc72a0796cd664df69428513bdc9d1b21248eee0090a95f333
+      guidance.dat: ea145dae80d740f757f35ac12f26b6eb1aa210a01870b7654bbce18852606deb
+      laun.dat: 39b23c8fdbd8928f87d17acb75006ddf5f38747ce2e5b37c19e139026086114b
+      position.dat: 91839442b45b1839f141a8a411221a8a9160fb9696318abf63bac6df019805d7
+      psic.dat: 2097d4e7e44455edab0bb5092a3f8111cdd120bd46572be0fc8e4f71ed352211
+      target3.dat: 9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa
+      tetac.dat: ebad31987a1d55bb062b8bfffa525257b078e7b2cdb71c8d4a15e1305834c951
+      zm.dat: 5ece89d57c99974a6b989810db53caa34a1a2b881bdc2fd39bfffa42e7efc901
+    note: This independently confirms the eight recovered bytes, but the archive is a v2 snapshot and cannot bind the v4 invocation.
+  - id: folder-name-and-copy-semantics
+    evidence_class: source_semantics
+    disposition: disproves_candidate_binding
+    source_hashes:
+      legacy:mex_sim.CPP: e9b4d996e8eb1f449f6aa5fbe7423cf9b115e41ca528ce9ce9a5031b293e53bc
+      legacy:SUBM.CPP: 35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949
+    proof: mex_sim passes launp0 and TrgtCnt0 to CreateForderPath; SUBM formats them as BL%dT%d; copying the twelve case files occurs only for nchoice 3 or 4.
+  - id: current-driver-cannot-address-bl5t1
+    evidence_class: source_semantics
+    disposition: disproves_candidate_binding
+    current_driver_sha256: 1b14239da626f8ef717b2430c2784ba068e99d822ed7e00f688fe41b67b869d3
+    autosave_driver_sha256: c9b1fa1d3085d00d4d39bd2e75c5ba8b877af7f5fddb7cdbbee5e33aa8978273
+    proof: The current script uses launp0=1, targets 30/31/32/33/34/35/26/27, and nchoice=5; the autosave uses launp0=1, targets 39/37/38, and nchoice=3. Neither selects launp0=5 with TrgtCnt0=1.
+  - id: archived-runtime-version-mismatch
+    evidence_class: version_mismatch
+    disposition: insufficient_for_transcript
+    archived_driver_sha256: c0b06d3f82af0849f4143ddb289b3c1604ba718c85c4a1b0695d2836b818154a
+    current_driver_sha256: 1b14239da626f8ef717b2430c2784ba068e99d822ed7e00f688fe41b67b869d3
+    archived_mex_sha256: 1284490e023fafa4639030d2fe6088e003cb80feb7bc1f3170600f8bdce5f1f8
+    current_mex_sha256: 9333bd7ae177712cf5f6286985a9b8f0650d82e42aa5ba8d10758a59482a43fd
+    note: Co-residence with BL5T1 in the v2 archive does not establish which v4 runtime or invocation generated the catalog JSON.
+  - id: mex-metadata-only
+    evidence_class: partial_binary_metadata
+    disposition: insufficient_for_toolchain
+    current_mex_sha256: 9333bd7ae177712cf5f6286985a9b8f0650d82e42aa5ba8d10758a59482a43fd
+    observed: [pe32_plus_x86_64, linker_14_44, VCRUNTIME140.dll, libmx.dll, libmex.dll]
+    missing: [matlab_release, compiler_identity_and_configuration, compile_flags, windows_runtime_build, build_command]
+  - id: transcript-absence
+    evidence_class: absent_after_exhaustive_search
+    disposition: insufficient_for_transcript
+    observed: DIARY.DAT is zero bytes in current v4 and the v2 archive; no build or invocation transcript was found in the named search scope.
+reopen_condition: Reopen G0 only when durable exact bytes identify the BL5T1-generating driver, ordered invocation and MEX load state, output-to-JSON conversion, and exact MATLAB/MEX toolchain; partial matches do not change this decision.

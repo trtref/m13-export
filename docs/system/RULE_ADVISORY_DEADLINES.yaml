@@ -1,0 +1,621 @@
+# JIHAD — Rule Advisory Deadline Registry (Rule #60)
+#
+# Authority: AGENTS.md §1 Rule #60 — Advisory Sunset Discipline.
+#
+# Every rule that runs in `--report` mode (advisory, continue-on-error)
+# in `.github/workflows/test.yml` MUST have an entry here with an immutable
+# original deadline. Flipped entries remain as durable provenance and declare
+# either strict blocking or an exact-identity debt ratchet. The gate compares
+# schema v3 with the Git parent and enforces:
+#   * deadline + 0..30 days  : warning (grace period)
+#   * deadline + 30..90 days : extension required (extension_count <= 1)
+#   * deadline + > 90 days   : release-gate BLOCKER
+#
+# Founded 2026-06-04 (J-R7.RULE-SYSTEM-PHASE1).
+# Phase-1 flip 2026-06-05 (J-R7.RULE60.FLIP-PHASE1): 6 of 14 entries
+# flipped to blocking after live-state audit confirmed zero violations.
+#
+# Schema (per entry):
+#   rule_number              int   — AGENTS.md Rule number
+#   gate                     str   — tools/check_*.py path
+#   advisory_since           ISO date — when the rule was founded in --report mode
+#   flip_to_blocking_by      ISO date — original deadline (today + 30d at founding)
+#   current_deadline         ISO date — terminal value of extension_history
+#   legacy_violation_count   int   — how many existing violations block the flip
+#   tracking_session         str   — J-... session that will close the legacy debt
+#   extension_count          int   — 0 = no extension yet, max 1 allowed
+#   extension_rationale      str   — required if extension_count > 0
+#   extension_history        list  — append-only from/to/recorded/session chain
+#   flipped_to_blocking_at   ISO date — set when the gate flips to --check
+#   flipped_in_session       str   — J-... session that performed the flip
+#   blocking_mode            strict | ratchet — required after a flip
+#   ratchet                  mapping — exact finding-set baseline for legacy debt
+#   notes                    str   — context
+#
+# When `flipped_to_blocking_at` is non-null, the time ladder retires but the
+# entry is still validated (including strict/ratchet mode and immutable
+# history). Removing flipped entries or rewriting their provenance is a
+# blocker.
+
+schema_version: 3
+taxonomy:
+  extension_count:
+    - 0   # No extension yet (max allowed without justification)
+    - 1   # First extension (must include extension_rationale)
+    # >= 2 = release-gate blocker per Rule #60
+  status:
+    - advisory         # Still in --report mode, deadline applies
+    - flipped          # Now blocking via strict --check or exact-debt ratchet
+
+entries:
+  - rule_number: 22
+    gate: tools/check_function_length.py
+    advisory_since: 2026-05-22
+    flip_to_blocking_by: 2026-06-21
+    current_deadline: 2026-08-21
+    legacy_violation_count: 27
+    tracking_session: J-R7.11.10-FUNCLEN-REFACTOR
+    extension_count: 1
+    extension_history:
+      - recorded_at: 2026-06-29
+        recorded_in_session: J-RULE99.REGISTRY-SHIP
+        from_deadline: 2026-06-21
+        to_deadline: 2026-08-21
+    extension_rationale: |
+      Documented Rule #60 extension (J-RULE99.REGISTRY-SHIP, 2026-06-29 —
+      first run of the new tools/check_advisory_deadline.py gate surfaced
+      this deadline 8 days overdue, inside the 30-day grace). The 27
+      over-length functions are large genuine refactors (function
+      decomposition is risky without dedicated allocation), not a
+      same-session fix. One extension to 2026-08-21 records the decision
+      explicitly instead of letting the deadline pass silently. Flips to
+      blocking when J-R7.11.10-FUNCLEN-REFACTOR lands or 2026-08-21,
+      whichever first. Max one extension (Rule #60).
+    notes: |
+      Holzmann Rule 4: DAL A max 80 lines, DAL B max 150, DAL C/D max 250.
+      27 functions exceed bounds. Refactor session deferred — needs allocation.
+
+  - rule_number: 23
+    gate: tools/check_ts_duplication.py
+    advisory_since: 2026-05-22
+    flip_to_blocking_by: 2026-06-21
+    current_deadline: 2026-08-21
+    legacy_violation_count: 139
+    tracking_session: J-R7.12.1-TS-DEDUP-SWEEP
+    extension_count: 1
+    status: flipped
+    flipped_to_blocking_at: 2026-07-26
+    flipped_in_session: J-RULE23.SHARED-HELPER-REUSE
+    blocking_mode: strict
+    extension_history:
+      - recorded_at: 2026-06-29
+        recorded_in_session: J-RULE99.REGISTRY-SHIP
+        from_deadline: 2026-06-21
+        to_deadline: 2026-08-21
+    extension_rationale: |
+      Documented Rule #60 extension (J-RULE99.REGISTRY-SHIP, 2026-06-29).
+      139 ≥10-line duplicate blocks need the BaseWizardFooter/Nav
+      extraction + a phased dedup sweep — too large for a same-session
+      fix. One extension to 2026-08-21 records the decision instead of a
+      silent overdue. Max one extension (Rule #60).
+    notes: |
+      139 ≥10-line duplicate blocks in web/src/. Founding pattern:
+      8 wizard footers (~370 LOC) + 8 navs (~600 LOC) extractable to
+      BaseWizardFooter.vue + BaseWizardNav.vue.
+      Superseded at the blocking flip by the exact, complete
+      `REUSABILITY_BASELINE.json` TS/Vue fingerprint set (221 findings
+      under the six-line / 30-token / three-file policy).
+
+  - rule_number: 23
+    gate: tools/check_py_duplication.py
+    advisory_since: 2026-05-22
+    flip_to_blocking_by: 2026-06-21
+    current_deadline: 2026-08-21
+    legacy_violation_count: 23
+    tracking_session: J-R7.12.2-PY-DEDUP-SWEEP
+    extension_count: 1
+    status: flipped
+    flipped_to_blocking_at: 2026-07-26
+    flipped_in_session: J-RULE23.SHARED-HELPER-REUSE
+    blocking_mode: strict
+    extension_history:
+      - recorded_at: 2026-06-29
+        recorded_in_session: J-RULE99.REGISTRY-SHIP
+        from_deadline: 2026-06-21
+        to_deadline: 2026-08-21
+    extension_rationale: |
+      Documented Rule #60 extension (J-RULE99.REGISTRY-SHIP, 2026-06-29).
+      23 ≥6-line server duplicate blocks need a shared-helper sweep.
+      One extension to 2026-08-21 records the decision. Max one (Rule #60).
+    notes: |
+      23 ≥6-line duplicate blocks in py_glue/m13_py/server/.
+      Superseded at the blocking flip by the exact, complete
+      `REUSABILITY_BASELINE.json` Python fingerprint set (106 findings
+      across server, mdb, and tools).
+
+  - rule_number: 23
+    gate: tools/check_cpp_duplication.py
+    advisory_since: 2026-05-22
+    flip_to_blocking_by: 2026-06-21
+    current_deadline: 2026-08-21
+    legacy_violation_count: 202
+    tracking_session: J-R7.12.4-CPP-DEDUP-SWEEP
+    extension_count: 1
+    status: flipped
+    flipped_to_blocking_at: 2026-07-26
+    flipped_in_session: J-RULE23.SHARED-HELPER-REUSE
+    blocking_mode: strict
+    extension_history:
+      - recorded_at: 2026-06-29
+        recorded_in_session: J-RULE99.REGISTRY-SHIP
+        from_deadline: 2026-06-21
+        to_deadline: 2026-08-21
+    extension_rationale: |
+      Documented Rule #60 extension (J-RULE99.REGISTRY-SHIP, 2026-06-29).
+      202 ≥10-line duplicate blocks — the largest debt category; needs a
+      phased C++/embedded refactor. One extension to 2026-08-21 records
+      the decision instead of a silent overdue. Max one (Rule #60).
+    notes: |
+      202 ≥10-line duplicate blocks in core_cpp/ + embedded/.
+      Largest debt category; needs phased refactor.
+      Superseded at the blocking flip by the exact, complete
+      `REUSABILITY_BASELINE.json` C/C++ fingerprint set (304 findings
+      under the six-line / 30-token / three-file policy).
+
+  - rule_number: 46
+    gate: tools/check_scheduling_support.py
+    advisory_since: 2026-06-02
+    flip_to_blocking_by: 2026-07-02
+    current_deadline: 2026-07-02
+    legacy_violation_count: 0   # was 5; all 5 declared_but_scalar tracked in MOCK_DEBT
+    tracking_session: J-R-CTRL-1-WIRE-{pid-cascade,indi,smc,linear-mpc,adaptive-l1}
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-06-05
+    flipped_in_session: J-R7.RULE60.FLIP-PHASE1
+    blocking_mode: strict
+    notes: |
+      5 controllers declared_but_scalar — set_schedule() accepts but
+      compute() ignores. Wire-through follow-ups tracked individually
+      in MOCK_DEBT::controller-scheduling-*-wire-pending. The gate now
+      runs --check; the contract is satisfied by the MOCK_DEBT entries
+      until the per-family scheduler→tick wiring lands.
+
+  - rule_number: 47
+    gate: tools/check_param_audience.py
+    advisory_since: 2026-06-02
+    flip_to_blocking_by: 2026-07-02
+    current_deadline: 2026-07-02
+    legacy_violation_count: 367
+    tracking_session: J-AUDIT-AUDIENCE.{1..8}
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-07-31
+    flipped_in_session: J-RULE60-TEMPORAL-INTEGRITY
+    blocking_mode: ratchet
+    ratchet:
+      metric: error_finding_identity_v1
+      baseline_count: 2333
+      baseline_sha256: c25b7aeaf4620716b66526cb38cef5c222c92a73186cca745a620683dcca19b4
+      history:
+        - recorded_at: 2026-07-31
+          recorded_in_session: J-RULE60-TEMPORAL-INTEGRITY
+          count: 2338
+          sha256: aaaa19b3d412f3a4ec36f84801f65b9062efa9f040a66b63425afdf190f675cc
+          rationale: |
+            Initial exact pin of every error-severity Rule #47 finding;
+            CI now rejects additions, same-count identity churn, and
+            unrecorded baseline reductions while the legacy sweep closes.
+        - recorded_at: 2026-07-31
+          recorded_in_session: J-RUN-VEHICLE-ROOT-FIX
+          count: 2334
+          sha256: 00b765f7789e3ef80899380fa8c7d428f31ae21c867049c52dc239c9d1943725
+          rationale: |
+            Tightened after the signed run-aerodynamics repair gave the
+            affected operator fields visible authoring surfaces and durable
+            runtime-reach entries. No replacement debt was introduced.
+        - recorded_at: 2026-07-31
+          recorded_in_session: J-VEHICLE-UI-IDENTITY-COHERENCE
+          count: 2333
+          sha256: c25b7aeaf4620716b66526cb38cef5c222c92a73186cca745a620683dcca19b4
+          rationale: |
+            Tightened after removal of the obsolete vehicle payload-mass
+            runtime input eliminated one legacy audience finding. New visit
+            receipts and provenance correlation metadata are classified as
+            expert API coordination fields with explicit consumers and tests;
+            no replacement debt was introduced.
+    notes: |
+      The founding count covered only untagged fields. The ratchet metric
+      covers all 2,338 error findings, including missing UI and expert
+      consumer contracts, so scope expansion cannot hide behind the older
+      partial denominator. Eight retroactive classification sessions remain.
+
+  - rule_number: 49
+    gate: tools/check_ui_surface_reach.py
+    advisory_since: 2026-06-04
+    flip_to_blocking_by: 2026-07-04
+    current_deadline: 2026-07-04
+    legacy_violation_count: 157
+    tracking_session: J-R7.RULE49.SWEEP
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-07-31
+    flipped_in_session: J-RULE60-TEMPORAL-INTEGRITY
+    blocking_mode: ratchet
+    ratchet:
+      metric: error_finding_identity_v1
+      baseline_count: 136
+      baseline_sha256: 10226e1a1b7dba42e64e09a17bbed4ba25142131cb0df9f097b8409267c315d5
+      history:
+        - recorded_at: 2026-07-31
+          recorded_in_session: J-RULE60-TEMPORAL-INTEGRITY
+          count: 136
+          sha256: 10226e1a1b7dba42e64e09a17bbed4ba25142131cb0df9f097b8409267c315d5
+          rationale: |
+            Initial exact pin after the live inventory declined from the
+            founding snapshot; every exported API/store orphan identity is
+            frozen until its reviewed removal tightens this baseline.
+    notes: |
+      The live exact baseline is 136 orphan exported functions/store methods.
+      The sweep classifies them into allow-list / MOCK_DEBT / wired, and CI
+      forbids replacement of a removed orphan by a newly introduced one.
+
+  - rule_number: 50
+    gate: tools/check_workflow_gate_content.py
+    advisory_since: 2026-06-04
+    flip_to_blocking_by: 2026-07-04
+    current_deadline: 2026-07-04
+    legacy_violation_count: 0   # was 7; all 8 pending mounts tracked in WORKFLOW_GATE_REGISTRY
+    tracking_session: J-R7.RULE50-EXPAND  # Rule #61 universal scope
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-06-05
+    flipped_in_session: J-R7.RULE60.FLIP-PHASE1
+    blocking_mode: strict
+    notes: |
+      9 mounts total: 1 wired (Page45Review), 8 pending_implementation
+      tracked in docs/system/WORKFLOW_GATE_REGISTRY.yaml so the gate
+      reports zero untracked mounts. The wire-through follow-ups
+      (J-R7.RULE50.1-9 — burn approval Page85Cert is CRITICAL and
+      remains the highest priority) flip pending entries to `wired` as
+      each validator ships; the contract (no untracked mount) holds
+      bit-exact while the wider sweep runs.
+
+  - rule_number: 51
+    gate: tools/check_kpi_truth_source.py
+    advisory_since: 2026-06-04
+    flip_to_blocking_by: 2026-07-04
+    current_deadline: 2026-07-04
+    legacy_violation_count: 0
+    tracking_session: J-R7.RULE51.EXPAND  # Rule #61 universal scope
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-06-05
+    flipped_in_session: J-R7.RULE60.FLIP-PHASE1
+    blocking_mode: strict
+    notes: |
+      Today: 11/11 KPIs registered, 11 backend truth, 0 frontend-derived.
+      The wider sweep (Stages 5/6/7/8 KPI displays — J-R7.RULE51.EXPAND)
+      adds entries to KPI_TRUTH_SOURCE.yaml as each Stage's KPIs land;
+      the gate stays green because every registered KPI is already
+      backend-traced (or debt-tracked).
+
+  - rule_number: 52
+    gate: tools/check_enum_codegen_freshness.py
+    advisory_since: 2026-06-04
+    flip_to_blocking_by: 2026-07-04
+    current_deadline: 2026-07-04
+    legacy_violation_count: 0   # was 14; only registered generators run, all current up-to-date
+    tracking_session: J-R7.RULE52.EXPAND  # Rule #61 universal scope
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-06-05
+    flipped_in_session: J-R7.RULE60.FLIP-PHASE1
+    blocking_mode: strict
+    notes: |
+      The gate enforces freshness on the CPP_ENUM_GENERATORS list
+      (today: tools/cpp_enum_codegen.py → FlightPhase TS+Python
+      mirrors). The wider sweep (J-R7.RULE52.EXPAND) appends each
+      enum generator as SeparationMode + AvailabilityStatus + 12
+      others convert from `pending_codegen` to wired in
+      ENUM_CODEGEN_REGISTRY.yaml; the gate stays green because new
+      generators land already in --check shape.
+
+  - rule_number: 55
+    gate: tools/check_wire_helper_completeness.py
+    advisory_since: 2026-06-04
+    flip_to_blocking_by: 2026-07-04
+    current_deadline: 2026-07-04
+    legacy_violation_count: 0   # was 4; founding helper closed J-R7.RULE55.1 (autothrottle)
+    tracking_session: J-R7.RULE55.EXPAND  # Rule #61 universal scope
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-06-05
+    flipped_in_session: J-R7.RULE60.FLIP-PHASE1
+    blocking_mode: strict
+    notes: |
+      Today: 1 registered helper (web/src/api/sim.ts::buildRunRequestPayload),
+      66 interface fields, 70 helper keys (4 derived), 0 missing.
+      The wider sweep (J-R7.RULE55.EXPAND) registers mission/gnc/burn/verify
+      helpers as each lands in WIRE_HELPER_REGISTRY.yaml; the gate stays
+      green because every registered helper passes the completeness check.
+
+  - rule_number: 58
+    gate: tools/check_rule_system_audit_freshness.py
+    advisory_since: 2026-06-04
+    flip_to_blocking_by: 2026-07-04
+    current_deadline: 2026-07-04
+    legacy_violation_count: 0
+    tracking_session: J-R7.RULE65.FLIP-BLOCKING  # Rule #65
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-06-05
+    flipped_in_session: J-R7.RULE60.FLIP-PHASE1
+    blocking_mode: strict
+    script_blocking_implemented_at: 2026-06-05
+    script_blocking_implemented_in_session: J-R7.RULE58.BLOCKING
+    notes: |
+      Today: 2 audit entries in RULE_SYSTEM_AUDIT.yaml, most recent 1
+      day old. Rule #65 founding rationale: the rule system itself must
+      not drift, so the freshness check now blocks the build the moment
+      the most-recent audit slips past the 30-day window.
+
+      IMPORTANT — two-phase closure (the flip in J-R7.RULE60.FLIP-PHASE1
+      was cosmetic until J-R7.RULE58.BLOCKING fixed the script):
+
+        * Phase 1a (J-R7.RULE60.FLIP-PHASE1, 2026-06-05): the CI
+          invocation in .github/workflows/test.yml flipped from
+          --report to --check (no continue-on-error). At the time
+          the script's --check mode was identical to --report
+          (always exit 0) so the gate looked blocking but was not.
+        * Phase 1b (J-R7.RULE58.BLOCKING, 2026-06-05): the script
+          itself was refactored so --check returns exit 1 on stale
+          OR missing-entries registries. compute_freshness() was
+          extracted as a pure function and 24 unit tests added in
+          tools/tests/test_check_rule_system_audit_freshness.py
+          (Rule #59-compliant: 11 pure-function + 13 CLI subprocess
+          including positive/negative/edge/json/live-smoke).
+
+      The closure-note discipline + this gate together now actually
+      enforce the cadence; an audit older than 30 days genuinely
+      fails the build and forces a fresh RULE_SYSTEM_AUDIT.yaml
+      entry before the next release.
+
+  - rule_number: 59
+    gate: tools/check_gate_test_coverage.py
+    advisory_since: 2026-06-04
+    flip_to_blocking_by: 2026-09-04  # 90 days for backfill
+    current_deadline: 2026-09-04
+    legacy_violation_count: 16
+    tracking_session: J-R7.RULE59.BACKFILL.{1..5}
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-06-29
+    flipped_in_session: J-R7.RULE59.BACKFILL.UNTRACKED
+    blocking_mode: strict
+    backfill_progress: |
+      J-R7.RULE59.BACKFILL.4 (2026-06-29) closed 5 more (output_provenance +
+      unit_suffixes + magic_numbers + test_determinism + determinism, 51 tests,
+      +2 real gate bugs fixed in output_provenance). 21 → 16 tracked-legacy.
+    notes: |
+      FLIPPED to blocking 2026-06-29 (J-R7.RULE59.BACKFILL.UNTRACKED),
+      ~67 days AHEAD of the 2026-09-04 deadline. The flip is safe because
+      `--check` fails ONLY on UNTRACKED orphans (now 0) — the 21 genuine
+      tracked-legacy orphans pass `--check` under
+      MOCK_DEBT::gate_test_backfill_debt (their own remove_by_session
+      J-R7.RULE59.BACKFILL.3). Flipping early closes the live regression
+      hole "a new untested + untracked gate ships green" WITHOUT forcing
+      the backfill to finish first (orthogonal protections). The same
+      session also fixed the meta-gate's py_glue/tests/ blindness (it
+      falsely orphaned 6 genuinely-tested gates) — see below.
+
+      65/80 CI gates without unit tests. Backfill split over 3 sessions
+      (Sessions 1-2 closed; Session 3 covers the remaining 21 complex
+      gates). Longer grace period (90 days) due to scope.
+
+      Progress (2026-06-05):
+        - Session 1 (J-R7.RULE59.BACKFILL.1, 2026-06-04): closed 10 gates.
+        - Session 2 (J-R7.RULE59.BACKFILL.2, 2026-06-05, Linear XZ-215):
+          closed 28 medium-complexity gates (354 tests).
+        - Session 3 (J-R7.RULE59.BACKFILL.3, pending): 27 complex /
+          build-coupled gates (duplication + style + portability +
+          schema-parity) remain. After Session 3 closes, the gate
+          flips from `--report` to `--check` (blocking).
+      Current live counts (`check_gate_test_coverage.py --report`):
+        ok=76, tracked_legacy=27, orphan=0, exempt=0.
+
+  - rule_number: 83
+    gate: tools/check_semantic_audience.py
+    advisory_since: 2026-06-05
+    flip_to_blocking_by: 2026-07-15  # 40-day window for wider sweep
+    current_deadline: 2026-07-15
+    legacy_violation_count: 167
+    tracking_session: J-R7.RULE83.WIDER-SWEEP
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-07-31
+    flipped_in_session: J-RULE60-TEMPORAL-INTEGRITY
+    blocking_mode: ratchet
+    ratchet:
+      metric: error_finding_identity_v1
+      baseline_count: 345
+      baseline_sha256: a5ee6b760adc16da2c333e63adb763320b53e236f87f40b88381cdad53773751
+      history:
+        - recorded_at: 2026-07-31
+          recorded_in_session: J-RULE60-TEMPORAL-INTEGRITY
+          count: 349
+          sha256: e0a08d3cdb6a76e648c6ddae7a4bb9f1f2ab4c8b3263b04af0e57d868fb720f6
+          rationale: |
+            Initial exact pin of all error-severity semantic-audience
+            findings after the wider live scan; warnings already backed by
+            durable debt remain outside the blocking error metric.
+        - recorded_at: 2026-07-31
+          recorded_in_session: J-RUN-VEHICLE-ROOT-FIX
+          count: 345
+          sha256: a5ee6b760adc16da2c333e63adb763320b53e236f87f40b88381cdad53773751
+          rationale: |
+            Tightened after the affected run-aerodynamics fields gained
+            concrete execution consumers across the shared run resolver and
+            simulator builder. No same-count identity substitution occurred.
+    notes: |
+      D2 founding closure (J-D2.RULE83.1, 2026-06-05) classified 3
+      `NavigationConfig.{q,r,chain}` orphans. The remaining 167
+      `operator`-tagged Pydantic fields (schemas.py + missions.py +
+      vehicles.py + burn.py) need the same triage:
+        • `permanent_design_time` → retag + audit entry
+        • `wired_after_followup`  → wire-up session + remove_by_session
+        • `orphan_pending_retag`  → temporary warn + retag scheduled
+      The founding 167 count was a partial audit denominator. The exact live
+      error baseline is 349 and is now blocking against additions or identity
+      churn while J-R7.RULE83.WIDER-SWEEP closes the classified debt.
+
+  - rule_number: 99
+    gate: tools/check_input_influence.py
+    advisory_since: 2026-06-08
+    flip_to_blocking_by: 2026-06-12
+    current_deadline: 2026-06-12
+    legacy_violation_count: 0  # wired entries are gate-clean; pending are soft
+    tracking_session: J-INFLUENCE.6.ENFORCE
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-06-29
+    flipped_in_session: J-RULE99.REGISTRY-SHIP
+    blocking_mode: strict
+    notes: |
+      Founded 2026-06-08 (J-RULE-FIX-2026-06-08) — the deep rule that
+      catches "field flows through chain but produces zero output
+      delta". Founding registry had 9 `pending` entries; the
+      J-INFLUENCE wave (2026-06-12) added 4 more entries, all `wired`
+      and gate-clean (cruise-k-alt-accel, cruise-k-vz-accel,
+      guidance-k-gamma-accel, imm-prob-floor).
+
+      INTEGRITY CORRECTION (J-RULE99.REGISTRY-SHIP, 2026-06-29): the
+      founding + J-INFLUENCE sessions shipped the gate, its unit tests,
+      and the 4 differential test files — but NEVER committed
+      INPUT_INFLUENCE_REGISTRY.yaml or INPUT_INFLUENCE_ALLOW_LIST.yaml
+      (`git log` on both = empty). The gate's --check raised SystemExit
+      ("registry not found") and CI silently ran --report to dodge it,
+      while this entry + AGENTS.md + CATALOG_RUNTIME_WIRE_PLAN all
+      CLAIMED the registry existed "gate-clean". This session shipped
+      both files (13 entries: 4 wired backed by real C++ wires +
+      differential tests, 9 pending stubs; 5 display_only allow-list
+      exemptions), flipped CI from --report to --check, and verified
+      14/14 gate tests + gate --check exit 0. The gate is now genuinely
+      blocking: `wired` entries fail CI on any missing piece; `pending`
+      entries remain soft until their differential tests land (v1.1
+      Phase 4.5 + the aero / validation closure sessions).
+      Pending closures:
+        • 5 Rule #46 stash-and-warn controllers (PID-cascade + INDI +
+          SMC + Linear-MPC + L1-adaptive) → closed by v1.1 Phase 4.5
+        • 3 v1.1 aero defects (damping Cmq + roll aero Cll + CA 3D)
+          → closed by v1.1 Phases 1 + 3 + 4
+        • 1 validation.reference_cep_m measured-vs-reference check
+          → closed by v1.1 Phase 5
+
+  - rule_number: 100
+    gate: tools/check_sim_path_convergence.py
+    advisory_since: 2026-06-08
+    flip_to_blocking_by: 2026-09-06  # 90-day grace per Rule #60
+    current_deadline: 2026-09-06
+    legacy_violation_count: 10  # the 10 transitional allow-list entries
+    tracking_session: J-CATALOG-WIRE.1.DAMPING  # First wire session
+    extension_count: 0
+    notes: |
+      Founded 2026-06-08 (J-RULE-FIX-2026-06-08). The structural pair
+      to Rule #99 — catches "C++ fleet_runner consumes catalog table
+      X, Python wizard runs do not" architectural divergence. Today
+      (founding) the gate passes in --check mode because all 78
+      pairwise divergences between the 4 registered paths are
+      allow-listed (10 transitional v1.1 entries + 2 permanent
+      embedded-build distinctions). The wider sweep enumerates every
+      simulator construction path + every catalog field consumed
+      across them. Flips to --check (blocking) once Phase 1 of v1.1
+      removes the first transitional entry (damping wire) and the
+      pattern is proven repeatable across paths.
+
+  - rule_number: 98
+    gate: tools/check_catalog_field_reach.py
+    advisory_since: 2026-06-08
+    flip_to_blocking_by: 2026-07-08  # 30-day grace per Rule #60
+    current_deadline: 2026-07-08
+    legacy_violation_count: 0  # founding ships clean (40 + 9 entries, 0 issues)
+    tracking_session: J-CATALOG-WIRE.6.RULE98
+    extension_count: 0
+    status: flipped
+    flipped_to_blocking_at: 2026-07-31
+    flipped_in_session: J-RULE60-TEMPORAL-INTEGRITY
+    blocking_mode: strict
+    notes: |
+      Founded 2026-06-08 (J-CATALOG-WIRE.6.RULE98, Phase 6 of
+      CATALOG_RUNTIME_WIRE_PLAN.md v1.1). Structural pair for Rule
+      #99 (behavioral) — verifies every catalog asset read in DAL
+      >= B has a declared runtime consumer with grep-verifiable
+      chain across 3 axes (CSV columns + YAML blocks + companion
+      files). The 2026-07-31 live audit reports 73 registry entries
+      (61 wired, 9 display_only, 3 stash_pending), 9 allow-list entries,
+      and zero issues. The gate now runs --check; every CSV column,
+      YAML block, and companion file must remain registered with a
+      verified chain or a justified allow-list entry.
+
+# ---------------------------------------------------------------------
+# Phase-1 flip summary (J-R7.RULE60.FLIP-PHASE1, 2026-06-05)
+# ---------------------------------------------------------------------
+phase_history:
+  - phase: J-R7.RULE60.FLIP-PHASE1
+    date: 2026-06-05
+    flipped_count: 6
+    flipped_rules:
+      - {rule: 46, gate: check_scheduling_support.py}
+      - {rule: 50, gate: check_workflow_gate_content.py}
+      - {rule: 51, gate: check_kpi_truth_source.py}
+      - {rule: 52, gate: check_enum_codegen_freshness.py}
+      - {rule: 55, gate: check_wire_helper_completeness.py}
+      - {rule: 58, gate: check_rule_system_audit_freshness.py}
+    remaining_advisory_count: 8
+    remaining_advisory_rules:
+      - {rule: 22, gate: check_function_length.py, blocker: 49-function-refactor}
+      - {rule: 23, gate: check_ts_duplication.py, blocker: ~139-block-extraction}
+      - {rule: 23, gate: check_py_duplication.py, blocker: ~23-block-extraction}
+      - {rule: 23, gate: check_cpp_duplication.py, blocker: ~202-block-extraction}
+      - {rule: 47, gate: check_param_audience.py, blocker: 934-pydantic-fields-untagged}
+      - {rule: 49, gate: check_ui_surface_reach.py, blocker: 156-orphans-classification}
+      - {rule: 59, gate: check_gate_test_coverage.py, blocker: 67-orphan-gates-need-tests}
+      - {rule: 83, gate: check_semantic_audience.py, blocker: 167-operator-tagged-no-execution-consumer}
+    summary: |
+      The 6 flipped gates all reported zero live violations under
+      --check; the remaining 8 carry legitimate legacy debt that each
+      `tracking_session` will close. Phase 2 will reassess the 8
+      after their tracking sessions complete (or extension_count
+      reaches 1, whichever comes first).
+
+  - phase: J-RULE23.SHARED-HELPER-REUSE
+    date: 2026-07-26
+    flipped_count: 3
+    flipped_rules:
+      - {rule: 23, gate: check_ts_duplication.py}
+      - {rule: 23, gate: check_py_duplication.py}
+      - {rule: 23, gate: check_cpp_duplication.py}
+    blocking_replacement: tools/check_shared_helper_reuse.py
+    summary: |
+      The three quadratic report-only scanners now share one linear engine.
+      Their complete current finding sets are fingerprinted in
+      REUSABILITY_BASELINE.json, and the aggregate replacement fails on
+      every added, expanded, removed, or unreadable finding until the
+      baseline and MOCK_DEBT are reviewed together.
+
+  - phase: J-RULE60-TEMPORAL-INTEGRITY
+    date: 2026-07-31
+    flipped_count: 4
+    flipped_rules:
+      - {rule: 47, gate: check_param_audience.py, mode: ratchet}
+      - {rule: 49, gate: check_ui_surface_reach.py, mode: ratchet}
+      - {rule: 83, gate: check_semantic_audience.py, mode: ratchet}
+      - {rule: 98, gate: check_catalog_field_reach.py, mode: strict}
+    summary: |
+      Rule #98 was live-clean and flipped directly to strict blocking.
+      Rules #47/#49/#83 now use exact-finding ratchets: legacy findings
+      remain visible, but additions, same-count identity churn, and
+      unrecorded reductions block CI. Schema v3 binds current_deadline to
+      append-only extension_history and CI compares the registry with its
+      Git parent so original deadlines and historical events cannot be
+      rewritten silently.

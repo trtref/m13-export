@@ -1,0 +1,25 @@
+schema_version: 1
+id: power-monitor-ina226
+category: power-monitor
+chip_name: INA226 power monitor
+manufacturer: Texas Instruments
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: I2C
+nominal_rate_hz: 10
+stats:
+  bus_voltage_max_v: 36
+  default_address: "0x41"
+  driver_interface: IPower
+  physical_validation_level: catalog_only
+  voltage_v: 3.3
+  operating_voltage_min_v: 2.7
+  operating_voltage_max_v: 5.5
+  current_typ_a: 0.00033
+  current_max_a: 0.00042
+  current_value_kind: datasheet_maximum_quiescent_supply
+  shunt_ohms_default: 0.0005
+  source_document: INA226 datasheet Rev B
+  source_url: https://www.ti.com/lit/ds/symlink/ina226.pdf
+  source_evidence: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+notes: "Driver-backed 16-bit monitor for an external INA226 digital power module. The catalog current is the IC supply load, not measured battery current. Address 0x41 and 500 uOhm shunt describe the retired Holybro PM02D LV variant and must match the selected module."

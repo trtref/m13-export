@@ -1,0 +1,687 @@
+# JIHAD — Dynamics Event Boundary Semantics Registry (Rule #116)
+#
+# This registry defines *when* a discontinuous dynamics event is evaluated,
+# which owner controls the state on each side, and when the new state becomes
+# visible.  It prevents a deterministic integrator replacement from moving an
+# event by one tick while preserving apparently reasonable end-state physics.
+
+schema_version: 1
+
+taxonomy:
+  event_kind:
+    - launcher_transition
+    - ignition
+    - burnout
+    - separation
+    - guidance_mode_switch
+  status:
+    - enforced
+    - temporary_debt
+  predicate_operator:
+    - greater_than
+    - greater_than_or_equal
+    - less_than
+    - less_than_or_equal
+    - boolean_true
+  evaluation_phase:
+    - pre_step
+    - post_state_update
+    - post_step
+    - substage
+    - root_solved
+    - control_tick_boundary
+  cadence:
+    - launcher_step
+    - outer_integrator_step
+    - propulsion_step
+    - guidance_tick
+    - flight_phase_tick
+  crossing_policy:
+    - frozen_until_next_step
+    - fire_on_first_observed_true
+    - root_solved
+    - single_transition_per_tick
+  equality_policy:
+    - enters_on_exact
+    - holds_on_exact
+    - not_applicable
+  visibility_phase:
+    - same_step_output
+    - next_outer_step
+    - same_control_tick
+    - next_control_tick
+
+required_event_kinds:
+  - launcher_transition
+  - ignition
+  - burnout
+  - separation
+  - guidance_mode_switch
+
+scope_roots:
+  - core_cpp/src/sim
+  - core_cpp/src/dynamics
+  - core_cpp/src/gnc
+
+entries:
+  - id: launcher.rail_support_transition
+    event_kind: launcher_transition
+    status: enforced
+    owner: jihad::sim::launchers::RailLauncher
+    predicate:
+      expression: distributed_tip_off and distance_m >= transition_start_m and distance_m < rail_effective_length_m
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/sim/launchers/rail_launcher.cpp:transition_active_at_start = transition_active_at(dist_along_)
+    evaluation:
+      phase: pre_step
+      cadence: launcher_step
+      crossing_policy: frozen_until_next_step
+      equality_policy: enters_on_exact
+      visibility_phase: next_outer_step
+    ownership:
+      before: rail_constrained_translation
+      during: rail_launcher_step_boundary
+      after: free_flight_plant
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_rail_launcher.cpp:previous_distance_m < 4.2
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_rail_launcher.cpp:distance_m >= 4.2
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_rail_launcher.cpp:previous_distance_m >= 4.2
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: tools/run_frg_longitudinal_plant_state_trace.py:sample_window
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_rail_launcher.cpp:TransitionSelectionIsFrozenAtStepBoundary
+    legacy_parity:
+      required: true
+      provenance_ref: tools/run_frg_longitudinal_plant_state_trace.py:launcher_transition_analysis
+      comparison_ref: tools/tests/test_run_frg_longitudinal_plant_state_trace.py:test_launcher_transition_locates_entry_release_and_rate_divergence
+
+  - id: launcher.rail_release_derivative_handoff
+    event_kind: launcher_transition
+    status: enforced
+    owner: jihad::sim::Simulator
+    predicate:
+      expression: pending_release_derivative_tail.mode is not None
+      operator: boolean_true
+      source_ref: core_cpp/src/sim/simulator.cpp:if (pending_release_derivative_tail_.mode !=
+    evaluation:
+      phase: post_state_update
+      cadence: outer_integrator_step
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: not_applicable
+      visibility_phase: same_step_output
+    ownership:
+      before: final_rail_output_derivative
+      during: first_free_rk4_stage_zero_handoff
+      after: ordinary_free_flight_plant
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_simulator.cpp:release tick is launcher-owned
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:dt/6 * previous angular acceleration
+      above:
+        delta_steps: 1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_simulator.cpp:a second tail application would add
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_simulator.cpp:cfg.dt = 0.01
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_simulator.cpp:LegacyGillDerivativeTailIsConsumedOnceOnNextFreeRk4Step
+    legacy_parity:
+      required: true
+      provenance_ref: tools/run_frg_longitudinal_plant_state_trace.py:launcher_transition_analysis
+      comparison_ref: core_cpp/tests/test_simulator.cpp:LegacyGillDerivativeTailIsConsumedOnceOnNextFreeRk4Step
+
+  - id: ignition.soft_launch_main_motor
+    event_kind: ignition
+    status: enforced
+    owner: jihad::sim::launchers::SoftLaunchTubeLauncher
+    predicate:
+      expression: distance_after_exit_m >= main_ignition_distance_m
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/sim/launchers/soft_launch_tube_launcher.cpp:dist_after_exit_ >= cfg_.main_ignition_distance_m
+    evaluation:
+      phase: post_state_update
+      cadence: launcher_step
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: next_outer_step
+    ownership:
+      before: soft_launch_free_fall
+      during: soft_launch_release_evaluation
+      after: main_propulsion_free_flight
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_soft_launch_tube_launcher.cpp:ExternalThrustHintIgnoredDuringEjectAndCoast
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_soft_launch_tube_launcher.cpp:ReleasesAtMainIgnitionDistance
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_soft_launch_tube_launcher.cpp:MainIgnitionDistanceCanonical
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_soft_launch_tube_launcher.cpp:run_until_free
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_soft_launch_tube_launcher.cpp:JavelinFullSequenceCompletes
+    legacy_parity:
+      required: false
+
+  - id: burnout.board_signed_schedule_confirmation
+    event_kind: burnout
+    status: enforced
+    owner: jihad::dynamics::FlightPhaseManager
+    predicate:
+      expression: elapsed_powered_s > signed_stage_burnout_s and sustained_axial_acceleration_below_threshold
+      operator: greater_than
+      source_ref: core_cpp/src/dynamics/flight_phase.cpp:if (elapsed > burnout_time_ * cfg_.burnout_detection_ratio)
+    evaluation:
+      phase: post_state_update
+      cadence: flight_phase_tick
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: holds_on_exact
+      visibility_phase: next_control_tick
+    ownership:
+      before: signed_stage_powered_window
+      during: sustained_acceleration_confirmation
+      after: flight_phase_burnout_with_latched_evidence
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: embedded/firmware/tests/test_flight_bindings.cpp:manager.update(1.3
+      exact:
+        delta_steps: 0
+        expected_fire: false
+        test_ref: embedded/firmware/tests/test_flight_bindings.cpp:manager.update(6.51
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: embedded/firmware/tests/test_flight_bindings.cpp:manager.update(6.52
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: embedded/firmware/tests/test_flight_bindings.cpp:manager.update(6.73
+      required_fields: [time_s, event_value, owner, visible_state, phase_epoch, transition_reason, burnout_evidence, accel_body_x_m_s2, accel_threshold_m_s2]
+      proof_ref: embedded/runtime/tests/test_flight_tasks.cpp:FirmwarePhaseConfigKeepsSensorNavGuidanceAndTelemetrySynchronized
+    legacy_parity:
+      required: false
+
+  - id: burnout.curve_mass_endpoint_reconciliation
+    event_kind: burnout
+    status: enforced
+    owner: jihad::sim::Simulator
+    predicate:
+      expression: nominal_depletion_boundary_s(previous_motor_time_s, current_motor_time_s).has_value()
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/sim/simulator.cpp:nominal_burnout_sim_time_in_interval(t_, outer_step_end_t)
+    evaluation:
+      phase: root_solved
+      cadence: outer_integrator_step
+      crossing_policy: root_solved
+      equality_policy: enters_on_exact
+      visibility_phase: same_step_output
+    ownership:
+      before: prescribed_curve_powered_flight
+      during: simulator_burnout_event_split
+      after: prescribed_curve_dry_coast
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_propulsion.cpp:boundary_s - 2.0 * tolerance_s
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_propulsion.cpp:rounded_endpoint_s
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_propulsion.cpp:boundary_s + 0.01
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_simulator.cpp:kOuterStepS = 0.04
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_simulator.cpp:BurnoutEventSplitsEveryFreeFlightIntegrator
+    legacy_parity:
+      required: true
+      provenance_ref: tools/run_frg_longitudinal_plant_state_trace.py:propellant_consumed_kg
+      comparison_ref: tools/tests/test_run_frg_longitudinal_plant_state_trace.py:test_system_wide_analysis_finds_exact_angular_rhs_mass_and_stage_event
+
+  - id: separation.active_to_next_stage
+    event_kind: separation
+    status: enforced
+    owner: jihad::dynamics::MassPropertiesModel
+    predicate:
+      expression: signed_gnc_condition_latched_and_command_sequence_elapsed
+      operator: boolean_true
+      source_ref: core_cpp/src/dynamics/mass_properties.cpp:stage_trigger_reached
+    evaluation:
+      phase: post_state_update
+      cadence: outer_integrator_step
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: same_step_output
+    ownership:
+      before: signed_gnc_condition_bank
+      during: stop_control_belt_push_separation_sequence
+      after: next_physical_stage
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_mass_properties.cpp:MassPropertiesGncSeparation.InhibitAndStrictQbarBoundaryMatchSignedPolicy
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_mass_properties.cpp:MassPropertiesGncSeparation.AnyConditionCanLatchTheOneShotSequence
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_mass_properties.cpp:MassPropertiesGncSeparation.InhibitAndStrictQbarBoundaryMatchSignedPolicy
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_mass_properties.cpp:MassPropertiesGncSeparation.InhibitAndStrictQbarBoundaryMatchSignedPolicy
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_mass_properties.cpp:MassPropertiesGncSeparation.InhibitAndStrictQbarBoundaryMatchSignedPolicy
+    legacy_parity:
+      required: true
+      provenance_ref: web/src/composers/gncDiscreteCommands.ts:DEFAULT_GNC_DISCRETE_COMMAND_POLICY
+      comparison_ref: web/src/composers/__tests__/gncDiscreteCommands.spec.ts:derives every sequential boundary from Vehicle Design
+
+  - id: separation.parallel_child_jettison
+    event_kind: separation
+    status: enforced
+    owner: jihad::dynamics::MassPropertiesModel
+    predicate:
+      expression: parallel_child_trigger_reached_and_child_still_attached
+      operator: boolean_true
+      source_ref: core_cpp/src/dynamics/mass_properties.cpp:stage_trigger_reached(i, t, altitude, velocity)
+    evaluation:
+      phase: post_state_update
+      cadence: outer_integrator_step
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: same_step_output
+    ownership:
+      before: active_core_plus_attached_parallel_child
+      during: parallel_child_mass_cg_inertia_transaction
+      after: active_core_without_separated_parallel_child
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_mass_properties.cpp:4.0 - dt
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_mass_properties.cpp:pending_separation_stage_index(4.0), 1
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_mass_properties.cpp:4.0 + dt
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_mass_properties.cpp:constexpr double dt = 0.01
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_mass_properties.cpp:ParallelBoundaryDenseTraceIsBelowExactAboveStable
+    legacy_parity:
+      required: false
+
+  - id: separation.authored_device_pulse_start
+    event_kind: separation
+    status: enforced
+    owner: jihad::sim::Simulator
+    predicate:
+      expression: boundary_stage_owns_device_and_time_s_ge_authored_start_s_and_before_end
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/sim/simulator.cpp:const bool boundary_owns_active_stage =
+    evaluation:
+      phase: pre_step
+      cadence: outer_integrator_step
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: next_outer_step
+    ownership:
+      before: zero_separation_device_force
+      during: separating_stage_or_immediate_successor_boundary
+      after: active_authored_separation_device_force
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(1)
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(2)
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(3)
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_simulator.cpp:cfg.dt = 0.01
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_simulator.cpp:AuthoredPulseSurvivesAtomicStageCursorHandoff
+    legacy_parity:
+      required: true
+      provenance_ref: tools/run_frg_longitudinal_plant_state_trace.py:separation_device_force_body_n
+      comparison_ref: tools/tests/test_run_frg_longitudinal_plant_state_trace.py:test_separation_device_pulse_window_matches_source_ticks
+
+  - id: separation.authored_device_pulse_stop
+    event_kind: separation
+    status: enforced
+    owner: jihad::sim::Simulator
+    predicate:
+      expression: temporal_boundary_reached_time_s_ge_authored_device_end_s
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/sim/simulator.cpp:temporal::boundary_reached(t, device_end_s)
+    evaluation:
+      phase: pre_step
+      cadence: outer_integrator_step
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: next_outer_step
+    ownership:
+      before: active_authored_separation_device_force
+      during: authored_separation_device_force_deactivation
+      after: zero_separation_device_force
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(5)
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(6)
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(7)
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_simulator.cpp:cfg.dt = 0.01
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_simulator.cpp:AuthoredPulseSurvivesAtomicStageCursorHandoff
+    legacy_parity:
+      required: true
+      provenance_ref: tools/run_frg_longitudinal_plant_state_trace.py:separation_device_force_body_n
+      comparison_ref: tools/tests/test_run_frg_longitudinal_plant_state_trace.py:test_separation_device_pulse_window_matches_source_ticks
+
+  - id: separation.reference_device_pulse_start
+    event_kind: separation
+    status: enforced
+    owner: jihad::sim::Simulator
+    predicate:
+      expression: temporal_boundary_reached_time_s_ge_reference_pulse_start_s_and_before_end
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/sim/simulator.cpp:temporal::boundary_reached(
+    evaluation:
+      phase: pre_step
+      cadence: outer_integrator_step
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: next_outer_step
+    ownership:
+      before: zero_separation_device_force
+      during: reference_separation_device_force_composition
+      after: active_separation_device_force
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(4571)
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(4572)
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(4573)
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_simulator.cpp:cfg.dt = 0.01
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_simulator.cpp:UsesAuthoredTickSemanticsAtStartAndEnd
+    legacy_parity:
+      required: true
+      provenance_ref: tools/run_frg_longitudinal_plant_state_trace.py:separation_device_force_body_n
+      comparison_ref: tools/tests/test_run_frg_longitudinal_plant_state_trace.py:test_separation_device_pulse_window_matches_source_ticks
+
+  - id: separation.reference_device_pulse_stop
+    event_kind: separation
+    status: enforced
+    owner: jihad::sim::Simulator
+    predicate:
+      expression: temporal_boundary_reached_time_s_ge_reference_pulse_end_s
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/sim/simulator.cpp:!temporal::boundary_reached(t, pulse_end_s)
+    evaluation:
+      phase: pre_step
+      cadence: outer_integrator_step
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: next_outer_step
+    ownership:
+      before: active_separation_device_force
+      during: reference_separation_device_force_deactivation
+      after: zero_separation_device_force
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(4575)
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(4576)
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_simulator.cpp:force_by_centisecond.at(4577)
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_simulator.cpp:cfg.dt = 0.01
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_simulator.cpp:UsesAuthoredTickSemanticsAtStartAndEnd
+    legacy_parity:
+      required: true
+      provenance_ref: tools/run_frg_longitudinal_plant_state_trace.py:separation_device_force_body_n
+      comparison_ref: tools/tests/test_run_frg_longitudinal_plant_state_trace.py:test_separation_device_pulse_window_matches_source_ticks
+
+  - id: guidance.program_segment_handoff
+    event_kind: guidance_mode_switch
+    status: enforced
+    owner: jihad::gnc::GuidanceProgramGuidance
+    predicate:
+      expression: current_segment_guard_is_qualified_and_true
+      operator: boolean_true
+      source_ref: core_cpp/src/gnc/guidance.cpp:qualified_guard_fires(active_, nav, target, flight_phase)
+    evaluation:
+      phase: control_tick_boundary
+      cadence: guidance_tick
+      crossing_policy: single_transition_per_tick
+      equality_policy: enters_on_exact
+      visibility_phase: same_control_tick
+    ownership:
+      before: active_guidance_segment
+      during: guidance_program_handoff
+      after: next_guidance_segment
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_gnc_guidance.cpp:NavState far = make_nav_t_alt
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_gnc_guidance.cpp:NavState at_threshold = make_nav_t_alt
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_gnc_guidance.cpp:AdvancesOnAltitudeAbove
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_gnc_guidance.cpp:make_nav_t_alt(1.1
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_gnc_guidance.cpp:AtMostOneAuthoredTransitionPerTick
+    legacy_parity:
+      required: false
+
+  - id: guidance.frg_boost1_to_boost2
+    event_kind: guidance_mode_switch
+    status: enforced
+    owner: jihad::gnc_fused::FusedGnc
+    predicate:
+      expression: mission_time_s_ge_authored_boost1_end_s_after_boost1_fallthrough
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/gnc_fused/fused_gnc.cpp:if (t < cfg.t_boost1_end_s || t < cfg.guid_start_s)
+    evaluation:
+      phase: control_tick_boundary
+      cadence: guidance_tick
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: same_control_tick
+    ownership:
+      before: frg_boost1_gain_and_guidance_page
+      during: frg_stage_machine_pre_step_selection
+      after: frg_boost2_gain_and_guidance_page
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:BurnBoundaryDenseTraceEntersOnExactCausalTick
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:BurnBoundaryDenseTraceEntersOnExactCausalTick
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:BurnBoundaryDenseTraceEntersOnExactCausalTick
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_fused_gnc.cpp:23.58, 23.59, 23.60, 23.61, 23.62
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_fused_gnc.cpp:BurnBoundaryDenseTraceEntersOnExactCausalTick
+    legacy_parity:
+      required: true
+      provenance_ref: ‏‏‏‏‏‏simulator_rajeh_v4/GUIDANCE.cpp:if (t < (t_burn1)
+      comparison_ref: tools/tests/test_run_frg_modern_reference_comparison.py:test_phase_diagnostics_use_causal_gnc_clock_not_plant_endpoint
+
+  - id: guidance.frg_boost_low_to_high_q_gain_latch
+    event_kind: guidance_mode_switch
+    status: enforced
+    owner: jihad::gnc_fused::FusedGnc
+    predicate:
+      expression: effective_qbar_pa_ge_authored_boost_low_q_threshold_pa
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/gnc_fused/fused_control_profile.cpp:q < cfg.boost_low_q_threshold_pa
+    evaluation:
+      phase: control_tick_boundary
+      cadence: guidance_tick
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact
+      visibility_phase: same_control_tick
+    ownership:
+      before: frg_pre_peak_low_q_resolved_gain_page
+      during: frg_pressure_tracker_then_previous_resolved_gain_capture
+      after: frg_pre_peak_high_q_page_with_authored_latched_channels
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_fused_gnc.cpp:step(1.1, 100.0)
+      required_fields: [time_s, event_value, owner, visible_state]
+      proof_ref: core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt
+    legacy_parity:
+      required: true
+      provenance_ref: ‏‏‏‏‏‏simulator_rajeh_v4/PILOT.CPP:if (q < 16.)
+      comparison_ref: py_glue/tests/test_fused_reserve_gnc.py:test_raj_high_q_attitude_gain_is_captured_from_last_low_q_tick
+
+  - id: guidance.frg_boost_post_peak_gain_capture
+    event_kind: guidance_mode_switch
+    status: enforced
+    owner: jihad::gnc_fused::FusedGnc
+    predicate:
+      expression: consecutive_falling_control_pressure_samples_ge_authored_confirmation_count
+      operator: greater_than_or_equal
+      source_ref: core_cpp/src/gnc_fused/fused_control_profile.cpp:state.boost_falling_samples >= confirm
+    evaluation:
+      phase: control_tick_boundary
+      cadence: guidance_tick
+      crossing_policy: fire_on_first_observed_true
+      equality_policy: enters_on_exact_confirmation_sample
+      visibility_phase: same_control_tick
+    ownership:
+      before: frg_pre_peak_high_q_resolved_gain_page
+      during: frg_pressure_tracker_then_previous_resolved_gain_capture
+      after: frg_post_peak_latches_and_selected_partial_transitions
+    boundary_cases:
+      below:
+        delta_steps: -1
+        expected_fire: false
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt
+      exact:
+        delta_steps: 0
+        expected_fire: true
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt
+      above:
+        delta_steps: 1
+        expected_fire: true
+        test_ref: core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt
+    dense_trace:
+      samples_before: 2
+      samples_after: 2
+      dt_source_ref: core_cpp/tests/test_fused_gnc.cpp:step(1.3,190),step(1.4,180),step(1.5,120)
+      required_fields: [time_s, effective_qbar_pa, falling_sample_count, pressure_regime, transition_time_origin, active_gains]
+      proof_ref: py_glue/tests/test_fused_reserve_gnc.py:test_raj_post_peak_yaw_uses_source_partial_ramp_only
+    legacy_parity:
+      required: true
+      provenance_ref: ‏‏‏‏‏‏simulator_rajeh_v4/PILOT.CPP:330-357
+      comparison_ref: py_glue/tests/test_fused_reserve_gnc.py:test_raj_post_peak_yaw_uses_source_partial_ramp_only

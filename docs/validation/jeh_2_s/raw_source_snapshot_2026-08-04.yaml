@@ -1,0 +1,56 @@
+schema_version: 1
+artifact_id: jeh_2_s
+captured_at: '2026-08-04'
+source_root_hint: /home/yoga/FULL/data/بيانات جهاد - 28-07-2026/M600-02-v11
+snapshot:
+  algorithm: sha256-of-sorted-sha256sum-lines-v1
+  command: >-
+    find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum |
+    sha256sum
+  path_semantics: paths are relative to source_root_hint and begin with ./
+  file_count: 466
+  total_bytes: 408094174
+  sha256: 81656a90b2abcb7b679854d58306215ed53a4e7443e913508fe2612e6be5568c
+primary_inputs:
+  - path: AERODYNAMICS_M600-02-v11/ANSYS_M600-02-v10/STAGE1/Ansys/jehad2 stage1.xlsx
+    sha256: 11ccc8940496c4a54b1c123d8d9402257287cc45556107e638cfdf202feb76ac
+    role: booster ANSYS aerodynamic workbook
+  - path: AERODYNAMICS_M600-02-v11/ANSYS_M600-02-v10/STAGE2/Ansys/jehad2 stage2 D002 2026.xlsx
+    sha256: 356a06001c6820128471075fd7ff9e09e286ea1d61b5450fdfa75c0dc0059816
+    role: warhead ANSYS aerodynamic workbook
+  - path: AERODYNAMICS_M600-02-v11/MD_M600-02-v10/STAGE1/MD/on/CA oN.xlsx
+    sha256: ecd59ccaf6069d354178e8de07914d975c2d203b0abac59924c9f60c8ec86980
+    role: booster Missile DATCOM motor-on axial coefficients
+  - path: AERODYNAMICS_M600-02-v11/MD_M600-02-v10/STAGE1/MD/off/CA off.xlsx
+    sha256: caa96443db965614675b35fc10bf0dc74499bfd204f50a16b7cbb96a07931f47
+    role: booster Missile DATCOM motor-off axial coefficients
+  - path: AERODYNAMICS_M600-02-v11/MD_M600-02-v10/STAGE2/MD/CA oN_stage2.xlsx
+    sha256: db2604b7382bb79111f0aecddb818936e5a33fac1ab2cbab69396494de2936ae
+    role: warhead Missile DATCOM motor-on axial coefficients
+  - path: AERODYNAMICS_M600-02-v11/MD_M600-02-v10/STAGE2/MD/CA off_stage2.xlsx
+    sha256: 7ce8d355bea3b1c60836d2ed7101ed47bd01c6f3719141b9736e02affa9167b9
+    role: warhead Missile DATCOM motor-off axial coefficients
+  - path: THRUST_M600-02-v11/stage1/thrust_curve_M600-02-v10.xlsx
+    sha256: 59cafc4a01745e1c771b228fb83e7fbba042e191a35e99a8c8c24f19bc1101dd
+    role: booster thrust and mass-flow workbook
+  - path: THRUST_M600-02-v11/stage2/thrust-BG05-1-16-07-2026- Wp=95.8kg.xlsx
+    sha256: 220cf33bd42a90bf7a6b86ee78da07a73acc80b2639d5394f6fd8396cc3698cd
+    role: warhead thrust and mass-flow workbook
+  - path: mass and moment_M600-02-v11/stage1/stage1_empty.pdf
+    sha256: d22b502627c51e18ca186cef125ddcd27d2fc66953ae27a3e5bbf87ab76458a2
+    role: booster empty SolidWorks mass properties
+  - path: mass and moment_M600-02-v11/stage1/stage1_full.pdf
+    sha256: 615ceeb18362c5df59dcc25fc33e0ff4ecf94053d4b95bb69b9065d6f839c495
+    role: booster full SolidWorks mass properties
+  - path: mass and moment_M600-02-v11/stage1/fuel.pdf
+    sha256: 7f21cdebeeb413c2068c27779eeb931c14695cba5746d301c1c3ecbefe46c952
+    role: booster propellant-component mass properties
+  - path: mass and moment_M600-02-v11/stage2/stage2_empty.pdf
+    sha256: cf4ac641c0600b3dcae1877eac7e5a3f4584269773abcf2105b90a0f54aa2cd7
+    role: warhead empty SolidWorks mass properties
+  - path: mass and moment_M600-02-v11/stage2/stage2_full.pdf
+    sha256: 652b5227f77c23f8e1f20eadbd25b26e3d1a2f80e5f0f42aa8e16816d0d4bcea
+    role: warhead full SolidWorks mass properties
+  - path: mass and moment_M600-02-v11/stage2/fuel.pdf
+    sha256: 3df382eed2b520f7ab738a59cacd3004385eb2ad7d61680ae72353ccbf110ffc
+    role: warhead propellant-component mass properties

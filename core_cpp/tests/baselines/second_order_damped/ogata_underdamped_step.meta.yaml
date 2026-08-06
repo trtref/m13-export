@@ -1,0 +1,94 @@
+algorithm: core_cpp/src/dynamics/actuator.cpp   # SecondOrderActuatorModel
+scenario: second_order_damped_underdamped_omega80_zeta70
+source:
+  type: textbook
+  citation: |
+    Ogata, K. (2010). Modern Control Engineering, 5th ed.
+    Prentice Hall, ISBN 978-0136156734.
+  locator: |
+    §5.4 "Second-Order Systems and Transient-Response Specifications"
+    — the canonical underdamped step response derivation. For a
+    standard 2nd-order plant G(s) = omega^2 / (s^2 + 2*zeta*omega*s + omega^2)
+    with 0 < zeta < 1, the unit-step time-domain output is
+
+      y(t) = 1 - exp(-zeta*omega*t) *
+             [cos(omega_d * t) + (zeta*omega/omega_d) * sin(omega_d * t)]
+
+    where omega_d = omega * sqrt(1 - zeta^2) is the damped natural
+    frequency. The textbook proves this via Laplace partial-fraction
+    expansion of Y(s) = omega^2 / [s * (s^2 + 2*zeta*omega*s + omega^2)]
+    and Table A-1 inverse transforms.
+  url: null
+  page: null
+  figure: "Fig 5.6 (step response family parameterised by zeta)"
+
+scenario_description: |
+  Reference underdamped 2nd-order step response with omega = 80 rad/s,
+  zeta = 0.7. These parameters match the SecondOrderActuatorModel
+  test fixture in core_cpp/tests/test_actuator.cpp::ActuatorParity.
+  SecondOrder_Underdamped (config: wn = 80, zeta_wn = 56 ⇒ zeta =
+  56/80 = 0.7), so the same closed form is directly usable as an
+  analytic ground-truth check on the actuator output once the
+  rate-limit / deflection-limit / delay-buffer pipeline is bypassed
+  (small step + no saturation regime).
+
+  Derived quantities (Python double precision, frozen):
+    omega_d = 80 * sqrt(1 - 0.49) = 57.131427428342796 rad/s
+    sigma   = zeta * omega = 56.0  (envelope decay rate)
+    ratio   = sigma / omega_d = 0.9801960588196069
+    period  = 2*pi / omega_d ≈ 0.110 s
+    overshoot_peak ≈ 1.0460 at t = pi/omega_d ≈ 0.055 s
+                     (matches exp(-zeta*pi/sqrt(1-zeta^2)) = 0.04599)
+
+  The CSV holds 201 samples at dt = 0.001 s covering t in [0, 0.2] —
+  spans ~1.8 oscillation periods, fully captures the first overshoot
+  + most of the settling tail (envelope at t = 0.2 is
+  exp(-11.2) ≈ 1.4e-5 → y - 1 < 7e-6).
+
+tolerance:
+  per_sample_y_t:
+    tol: "≤ 1e-10 absolute"
+    justification: |
+      The formula chains one exp() and one cos() + one sin() per
+      sample. exp() introduces ~1 ULP relative round-off; for envelope
+      values near 1 the absolute error is dominated by that floor.
+      The cos/sin pair is correctly-rounded in practice but the (a*c
+      + b*s) combination accumulates ~2 ULP. We budget 1e-10 absolute
+      which is ~5x the worst-case round-off observed across host
+      vs ARM vs WASM (R2 parity), leaving headroom for libc drift in
+      future toolchain bumps. The undamped Listing 1.1 anchor gets a
+      tighter 1e-12 budget because no exp() appears in its formula.
+
+decision_class: parity_anchor
+
+notes: |
+  Companion to step_response (the undamped case, Zarchan Ch.1 Listing 1.1). The two
+  baselines together provide industry-anchored ground truth for the
+  underdamped, critically-damped, and overdamped operating points the
+  SecondOrderActuatorModel is configured for in test_actuator.cpp:
+
+      Underdamped  (zeta = 0.7) — this file, ω=80
+      Critical    (zeta = 1.0) — analytic y(t) = 1 - exp(-omega*t)*(1 + omega*t),
+                                  in-test computation (no frozen CSV needed —
+                                  the limit case is bit-exact in double)
+      Overdamped  (zeta = 1.5) — analytic y(t) = 1 - (s2*e^{s1 t} - s1*e^{s2 t})
+                                  / (s2 - s1) with s1,2 = omega(-zeta ± sqrt(zeta^2 - 1)),
+                                  also in-test (different per-fin parameters
+                                  per test, so frozen CSV is awkward).
+
+  Why a frozen CSV for ONLY the underdamped case:
+    * It is the operating regime SecondOrderActuatorModel runs in
+      during the closed-loop tick (the actuator is designed to be
+      slightly underdamped for fast non-overshooting response).
+    * Underdamped has the richest dynamics — overshoot, oscillation,
+      settling — and therefore is the most informative regression
+      anchor. Critical / overdamped are monotonic and any
+      implementation that gets the underdamped curve right will get
+      the limit cases right too.
+
+  Rule #34: this baseline is the truth_source for any 2nd-order
+  damped consumer in the codebase. No convergence test required —
+  it IS the analytic closed form.
+
+  See ZARCHAN_CH1_CLOSURE_PLAN.md §J-R7.CH1.C for the campaign
+  rationale.

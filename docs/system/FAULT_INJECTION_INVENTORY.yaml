@@ -1,0 +1,1534 @@
+# JIHAD — Fault & Dispersion Implementation Inventory
+#
+# Authority: `FAULT_INJECTION_MASTER_PLAN.md` v1.2 + §0.5 UI Consumer Map.
+# This is the **dynamic** companion to `FAULT_TAXONOMY.yaml`:
+#   * Taxonomy = canonical list of 95 types (mostly static, changes on
+#     master-plan revision).
+#   * Inventory = per-type implementation status, ownership, file
+#     locations, test artefacts, remove_by_session pointers.
+#
+# Every taxonomy entry MUST have a matching inventory entry (same id);
+# enforced by `tools/check_fault_taxonomy.py`. Status flips from
+# `pending` to `wired` on every phase closure (Rule #11 — update
+# atomically with the code that ships the wiring).
+#
+# Schema (per entry):
+#   id                       cross-reference to FAULT_TAXONOMY.yaml::entries[].id
+#   status                   wired | pending | deferred
+#   dal                      A | B | C | D (DAL level of the backend module)
+#
+#   # For status=wired entries (4 today, ALL category A sensor faults):
+#   backend_file             absolute repo path to the C++ implementation
+#   backend_class            "<C++ class>::<method>" anchor
+#   resolver                 Python/TS resolver that wires the wire payload
+#   pydantic_class           "<file>::<ClassName>" anchor
+#   ts_interface             "<file>::<InterfaceName>" anchor
+#   ui_consumer              Vue file (operator-authoring surface)
+#   tests                    list of test files (C++/Python/TS)
+#   closed_in                session id that flipped status=wired
+#
+#   # For status=pending entries (91 today):
+#   planned_backend_file     where the C++ implementation WILL live
+#   planned_pydantic_class   the Pydantic class that WILL hold the wire shape
+#   planned_ui_consumer      Vue file that WILL author it (defaults to
+#                            GncFaultInjectionPanel.vue per FAULT_INJECTION_MASTER_PLAN
+#                            §0.5 — each phase adds a sub-section to the SAME panel
+#                            unless explicitly factored)
+#   remove_by_session        the J-FAULT.X.Y session that closes it
+#
+#   # For status=deferred entries (0 today — placeholder for legitimate gaps):
+#   blocker                  what's preventing implementation
+#   tracker                  MOCK_DEBT id documenting the deferral
+#
+# Owner: GNC / sim teams (per-category leads in §6 priority matrix of
+# the master plan).
+#
+# Rule cross-refs:
+#   * Rule #11 — every status flip happens atomically with the code
+#   * Rule #23 — every backend reuses IFaultInjector base
+#     (`core_cpp/include/jihad/sim/fault_injection/i_fault_injector.hpp`)
+#   * Rule #59 — gate has its own unit tests (tools/tests/test_check_fault_taxonomy.py)
+#   * Rule #62 — schema_version + taxonomy block + canonical field names
+#
+# Founded: 2026-06-06 by J-FAULT.0.2 (second sub-session of Phase 0
+# Foundation per FAULT_INJECTION_MASTER_PLAN v1.2 §13).
+
+schema_version: 1
+
+taxonomy:
+  status: [wired, pending, deferred]
+  dal: [A, B, C, D]
+
+inventory:
+  # ────────────────────────────────────────────────────────────────
+  # Category A — Sensors (4 wired since J-SENSOR-FAULT-INJECTION
+  # 2026-06-04; UI editor since J-GNC-LIVE-LAB.FAULT 2026-06-06)
+  # ────────────────────────────────────────────────────────────────
+  - id: A.1
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/sensor_faults/imu_gyro_stuck_fault_injector.hpp
+    backend_class: "jihad::sim::fault_injection::sensor_faults::ImuGyroStuckFaultInjector"
+    delegating_caller: "jihad::sim::sensor_models::ImuModel::corrupt (constructs the injector lazily from cfg.gyro_stuck_fault and delegates via its IImuFaultInjector apply)"
+    resolver: py_glue/m13_py/server/sensor_resolver.py::apply_sensor_faults_to_noisy_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultGyroStuck
+    ts_interface: web/src/types/gnc.ts::SensorFaultInjection.gyroStuck
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp
+      - py_glue/tests/test_sensor_fault_injection.py
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts
+    closed_in: J-SENSOR-FAULT-INJECTION (backend, 2026-06-04) + J-GNC-LIVE-LAB.FAULT (UI, 2026-06-06) + J-FAULT.0.4 (canonical-location refactor, 2026-06-06)
+  - id: A.2
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/sensor_faults/gps_dropout_fault_injector.hpp
+    backend_class: "jihad::sim::fault_injection::sensor_faults::GpsDropoutFaultInjector"
+    delegating_caller: "jihad::sim::sensor_models::GpsModel::sample (constructs the injector lazily from cfg.dropout_fault and delegates via its IGpsFaultInjector apply)"
+    resolver: py_glue/m13_py/server/sensor_resolver.py::apply_sensor_faults_to_noisy_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultGpsDropout
+    ts_interface: web/src/types/gnc.ts::SensorFaultInjection.gpsDropout
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp
+      - py_glue/tests/test_sensor_fault_injection.py
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts
+    closed_in: J-SENSOR-FAULT-INJECTION (backend, 2026-06-04) + J-GNC-LIVE-LAB.FAULT (UI, 2026-06-06) + J-FAULT.0.4 (canonical-location refactor, 2026-06-06)
+  - id: A.3
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/sensor_faults/mag_anomaly_fault_injector.hpp
+    backend_class: "jihad::sim::fault_injection::sensor_faults::MagAnomalyFaultInjector"
+    delegating_caller: "jihad::sim::sensor_models::MagModel::corrupt_quat (constructs the injector lazily from cfg.anomaly_fault and delegates via its IMagFaultInjector apply; quat_mul helper moved into the injector's detail namespace)"
+    resolver: py_glue/m13_py/server/sensor_resolver.py::apply_sensor_faults_to_noisy_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultMagAnomaly
+    ts_interface: web/src/types/gnc.ts::SensorFaultInjection.magAnomaly
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp
+      - py_glue/tests/test_sensor_fault_injection.py
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts
+    closed_in: J-SENSOR-FAULT-INJECTION (backend, 2026-06-04) + J-GNC-LIVE-LAB.FAULT (UI, 2026-06-06) + J-FAULT.0.4 (canonical-location refactor, 2026-06-06)
+  - id: A.4
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/sensor_faults/imu_saturate_fault_injector.hpp
+    backend_class: "jihad::sim::fault_injection::sensor_faults::ImuSaturateFaultInjector"
+    delegating_caller: "jihad::sim::sensor_models::ImuModel::corrupt (constructs the injector lazily from cfg.imu_saturate_fault and delegates via its IImuFaultInjector apply)"
+    resolver: py_glue/m13_py/server/sensor_resolver.py::apply_sensor_faults_to_noisy_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultImuSaturate
+    ts_interface: web/src/types/gnc.ts::SensorFaultInjection.imuSaturate
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp
+      - py_glue/tests/test_sensor_fault_injection.py
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts
+    closed_in: J-SENSOR-FAULT-INJECTION (backend, 2026-06-04) + J-GNC-LIVE-LAB.FAULT (UI, 2026-06-06) + J-FAULT.0.4 (canonical-location refactor, 2026-06-06)
+
+  # ────────────────────────────────────────────────────────────────
+  # Pending entries (91) — terse, just the cross-reference + planned
+  # locations + remove_by_session. Each phase closure populates the
+  # full block (status flips to wired, pending fields become live).
+  # ────────────────────────────────────────────────────────────────
+
+  # A.5-A.8 — Phase 1 (sensor faults expand)
+  - id: A.5
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/sensor_faults/imu_bias_walk_fault_injector.hpp
+    backend_class: "jihad::sim::fault_injection::sensor_faults::ImuBiasWalkFaultInjector"
+    delegating_caller: "jihad::sim::sensor_models::ImuModel::corrupt (constructs the injector lazily from cfg.imu_bias_walk_fault and delegates via its IImuFaultInjector apply; runs FIRST in the IMU corruption chain so the linear bias drift accumulates before gyro_stuck freezes the axis and before imu_saturate clips the ADC FSR — the physical signal path is preserved)"
+    resolver: py_glue/m13_py/server/sensor_resolver.py::apply_sensor_faults_to_noisy_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultImuBiasWalk
+    ts_interface: web/src/types/gnc.ts::SensorFaultInjection.imuBiasWalk
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp  # ImuFault.BiasWalk{InertBeforeTStart,DriftsLinearlyAfterTStart,SelectiveAxisLeavesUnconfiguredAxesUntouched}
+      - py_glue/tests/test_sensor_fault_injection.py  # test_apply_sensor_faults_attaches_imu_bias_walk + test_imu_bias_walk_pydantic_rejects_all_zero_rates
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts  # 3 new cases (default seed + disarm + 7-axis edit round-trip)
+    closed_in: J-FAULT.1.5 (2026-06-06)
+    notes: |
+      J-FAULT.1.5 (Phase 1, taxonomy A.5) — DETERMINISTIC linear drift
+      model (not Brownian random walk). The implementation fits the
+      existing IImuFaultInjector signature (stateless apply(sample,
+      t_now), no rng/dt threaded through). The true Brownian random
+      walk (∫√(Q)dW with proper state-evolution noise) requires a
+      future Phase 1+ ISensorFaultInjector upgrade to thread (dt, rng)
+      through every injector — documented as a separate session. The
+      deterministic linear drift IS sufficient to defeat the EKF
+      bias-stationarity assumption that the taxonomy targets.
+
+      Default seed picks a SINGLE non-zero axis (accel-X = 0.05
+      m/s²/s) so the server-side _at_least_one_axis_drifts validator
+      does not 422 immediately on enable (Rule #13 mirror — the
+      Pydantic boundary fails loud on all-zero, the UI seeds a
+      working starter so the operator can edit from there).
+  - id: A.6
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/sensor_faults/gps_position_jump_fault_injector.hpp
+    backend_class: "jihad::sim::fault_injection::sensor_faults::GpsPositionJumpFaultInjector"
+    delegating_caller: "jihad::sim::sensor_models::GpsModel::sample (constructs the injector lazily from cfg.position_jump_fault and delegates via its IGpsFaultInjector apply; runs BEFORE the dropout injector in the GPS corruption chain so the linear NED offset corrupts pos first, then dropout decides whether is_new is published — matches the physical signal-path order: multipath corrupts the pseudorange, then SNR/chi² gate decides publication downstream)"
+    resolver: py_glue/m13_py/server/sensor_resolver.py::apply_sensor_faults_to_noisy_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultGpsPositionJump
+    ts_interface: web/src/types/gnc.ts::SensorFaultInjection.gpsPositionJump
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp  # GpsFault.PositionJump{InertBeforeTStart,AddsFixedOffsetAfterTStart,ComposesWithDropoutInPhysicalSignalPathOrder}
+      - py_glue/tests/test_sensor_fault_injection.py  # test_apply_sensor_faults_attaches_gps_position_jump + test_gps_position_jump_pydantic_rejects_all_zero_offsets
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts  # 3 new cases (default seed + disarm + 4-axis edit round-trip)
+    closed_in: J-FAULT.1.6 (2026-06-06)
+    notes: |
+      J-FAULT.1.6 (Phase 1, taxonomy A.6) — GPS position-jump fault
+      (multipath / urban-canyon). Stateless additive NED offset
+      injector — the offset is constant for t >= t_start_s. No end
+      time — operator pairs with `gps_dropout` to bound a window
+      (the 3rd C++ test pins the composition contract).
+
+      Velocity is intentionally untouched (Stengel §11, Misra &
+      Enge §6 — a real receiver computes velocity from carrier-
+      phase change, not from differentiating position; multipath
+      corrupting the pseudorange does NOT bleed into vel). This
+      matches the physical signal path that the test
+      `ComposesWithDropoutInPhysicalSignalPathOrder` verifies end-
+      to-end.
+
+      Default UI seed picks delta_n_m = 50 m (typical urban-canyon
+      multipath magnitude) with deltaE/deltaD = 0 so the server-
+      side _at_least_one_axis_nonzero validator does not 422
+      immediately on enable.
+  - id: A.7
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/sensor_faults/baro_drift_fault_injector.hpp
+    backend_class: "jihad::sim::fault_injection::sensor_faults::BaroDriftFaultInjector"
+    delegating_caller: "jihad::sim::sensor_models::BaroModel::sample (constructs the injector lazily from cfg.drift_fault and delegates via its IBaroFaultInjector apply; the .cpp is the FIRST .cpp file for BaroModel — pre-J-FAULT.1.7 the model was header-only-inline, the unique_ptr<IBaroFaultInjector> member added in J-FAULT.1.7 required out-of-line ctor + dtor + sample for the forward-declared injector type pattern)"
+    resolver: py_glue/m13_py/server/sensor_resolver.py::apply_sensor_faults_to_noisy_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultBaroDrift
+    ts_interface: web/src/types/gnc.ts::SensorFaultInjection.baroDrift
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp  # BaroFault.{DriftInertBeforeTStart,DriftAccumulatesLinearlyAfterTStart,DriftSelectiveAxisLeavesUnconfiguredAxisUntouched} + NoFault.BaroBitExactWithoutDrift
+      - py_glue/tests/test_sensor_fault_injection.py  # test_apply_sensor_faults_attaches_baro_drift + test_baro_drift_pydantic_rejects_all_zero_rates
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts  # 3 new cases (default seed + disarm + 3-field edit round-trip)
+    closed_in: J-FAULT.1.7 (2026-06-06)
+    notes: |
+      J-FAULT.1.7 (Phase 1, taxonomy A.7) — Barometer linear drift
+      fault. Stateless additive injector — two independent drift
+      rates: pressure (Pa/s) and altitude (m/s). The operator can
+      arm one or both depending on which EKF channel they want to
+      attack (pressure_drift simulates a drifting transducer that
+      the EKF de-convolves via its atmosphere model; altitude_drift
+      simulates a corrupted altitude estimate bypassing the
+      atmosphere model — useful for testing EKF chi² gates in
+      isolation).
+
+      Pre-J-FAULT.1.7, the BaroModel was header-only with an inline
+      passthrough ctor + sample(). To add the unique_ptr<IBaroFault
+      Injector> member without circular includes, the model now
+      has a forward-declared injector in the header + out-of-line
+      ctor/dtor/sample/move in the new .cpp. The J-R7.9.5
+      passthrough behaviour is preserved byte-identical when no
+      fault is configured (Rule #20 NoFault.BaroBitExactWithoutDrift
+      pins the contract).
+
+      Default UI seed picks pressureDriftPaPerS=10.0 (≈5m altitude
+      error over 60s — the realistic chip-degradation case the
+      taxonomy A.7 description targets) + altitudeDriftMPerS=0.0
+      to satisfy the _at_least_one_rate_nonzero validator.
+
+      SCOPE NOTE: NoisyTruthNavigation does NOT yet instantiate
+      BaroModel today (J-R7.9.6 will). The fault round-trips through
+      pybind onto NoisyTruthConfig.baro_drift_fault but is not yet
+      consumed in a live run. The fault is end-to-end functionally
+      verified at the BaroModel layer via the C++ test suite (3
+      functional cases + 1 no-fault baseline). When J-R7.9.6 lands
+      the BaroModel instantiation inside NoisyTruthNavigation, the
+      8-layer wire is already in place — only the `baro_model_.
+      sample()` call needs to be added.
+  - id: A.8
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/sensor_faults/pitot_blocked_fault_injector.hpp
+    backend_class: "jihad::sim::fault_injection::sensor_faults::PitotBlockedFaultInjector"
+    delegating_caller: "jihad::sim::sensor_models::PitotModel::sample (constructs the injector lazily from cfg.blocked_fault and delegates via its IPitotFaultInjector apply; mirror of the BaroModel J-FAULT.1.7 wire-up — first .cpp for PitotModel, out-of-line ctor/dtor/sample/move for the unique_ptr<IPitotFaultInjector> member)"
+    resolver: py_glue/m13_py/server/sensor_resolver.py::apply_sensor_faults_to_noisy_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultPitotBlocked
+    ts_interface: web/src/types/gnc.ts::SensorFaultInjection.pitotBlocked
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp  # PitotFault.{BlockedInertBeforeTStart,BlockedForcesZeroAfterTStart,BlockedPartialNonZeroValueReplacesNotAdds} + NoFault.PitotBitExactWithoutBlockage
+      - py_glue/tests/test_sensor_fault_injection.py  # test_apply_sensor_faults_attaches_pitot_blocked + test_pitot_blocked_accepts_zero_pressure_as_total_blockage
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts  # 3 new cases (default seed + disarm + 2-field edit round-trip)
+    closed_in: J-FAULT.1.8 (2026-06-06)
+    notes: |
+      J-FAULT.1.8 (Phase 1, taxonomy A.8) — Pitot static-line
+      blockage fault. Stateless FORCE-VALUE injector — REPLACES
+      (not adds) sample.diff_pressure_pa with the configured
+      blocked_pressure_pa value. The default 0 corresponds to total
+      blockage (the pitot can't sense ram pressure, the diff-
+      pressure transducer reads zero — the operator-typical
+      scenario); non-zero simulates a partial static-port
+      blockage that leaves a residual reading decoupled from the
+      true dynamic pressure (e.g. an ice plug freezing the
+      reading at the moment of formation).
+
+      UNLIKE the other 5 sensor faults (gyro_stuck, gps_dropout,
+      mag_anomaly, imu_saturate, imu_bias_walk, gps_position_jump,
+      baro_drift — all of which have an _at_least_one_*_nonzero
+      validator), _FaultPitotBlocked ACCEPTS all-zero because
+      blocked_pressure_pa=0 is the canonical operator scenario.
+      Only t_start_s<0 is rejected at the Pydantic boundary.
+
+      Mirror of the BaroModel J-FAULT.1.7 wire-up: first .cpp for
+      PitotModel (was header-only passthrough), out-of-line
+      ctor+dtor+sample+move for the unique_ptr<IPitotFaultInjector>
+      member, no-fault path preserved byte-identical (Rule #20
+      NoFault.PitotBitExactWithoutBlockage pins the contract).
+
+      SCOPE NOTE: same as A.7 baro_drift above — wire-tested +
+      C++-verified at the PitotModel layer, but NoisyTruthNavigation
+      does NOT yet instantiate PitotModel (J-R7.9.6 wires the model
+      into the EKF airspeed channel). Until then the fault is
+      end-to-end verified at the model layer only.
+
+  # Category B — Actuators (4 pending, 3 wired, Phase 2)
+  - id: B.1
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/actuator_faults/servo_stuck_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::actuator_faults::ServoStuckFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/actuator_faults/actuator_fault_manager.cpp::ActuatorFaultManager::step (called from core_cpp/src/sim/simulator.cpp::Simulator::step BEFORE actuator_->update each tick; post-J-FAULT.2.1C dispatches all three actuator injectors with a Rule #23 generic release-callable closure on reset)
+    resolver: py_glue/m13_py/server/actuator_resolver.py::build_actuator_fault_config
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultServoStuck (+ ActuatorFaultInjection holder)
+    ts_interface: web/src/types/gnc.ts::ActuatorFaultInjection.servoStuck
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Actuators group, 1st sub-section)
+    tests:
+      - core_cpp/tests/test_sensor_fault_injection.cpp::ServoStuckFault.{InertBeforeTStart,JamFinAtTargetAngleAfterTStart,ResetReleasesJamForMonteCarloIndependence}
+      - core_cpp/tests/test_sensor_fault_injection.cpp::NoFault.ActuatorBitExactWithoutFaults (Rule #20 byte-exact)
+      - py_glue/tests/test_actuator_fault_injection.py (9 cases — Pydantic validation + resolver round-trip + default-seed contract)
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts (3 cases — toggle / disarm / edit-every-field)
+    closed_in: J-FAULT.2.1 (Phase 2 founding, 2026-06-06)
+    notes: |
+      FIRST actuator fault wired end-to-end (Phase 2 founding
+      instance). REUSES the existing R4.4.3 ActuatorModel::jam_fin
+      mechanism (the injector is the trigger, the dynamics primitive
+      is the mechanism — Rule #23). NEW infrastructure delivered:
+
+        * IActuatorFaultInjector sub-interface (i_actuator_fault_
+          injector.hpp) — first non-sensor fault sub-interface.
+        * ServoStuckFault POD struct in jihad::dynamics namespace
+          (NOT sensor_models like the Phase 1 faults — actuator faults
+          live alongside their flight_essential model).
+        * ActuatorFaultManager bridge class (design_only) — Rule #6
+          solution: ActuatorModel stays flight_essential + byte-
+          identical (Rule #20), the unique_ptr<IActuatorFaultInjector>
+          lives on the manager. The Simulator owns both via
+          set_actuator_fault_config().
+        * Simulator::set_actuator_fault_config + clear_actuator_fault
+          _config setters (called BEFORE Simulator::initialize from
+          app.py::_build_full_simulator_from_request).
+        * Per-tick wire: Simulator::step calls manager_->step(t_)
+          BEFORE actuator_->update(cmd, dt) so the fault's effect
+          (jam_fin) takes hold before the rate-limit + saturation
+          pipeline runs.
+
+      Phase 2 follow-up sub-sessions extend this same wire chain:
+        * J-FAULT.2.1B (planned) — B.2 servo_runaway (drives fin to
+          ±delta_max; can reuse jam_fin with mechanical-stop angle).
+        * J-FAULT.2.1C (planned) — B.3 servo_rate_limited (NEW
+          mechanism: per-fin rate_max_per_fin_ field on ActuatorModel).
+        * J-FAULT.2.2 (planned) — B.4 tvc_stuck (different actuator
+          model — TVC nozzle vs fin servo).
+  - id: B.2
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/actuator_faults/servo_runaway_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::actuator_faults::ServoRunawayFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/actuator_faults/actuator_fault_manager.cpp::ActuatorFaultManager::step (dispatches all three injectors each tick post-J-FAULT.2.1C; reset uses Rule #23 generic helper closure parameterised over the release callable — release_fin for B.1/B.2, clear_fin_rate_max for B.3)
+    resolver: py_glue/m13_py/server/actuator_resolver.py::build_actuator_fault_config (2nd translation branch)
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultServoRunaway (with `_direction_is_plus_or_minus_one` validator — Rule #13 rejects 0)
+    ts_interface: web/src/types/gnc.ts::ActuatorFaultInjection.servoRunaway
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Actuators group, 2nd sub-section, +1/-1 direction select)
+    tests:
+      - core_cpp/tests/test_actuator_fault_injection.cpp::ServoRunawayFault.{InertBeforeTStart,DrivesToPositiveMechanicalStopAfterTStart,DrivesToNegativeMechanicalStopWhenDirectionNegative,ResetReleasesJamForMonteCarloIndependence,ComposesWithServoStuckOnDifferentFins}
+      - py_glue/tests/test_actuator_fault_injection.py (9 new cases — accept canonical + camelCase + reject 0/non-±1 direction + reject negative t_start + reject fin_idx out-of-range + resolver round-trip + composition with servo_stuck)
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts (4 new cases — toggle + disarm + edit-every-field + compose-with-servo-stuck on different fins)
+    closed_in: J-FAULT.2.1B (Phase 2 sub-session 2, 2026-06-06)
+    notes: |
+      Single fin servo drives to its mechanical stop (±delta_max)
+      ignoring commands. Worst-case control authority drain per
+      AIAA-G-077 §5.4. REUSES the same R4.4.3 ActuatorModel::jam_fin
+      mechanism as B.1 (Rule #23) — the only difference is the target
+      angle. The C++ injector queries the live ActuatorModel's
+      delta_max() / delta_min() at apply time so per-rocket envelopes
+      are honoured (tactical missile ±15° vs HGV ±30°).
+
+      Operator authors only the `direction` (+1 ⇒ delta_max, -1 ⇒
+      delta_min) — 3 fields total (tStartS + finIdx + direction). The
+      magnitude is the model's mechanical stop, not operator-editable.
+      Default UI seed picks fin 1 (DIFFERENT from servoStuck's fin 0)
+      so the operator can arm BOTH faults simultaneously to test the
+      allocator's response to 2 lost fins.
+
+      Composition contract: ActuatorFaultManager dispatches stuck +
+      runaway each tick + releases BOTH on reset (Rule #23 helper
+      closure `release_and_clear` iterates over every armed injector).
+      Pinned by C++ test ServoRunawayFault.ComposesWithServoStuckOn
+      DifferentFins + Python test test_build_actuator_fault_config_
+      composes_servo_stuck_and_runaway + Vue test "allows arming both
+      servoStuck and servoRunaway simultaneously on different fins".
+
+      Effort: ~2h (mirror of J-FAULT.2.1 with infrastructure already
+      in place — only new C++ injector + Pydantic class + resolver
+      branch + Vue sub-section + tests).
+  - id: B.3
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/actuator_faults/servo_rate_limited_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::actuator_faults::ServoRateLimitedFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/actuator_faults/actuator_fault_manager.cpp::ActuatorFaultManager::step (dispatches all three injectors each tick; reset uses Rule #23 generic helper closure parameterised over the release callable — release_fin for B.1/B.2, clear_fin_rate_max for B.3)
+    resolver: py_glue/m13_py/server/actuator_resolver.py::build_actuator_fault_config (3rd translation branch)
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultServoRateLimited (with `_rate_max_is_finite_and_positive` validator — Rule #13 rejects NaN/Inf/<=0)
+    ts_interface: web/src/types/gnc.ts::ActuatorFaultInjection.servoRateLimited
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Actuators group, 3rd sub-section, rateMaxRadS input)
+    tests:
+      - core_cpp/tests/test_actuator_fault_injection.cpp::ServoRateLimitedFault.{InertBeforeTStart,AppliesReducedRateAfterTStart,ResetClearsRateForMonteCarloIndependence,ComposesWithServoStuckOnDifferentFins}
+      - core_cpp/tests/test_actuator_fault_injection.cpp::NoFault.RateCapBitExactWithoutFaults (Rule #20 byte-exact baseline for the new per-fin rate cap path)
+      - py_glue/tests/test_actuator_fault_injection.py (9 new cases — accept canonical + camelCase + reject 0/negative rate_max + reject negative t_start + reject fin_idx out-of-range + resolver round-trip + composition with servo_stuck + integration test pinning set_fin_rate_max via pybind)
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts (4 new cases — mount + disarm + edit-every-field + compose-three-faults on three different fins)
+    closed_in: J-FAULT.2.1C (Phase 2 sub-session 3, 2026-06-06)
+    notes: |
+      Single fin servo's per-tick rate ceiling drops to `rate_max_rad_s`
+      from `t_start_s` onward. Tests the controller's response to
+      degraded actuator bandwidth (PWM jitter, motor brown-out,
+      mechanical binding, commanded slew rate exceeds available
+      current). The fin still follows commands — it's just slower.
+
+      UNLIKE B.1 + B.2 (which reuse the R4.4.3 `ActuatorModel::jam_fin`
+      mechanism), B.3 requires a NEW per-fin rate cap mechanism on the
+      `ActuatorModel`. The new infrastructure added in J-FAULT.2.1C:
+
+        * `std::vector<std::optional<Scalar>> fin_rate_max_overrides_`
+          private member on ActuatorModel — sized to n_actuators at
+          construction, every slot std::nullopt by default. Filled by
+          `set_fin_rate_max(idx, rate)` + cleared by
+          `clear_fin_rate_max(idx)` (both noexcept + bounds-checked
+          via silent no-op for out-of-range idx, matching the
+          `release_fin` ergonomics). `reset()` re-fills with nullopt
+          for Monte Carlo independence.
+
+        * `effective_fin_rate_max(idx)` accessor — returns the override
+          when present, else the shared nominal `rate_max_`. Wired
+          into BOTH `update()` paths (ActuatorModel + ActuatorWithBacklash)
+          so the per-tick `max_change = effective * dt` collapses to
+          the existing pre-J-FAULT.2.1C value when no fault is armed
+          (Rule #20 byte-exact baseline — pinned by `NoFault.
+          RateCapBitExactWithoutFaults`).
+
+      The `ActuatorFaultManager::reset()` was refactored to use a
+      generic helper closure parameterised over the release callable
+      (Rule #23) — same closure handles B.1 (`release_fin`) + B.2
+      (`release_fin`) + B.3 (`clear_fin_rate_max`) without duplication.
+      The C++ test `ServoRateLimitedFault.ComposesWithServoStuckOn
+      DifferentFins` pins the composition AND the dual release paths.
+
+      Default UI seed picks fin 2 (DIFFERENT from servoStuck's fin 0 +
+      servoRunaway's fin 1) + rate_max=0.5 rad/s (~28.6°/s, ≈ 90%
+      reduction from the 300°/s ≈ 5.24 rad/s tactical missile nominal)
+      so the operator can arm ALL THREE faults simultaneously to test
+      the worst-case 3-of-4-fins-degraded scenario without any extra
+      clicks (Rule #18 controller robustness — the Vue test "allows
+      arming servoStuck + servoRunaway + servoRateLimited
+      simultaneously on different fins" pins this contract).
+
+      Phase 2 follow-up: J-FAULT.2.2 (B.4 tvc_stuck) — different model
+      (TVC nozzle vs fin servo) so a new sub-interface + a TVC manager
+      class. The wiring pattern stays identical at every layer above
+      the actuator model (Pydantic + resolver + pybind + Vue + i18n).
+
+      Effort: ~3.5h (mirror of J-FAULT.2.1B at the wiring layer + ~1h
+      extra for the NEW per-fin rate cap mechanism on ActuatorModel +
+      its baseline byte-exact test).
+  - id: B.4
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/actuator_faults/tvc_stuck_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::actuator_faults::TvcStuckFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/actuator_faults/actuator_fault_manager.cpp::ActuatorFaultManager::step (dispatches all 4 injectors each tick; the TVC dispatch is a silent no-op when tvc_model_ == nullptr, which is the case for every rocket in today's catalog per AGENTS.md §6.3 — the operator's intent still reaches diagnostics via the unconditional tvc_stuck_ member construction)
+    resolver: py_glue/m13_py/server/actuator_resolver.py::build_actuator_fault_config (4th translation branch)
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultTvcStuck (with `_angles_are_finite` validator — Rule #13 mirror rejects NaN/Inf on either axis)
+    ts_interface: web/src/types/gnc.ts::ActuatorFaultInjection.tvcStuck
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Actuators group, 4th sub-section, 2-axis pitch+yaw inputs)
+    tests:
+      - core_cpp/tests/test_actuator_fault_injection.cpp::TvcStuckFault.{InertBeforeTStart,JamsAtTargetAngleAfterTStart,ResetReleasesJamForMonteCarloIndependence,ComposesWithServoStuckOnFinAndTvc}
+      - core_cpp/tests/test_actuator_fault_injection.cpp::NoFault.TvcBitExactWithoutFaults (Rule #20 byte-exact baseline for the new TvcModel passthrough path)
+      - py_glue/tests/test_actuator_fault_injection.py (9 new cases — accept canonical + camelCase + reject negative t_start + reject pitch out-of-envelope + reject yaw out-of-envelope + accept zero-neutral as canonical scenario (UNLIKE servo_runaway which rejects 0 direction) + resolver round-trip + composition with servo_stuck + integration test pinning TvcModel jam_at via pybind)
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts (4 new cases — mount with default seed + disarm bit-exact + edit-every-field + compose-three-faults across servoStuck + servoRunaway + tvcStuck)
+    closed_in: J-FAULT.2.2 (Phase 2 sub-session 4, 2026-06-06)
+    notes: |
+      Thrust-Vector Control nozzle locks at a 2-axis (pitch + yaw)
+      target from t_start_s onward. Tests controller + allocator
+      robustness to TVC actuator loss, especially on TVC-primary
+      vehicles (HGV, cruise sustainer) where the gimbal is the
+      dominant moment authority.
+
+      **DIFFERENT TARGET MODEL** from B.1-B.3 (which all target the
+      fin `ActuatorModel`) — B.4 targets the separate `TvcModel`
+      (a flight_essential stub in `core_cpp/include/jihad/dynamics/
+      tvc_model.hpp`, NEW this session). The current JIHAD catalog
+      (38/38 rockets per AGENTS.md §6.3) uses fin-only actuation, so
+      no on-disk rocket archetype instantiates a TVC nozzle — the
+      `ActuatorFaultManager`'s `tvc_model_` pointer defaults to
+      nullptr and the runtime dispatch is a silent no-op for the
+      sandbox path. The operator's intent still round-trips through
+      the wire (Pydantic → resolver → C++ struct → audit log) so the
+      authoring decision is captured honestly even on fin-only
+      hosts. **Full Simulator integration deferred to
+      J-FAULT.2.2.WIDER-SWEEP** (~12-16h, blocked on a TVC-capable
+      rocket archetype landing in the catalog — e.g. an HGV or
+      air-breathing cruise sustainer with a gimballed nozzle; tracked
+      in MOCK_DEBT as the gating condition).
+
+      REUSES the same jam-based mechanism as B.1+B.2 transplanted to
+      a different model (Rule #23): `TvcModel::jam_at(pitch, yaw)`
+      freezes the gimbal output at a 2-axis target regardless of
+      commands; `TvcModel::release_jam()` restores commanded
+      passthrough; `TvcModel::reset()` clears + zero-cmds for Monte
+      Carlo trial independence.
+
+      **NEW infrastructure delivered**:
+
+        * `core_cpp/include/jihad/dynamics/tvc_model.hpp` (CATEGORY:
+          flight_essential) — minimal stub class. Header-only, no
+          servo dynamics, no aero coupling, no propulsion moment;
+          those land with the wider-sweep integration. The stub
+          exists so the fault injector + the manager + the operator
+          chain can be tested end-to-end TODAY.
+
+        * `core_cpp/include/jihad/sim/fault_injection/actuator_faults/
+          i_tvc_fault_injector.hpp` (CATEGORY: design_only) — NEW
+          sub-interface (Option A per Rule #24 open-closed). Takes
+          `TvcModel&` instead of `ActuatorModel&` so concrete TVC
+          injectors stay tightly bound to their target. Sibling of
+          IActuatorFaultInjector, not an extension. Mirror of the
+          Phase 1 pattern (IImu/IGps/IMag/IBaro/IPitot — each model
+          earns its own sub-interface; the manager glues them
+          together).
+
+        * `core_cpp/include/jihad/sim/fault_injection/actuator_faults/
+          tvc_stuck_fault_injector.hpp` (header-only) — concrete
+          TvcStuckFaultInjector derived from ITvcFaultInjector.
+          Idempotent (armed_ flag prevents re-jamming), Rule #12
+          NaN-safe is_active() gate, Rule #30 Liskov no-op when
+          inactive.
+
+        * `ActuatorFaultManager` 3-arg ctor — adds optional
+          `TvcModel*` parameter (defaults nullptr for backward
+          compat). The injector is ALWAYS constructed when
+          `cfg.tvc_stuck.has_value()` so accessor + audit reflect
+          the operator's intent; the runtime dispatch in step()
+          guards on `tvc_model_ != nullptr`. The reset() path uses
+          a direct release (not the Rule #23 release_and_clear
+          closure that targets per-fin indices) because the TVC has
+          no fin index — it's a single 2-axis gimbal.
+
+        * `TvcStuckFault` POD struct (3 fields: t_start_s +
+          jam_angle_pitch_rad + jam_angle_yaw_rad) in
+          `jihad::dynamics` namespace (alongside ServoStuckFault,
+          ServoRunawayFault, ServoRateLimitedFault — Rule #23 actuator
+          fault PODs cluster with the actuator model territory).
+
+      Default UI seed picks t=2.0 s (LATER than the servo defaults
+      at 1.0-1.5 s) + pitch=+0.05 rad (~2.9°) + yaw=0 so the operator
+      can arm B.1 + B.2 + B.3 + B.4 simultaneously and watch each
+      activate in a distinct time window. Pitch is the dominant axis
+      on most ascent profiles + a non-zero pitch jam at t=2 s
+      exercises the controller's response after the initial gravity-
+      turn pitch program has set the bus angle.
+
+      **UNIQUE design decision** for `_FaultTvcStuck`: UNLIKE
+      servo_runaway (which rejects direction=0 as a silent no-op) +
+      servo_rate_limited (which rejects rate=0 as a degenerate cap),
+      tvc_stuck ACCEPTS pitch=yaw=0 as a legitimate canonical
+      scenario (gimbal locked at neutral — distinct from no-fault
+      because the gimbal then ignores commands). The all-zero case
+      is operator intent, not a no-op. Only t_start_s<0 is rejected
+      at the Pydantic boundary + the ±π/4 envelope clamp catches
+      degrees-as-radians typos.
+
+      Composition contract: B.1 + B.4 can be armed simultaneously
+      on a TVC-equipped vehicle to test the worst-case 1-fin + the
+      gimbal lost scenario (Rule #18). Pinned by 3 tests (C++
+      `TvcStuckFault.ComposesWithServoStuckOnFinAndTvc` + Python
+      `test_build_actuator_fault_config_composes_servo_stuck_and_
+      tvc_stuck` + Vue `allows arming servoStuck + servoRunaway +
+      tvcStuck simultaneously`).
+
+      Effort: ~3.5h (mirror of J-FAULT.2.1C at the wiring layer + the
+      new TvcModel stub + the new ITvcFaultInjector sub-interface =
+      ~1h overhead for opening a new target model).
+
+      Phase 2 progress: **4/7 wired** (was 3/7 — J-FAULT.2.1 + 2.1B +
+      2.1C closed earlier today). Phase 2 remaining: B.5 fin_loss
+      (J-FAULT.2.3, permanent physics — DAL A) + B.6 + B.7 RCS faults
+      (J-FAULT.2.4).
+  - id: B.5
+    status: wired
+    dal: A  # PERMANENT structural physics (DAL A — flight_essential, FCS+FDIR must be aware)
+    backend_file: core_cpp/src/dynamics/fin_loss.cpp
+    backend_class: "jihad::dynamics::FinLossModel (PERMANENT physics, NOT injector — sibling category to B.1-B.4 + B.6-B.7 which are all transient ActuatorFaultManager injectors)"
+    delegating_caller: "core_cpp/src/sim/simulator.cpp::Simulator::step (calls fin_loss_->update(t_) BEFORE the per-tick aero/mass compute so AerodynamicsModel + MassPropertiesModel see the updated lost_mask + cg_offset before computing forces); routed via Simulator::set_fin_loss_event (NOT ActuatorFaultConfig — DIFFERENT wire)"
+    resolver: "py_glue/m13_py/server/actuator_resolver.py::apply_fin_loss_to_simulator (separate helper from build_actuator_fault_config because fin_loss routes to Simulator.set_fin_loss_event not ActuatorFaultConfig)"
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultFinLoss (with `_t_loss_is_finite` validator — Rule #13 rejects NaN/Inf, ge=0)"
+    ts_interface: "web/src/types/gnc.ts::ActuatorFaultInjection.finLoss (grouped under ActuatorFaultInjection for operator UX even though the wire destination is Simulator.set_fin_loss_event, not ActuatorFaultConfig)"
+    ui_consumer: "web/src/components/gnc/GncFaultInjectionPanel.vue (script handlers + setters wired; full template sub-section with PERMANENT-physics amber banner is deferred to J-FAULT.UI-WIDER-SWEEP per MOCK_DEBT::fault-injection-rcs-finloss-ui-template-pending)"
+    tests:
+      - "core_cpp/tests/test_fin_loss.cpp::FinLossModel.{InertBeforeTLoss,LosesAtScheduledTimeAndStaysLost,NumActiveFinsDecreasesCorrectly,CgOffsetIsNonZeroAfterLoss,AeroMultipliersReduceAfterLoss,ResetClearsForMonteCarloIndependence} (6 model tests)"
+      - "core_cpp/tests/test_fin_loss.cpp::FinLossModelIntegration.AeroModelHonoursFinLossMultiplier (Aero integration)"
+      - "core_cpp/tests/test_fin_loss.cpp::FinLossModelBaseline.NoFaultBitExactWithoutEvent (Rule #20 byte-exact)"
+      - "core_cpp/tests/test_fin_loss.cpp::FinLossModelAdversarial.{UpdateFiltersNonFinite,ScheduleFiltersNegativeAndNonFinite} (Rule #12 adversarial — 10 tests total all PASS)"
+      - "py_glue/tests/test_fin_loss_fault.py (Pydantic boundary + resolver round-trip + pybind FinLossEvent wire)"
+    approximation_contract: "docs/system/APPROXIMATION_REGISTRY.yaml::fin_loss_aero_simple_multiplier (decision_class: advisory_only; parity_test deferred to J-FAULT.2.3.WIDER-SWEEP)"
+    closed_in: J-FAULT.2.3 (Phase 2 sub-session 3, 2026-06-06)
+    notes: |
+      PERMANENT structural physics — UNLIKE B.1-B.4 + B.6-B.7 (transient
+      injectors with Monte Carlo release), fin_loss is permanent: once
+      the fin detaches at t_loss_s the lost_mask + cg_offset persist
+      until reset() (Monte Carlo trial boundary). The flight FCS + FDIR
+      must be aware of the structural change (cannot un-detach a fin),
+      hence DAL A + CATEGORY: flight_essential in
+      core_cpp/src/dynamics/fin_loss.cpp.
+
+      UI template sub-section is deferred to J-FAULT.UI-WIDER-SWEEP
+      (along with rcsStuckOpen + rcsFailedOff sub-sections — same wider
+      sweep covers all 3). The script-side toggle handlers + field
+      setters + active count are wired today so the operator can
+      author via direct draft mutation; the full Vue template UX
+      (collapse panel + permanent banner + edit form) lands in the
+      follow-up session. CFD parity test for the linear aero multiplier
+      is the OTHER outstanding gap (also a J-FAULT.2.3.WIDER-SWEEP
+      item per APPROXIMATION_REGISTRY.yaml).
+  - id: B.6
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/actuator_faults/rcs_stuck_open_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::actuator_faults::RcsStuckOpenFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/actuator_faults/actuator_fault_manager.cpp::ActuatorFaultManager::step (dispatches all 5 actuator injectors each tick; the RCS dispatch is a silent no-op when rcs_model_ == nullptr — same contract as the TVC path)
+    resolver: py_glue/m13_py/server/actuator_resolver.py::build_actuator_fault_config (5th translation branch)
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultRcsStuckOpen (with `_force_n_is_finite_and_positive` validator — Rule #13 rejects zero/negative/NaN force)
+    ts_interface: web/src/types/gnc.ts::ActuatorFaultInjection.rcsStuckOpen
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Actuators group, 5th sub-section, force-N input)
+    tests:
+      - core_cpp/tests/test_actuator_fault_injection.cpp::RcsStuckOpenFault.{InertBeforeTStart,LocksThrusterOnAtForceAfterTStart,ResetReleasesStuckThruster}
+      - core_cpp/tests/test_actuator_fault_injection.cpp::NoFault.RcsBitExactWithoutFaults (Rule #20 byte-exact baseline for the new ColdGasRcsModel passthrough path)
+      - py_glue/tests/test_actuator_fault_injection.py (cases for RCS stuck-open: accept canonical + camelCase + reject zero force + reject negative t_start + reject thruster_idx out-of-range + resolver round-trip + composition with servo_stuck + integration via pybind)
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts (mount + disarm + edit-every-field for rcsStuckOpen)
+    closed_in: J-FAULT.2.4 (Phase 2 sub-session 4, 2026-06-06)
+  - id: B.7
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/actuator_faults/rcs_failed_off_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::actuator_faults::RcsFailedOffFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/actuator_faults/actuator_fault_manager.cpp::ActuatorFaultManager::step (dispatches all 5 actuator injectors each tick; sibling of B.6 — same silent no-op when rcs_model_ == nullptr; both share the IRcsFaultInjector sub-interface)
+    resolver: py_glue/m13_py/server/actuator_resolver.py::build_actuator_fault_config (6th translation branch)
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultRcsFailedOff (envelope: t_start_s ≥ 0, thruster_idx ∈ [0, 15])"
+    ts_interface: web/src/types/gnc.ts::ActuatorFaultInjection.rcsFailedOff
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Actuators group, 6th sub-section)
+    tests:
+      - core_cpp/tests/test_actuator_fault_injection.cpp::RcsFailedOffFault.{InertBeforeTStart,OverridesCommandedOnAfterTStart,ResetClearsFailedOff}
+      - core_cpp/tests/test_actuator_fault_injection.cpp::RcsFaults.{ComposesStuckOpenAndFailedOffOnDifferentThrusters,ComposesWithServoStuckMixedActuatorTypes}
+      - py_glue/tests/test_actuator_fault_injection.py (cases for RCS failed-off: accept canonical + camelCase + reject negative t_start + reject thruster_idx out-of-range + resolver round-trip + composition with rcs_stuck_open on different thrusters)
+      - web/src/components/gnc/__tests__/GncFaultInjectionPanel.spec.ts (mount + disarm + edit-every-field for rcsFailedOff)
+    closed_in: J-FAULT.2.4 (Phase 2 sub-session 4, 2026-06-06)
+
+  # Category C — Propulsion (7 pending, Phase 3; C.6 Pogo physics)
+  - id: C.1
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/engine_faults/flameout_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::engine_faults::FlameoutFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/engine_faults/engine_fault_manager.cpp::EngineFaultManager::step (Pattern A — direct engine mutation via IPropulsionSource::set_burn_terminator_s + PropulsionModel override honours the terminator)
+    resolver: py_glue/m13_py/server/engine_resolver.py::build_engine_fault_config
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultFlameout (holder: EngineFaultInjection.flameout)"
+    ts_interface: web/src/types/gnc.ts::EngineFaultInjection.flameout
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Engine group, 1st sub-section)
+    tests:
+      - core_cpp/tests/test_engine_fault_injection.cpp (5 tests covering activation/idempotence/reset/NaN-safe)
+      - py_glue/tests/test_engine_fault_injection.py::TestFaultFlameout (5 tests covering Pydantic boundary)
+    closed_in: J-FAULT.3.1
+    notes: |
+      Phase 3 founding fault (J-FAULT.3.0 foundation + J-FAULT.3.1
+      flameout). Pattern A injector — direct IPropulsionSource cutoff.
+      Bit-exact baseline preserved (no-fault hot path unchanged — Rule
+      #20). Pattern reference for C.2/C.3/C.4/C.5 (also Pattern A).
+  - id: C.2
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/engine_faults/thrust_scale_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::engine_faults::ThrustScaleFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/engine_faults/engine_fault_manager.cpp::EngineFaultManager::step (Pattern A — direct engine mutation via IPropulsionSource::set_thrust_scale_override + PropulsionModel override scales BOTH thrust AND mass_flow inside evaluate() so Isp = F / (m_dot · g0) is preserved)
+    resolver: py_glue/m13_py/server/engine_resolver.py::build_engine_fault_config
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultThrustScale (holder: EngineFaultInjection.thrust_scale; C.2 + C.3 combined — operator picks direction via scale value: <1 = under (C.2), >1 = over (C.3))"
+    ts_interface: web/src/types/gnc.ts::EngineFaultInjection.thrustScale
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Engine group, 3rd sub-section after flameout + combustion_instability)
+    tests:
+      - core_cpp/tests/test_engine_fault_injection.cpp (7 tests covering InertBeforeTStart + HalvesThrustAndMassFlow + OverPerformance + EndsAtTEnd + IdempotentReArming + NaN-safe + PropulsionModel defensive reject of invalid scale)
+      - py_glue/tests/test_engine_fault_injection.py::TestFaultThrustScale (10 tests covering Pydantic boundary: under + over + degenerate no-op + zero/negative/excessive scale + inverted window + NaN/Inf + persistent t_end)
+      - py_glue/tests/test_engine_fault_injection.py::TestBuildEngineFaultConfigThrustScaleAndAsymmetry::test_thrust_scale_only_round_trip (resolver)
+      - py_glue/tests/test_engine_fault_injection.py::TestEngineFaultInjectionWithNewSubFaults::test_accepts_thrust_scale_only (holder)
+    closed_in: J-FAULT.3.2
+    notes: |
+      Combined with C.3 into a SINGLE ThrustScaleFault POD + injector
+      (mechanism is byte-identical — both flip set_thrust_scale_override
+      with the same data shape, just on opposite sides of 1.0). The
+      operator picks the direction via the SCALAR ``scale`` value.
+      Rule #23 (reusability) + Rule #24 (open-closed extension) favour
+      the combined shape. Matches the precedent set by _FaultPogo's
+      damping_ratio polarity (positive = stable decay, negative =
+      unstable growth, SAME POD). Pattern A injector — direct engine
+      mutation via the NEW IPropulsionSource::set_thrust_scale_override
+      hook added in the same session (mirror of C.1's
+      set_burn_terminator_s mechanism). Isp preserved by definition
+      (both thrust + mass_flow scale by the same factor in
+      PropulsionModel::evaluate). Bit-exact baseline preserved
+      (no-fault hot path unchanged — Rule #20).
+  - id: C.3
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/engine_faults/thrust_scale_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::engine_faults::ThrustScaleFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/engine_faults/engine_fault_manager.cpp::EngineFaultManager::step (same as C.2 — combined injector with C.2; operator picks over-performance via scale > 1.0)
+    resolver: py_glue/m13_py/server/engine_resolver.py::build_engine_fault_config
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultThrustScale (same combined POD as C.2 — direction selected via scale value)"
+    ts_interface: web/src/types/gnc.ts::EngineFaultInjection.thrustScale
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Engine group, 3rd sub-section — same UI as C.2; operator types scale > 1.0 to engage C.3 over-performance scenario)
+    tests:
+      - core_cpp/tests/test_engine_fault_injection.cpp::EngineFaultThrustScale.OverPerformanceScaleAbove1 (C.3-specific test)
+      - py_glue/tests/test_engine_fault_injection.py::TestFaultThrustScale.test_accepts_canonical_over_performance (C.3-specific test)
+      - shared with C.2: 7 C++ tests + 10 Python tests covering the combined ThrustScaleFault envelope
+    closed_in: J-FAULT.3.2
+    notes: |
+      Combined with C.2 into a SINGLE injector — see C.2 notes for the
+      design rationale (Rule #23 + Rule #24). The taxonomy preserves
+      C.2 / C.3 as separate IDs for reporting + acceptance-metric
+      clarity, but the implementation is one POD parameterised by
+      ``scale`` (the operator's authored value selects the direction:
+      0.7 = C.2 30% under, 1.3 = C.3 30% over). Pattern A — same
+      dispatch as C.2.
+  - id: C.4
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/engine_faults/thrust_asymmetry_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::engine_faults::ThrustAsymmetryFaultInjector
+    delegating_caller: "core_cpp/src/sim/fault_injection/engine_faults/engine_fault_manager.cpp::EngineFaultManager::step (Pattern C — body-frame side-force accumulator via NEW apply_side_force(t, out_force_body_N, rng) virtual on IEngineFaultInjector; manager exposes accumulated vector via side_force_body_N() accessor). Simulator consumption: `core_cpp/src/sim/simulator.cpp::compute_derivative` reads `engine_fault_manager_->side_force_body_N()` immediately after the thrust-misalignment branch and adds it to `forces_body` (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08; closes MOCK_DEBT::thrust-asymmetry-simulator-wire-pending). The nozzle-to-CG moment arm remains a separate follow-up tracked in MOCK_DEBT::thrust-asymmetry-moment-arm-pending."
+    resolver: py_glue/m13_py/server/engine_resolver.py::build_engine_fault_config
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultThrustAsymmetry (holder: EngineFaultInjection.thrust_asymmetry; 4 fields: window [t_start, t_end] + body-Y/Z side force components in N)"
+    ts_interface: web/src/types/gnc.ts::EngineFaultInjection.thrustAsymmetry
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Engine group, 4th sub-section after flameout + combustion_instability + thrust_scale)
+    tests:
+      - core_cpp/tests/test_engine_fault_injection.cpp (4 tests covering InertBeforeTStart + AccumulatesLateralForce + EndsAtTEnd + NaN-safe + 1 manager test ThrustAsymmetryPatternCDispatch verifying accumulator value)
+      - py_glue/tests/test_engine_fault_injection.py::TestFaultThrustAsymmetry (6 tests covering Pydantic boundary: canonical + zero (inert) + negative force + excessive force + inverted window + NaN/Inf)
+      - py_glue/tests/test_engine_fault_injection.py::TestBuildEngineFaultConfigThrustScaleAndAsymmetry::test_thrust_asymmetry_only_round_trip (resolver)
+      - py_glue/tests/test_engine_fault_injection.py::TestBuildEngineFaultConfigThrustScaleAndAsymmetry::test_all_four_faults_concurrently_round_trip (composition with C.1/C.7/C.2-C.3)
+    closed_in: J-FAULT.3.2 (backend wire end-to-end) + J-FAULT.TIER1-RUNTIME-WIRES (Simulator body-force consumption, 2026-06-08)
+    notes: |
+      First Pattern C injector in the engine fault family — the THIRD
+      dispatch style after Pattern A (apply for direct engine mutation)
+      and Pattern B (apply_modulation for scalar accumulator). The
+      taxonomy splits along this axis because thrust asymmetry is
+      fundamentally a VECTOR (body-axis y/z N), not a scalar — folding
+      it into apply_modulation would force the manager + every other
+      injector to accept a Vector3 output even though only ONE concrete
+      injector contributes (Rule #28 Liskov non-pure interface — default
+      no-op keeps the contract clean for the existing Pattern A + B
+      injectors).
+
+      The Simulator-side body-force consumption (adding the accumulated
+      vector to the body force before RK4 integration) is the OPEN
+      scope, tracked in MOCK_DEBT::thrust-asymmetry-simulator-wire-
+      pending for the J-FAULT.3.2-WIRE-SIMULATOR follow-up. The wire
+      is FULLY FUNCTIONAL today: the operator can arm the fault, the
+      values reach the EngineFaultManager, and the accumulator value
+      is observable via side_force_body_N() for tests. Only the final
+      Simulator body-force perturbation is deferred to keep parallel-
+      agent scope clean (Agent 2 is concurrently touching Simulator::
+      step for C.5 + D.3).
+
+      Realism: most catalog rockets today are single-nozzle (no natural
+      source of multi-nozzle differential). C.4 is primarily a TEST of
+      the autopilot's trim-out logic + Rule #17 cross-coupling metric
+      under a known side-force step. The catalog's multi-nozzle
+      envelope (clustered SRBs, Falcon-class) lands in
+      J-CATALOG.MULTI-NOZZLE; C.4 becomes the founding fault for that
+      surface.
+  - id: C.5
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/engine_faults/nozzle_burn_through_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::engine_faults::NozzleBurnThroughFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/engine_faults/engine_fault_manager.cpp::EngineFaultManager::step (Pattern A — direct engine mutation via IPropulsionSource::set_isp_degradation_rate; PropulsionModel applies cumulative drop = clamp(rate · (t - t_start), 0, 0.99) to both thrust + mass_flow on every evaluate())
+    resolver: py_glue/m13_py/server/engine_resolver.py::build_engine_fault_config
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultNozzleBurnThrough (holder: EngineFaultInjection.nozzle_burn_through)"
+    ts_interface: web/src/types/gnc.ts::EngineFaultInjection.nozzleBurnThrough
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Engine group, 5th sub-section)
+    tests:
+      - core_cpp/tests/test_engine_fault_injection.cpp (7 tests covering activation/cumulative-drop/99%-clamp/idempotence/reset/NaN-safe/manager-dispatch/bit-exact-baseline)
+      - py_glue/tests/test_engine_fault_injection.py::TestFaultNozzleBurnThrough (8 tests covering Pydantic boundary + resolver round-trip)
+    closed_in: J-FAULT.3.3
+    notes: |
+      Phase 3 sub-session C.5. Pattern A injector — direct
+      IPropulsionSource hook via the NEW set_isp_degradation_rate
+      primitive added in the same session (mirror of C.1 flameout's
+      set_burn_terminator_s contract). DISTINCT from companion
+      engine faults: C.1 flameout is instantaneous cutoff; C.2/C.3
+      thrust_scale is constant factor over a window; C.5 is GRADUAL
+      + TIME-VARYING + MONOTONIC (cumulative drop accumulates each
+      second, clamped at 99%). Both thrust and mass flow scale by
+      (1 - cumulative_drop) so the "propellant out the throat at
+      lower velocity" narrative is preserved (first-order
+      linearisation of nozzle erosion physics). Rule #34 contract:
+      APPROXIMATION_REGISTRY.yaml::nozzle_burn_through_linear_thrust_
+      loss, decision_class=advisory_only until parity test against
+      real motor erosion data lands (J-FAULT.3.3.WIDER-SWEEP).
+  - id: C.6
+    status: wired
+    dal: A  # permanent physics — flight_essential
+    backend_file: core_cpp/include/jihad/dynamics/pogo_oscillation.hpp
+    backend_class: jihad::dynamics::PogoModel (sibling of FinLossModel — permanent, NOT an injector)
+    delegating_caller: "core_cpp/src/sim/simulator.cpp (Simulator::set_pogo_event + per-tick thrust modulation; engine.current_thrust_N(t) * (1 + pogo_->thrust_multiplier()))"
+    resolver: py_glue/m13_py/server/pogo_resolver.py::apply_pogo_to_simulator
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultPogo (held on ActuatorFaultInjection.pogo for UX grouping; runs through Simulator.set_pogo_event NOT ActuatorFaultConfig)"
+    ts_interface: web/src/types/gnc.ts::PogoFault (used as GncDraft.pogoFault directly)
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Pogo Physics group, amber banner — sibling of fin_loss)
+    tests:
+      - core_cpp/tests/test_pogo_oscillation.cpp (PogoModel + Simulator integration)
+      - py_glue/tests/test_pogo_fault.py (13 tests covering Pydantic + resolver + pybind round-trip)
+    closed_in: J-FAULT.3.4
+    notes: |
+      PERMANENT structural-propulsion physics (sibling of B.5 fin_loss).
+      CATEGORY: flight_essential. Closed-form damped sinusoid model.
+      Rule #34 contract: APPROXIMATION_REGISTRY.yaml::pogo_oscillation_
+      simple_sinusoid, decision_class=advisory_only until parity test
+      against Apollo TM-X-1419 telemetry lands (J-FAULT.3.4.WIDER-SWEEP).
+  - id: C.7
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/engine_faults/combustion_instability_fault_injector.hpp
+    backend_class: jihad::sim::fault_injection::engine_faults::CombustionInstabilityFaultInjector
+    delegating_caller: core_cpp/src/sim/fault_injection/engine_faults/engine_fault_manager.cpp::EngineFaultManager::step (Pattern B — scalar multiplier accumulator + deterministic RNG seeded from t_start_s; Simulator multiplies engine thrust by (1 + manager->thrust_modulation_multiplier()) post-evaluate)
+    resolver: py_glue/m13_py/server/engine_resolver.py::build_engine_fault_config
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultCombustionInstability (holder: EngineFaultInjection.combustion_instability)"
+    ts_interface: web/src/types/gnc.ts::EngineFaultInjection.combustionInstability
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Engine group, 2nd sub-section)
+    tests:
+      - core_cpp/tests/test_engine_fault_injection.cpp (4 tests covering activation/sinusoid/window/determinism)
+      - py_glue/tests/test_engine_fault_injection.py::TestFaultCombustionInstability (6 tests covering Pydantic boundary + envelope + NaN-safe)
+    closed_in: J-FAULT.3.5
+    notes: |
+      Phase 3 sub-session C.7. Pattern B injector — scalar multiplier
+      accumulator. Deterministic RNG (Rule #20 — seed derived from
+      t_start_s via SplitMix64). Companion to C.6 Pogo (permanent
+      physics, flight_essential) — C.7 is a transient operator-window
+      injector. Approximation: simple amplitude·sin + Gaussian noise;
+      not coupled to combustion chamber acoustic modes (future wider
+      sweep would replace with chamber pressure ODE model).
+
+  # Category D — Separation (3 physics Phase 4 + 4 injected Phase 5)
+  - id: D.1
+    status: wired
+    dal: A  # permanent physics — recontact tracking lives in flight binary (CATEGORY: flight_essential)
+    backend_file: core_cpp/src/dynamics/separated_body_dynamics.cpp
+    backend_class: "jihad::dynamics::SeparatedBodyDynamics (POD event struct: jihad::dynamics::RecontactTrackingEvent)"
+    delegating_caller: core_cpp/src/sim/simulator.cpp::Simulator::step (per-tick `recontact_tracker_->update(t_, dt_, world_pos, world_vel, density)` call AFTER the propulsion + aero advance; the recontact tracker is lazily instantiated on `Simulator::set_recontact_tracking_event` + auto-captures the upper-stage world state at schedule time — Rule #41 quantity handoff)
+    resolver: py_glue/m13_py/server/recontact_resolver.py::apply_recontact_to_simulator
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultRecontactTracking (NOT held on ActuatorFaultInjection / EngineFaultInjection — lives on RunRequest.recontact_fault directly because no SeparationFaultInjection holder framework exists yet; deferred to J-FAULT.5.x for the D.4-D.7 transient injectors, at which point this field can migrate behind it)"
+    ts_interface: web/src/types/gnc.ts::RecontactTrackingFault (used as GncDraft.recontactFault directly, sibling pattern of pogoFault)
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Separation Physics group, amber banner — sibling of fin_loss + Pogo + future D.2 plume impingement + D.3 tumble dynamics sub-sections from parallel agents)
+    tests:
+      - core_cpp/tests/test_recontact_tracking.cpp (10 tests covering SeparatedBodyDynamics direct API + adversarial NaN/Inf filtering — InertBeforeTSeparation + InitializesAtSeparationEvent + BallisticPropagationWithoutDragMatchesAnalytical + AeroDragDecaysVelocityWhenDensityPositive + CPATracksRunningMinimum + RecontactWarningTriggersBelowThreshold + ResetClearsForMonteCarloIndependence + NoFault_RecontactBitExactWithoutEvent + UpdateFiltersNonFinite + ScheduleFiltersInvalid)
+      - py_glue/tests/test_recontact_fault.py (12 tests covering Pydantic boundary + resolver + pybind round-trip — canonical payload + snake_case acceptance + negative-t reject + zero-mass reject + negative-mass reject + zero-threshold reject + excessive Δv reject + NaN rejection per-field + Inf rejection per-field + resolver no-op-for-None + resolver Pydantic→C++ pack + pybind field round-trip)
+    closed_in: J-FAULT.4.1
+    notes: |
+      PERMANENT post-separation physics (sibling of B.5 fin_loss + C.6
+      Pogo). CATEGORY: flight_essential — the FCS/FDIR must be aware
+      of recontact risk to command an evasive Δv on the upper stage
+      (Falcon 9 grasshopper recontact mitigation pattern + Atlas-V
+      SRB separation analysis). Explicit-Euler ballistic propagation
+      with constant CD·A. Rule #34 contract: APPROXIMATION_REGISTRY.yaml::
+      recontact_tracking_ballistic_propagation, decision_class=
+      advisory_only until parity test against 6-DOF separated-stage
+      propagation (Falcon 9 grasshopper / Atlas-V SRB analysis) lands
+      (J-FAULT.4.1.WIDER-SWEEP). Rule #41 quantity handoff: separation
+      event (`mass_model_->execute_separation`) → SeparatedBodyDynamics
+      initial state via the Simulator's auto-capture in
+      `set_recontact_tracking_event` — registered as
+      `recontact-separation-to-tracking-state` in QUANTITY_HANDOFF.yaml.
+      Parallel agents own D.2 plume_impingement (Agent 4) + D.3
+      tumble_dynamics (Agent 2); the 3 sub-sections share the
+      "Separation Physics" Vue group (created in this session)
+      and the D.2/D.3 sub-sections will land as additional sibling
+      blocks inside the same group with the same amber-banner UX.
+  - id: D.2
+    status: wired
+    dal: A  # plume + thermal model — permanent physics
+    backend_file: core_cpp/src/dynamics/plume_impingement_model.cpp
+    backend_class: "jihad::dynamics::PlumeImpingementModel (POD event struct: jihad::dynamics::PlumeImpingementEvent)"
+    delegating_caller: core_cpp/src/sim/simulator.cpp::Simulator::step (per-tick `plume_impingement_model_->update(t_, separated_pos, upper_pos, upper_quat)` AFTER the D.1 recontact tracker update; lazily instantiated on `Simulator::set_plume_impingement_event`; reads `recontact_tracker_->separated_body_position_m()` for separated-body position when D.1 is active OR a sentinel non-finite vector when D.1 is NOT armed — the model's update() short-circuits in that case, Rule #12 NaN-safe)
+    resolver: py_glue/m13_py/server/plume_resolver.py::apply_plume_to_simulator
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultPlumeImpingement (lives on RunRequest.plume_impingement_fault directly — sibling pattern of pogo_fault + recontact_fault, NOT held on ActuatorFaultInjection / EngineFaultInjection)"
+    ts_interface: web/src/types/gnc.ts::PlumeImpingementFault (used as GncDraft.plumeImpingementFault directly)
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Separation Physics group, plume sub-section — sibling of recontact tracking + tumble dynamics sub-sections)
+    tests:
+      - core_cpp/tests/test_plume_impingement.cpp (8+ tests covering PlumeImpingementModel — InertBeforeTIgnition + InsideConeInverseSquareFlux + OutsideConeZeroFlux + CumulativeHeatLoadAccumulates + ThermalLimitExceeded + ForceDirectionAlongPlumeAxis + ResetClearsForMonteCarloIndependence + NoFault_PlumeBitExactWithoutEvent)
+      - py_glue/tests/test_plume_fault.py (10+ tests covering Pydantic boundary + resolver + pybind round-trip)
+    closed_in: J-FAULT.4.2
+    notes: |
+      PERMANENT post-separation physics (sibling of D.1 recontact +
+      D.3 tumble). CATEGORY: flight_essential — the FDIR must be
+      aware of plume kicks (accel asymmetry from the nozzle
+      reaction) + the post-flight thermal soak analysis reads the
+      cumulative heat to decide booster reusability. Closed-form
+      inverse-square law within the cone half-angle. Rule #34
+      contract: APPROXIMATION_REGISTRY.yaml::plume_impingement_
+      inverse_square_cone, decision_class=advisory_only until full
+      Navier-Stokes CFD parity lands (Saturn V S-IC retro-rocket
+      plume CFD, Lockheed) — J-FAULT.4.2.WIDER-SWEEP. Rule #41
+      quantity handoff: upper-stage ignition event (t_ignition_s) →
+      per-tick flux + pressure on the separated body's exposed face
+      (registered as `plume-ignition-to-thermal-pressure` in
+      QUANTITY_HANDOFF.yaml — J-FAULT.4.2.RULE41 follow-up).
+      Integration with D.1: when the recontact tracker is wired
+      AND active, the Simulator passes its separated-body position;
+      otherwise a sentinel non-finite vector triggers the plume
+      model's update() short-circuit (Rule #12).
+  - id: D.3
+    status: wired
+    dal: A
+    backend_file: core_cpp/src/dynamics/tumble_dynamics.cpp
+    backend_class: "jihad::dynamics::TumbleModel (POD event struct: jihad::dynamics::TumbleEvent)"
+    delegating_caller: core_cpp/src/sim/simulator.cpp::Simulator::step (per-tick `tumble_->update(t_, dt)` AFTER the propulsion advance + sibling permanent physics updates; lazily instantiated on `Simulator::set_tumble_event`; independent of the upper-stage state — the operator authors the initial angular rate directly, the model integrates linear damping + Hamilton quaternion kinematics from there)
+    resolver: py_glue/m13_py/server/tumble_resolver.py::apply_tumble_to_simulator
+    pydantic_class: "py_glue/m13_py/server/gnc_config.py::_FaultTumble (lives on RunRequest.tumble_fault directly — sibling pattern of pogo_fault + recontact_fault + plume_impingement_fault, NOT held on ActuatorFaultInjection / EngineFaultInjection)"
+    ts_interface: web/src/types/gnc.ts::TumbleFault (used as GncDraft.tumbleFault directly)
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (Separation Physics group, tumble sub-section — sibling of recontact tracking + plume impingement sub-sections)
+    tests:
+      - core_cpp/tests/test_tumble_dynamics.cpp (6+ tests covering TumbleModel — InertBeforeTStart + InitializesOmegaAtTStart + AeroDampingDecaysOmegaExponentially + QuaternionStaysUnit + ResetClearsForMonteCarloIndependence + NoFault_TumbleBitExactWithoutEvent + ScheduleFiltersInvalid)
+      - py_glue/tests/test_tumble_fault.py (8+ tests covering Pydantic boundary + resolver + pybind round-trip)
+    closed_in: J-FAULT.4.3
+    notes: |
+      PERMANENT post-separation physics (sibling of D.1 recontact +
+      D.2 plume). CATEGORY: flight_essential — FDIR health reporting must be
+      aware of tumble onset because gyros can saturate on residual rates. Linear
+      damping ODE (`ω_dot = -damping·ω`) + Hamilton quaternion
+      kinematics integrated with explicit Euler. Rule #34 contract:
+      APPROXIMATION_REGISTRY.yaml::tumble_dynamics_rigid_body_decay,
+      decision_class=advisory_only until full Euler's equations with
+      cross-product inertia coupling (Wiesel Ch.6 + Tewari §7.3
+      precession + nutation modes) land — J-FAULT.4.3.WIDER-SWEEP.
+      Rule #41 quantity handoff: separation event (`mass_model_->
+      execute_separation`) → tumble onset (t_start_s) +
+      initial_angular_rate_rad_s vector (operator authors based on
+      residual gimbal torque before stage cutoff — registered as
+      `tumble-separation-to-angular-rate` in QUANTITY_HANDOFF.yaml —
+      J-FAULT.4.3.RULE41 follow-up). Independent of D.1/D.2 (the
+      angular dynamics evolve in the separated body's own frame, no
+      coupling with the upper stage).
+  - id: D.4
+    status: wired
+    dal: A
+    backend_file: core_cpp/include/jihad/sim/fault_injection/separation_faults/asymmetric_separation_fault_injector.hpp
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultAsymmetricSeparation
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    wired_in_session: J-FAULT.5
+    test: core_cpp/tests/test_separation_fault_injection.cpp + py_glue/tests/test_separation_fault.py
+    notes: |
+      J-FAULT.5 (Phase 5 D.4, 2026-06-07) — header-only injector
+      class implementing ISeparationFaultInjector hook (b)
+      `apply_post_separation_kick`. Mutates `state_(10..12)` (body-
+      frame angular rates) with the operator-authored kick at the
+      first successful separation past t_start_s. Idempotent via
+      `armed_` flag. Rule #41 quantity handoff registered as
+      `asymmetric-separation-event-to-angular-kick` in
+      QUANTITY_HANDOFF.yaml. The Pydantic envelope clamps the kick
+      to ±0.5 rad/s per axis (~±28.6 deg/s; beyond this the FCS
+      rate-loop trivially saturates).
+  - id: D.5
+    status: wired
+    dal: A
+    backend_file: core_cpp/include/jihad/sim/fault_injection/separation_faults/bolt_failure_fault_injector.hpp
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultBoltFailure
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    wired_in_session: J-FAULT.5
+    test: core_cpp/tests/test_separation_fault_injection.cpp + py_glue/tests/test_separation_fault.py
+    notes: |
+      J-FAULT.5 (Phase 5 D.5, 2026-06-07) — header-only injector
+      class implementing ISeparationFaultInjector hook (a)
+      `should_suppress_next_separation` for Cold/Hot/MIRV/Parallel
+      modes only (Fairing + DropTank pass through to D.6/D.7). Each
+      suppressed event increments `suppress_count_` so tests +
+      diagnostics can observe the dispatch.
+  - id: D.6
+    status: wired
+    dal: A
+    backend_file: core_cpp/include/jihad/sim/fault_injection/separation_faults/fairing_failure_fault_injector.hpp
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultFairingFailure
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    wired_in_session: J-FAULT.5
+    test: core_cpp/tests/test_separation_fault_injection.cpp + py_glue/tests/test_separation_fault.py
+    notes: |
+      J-FAULT.5 (Phase 5 D.6, 2026-06-07) — sibling of D.5 with
+      narrower scope (only the Fairing separation mode is
+      suppressed). The upper stage continues to carry the extra
+      fairing mass + bluff-body CD into the vacuum portion of the
+      trajectory.
+  - id: D.7
+    status: wired
+    dal: A
+    backend_file: core_cpp/include/jihad/sim/fault_injection/separation_faults/drop_tank_failure_fault_injector.hpp
+    pydantic_class: py_glue/m13_py/server/gnc_config.py::_FaultDropTankFailure (+ _DropTankFailureGeometryOverride)
+    ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue (D.7 + nested "Lateral CG asymmetry" sub-toggle)
+    wired_in_session: J-FAULT.5
+    closed_in_wider_sweep: J-FAULT.5.WIDER-SWEEP (2026-06-08) — lateral CG asymmetry operator-armed path
+    test: core_cpp/tests/test_separation_fault_injection.cpp + py_glue/tests/test_separation_fault.py + web/src/components/gnc/__tests__/GncFaultInjectionPanel.drop_tank_lateral_cg.spec.ts
+    notes: |
+      J-FAULT.5 (Phase 5 D.7, 2026-06-07) — sibling of D.6 with
+      DropTank scope. Mass-only jettison suppression.
+
+      J-FAULT.5.WIDER-SWEEP (2026-06-08) — operator-armed lateral CG
+      asymmetry shipped end-to-end (NEW interface hook (c) `apply_
+      post_suppression_mass_offset` + `cg_offset_y_m`/`cg_offset_z_m`
+      POD fields + ONE-SHOT `MassPropertiesModel::shift_cg` call on
+      first suppression event + Rule #34 advisory_only operator
+      wizard sub-toggle). Rule #20 bit-exact baseline preserved
+      (zero-offset default ⇒ no shift_cg call ⇒ byte-identical
+      trajectory for every existing test). Verification: 7 new C++
+      hook (c) tests + 4 manager dispatch tests + 11 Python boundary/
+      resolver tests + 9 Vue mount tests, all green.
+
+      Catalog-source path tracked separately in
+      MOCK_DEBT::drop-tank-catalog-geometry-source-pending (the
+      `stages[i].propulsion.drop_tank_geometry` block on the
+      universal_spec_v2 schema). Today operators type the (Y, Z)
+      offset directly in the wizard; the catalog block will let
+      future per-archetype defaults seed the override automatically.
+
+  # Category E — Structural (REMOVED v1.15, 2026-06-07)
+  #
+  # The 4 flexible-body fault types (E.1 + E.2 + E.3 + E.4) were REMOVED
+  # from the master plan by operator request on 2026-06-07. Catalog
+  # rockets continue to be modelled as rigid bodies. The 4 entries were
+  # stripped from this inventory + from FAULT_TAXONOMY.yaml in the same
+  # revision (check_fault_taxonomy.py EXPECTED_TOTAL dropped from 95 →
+  # 91). Re-introduction would require a new master-plan revision.
+
+  # Category F — Comms (6 pending, Phase 7)
+  - id: F.1
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/sim/fault_injection/comms_faults/can_bus_drop_injector.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/comms_faults.py::CanBusDropFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.7.1
+  - id: F.2
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/sim/fault_injection/comms_faults/uart_corruption_injector.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/comms_faults.py::UartCorruptionFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.7.2
+  - id: F.3
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/sim/fault_injection/comms_faults/telemetry_loss_injector.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/comms_faults.py::TelemetryLossFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.7.3
+  - id: F.4
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      GPS spoofing — NED offset added at Kalman + NoisyTruthNavigation GPS update branches (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/comms_faults/gps_spoofing_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/comms_faults.py::GpsSpoofingFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.7.4
+  - id: F.5
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      GPS jamming — gps_fault_suppress() shared helper skips GPS update in 4 Kalman + NoisyTruthNavigation freezes GPS sample at last clean cached pos/vel (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/comms_faults/gps_jamming_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/comms_faults.py::GpsJammingFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.7.5
+  - id: F.6
+    status: pending
+    dal: B
+    planned_backend_file: null  # Pydantic-only — toggle on the resolver
+    planned_pydantic_class: py_glue/m13_py/server/_faults/comms_faults.py::InertialOnlyForcedFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.7.6
+
+  # Category G — Power (4 pending, Phase 8)
+  - id: G.1
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      Battery sag — cumulative bus_voltage_V drop drives fcs_brownout_active_ which gates autopilot output to zero via resolve_fin_command (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/power_faults/battery_sag_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/power_faults.py::BatteryVoltageSagFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.8.1
+  - id: G.2
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      Bus undervoltage — same FCS brownout consumer path as G.1 (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/power_faults/bus_undervoltage_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/power_faults.py::BatteryCellFailureFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.8.1
+  - id: G.3
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      Power surge — same FCS brownout consumer path as G.1+G.2 (the cumulative accumulator chain G.1→G.2→G.3 drives the same threshold gate) (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/power_faults/power_surge_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/power_faults.py::BusUndervoltageFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.8.2
+  - id: G.4
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/sim/fault_injection/power_faults/power_surge_injector.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/power_faults.py::PowerSurgeFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.8.3
+
+  # Category H — FCS (5 pending, Phase 9)
+  - id: H.1
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/sim/fault_injection/fcs_faults/watchdog_timeout_injector.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/fcs_faults.py::WatchdogTimeoutFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.9.1
+  - id: H.2
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/sim/fault_injection/fcs_faults/math_nan_injector.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/fcs_faults.py::MathNanInjectionFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.9.2
+  - id: H.3
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/sim/fault_injection/fcs_faults/stack_overflow_injector.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/fcs_faults.py::StackOverflowFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.9.3
+  - id: H.4
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/sim/fault_injection/fcs_faults/wcet_violation_injector.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/fcs_faults.py::WcetViolationFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.9.4
+  # H.5 (memory_ecc_error) REMOVED permanently per operator decision
+  # (2026-06-19) — category H is now 4 faults (H.1-H.4 wired). ECC is no
+  # longer a planned fault; the matching FAULT_TAXONOMY H.5 entry and the
+  # MOCK_DEBT fcs-ecc-error-pending tracker were removed in the same change.
+
+  # Category I — Environment (4 pending, Phase 10)
+  - id: I.1
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      Wind gust — wind_perturbation_ned subtracted from v_air in compute_derivative; aero force responds + last_wind_n/e/d diagnostics updated (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/environment_faults/wind_gust_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/env_faults.py::WindGustAtMaxQFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.10.1
+  - id: I.2
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      Thermal layer — density_multiplier scales effective_density used by q_dyn + aero_->compute_state + snapshot.density (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/environment_faults/thermal_layer_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/env_faults.py::AtmosphericThermalLayerFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.10.2
+  - id: I.3
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      EMI interference — bitmask in SimSnapshot.fault_emi_jammed_channels (bit 0=Imu,1=Gps,2=Mag,3=Baro,4=Pitot); gps_fault_suppress + mag_fault_suppress consume Gps + Mag bits in 4 Kalman wrappers + NoisyTruthNavigation. Baro + Pitot bits exposed for future consumers (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/environment_faults/emi_interference_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/env_faults.py::EmiInterferenceFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.10.3
+  - id: I.4
+    status: wired
+    closed_in_tier1: J-FAULT.TIER1-RUNTIME-WIRES (2026-06-08)
+    tier1_closure_note: |
+      Solar flare — severity ∈ [0, 0.9] inflates GPS pos/vel + mag sigma via solar_gps_sigma_scale helper (4 Kalman wrappers + NoisyTruthNavigation independent gauss draw); severity > 0.9 fully suppresses GPS + Mag (mirror of NOAA SWPC X-class envelope) (J-FAULT.TIER1-RUNTIME-WIRES, 2026-06-08).
+    dal: B
+    backend_file: core_cpp/include/jihad/sim/fault_injection/environment_faults/solar_flare_fault_injector.hpp
+    planned_pydantic_class: py_glue/m13_py/server/_faults/env_faults.py::SolarFlareEventFault
+    planned_ui_consumer: web/src/components/gnc/GncFaultInjectionPanel.vue
+    remove_by_session: J-FAULT.10.4
+
+  # Category J — Software — REMOVED 2026-06-07 (master plan v1.22 → v1.23)
+  #
+  # Phase 11 (J.1-J.4) removed from the plan by explicit user request.
+  # All 4 sub-faults were scope-misclassified duplications of
+  # capabilities the system already enforces:
+  #   * J.1 ekf_divergence    → Rule #12 adversarial fixtures
+  #     (test_<ekf,ukf,ckf>*_adversarial.cpp inject NaN/Inf/zero/
+  #     subnormal/negative-sigma + verify R-floor + LDLT-before-gate
+  #     + Joseph form). EKF divergence on bad input = bug fixed via
+  #     Rule #15, not a fault to inject.
+  #   * J.2 controller_saturation → normal operational state, not a
+  #     fault. Anti-windup mechanism in
+  #     core_cpp/include/jihad/gnc/anti_windup.hpp + Rule #17
+  #     acceptance metrics monitor it.
+  #   * J.3 mode_transition_failure → Rule #41 QUANTITY_HANDOFF.yaml
+  #     guards mode transitions; state-machine bugs are fixed via
+  #     Rule #15, not injected.
+  #   * J.4 algorithm_fallback → Phase 12 FDIR scope
+  #     (fault_response_registry.cpp + safe_state_escalator.cpp).
+  #     Fallback chain IS the FDIR response, not an injectable fault.
+  #
+  # Same precedent as Phase 6 (flexible body) removed in 2026-05-21.
+  # 24h returns to Phase 12 FDIR or wider-sweep callsite wiring.
+  # No MOCK_DEBT entries — the scope was duplication, not deferred.
+
+  # ────────────────────────────────────────────────────────────────
+  # Dispersions (K-O) — pending Phase 15 framework + 16-19 sampling.
+  # NOTE: dispersion consumer = `GncMonteCarloPanel` (NOT
+  # `GncFaultInjectionPanel`) per FAULT_INJECTION_MASTER_PLAN §0.5
+  # faults-vs-dispersions split. The MC panel today wires 5 of the
+  # 39 dispersions (wind_sigma_mps, launch_pitch_sigma_deg,
+  # launch_heading_sigma_deg, mass_sigma_pct, aero_drag_pct + cg_sigma_m)
+  # via MCDispersionsRequest; the master plan §15 expands this to all 39.
+  # ────────────────────────────────────────────────────────────────
+
+  # Category K — Aero Dispersions (Phase 16 K Tier-1 + Tier-2 — 11 wired, 1 deferred)
+  - id: K.1
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::CN_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::cn_alpha_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Group 5 — Aero)
+    closed_session: J-MC.15-PHASE16-K (2026-06-07)
+    notes: "Tier-1 — CN multiplier already exposed in C++ AeroConfig, wired through _make_aero builder; perturbed via run.cn_multiplier ⇒ AerodynamicsModel::compute_state CN scaling."
+  - id: K.2
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::CA_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::aero_drag_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (founding 6 — aero_drag)
+    closed_session: founding (2026-05-15)
+    notes: "Founding 6 — CA multiplier universally consumed, no override surface needed."
+  - id: K.3
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::CY_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::cy_beta_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Aero Tier-2) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.AERO.TIER2 (2026-06-07)
+    notes: "Tier-2 — C++ field wired into compute_state; Pydantic perturbs run.cy_multiplier; _make_aero builder wire closed by J-MC.AERO.TIER2.WIRE."
+  - id: K.4
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::Clp_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::cl_p_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Aero Tier-2) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.AERO.TIER2 (2026-06-07)
+    notes: "Tier-2 — wired through _make_aero into get_damping_derivatives."
+  - id: K.5
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::CM_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::cm_q_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Group 5)
+    closed_session: J-MC.15-PHASE16-K (2026-06-07)
+    notes: "Tier-1 — CM multiplier scales total CM (includes CM_q damping). Bit-exact baseline pinned."
+  - id: K.6
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::Cnr_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::cn_r_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Aero Tier-2) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.AERO.TIER2 (2026-06-07)
+    notes: "Tier-2 — wired through _make_aero into get_damping_derivatives."
+  - id: K.7
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::CP_shift_m
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::cp_shift_sigma_m
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Aero Tier-2) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.AERO.TIER2 (2026-06-07)
+    notes: "Tier-2 — CP shift additive offset on moment_reference_point. Requires moment_reference_point to be set for the dispersion to reach the simulator."
+  - id: K.8
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::CN_delta_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::cn_delta_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Aero Tier-2) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.AERO.TIER2 (2026-06-07)
+    notes: "Tier-2 — wired into get_fin_effectiveness for CN_delta scaling."
+  - id: K.9
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/spin_stabilization.hpp::SpinStabilizationSpec::magnus_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::magnus_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Aero Tier-2) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_in_session: J-MC.AERO.TIER2.MAGNUS-WIRE
+    notes: "Wired 2026-06-07 (J-MC.AERO.TIER2.MAGNUS-WIRE). RunRequest.magnus_multiplier → app.run_sim(user_magnus_multiplier=...) → build_simulator_with_aero_report → _build_spin_model(magnus_multiplier=...) → SpinStabilizationSpec.magnus_multiplier → evaluate() scales (C_Y_p, C_Z_p) before magnus_force_body(). The AerodynamicsConfig.Magnus_multiplier field is also captured-but-inert by design (Magnus moment lives in SpinStabilizationModel, not AerodynamicsModel) — both pybind kwargs are wired but only the spin path is the physical wire. Tests: 10 new C++ tests in test_spin_stabilization.cpp (Rule20BitExact identity + linear Y/Z scaling + 4 envelope rejections + static-helper bit-exact + does-not-affect-precession-or-decay) + 25 Python wire tests in test_mc_magnus_wire_to_spin_model.py covering all 4 layers (pybind → _build_spin_model → build_simulator_with_aero_report → app.run_sim source-text guard + composition with the 9 Tier-2 aero multipliers)."
+  - id: K.10
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::base_drag_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::base_drag_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Aero Tier-2) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.AERO.TIER2 (2026-06-07)
+    notes: "Tier-2 — scales CA only when motor_on=false (base drag dominates motor-off CA per Pisacane & Moore §5.4.3)."
+  - id: K.11
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/aerodynamics.hpp::AerodynamicsConfig::compressibility_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::compressibility_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Aero Tier-2) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.AERO.TIER2 (2026-06-07)
+    notes: "Tier-2 — scales CA only when Mach > 0.8 (compressibility regime)."
+  - id: K.12
+    status: deferred
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/aero_dispersions/extrapolation_warning.cpp
+    deferred_to_session: J-FAULT.16.12
+    notes: "Phase 16 K.12 is the extrapolation warning + clamp (Mach/alpha out-of-table). The C++ AerodynamicsModel ALREADY has envelope_exceeded_count_ (F-AERO-1, J-R-AERO-1) doing this — no σ needed. This entry remains as a documentation reminder that envelope-exceeded events are already auditable via pybind."
+
+  # Category L — Mass / Inertia (8 pending, Phase 17)
+  - id: L.1
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/mass_dispersions/dry_mass_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/mass_dispersions.py::DryMassDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.1
+  - id: L.2
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/mass_dispersions/propellant_mass_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/mass_dispersions.py::PropellantMassDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.2
+  - id: L.3
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/mass_dispersions/cg_longitudinal_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/mass_dispersions.py::CgLongitudinalDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.3
+  - id: L.4
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/mass_dispersions/cg_lateral_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/mass_dispersions.py::CgLateralDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.4
+  - id: L.5
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/mass_dispersions/principal_inertia_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/mass_dispersions.py::PrincipalInertiaDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.5
+  - id: L.6
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/mass_dispersions/inertia_cross_products_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/mass_dispersions.py::InertiaCrossProductsDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.6
+  - id: L.7
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/mass_dispersions/stage_mass_distribution_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/mass_dispersions.py::StageMassDistributionDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.7
+  - id: L.8
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/mass_dispersions/burn_rate_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/mass_dispersions.py::BurnRateDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.8
+
+  # Category M — Initial Conditions (7 pending, Phase 17; M.1 + M.2
+  # are already partially wired via MCDispersionsRequest's
+  # launch_pitch_sigma_deg + launch_heading_sigma_deg but kept as
+  # pending here because the per-altitude / per-axis split planned in
+  # the master plan is not yet implemented).
+  - id: M.1
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/ic_dispersions/launch_elevation_bias.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/ic_dispersions.py::LaunchElevationBias
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.9
+  - id: M.2
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/ic_dispersions/launch_azimuth_bias.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/ic_dispersions.py::LaunchAzimuthBias
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.10
+  - id: M.3
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/ic_dispersions/launch_position_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/ic_dispersions.py::LaunchPositionDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.11
+  - id: M.4
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/ic_dispersions/initial_velocity_magnitude_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/ic_dispersions.py::InitialVelocityMagnitudeDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.12
+  - id: M.5
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/ic_dispersions/initial_velocity_direction_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/ic_dispersions.py::InitialVelocityDirectionDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.13
+  - id: M.6
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/ic_dispersions/initial_attitude_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/ic_dispersions.py::InitialAttitudeDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.14
+  - id: M.7
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/ic_dispersions/initial_angular_rate_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/ic_dispersions.py::InitialAngularRateDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.17.15
+
+  # Category N — Thrust Vector (Phase 17 LN + N full — 4 wired, 2 deferred)
+  - id: N.1
+    status: wired
+    dal: B
+    backend_file: core_cpp/src/sim/simulator.cpp::Simulator::set_thrust_misalignment
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::thrust_misalignment_pitch_sigma_deg + ::thrust_misalignment_yaw_sigma_deg
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Group 4) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.15-PHASE17-LN (2026-06-07)
+    notes: "Thrust misalignment pitch + yaw — body-frame thrust vector rotation. Wired through PropulsionOverride.thrust_misalignment_{pitch,yaw}_deg ⇒ Simulator::set_thrust_misalignment(rad, rad)."
+  - id: N.2
+    status: deferred
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/thrust_dispersions/tvc_null_offset_dispersion.cpp
+    deferred_to_session: J-FAULT.17.17
+    notes: "TVC null offset — separate sub-class of thrust misalignment. Currently subsumed by N.1 (constant Gaussian offset on the same field); per-trial TVC drift over time deferred."
+  - id: N.3
+    status: wired
+    dal: B
+    backend_file: presets.py + propulsion_override.propellant_mass_kg (Tier-1 proxy)
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::thrust_magnitude_sigma_pct
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Group 4)
+    closed_session: J-MC.15-PHASE15 (2026-06-07)
+    notes: "Tier-1 — scales total impulse via propellant_mass_kg. Per-tick thrust multiplier deferred to J-MC.PROPULSION-NOISE (MOCK_DEBT::propulsion-per-tick-thrust-noise-pending)."
+  - id: N.4
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/propulsion.hpp::PropulsionConfig::isp_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::isp_sigma_pct + ::PropulsionOverride::isp_multiplier
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Propulsion) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.PROPULSION.1 (2026-06-07)
+    notes: "Phase 17 N full — ISP multiplier scales thrust only (mass_flow unchanged ⇒ effective Isp shifts). C++ wired into PropulsionModel::evaluate. 10/10 C++ tests + bit-exact baseline pinned. Skipped when no propulsion_override (Rule #36)."
+  - id: N.5
+    status: wired
+    dal: B
+    backend_file: core_cpp/include/jihad/dynamics/propulsion.hpp::PropulsionConfig::burn_duration_multiplier
+    pydantic_class: py_glue/m13_py/server/schemas.py::MCDispersions::burn_duration_sigma_pct + ::PropulsionOverride::burn_duration_multiplier
+    ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue (Propulsion) + web/src/components/gnc/GncSensitivityCard.vue
+    closed_session: J-MC.PROPULSION.1 (2026-06-07)
+    notes: "Phase 17 N full — burn duration multiplier shifts thrust-curve t_end. C++ wired into PropulsionModel::evaluate. Skipped when no propulsion_override (Rule #36)."
+  - id: N.6
+    status: deferred
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/thrust_dispersions/burn_transient_dispersion.cpp
+    deferred_to_session: J-FAULT.17.21
+    notes: "Burn transient shape — startup transient + tail-off transient (separate from N.4/N.5 which scale steady-state + duration). Deferred — needs new PropulsionConfig fields for tail-off shape parameters."
+
+  # Category Sensitivity — Phase 19 (Sensitivity Analysis Tornado chart)
+  - id: SENS.1
+    status: wired
+    dal: B
+    backend_file: py_glue/m13_py/server/app.py::run_sensitivity (/api/runs/sensitivity)
+    pydantic_class: py_glue/m13_py/server/schemas.py::SensitivityRequest + ::SensitivityReport + ::SensitivityEntry
+    ui_consumer: web/src/components/gnc/GncSensitivityCard.vue (Tornado chart)
+    closed_session: J-FAULT.19.x (2026-06-07)
+    notes: "Phase 19 closure. One-at-a-time first-order Sobol variance decomposition over the 38-dim MC catalog. Operator sees a ranked Tornado chart of which σ contributes most to miss-distance CEP. C++ analyzer deferred to MOCK_DEBT::phase19-cpp-sensitivity-analyzer-pending. Second-order Sobol indices (interactions) deferred to MOCK_DEBT::sensitivity-second-order-sobol-pending."
+
+  # Category O — Atmospheric Dispersions (6 pending, Phase 18)
+  - id: O.1
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/atmospheric_dispersions/density_profile_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/atmospheric_dispersions.py::DensityProfileDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.18.1
+  - id: O.2
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/atmospheric_dispersions/wind_profile_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/atmospheric_dispersions.py::WindProfileDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.18.2
+  - id: O.3
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/atmospheric_dispersions/wind_shear_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/atmospheric_dispersions.py::WindShearDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.18.3
+  - id: O.4
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/atmospheric_dispersions/temperature_profile_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/atmospheric_dispersions.py::TemperatureProfileDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.18.4
+  - id: O.5
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/atmospheric_dispersions/pressure_speed_sound_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/atmospheric_dispersions.py::PressureProfileDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.18.5
+  - id: O.6
+    status: pending
+    dal: B
+    planned_backend_file: core_cpp/src/dynamics/atmospheric_dispersions/pressure_speed_sound_dispersion.cpp
+    planned_pydantic_class: py_glue/m13_py/server/_dispersions/atmospheric_dispersions.py::SpeedOfSoundDispersion
+    planned_ui_consumer: web/src/components/gnc/GncMonteCarloPanel.vue
+    remove_by_session: J-FAULT.18.6
+
+# ─── End of 95 inventory entries (12 wired + 83 pending + 0 deferred) ──

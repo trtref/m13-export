@@ -1,0 +1,40 @@
+# J-R11.x — Product-card marketing copy for hellfire_lite (AGM-114 Hellfire II).
+# Open-literature sources: US Army Fact Sheet + Lockheed Martin public datasheet
+# + Wikipedia AGM-114 entry + Janes Air-Launched Weapons (public summaries).
+# English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Short-range air-to-surface anti-armor missile guided by laser
+  semi-active homing (SAL). Operator illuminates the target with a
+  laser designator and the missile homes on the reflected spot.
+  Deployed primarily from rotary-wing platforms (AH-64 Apache,
+  AH-1Z Viper, MH-60R Sea Hawk) plus fixed-wing UAVs (MQ-1, MQ-9).
+
+mission_capabilities:
+  - "Precision anti-armor strike with laser-spot tracking"
+  - "Lock-on after launch (LOAL) and lock-on before launch (LOBL)"
+  - "Top-attack profile defeats reactive armour"
+  - "Multi-platform: helicopters, UAVs, naval vessels, ground launchers"
+  - "Short reaction time (sub-2 s launch-to-impact at close range)"
+  - "Designator hand-off across multiple cooperating platforms"
+  - "Thermobaric variant (AGM-114N) for fortified targets"
+
+potential_targets:
+  - "Main battle tanks and armoured personnel carriers"
+  - "Light armoured vehicles and technicals"
+  - "Fortified bunkers (thermobaric variant AGM-114N)"
+  - "Small surface vessels (Longbow / Hellfire R)"
+  - "Hovering or low-speed helicopters (defensive engagement)"
+  - "Buildings and urban strongpoints"
+
+notes: |
+  Public open-literature representation. Real Hellfire variants
+  (K, K2A, N, R) differ in seeker, warhead, and rotor-wing vs UAV
+  integration. Laser SAL is modelled here as `kind: optical` because
+  the R11 visible-light pipeline keys on `optical`; the v2 schema's
+  seekers union already carries a `laser_semiactive` entry that the
+  dedicated laser-SAL track will adopt later.

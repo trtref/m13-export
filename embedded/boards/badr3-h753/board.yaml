@@ -1,0 +1,252 @@
+# ─────────────────────────────────────────────────────────────────────
+# JIHAD — Badr3 H753 Board Manifest — custom in-house flight target
+#
+# Adopted: 2026-05-30. Custom PCB (NOT a COTS / PX4 reference design).
+# Same STM32H753 silicon as pixhawk-6x, but a DIFFERENT board: custom
+# pin map, 400 MHz operating point (vs 480 MHz on pixhawk-6x/micoair),
+# no IO coprocessor, on-board FRAM (FM25V05) + Ethernet (LAN8742) + a
+# custom serial seeker. The two boards share the H753 die, not the PCB.
+#
+# PROVENANCE — derived (read-only) from the in-house flight-proven
+# firmware project (the operator's own STM32CubeIDE project; ST HAL is
+# vendor code, the GNC sources are the operator's IP):
+#   ../../../../753RS/753RS/OC753RS-Badr3All_v1.1/OC753RS-Badr3All_v1.1.ioc
+#       ← pin map, clock tree, peripheral allocation
+#   ../../../../753RS/753RS/OC753RS-Badr3All_v1.1/STM32H753IIKX_FLASH.ld
+#       ← memory map
+#   .../Core/Src/config.cpp          ← clock + FDCAN + peripheral init
+#   .../Core/Src/BMP388.cpp          ← baro on I2C2 @ 0x76 (chip-id 0x50)
+#   .../Core/Src/FM25V05.cpp         ← FRAM on SPI5, CS = PG7
+#   INA228 power monitor on I2C1 @ 7-bit 0x40 (A0=A1=GND).
+#       ← corrected from the earlier 8-bit 0x82 transcription; this remains
+#          catalog-only/HIL-pending until schematic + bench confirmation.
+# Only silicon FACTS (pins, addresses, clock dividers) are transcribed;
+# no source code is copied. This manifest is JIHAD-authored.
+#
+# STATUS = draft: the board.yaml + pin_map.hpp + linker.ld + clock_init
+# are authored and host-verified. Peripheral bring-up (board_init.cpp),
+# startup.S, and the HIL register pass are scoped as follow-up sessions —
+# tracked in PENDING_PLAN.md J-R2.1-BADR3 (embedded deferrals are governed
+# by Rule #2 / Rule #6, not the Rule #7 mock register).
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+board_id: badr3-h753
+profile: mcu                              # Rule #8: mcu | linux | accelerated
+display_name: "Badr3 H753 (custom single-MCU H7, no IO coprocessor)"
+revision: "1.1"                           # OC753RS-Badr3All_v1.1
+status: draft                             # spec-only in JIHAD; no JIHAD firmware flashed yet
+driver_coverage_percent: 23.53            # J-PIPELINE.E2E.DRIVER-COVERAGE-AUDIT: 4/17 non-absent BSP slots wired
+# dal_target intentionally OMITTED while draft. The board carries pyro
+# (warhead/ignition) in its native firmware, but the arm-chain pin map
+# + double-vote GPIO are not yet transcribed/verified, so an
+# actuators.pyro block would force a DAL A/B claim the validator
+# would then reject for incompleteness. Promote once the schematic
+# confirms the arm pins (Rule #2 — no flight claim without HIL).
+#
+# WATCHDOG NOTE: native badr3 firmware uses ONLY a software
+# "computer-OK" heartbeat flag (NAVINIT.cpp), NOT the silicon IWDG
+# (absent from the .ioc IP list). JIHAD's board_init.cpp arms the
+# silicon IWDG (200 ms timeout) as the SOLE hardware failsafe — this
+# is strictly safer than the native heartbeat (single-MCU, no IO
+# coprocessor). The watchdogs.iwdg_timeout_ms block below reflects
+# what board_init.cpp actually does at boot, NOT the native firmware.
+
+# JIHAD-side hardware watchdog (declared because board_init.cpp arms it).
+# Schema-permitted without dal_target. Promote dal_target to B once the
+# pyro arm pins are confirmed (the iwdg_timeout_ms + actuators.pyro
+# together satisfy `_validate_dal_a_completeness`).
+watchdogs:
+  iwdg_timeout_ms: 200                    # JIHAD board_init.cpp arms IWDG (200 ms); see kIwdgTimeoutMs.
+
+mcu:
+  family: stm32h7
+  part_number: STM32H753IIKx              # Same die as pixhawk-6x (H753IIK6); LQFP/UFBGA-176, 2 MB flash, 1 MB SRAM
+  core: cortex-m7
+  fpu: double-precision
+  flash_kb: 2048
+  sram_kb: 1024
+  dtcm_kb: 128
+  itcm_kb: 64
+  axi_ram_kb: 512
+  sysclk_hz: 400000000                    # ← 400 MHz / VOS1 (vs 480 MHz on pixhawk-6x & micoair)
+
+# No IO coprocessor — single-MCU design. ALL SPI/I2C/UART/FDCAN/PWM
+# traffic is driven directly by the H753. Like micoair-h743, there is NO
+# hardware fail-safe PWM path; the IWDG + R4.8.3 software watchdog are
+# the sole protection against runaway servos.
+io_coprocessor: ~                         # null — explicit absence
+
+clock_tree:
+  source: HSE
+  source_hz: 16000000                     # 16 MHz HSE crystal (same crystal freq as pixhawk-6x)
+  # PLL1 derivation transcribed from the .ioc RCC block
+  # (DIVM1=2, DIVN1=100, P→400 MHz, DIVQ1=10→80 MHz):
+  #   VCO input = HSE / M = 16 / 2 = 8 MHz  (PLL1RGE = 4..8 MHz)
+  #   VCO       = 8 * N    = 8 * 100 = 800 MHz (PLLVCOSEL = WIDE)
+  #   SYSCLK    = VCO / P  = 800 / 2  = 400 MHz   (VOS1, no overdrive)
+  #   PLL1Q     = VCO / 10 = 80 MHz   (FDCAN kernel clock)
+  #   PLL1R     = VCO / 2  = 400 MHz  (trace)
+  # NOTE vs pixhawk-6x/micoair: those reach 480 MHz / VOS0 + overdrive;
+  # Badr3 runs the conservative 400 MHz / VOS1 point. The shared
+  # jihad::platform::stm32::clock configurator already documents this
+  # exact 753 reference (see clock.hpp PROVENANCE note).
+  pll:
+    m: 2                                  # DIVM1 → 8 MHz PLL input
+    n: 100                                # DIVN1 → 800 MHz VCO
+    p: 2                                  # PLL1P → SYSCLK = 400 MHz
+    q: 10                                 # PLL1Q → 80 MHz (FDCAN)
+    r: 2                                  # PLL1R → 400 MHz (trace)
+  peripheral_dividers:
+    ahb: 2                                # HCLK  = 200 MHz (D1)
+    apb1: 2                               # PCLK1 = 100 MHz (D2)
+    apb2: 2                               # PCLK2 = 100 MHz (D2)
+    apb3: 2                               # PCLK3 = 100 MHz (D1)
+    apb4: 2                               # PCLK4 = 100 MHz (D3)
+
+memory_map:
+  # Transcribed from STM32H753IIKX_FLASH.ld (silicon addresses, ST-imposed).
+  flash:
+    origin: "0x08000000"
+    length_kb: 2048
+  ram:
+    origin: "0x24000000"                  # RAM_D1 — AXI SRAM (D1 domain), main RAM
+    length_kb: 512
+  dtcm:
+    origin: "0x20000000"
+    length_kb: 128
+  itcm:
+    origin: "0x00000000"
+    length_kb: 64
+  axi_ram:
+    origin: "0x30000000"                  # RAM_D2 — SRAM1+2+3 (DMA staging); labeled per repo convention
+    length_kb: 288
+  backup_sram:
+    origin: "0x38800000"                  # Backup SRAM (survives reset; flight-phase checkpoint)
+    length_kb: 4
+  # NOTE: RAM_D3 (SRAM4) at 0x38000000 / 64K exists on this MCU but has
+  # no dedicated schema slot; it is reserved for BDMA staging.
+
+bootloader:
+  # No application bootloader: system_stm32h7xx.c relocates the vector
+  # table to the flash base (SCB->VTOR = 0x08000000) and the image is
+  # linked at 0x08000000 (STM32H753IIKX_FLASH.ld, full 2 MB, no reserved
+  # bootloader region). Dev flashing is over the SWD debug port (ST-LINK).
+  # The H7 ROM also exposes a system DFU bootloader, but no app-managed
+  # bootloader is configured — hence kind=jtag-only.
+  kind: jtag-only
+  vendor_managed: false
+  flash_method: stlink-swd
+
+# ─────────────────────────────────────────────────────────────────────
+# Pin map — the FULL silicon pinout (every bonded GPIO: 5× SPI, 2× I²C,
+# 2× FDCAN, 8× USART/UART, USB-OTG-FS, partial RMII Ethernet, status LEDs,
+# 4× sensor power-enables, 2× 5 V rail-enables, timer-strobe outputs) is
+# transcribed in pin_map.hpp from the .ioc GPIO labels. The board.yaml
+# schema has no free-form pin section, so per-pin facts live in the header.
+# ─────────────────────────────────────────────────────────────────────
+
+# ─────────────────────────────────────────────────────────────────────
+# Sensors — only the silicon CONFIRMED from the native firmware is
+# declared. The board also wires several SPI sensor chip-selects
+# (SP1_CS1=PI9, SP2_CS1=PH5, SP3_CS1=PI4, SP3_CS2=PI8, SP4_CS1=PH15,
+# SP2_DRDY2=PA10 — see pin_map.hpp) that are almost certainly IMUs, but
+# the exact part numbers are NOT yet confirmed from the schematic, so no
+# imu_* entry is fabricated here (Rule #2 / Rule #36). Add once verified.
+# ─────────────────────────────────────────────────────────────────────
+sensors:
+  baro:
+    part: BMP388                          # chip-id 0x50, confirmed in Core/Src/BMP388.cpp
+    bus: i2c                              # I2C2
+    addr: "0x76"                          # 7-bit address
+    rate_hz: 50
+  gps:
+    part: external                        # GPS module read over UART (Core/Src/GPS.cpp)
+    bus: uart
+    update_rate_hz: 10
+  seeker:
+    part: custom-serial-seeker            # framed serial seeker w/ CRC + LOS angles (Core/Src/SEEKER.cpp)
+    bus: uart
+
+# ─────────────────────────────────────────────────────────────────────
+# Storage — Badr3 has on-board FRAM (Cypress/Infineon FM25V05) used as a
+# key-value config store (magic + id + length + CRC16-CCITT). This is a
+# genuine asset pixhawk-6x lacks a driver for (pixhawk declares a smaller
+# FM25V02A but no JIHAD driver yet). Driver harvest tracked as a
+# follow-up — see PENDING_PLAN.md J-R2.1-BADR3.
+# ─────────────────────────────────────────────────────────────────────
+storage:
+  config_fram:
+    part: FM25V05                         # 512 Kbit ferroelectric RAM = 64 KByte
+    bus: spi                              # SPI5
+    cs_pin: "PG7"                         # GPIO label FRAM_CS (Core/Src/FM25V05.cpp + .ioc PG7)
+    size_kb: 64
+
+# ─────────────────────────────────────────────────────────────────────
+# Actuators — Badr3 drives 4 rudder/fin servos, each over its own framed
+# serial link (sync 0x80, 9-byte payload) with position feedback
+# (Core/Src/FB_ACT.cpp + CTRL.cpp). This is NOT a PWM or CANopen servo bus:
+# the TIM4/5/12 timers are time-bases, not PWM-to-pin outputs. Max
+# deflection / slew rate are NOT yet transcribed, so only the confirmed
+# bus + channel count are declared (Rule #2 / Rule #36).
+#
+# pyro: the board carries a warhead/ignition path (Core/Src/WARHEAD.cpp),
+# but the arm-chain pin map + double-vote GPIO are not yet confirmed, so no
+# actuators.pyro entry is declared (a pyro block would also force a DAL A/B
+# claim via the validator). Add once the schematic confirms the arm pins.
+# ─────────────────────────────────────────────────────────────────────
+actuators:
+  servos:
+    bus: serial                           # 4× framed serial links w/ position feedback (USART1 + siblings)
+    channels: 4
+
+# ─────────────────────────────────────────────────────────────────────
+# Capabilities — consumed by R3.2 Algorithm Registry. Each token is
+# justified by the native firmware:
+#   fins         — rudder/fin servos + feedback (Core/Src/FB_ACT.cpp)
+#   onboard_imu  — SPI sensor CS lines present (parts pending verification)
+#   onboard_baro — BMP388 (confirmed)
+#   fdcan        — 2× FDCAN (FDCAN1/2; actuator-latch protocol)
+#   gps_external — GPS module over UART
+#   seeker       — custom serial seeker (confirmed)
+#   pyro         — warhead/ignition path (Core/Src/WARHEAD.cpp + read_ignition)
+#   ethernet     — LAN8742 PHY (Drivers/BSP/Components/lan8742 + ETH pins)
+# ─────────────────────────────────────────────────────────────────────
+capabilities:
+  - fins
+  - cal_section                     # J-CRT Phase 4B: linker.ld exports CAL_SECTION → JIHAD_HAS_CAL_SECTION
+  - onboard_imu
+  - onboard_baro
+  - fdcan
+  - gps_external
+  - seeker
+  - pyro
+  - ethernet
+
+supply_chain_ref: docs/system/SUPPLY_CHAIN.md
+
+# ─────────────────────────────────────────────────────────────────────
+# What this manifest does NOT yet specify (intentional — draft scope).
+# Updated after the .ioc/MSP pin-map extraction (J-R2.1-BADR3 follow-up):
+# clock_tree, memory_map, full pin_map.hpp, bootloader, sensors (baro/gps/
+# seeker), storage (FRAM), and actuators.servos are now transcribed. Still
+# deferred (the reasons the board stays `draft`, NOT a flight target yet):
+#   * power block — INA228 monitor + 5 V rail-enable GPIOs are mapped in
+#     pin_map.hpp, but the schema's required voltage_nominal_v /
+#     brownout_threshold_v design values are not confirmed, so no power
+#     block is fabricated (Rule #36).
+#   * watchdogs block — the native firmware uses only a SOFTWARE "computer-
+#     OK" heartbeat flag (NAVINIT.cpp), NOT the STM32 IWDG/WWDG (absent
+#     from the .ioc IP list). No hardware watchdog timeout to transcribe.
+#   * actuators.pyro — warhead/ignition path exists (WARHEAD.cpp) but the
+#     arm-chain + double-vote pins are unconfirmed (would force DAL A/B).
+#   * imu_* sensor entries — 5 SPI CS lines + 4 sensor_en in pin_map.hpp,
+#     parts TBD from schematic.
+#   * full RMII Ethernet pinout — only ETH_TX_EN + ETH_TXD1 labeled.
+#   * board_init.cpp peripheral orchestration + startup.S — HIL-gated
+#     follow-up (PENDING_PLAN.md J-R2.1-BADR3).
+#   * clock + pin register HIL pass — host-verified only; silicon bit-
+#     position confirmation is the same HIL gate as the other H7 boards.
+# Promote draft → prototyped once power voltages, pyro arm-pins, and the
+# HIL register pass are confirmed.
+# ─────────────────────────────────────────────────────────────────────

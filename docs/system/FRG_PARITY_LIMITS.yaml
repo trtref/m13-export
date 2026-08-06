@@ -1,0 +1,135 @@
+schema: jih-m13-frg-parity-limits.v1
+updated_at: 2026-07-25
+phase: "2.6A"
+
+# These are the pre-existing investigation thresholds named in the plan.
+# They are frozen here so the Phase 2.6A evidence is reproducible, but they
+# are NOT qualified numerical-parity acceptance limits.  Plan §4.3 requires
+# source precision, replay repeatability, validated dt refinement,
+# cross-platform spread, and alignment uncertainty before a metric may become
+# acceptance-eligible.  The RK4 qualification campaign below measured the
+# local components. The corrected campaign freezes the outer 0.01 s hybrid
+# cadence and refines only the free-flight RK4 RHS; refinement is now
+# monotone and event/launcher evidence is exact. No second CPU architecture
+# executed the same case, so the limits remain non-acceptance diagnostics.
+qualification:
+  status: not_qualified
+  acceptance_eligible: false
+  formal_evaluation_status: not_evaluable
+  governing_plan_section: "§4.3 / Phase 0D"
+  missing_components:
+    - cross_platform_bound
+  policy: >-
+    Diagnostic results may fail and block Phase 2.6A, but they may not be
+    promoted to a numerical-parity PASS until every worst-case component is
+    sourced and frozen.
+  evidence:
+    path: data/reference_baselines/frg_rk4_reference_qualification_v1.json
+    sha256: 7909fd340fa2c384b7bc17f8e2d27b8970ce7b5fde51168cc141649d3c3e63c0
+    method: independent_python_frames_plus_composite_simpson
+    historical_gill_rerun_performed: false
+    repeatability:
+      nominal_runs: 2
+      request_hash_equal: true
+      history_hash_equal: true
+      table_hash_equal: true
+      bound: 0.0
+    dt_refinement:
+      outer_dt_s: 0.01
+      continuous_substeps: [1, 2, 4]
+      continuous_substep_levels_s: [0.01, 0.005, 0.0025]
+      history_samples: [8000, 8000, 8000]
+      rows_per_table: 132
+      errors_decrease_in_norm: true
+      signed_leading_error_consistent: true
+      status: evaluated
+      reason: >-
+        Launcher, actuator, phase, staging, and history remain on the fixed
+        outer 0.01 s cadence. Only the pure free-flight RK4 RHS is refined;
+        every successive error vector has the same direction and decreases.
+    alignment:
+      sample_grid_exact_at_all_dt_levels: true
+      maximum_observed_node_offset_s: 4.121147867408581e-12
+      bound: 0.0
+    platform_matrix:
+      required_distinct_cpu_architectures: 2
+      covered_architectures: [x86_64]
+      status: incomplete
+    event_timing:
+      sequence_exact_across_refinement: true
+      timeline_exact_across_refinement: true
+      maximum_observed_difference_s: 0.0
+      launcher_metrics_exact_across_refinement: true
+      status: evaluated
+
+measured_rk4_components:
+  source_precision:
+    format: "%.3f"
+    half_ulp: 0.0005
+    applies_in_each_metric_unit: true
+  replay_repeatability_bound: 0.0
+  alignment_bound: 0.0
+  metrics:
+    tetac_rmse_deg:
+      h_vs_h_over_2_rmse: 0.00011826529869105245
+      h_over_2_vs_h_over_4_rmse: 0.00006270651650886334
+      observed_order_from_norms: 0.9153395394537169
+      successive_error_cosine_similarity: 0.9997669734015247
+      dt_refinement_bound: 0.0002517456345356624
+    psic_rmse_deg:
+      h_vs_h_over_2_rmse: 0.0000001752802347190283
+      h_over_2_vs_h_over_4_rmse: 0.00000008756212673813763
+      observed_order_from_norms: 1.0012844206500569
+      successive_error_cosine_similarity: 0.9997958091231061
+      dt_refinement_bound: 0.0000003502487843200024
+    zm_position_rmse_m:
+      h_vs_h_over_2_rmse: 0.0037221285814892833
+      h_over_2_vs_h_over_4_rmse: 0.0019436974066910468
+      observed_order_from_norms: 0.9373242555978296
+      successive_error_cosine_similarity: 0.9999767265613723
+      dt_refinement_bound: 0.007790147503858952
+    zm_velocity_rmse_m_s:
+      h_vs_h_over_2_rmse: 0.0001445334582044266
+      h_over_2_vs_h_over_4_rmse: 0.00007470612009058896
+      observed_order_from_norms: 0.9521051606644569
+      successive_error_cosine_similarity: 0.9999370590748592
+      dt_refinement_bound: 0.00029916535707654287
+
+diagnostic_limits:
+  time_max_abs_s:
+    value: 0.0
+    unit: s
+    comparison: exact
+  tetac_rmse_deg:
+    value: 0.25
+    unit: deg
+    comparison: abs_lte
+  psic_rmse_deg:
+    value: 0.10
+    unit: deg
+    comparison: abs_lte
+  zm_position_rmse_m:
+    value: 100.0
+    unit: m
+    comparison: abs_lte
+  zm_velocity_rmse_m_s:
+    value: 5.0
+    unit: m/s
+    comparison: abs_lte
+
+event_contract:
+  ordering:
+    comparison: exact
+    required_sequence:
+      - launcher_release_or_free_flight
+      - propulsion_burnout
+      - stage_separation
+      - terminal_or_horizon
+  timing:
+    formal_evaluation_status: evaluated
+    comparison: exact
+    value: 0.0
+    reason: >-
+      The corrected RK4 campaign freezes the outer 0.01 s discrete cadence;
+      all nine observed phase/stage events and all launcher release metrics
+      are exact across one, two, and four continuous substeps.

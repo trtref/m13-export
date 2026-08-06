@@ -1,0 +1,53 @@
+{
+  "detailScale": 1.0,
+  "mountPoints": [
+    {
+      "name": "base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "tip",
+      "position": [
+        0.0,
+        1.1,
+        0.0
+      ]
+    },
+    {
+      "name": "front_sight_dock",
+      "position": [
+        0.0,
+        0.935,
+        0.0695
+      ]
+    },
+    {
+      "name": "rear_sight_dock",
+      "position": [
+        0.0,
+        0.198,
+        0.0695
+      ]
+    },
+    {
+      "name": "grip_dock",
+      "position": [
+        0.0,
+        0.49500000000000005,
+        -0.0695
+      ]
+    }
+  ],
+  "nativeAxial": 1.1,
+  "nativeRadius": 0.0695,
+  "palette": "tactical",
+  "partClass": "shape-parametric",
+  "scaleAxes": {
+    "xz": "diameter",
+    "y": "tube_length"
+  }
+}

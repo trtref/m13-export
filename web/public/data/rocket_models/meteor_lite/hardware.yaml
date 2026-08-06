@@ -1,0 +1,42 @@
+# Hardware definition for meteor_lite (family='beyond_visual_range').
+#
+# τ_servo refresh: 2026-06-02 J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR.
+# Replaces the original `tools/migrate_fleet_to_rockets.py` family
+# placeholder with the EFA-class BVRAAM datasheet value.
+# Per-archetype rationale + Zarchan Ch.1 compliance posture
+# documented inline above the `tau_servo_s` field below.
+
+fleet_id: meteor_lite
+family: beyond_visual_range
+actuators:
+  kind: fin_servo
+  count: 4
+  torque_nm: 10.0
+  deflection_max_deg: 20.0
+  rate_max_dps: 350.0
+  # τ raised to 40 ms (mid-size electric BVRAAM actuator class).
+  # Reference: MBDA Meteor uses the EFA (Electric Fin Actuator)
+  # family, datasheet τ in the 30-50 ms band for the size + torque-
+  # density target; 40 ms is the archetype median used by
+  # `J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR` for the BVRAAM class.
+  # Zarchan Ch.1 compliance: ratio=0.25 at sim_dt=10 ms — borderline
+  # fail of k=5 (0.20 ceiling), comfortable pass of k=2 (0.40
+  # ceiling). See `SIM_DT_WAIVER.yaml` for the rk4-relaxed-tactical
+  # permanent waiver entry. Previous family-default τ=0.025 s was
+  # the `tools/migrate_fleet_to_rockets.py` heuristic.
+  tau_servo_s: 0.04
+sensors:
+  imu_kind: tactical_mems
+  accel_bias_mg: 5.0
+  gyro_bias_dps: 0.05
+navigation:
+  gps_kind: L1_C/A
+  barometer_present: true
+  magnetometer_present: true
+notes: |
+  MBDA Meteor BVRAAM lite preset. τ_servo refreshed in J-R7.CH1.D.ACTUATOR-CATALOG-FLOOR
+    (2026-06-02) from the `tools/migrate_fleet_to_rockets.py` family-default placeholder
+    to the EFA-class BVRAAM datasheet value; full rationale lives in the
+    comment above the `tau_servo_s` field. Sensor + navigation blocks
+    are still the family-default SITL starting point and remain a
+    refine-for-HIL candidate (separate session).

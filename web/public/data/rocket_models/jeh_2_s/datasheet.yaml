@@ -1,0 +1,135 @@
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Internal two-stage CFD research model with a solid canard-controlled booster
+  and a powered tail-fin warhead.
+
+mission_capabilities:
+  - Two-stage boost and powered-warhead simulation
+  - Stage-specific aerodynamic and damping tables
+  - Motor-on versus motor-off axial-force switching
+  - Cold separation after booster burnout
+
+source_evidence:
+  raw_source_root: /home/yoga/FULL/data/بيانات جهاد - 28-07-2026/M600-02-v11
+  booster:
+    thrust_rows: 24734
+    sample_end_time_s: 37.1086334356407
+    operational_burn_time_s: 37.04990006257584
+    peak_thrust_n: 180126.419657373
+    total_impulse_n_s: 4925769.26963295
+    integrated_mass_flow_kg: 1996.75047338
+    nozzle_exit_diameter_mm: 500
+    source_ansys_workbook_sha256: 11ccc8940496c4a54b1c123d8d9402257287cc45556107e638cfdf202feb76ac
+    source_thrust_workbook_sha256: 59cafc4a01745e1c771b228fb83e7fbba042e191a35e99a8c8c24f19bc1101dd
+    source_ca_motor_on_workbook_sha256: ecd59ccaf6069d354178e8de07914d975c2d203b0abac59924c9f60c8ec86980
+    source_ca_motor_off_workbook_sha256: caa96443db965614675b35fc10bf0dc74499bfd204f50a16b7cbb96a07931f47
+    ca_domain: {mach_count: 10, alpha_positive_count: 7, reynolds_count: 7}
+    launcher_support_caa:
+      status: inherited_proxy
+      source_catalog: rocket_canard_warhead_raj
+      source_path: stages/booster/launcher_support_caa.csv
+      source_sha256: fef7bcbdc171951111ae2385c1d51256b920a6a1931f5dc2b4f5255c8762af80
+      domain: {mach_count: 10, reynolds_per_m_count: 5}
+  warhead:
+    thrust_rows: 18342
+    sample_start_time_s: 0.0008333333333333334
+    sample_end_time_s: 15.284999999994218
+    operational_burn_time_s: 15.228987499994268
+    peak_thrust_n: 19036.279934
+    total_impulse_n_s: 217038.4184011142
+    integrated_mass_flow_kg: 95.77337270839476
+    nozzle_exit_diameter_mm: 195
+    source_ansys_workbook_sha256: 356a06001c6820128471075fd7ff9e09e286ea1d61b5450fdfa75c0dc0059816
+    source_thrust_workbook_sha256: 220cf33bd42a90bf7a6b86ee78da07a73acc80b2639d5394f6fd8396cc3698cd
+    source_ca_motor_on_workbook_sha256: db2604b7382bb79111f0aecddb818936e5a33fac1ab2cbab69396494de2936ae
+    source_ca_motor_off_workbook_sha256: 7ce8d355bea3b1c60836d2ed7101ed47bd01c6f3719141b9736e02affa9167b9
+    ca_domain: {mach_count: 10, alpha_positive_count: 7, reynolds_count: 7}
+  aero_table_coverage:
+    booster:
+      static: {mach_count: 10, symmetric_alpha_count: 13, coefficients: [Cd, Cn, Cm]}
+      damping: {mach_count: 10, symmetric_alpha_count: 13, coefficients: [Cmq, Cnq, Clp]}
+      control: {mach_count: 10, symmetric_delta_count: 13, coefficients: [Cnd, Cmd]}
+      deflection_drag: {mach_count: 10, delta_count: 7, delta_domain_deg: [0, 20], semantics: per_fin_increment}
+      launcher_support_axial: {mach_count: 10, reynolds_per_m_count: 5, coefficient: CAA, provenance: inherited_proxy_from_raj}
+      roll: {mach_count: 10, alpha_count: 7, roll_deflection_count: 4, coefficient: Cll_body}
+      axial_force_3d: {mach_count: 10, symmetric_alpha_count: 13, reynolds_count: 7, motor_states: [on, off]}
+    warhead:
+      static: {mach_count: 12, symmetric_alpha_count: 15, coefficients: [Cd, Cn, Cm]}
+      damping: {mach_count: 12, symmetric_alpha_count: 15, coefficients: [Cmq, Cnq, Clp]}
+      control: {mach_count: 12, symmetric_delta_count: 15, coefficients: [Cnd, Cmd]}
+      deflection_drag: {mach_count: 12, delta_count: 7, delta_domain_deg: [0, 20], semantics: per_fin_increment}
+      roll: {mach_count: 12, alpha_count: 8, roll_deflection_count: 4, coefficient: Cll_body}
+      axial_force_3d: {mach_count: 10, symmetric_alpha_count: 13, reynolds_count: 7, motor_states: [on, off]}
+  mass_properties:
+    semantics: complete_configuration_snapshots_not_additive
+    booster_empty: {mass_kg: 636.476, cg_x_m: 3.269, Ixx_com_kg_m2: 34.686, Iyy_com_kg_m2: 3522.610, Izz_com_kg_m2: 3522.668}
+    booster_full: {mass_kg: 2663.053, cg_x_m: 4.318, Ixx_com_kg_m2: 119.399, Iyy_com_kg_m2: 7933.585, Izz_com_kg_m2: 7933.641}
+    booster_propellant_component: {mass_kg: 1993.719, cg_x_m: 4.626}
+    warhead_empty: {mass_kg: 242.623, cg_x_m: 1.411, Ixx_com_kg_m2: 8.688, Iyy_com_kg_m2: 93.210, Izz_com_kg_m2: 93.264}
+    warhead_full: {mass_kg: 341.963, cg_x_m: 1.501, Ixx_com_kg_m2: 10.520, Iyy_com_kg_m2: 102.755, Izz_com_kg_m2: 102.810}
+    warhead_propellant_component: {mass_kg: 99.340, cg_x_m: 1.720}
+    reconciliation: >
+      Catalog propellant is full-minus-empty (2026.577 kg and 99.340 kg).
+      The separate booster fuel-part report is 32.858 kg lower than that
+      configuration delta. The stage-2 thrust test expels 95.773 kg of its
+      99.340 kg loaded propellant, leaving 3.567 kg residual.
+
+conversion:
+  tools:
+    axial_force_3d: tools/import_datcom_ca_workbook.py
+    fin_deflection_drag: tools/import_ansys_fin_drag.py
+  preserved_inputs:
+    - provenance/booster_ca_motor_on_source.csv
+    - provenance/booster_ca_motor_off_source.csv
+    - provenance/warhead_ca_motor_on_source.csv
+    - provenance/warhead_ca_motor_off_source.csv
+    - provenance/booster_fin_deflection_drag_total_source.csv
+    - provenance/warhead_fin_deflection_drag_total_source.csv
+  algorithms:
+    axial_force_3d: >
+      Parse all seven authored Reynolds blocks from each Missile DATCOM
+      workbook and retain every Mach x positive-alpha x Reynolds cell. Runtime
+      tables add only the documented axial-force symmetry
+      CA(-alpha)=CA(+alpha). No Reynolds values are repeated or synthesized.
+    fin_deflection_drag: >
+      Preserve whole-vehicle ANSYS axial drag by Mach and nonnegative fin
+      deflection, subtract the same-Mach zero-deflection value, then divide by
+      four because the C++ runtime sums the incremental coefficient across
+      four fins. Warhead uses the explicit motor-off Cad_of matrix. Booster
+      uses its detailed alpha=0 deflection runs and its promoted static
+      alpha=0 row as the source-omitted zero-deflection baseline.
+
+excluded_source_artifacts:
+  atmosphere_table.csv: >
+    Not promoted because the vehicle source does not declare a supported
+    atmospheric model/provenance contract; runtime retains the system
+    atmosphere SSOT.
+  gains_2d_table.npz: >
+    Not promoted because its q_kPa x alpha schedule axes do not match the
+    supported Mach x altitude gain-table contract.
+  pitch_program_data.csv: >
+    Booster-only source artifact with no catalog/runtime consumer contract.
+  _ref_geometry.json: >
+    Conversion reference metadata; operational geometry is represented in
+    rocket_properties.yaml.
+  ansys_q_density_re_columns: >
+    Per-run condition metadata, not independent aerodynamic coefficients.
+    Runtime Reynolds-dependent axial force comes from the full DATCOM grids.
+  ansys_Cl_XCPn_SM_columns: >
+    Cl is the normal-force projection already represented by Cn and alpha.
+    XCPn and SM are derived diagnostics from Cn/Cm/reference station rather
+    than independent coefficients accepted by the runtime table contract.
+
+notes: >
+  Research data only. ANSYS aero tables match the promoted runtime tables.
+  The dated JEH package has no launcher-support CAA deck; the booster CAA
+  table is inherited byte-for-byte from Raj and is an explicit launcher-only
+  proxy, not JEH-specific CFD.
+  Direct thrust workbooks are authoritative for propulsion nozzle diameters;
+  their 500/195 mm annotations supersede the older ANSYS 490/170 mm exit
+  annotations only for propulsion geometry. No recommended mission or
+  controller, seeker, board, manufacturing, certification, HIL, or
+  flight-validation claim is made.

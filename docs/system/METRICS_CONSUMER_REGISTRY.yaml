@@ -1,0 +1,276 @@
+# JIHAD — Metrics Operator Consumers Registry
+#
+# Authority: AGENTS.md §1 Rule #16 (Runtime Reachability — inverse direction:
+# every emitted metric MUST reach a UI consumer OR be classified internal /
+# deprecated), Rule #36 (no silent lies), Rule #79 (opaque field discipline
+# extended to outputs), Rule #83 (semantic audience extended to outputs).
+# Plan: PLANS/LAUNCHER_AND_SYSTEM_GAPS/05_METRICS_CONSUMERS.md (J-MOC).
+#
+# This file is the companion of `docs/system/UI_RUNTIME_REACH.yaml`. That
+# file tracks UI → backend reach (every authored input must reach the run
+# loop). This file tracks backend → UI reach (every emitted metric must
+# reach an operator-facing surface or be honestly classified internal).
+#
+# Drift between this registry and live code is enforced by
+# `tools/check_metrics_consumer_reach.py --check` (CI gate, see
+# `tools/local_ci.sh`). The gate parses every `Field(...)` declaration in
+# `py_glue/m13_py/server/acceptance.py` and fails if any field lacks an
+# entry here.
+#
+# Per the J-MOC plan §Phase 1: ungrouped → fail. Initial population may
+# classify metrics as `observe_only` pending later phases that promote
+# them to `wired`; the phase that wires them must flip the status in the
+# same commit that adds the UI consumer.
+#
+# Schema (per entry):
+#   metric_id        dotted path  (e.g. `launcher_release_metrics.release_time_s`,
+#                                  `acceptance_report.gain_margin_db`)
+#   schema_location  file:line of the `Field(...)` declaration
+#   audience         operator | expert | internal  (from acceptance.py
+#                    `audience(...)` decoration; mirror here for redundancy)
+#   status           wired           — at least one operator-visible consumer cited
+#                    observe_only    — computed and shipped to the wire but no UI
+#                                       consumer; MUST have `mock_debt_id` +
+#                                       `promotion_session`
+#                    internal_design_only — qualifier / annotation never directly
+#                                            displayed; rationale required
+#                    deprecated      — slated for removal; MUST have `remove_session`
+#   consumers        list (≥1 entry when status == wired).  Each entry:
+#                      kind:     ui | ci_gate | review_card
+#                      location: file:line of the consumer (template
+#                                interpolation or computed expression both count)
+#                      purpose:  short sentence explaining the surface
+#   mock_debt_id     pointer to MOCK_DEBT.yaml entry  (required when
+#                    status == observe_only)
+#   promotion_session  the J-XXX session expected to flip status to wired
+#                      (required when status == observe_only)
+#   rationale        free-form text  (required when
+#                    status == internal_design_only OR deprecated)
+#   notes            optional 1-3 sentence context
+
+schema_version: 1
+
+entries:
+  # ──────────────────────────────────────────────────────────────────────
+  # LauncherReleaseMetrics — RunResponse.launcher sidecar
+  #   Surfaced top-level (NOT inside AcceptanceReport) so launcher
+  #   diagnostics reach the operator on every run, not only on
+  #   controller-supported ones (J-R7.62 / SR-LAUNCH-METRICS-001).
+  # ──────────────────────────────────────────────────────────────────────
+
+  - metric_id: launcher_release_metrics.exit_velocity_mps
+    schema_location: py_glue/m13_py/server/acceptance.py:74
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/wizard/launchers/LauncherContributionCard.vue:46
+        purpose: |
+          Stage 2.10 pre-flight design-intent card — surfaces realized
+          exit velocity (post-run) against per-archetype textbook
+          envelope from RELEASE_EVENT_REFERENCE (e.g. silo [15, 40] m/s
+          from START-II Annex §III.B). J-MOC.PHASE4 (2026-06-21).
+      - kind: ui
+        location: web/src/components/preview/PreviewLauncherReleaseOverlay.vue:28
+        purpose: |
+          Stage 2.3 + Stage 4 cinematic-view HUD badge — surfaces
+          exit velocity beside PRE / RELEASE / POST status sync'd to
+          the shared `currentTimeS` cursor (visible across all three
+          PreviewMultiView panes). J-MOC.PHASE3 (2026-06-21).
+    promoted_in: J-MOC.PHASE6 (2026-06-21)
+
+  - metric_id: launcher_release_metrics.tip_off_omega_rad_s
+    schema_location: py_glue/m13_py/server/acceptance.py:81
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/wizard/launchers/LauncherContributionCard.vue:46
+        purpose: |
+          Stage 2.10 design-intent card — surfaces tip-off ω at release
+          against per-archetype envelope (e.g. rail [0.02, 0.15] rad/s
+          from Carlucci §10). J-MOC.PHASE4 (2026-06-21).
+      - kind: ui
+        location: web/src/components/preview/PreviewLauncherReleaseOverlay.vue:28
+        purpose: |
+          Cinematic-view HUD badge — surfaces tip-off ω beside the
+          PRE / RELEASE / POST status indicator and operates in lockstep
+          with the red dashed release-time marker on every
+          PreviewCharts panel (see PreviewCharts releaseShape).
+          J-MOC.PHASE3 (2026-06-21).
+    promoted_in: J-MOC.PHASE6 (2026-06-21)
+
+  - metric_id: launcher_release_metrics.initial_dispersion_cep_m
+    schema_location: py_glue/m13_py/server/acceptance.py:88
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/preview/PreviewMap.vue:104
+        purpose: |
+          radius of the CEP circle drawn around the predicted impact point
+          on the Stage-2.3 map view (one of the three Cinema/Charts/Map
+          synchronized previews — see [[three-view-preview-pattern]]).
+      - kind: ui
+        location: web/src/components/wizard/launchers/LauncherContributionCard.vue:46
+        purpose: |
+          Stage 2.10 design-intent card — surfaces realized CEP against
+          per-archetype envelope (e.g. silo [10, 200] m). J-MOC.PHASE4 (2026-06-21).
+      - kind: ui
+        location: web/src/components/preview/PreviewLauncherReleaseOverlay.vue:28
+        purpose: |
+          Cinematic-view HUD badge — surfaces CEP as a numeric tile so the
+          operator sees the dispersion budget at-a-glance in the same view
+          where the CEP circle is drawn on the map pane (renderer-pair
+          consistency). J-MOC.PHASE3 (2026-06-21).
+
+  - metric_id: launcher_release_metrics.release_time_s
+    schema_location: py_glue/m13_py/server/acceptance.py:95
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/wizard/launchers/LaunchPlatformPreviewRail.vue:350
+        purpose: |
+          gates the `released` boolean fed into `LauncherComposer.ballisticPose`
+          so the 3D rocket detaches from the rail/silo at the right tick
+          (J-PMV Phase 8D — see [[preview-as-simulator-extension]]).
+      - kind: ui
+        location: web/src/components/wizard/launchers/LauncherContributionCard.vue:46
+        purpose: |
+          Stage 2.10 design-intent card — surfaces release_time_s
+          against per-archetype envelope (e.g. silo [0.3, 2.0] s).
+          J-MOC.PHASE4 (2026-06-21).
+      - kind: ui
+        location: web/src/components/preview/PreviewLauncherReleaseOverlay.vue:28
+        purpose: |
+          Cinematic-view HUD badge — drives the PRE/RELEASE/POST status
+          word and the highlight ring (±0.05 s window around
+          release_time_s). J-MOC.PHASE3 (2026-06-21).
+      - kind: ui
+        location: web/src/components/preview/PreviewCharts.vue:230
+        purpose: |
+          Red dashed vertical marker on all four chart panels (body
+          rates / AoA / altitude / dynamic-pressure) at t = release_time_s
+          so the operator sees the same instant the cinematic badge
+          flips to RELEASE across the synchronised views.
+          J-MOC.PHASE3 (2026-06-21).
+
+  # ──────────────────────────────────────────────────────────────────────
+  # AcceptanceReport — Rule #17 / Jackson §VII canonical metrics
+  #   8 required scalars + 1 qualifier (`command_kind`).
+  #   command_kind discloses the physical variable the controller tracks
+  #   so the 8 metrics are never mis-read as accel response when they
+  #   characterize attitude or angular-accel (Rule #36).
+  # ──────────────────────────────────────────────────────────────────────
+
+  - metric_id: acceptance_report.command_kind
+    schema_location: py_glue/m13_py/server/acceptance.py:133
+    audience: operator
+    status: internal_design_only
+    consumers: []
+    rationale: |
+      Qualifier on the 8 acceptance metrics, not a metric itself: it
+      tells the consumer whether the 8 numbers characterize a normal_accel /
+      attitude / angular_accel step, so labelling can disambiguate "rise
+      time of a_z" vs "rise time of pitch". Today the GncLiveComparisonPanel
+      labels are static ("Rise time", "Overshoot %", …) — labelling has not
+      yet been parameterized by command_kind. When that labelling is added
+      (future J-MOC sub-phase), promote to `wired` with the consumer cite.
+
+  - metric_id: acceptance_report.rise_time_s
+    schema_location: py_glue/m13_py/server/acceptance.py:144
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/gnc/GncLiveComparisonPanel.vue:721
+        purpose: 'side-by-side row in the GNC live-comparison panel'
+
+  - metric_id: acceptance_report.settling_time_s
+    schema_location: py_glue/m13_py/server/acceptance.py:150
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/gnc/GncLiveComparisonPanel.vue:727
+        purpose: 'side-by-side row in the GNC live-comparison panel'
+
+  - metric_id: acceptance_report.overshoot_pct
+    schema_location: py_glue/m13_py/server/acceptance.py:156
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/gnc/GncLiveComparisonPanel.vue:733
+        purpose: |
+          side-by-side row with the Jackson VII pass/fail line (overshoot
+          <= 30 %).
+
+  - metric_id: acceptance_report.steady_state_error_pct
+    schema_location: py_glue/m13_py/server/acceptance.py:162
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/gnc/GncLiveComparisonPanel.vue:741
+        purpose: |
+          side-by-side row with Jackson VII pass/fail line
+          (steady-state error <= 5 %).
+
+  - metric_id: acceptance_report.cross_coupling_pct
+    schema_location: py_glue/m13_py/server/acceptance.py:168
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/gnc/GncLiveComparisonPanel.vue:749
+        purpose: |
+          side-by-side row with Jackson VII pass/fail line
+          (cross-coupling <= 10 %).
+
+  - metric_id: acceptance_report.gain_margin_db
+    schema_location: py_glue/m13_py/server/acceptance.py:174
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/gnc/GncLiveComparisonPanel.vue:757
+        purpose: |
+          side-by-side row with Jackson VII pass/fail line
+          (gain margin >= 6 dB).
+      - kind: ui
+        location: web/src/components/wizard/RecommendedGncCard.vue:405
+        purpose: 'inline summary in the Stage 3.x recommended-GNC card'
+      - kind: ui
+        location: web/src/views/design-studio/StabilityMarginsTab.vue:139
+        purpose: 'numeric tile on the Design Studio stability-margins tab'
+
+  - metric_id: acceptance_report.phase_margin_deg
+    schema_location: py_glue/m13_py/server/acceptance.py:179
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/gnc/GncLiveComparisonPanel.vue:765
+        purpose: |
+          side-by-side row with Jackson VII pass/fail line
+          (phase margin >= 30 deg).
+      - kind: ui
+        location: web/src/components/wizard/RecommendedGncCard.vue:408
+        purpose: 'inline summary in the Stage 3.x recommended-GNC card'
+      - kind: ui
+        location: web/src/views/design-studio/StabilityMarginsTab.vue:144
+        purpose: 'numeric tile on the Design Studio stability-margins tab'
+
+  - metric_id: acceptance_report.command_to_motion_lag_ms
+    schema_location: py_glue/m13_py/server/acceptance.py:184
+    audience: operator
+    status: wired
+    consumers:
+      - kind: ui
+        location: web/src/components/gnc/GncLiveComparisonPanel.vue:773
+        purpose: |
+          side-by-side row in the GNC live-comparison panel. Per Rule #17
+          this metric has no fixed Jackson VII threshold (per-vehicle
+          design target), so the row carries no pass/fail line.

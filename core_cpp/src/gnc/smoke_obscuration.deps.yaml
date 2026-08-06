@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the smoke obscuration primitive.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+#
+# Reclassified from `design_only` to `flight_optional` in
+# J-R11.5.2-INTEGRATION (2026-05-19) when `seeker_model.cpp` started
+# consuming this primitive on the visible-light optical hot path.
+
+algorithm: smoke_obscuration
+display_name: "Smoke screen LOS obscuration (CS / WP / HC / DieselFog)"
+kind: countermeasure
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/smoke_obscuration.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+# Restricted to linux/accelerated because the validator raises
+# `throw SmokeObscurationError(...)` which the ARM mcu profile
+# canary compiles under `-fno-exceptions` (would not compile).
+# The seeker pipeline preserves backward compatibility on mcu by
+# short-circuiting when `SeekerInputs::smoke_screens` is empty,
+# which is the only safe configuration on the Cortex-M flight
+# controller.
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, exceptions]
+
+# Per-LOS-step extinction lookup + Beer–Lambert composition.  At a
+# 1.0 m integration step and a 200 m LOS that crosses one 30 m
+# cloud sphere, evaluate_single_instance executes ~30 step centres
+# inside the radius gate and ~170 outside — well under 50 µs on a
+# Jetson Orin host CPU.
+tick_time_us_estimate: 50
+
+requirements:
+  - SR-DSN-SMOKE-001
+  - SR-DSN-SMOKE-002
+  - SR-DSN-SMOKE-003
+  - SR-SEE-SMOKE-001
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Visible-band Beer–Lambert LOS attenuation for CS, WhitePhosphorus,
+  HC, and DieselFog obscurants (Lentz & Hubbard 1985, Pfannenstiel
+  1994, Hagan 2007, FM 3-50 §3).  Consumed by
+  `SeekerModel::measure()` when `SeekerInputs::smoke_screens` is
+  non-empty; produces a single transmittance scalar that is
+  multiplied into the linear SNR and trips
+  `SeekerMeasurement::FailReason::ObscuredByCountermeasure` when
+  the LOS-integrated transmittance falls below
+  `SeekerSpec::low_transmittance_threshold` (default 0.05).

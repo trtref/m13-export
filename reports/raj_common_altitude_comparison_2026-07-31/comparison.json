@@ -1,0 +1,167 @@
+{
+  "schema": "jih-m13-raj-old-modern-comparison.v1",
+  "captured_on": "2026-07-31",
+  "scope": {
+    "rocket_id": "rocket_canard_warhead_raj",
+    "legacy_case": "BL5T1",
+    "launch_altitude_msl_m": 2274.004798560012,
+    "launcher_far_pitch_gain": 16.5,
+    "base_pitch_stage1_gain": 7.7,
+    "generator_output_contract": [
+      "tetac.dat",
+      "psic.dat",
+      "zm.dat"
+    ],
+    "excluded_from_generator_comparison": "guidance.dat",
+    "legacy_lane": "reconstructed hermetic legacy source execution; diagnostic only, not a recovered historical MATLAB/MEX oracle",
+    "modern_lane": "production reference generator plus UI-shaped fused-reserve GNC run through POST /api/runs"
+  },
+  "generator_scalars": {
+    "legacy_choice3": {
+      "launch_geometry_converged": true,
+      "launch_geometry_iterations": 28,
+      "launch_acceptance_error_m": 93.45,
+      "aiming_deg": 0.214874376,
+      "launcher_elevation_deg": 66.003671908,
+      "teta0_deg": 64.70618171,
+      "terminal_miss_m": 191.99188856279244,
+      "terminal_time_s": 402.733904924
+    },
+    "modern": {
+      "launch_geometry_status": "converged",
+      "launch_geometry_last_accepted_candidate_index": 28,
+      "launch_acceptance_error_m": 85.77309864421841,
+      "aiming_deg": 0.21459547523606531,
+      "launcher_elevation_deg": 66.03441476428476,
+      "teta0_deg": 64.69744491013316,
+      "base_angle_refinement_status": "not_converged",
+      "base_angle_refinement_iterations": 100,
+      "terminal_miss_m": 214.01787804019145,
+      "terminal_time_s": 401.1399999997802,
+      "reference_ready_for_guidance_replay": true,
+      "generation_artifact_sha256": "eec1a9a601f41aa805e51567873301e6f4dd06b8228dcc6ae58b5934c5a7f450"
+    },
+    "modern_minus_legacy": {
+      "launch_acceptance_error_m": -7.676901355781591,
+      "aiming_deg": -0.0002789007639346892,
+      "launcher_elevation_deg": 0.03074285628475737,
+      "teta0_deg": -0.00873679986683884,
+      "terminal_miss_m": 22.02598947739901,
+      "terminal_miss_relative_pct": 11.47235421387751,
+      "terminal_time_s": -1.593904924219778
+    }
+  },
+  "generator_table_comparison": {
+    "sample_count": 132,
+    "time_alignment_max_abs_s": 7.105427357601002e-15,
+    "normalization": {
+      "tetac": "modern absolute pitch schedule minus modern final Teta0",
+      "psic": "modern firing azimuth minus modern bearing schedule",
+      "similarity_pct": "100 * (1 - RMSE / legacy channel span), floored at zero"
+    },
+    "channels": [
+      {
+        "channel": "tetac",
+        "unit": "deg",
+        "correlation_pct": 99.99998938892182,
+        "similarity_pct": 99.82853277974644,
+        "rmse": 0.052551273663313205,
+        "max_abs_difference": 0.061000000000003496,
+        "mean_signed_difference": 0.051787878787879396
+      },
+      {
+        "channel": "psic",
+        "unit": "deg",
+        "correlation_pct": 99.97413078314305,
+        "similarity_pct": 99.28656698378671,
+        "rmse": 0.00043519413989010793,
+        "max_abs_difference": 0.0010000000000061349,
+        "mean_signed_difference": -0.00018939393939465616
+      },
+      {
+        "channel": "zm position",
+        "unit": "m",
+        "correlation_pct": 99.99999769669617,
+        "similarity_pct": 99.93847114940834,
+        "rmse": 0.2779738106260009,
+        "max_abs_difference": 0.43899999999996453,
+        "mean_signed_difference": 0.23307575757575832
+      },
+      {
+        "channel": "zm velocity",
+        "unit": "m/s",
+        "correlation_pct": 99.99993959203972,
+        "similarity_pct": 99.91216296854415,
+        "rmse": 0.006218861827074332,
+        "max_abs_difference": 0.01100000000000012,
+        "mean_signed_difference": 0.005583333333333312
+      }
+    ]
+  },
+  "full_simulation": {
+    "legacy_choice5": {
+      "launch_elevation_deg": 70.0,
+      "aiming_deg": 0.214874376,
+      "teta0_deg": 64.7061817,
+      "terminal_time_s": 399.596712773,
+      "terminal_miss_m": 15.317052110730595,
+      "target_m": [
+        564263.713232839,
+        -27258.713870615,
+        -0.016520806
+      ],
+      "impact_m": [
+        564276.854433663,
+        -27259.415032693,
+        -7.854205286
+      ]
+    },
+    "modern_fused_reserve": {
+      "launch_elevation_deg": 70.0,
+      "launch_heading_deg": 67.08786977,
+      "terminal_time_s": 428.33231027211986,
+      "metric_kind": "running_min_range",
+      "terminal_miss_m": 902.4650569315838,
+      "final_target_distance_m": 901.8939349103819,
+      "impact_kind": "ground_impact",
+      "ground_surface_kind": "route_dem_wgs84_hae",
+      "max_altitude_m": 126574.90226136635,
+      "peak_q_pa": 500968.29349988623,
+      "peak_lateral_g": 23.38014678300454,
+      "reliable": true,
+      "reference_package_echo_matched": true,
+      "gnc_trace_samples": 8567,
+      "table_consumption_observed": {
+        "at_time_s": 1.1100000000000008,
+        "attitude_lower_index": 0,
+        "attitude_upper_index": 1,
+        "has_attitude_reference": true,
+        "has_lateral_reference": true
+      }
+    },
+    "difference": {
+      "miss_m": 887.1480048208532,
+      "modern_miss_multiple_of_legacy": 58.919,
+      "terminal_time_s": 28.735597499119843
+    }
+  },
+  "verdict": {
+    "generator": "high numerical parity across all 132 generated table rows; not bit-identical",
+    "full_simulation": "not equivalent",
+    "localization": "the new full-run gap is downstream of table generation and delivery; the modern runtime consumed and echoed the generated reference package",
+    "important_input_semantics": "the modern catalog keeps target altitude at -2160 m relative to the terrain-resolved launch site, whereas the temporarily patched legacy source retains its absolute 40 m target; this accounts for roughly 74 m of vertical target semantics and prevents treating the full-run miss delta as a pure controller-only attribution",
+    "no_production_comparison_logic_added": true
+  },
+  "provenance": {
+    "modern_generation_request_sha256": "9f0f19fab87ad1a022656080e6972fe9f3a08babf71eb860e8e767188ab141a4",
+    "modern_mission_solve_request_sha256": "3d05c0ebedfe9e7c70e477b31baa7ea39dc5646dffa74e6bc7ea19441ea6e0d4",
+    "modern_source_artifact_sha256": "9c77001407d303bf23673c98e99e09a7fbdcae6117fe6babb1a960b85355df6f",
+    "legacy_tetac_sha256": "58140e7183d99c8ea013cc6a5fb28a0ac5ca3bcf3e23b306d46763e0d66bf797",
+    "legacy_psic_sha256": "607159bf4a7c07c7b8dc58378a9c6136134469282c6eceb6c05d3367636ce85f",
+    "legacy_zm_sha256": "d2ec8493fb290a94ba3368c4e5ae0577b0747566c1e07711dafad2ffd93a0d63",
+    "modern_generated_response_sha256": "528e58b1ca69b127e1f36febe39d99b667000046f0bd55c9f337e1941740d79b",
+    "modern_full_result_sha256": "e34127b7e029e9e62e0528fa6b8e2ebf7f55ec671d3e02357c17c5fdbfbae6ba",
+    "temporary_execution_root": "/tmp/raj_common_altitude_compare_brucAo",
+    "original_legacy_tree_modified": false
+  }
+}

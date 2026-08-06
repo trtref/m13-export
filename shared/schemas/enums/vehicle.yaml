@@ -1,0 +1,112 @@
+# =============================================================================
+# Vehicle Sub-type Enums (SR-DSN-ENUMS-001, DAL B/C)
+# =============================================================================
+# Plain enumerations used inside `VehicleDraft` — not the full taxonomy
+# (vehicle.family lives in shared/schemas/vehicle_taxonomy.yaml because it
+# carries richer metadata: display groups, default-family mapping, etc.).
+# =============================================================================
+
+schema_version: 1
+domain: vehicle
+
+enums:
+  - name: VehicleSource
+    description: "Authoring origin of a draft (Page 1.0)."
+    dal: C
+    values:
+      - id: new
+        description: "Blank wizard with sensible defaults."
+      - id: clone
+        description: "Pre-fill from an existing rocket in the library."
+      - id: import
+        description: "Upload an existing vehicle.yaml."
+
+  # FrameMaterial enum REMOVED 2026-05-12 — vaporware cleanup.
+  # The wizard exposed a 5-value airframe-material picker (aluminum/composite/
+  # steel/fiberglass/cfrp), but no consumer in the simulator (aero, mass,
+  # thermal, structural) actually read it. It was a UI-only label that did
+  # not change physics. Removed from FrameSpec on both UI + server side.
+  # Visual 3D PBR archetypes (rocketMaterials.ts) are unaffected — those are
+  # internal Three.js material handles, not user-facing picker values.
+
+  - name: FinConfig
+    description: "Tail fin layout — affects roll coupling and aero coefficients."
+    dal: B
+    values:
+      - id: X
+        description: "X-config (45° offset). Lower roll coupling, harder to mount."
+      - id: "+"
+        description: "Plus-config (axis-aligned). Simpler mounting, more roll coupling."
+
+  - name: FinLocation
+    description: "Where control fins are mounted on the airframe. Drives Barrowman CP and control authority."
+    dal: B
+    values:
+      - id: tail
+        description: "Tail-only fins. Passive stability via aft CP; classic ballistic-rocket layout."
+      - id: canard
+        description: "Forward (canard) control surfaces. Faster pitch response but moves CP forward — needs LQR/LQG-class controller."
+      - id: both
+        description: "Tail fins for stability + canard fins for control. Required for blended-allocation guidance."
+
+  - name: AeroPreset
+    description: "Aerodynamic database preset shipped with the wizard."
+    dal: C
+    values:
+      - id: tactical-canard
+        description: "Tactical missile with canard control surfaces."
+      - id: tactical-tail
+        description: "Tactical missile with tail-mounted fins."
+      # sounding-tail REMOVED 2026-05-21 (J-R7.7.5.23) — out of scope.
+      - id: glide
+        description: "Boost-glide vehicle — high L/D after burnout."
+      - id: empty
+        description: "No aero database — for unit testing."
+      - id: custom-csv
+        description: "User-supplied aero CSV (uploaded via Page 17)."
+
+  # J-R7.11.1 — Multi-stage role / separation-mode taxonomy.
+  # Added as part of Phase B Schema v3 expansion (15 archetypes
+  # coverage). `role` is the stage's functional role in the flight
+  # profile (boost / sustain / cruise / terminal / coast / payload_bus
+  # / spacer / kick_motor). `separation_mode` controls the C++ runtime
+  # behaviour at separation (hot vs cold staging, fairing jettison,
+  # MIRV bus deploy, parallel-booster drop). Both default to `null`
+  # so single-stage / pre-J-R7.11.1 drafts round-trip unchanged.
+  # @req SR-DSN-MULTISTAGE-ROLE-001 SR-DSN-MULTISTAGE-SEPARATION-001
+
+  - name: StageRole
+    description: "Functional role of a stage in the flight profile (J-R7.11.1)."
+    dal: B
+    values:
+      - id: boost
+        description: "High-T/W launch stage that lifts the vehicle off the rail (e.g. SRM booster, Falcon-9 S1)."
+      - id: sustain
+        description: "Low-T/W cruise stage that maintains velocity after boost (e.g. AIM-9 sustainer, Spike LR mid-flight)."
+      - id: cruise
+        description: "Air-breathing level-flight stage (e.g. Meteor ramjet, Tomahawk turbofan)."
+      - id: terminal
+        description: "Final maneuvering stage with seeker / warhead (e.g. AAM endgame kick motor)."
+      - id: coast
+        description: "Unpowered ballistic stage (e.g. HGV boost-glide phase, RV midcourse, MIRV pre-deployment)."
+      - id: payload_bus
+        description: "RCS-only orbital/deployment bus (e.g. MIRV PBV, hypergolic ACS kick)."
+      - id: spacer
+        description: "Structural-only interstage (no propulsion, mass-only event at separation)."
+      - id: kick_motor
+        description: "Small impulse stage (e.g. apogee kick, station-keep). Distinct from main sustainer."
+
+  - name: StageSeparationMode
+    description: "Runtime separation behaviour at stage burnout / timer / event (J-R7.11.1)."
+    dal: B
+    values:
+      - id: hot
+        description: "Upper stage ignites before lower drops (overlap_thrust_duration_s > 0). Used by Sidewinder, R-77."
+      - id: cold
+        description: "Lower stage burns out, coast gap, upper ignites. Default for tactical 2-stage stacks."
+      - id: fairing
+        description: "Mass-only event: payload fairing jettison (no stage drop, just mass loss)."
+      - id: mirv
+        description: "Bus separation deploys N independent RVs (multi-target follow-up sim)."
+      - id: parallel
+        description: "Parallel boosters drop simultaneously (Atlas SLV-3, Falcon Heavy side cores)."

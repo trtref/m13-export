@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Spin Stabilization Model (R3.8.3).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: spin_stabilization
+display_name: "Spin Stabilization Model (R3.8.3)"
+kind: dynamics
+category: flight_optional
+
+sources:
+  - core_cpp/src/dynamics/spin_stabilization.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 5
+
+requirements:
+  - SR-SPN-001
+  - SR-SPN-002
+  - SR-SPN-003
+  - SR-SPN-004
+  - SR-SPN-005
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Roll-rate spin-up/despin model for spin-stabilized vehicles. Activated when vehicle simulation design stabilization mode == "spin".

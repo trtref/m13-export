@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Hybrid Rocket Engine Model (R3.7.2).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: hybrid_engine
+display_name: "Hybrid Rocket Engine Model (R3.7.2)"
+kind: propulsion
+category: flight_optional
+
+sources:
+  - core_cpp/src/dynamics/hybrid_engine.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 15
+
+requirements:
+  - SR-HE-001
+  - SR-HE-002
+  - SR-HE-003
+  - SR-HE-004
+  - SR-HE-005
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Hybrid motor regression-rate + O/F shift model. Activated when vehicle simulation design propulsion type == "hybrid".

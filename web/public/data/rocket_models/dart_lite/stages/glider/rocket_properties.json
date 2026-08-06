@@ -1,0 +1,69 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "roll_aero_csv": "roll_aero_coeffs.csv"
+  },
+  "geometry": {
+    "diameter_m": 0.4,
+    "fin_config_type": "X",
+    "fin_count": 4,
+    "fin_location_kind": "tail",
+    "length_m": 3.0,
+    "ref_area_m2": 0.12566370614359174
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      1.5,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      1.5,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 6.0,
+      "Iyy": 228.0,
+      "Izz": 228.0
+    },
+    "inertia_full": {
+      "Ixx": 6.0,
+      "Iyy": 228.0,
+      "Izz": 228.0
+    },
+    "mass_dry_kg": 300.0,
+    "mass_propellant_kg": 0.0
+  },
+  "meta": {
+    "display_name": "DART hypersonic glide vehicle",
+    "family": "hypersonic_glide_vehicle",
+    "id": "glider"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "notes": "Unpowered glide stage; generic synthesized HGV aero, not CFD or flight-test coefficient data.",
+    "source": "Original dart_lite generic HGV airframe promoted to an explicit post-separation stage.",
+    "thrust_curve_provided": false
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 1
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 300.0,
+        "mass_propellant_kg": 0.0
+      },
+      "propellant": "coast",
+      "role": "coast",
+      "separation_mode": "cold",
+      "stage_id": "main"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Per-stage thrust curve for javelin_lite::flight_motor
+# (fixed J-MIS.RESIDUAL.JAVELIN — was sharing full combined curve with launch_booster,
+#  which caused the flight_motor stage to read 1500 N at its t=0 instead of the
+#  4000 N flight burn → wrong thrust during stage-1 → degenerate attitude → NaN
+#  quaternion at separation; MOCK_DEBT::gnc-campaign-javelin-nan-quaternion).
+#
+# Main solid-propellant flight motor — ignites approximately 8 m from the launch
+# point. The clearance condition and ignition command are authored in GNC, not
+# in this physical motor curve or the root rocket catalog. Burns for 1.0 s @ 4000 N,
+# accelerating the missile to a peak of ~300 m/s. After burnout the missile
+# coasts on residual velocity while the IIR seeker maintains track and the
+# guidance loop steers to impact (top-attack or direct-attack profile).
+t_s,thrust_n,mdot_kg_s
+0.0,4000.0,1.85
+1.0,4000.0,1.85
+1.001,0.0,0.0

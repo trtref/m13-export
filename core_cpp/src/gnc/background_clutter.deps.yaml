@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Scene Background Clutter (Schmieder & Weathersby 1983).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: background_clutter
+display_name: "Scene Background Clutter (Schmieder & Weathersby 1983)"
+kind: seeker
+category: design_only
+
+sources:
+  - core_cpp/src/gnc/background_clutter.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-CLUTTER-001
+  - SR-DSN-CLUTTER-002
+  - SR-DSN-CLUTTER-003
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Scene background radiance + spatial clutter for detection-threshold analysis. Watkins 2007 / Jacobs 2006 scene-class defaults.

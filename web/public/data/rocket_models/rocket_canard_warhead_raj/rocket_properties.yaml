@@ -1,0 +1,1745 @@
+schema_version:
+  major: 2
+  minor: 1
+stage_mass_semantics: configuration_snapshots
+
+meta:
+  id: rocket_canard_warhead_raj
+  display_name: Rocket Canard Warhead Raj
+  family: tactical_ballistic_missile
+  applicable_launcher_types:
+    - rail
+  notes: Internal two-stage CFD research model; each stage record is a complete flight-configuration snapshot.
+
+geometry:
+  length_m: 4.219
+  diameter_m: 0.397
+  # AERO.CPP derives Aref=pi*D_body^2/4 from D_body=0.397 m.
+  ref_area_m2: 0.12378581913490842
+  fin_config_type: X
+  fin_location_kind: canard
+  fin_set_id: warhead_control_fins
+
+mass:
+  mass_dry_kg: 204.64245
+  mass_propellant_kg: 416.748
+  cg_dry_body_m: [1.995907, 0.0, 0.0]
+  cg_full_body_m: [2.448802, 0.0, 0.0]
+  inertia_dry:
+    Ixx: 5.450438
+    Iyy: 311.273479
+    Izz: 311.273479
+  inertia_full:
+    Ixx: 13.434399
+    Iyy: 538.321029
+    Izz: 538.321029
+
+dynamics:
+  # M_char() interpolates the intact tensor linearly with impulse fraction.
+  inertia_interpolation: linear_tensor
+  # f6dm273na() uses Euler's rigid-body equation without an I-dot*omega term.
+  # This is an explicit reusable model choice, not a rocket-name branch.
+  use_inertia_derivative: false
+
+stages:
+  - stage_id: booster
+    propellant: solid
+    geometry:
+      length_m: 4.219
+      diameter_m: 0.397
+      # AERO.CPP derives Aref=pi*D_body^2/4 from D_body=0.397 m.
+      ref_area_m2: 0.12378581913490842
+      fin_count: 4
+      fin_config_type: X
+      fin_location_kind: canard
+      fin_set_id: warhead_control_fins
+    mass:
+      mass_dry_kg: 204.64245
+      mass_propellant_kg: 416.748
+      cg_dry_body_m: [1.995907, 0.0, 0.0]
+      cg_full_body_m: [2.448802, 0.0, 0.0]
+      inertia_dry: {Ixx: 5.450438, Iyy: 311.273479, Izz: 311.273479}
+      inertia_full: {Ixx: 13.434399, Iyy: 538.321029, Izz: 538.321029}
+    solid:
+      thrust_curve_csv: stages/booster/thrust_curve.csv
+      nozzle_exit_area_m2: 0.07068583470577035
+      nozzle_exit_pressure_pa: 74700.0
+      nozzle_exit_station_from_nose_m: 4.219
+    role: boost
+    # This catalog records physical stage topology only. Separation predicates
+    # and the stop/belt/push sequence are authored in the GNC discrete-command
+    # section, whose editable baseline reproduces the recovered source policy.
+    separation_mode: cold
+    # FRG-COMP-007 — four equally spaced belt separation thrusters from the
+    # Raj v4 source deck. This is a physical stage device, not motor thrust.
+    # The source supplies the exact count/force/duration. Ring station/radius
+    # place the visual/force application on the booster aft belt; the symmetric
+    # zero-cant layout has exactly zero net separation moment.
+    separation_device:
+      enabled: true
+      thruster_count: 4
+      force_per_thruster_n: 2500.0
+      duration_s: 0.04
+      axial_cant_deg: 0.0
+      ring_station_from_nose_m: 4.219
+      ring_radius_m: 0.1985
+      clocking_offset_deg: 45.0
+  - stage_id: warhead
+    propellant: coast
+    geometry:
+      length_m: 1.567
+      # The stage-2 aero deck uses the full 0.397 m reference length while
+      # its coefficients are normalized on the designer-confirmed 0.1 m²
+      # reference area.  Aref is not the geometric circle area.
+      diameter_m: 0.397
+      ref_area_m2: 0.1
+      fin_count: 4
+      fin_config_type: X
+      fin_location_kind: tail
+      fin_set_id: warhead_control_fins
+    aero:
+      # Active legacy AERO.CPP resets D_body to 0.1 m after separation.
+      # This coefficient/damping reference does not alter 0.397 m geometry.
+      reference_diameter_m: 0.1
+    mass:
+      mass_dry_kg: 107.745184
+      mass_propellant_kg: 0.0
+      cg_dry_body_m: [1.060379, 0.0, 0.0]
+      cg_full_body_m: [1.060379, 0.0, 0.0]
+      inertia_dry: {Ixx: 1.833941, Iyy: 13.866809, Izz: 13.866809}
+      inertia_full: {Ixx: 1.833941, Iyy: 13.866809, Izz: 13.866809}
+    role: coast
+    separation_mode: cold
+    notes: Passive stage; zero propellant and intentionally no thrust-curve file.
+
+aero:
+  # Recovered Raj AERO.CPP extrapolates its authored coefficient tables and
+  # does not apply the optional Newtonian/real-gas extension. Keep this
+  # operator-visible vehicle-physics switch off by default so Choice-3 and the
+  # full connected replay evaluate the same plant as Raj v4. The operator can
+  # still enable the extension explicitly on Page 1.7 for a modernized study.
+  enable_high_mach_corrections: false
+  # Legacy AERO.CPP queries the CA grid with rho*V/mu [1/m], without L_ref.
+  ca_reynolds_coordinate: rho_velocity_over_mu_per_m
+  # AERO.CPP uses ddv=D/(2V)*r2d: the derivative deck is per degree.
+  damping_units: per_degree
+  # AERO.CPP multiplies the deck by inertial body p/q/r from y[6:8].
+  damping_rate_reference: inertial
+  # Raj v4 AERO.CPP forms the coefficient moment at the nominal reduction
+  # station, then SUBSYS.CPP::equations() transfers the normal-force moment
+  # to the live CG through ``-xbc*fngb[1]``. In the operational Choice-5
+  # replay M273N.CPP sets m_flag=2, so M_char() suppresses xbc_er and gives
+  # xbc=xcg2_1-Xcg with xcg2_1=1.995907 m. The separate +0.04219121790 m
+  # authoring-pass perturbation is a cp_shift_m execution input, not part of
+  # the aerodynamic table's nominal reference station.
+  moment_reference_semantics: fixed_reference_station
+  moment_reference_point_m: 1.995907
+  # M273N/SUBSYS Choice-3 authoring uses xbc_er=0.04219121790 while m_flag<2.
+  # This temporary offset is consumed only by Page 2.9's zero-actuator
+  # open-plant authoring pass; ordinary simulation keeps cp_shift_m=0.
+  reference_authoring_cp_shift_m: 0.04219121790
+  # AERO.CPP::interpolmd/interpol3cm execute the first Mach interval
+  # linearly below Mach 0.3 for the intact vehicle.
+  low_mach_policy: linear_extrapolate_first_interval
+  # Source deck reduces yaw in the independent axial/right plane.
+  sideslip_angle_policy: axial_yaw_plane
+  aero_coeffs_csv: stages/booster/aero_coeffs.csv
+  ca_3d_motor_on_csv: stages/booster/ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: stages/booster/ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: stages/booster/damping_coeffs.csv
+  fin_deflection_csv: stages/booster/fin_deflection_coeffs.csv
+  fin_deflection_drag_csv: stages/booster/fin_deflection_drag.csv
+  roll_aero_csv: stages/booster/roll_aero_coeffs.csv
+  # Source AERO.CPP evaluates cll = -cllda + cllp*p*ddv. The importer applies
+  # that negation once; this CSV carries canonical final body-axis Cll_body.
+  # Optional CAA(Mach, rho*V/mu) surface used only while launcher-supported.
+  # It is aerodynamic catalog data and is evaluated by AerodynamicsModel.
+  launcher_support_caa_csv: stages/booster/launcher_support_caa.csv
+
+launch:
+  mode: ground
+  launcher_type: rail
+  rail_elevation_deg: 70.0
+  # Physical launch-support inputs recovered for the Raj rail. These are
+  # launcher properties, not generated trajectory/guidance tables.
+  launcher_config: &raj_rail_launcher_config
+    rail_length_m: 5.0
+    rail_effective_length_m: 5.0
+    rail_friction_coefficient: 0.1
+    tip_off_time_constant_s: 0.0
+    # Operational Choice-5 sets m_flag=2 before simulate(), so M_char()
+    # suppresses the authoring-only xbc_er=0.04219121790 m perturbation.
+    # AERO.CPP then gives
+    #   x_laun = (xcg2_1-Xcg) + L_body - xcg2_1 - 0.8
+    #            = (L_body-0.8) - Xcg.
+    # With L_body=4.219 m, the fixed support station is therefore 3.419 m.
+    support_station_from_nose_m: 3.419
+    support_transition_length_m: 0.8
+    support_normal_force_bias: 0.05
+    support_friction_scale: 0.5
+    # Recovered SUBMATH.CPP::drkg4 call phase: the first Gill derivative of
+    # each outer step still sees the prior Outputs() force, then the remaining
+    # stages see the current force. This is a software-reference contract, not
+    # a claim about launcher hardware.
+    integration_mode: legacy_gill_output_phase
+    # Typed source-deck support/frame contracts. These policies are consumed
+    # only inside the explicit recovered launcher mode above.
+    support_gravity_projection: local_vertical_magnitude
+    support_axial_aero_semantics: recovered_positive_coefficient_grid
+    support_pitch_attitude_semantics: recovered_previous_boundary
+    support_pitch_reference_frame: launch_inertial
+    # General launcher-platform geometry contract. A lateral guide constrains
+    # the supported vehicle to the rail/local-vertical longitudinal plane.
+    # This policy is independent of the numerical integration mode and may be
+    # selected by any compatible launcher catalog or an operator-authored fork.
+    support_translation_constraint: longitudinal_plane
+    # SUBSYS.CPP forms accb=fngb/mass before launcher reactions modify the
+    # constrained translation; PILOT.CPP consumes that free-body sample.
+    support_accelerometer_semantics: free_body_force_over_mass
+    trigger:
+      kind: time
+      threshold: 60.0
+      fallback_time_s: 0.0
+
+validation:
+  physical_validation_level: catalog_only
+  reference_source: /home/yoga/FULL/sim/‏‏‏‏‏‏simulator_rajeh_v4
+  reference_confidence: legacy_software_reference
+  notes: >
+    Catalog values are converted from the legacy Raj v4 simulator and its
+    RAJEH_* aerodynamic/thrust tables. No wind-tunnel, CFD-campaign, HIL,
+    sub-scale, or full-scale flight evidence is claimed for this catalog
+    artifact.
+
+provenance:
+  source: /home/yoga/FULL/sim/‏‏‏‏‏‏simulator_rajeh_v4
+  aero_data_provided: true
+  thrust_curve_provided: true
+  physical_validation_level: catalog_only
+  last_modified_iso: '2026-07-16'
+  notes: >
+    Converted from the active Raj v4 plant constants and RAJEH_* tables without
+    synthetic GNC, mission, seeker, or hardware claims. The
+    intact-body length is the active M273N.CPP L_body=4.219 m constant. The
+    warhead length (1.567 m) is marked ESTIMATE in the source. The source
+    *_1_1/*_2_1 values describe the intact stage-1 configuration and
+    *_1_2/*_2_2 describe the post-separation warhead; no cross-record mass,
+    CG, length, or inertia addition is permitted. Source atmosphere tables are
+    conversion inputs. The Reynolds-aware CA grids and per-fin deflection-drag
+    tables preserve the active v4 interpolation domains; S2 intentionally uses
+    the seven populated Reynolds blocks even though its stale file header says
+    nine. Runtime atmosphere
+    remains the system SSOT and is not duplicated into this vehicle catalog.
+
+# === Mission (operator-pinned to the executed v4 Phase-5 BL5T1 case). Target
+# identity mirrors reference_trajectories/raj_v4_bl5t1.json. Launch attitude
+# intentionally follows the executed Phase-5 plant state, where
+# M273N.CPP::Init_guid forces Teta_launch=70°, and must not be replaced by the
+# Phase-3 trajectory-solver elevation or the Teta0 guidance-table datum.
+# NOT campaign-derived — hand-set from the saved v4 case.  The launch site's
+# vertical authority is the operational exception: it is pinned to the
+# installed SRTM ground sample instead of the legacy raw 2200 m value.
+# DO re-pin here (do NOT run write_recommended_mission.py --write, which would
+# overwrite it). ===
+recommended_mission:
+  derived: false
+  derived_by: operator (Raj v4 saved case raj_v4_bl5t1 / legacy BL5T1)
+  status: pass
+  archetype: M-B
+  regime: ballistic
+  target:
+    # Physical destination is terrain-locked at its own geodetic coordinate.
+    # The installed SRTM tile is the vertical authority; the authored MSL value
+    # is an integrity pin and catalog projection fails loudly if it becomes
+    # stale. This prevents both an underground target and launch-relative drag.
+    lat_deg: 17.248992538712596
+    lon_deg: 49.0839220505577
+    alt_m: 788.6572225657952
+    altitude_mode: ground
+    # Saved engagement range retained only as a catalog/display summary. The
+    # mission compiler suppresses relative target authority when the complete
+    # geodetic triple above is present.
+    range_m: 565000.014
+  launch:
+    mode: ground
+    # Executed v4 Phase 5: M273N.CPP:532 forces Teta_launch=70° before
+    # M273N.CPP:789 initializes the body quaternion. The Phase-3 solved
+    # launcher elevation and Teta0 remain reference-program inputs only.
+    elevation_deg: 70.0
+    # Saved firing/reference-plane azimuth. The physical body heading is
+    # compiled as azimuth_deg - aiming_azimuth_offset_deg = 67.08786977 deg.
+    azimuth_deg: 67.29016577
+    # M273N.CPP initializes qib with Aiming_Angle inside the firing frame.
+    # This stays independently visible/editable in the operator interface.
+    aiming_azimuth_offset_deg: 0.202296
+    launcher_type: rail
+    launcher_config: *raj_rail_launcher_config
+    # EXACT legacy Raj v4 atmosphere (raj_v4_bl5t1_legacy): no space weather,
+    # no wind — so the run matches the source simulator's air model exactly.
+    atmosphere_profile_id: raj_v4_bl5t1_legacy
+    site:
+      # Latitude/longitude are the executed M273N.CPP::main1 //t4 override.
+      # The legacy executable also forced a raw 2200 m launch value, retained
+      # only in reference_trajectories/raj_v4_bl5t1.json.  The operational
+      # catalog mission instead uses the authoritative installed SRTM sample
+      # (N15E044, EGM96 MSL) and explicitly remains terrain-locked.
+      siteName: BL5
+      country: YE
+      lat_deg: 15.333333
+      lon_deg: 44.183333
+      alt_m: 2274.004798560012
+  simulation:
+    # Catalog-authored integration ceiling. The normal mission still stops at
+    # its physical ground-impact event (~405 s); 500 s prevents the generic
+    # Live-Lab 60 s default from reporting a mid-flight horizon stop.
+    dt_s: 0.01
+    duration_s: 500.0
+    history_min_dt_s: 0.05
+  acceptance:
+    metric: cep
+    miss_m: null
+    # saved.reference_inputs.generation_policy.acceptance_radius_m
+    success_radius_m: 100.0
+    within_envelope: null
+
+# === GNC (operator-pinned to the Fused Reserve GNC core — v4 clone). Under
+# gnc_mode='fused_reserve' the guidance / control / allocation triple has NO
+# meaning: FRG is a single merged core that emits fins directly and runs its
+# own internal 6-phase machine. The stack fact list therefore carries ONLY:
+#   - gnc_mode: fused_reserve  (the pipeline mode)
+#   - navigation: truth        (nav backend FRG reads from)
+#   - frg_gain_schedule + frg_guidance (top-level blocks below)
+# The old separated-stack fields (guidance.program / control / allocation /
+# guidance_tuning.pitch_program_*) were campaign artifacts that CONTRADICT
+# gnc_mode='fused_reserve' (Rule #103 mode-invariant domain surface) — they
+# are omitted so the catalog carries one internally-consistent stack.
+# NOT campaign-derived — hand-set; do NOT run write_recommended_gnc.py --write
+# on this rocket (it would overwrite with the separated-stack shape). ===
+recommended_gnc:
+  derived: false
+  derived_by: operator (Raj v4 clone via Fused Reserve GNC core)
+  status: pending  # acceptance to be re-measured by an FRG-mode run
+  # Raj v4 flies on perfect-state (truth) navigation — the legacy sim reads
+  # plant truth into guidance, so the reserve engagement uses the truth
+  # backend rather than a synthetic estimator (design/sim only).
+  navigation: truth
+  # Pinned simulation actuator plant. These are software-model assumptions,
+  # not hardware-loop qualification; keeping them explicit prevents the Raj
+  # reference run from silently inheriting generic server defaults.
+  actuator_model:
+    has_tvc: false
+    has_rcs: false
+    rcs_config: null
+    fin_servo_model:
+      tau_servo_s: 0.025
+      delta_max_deg: 15.0
+      delta_min_deg: -15.0
+      rate_max_dps: 300.0
+  # J-FRG-CATALOG-MODE (2026-07-17) — the recommended GNC pipeline mode. Raj
+  # is authored against the Fused Reserve GNC core so the pinned engagement
+  # replays the exact legacy simulator stack. Under this mode the control /
+  # allocation / guidance-program fields are intentionally absent.
+  gnc_mode: fused_reserve
+
+# === Mission envelope (auto-generated by tools/compute_rocket_mission_envelope.py — DO NOT EDIT) ===
+mission_envelope:
+  derived: true
+  derived_at: '2026-08-03T06:43:44Z'
+  derived_by: tools/compute_rocket_mission_envelope.py
+  algorithm_version: 3
+  status: derived
+  family: tactical_ballistic_missile
+  allowed_regimes:
+  - ballistic
+  launch_modes:
+  - ground
+  thrust_to_weight: 8.755
+  max_range_m: 517502.8
+  optimal_range_loft_deg: 60.0
+  max_altitude_m: 319540.3
+  ballistic_tof_s: 383.6
+  range_limit_kind: empirical_sweep_benchmark
+  range_basis: passive_ballistic_ground_impact_sweep
+  atmosphere_profile_id: raj_v4_bl5t1_legacy
+
+# === Rule #18 derived stability (auto-generated by tools/compute_rocket_stability.py — DO NOT EDIT) ===
+stability:
+  derived: true
+  derived_at: '2026-07-31T01:50:11Z'
+  derived_by: tools/compute_rocket_stability.py
+  derived_from:
+    - 'aero.stages/booster/aero_coeffs.csv (Mach, alpha, CN, CM)'
+    - 'aero.moment_reference_semantics'
+    - 'aero.moment_reference_point_m (or runtime wet-CG fallback)'
+    - 'geometry.diameter_m'
+    - 'mass.cg_dry_body_m'
+    - 'mass.cg_full_body_m (when authored)'
+    - 'mass.cg_propellant_body_m (wet-CG fallback only)'
+  method: aero_coefficient_slopes
+  source: catalog_aero
+  aero_coeffs_csv: stages/booster/aero_coeffs.csv
+  moment_reference_semantics: fixed_reference_station
+  moment_reference_point_m: 1.995907
+  mach_min: 0.3
+  mach_max: 8.0
+  critical_mach: 8.0
+  critical_loading: full
+  cn_alpha_per_rad: 4.432803
+  cm_alpha_reference_per_rad: -0.125936
+  x_cp_m_from_nose: 2.007186
+  x_cg_full_m_from_nose: 2.448802
+  x_cg_dry_m_from_nose: 1.995907
+  static_margin_full_calibers: -1.112383
+  static_margin_dry_calibers: 0.02841
+  static_margin_calibers: -1.112383
+  classification: unstable
+  response_type: minimum_phase
+  algorithm_version: 3
+  notes: |
+    CP is derived from the authored CN-alpha and CM-alpha slopes at
+    every Mach using the catalog moment-reference station. The cached
+    result is the worst Mach and wet/dry loading state. No draft
+    geometry heuristic participates. >= 1 cal = stable, [0,1) =
+    marginal, < 0 = unstable.
+
+# === Fused Reserve GNC (FRG) terminal guidance (J-FRG) ===
+# Biased-PN terminal law parameters (v4 GUIDANCE.cpp M_acc_pitch_command).
+# Consumed ONLY when the operator selects gnc_mode='fused_reserve'. See
+# PLANS/FUSED_RESERVE_GNC/.
+# === Fused Reserve GNC (FRG) guidance authoring (J-FRG) ===
+# Consumed ONLY when recommended_gnc.gnc_mode == 'fused_reserve'. Under FRG the
+# guidance law is INTERNAL to the merged core (SixPhase state machine); this
+# block authors only vehicle/control policy the core reads per phase:
+#   - `phases[]`: which law drives each of the 6 phases (documentation for
+#     operator + Rule #113 catalog→UI reach; the core hard-wires the mapping,
+#     the catalog names it honestly).
+#   - `boost.velocity_trim`: vehicle-specific velocity-loss policy only.
+# Mission-specific tetac/psic/zm tables are deliberately forbidden here. They
+# are generated from the active mission in Page 2.6, adopted as one sealed
+# package, and sent directly to the fused GNC runtime.
+#   - `terminal`: biased-PN parameters the Terminal phase uses
+#     (v4 GUIDANCE.cpp M_acc_pitch_command clone).
+frg_guidance:
+  authored_by: J-FRG (raj v4 clone via Fused Reserve GNC core)
+  phases:
+    - phase: boost_1
+      law: pitch-program
+      source: active mission-generated guidance package
+      notes: tracks the adopted tetac(t) + psic(t) package from launch through first-stage burnout.
+    - phase: boost_2
+      law: pitch-program
+      source: active mission-generated guidance package
+      notes: >
+        v4 s_s==2 SUSTAIN WINDOW [t_boost1_end_s, t_sustain_end_s] = [23.6, 45] s.
+        NOT physical stage-2 ignition (raj is a single powered stage + passive
+        warhead): it is v4's TIME-based coast-under-guidance page during which the
+        vehicle keeps tracking tetac(t)/psic(t) and theta_p/psi_p (velocity-loss
+        trim) are latched. Reached via frg_guidance.stage_machine below.
+    - phase: midcourse_asc
+      law: gravity-turn
+      source: internal (SixPhase state machine)
+      notes: no-command coast on ascent leg AFTER the sustain window (t > 45 s).
+    - phase: ballistic
+      law: gravity-turn
+      source: internal (SixPhase state machine)
+      notes: apogee-to-descent coast; fins neutral (gains floored in frg_gain_schedule).
+    - phase: descent_low_q
+      law: gravity-turn
+      source: internal (SixPhase state machine)
+      notes: descent under low q̄ before terminal engagement gate.
+    - phase: terminal
+      law: biased-pn
+      source: frg_guidance.terminal (this file)
+      notes: v4 GUIDANCE.cpp::M_acc_pitch_command with fixed 35 g clamp.
+  # v4 M_stage() phase machine (GUIDANCE.cpp:97). ACTIVE for raj so the reserve
+  # core reproduces v4's s_s state machine (time + plant q̄ + vertical velocity)
+  # instead of mapping the primary FlightPhase estimator — which, for a single
+  # powered stage + passive warhead, would collapse the s_s==2 sustain window to
+  # MidcourseAsc and never gate theta_p/psi_p or the Boost2 pages. Thresholds are
+  # the exact v4 (raj) values:
+  #   t_boost1_end_s   = 23.6   (raj_v4_bl5t1.json::legacy_reference.burnout.time_s;
+  #                              v4 M_stage return-1 boundary `t < t_burn1`)
+  #   t_sustain_end_s  = 45     (v4 M_stage hard-coded `else if (t < 45) return 2`)
+  #   terminal_qbar_pa = 1.0e4  (v4 terminal latch `q > 1`; q_v4 ≈ q̄_Pa·1e-4)
+  #   atmos_floor_qbar_pa = 10  (v4 atmospheric floor `q > 0.001`)
+  #   guid_start_s     = 0      (raj guidance is live from launch)
+  stage_machine:
+    t_boost1_end_s: 23.6
+    t_sustain_end_s: 45.0
+    terminal_qbar_pa: 10000.0
+    atmos_floor_qbar_pa: 10.0
+    guid_start_s: 0.0
+    # v4 GUIDANCE.cpp:899-911 ramps the s_s==3 gravity-turn command from zero
+    # to full command over the first 2 s after the Boost2→MidcourseAsc edge.
+    midcourse_entry_command_ramp_s: 2.0
+    # Executed old-program ordering: M_stage consumes q[n-1], then the servo
+    # FIFO changes its terminal tap one controller tick after the phase edge.
+    pressure_sample_boundary: previous_scheduler_tick
+    actuator_phase_boundary: previous_controller_tick
+  boost:
+    # v4 velocity-loss energy management (theta_p / psi_p, GUIDANCE.cpp:139-215
+    # / 340-395). Latched ONCE at Boost2 entry (the s_s==2 sustain window that
+    # the stage_machine above now makes reachable) from the speed deficit vs the
+    # burnout-speed reference, then ramped into the pitch COMMAND. This is the
+    # velocity-loss loft trim that was dead before the stage_machine (Boost2 was
+    # never entered on a single powered stage). Values from the v4 raj run:
+    #   burnout_speed_mps  = 2316.022879  (VburnOut; raj_v4_bl5t1.json::
+    #                                      legacy_reference.burnout[0].speed_m_s)
+    #   kv                 = 0.7          (v4 M_teta_command kv=0.7; kv=3 only if
+    #                                      hgv_flg — raj is not HGV)
+    #   reference_pitch_deg = 65.2252625  (Teta0 guidance datum from Phase 3;
+    #                                      distinct from the executed 70°
+    #                                      physical launcher attitude)
+    #   pitch_ramp_s       = 0.5          (ign2_stg != 2 after Init_guid chooses
+    #                                      the guided short-range branch)
+    #   lateral_ref_speed_mps = 0.0       (planar engagement ⇒ psi_p OFF; v4 only
+    #                                      arms psi_p when a cross-track velocity
+    #                                      reference is authored, vzm_c != 0)
+    #   k_lateral          = 10.0         (v4 psi_p = −10·err_vxz; inert while
+    #                                      lateral_ref_speed_mps = 0)
+    velocity_trim:
+      burnout_speed_mps: 2316.022879
+      kv: 0.7
+      lateral_ref_speed_mps: 0.0
+      k_lateral: 10.0
+      reference_pitch_deg: 65.2252625
+      pitch_ramp_s: 0.5
+      guided_mode: true
+      trajectory_raise_enabled: false
+      theta_trim_min_deg: -15.0
+      theta_trim_max_deg: 10.0
+      psi_trim_limit_deg: 15.0
+      psi_ramp_s: 10.0
+      lateral_deadband: 0.002
+      command_fade_in_start_s: 1.0
+      command_fade_in_end_s: 10.0
+      # First-match dv bias ladder (strict reference-pitch guards).
+      speed_bias:
+        - reference_pitch_min_deg: 60.0
+          bias_mps: 35.0
+        - reference_pitch_min_deg: 57.0
+          bias_mps: 10.0
+      # Raj's recovered nonlinear law is catalog data, not an engine enum or
+      # vehicle-name branch. Polynomial coefficients use ascending powers.
+      shape:
+        coefficient_num: [-41.433, -1403.8, 34.873]
+        coefficient_den: [277.88, 4549.1, -133.96, 1.0]
+        coefficient_scale: 2.15
+        stages:
+          - - value_max_deg: 0.0
+              reference_pitch_max_deg: 58.0
+              require_guided: true
+              require_trajectory_raise: true
+              scale: 0.02
+              use_coefficient: true
+            - value_max_deg: 0.0
+              require_trajectory_raise: true
+              scale: 0.2
+              use_coefficient: true
+            - value_max_deg: 0.0
+              scale: 1.0
+            - value_min_deg: 1.5
+              scale: 0.005
+              use_coefficient: true
+            - reference_pitch_max_deg: 58.0
+              require_guided: true
+              scale: 0.172
+              use_coefficient: true
+            - scale: 0.0000372
+              use_coefficient: true
+          - - value_max_deg: -0.5
+              scale: 0.5
+              use_coefficient: true
+      post_ramp_rules:
+        - reference_pitch_max_deg: 58.0
+          require_guided: true
+          scale: 1.5
+        - scale: 0.75
+  terminal:
+    # Terminal biased-PN cloned from v4 GUIDANCE.cpp:
+    #   N = Npn = 4.5 (GUIDANCE.cpp:480)
+    #   impact_angle_deg = impact_angle1 = -65 after Init_guid() selects the
+    #                      guided short-range branch (GUIDANCE.cpp:792)
+    #   tau_pn_s = tau_pn1 = 10 (GUIDANCE.cpp:481, guid_flg case)
+    #   accel_limit_g = 35 is v4's FIXED OUTER clamp (GUIDANCE.cpp:533).
+    # The pressure envelope below is the active LOS_estimate2/M_acc_yaw_command2
+    # authority contract. All coefficients consume real plant qbar in Pa after
+    # the same q_v4 ~= qbar*1e-4 conversion used by the gain schedule.
+    N: 4.5
+    impact_angle_deg: -65.0
+    tau_pn_s: 10.0
+    accel_limit_g: 35.0
+    yaw_law: los_rate
+    yaw_los_rate_gain: 0.1091034
+    yaw_command_sign: -1
+    yaw_accel_limit_g: 15.0
+    vertical_range_floor_m: 500.0
+    horizontal_range_floor_m: 100.0
+    # LOS_estimate2 uses signed fixed-firing-frame X and rejects a target
+    # behind/above; M_acc_yaw_command2 rejects negative velocity along the
+    # instantaneous target-azimuth axis (GUIDANCE.cpp:460-466, 541-553).
+    pitch_axis: launch_to_target_axis
+    pitch_gate: target_ahead_and_not_above
+    yaw_gate: positive_target_axis_velocity
+    gravity_compensation: body_attitude_projection
+    command_envelope:
+      q_floor_pa: 10.0
+      rising_q:
+        # q_v4 < 30: pitch = 1.25*(1.865309*q_v4/2)
+        - q_min_pa: 0.0
+          q_max_pa: 300000.0
+          bias_limit_g: {num: [0.0, 9.326545e-5], den: [1.0]}
+          pitch_limit_g: {num: [0.0, 1.165818125e-4], den: [1.0]}
+          yaw_limit_g: {num: [0.0, 2.857142857142857e-5], den: [1.0]}
+        # 30 <= q_v4 < 60: pitch base * 0.58*(q_v4/60)
+        - q_min_pa: 300000.0
+          q_max_pa: 600000.0
+          bias_limit_g: {num: [0.0, 9.326545e-5], den: [1.0]}
+          pitch_limit_g: {num: [0.0, 0.0, 9.015660166666666e-11], den: [1.0]}
+          yaw_limit_g: {num: [0.0, 2.857142857142857e-5], den: [1.0]}
+        - q_min_pa: 600000.0
+          q_max_pa: 0.0
+          bias_limit_g: {num: [0.0, 9.326545e-5], den: [1.0]}
+          pitch_limit_g: {num: [0.0, 9.326545e-5], den: [1.0]}
+          yaw_limit_g: {num: [0.0, 2.857142857142857e-5], den: [1.0]}
+      falling_q:
+        - q_min_pa: 0.0
+          q_max_pa: 0.0
+          bias_limit_g: {num: [0.0, 9.326545e-5], den: [1.0]}
+          pitch_limit_g: {num: [0.0, 9.326545e-5], den: [1.0]}
+          yaw_limit_g: {num: [0.0, 2.857142857142857e-5], den: [1.0]}
+    # v4 k_5 engagement ramp (GUIDANCE.cpp:930): when entering terminal, the PN
+    # command ramps from 0→1 over 3 seconds to prevent departure at the
+    # ballistic→terminal transition (Rule #104 instability prevention).
+    engagement_ramp_s: 3.0
+  rate_filter:
+    # v4 Wx/Wy/Wz_filter — first-order EMA low-pass on the MEASURED body rates
+    # BEFORE the three-loop rate feedback (PILOT.CPP:805-807). This is CONTROL,
+    # not guidance: filtered = a·raw + (1−a)·prev per axis; a = 1 ⇒ passthrough.
+    # Seeded with v4's COAST (midcourse/ballistic/descent) weights, the FRG
+    # reserve's dominant regime:
+    #   roll  a = 1/10  = 0.10      (PILOT.CPP:805 — (1·Wb + 9·prev)/10)
+    #   pitch a = 1/21 ≈ 0.047619   (PILOT.CPP:806 — (1·Wb + 20·prev)/21)
+    #   yaw   a = 1/21 ≈ 0.047619   (PILOT.CPP:807 — (1·Wb + 20·prev)/21)
+    # HONESTY (Rule #34/#36 · MOCK_DEBT::frg-rate-filter-single-order-vs-v4-
+    # phase-schedule): v4 uses this filter EVERY tick (not dead code) but
+    # PHASE-SCHEDULES the coefficient (boost a≈0.25) and switches to a 2nd-order
+    # LEAD network in the terminal phase. The FRG core applies ONE per-axis EMA
+    # across ALL phases — a declared simplification. Its effect (gyro-noise
+    # rejection vs added phase lag / stability-margin change) MUST be measured,
+    # not assumed equal to v4.
+    alpha_roll: 0.1
+    alpha_pitch: 0.047619
+    alpha_yaw: 0.047619
+  roll_loop:
+    # v4 roll-ANGLE PI loop (PILOT.CPP:898-906) — the wings-level regulator that
+    # drives the bank angle phi back to zero. v4's roll channel is PI-on-ANGLE +
+    # rate, NOT rate-only:
+    #   du_roll        = phim                              (phim = bank angle phi)
+    #   out_integ_roll += K_i_integ_roll · du_roll · Ts    (integral of phi)
+    #   du_roll        = limit(du_roll, ±Roll_sat)         (clamp the ANGLE error)
+    #   out_integ_roll = limit(out_integ_roll, ±0.02)      (anti-windup, ±0.01 low-q)
+    #   du_compensate1 = out_integ_roll + K_p_integ_roll · du_roll
+    #   delac          = −du_compensate1 − wx_compensate   (PI + rate, l.906)
+    # The FRG carried ONLY the last (rate) term (−k_roll·wx); this block ADDS the
+    # PI-on-angle part. SEMANTIC CORRECTION (Rule #15): Roll_sat clamps the ANGLE
+    # error phi (v4 l.900), NOT the fin — the FRG previously clamped the fin.
+    #
+    # PI gains are Q-INVARIANT: k_qinv = K_base · q_design, the loop divides by
+    # max(q̄_Pa, q_floor). v4 (Boost2/sustain PILOT.CPP:264-265,351-352):
+    #   K_p_integ_roll = 0.019 · 1.62 / q_v4  = 0.03078 / q_v4
+    #   K_i_integ_roll = 0.130 · 0.15 / q_v4  = 0.01950 / q_v4
+    # v4's q is the scaled pressure q_v4 = q̄_Pa · 1e-4, so in REAL Pa:
+    #   k_p_qinv = 0.03078 · 1e4 = 307.8   (K_p = 307.8 / q̄_Pa)
+    #   k_i_qinv = 0.01950 · 1e4 = 195.0   (K_i = 195.0 / q̄_Pa)
+    #
+    # Roll_sat (angle clamp, PILOT.CPP:798-799), converted v4-q → real Pa:
+    #   q_v4 < 15 : 3·(0.1396 + 0.03499·q_v4) → bias 0.4188 + slope 1.0497e-5/Pa
+    #   q_v4 ≥ 15 : 3·0.6632 = 1.9896                 (knee q̄ = 15/1e-4 = 150 kPa)
+    # Anti-windup (PILOT.CPP:901-903): ±0.02, tightened to ±0.01 when q_v4 < 10
+    # (= q̄ < 100 kPa) on Boost1.
+    #
+    # HONESTY (Rule #34/#36 · MOCK_DEBT::frg-roll-loop-single-gain-vs-v4-phase-
+    # schedule): v4 q-SCHEDULES K_p/K_i by phase (Boost1 rational-poly, Boost2
+    # 0.019·1.62, terminal 0.032·1.62, coast ramps) — this port uses a SINGLE
+    # q-normalised pair (the Boost2/sustain values) + a q̄-only low-regime gate.
+    # The per-phase divergence MUST be measured, not assumed equal to v4.
+    k_p_qinv: 307.8
+    k_i_qinv: 195.0
+    q_floor_pa: 1.0
+    angle_sat_bias_rad: 0.4188
+    angle_sat_slope_rad_per_pa: 1.0497e-5
+    angle_sat_knee_qbar_pa: 150000.0
+    angle_sat_cap_rad: 1.9896
+    integ_limit_rad: 0.02
+    integ_limit_lowq_rad: 0.01
+    integ_lowq_qbar_pa: 100000.0
+  accel_feedback:
+    # v4 Azb/Ayb_filter — accelerometer feedback closing the acceleration
+    # (OUTER) loop of the three-loop autopilot in the TERMINAL phase
+    # (PILOT.CPP:851-853 filter + GUIDANCE.cpp:971-972 closure). This is
+    # CONTROL, not guidance: the MEASURED body load factor is low-pass filtered
+    # (EMA) then SUBTRACTED from the terminal PN accel command —
+    #   du_pitch = ac_pitch − gain·n_pitch_filtered   (n_pitch = −accel_body_z/g)
+    #   du_yaw   = ac_yaw   − gain·n_yaw_filtered      (n_yaw   =  accel_body_y/g)
+    # so the g-command is CLOSED-loop (tracks measured load factor), not open.
+    # v4 values: alpha = 0.25 (EMA (a + 3·prev)/4, "for 1.0 sec"), gain = 1.0.
+    # This two-value block is the backward-compatible fallback. Raj's active
+    # causal profile below explicitly authors the phase, bank rotation and
+    # command signs. Rotation is applied to the MODERN semantic channels
+    # pitch=-body-Z/g and yaw=body-Y/g; legacy Ay/Az array indices are never
+    # copied across the incompatible body-frame convention.
+    # Requires a real accelerometer on the board (has_accel_body) — the loop
+    # goes open (bit-identical) when the measurement is absent (Rule #101/#112).
+    alpha: 0.25
+    gain: 1.0
+  saturation:
+    # v4 PILOT PER-PHASE saturation + integrator anti-windup + coast integrator
+    # hold + separation reset + departure guard (PILOT.CPP:985-1035). CONTROL-
+    # loop hygiene, used EVERY tick in v4. Now a per-phase schedule (one page per
+    # SixPhase) that clones v4's per-s_s clamps 1:1 — the J-FRG-SATURATION-PER-
+    # PHASE-PARITY closure of MOCK_DEBT::frg-saturation-single-schedule-vs-v4-
+    # per-phase.
+    #
+    #   Boost (1/2)   : |du| <= mult·Teta_sat = mult·4·(0.03 + 0.008·q_v4);
+    #                   Boost1 mult 1.0, Boost2 mult 1.25. Low-q̄ (v4 q<10 &&
+    #                   !pik_q): pitch clamp ×0.1, pitch anti-windup 0.05.
+    #   Coast (3/5)   : |du| <= ±5° FIXED; integrators HELD at zero every tick.
+    #   Terminal (6)  : pitch AND yaw clamps are 2·q_v4 (= 2e-4·q̄);
+    #                   pitch anti-windup 0.35 (v4 out_integ_limit). The
+    #                   guidance accel envelope is a different upstream limit
+    #                   and does not replace PILOT's du_pitch_limit.
+    #   Ballistic (4) : no control — page OMITTED (un-clamped; gains are None).
+    #   Roll          : |δ_roll| <= 3·(0.1396 + 0.03499·q_v4), cap 3·0.6632 (v4
+    #                   Roll_sat, applied in every controlled phase).
+    #   Departure     : |roll rate| > 90°/s AND |roll fin| > 14° ⇒ zero integ +
+    #                   neutral fins (v4 |Wx_filter|>90° && |delac|>14° && s_s!=4;
+    #                   Ballistic auto-excluded — it commands no roll fin).
+    #
+    # UNIT (Rule #108): v4's q is a NON-ISA scaled dynamic pressure
+    # (q_v4 = V²/2^(13.995+h·1.45e-4) ≈ q̄_Pa·1e-4, PILOT.CPP:159 DynPress). The
+    # slopes below are the v4 coefficients CONVERTED to the plant's real q̄ in Pa
+    # (× 1e-4), read from the Rule #108 air-data chokepoint:
+    #   boost pitch slope = 4·0.008·1e-4    = 3.2e-6   rad/Pa  (Boost2 ×1.25 = 4.0e-6)
+    #   roll_slope      = 3·0.03499·1e-4    = 1.0497e-5 rad/Pa
+    #   terminal yaw    = 2·1e-4            = 2.0e-4   rad/Pa
+    # HONESTY (Rule #108/#109 · APPROXIMATION_REGISTRY::frg-saturation-qbar-v4-
+    # vs-isa): v4's density model differs from ISA, so this clamp is NOT bit-exact
+    # v4 at altitude — BUT Rule #108 MANDATES scheduling against the plant's true
+    # q̄, so bit-exact-v4-at-altitude is INTENTIONALLY not a goal. The residual
+    # divergence is measured + declared (test FrgSaturationQbarDivergenceMeasured).
+    departure_roll_rate_rad_s: 1.5708   # v4 90°/s
+    departure_roll_fin_rad: 0.2443      # v4 14°
+    phases:
+      boost_1:
+        cmd_pitch_bias_rad: 0.12
+        cmd_pitch_slope_rad_per_pa: 3.2e-6
+        # PILOT.CPP:909-950 does not clamp acceleration-loop yaw in s_s 1/2.
+        cmd_lowq_qbar_pa: 100000.0     # v4 q<10 ⇒ q̄ < ~1e5 Pa
+        cmd_lowq_pitch_mult: 0.1       # v4 0.1·Teta_sat
+        integ_pitch_lowq_limit: 0.05   # v4 low-q out_integ_pitch limit
+        roll_sat_bias_rad: 0.4188
+        roll_sat_slope_rad_per_pa: 1.0497e-5
+        roll_sat_cap_rad: 1.9896
+        integ_pitch_limit: 0.15
+        integ_yaw_limit: 0.0835
+        integ_reset: free
+      boost_2:
+        cmd_pitch_bias_rad: 0.15       # 1.25·0.12
+        cmd_pitch_slope_rad_per_pa: 4.0e-6   # 1.25·3.2e-6
+        # PILOT.CPP:909-950 does not clamp acceleration-loop yaw in s_s 1/2.
+        roll_sat_bias_rad: 0.4188
+        roll_sat_slope_rad_per_pa: 1.0497e-5
+        roll_sat_cap_rad: 1.9896
+        integ_pitch_limit: 0.14
+        integ_yaw_limit: 0.0835
+        integ_reset: free
+      midcourse_asc:
+        cmd_pitch_bias_rad: 0.0873     # ±5° fixed (v4 s_s 3)
+        cmd_yaw_bias_rad: 0.0873
+        roll_sat_bias_rad: 0.4188
+        roll_sat_slope_rad_per_pa: 1.0497e-5
+        roll_sat_cap_rad: 1.9896
+        integ_reset: hold_zero         # v4 out_integ_pitch/yaw = 0 every tick
+      descent_low_q:
+        cmd_pitch_bias_rad: 0.0873     # ±5° fixed (v4 s_s 5)
+        cmd_yaw_bias_rad: 0.0873
+        roll_sat_bias_rad: 0.4188
+        roll_sat_slope_rad_per_pa: 1.0497e-5
+        roll_sat_cap_rad: 1.9896
+        integ_reset: hold_zero
+      terminal:
+        cmd_pitch_slope_rad_per_pa: 2.0e-4 # v4 du_pitch_limit = 2·q_v4
+        cmd_yaw_slope_rad_per_pa: 2.0e-4   # v4 2·Acc_sat = 2·q_v4
+        roll_sat_bias_rad: 0.4188
+        roll_sat_slope_rad_per_pa: 1.0497e-5
+        roll_sat_cap_rad: 1.9896
+        integ_pitch_limit: 0.35        # v4 out_integ_limit
+        integ_yaw_limit: 0.0835
+        integ_reset: free
+
+# Generic causal FRG vehicle-control profile. This block contains no mission
+# tetac/psic/zm tables and no code special-cases this rocket id. Any catalog
+# rocket can author the same schema. Values below are the Raj PILOT.CPP policy.
+frg_control_profile:
+  schema_version: 1
+  enabled: true
+  launch_gate:
+    # PILOT.CPP:772 gates on |Xm| in the fixed firing frame, not horizontal
+    # N/E radius. Runtime captures that frame from the first nav attitude.
+    distance_metric: firing_frame_longitudinal
+    # PILOT.CPP applies the active low-q gains immediately after the 0.5 s
+    # hold. Its k_ramp branches belong to later q/phase transitions.
+    blend_gains_from_neutral_on_release: false
+    max_hold_time_s: 0.5
+    max_hold_downrange_m: 20.0
+  pressure_tracking:
+    # PILOT.CPP::DynPress does not consume physical qbar. It computes the
+    # source controller coordinate V^2/2^f(H) in N/cm^2; the modern runtime
+    # preserves that law coordinate in Pa-equivalent scale only inside FRG.
+    # Primary GNC and every catalog that selects physical_dynamic_pressure
+    # continue to consume the authoritative plant air-data qbar.
+    coordinate_semantics: recovered_v4_controller_coordinate
+    # PilotGain q_v4 floors 0.001 generally and 0.03 in s_s==1.
+    q_floor_pa: 10.0
+    boost1_q_floor_pa: 300.0
+    boost_low_q_threshold_pa: 160000.0
+    boost_falling_confirm_samples: 6
+    terminal_falling_confirm_samples: 4
+  # Which coordinate the gain_surfaces Mach axes below are calibrated in.
+  # Raj v4 does NOT model Mach. PILOT.CPP:194 computes
+  #     mach330 = Vm_t / 330.;   // mach;//in oc mach isn't modeling
+  # and PILOT.CPP:700-702/725 index ki_w_acc6 / k_i_acc61 with it. The axis
+  # itself, Mach_table (PILOT.CPP:35 = {0.5, 3, 4, 5 ... 15}), is copied
+  # VERBATIM into gain_surfaces.mach_axis, so it is calibrated in Vm/330 units.
+  # This is a meaning contract, not a unit conversion: the numbers are
+  # identical under both readings, so indexing with physical Mach does not
+  # fail, it silently reads a different cell. Measured cost of that silence on
+  # BL5T1: 92.7% error on the terminal inner rate gain (k_inner_pitch,
+  # terminal_rising_q), collapsing to 3.3e-08 once indexed with Vm/330.
+  surface_mach_coordinate:
+    semantics: recovered_v4_fixed_reference_speed
+    reference_speed_mps: 330.0
+  actuator_model:
+    # Active Raj BL5T1 servo equations: SUBSYS.CPP:138-141, 369-405.
+    # delay_steps are FIFO taps from the source, not asserted milliseconds.
+    kind: second_order_delay
+    natural_frequency_rad_s: 70.0
+    damping_ratio: 0.6617
+    rate_max_dps: 75.0
+    # The old actuator state has no position hard-stop; Outputs() owns the
+    # 25°/terminal-20° command limits. ±90° remains the fault/safety envelope.
+    hard_stop_max_deg: 90.0
+    hard_stop_min_deg: -90.0
+    hard_stop_enabled: false
+    delay_steps: 3
+    terminal_delay_steps: 5
+    delay_buffer_size: 12
+    rate_limit_mode: position_derivative
+    # om273na()->Outputs() shifts this FIFO once per outer boundary; the four
+    # drkg4 derivative refreshes hold that delayed command fixed.
+    integration_mode: legacy_gill_output_phase_fifo
+  output_allocation:
+    # Active Raj BL5T1 Outputs() policy (PILOT.CPP:1078-1132). The 24° value
+    # is the shared virtual-channel budget; 25° is the ordinary physical-fin
+    # command cap. They are intentionally distinct.
+    channel_budget_deg: 24.0
+    minimum_yaw_deg: 6.0
+    minimum_pitch_deg: 9.0
+    minimum_roll_deg: 9.0
+    fin_limit_deg: 25.0
+    terminal_fin_limit_deg: 20.0
+    # v4 q > 60 under q_v4 ≈ qbar_Pa*1e-4.
+    terminal_fin_limit_qbar_pa: 600000.0
+    zero_pitch_yaw_in_ballistic: true
+    # v4 Boost-1 low-q alpha latch: t>1, q<10, before pik_q, alpha>7°.
+    boost_alpha_roll_guard_enabled: true
+    boost_alpha_guard_start_s: 1.0
+    boost_alpha_guard_qbar_pa: 100000.0
+    boost_alpha_trip_deg: 7.0
+    boost_alpha_roll_limit_deg: 4.0
+  phases:
+    boost_1: &raj_frg_boost_phase
+      rate_filter:
+        kind: ema
+        # PILOT.CPP returns before filtering during launch hold; the global
+        # Wx/Wy/Wz_filter memories are zero on the first active tick.
+        initial_state: zero_state
+        alpha_roll: 0.25
+        alpha_pitch: 0.25
+        alpha_yaw: 0.25
+      frame:
+        # PILOT stores pitch-rate in legacy Wz and yaw-rate in legacy Wy.
+        # The modern 6-DOF plant's physical pitch/yaw axes are body Y/Z, so
+        # preserve the law's semantic channels rather than copying array
+        # indices across incompatible frame conventions.
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        # GUIDANCE.cpp emits -ayc+Azb in legacy FUR yaw (positive nose-left).
+        # Convert the complete law command once at the modern frame boundary.
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        # SUBSYS.CPP integrates y[6..8] as body rate relative to the inertial
+        # Zi frame; PILOT.CPP filters that Wb directly. Reconstruct the same
+        # signal from modern launch-fixed navigation before the rate filter.
+        angular_rate_reference: body_relative_inertial
+        # PILOT.CPP's phim is the body attitude in the same inertial Zi basis
+        # as Wb. Keep the roll PI and every bank rotation in that basis too.
+        roll_attitude_reference: launch_inertial
+        rotate_rates_by_bank: true
+        rotate_output_by_bank: true
+      inner_rate_integrator:
+        enabled: true
+        # PILOT.CPP:965-973 integrates Boost-1 pitch only after pik_q, using
+        # 2*K_p_integ_teta1 in guided mode. The causal-profile resolver owns
+        # that live peak latch; this page declares the pitch axis available.
+        pitch_enabled: true
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 2.5e-6
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 1.25e-6
+      roll_loop:
+        k_p_qinv: 307.8
+        k_i_qinv: 195.0
+        q_floor_pa: 300.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-5
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.02
+        integ_limit_lowq_rad: 0.01
+        integ_lowq_qbar_pa: 100000.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 1.0
+        # PILOT.CPP:850-853 divides both recovered transverse channels by 9.81.
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        # SUBSYS.CPP calls Guidance() before AutoPilot(): command[n] consumes
+        # EMA[n-1], then the current accelerometer sample updates EMA[n].
+        output_semantics: recovered_previous_boundary
+    boost_2:
+      <<: *raj_frg_boost_phase
+      inner_rate_integrator:
+        enabled: true
+        # PILOT.CPP:986-988 integrates Boost-2 pitch unconditionally with
+        # 1*K_p_integ_teta1. Repeated because this block replaces the merged
+        # Boost-1 page wholesale rather than merging into it.
+        pitch_enabled: true
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 2.918e-5
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 1.25e-6
+    midcourse_asc: &raj_frg_coast_phase
+      rate_filter:
+        kind: ema
+        initial_state: zero_state
+        alpha_roll: 0.1
+        alpha_pitch: 0.047619047619
+        alpha_yaw: 0.047619047619
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        # PILOT.CPP s_s 3/5: alfa_dot = wzr + mag_g*cos(tetam)/Vm_t.
+        # This anticipates the gravity-driven turn of the velocity vector
+        # instead of feeding back raw body pitch rate alone.
+        pitch_rate_feedback: alpha_dot_gravity_compensated
+        rotate_rates_by_bank: false
+        rotate_output_by_bank: false
+      inner_rate_integrator:
+        enabled: false
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 0.0
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 0.0
+      roll_loop:
+        k_p_qinv: 307.8
+        k_i_qinv: 195.0
+        q_floor_pa: 10.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-5
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.02
+        integ_limit_lowq_rad: 0.0
+        integ_lowq_qbar_pa: 0.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 0.0
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        output_semantics: recovered_previous_boundary
+    ballistic:
+      <<: *raj_frg_coast_phase
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        pitch_rate_feedback: body_rate
+        rotate_rates_by_bank: false
+        rotate_output_by_bank: false
+    descent_low_q: *raj_frg_coast_phase
+    terminal:
+      rate_filter:
+        kind: lead_second_order
+        initial_state: zero_state
+        alpha_roll: 0.1
+        alpha_pitch: 1.0
+        alpha_yaw: 1.0
+        lead_state_feedback: 0.5864
+        lead_output_prev: -0.17969
+        lead_output_raw: 1.22
+      frame:
+        rate_axis_convention: body_y_pitch_body_z_yaw
+        yaw_command_axis_convention: legacy_fur_positive_yaw_left
+        angular_rate_reference: body_relative_inertial
+        roll_attitude_reference: launch_inertial
+        rotate_rates_by_bank: true
+        rotate_output_by_bank: true
+      inner_rate_integrator:
+        enabled: true
+        pitch_limit_bias_rad: 0.0
+        pitch_limit_slope_rad_per_pa: 2.5e-6
+        yaw_limit_bias_rad: 0.0
+        yaw_limit_slope_rad_per_pa: 1.25e-6
+      roll_loop:
+        k_p_qinv: 518.4
+        k_i_qinv: 538.499
+        q_floor_pa: 10.0
+        angle_sat_bias_rad: 0.4188
+        angle_sat_slope_rad_per_pa: 1.0497e-5
+        angle_sat_knee_qbar_pa: 150000.0
+        angle_sat_cap_rad: 1.9896
+        integ_limit_rad: 0.02
+        integ_limit_lowq_rad: 0.0
+        integ_lowq_qbar_pa: 0.0
+      accel_feedback:
+        alpha: 0.25
+        gain: 1.0
+        normalization_gravity_mps2: 9.81
+        rotate_by_bank: true
+        pitch_command_sign: -1.0
+        yaw_command_sign: 1.0
+        output_semantics: recovered_previous_boundary
+  regime_gains:
+    boost_1:
+      pre_peak_low_q:
+        - form: q_rational
+          # Executed PILOT.CPP:215-255 q<16, pik_q==0 branch, q_v4
+          # converted to Pa.  Do not copy the alternate PILOT body after
+          # line 1465: that entire duplicate is inside a block comment.
+          # K_p_integ_teta1 = .555408*(4.5/q + .35)
+          k_att_num: [2.499336, 1.943928e-5]
+          k_att_den: [0.0, 0.0001]
+          # The executed assignment overwrites the earlier provisional
+          # K_w_pitch1 value:
+          # 1.08382*.1*1.55*(1.5/q + .125)*.4
+          k_rate_num: [0.10079526, 8.399605e-7]
+          k_rate_den: [0.0, 0.0001]
+          k_int_num: [0.0041702, 4.26358e-7, -1.00166e-12, 9.512e-19]
+          k_int_den: [52.74, 0.0001]
+          k_roll_num: [0.589824, 8.64e-7]
+          k_roll_den: [0.0, 0.0001]
+          # K_p_integ_acc = .07995*(.5/q)
+          k_att_yaw_num: [0.039975]
+          k_att_yaw_den: [0.0, 0.0001]
+          # K_w_yaw uses the provisional .070 pitch-rate expression before
+          # K_w_pitch1 is overwritten for the pitch channel.
+          k_rate_yaw_num: [0.05568081875216784, 4.64006822934732e-7]
+          k_rate_yaw_den: [0.0, 0.0001]
+          k_int_yaw_num: [0.004850447]
+          k_int_yaw_den: [0.0, 0.0001]
+          k_inner_pitch_num: []
+          k_inner_pitch_den: [1.0]
+          k_inner_yaw_num: []
+          k_inner_yaw_den: [1.0]
+          k_roll_att_num: [1.35, 3.0915e-6]
+          k_roll_att_den: [0.0, 0.0001]
+          k_roll_int_num: [0.464, 7.52e-6]
+          k_roll_int_den: [0.0, 0.0001]
+          q_floor_pa: 300.0
+          # First active page after the launch hold: PILOT.CPP applies it
+          # immediately. The later post_peak page owns the 3 s q-transition.
+          transition_blend_s: 0.0
+      pre_peak_high_q:
+        - &raj_boost1_high
+          form: q_rational
+          k_att_num: [0.807788, 6.2828e-06]
+          k_att_den: [0.0, 0.0001]
+          # PILOT.CPP:267 exact
+          # .4142236*(1.5/q + .125)*1.2
+          k_rate_num: [0.74560248, 6.213354e-06]
+          k_rate_den: [0.0, 0.0001]
+          k_int_num: [11.1445, 0.001139405, -2.67685e-09, 2.542e-15]
+          k_int_den: [52.74, 0.0001]
+          k_roll_num: [0.104022844415]
+          k_roll_den: [0.0, 0.0001]
+          # PILOT.CPP:281-290 default branch (16 <= q <= 40).
+          k_att_yaw_num: [0.1575]
+          k_att_yaw_den: [0.0, 0.0001]
+          # PILOT.CPP:301 override: .8*K_w_pitch while 16 < q < 55.
+          k_rate_yaw_num: [0.596481984, 4.9706832e-06]
+          k_rate_yaw_den: [0.0, 0.0001]
+          k_int_yaw_num: [0.0847347]
+          k_int_yaw_den: [0.0, 0.0001]
+          k_inner_pitch_num: []
+          k_inner_pitch_den: [1.0]
+          k_inner_yaw_num: []
+          k_inner_yaw_den: [1.0]
+          k_roll_att_num: [0.03078]
+          k_roll_att_den: [0.0, 0.0001]
+          k_roll_int_num: [0.0195]
+          k_roll_int_den: [0.0, 0.0001]
+          q_floor_pa: 300.0
+          q_min_pa: 0.0
+          q_max_pa: 400000.0
+          # PILOT.CPP:249-259 updates K_p_integ_teta00 only on the low-q
+          # branch, then the high-q branch holds 0.43093452*0.75 of that last
+          # resolved value. This is a causal regime-entry latch, not a fit in q.
+          regime_entry_latched_scale:
+            k_att: 0.32320089
+        - <<: *raj_boost1_high
+          # PILOT.CPP:283-286 strict 40 < q < 48.8 branch.
+          q_min_pa: 400000.0
+          q_max_pa: 488000.0
+          k_att_yaw_num: [0.21]
+          k_int_yaw_num: [1.46247e-05]
+        - <<: *raj_boost1_high
+          # PILOT.CPP falls back to the default branch for 48.8 <= q <= 50.
+          q_min_pa: 488000.0
+          q_max_pa: 500000.0
+        - <<: *raj_boost1_high
+          # PILOT.CPP:279-281 q > 50, still under the q < 55 yaw-rate override.
+          q_min_pa: 500000.0
+          q_max_pa: 550000.0
+          k_att_yaw_num: [0.11552835]
+          k_int_yaw_num: [0.07388487]
+        - <<: *raj_boost1_high
+          # q >= 55 restores the preceding 1.4*K_w_pitch assignment.
+          q_min_pa: 550000.0
+          q_max_pa: 0.0
+          k_att_yaw_num: [0.11552835]
+          k_rate_yaw_num: [1.043843472, 8.6986956e-06]
+          k_int_yaw_num: [0.07388487]
+      post_peak:
+        - <<: *raj_boost1_high
+          q_min_pa: 0.0
+          q_max_pa: 0.0
+          k_att_num: [0.84009952, 6.534112e-06]
+          k_rate_num: [1.6350605472, 1.362482104e-05]
+          k_int_num: [10.92161, 0.001116622, -2.623313e-09, 2.49116e-15]
+          k_rate_yaw_num: [15.0]
+          k_int_yaw_num: [4.1]
+          k_inner_pitch_num: [0.126014928]
+          k_inner_pitch_den: [0.0, 0.0001]
+          # PILOT.CPP:316-337 latches the last pre-peak K_*11 values when
+          # pik_q becomes true. Pitch channels enter immediately; the source's
+          # k_ramp below applies to the yaw channels only.
+          regime_entry_latched_scale:
+            k_att: 0.0387
+            k_rate: 2.999945685
+            k_int: 1.17
+            # Active q is below 70 in BL5T1, so PILOT.CPP:343-345 applies
+            # K_p_integ_acc11*0.5 immediately at the falling-q edge.
+            k_att_yaw: 0.5
+          # AutoPilot uses the already-latched pitch proportional gain as the
+          # source for both inner rate integrators (PILOT.CPP:929,971):
+          #   pitch: K_p_integ_teta11 * 0.0387 * 2.0
+          #   yaw:   K_p_integ_teta11 * 0.0387 * 1.2
+          regime_entry_latched_from:
+            k_inner_pitch:
+              source_channel: k_att
+              scale: 0.0774
+            k_inner_yaw:
+              source_channel: k_att
+              scale: 0.04644
+          k_inner_yaw_num: [0.126014928]
+          k_inner_yaw_den: [0.0, 0.0001]
+          # PILOT.CPP:333 multiplies ramp(...) by 0.08. Only the two yaw
+          # channels below consume that partial ramp (lines 340-357); roll
+          # and the latched pitch channels enter immediately.
+          transition_blend_max_fraction:
+            k_rate_yaw: 0.08
+            k_int_yaw: 0.08
+          transition_blend_s: 3.0
+          # PILOT.CPP updates t_q_p0 on the final pre-peak sample, so the
+          # first pik_q sample already owns one Ts of k_ramp progress.
+          transition_time_origin: previous_sample_boundary
+    boost_2:
+      pre_peak_low_q: &raj_boost2_regime
+        - form: q_rational
+          # Active Raj PILOT.CPP:457-478. q_legacy = 1e-4*qbar_Pa.
+          # This low band is the q<=25 branch.
+          k_att_num: [0.41535, 3.2305e-06]
+          k_att_den: [0.0, 0.0001]
+          # PILOT.CPP:462 consumes the Boost-1 K_w_pitch11 latch as the
+          # transition source; the page expression is only the 1.5*25/q
+          # destination. Keep the source and destination separate so the law
+          # remains causal instead of embedding one reference-run constant.
+          k_rate_num: [37.5]
+          k_rate_den: [0.0, 0.0001]
+          k_int_num: [2.34, 5.85e-06]
+          k_int_den: [0.0, 0.0001]
+          k_roll_num: [0.1355]
+          k_roll_den: [0.0, 0.0001]
+          # PILOT.CPP:317 freezes K_p_integ_acc11 = K_p_integ_acc while still
+          # in Boost-1 pre-peak; Boost-1 post-peak consumes it as *0.5
+          # (PILOT.CPP:345) and Boost-2 re-scales that SAME snapshot by
+          # *1.205 below q_v4 25 and *2.905 above (PILOT.CPP:470-472), *1 at
+          # PILOT.CPP:440. `retain_previous_snapshot` keeps the Boost-1
+          # capture instead of re-capturing here, which would square the *0.5.
+          # This replaces a frozen literal that was 1.023017452x the value the
+          # snapshot actually produces on BL5T1 (Rule #37: no hardcoded
+          # stand-in for a computed quantity).
+          k_att_yaw_num: []
+          k_att_yaw_den: [1.0]
+          regime_entry_latched_from:
+            k_att_yaw:
+              source_channel: k_att_yaw
+              scale: 1.205
+              retain_previous_snapshot: true
+          k_rate_yaw_num: [22.5]
+          k_rate_yaw_den: [0.0, 0.0001]
+          k_int_yaw_num: [0.234236]
+          k_int_yaw_den: [0.0, 0.0001]
+          k_inner_pitch_num: [0.41535, 3.2305e-06]
+          k_inner_pitch_den: [0.0, 0.0001]
+          k_inner_yaw_num: [0.49842, 3.8766e-06]
+          k_inner_yaw_den: [0.0, 0.0001]
+          k_roll_att_num: [0.05184]
+          k_roll_att_den: [0.0, 0.0001]
+          k_roll_int_num: [0.02025]
+          k_roll_int_den: [0.0, 0.0001]
+          q_floor_pa: 10.0
+          q_min_pa: 0.0
+          q_max_pa: 250000.0
+          transition_blend_s: 1.0
+          transition_time_origin: previous_sample_boundary
+          transition_blend_max_fraction:
+            k_rate: 0.21
+            k_rate_yaw: 0.21
+          transition_from_previous_edge_source:
+            k_rate:
+              source_channel: k_rate
+              scale: 0.15
+            k_rate_yaw:
+              source_channel: k_rate_yaw
+              scale: 1.0
+        - form: q_rational
+          # Active q>25 and q<=49 branch at the Raj boost-2 entry.
+          k_att_num: [0.41535, 3.2305e-06]
+          k_att_den: [0.0, 0.0001]
+          k_rate_num: [37.5]
+          k_rate_den: [0.0, 0.0001]
+          k_int_num: [2.34, 5.85e-06]
+          k_int_den: [0.0, 0.0001]
+          k_roll_num: [0.1355]
+          k_roll_den: [0.0, 0.0001]
+          # PILOT.CPP:470 `if (q>25) K_p_integ_acc = K_p_integ_acc11 * 2.905;`
+          # Same retained Boost-1 snapshot as the band below, different factor.
+          k_att_yaw_num: []
+          k_att_yaw_den: [1.0]
+          regime_entry_latched_from:
+            k_att_yaw:
+              source_channel: k_att_yaw
+              scale: 2.905
+              retain_previous_snapshot: true
+          k_rate_yaw_num: [22.5]
+          k_rate_yaw_den: [0.0, 0.0001]
+          k_int_yaw_num: [0.234236]
+          k_int_yaw_den: [0.0, 0.0001]
+          k_inner_pitch_num: [0.41535, 3.2305e-06]
+          k_inner_pitch_den: [0.0, 0.0001]
+          k_inner_yaw_num: [0.49842, 3.8766e-06]
+          k_inner_yaw_den: [0.0, 0.0001]
+          k_roll_att_num: [0.05184]
+          k_roll_att_den: [0.0, 0.0001]
+          k_roll_int_num: [0.02025]
+          k_roll_int_den: [0.0, 0.0001]
+          q_floor_pa: 10.0
+          q_min_pa: 250000.0
+          q_max_pa: 490000.0
+          transition_blend_s: 1.0
+          transition_time_origin: previous_sample_boundary
+          transition_blend_max_fraction:
+            k_rate: 0.21
+            k_rate_yaw: 0.21
+          transition_from_previous_edge_source:
+            k_rate:
+              source_channel: k_rate
+              scale: 0.15
+            k_rate_yaw:
+              source_channel: k_rate_yaw
+              scale: 1.2
+        - form: q_rational
+          # Active q>49 branch uses the smaller pitch proportional law.
+          k_att_num: [0.023085, 1.7955e-07]
+          k_att_den: [0.0, 0.0001]
+          k_rate_num: [37.5]
+          k_rate_den: [0.0, 0.0001]
+          k_int_num: [2.34, 5.85e-06]
+          k_int_den: [0.0, 0.0001]
+          k_roll_num: [0.1355]
+          k_roll_den: [0.0, 0.0001]
+          # PILOT.CPP:440 `K_p_integ_acc = K_p_integ_acc11 * 1;` — the same
+          # retained snapshot, unscaled.
+          k_att_yaw_num: []
+          k_att_yaw_den: [1.0]
+          regime_entry_latched_from:
+            k_att_yaw:
+              source_channel: k_att_yaw
+              scale: 1.0
+              retain_previous_snapshot: true
+          k_rate_yaw_num: [22.5]
+          k_rate_yaw_den: [0.0, 0.0001]
+          k_int_yaw_num: [0.234236]
+          k_int_yaw_den: [0.0, 0.0001]
+          k_inner_pitch_num: [0.023085, 1.7955e-07]
+          k_inner_pitch_den: [0.0, 0.0001]
+          k_inner_yaw_num: [0.027702, 2.1546e-07]
+          k_inner_yaw_den: [0.0, 0.0001]
+          k_roll_att_num: [0.05184]
+          k_roll_att_den: [0.0, 0.0001]
+          k_roll_int_num: [0.02025]
+          k_roll_int_den: [0.0, 0.0001]
+          q_floor_pa: 10.0
+          q_min_pa: 490000.0
+          q_max_pa: 0.0
+          transition_blend_s: 1.0
+          transition_time_origin: previous_sample_boundary
+          transition_blend_max_fraction:
+            k_rate: 0.21
+            k_rate_yaw: 0.21
+          transition_from_previous_edge_source:
+            k_rate:
+              source_channel: k_rate
+              scale: 0.156
+            k_rate_yaw:
+              source_channel: k_rate_yaw
+              scale: 1.0
+      pre_peak_high_q: *raj_boost2_regime
+      post_peak: *raj_boost2_regime
+    midcourse_asc:
+      nominal:
+        # PILOT.CPP s_s==3 evaluates K_w_pitch=0.1/q first, then applies the
+        # guided multipliers only above q_v4=0.7 and 1.5.  q_v4 is represented
+        # here in its Pa-equivalent coordinate (q_pa=10000*q_v4).  The source
+        # ramp at this phase edge survives only on the three roll gains: the
+        # later pitch/yaw assignments overwrite their provisional ramped
+        # values.  Selecting only the roll channels prevents boost gains from
+        # leaking into coast pitch/yaw for one second.
+        - &raj_midcourse_low_q
+          form: q_rational
+          q_min_pa: 0.0
+          q_max_pa: 7000.000000001
+          k_att_num: [0.003]
+          k_att_den: [0.0, 0.0001]
+          k_rate_num: [0.1]
+          k_rate_den: [0.0, 0.0001]
+          k_int_num: [0.0]
+          k_int_den: [1.0]
+          k_att_yaw_num: [0.003]
+          k_att_yaw_den: [0.0, 0.0001]
+          k_rate_yaw_num: [0.05]
+          k_rate_yaw_den: [0.0, 0.0001]
+          k_int_yaw_num: [0.0]
+          k_int_yaw_den: [1.0]
+          k_roll_num: [0.1]
+          k_roll_den: [0.01, 0.0001]
+          k_roll_att_num: [0.0114]
+          k_roll_att_den: [0.1, 0.0001]
+          k_roll_int_num: [0.03]
+          k_roll_int_den: [3.0, 0.0001]
+          q_floor_pa: 10.0
+          transition_blend_s: 1.0
+          transition_time_origin: previous_sample_boundary
+          transition_blend_max_fraction:
+            k_roll: 1.0
+            k_roll_att: 1.0
+            k_roll_int: 1.0
+        - <<: *raj_midcourse_low_q
+          q_min_pa: 7000.000000001
+          q_max_pa: 15000.000000001
+          # q_v4>0.7 and <=1.5, guid_flg==1: 5.5*(0.1/q).
+          k_rate_num: [0.55]
+          k_rate_yaw_num: [0.275]
+        - <<: *raj_midcourse_low_q
+          q_min_pa: 15000.000000001
+          q_max_pa: 0.0
+          # q_v4>1.5, guid_flg==1: 8.5*(0.1/q).
+          k_rate_num: [0.85]
+          k_rate_yaw_num: [0.425]
+    ballistic:
+      nominal:
+        - form: q_rational
+          # PILOT.CPP s_s==4 zeroes pitch/yaw integrators and later Outputs()
+          # zeroes delec/delrc, but the roll stabiliser remains live:
+          #   K_w_roll        = 0.1/(q+0.01)
+          #   K_p_integ_roll  = 0.09/(q+0.1)
+          #   K_i_integ_roll  = 0.05/(q+3.0)
+          # q_v4 is represented here as q_pa*1e-4.
+          k_att_num: [0.0]
+          k_att_den: [1.0]
+          k_rate_num: [0.0]
+          k_rate_den: [1.0]
+          k_int_num: [0.0]
+          k_int_den: [1.0]
+          k_roll_num: [0.1]
+          k_roll_den: [0.01, 0.0001]
+          k_roll_att_num: [0.09]
+          k_roll_att_den: [0.1, 0.0001]
+          k_roll_int_num: [0.05]
+          k_roll_int_den: [3.0, 0.0001]
+          q_floor_pa: 10.0
+    descent_low_q:
+      nominal:
+        - form: q_rational
+          k_att_num: [0.0]
+          k_att_den: [1.0]
+          k_rate_num: [0.4]
+          k_rate_den: [0.0, 0.0001]
+          # v4 PILOT.CPP s_s==5 explicitly clamps K_w_pitch to 20 after
+          # evaluating 0.4/q. The yaw channel shares K_w_pitch in that phase.
+          gain_max_abs:
+            k_rate: 20.0
+            k_rate_yaw: 20.0
+          k_int_num: [0.0]
+          k_int_den: [1.0]
+          k_roll_num: [0.18]
+          k_roll_den: [0.1, 0.0001]
+          k_roll_att_num: [0.109]
+          k_roll_att_den: [0.1, 0.0001]
+          k_roll_int_num: [0.01]
+          k_roll_int_den: [0.1, 0.0001]
+          q_floor_pa: 10.0
+          # PILOT.CPP computes a 3 s provisional ramp, then overwrites every
+          # pitch/yaw/roll gain below it with the final s_s==5 expressions.
+          # The executed law therefore enters this page immediately.
+          transition_blend_s: 0.0
+    terminal:
+      terminal_rising_q:
+        - &raj_terminal_rising
+          form: q_rational
+          q_min_pa: 0.0
+          # J-RAJ-TERM-LAW (2026-08-01) — ROOT FIX, replaces the withdrawn
+          # `raj_v4_adopted_execution_v1` channel-2 patch (k_rate=1.3635/q_v4,
+          # k_int=0.77265/q_v4, k_att=1.389544238338988e-5/q_v4). That patch
+          # was refuted two independent ways: (a) none of its three constants
+          # occurs anywhere in the 278-file v4 tree, (b) the instrumented v4
+          # binary's own per-tick trace shows the implied C is not constant
+          # (K_w_pitch 0.29..1.19, K_i_integ_acc 0.069..0.083, and
+          # K_p_integ_acc is NEGATIVE for q_v4>4.886).
+          #
+          # The executed terminal laws are PILOT.CPP:730-748 after resolving
+          # the sequential assignments (last write wins; line 736's `if(q>5)`
+          # K_p_integ_acc is dead code, line 737 overwrites it unconditionally
+          # — same Rule #44 artifact class as PILOT.CPP:228/232/235):
+          #   K_w_pitch = a*(-0.06362*q_v4 + 4.241)/(q_v4 + 2.03)
+          #               a = 0.3980991000035 when (q_v4<20 && flg_q==1)
+          #                 = 0.21125         otherwise
+          #               and *= 0.8 when q_v4>70 (line 752)
+          #   K_w_yaw   = K_w_pitch  assigned at line 748, i.e. BEFORE the
+          #               q_v4>70 scaling — the yaw twin never inherits 0.8
+          #   K_i_integ_acc = (0.3/q_v4 + 0.004)*0.2265           (guid_flg==1)
+          #                 = (-0.00026*q_v4 + 1.44)/(q_v4+0.3751)*0.125
+          #                                       when flg_q==1 && q_v4>30
+          #   K_p_integ_acc = 0.00657*(-0.263*q_v4 + 1.285)/(q_v4 + 0.007431)
+          # flg_q==1 is exactly the falling-q regime: the resolved states over
+          # the BL5T1 trace are guid_flg=1 for all 5,884 terminal ticks, with
+          # flg_q=1 on 3,321 (== terminal_falling_q) and flg_q=0 on 2,563
+          # (== terminal_rising_q). All seven channels are reproduced jointly
+          # on 5,884/5,884 ticks, worst relative residual 2.96e-16.
+          # Coefficients below are re-expressed in real q̄ (Pa) by the block's
+          # own rule a_k*(1e-4)^k. Verifier: tools/frg_raj_terminal_parity.py
+          #
+          # Band 0 covers q_v4 < 2, where PILOT.CPP:717-720 replaces all three
+          # roll gains with (q_v4 + 0.1) forms — a singularity guard the flat
+          # C/q form lacked entirely.
+          q_max_pa: 20000.0
+          k_att_num: [0.00844245, -1.72791e-7]
+          k_att_den: [0.007431, 0.0001]
+          k_rate_num: [0.89591125, -1.3439725e-6]
+          k_rate_den: [2.03, 0.0001]
+          k_int_num: [0.06795, 9.06e-8]
+          k_int_den: [0.0, 0.0001]
+          k_roll_num: [0.108]
+          k_roll_den: [0.1, 0.0001]
+          k_att_yaw_num: [0.00844245, -1.72791e-7]
+          k_att_yaw_den: [0.007431, 0.0001]
+          k_rate_yaw_num: [0.89591125, -1.3439725e-6]
+          k_rate_yaw_den: [2.03, 0.0001]
+          k_int_yaw_num: [0.06795, 9.06e-8]
+          k_int_yaw_den: [0.0, 0.0001]
+          k_inner_pitch_num: []
+          k_inner_pitch_den: [1.0]
+          k_inner_yaw_num: []
+          k_inner_yaw_den: [1.0]
+          gain_surfaces:
+            # PILOT.CPP Ki_w_pitch = look2_binlxpw(Hme, Mach, ki_w_acc6).
+            # Row-major [Mach][altitude], copied from K_ACC61.h. The yaw loop
+            # consumes the SAME table with the exact guided-stage multiplier
+            # from PILOT.CPP:934-935; it is not an independent guessed table.
+            k_inner_pitch: &raj_terminal_inner_rate_surface
+              mach_axis: [0.5, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 15.0]
+              altitude_axis_m: [0.0, 5000.0, 10000.0, 15000.0, 20000.0, 25000.0, 30000.0, 35000.0, 40000.0, 45000.0, 50000.0]
+              output_scale: 1.0
+              values: [
+                0.037307, 0.013208, 0.002661, 7.2e-05, 0.011074, 0.053202,
+                0.095329, 0.105329, 0.089372, 0.054265, 1.0e-05,
+                0.023869, 0.010714, 0.002876, 0.000183, 0.003255, 0.015613,
+                0.02797, 0.031075, 0.028669, 0.022397, 0.008871,
+                0.019248, 0.009539, 0.002898, 0.000203, 0.001157, 0.005523,
+                0.00989, 0.01113, 0.012169, 0.013306, 0.010684,
+                0.015154, 0.008282, 0.002903, 0.000211, 8.7e-05, 0.000381,
+                0.000674, 0.000931, 0.003304, 0.007552, 0.011508,
+                0.011408, 0.006788, 0.002753, 0.000201, 1.0e-05, 1.0e-05, 1.0e-05,
+                0.000135, 0.001809, 0.005008, 0.010964, 0.007515,
+                0.004751, 0.002108, 0.000156, 1.0e-05, 1.0e-05, 1.0e-05,
+                8.2e-05, 0.001061, 0.003036, 0.008389, 0.003954,
+                0.002617, 0.001233, 9.5e-05, 1.0e-05, 1.0e-05, 1.0e-05,
+                4.4e-05, 0.000507, 0.001491, 0.004893, 0.001279,
+                0.000878, 0.000434, 4.0e-05, 1.0e-05, 1.0e-05, 1.0e-05,
+                2.0e-05, 0.000156, 0.000458, 0.001704, 3.8e-05, 3.0e-05,
+                2.0e-05, 1.1e-05, 1.0e-05, 1.0e-05, 1.0e-05,
+                1.0e-05, 1.3e-05, 2.0e-05, 5.0e-05, 1.0e-05, 0.00153,
+                0.002638, 0.003147, 0.002853, 0.0016, 0.000348,
+                5.4e-05, 0.000571, 0.001695, 0.003405, 1.0e-05,
+                0.006913, 0.011829, 0.014085, 0.012761, 0.007143,
+                0.001525, 0.000208, 0.002554, 0.007635, 0.015362, 1.0e-05,
+                0.015408, 0.026089, 0.030979, 0.028061, 0.015702,
+                0.003344, 0.00045, 0.005671, 0.016962, 0.034095, 1.0e-05,
+                0.03848, 0.063387, 0.074715, 0.067645, 0.037847,
+                0.008048, 0.001101, 0.014072, 0.041999, 0.084176
+              ]
+            k_inner_yaw:
+              <<: *raj_terminal_inner_rate_surface
+              output_scale: 1.15
+          k_roll_att_num: [0.15]
+          k_roll_att_den: [0.1, 0.0001]
+          k_roll_int_num: [0.1]
+          k_roll_int_den: [0.1, 0.0001]
+          q_floor_pa: 10.0
+          # PILOT.CPP:683/698 computes k_ramp over 2 s, but none of the
+          # executed terminal gain assignments at lines 685-753 consumes it.
+          # The terminal gains therefore switch immediately; the separate
+          # GUIDANCE.cpp k_5 command ramp remains 3 s.
+          transition_blend_s: 0.0
+        # Band 1 — q_v4 in [2, 40): the roll gains leave the q_v4<2 guard and
+        # return to the plain C/q_v4 forms of PILOT.CPP:711-715.
+        - <<: *raj_terminal_rising
+          q_min_pa: 20000.0
+          q_max_pa: 400000.0
+          k_roll_num: &raj_term_roll_rate_num [0.064]
+          k_roll_den: &raj_term_qbar_den [0.0, 0.0001]
+          k_roll_att_num: &raj_term_roll_att_rising_num [0.1270615]
+          k_roll_att_den: *raj_term_qbar_den
+          k_roll_int_num: &raj_term_roll_int_num [0.0538499]
+          k_roll_int_den: *raj_term_qbar_den
+        # Band 2 — identical law, split only to raise the yaw inner-rate
+        # surface scale, exactly as the pre-fix band boundary did.
+        - <<: *raj_terminal_rising
+          q_min_pa: 400000.0
+          q_max_pa: 700000.0
+          k_roll_num: *raj_term_roll_rate_num
+          k_roll_den: *raj_term_qbar_den
+          k_roll_att_num: *raj_term_roll_att_rising_num
+          k_roll_att_den: *raj_term_qbar_den
+          k_roll_int_num: *raj_term_roll_int_num
+          k_roll_int_den: *raj_term_qbar_den
+          gain_surfaces: &raj_terminal_inner_rate_surfaces_high_q
+            k_inner_pitch: *raj_terminal_inner_rate_surface
+            k_inner_yaw:
+              <<: *raj_terminal_inner_rate_surface
+              output_scale: 1.20
+        # Band 3 — q_v4 > 70 applies PILOT.CPP:752 `K_w_pitch *= 0.8`. That
+        # line runs AFTER `K_w_yaw = K_w_pitch` at 748, so k_rate_yaw keeps
+        # the unscaled numerator. The asymmetry is in the source, not a typo.
+        - <<: *raj_terminal_rising
+          q_min_pa: 700000.0
+          q_max_pa: 800000.0
+          k_rate_num: &raj_term_rate_lo_damped_num [0.7167290, -1.075178e-6]
+          k_rate_den: &raj_term_rate_den [2.03, 0.0001]
+          k_roll_num: *raj_term_roll_rate_num
+          k_roll_den: *raj_term_qbar_den
+          k_roll_att_num: *raj_term_roll_att_rising_num
+          k_roll_att_den: *raj_term_qbar_den
+          k_roll_int_num: *raj_term_roll_int_num
+          k_roll_int_den: *raj_term_qbar_den
+          gain_surfaces: *raj_terminal_inner_rate_surfaces_high_q
+        # Band 4 — adds the PILOT.CPP:713 `flg_q==0 && q_v4>80` roll-attitude
+        # arm on top of the q_v4>70 rate damping.
+        - <<: *raj_terminal_rising
+          q_min_pa: 800000.0
+          q_max_pa: 0.0
+          k_rate_num: *raj_term_rate_lo_damped_num
+          k_rate_den: *raj_term_rate_den
+          k_roll_num: *raj_term_roll_rate_num
+          k_roll_den: *raj_term_qbar_den
+          k_roll_att_num: [0.00038671364]
+          k_roll_att_den: *raj_term_qbar_den
+          k_roll_int_num: *raj_term_roll_int_num
+          k_roll_int_den: *raj_term_qbar_den
+          gain_surfaces: *raj_terminal_inner_rate_surfaces_high_q
+      # flg_q==1 is exactly this regime, confirmed on 3,321/3,321 ticks. Two
+      # source branches key off it: the a=0.3980991000035 rate numerator while
+      # q_v4<20 (PILOT.CPP:730) and the K_i_integ_acc arm for q_v4>30 (:744).
+      terminal_falling_q:
+        # Band 0 — q_v4 < 2, so the roll gains keep the (q_v4+0.1) guard
+        # inherited from the rising anchor; only the rate numerator changes.
+        - &raj_terminal_falling_low
+          <<: *raj_terminal_rising
+          q_min_pa: 0.0
+          q_max_pa: 20000.0
+          k_rate_num: &raj_term_rate_hi_num
+            [1.6883382831148435, -2.532706474222267e-6]
+          k_rate_den: *raj_term_rate_den
+          k_rate_yaw_num: *raj_term_rate_hi_num
+          k_rate_yaw_den: *raj_term_rate_den
+        # Band 1 — q_v4 in [2, 20): plain C/q_v4 roll forms, and the roll
+        # attitude gain takes the PILOT.CPP:712 flg_q==1 arm.
+        - <<: *raj_terminal_falling_low
+          q_min_pa: 20000.0
+          q_max_pa: 200000.0
+          k_roll_num: *raj_term_roll_rate_num
+          k_roll_den: *raj_term_qbar_den
+          k_roll_att_num: &raj_term_roll_att_falling_num [0.0018671364]
+          k_roll_att_den: *raj_term_qbar_den
+          k_roll_int_num: *raj_term_roll_int_num
+          k_roll_int_den: *raj_term_qbar_den
+        # Band 2 — q_v4 >= 20 drops the `q_v4<20` guard, so the rate numerator
+        # falls back to a=0.21125.
+        - &raj_terminal_falling_mid
+          <<: *raj_terminal_falling_low
+          q_min_pa: 200000.0
+          q_max_pa: 300000.0
+          k_rate_num: &raj_term_rate_lo_num [0.89591125, -1.3439725e-6]
+          k_rate_den: *raj_term_rate_den
+          k_rate_yaw_num: *raj_term_rate_lo_num
+          k_rate_yaw_den: *raj_term_rate_den
+          k_roll_num: *raj_term_roll_rate_num
+          k_roll_den: *raj_term_qbar_den
+          k_roll_att_num: *raj_term_roll_att_falling_num
+          k_roll_att_den: *raj_term_qbar_den
+          k_roll_int_num: *raj_term_roll_int_num
+          k_roll_int_den: *raj_term_qbar_den
+        # Band 3 — q_v4 > 30 switches K_i_integ_acc to the shifted rational
+        # of PILOT.CPP:744.
+        - &raj_terminal_falling_high
+          <<: *raj_terminal_falling_mid
+          q_min_pa: 300000.0
+          q_max_pa: 700000.0
+          k_int_num: &raj_term_int_high_num [0.18, -3.25e-9]
+          k_int_den: &raj_term_int_high_den [0.3751, 0.0001]
+          k_int_yaw_num: *raj_term_int_high_num
+          k_int_yaw_den: *raj_term_int_high_den
+        # Band 4 — adds the q_v4>70 rate damping; k_rate_yaw stays unscaled
+        # for the ordering reason recorded on rising band 3.
+        - <<: *raj_terminal_falling_high
+          q_min_pa: 700000.0
+          q_max_pa: 0.0
+          k_rate_num: *raj_term_rate_lo_damped_num
+          k_rate_den: *raj_term_rate_den
+          k_rate_yaw_num: *raj_term_rate_lo_num
+          k_rate_yaw_den: *raj_term_rate_den
+
+frg_gain_schedule:
+  authored_by: J-FRG Phase-B (v4-EXACT rational extraction, 2026-07-20)
+  notes: |
+    v4-EXACT per-phase three-loop gains for the Fused Reserve core.
+    ALL phases now use q_rational form extracted directly from PILOT.CPP.
+    Each gain K(q̄) = num(q̄)/den(q̄), coefficients in ASCENDING power of q̄.
+    Mapping: k_rate ← K_w_pitch/K_w_pitch1 (body-rate feedback);
+             k_att  ← K_p_integ_teta1/K_p_integ_acc (proportional outer);
+             k_int  ← K_i_integ_teta/K_i_integ_acc (integral outer);
+             k_roll ← K_w_roll (roll-rate feedback).
+    Source: PILOT.CPP PilotGain() per s_s block, dominant operating regime
+    (pik_q==1 for boost after q-peak; guid_flg==1 for guided flight).
+
+    Q-UNIT ROOT FIX (J-FRG-GAIN-QUNIT, 2026-07-21) — v4's PilotGain() rationals
+    are functions of v4's SCALED pressure q_v4 = V²/2^rhot1 ≈ q̄·1e-4 (PILOT.CPP
+    DynPress), but the FRG feeds the schedule the plant's REAL q̄ in Pa
+    (scheduler_air_data q_dynamic_pa = ½ρv²). Evaluating a q_v4-rational at q̄ is
+    wrong ~1e4× on every /q term and grossly wrong (even sign-flipped) on
+    shifted/polynomial rationals — e.g. terminal.k_rate gave −0.0253 at q̄=55125
+    vs v4's +0.2053 at q_v4=5.51. FIX: re-express each K(q_v4)=num(q_v4)/den(q_v4)
+    as a function of q̄ (ONE q convention across the FRG, Rule #108). Because
+    num(q̄·1e-4)=Σ aₖ·(1e-4)ᵏ·q̄ᵏ, the re-derived coefficient at ascending index k
+    is aₖ·(1e-4)ᵏ, for BOTH num and den — so num'(q̄)/den'(q̄) ≡ num(q_v4)/den(q_v4)
+    EXACTLY (verified worst-rel-err 2.5e-16, tmp/frg_gain_requantize.py). The
+    comments below show v4's ORIGINAL q_v4 form (for cross-checking against
+    PILOT.CPP); the num/den arrays are the re-derived real-q̄ coefficients. The
+    v4-vs-ISA density divergence at altitude (q_v4 ≠ q̄·1e-4 above sea level) is
+    the SAME declared residual as the saturation schedule
+    (APPROXIMATION_REGISTRY::frg-saturation-qbar-v4-vs-isa).
+  phases:
+    boost_1:
+      form: q_rational
+      # v4 PILOT.CPP s_s==1, pik_q==0, q>=16 (post q-peak steady regime).
+      # v4(q_v4): K_w_pitch1 = 0.4142236·(1.5/q_v4+0.125)·1.2
+      k_rate: { num: [0.745602, 6.2134e-06], den: [0.0, 0.0001] }
+      # v4(q_v4): K_p_integ_teta1 = 0.43093·0.75·0.555408·(4.5/q_v4+0.35)
+      k_att:  { num: [0.807788, 6.2828e-06], den: [0.0, 0.0001] }
+      # v4(q_v4): K_i_integ_teta = 1.55·(0.00164q³−0.1727q²+7.351q+7.19)/(q_v4+52.74)
+      k_int:  { num: [11.1445, 0.00113941, -2.67685e-09, 2.542e-15], den: [52.74, 0.0001] }
+      # v4(q_v4): K_w_roll = 0.1·1.96301·1.05983·(0.5/q_v4)
+      k_roll: { num: [0.104023], den: [0.0, 0.0001] }
+      q_floor_pa: 1.0
+      transition_blend_s: 0  # first phase — no blend into it
+    boost_2:
+      form: q_rational
+      # v4 PILOT.CPP s_s==2 (second powered phase, q̄ declining).
+      # v4(q_v4): K_w_pitch1 ≈ 0.15·K_w_pitch11·0.79 + 0.21·37.5/q_v4
+      k_rate: { num: [7.9634, 7.36e-07], den: [0.0, 0.0001] }
+      # v4(q_v4): K_p_integ_teta1 = 0.0923·(4.5/q_v4+0.35)
+      k_att:  { num: [0.41535, 3.2305e-06], den: [0.0, 0.0001] }
+      # v4(q_v4): K_i_integ_teta = 0.585·(4.0/q_v4+0.1)
+      k_int:  { num: [2.34, 5.85e-06], den: [0.0, 0.0001] }
+      # v4(q_v4): K_w_roll = 0.271·(0.5/q_v4)
+      k_roll: { num: [0.1355], den: [0.0, 0.0001] }
+      q_floor_pa: 1.0
+      transition_blend_s: 1.0  # v4 ramp(t_q_p1, t_q_p1+1, t, 1) PILOT:420
+    midcourse_asc:
+      form: q_rational
+      # v4 PILOT.CPP s_s==3 (coast ascent, guid_flg=1, q>1.5).
+      # v4(q_v4): K_w_pitch = 0.1/q_v4 × 8.5 (guided multiplier)
+      k_rate: { num: [0.85], den: [0.0, 0.0001] }
+      # v4(q_v4): K_p_integ_acc = 0.003/q_v4 (guid_flg==1)
+      k_att:  { num: [0.003], den: [0.0, 0.0001] }
+      # K_i_integ_acc = 0 (explicitly zeroed in v4)
+      k_int:  { num: [0.0], den: [1.0] }
+      # v4(q_v4): K_w_roll ≈ 0.1/(q_v4+0.01)
+      k_roll: { num: [0.1], den: [0.01, 0.0001] }
+      q_floor_pa: 1.0
+      transition_blend_s: 1.0  # v4 ramp(t_q_p2, t_q_p2+1, t, 1) PILOT:580
+    ballistic:
+      form: none
+      # v4 s_s==4: all gains zero, fins neutral (no atmosphere).
+      k_att: 0.0
+      k_rate: 0.0
+      k_int: 0.0
+      k_roll: 0.0
+      q_floor_pa: 1.0
+    descent_low_q:
+      form: q_rational
+      # v4 PILOT.CPP s_s==5 (descent, low q̄, guid_flg=1).
+      # v4(q_v4): K_w_pitch = 0.4/q_v4 (clamped at 20)
+      k_rate: { num: [0.4], den: [0.0, 0.0001] }
+      # K_p_integ_acc = 0, K_i_integ_acc = 0
+      k_att:  { num: [0.0], den: [1.0] }
+      k_int:  { num: [0.0], den: [1.0] }
+      # v4(q_v4): K_w_roll = 0.18/(q_v4+0.1)
+      k_roll: { num: [0.18], den: [0.1, 0.0001] }
+      q_floor_pa: 1.0
+      transition_blend_s: 3.0  # v4 ramp(t_q_p4, t_q_p4+3, t, 1) PILOT:645
+    terminal:
+      # Intentionally absent from the branch-collapsed compatibility schedule.
+      # PILOT.CPP terminal control depends on pressure direction and thresholds,
+      # so its complete authority lives only in
+      # frg_control_profile.regime_gains.terminal. A single fallback rational
+      # would be a false contract and must never replace those source branches.
+      form: none

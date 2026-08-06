@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — H-infinity Weight Construction + Norm Computation.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: hinf_weights
+display_name: "H-infinity Weight Construction + Norm Computation"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/design/hinf_weights.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, eigen_dense, eigen_decomposition, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-HINF-001
+  - SR-DSN-HINF-002
+  - SR-DSN-HINF-003
+
+owner: GNC team
+dal: B
+status: design_only
+notes: >
+  Mixed-sensitivity weight construction (W1 performance, W2 control, W3 robustness) + frequency-grid H-infinity norm. Offline tuning companion to the H-inf controller.

@@ -1,0 +1,82 @@
+schema_version:
+  major: 2
+  minor: 0
+
+meta:
+  id: warhead
+  display_name: Raj Warhead
+  family: tactical_ballistic_missile
+  notes: Source length is explicitly marked as an estimate requiring confirmation.
+
+geometry:
+  length_m: 1.567
+  # Stage-2 coefficient contract: full 0.397 m reference length with a
+  # designer-confirmed 0.1 m² normalization area.  The area is intentionally
+  # independent of the physical circular cross-section.
+  diameter_m: 0.397
+  ref_area_m2: 0.1
+  fin_config_type: X
+  fin_location_kind: tail
+  fin_set_id: warhead_control_fins
+
+mass:
+  mass_dry_kg: 107.745184
+  mass_propellant_kg: 0.0
+  cg_dry_body_m: [1.060379, 0.0, 0.0]
+  cg_full_body_m: [1.060379, 0.0, 0.0]
+  inertia_dry: {Ixx: 1.833941, Iyy: 13.866809, Izz: 13.866809}
+  inertia_full: {Ixx: 1.833941, Iyy: 13.866809, Izz: 13.866809}
+
+stages:
+  - stage_id: main
+    propellant: coast
+    mass:
+      mass_dry_kg: 107.745184
+      mass_propellant_kg: 0.0
+    role: coast
+    separation_mode: cold
+    notes: Passive stage; zero propellant and intentionally no thrust-curve file.
+
+aero:
+  # Active legacy AERO.CPP resets D_body to 0.1 m after separation while the
+  # physical warhead geometry remains 0.397 m in diameter.
+  reference_diameter_m: 0.1
+  # Legacy AERO.CPP queries the CA grid with rho*V/mu [1/m], without L_ref.
+  ca_reynolds_coordinate: rho_velocity_over_mu_per_m
+  damping_units: per_degree
+  damping_rate_reference: inertial
+  # The separated branch uses the same direct coefficient-to-moment equation
+  # and likewise has no longitudinal fixed-station-to-live-CG transfer.
+  moment_reference_semantics: coefficient_about_live_cg
+  # AERO.CPP explicitly clamps the separated configuration to Mach 0.3.
+  low_mach_policy: hold_lowest_slice
+  # AERO.CPP::interpolw_ evaluates raw alfaa and extends the first/last
+  # alpha interval beyond the authored +/-20 deg axis.  Damping/control tables
+  # retain their independent bounded coordinates; this contract applies only
+  # to the static CN/CM query.
+  static_alpha_policy: linear_extrapolate_boundary_intervals
+  # AERO.CPP::bettaa uses atan2(v_right,u), independent of pitch-plane
+  # velocity, matching the source deck's separate-plane reduction.
+  sideslip_angle_policy: axial_yaw_plane
+  # AERO.CPP forms fab directly as q*S*[cx,cy,cz] at every alpha.  It has no
+  # separate >30 deg crossflow model and no post-lookup energy projection.
+  force_application_policy: direct_body_coefficients
+  aero_coeffs_csv: aero_coeffs.csv
+  ca_3d_motor_on_csv: ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: damping_coeffs.csv
+  fin_deflection_csv: fin_deflection_coeffs.csv
+  fin_deflection_drag_csv: fin_deflection_drag.csv
+  # AERO.CPP::interpol3rw forces Mach < 0.8 to 0.8 for this roll channel.
+  # The operational CSV therefore starts at Mach 0.8; authored 0.3/0.5 rows
+  # are intentionally omitted because the source runtime can never query them.
+  roll_aero_csv: roll_aero_coeffs.csv
+  # Source equation remains cll = -cllda + cllp*p*ddv after separation; the
+  # imported table already carries canonical Cll_body=-cllda.
+
+provenance:
+  source: /home/yoga/FULL/sim/‏‏‏‏‏‏simulator_rajeh_v4/{SUBSYS.CPP,RAJEH_AERO_S2.dat,RAJEH_CA_OFF_S2.dat,RAJEH_CO_ROLL_S2.dat}
+  aero_data_provided: true
+  thrust_curve_provided: false
+  last_modified_iso: '2026-07-16'
+  notes: Direct v4 conversion. S2 uses the 7 populated/active Reynolds blocks (the source header incorrectly declares 9); motor-on and motor-off intentionally share RAJEH_CA_OFF_S2.dat exactly as M273N.CPP does. CH-DEF reaches the hinge-moment channel; CB-DEF has no modern catalog/runtime consumer. Source fin envelope is +/-20 deg at 300 deg/s.

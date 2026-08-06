@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — DSMAC Scene Matcher (terrain correlation).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: scene_matcher
+display_name: "DSMAC Scene Matcher (terrain correlation)"
+kind: seeker
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/scene_matcher.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense, large_stack]
+
+tick_time_us_estimate: 500
+
+requirements:
+  - SR-DSN-DSMAC-001
+  - SR-DSN-DSMAC-002
+  - SR-DSN-DSMAC-003
+  - SR-SEE-DSMAC-001
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Digital Scene Matching Area Correlation for terrain-aided navigation. Requires stored reference imagery.

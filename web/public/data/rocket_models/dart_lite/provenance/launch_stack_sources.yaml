@@ -1,0 +1,25 @@
+schema_version: 1
+represented_configuration: HTV-2 on Minotaur IV Lite
+classification: open_literature_engineering_approximation
+authoritative_public_sources:
+- title: Minotaur IV/V/VI User Guide, release 2.5
+  publisher: Northrop Grumman
+  url: https://cdn.northropgrumman.com/-/media/Project/Northrop-Grumman/ngc/what-we-do/space/launch-vehicles/minotaur/Minotaur-IV-V-VI-User-Guide.pdf
+  supports:
+  - Minotaur IV Lite removes the fourth stage
+  - SR118/SR119/SR120 three-motor architecture
+  - public thrust values
+  - HTV-2 custom mission interface
+- title: Minotaur IV scheduled to launch August 10
+  publisher: United States Space Force, Vandenberg
+  url: https://www.vandenberg.spaceforce.mil/News/Article-Display/Article/339057/minotaur-iv-scheduled-to-launch-august-10/
+  supports:
+  - HTV-2 carried by Minotaur IV
+  - Vandenberg SLC-8 launch site
+derived_or_approximate_fields:
+- stage dry and propellant mass splits
+- inertia tensors computed with a slender-cylinder approximation
+- thrust ignition and tail-off ramps
+- generic axisymmetric booster aerodynamic grids
+- generic DART glide aerodynamic grids
+validation_limit: deterministic SITL only; not an ICD, CFD result, static-fire record, HIL result, or flight-certification artifact

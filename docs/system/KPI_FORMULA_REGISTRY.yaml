@@ -1,0 +1,313 @@
+# JIHAD — KPI Industry-Standard Formula Registry (Rule #54)
+#
+# Authority: AGENTS.md §1 Rule #54 — KPI Industry-Standard Formula.
+# A KPI whose name appears in the industry vocabulary (CEP, GM, PM,
+# rise_time, settling_time, Mach, Q, g-load, RMS, CEP_90, SEP) MUST
+# implement the documented industry formula — not a proprietary
+# approximation re-using the standard name.
+#
+# Naming a `median radial distance` "CEP" is a Rule #54 violation
+# because CEP (RAND R-234, MIL-STD-1235) is the radius enclosing 50%
+# of impacts in a bivariate Gaussian distribution. Median radial is
+# only equal to CEP under isotropy; a cross-range-biased distribution
+# breaks the equivalence and the operator/reviewer reads the wrong
+# meaning from the KPI label.
+#
+# Founded 2026-06-04 (J-RULE-AUDIT-2026-06-04).
+#
+# Schema (per entry):
+#   kpi                    canonical KPI name (e.g. CEP, gain_margin)
+#   formula                verbatim industry-standard formula
+#   citation               peer-reviewed paper / mil-spec / textbook section
+#   unit                   SI (with suffix per Rule #25)
+#   implementation_path    file:function producing the value
+#   parity_test            test file + describe block enforcing formula match
+#   tolerance              acceptable deviation vs reference (when applicable)
+#   notes                  drift / proprietary-rename plans
+
+schema_version: 1
+entries:
+  # ─── CEP — ✅ CLOSED 2026-06-05 (J-R7.RULE54.1 D2 / XZ-202) ──────
+  - kpi: cep
+    formula: |
+      JIHAD reports TWO complementary CEP estimators side-by-side, each
+      answering a different engineering question:
+
+      (1) Empirical CEP (bias-inclusive, target-centered):
+          `MonteCarloResponse.miss_radial_p50_m`
+          = 50th percentile of the per-trial radial distances from the
+            AIM POINT (target). No distribution assumption — valid under
+            any underlying impact distribution.
+
+      (2) Parametric Schultz CEP (dispersion-only, centroid-centered):
+          `MonteCarloResponse.miss_cep_bivariate_m`
+          = 0.589·(σ_1 + σ_2) per Schultz 1987 simplification of the
+            Pearson 1958 chi-squared expansion, where σ_1 and σ_2 are
+            the principal-axis deviations of the 2×2 impact covariance
+            ellipse. Translation- and rotation-invariant (excludes bias),
+            defined only when σ_min/σ_max ≥ 0.3 (Pearson validity bound).
+
+      For an isotropic centered distribution (σ_x = σ_y = σ, zero bias)
+      both estimators converge to the Rayleigh median 1.178·σ. They
+      diverge when bias is present: large p50 + small Schultz CEP ⇒
+      biased aim, tight dispersion. The pair lets the operator separate
+      these two failure modes.
+    citation: |
+      RAND R-234 (1955) "The Circular Error Probable";
+      MIL-STD-1235 §3.2.4;
+      Schultz J.W. (1987) "CEP Computation";
+      Pearson E.S. (1958) bivariate-Gaussian containment bounds.
+    unit: m
+    implementation_path: py_glue/m13_py/server/_mc_cep.py
+    parity_test: py_glue/tests/test_mc_bivariate_cep.py
+    additional_paths:
+      empirical_p50: "py_glue/m13_py/server/app.py::run_montecarlo (median of per-trial radial distances)"
+      schultz_estimator: "py_glue/m13_py/server/_mc_cep.py::compute_schultz_bivariate_cep (0.589·(σ_1 + σ_2) on covariance principal axes, Pearson-bounded)"
+      impact_xy_extractor: "py_glue/m13_py/server/_mc_cep.py::extract_target_relative_impact_xy (per-trial (Δnorth, Δeast))"
+      wire_fields: "py_glue/m13_py/server/schemas.py::MonteCarloResponse.{miss_cep_bivariate_m, impact_xy_m, miss_radial_p50_m}"
+      ui_cards: "web/src/views/stage4/Page41Run.vue (side-by-side cards) + Page46Compare.vue (table rows)"
+      test_classes: |
+        TestSchultzCEP::test_isotropic_matches_rayleigh_median
+        TestSchultzCEP::test_anisotropic_matches_schultz_formula
+        TestSchultzCEP::test_pearson_bound_violation_returns_none
+        TestSchultzCEP::test_rotated_anisotropic_cloud_is_rotation_invariant
+        TestSchultzCEP::test_rotated_pearson_violation_still_returns_none
+        TestSchultzCEP::test_determinism_rule_20
+        TestExtractTargetRelativeImpactXY::test_nominal
+        TestExtractTargetRelativeImpactXY::test_nan_component
+        TestWirePayload::test_response_has_new_fields
+        TestWirePayload::test_impact_xy_m_length_matches_n_runs
+        TestWirePayload::test_no_target_run_returns_null_cep
+        TestWirePayload::test_determinism_rule_20
+    tolerance: |
+      Schultz estimator: <3% relative error vs analytic Rayleigh median
+      under isotropy, <3% vs formula under anisotropy within Pearson
+      bound. Verified on N=2000 Monte-Carlo samples per regime in
+      TestSchultzCEP.
+    notes: |
+      ✅ CLOSED 2026-06-05 (J-R7.RULE54.1, D2 / XZ-202 closure).
+
+      Pre-closure: only the empirical p50 was shipped (J-R7.RULE-MC D3-D,
+      2026-06-04). The catalog promised both estimators side-by-side
+      but the parametric Schultz form was deferred to a follow-up debt
+      `mc-bivariate-cep-pending` which was REFERENCED in docstrings
+      but NEVER actually registered in MOCK_DEBT.yaml (stale reference,
+      removed in this closure).
+
+      Post-closure: both estimators ship on the wire + render side-by-
+      side on Page 4.1 (cards) + Page 4.6 (table rows). The two work
+      together to distinguish bias from dispersion. The legacy
+      `miss_cep_m` alias is retained for backward compatibility with
+      pre-J-R7.RULE-MC clients (identical value to `miss_radial_p50_m`).
+
+      Operator-visible effect: a Monte-Carlo run with systematic seeker
+      LOS bias (e.g. 30 m offset) + tight dispersion (5 m σ) now reads
+      Radial p50 = 30 m vs Schultz CEP = 5 m. The 6× ratio immediately
+      signals the bias, so tuning effort targets the bias source rather
+      than (incorrectly) chasing dispersion.
+    related_sessions:
+      - J-R7.RULE54.1  # this closure (Schultz parametric estimator + impact xy wire)
+      - J-R7.RULE-MC   # 2026-06-04: empirical p50 + 95% bootstrap CI + naming honesty
+      - J-R7.RULE51.1  # 2026-06-04: peak_q_pa truth source
+      - J-R7.RULE51.2  # 2026-06-04: peak_lateral_g truth source (XZ-203 closure)
+      - J-R7.RULE51.3  # 2026-06-04: impact_event honest end-of-run discriminator
+    mock_debt_ref: "kpi_formula_drift::cep-median-radial-not-classical (CLOSED 2026-06-05)"
+
+  # ─── g-load — ✅ CLOSED 2026-06-04 (J-R7.RULE51.2) ────────────────
+  - kpi: g_load
+    formula: |
+      g_load = ‖a⃗_body‖ / g₀
+      where a⃗_body is the body-frame specific-force vector
+      (`forces_body / mass`, captures lateral + axial components),
+      and g₀ = 9.80665 m/s². Peak g-load = max over the run.
+
+      Implementation does NOT add the "+1 (gravity at rest)" term
+      that some references include — the JIHAD wire reports raw
+      specific-force magnitude divided by Earth gravity, consistent
+      across the C++ accumulator, the Pydantic field, and the per-
+      sample scrubber readout. A vehicle sitting on the launchpad
+      with thrust off reads g_load = 0 (no specific force), a 5 g
+      lateral turn reads g_load = 5.0.
+    citation: |
+      Bertin & Cummings "Aerodynamics for Engineers" §4.5;
+      ISO 2631-1 (whole-body vibration g definition);
+      Stevens & Lewis "Aircraft Control and Simulation" §1.6
+      (body-frame specific force convention).
+    unit: g (dimensionless ratio)
+    implementation_path: core_cpp/src/sim/simulator.cpp
+    parity_test: py_glue/tests/test_run_response_kpi_truth_source.py
+    additional_paths:
+      backend_accumulator: "core_cpp/src/sim/simulator.cpp::Simulator::peak_g_load_ (line 738-742, full-rate over integration ticks)"
+      wire_field: "py_glue/m13_py/server/schemas.py::RunResponse.peak_lateral_g (line 6467, REQUIRED)"
+      display_binding: "web/src/api/sim.ts::mapRunResponse (line 2865, truth-first with subsampled fallback for legacy fixtures)"
+      cinema_hud: "web/src/components/playground/useSimHud.ts::gLoad — J-CINEMA.2.1 (F-EXPERT-2): the Cinema Live HUD now uses |specificForceBodyMS2|/g0 via SnapshotJs.specificForceBodyMS2 = forces_body/mass, the SAME body-frame specific-force formula as this backend accumulator. Pre-J-CINEMA it used thrust/(mass·g0) (T/W ratio), retained only as a legacy fallback. Host parity: core_cpp/tests/test_gload_specific_force.cpp."
+      parity_test_classes: |
+        TestPydanticRequired::test_peak_lateral_g_required
+        TestWirePayload::test_peak_lateral_g_finite_non_negative
+        TestWirePayload::test_round_trip_populates_truth_fields
+    tolerance: |
+      Backend truth is the reference. Frontend per-sample scrubber
+      uses the SAME vector formula on subsampled history; the two
+      agree at integration-tick boundaries (Rule #51 truth-source
+      contract: scrubber is informational, sign-off comes from truth).
+    notes: |
+      ✅ CLOSED 2026-06-04 (J-R7.RULE51.2, D1-C closure).
+
+      Pre-fix `web/src/api/sim.ts` computed `g = 1 + |dvx/dt|/9.81`
+      where `dvx = next.speed - prev.speed` — a SCALAR speed
+      derivative that collapses every lateral component to zero. A
+      sustained 5 g turn with constant scalar speed pre-fix reported
+      1 g, off by 400%, and would have passed Rule #17 acceptance
+      gates against the structural lateral-g envelope.
+
+      Post-fix the C++ Simulator accumulates the true vector
+      magnitude on every integration tick, ships it on REQUIRED
+      `RunResponse.peak_lateral_g`, and the frontend mapRunResponse
+      reads it truth-first. The per-sample scrubber `g` was
+      simultaneously rewritten to use the same vector formula on
+      subsampled velocity, so the scrubber and the sign-off peak
+      agree by construction at the integration-tick boundary.
+    related_sessions:
+      - J-R7.RULE51.2  # this closure
+      - J-R7.RULE51.1  # peak_q_pa truth-source (companion D1-B)
+      - J-R7.RULE51.3  # impact_event honest end-of-run (companion D1-D)
+      - J-CINEMA.2.1   # Cinema Live HUD g-load aligned to specific force (F-EXPERT-2)
+    mock_debt_ref: "kpi_formula_drift::maxG-scalar-derivative (CLOSED 2026-06-04)"
+
+  # ─── Sound + correctly-named KPIs (founding healthy entries) ───────
+  - kpi: gain_margin_db
+    formula: |
+      GM = -20·log₁₀(|G(jω₋₁₈₀)|)
+      where ω₋₁₈₀ is the frequency where phase(G·H) = -180°.
+      Jackson §VII threshold: GM ≥ 6 dB for autopilot loops.
+    citation: |
+      Stevens & Lewis "Aircraft Control and Simulation" §3.4;
+      Jackson 2010 §VII (autopilot acceptance).
+    unit: dB
+    implementation_path: core_cpp/src/design/acceptance_metrics.cpp
+    parity_test: core_cpp/tests/test_acceptance_metrics.cpp
+    tolerance: ±0.5 dB vs Bode-plot reference
+
+  - kpi: phase_margin_deg
+    formula: |
+      PM = 180° + phase(G(jω_c))
+      where ω_c is the gain crossover frequency (|G(jω_c)| = 1).
+      Jackson §VII threshold: PM ≥ 30° for autopilot loops.
+    citation: |
+      Stevens & Lewis §3.4; Jackson 2010 §VII.
+    unit: deg
+    implementation_path: core_cpp/src/design/acceptance_metrics.cpp
+    parity_test: core_cpp/tests/test_acceptance_metrics.cpp
+    tolerance: ±2° vs Bode-plot reference
+
+  - kpi: rise_time_s
+    formula: |
+      Rise time 10-90 = time from response = 0.1·step to response = 0.9·step.
+      Jackson §VII: per-vehicle design target.
+    citation: |
+      Franklin, Powell, Emami-Naeini "Feedback Control of Dynamic
+      Systems" 7th ed §3.5; Jackson 2010 §VII.
+    unit: s
+    implementation_path: core_cpp/src/design/acceptance_metrics.cpp
+    parity_test: core_cpp/tests/test_acceptance_metrics.cpp
+    tolerance: ±10% vs analytic step response
+
+  - kpi: settling_time_s
+    formula: |
+      Settling time 2% = time after which response stays within ±2%
+      of the steady-state target.
+    citation: "Franklin/Powell §3.5"
+    unit: s
+    implementation_path: core_cpp/src/design/acceptance_metrics.cpp
+    parity_test: core_cpp/tests/test_acceptance_metrics.cpp
+    tolerance: ±10%
+
+  - kpi: dynamic_pressure_pa
+    formula: |
+      q = 0.5·ρ·v² where ρ is the local atmospheric density (kg/m³)
+      and v is the airspeed magnitude (m/s).
+    citation: "Anderson 'Introduction to Flight' §3.5"
+    unit: Pa
+    implementation_path: core_cpp/src/dynamics/aerodynamics.cpp::dynamic_pressure
+    parity_test: core_cpp/tests/test_aero_q_isa_reference.cpp
+    tolerance: ±0.1% vs ISA-1976 reference
+    additional_paths:
+      cinema_hud: "web/src/components/playground/useSimHud.ts::dynamicPressurePa — J-CINEMA.2.3 (F-EXPERT-8): the Cinema Live HUD previously recomputed q from GROUNDSPEED in TS; it now reads this airspeed-based C++ value via SnapshotJs.dynamicPressurePa (= SimSnapshot.dynamic_pressure). The groundspeed estimate is retained only as a fallback for legacy snapshots without the field. Host parity: core_cpp/tests/test_gload_specific_force.cpp::DynamicPressureIsAirspeedBased."
+    notes: |
+      J-CINEMA.2.3 (F-EXPERT-8) aligned the Cinema Live HUD to this entry
+      (it had been recomputing q from groundspeed, diverging 20-30% under
+      wind). No formula change — the HUD now consumes the C++ truth.
+    related_sessions: [J-CINEMA.2.3]
+
+  - kpi: mach
+    formula: |
+      M = v / a_local where a_local = sqrt(γ·R·T) is the local speed
+      of sound (γ = 1.4 for dry air, R = 287.05 J/kg·K).
+    citation: "Anderson §1.10; ISA-1976."
+    unit: dimensionless
+    implementation_path: core_cpp/src/dynamics/aerodynamics.cpp::mach_number
+    parity_test: core_cpp/tests/test_aero_mach_isa_reference.cpp
+    tolerance: ±0.001 vs ISA-1976 reference
+
+  # ─── F-7 closure: acceptance.miss_m (renamed from min_range_m) ─────
+  - kpi: recommended_gnc_acceptance_miss_m
+    formula: |
+      acceptance.miss_m = ‖r_missile - r_target‖ at the C1 intercept
+      test's closest-approach instant (TCA) — the achieved miss
+      distance from a single deterministic homing run against the C1
+      engagement scenario in the GNC design campaign.
+
+      Engagement-mechanics source: GNC_STATUS_MAP.json::C1_intercept.
+      min_range_m (the "minimum range achieved during the trajectory"
+      — engagement-mechanics term for closest approach across the
+      full flight). The catalog publishes this same closest-approach
+      scalar under two synonymous field names:
+
+        recommended_mission.acceptance.miss_m    (mission projection)
+        recommended_gnc.acceptance.miss_m        (gnc projection — F-7 fix)
+
+      The two are bit-equal by construction — both call
+      `c1.get("min_range_m")` from the same status-map entry.
+    citation: |
+      Zarchan P. "Tactical and Strategic Missile Guidance" Ch.2
+      (the C1 acceptance test methodology — closest-approach is the
+      industry-standard scalar for a single-trial homing engagement).
+    unit: m
+    implementation_path: |
+      tools/write_recommended_gnc.py::_build_block
+      py_glue/m13_py/server/rockets.py::_build_recommended_gnc
+    parity_test: |
+      py_glue/tests/test_write_recommended_gnc.py
+      py_glue/tests/test_recommended_gnc_model.py
+      py_glue/tests/test_check_recommended_gnc_gates.py
+    tolerance: exact (bit-equal to recommended_mission.acceptance.miss_m)
+    notes: |
+      ✅ CLOSED 2026-06-05 (J-F7.ACCEPTANCE-MISS-RENAME).
+
+      Pre-F-7 this field was named `min_range_m` here, which implied
+      a vehicle's minimum-range capability envelope (engagement-
+      mechanics term) rather than the achieved single-trial miss. The
+      rename closes the Rule #54 misleading-name gap. Defensive
+      ladders kept:
+
+        1. The endpoint loader (rockets._build_recommended_gnc)
+           accepts the legacy `min_range_m` as a back-compat fallback
+           when `miss_m` is absent — keeps the endpoint compatible
+           with external/cloned catalog YAMLs that have not yet been
+           regenerated through `tools/write_recommended_gnc.py
+           --write`. Post-J-F7 regen all 38 canonical catalog YAMLs
+           publish `miss_m` directly so the fallback is dead code on
+           the canonical fleet.
+
+        2. The validator gate (tools/check_recommended_gnc_validated.py)
+           accepts ONLY `miss_m` and emits a rename hint when the
+           legacy `min_range_m` is still present — prevents a future
+           regen-skipped catalog from silently passing CI.
+
+        3. Three tests pin the rename: a positive contract test
+           (canonical `miss_m`), a back-compat fallback test (legacy
+           `min_range_m` accepted via the endpoint ladder), and a
+           "canonical-wins-over-legacy" test (when both are present,
+           `miss_m` takes precedence).
+    related_sessions: [J-F7.ACCEPTANCE-MISS-RENAME]
+    related_audit: F-7 (J-AUDIT-2026-06-05)

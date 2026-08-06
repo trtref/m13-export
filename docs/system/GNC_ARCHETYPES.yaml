@@ -1,0 +1,282 @@
+# GNC_ARCHETYPES.yaml — Rule #18 archetype registry for the GNC design+verify campaign
+#
+# Source: J-GNC.1.1 (historical context: PENDING_PLAN.md::J-GNC umbrella row).
+# Maps every rocket in web/public/data/rocket_models/index.json to a GNC
+# archetype keyed on its DERIVED stability tuple (classification, response_type
+# — from tools/compute_rocket_stability.py, Rule #18) + mission family.
+#
+# Each archetype carries a *recommended* GNC stack (navigation / control /
+# allocation / per-phase guidance) and a default *engagement* scenario used by
+# the campaign harness (tools/gnc_design_campaign.py) to verify C1-C7
+# (acceptance criteria graded in tools/gnc_design_campaign.py::grade_run)
+# via a real wire-level /api/runs 6-DOF flight.
+#
+# This is a *recommendation* registry (Rule #18 declared experience), NOT the
+# per-rocket allow-list (that is `capabilities` in rocket_properties.yaml).
+# The campaign refines the per-rocket `recommended` + `engagement` until the
+# representative passes C1-C3, then generalises to the siblings; documented
+# physical limits (Rule #38) are recorded in GNC_STATUS_MAP.md, not faked.
+#
+# DO NOT hand-edit the per-rocket status — that lives in GNC_STATUS_MAP.json,
+# written by the harness. This file is the *input* recipe.
+
+schema_version: 1
+generated_by: "J-GNC.1.1 (see PENDING_PLAN.md::J-GNC umbrella row)"
+
+# ── Archetype recipes ────────────────────────────────────────────────────────
+# intercept_metric:
+#   homing   → success = miss.hit (CPA within success_radius_m)
+#   cep      → success = ballistic/cruise impact within success_radius_m (CEP)
+#   ascent   → success = controlled boost+coast to apogee, no loss-of-control
+#              (unguided / no terminal homing — Rule #38 documented limit)
+archetypes:
+  A1:
+    name: "Tail-controlled stable homing"
+    classification: [stable]
+    response_type: [non_minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: ekf15
+      # J-CAT-PID-MIGRATION (2026-07-02, Rule #104): was three-loop; three-loop
+      # limit-cycles at the ballistic→PN handoff (no rate-command limiter →
+      # departure → 12.8g qualification violation). PID cascade (roll-off) flies it stably.
+      # three-loop retained in the system, no longer a catalog controller.
+      control: pid-cascade         # design-from-aero (Rule #18/#19); stable NMP airframe
+      allocation: fins
+      guidance_per_phase: {boost: pn, coast: pn, terminal: pn}
+    engagement:
+      launch_pitch_deg: 40.0
+      target_ned: [1500.0, 0.0, -450.0]   # lofted intercept (proven Qabthah1 pattern)
+      success_radius_m: 10.0
+      duration: 30.0
+    intercept_metric: homing
+
+  A2:
+    name: "Canard-controlled unstable (single-stage)"
+    classification: [unstable, marginal]
+    response_type: [minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: ekf15
+      control: lqr                 # design-from-aero; unstable airframe needs optimal gains
+      allocation: fins
+      guidance_per_phase: {boost: pn, coast: pn, terminal: pn}
+    engagement:
+      launch_pitch_deg: 40.0
+      target_ned: [1500.0, 0.0, -450.0]
+      success_radius_m: 10.0
+      duration: 30.0
+    intercept_metric: homing
+
+  A3:
+    name: "Hit-to-kill / RCS bang-bang"
+    classification: [stable, marginal, unstable]
+    response_type: [non_minimum_phase, minimum_phase]
+    actuator: rcs
+    recommended:
+      navigation: ekf15
+      control: lqr
+      allocation: blended          # divert + aero blend
+      guidance_per_phase: {boost: pitch-program, coast: pn, terminal: pn}
+    engagement:
+      launch_pitch_deg: 60.0
+      target_ned: [3000.0, 0.0, -2500.0]   # high-altitude interceptor profile
+      success_radius_m: 10.0
+      duration: 40.0
+    intercept_metric: homing
+
+  A4:
+    name: "Cruise / waypoint"
+    classification: [stable]
+    response_type: [non_minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: ekf15
+      control: pid-cascade         # J-CAT-PID-MIGRATION (Rule #104): was three-loop
+      allocation: fins
+      guidance_per_phase: {boost: pitch-program, coast: pn, terminal: pn}
+    engagement:
+      launch_pitch_deg: 30.0
+      target_ned: [4000.0, 0.0, -50.0]     # standoff strike, low-altitude target
+      success_radius_m: 25.0               # cruise = CEP, not point intercept
+      duration: 60.0
+    intercept_metric: homing
+
+  A5:
+    name: "CLOS / beam-rider (wire-guided)"
+    classification: [stable]
+    response_type: [non_minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: ekf15
+      control: pid-cascade
+      allocation: fins
+      guidance_per_phase: {boost: clos, coast: clos, terminal: clos}
+    engagement:
+      launch_pitch_deg: 5.0
+      target_ned: [2000.0, 0.0, -20.0]     # flat LOS engagement
+      success_radius_m: 15.0
+      duration: 30.0
+    intercept_metric: homing
+
+  A6:
+    name: "Glide / hypersonic"
+    classification: [unstable, stable]
+    response_type: [minimum_phase, non_minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: ekf15
+      control: h-infinity          # robust for uncertain hypersonic airframe
+      allocation: fins
+      guidance_per_phase: {boost: pitch-program, coast: pn, terminal: pn}
+    engagement:
+      launch_pitch_deg: 45.0
+      target_ned: [6000.0, 0.0, -1000.0]
+      success_radius_m: 30.0
+      duration: 60.0
+    intercept_metric: homing
+
+  A7:
+    name: "Ballistic / unguided artillery"
+    classification: [stable]
+    response_type: [non_minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: truth
+      control: passthrough
+      allocation: ballistic-passthrough
+      # Pure ballistic authority: pitch-program emits an attitude quaternion,
+      # which the passthrough controller cannot consume.  Launch attitude is
+      # already authored by engagement.launch_pitch_deg, so passthrough is the
+      # only domain-correct law here.
+      guidance_per_phase: {boost: passthrough}
+    engagement:
+      launch_pitch_deg: 45.0               # max-range artillery quadrant
+      target_ned: [5000.0, 0.0, 0.0]       # ground impact CEP (no terminal homing)
+      success_radius_m: 150.0              # artillery CEP
+      duration: 60.0
+    intercept_metric: ascent               # unguided → controlled ascent + ballistic CEP
+
+  A8:
+    name: "Loitering / top-attack"
+    classification: [stable]
+    response_type: [non_minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: ekf15
+      control: pid-cascade
+      allocation: fins
+      guidance_per_phase: {boost: pitch-program, coast: pn, terminal: impact-angle}
+    engagement:
+      launch_pitch_deg: 35.0
+      target_ned: [2500.0, 0.0, -30.0]
+      success_radius_m: 15.0
+      duration: 45.0
+    intercept_metric: homing
+
+  A9:
+    name: "SRBM ballistic (boost + ballistic coast)"
+    classification: [stable]
+    response_type: [non_minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: ekf15
+      control: pid-cascade         # J-CAT-PID-MIGRATION (Rule #104): was three-loop
+      allocation: fins
+      guidance_per_phase: {boost: pitch-program, coast: ballistic}
+    engagement:
+      launch_pitch_deg: 70.0               # steep ballistic loft
+      target_ned: [12000.0, 0.0, 0.0]
+      success_radius_m: 100.0              # SRBM CEP
+      duration: 120.0
+    intercept_metric: ascent
+
+  A10:
+    name: "Multi-stage (booster + warhead) canard"
+    classification: [unstable]
+    response_type: [minimum_phase]
+    actuator: fins
+    recommended:
+      navigation: ekf15
+      # INDI (dynamic-inversion): applicable to unstable airframes (Rule #18) and
+      # needs no Riccati/DARE solve — the warheads' large negative static margin
+      # makes the LQR/H∞ DARE diverge (gnc-campaign-lqr-dare-canard-nonconvergence),
+      # and three-loop is stable-only (physics-incompatible). INDI flies them
+      # cleanly + physics-compatible.
+      control: dynamic-inversion
+      allocation: fins
+      guidance_per_phase: {boost: pitch-program, coast: pn, terminal: pn}
+    engagement:
+      launch_pitch_deg: 50.0
+      target_ned: [3000.0, 0.0, -800.0]
+      success_radius_m: 25.0
+      duration: 50.0
+    intercept_metric: homing
+
+# ── Per-rocket archetype assignment ──────────────────────────────────────────
+# Optional per-rocket `override:` may pin a different control/guidance/target
+# (added by the campaign when the archetype default does not fit a sibling).
+rockets:
+  # A1 — stable tail homing (AAM / SAM / ATGM / AGM)
+  Qabthah1:                        {archetype: A1}   # verified baseline
+  aim9_lite:                       {archetype: A1}
+  aim120_amraam_lite:              {archetype: A1}
+  meteor_lite:                     {archetype: A1}   # 2-stage ramjet AAM
+  sm2_lite:                        {archetype: A1}
+  sm6_lite:                        {archetype: A1}   # 2-stage
+  patriot_lite:                    {archetype: A1}
+  patriot_pac3_lite:               {archetype: A1}   # catalog allocation=fins (A3/RCS variant tracked)
+  brimstone_lite:                  {archetype: A1}
+  hellfire_lite:                   {archetype: A1}
+  spice_lite:                      {archetype: A1}
+  agm88_lite:                      {archetype: A1}   # anti-radiation
+  rocket_tail_single_s:            {archetype: A1}
+
+  # A2 — canard unstable single-stage
+  rocket_canard_single_Sa_r:       {archetype: A2}
+  rocket_canard_single_ba_s:       {archetype: A2}
+  rocket_canard_single_ba_siker_n: {archetype: A2}
+  # A10 — multi-stage canard warhead (unstable)
+  rocket_canard_warhead_ZO_n:      {archetype: A10}
+  rocket_canard_warhead_ph2_n:     {archetype: A10}
+  rocket_canard_warhead_raj:
+    archetype: A10
+    override:
+      recommended:
+        guidance_per_phase: {boost: passthrough, coast: igc, terminal: igc}
+
+  # A4 — cruise / anti-ship standoff
+  tomahawk_lite:                   {archetype: A4}
+  storm_shadow_lite:               {archetype: A4}
+  exocet_mm40_lite:                {archetype: A4}   # 2-stage sea-skimmer
+  lrasm_lite:                      {archetype: A4}
+  asmp_lite:                       {archetype: A4}   # 2-stage air-launched standoff
+
+  # A5 — CLOS wire-guided
+  tow_lite:                        {archetype: A5}
+
+  # A6 — glide / hypersonic
+  x43_lite:                        {archetype: A6}   # unstable, 2-stage scramjet (no fins)
+  dart_lite:
+    archetype: A6
+    # Complete launch stack: TVC supplies low-q boost authority and the
+    # separated glider's surfaces take over at dynamic pressure. PID avoids
+    # pretending that the booster owns a fin-derivative table for H∞ synthesis.
+    override:
+      recommended:
+        navigation: ekf15
+        control: pid-cascade
+        allocation: blended
+        guidance_per_phase: {boost: pitch-program, coast: pn, terminal: pn}
+
+  # A7 — ballistic artillery (unguided)
+  bm21_lite:                       {archetype: A7}
+  m180_is_01_v2:                  {archetype: A7}   # single-stage tactical ballistic
+
+  # A9 — SRBM
+  iskander_lite:                   {archetype: A9}   # 2-stage
+
+  # A8 — loitering / top-attack
+  switchblade_lite:                {archetype: A8}
+  lancet_lite:                     {archetype: A8}
+  javelin_lite:                    {archetype: A8}   # 2-stage top-attack

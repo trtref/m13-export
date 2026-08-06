@@ -1,0 +1,86 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "damping_units": "per_radian",
+    "enable_high_mach_corrections": true,
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "fin_deflection_drag_csv": "fin_deflection_drag.csv",
+    "moment_reference_point_m": 1.442,
+    "moment_reference_semantics": "fixed_reference_station",
+    "reference_diameter_m": 0.1,
+    "roll_aero_csv": "roll_aero_coeffs.csv",
+    "sideslip_angle_policy": "three_dimensional_velocity"
+  },
+  "geometry": {
+    "diameter_m": 0.6,
+    "fin_config_type": "X",
+    "fin_location_kind": "tail",
+    "fin_set_id": "warhead_control_fins",
+    "length_m": 2.217,
+    "ref_area_m2": 0.1
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      1.411,
+      0.0,
+      0.0
+    ],
+    "cg_full_body_m": [
+      1.501,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      1.72,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 8.688,
+      "Iyy": 93.21,
+      "Izz": 93.264
+    },
+    "inertia_full": {
+      "Ixx": 10.52,
+      "Iyy": 102.755,
+      "Izz": 102.81
+    },
+    "mass_dry_kg": 242.623,
+    "mass_propellant_kg": 99.34
+  },
+  "meta": {
+    "display_name": "JEH 2 S Warhead",
+    "family": "tactical_ballistic_missile",
+    "id": "warhead"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-07-30",
+    "notes": "Complete post-separation configuration snapshot. The 0.6 m physical body diameter is distinct from the ANSYS 0.1 m aerodynamic reference diameter and 0.1 m2 coefficient reference area. Mass properties use the dated stage2 empty/full SolidWorks reports. The new 16 July 2026 motor test replaces the older thrust curve and supplies the 195 mm nozzle exit. Deflection drag comes from the explicit ANSYS motor-off Cad_of matrix. Motor-on and motor-off CA use their distinct full seven-Reynolds-block Missile DATCOM workbooks, with only even alpha symmetry added for runtime.\n",
+    "source": "/home/yoga/FULL/data/بيانات جهاد - 28-07-2026/M600-02-v11",
+    "thrust_curve_provided": true
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 0
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 242.623,
+        "mass_propellant_kg": 99.34
+      },
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "nozzle_exit_area_m2": 0.029864765163187975,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ]
+}

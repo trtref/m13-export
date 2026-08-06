@@ -1,0 +1,67 @@
+# tools/check_algorithm_reach.exceptions.yaml
+#
+# Internal C++ helpers that serve other C++ code but have no direct
+# external consumer (pybind / WASM / endpoint / CLI).  Each entry
+# documents the transitive consumer chain so the Rule #10 CI gate
+# does not flag them as orphans.
+#
+# @req SR-RULE10-001
+
+exceptions:
+  # -- Math utilities (consumed by algorithms that ARE exposed) -----------
+  - id: math/lyap_eq
+    reason: "Internal dependency of balanced_truncation — consumed transitively"
+  - id: math/quaternion_state
+    reason: "Internal extension of quaternion — consumed transitively"
+  - id: math/dare_kernel
+    reason: "Offline DARE iteration kernel (`try_solve_dare` → DareStatus enum) — consumed only by the design-side throwing wrapper and `lqr_controller_design` factories/recompute path. Rule #6 keeps the kernel out of every flight binary; the board consumes signed gain-table anchors through `load_from_table`. Registered as an externally reached design helper (wizard/design tools → LQR synthesis) in J-R7.RULE10-CTRL-1-CLOSURE and hardened after the 2026-08-03 flight-boundary audit."
+
+  # -- GNC internals (consumed by exposed controllers/estimators) ---------
+  - id: gnc/anti_windup
+    reason: "Header-level apply_back_calc utility is consumed by gnc/three_loop_autopilot after q_cmd + moment saturation. ObserverAntiWindup (anti_windup.cpp) is unit-tested but has no production caller; it is NOT consumed by h_infinity_controller or l1_adaptive_controller. The reach scanner currently sees a lexical endpoint hit from PID anti-windup test filenames in server schema comments, so ALGORITHM_REACH documents that distinction explicitly."
+  - id: gnc/cubature_kalman
+    reason: "Generic cubature Kalman filter — consumed by nav/ckf15"
+  - id: gnc/unscented_kalman
+    reason: "Generic unscented Kalman filter — consumed by nav/ukf15"
+  - id: gnc/triple_imu_voter
+    reason: "Triple IMU voting logic — consumed by fdir/supervisor"
+  # (gnc/scene_matcher removed J-R7.43.4 — it now has a direct pybind + endpoint
+  # binding per the live scan, so it is genuinely `wired`, not a transitive-only
+  # helper; its ALGORITHM_REACH entry was reconciled to status: wired.)
+
+  # -- Scheduler install-boundary helpers (Rule #46 + Rule #24) -----------
+  # Both fire at install time (NOT in the tick body — Rule #26), emit their
+  # warning via stderr (`std::fputs` bridge until structured_logger J-R7.33.2),
+  # and are pure-scalar arithmetic / format helpers. They are reached purely
+  # through C++ controller install paths (set_schedule), which the scanner
+  # does not walk — but each upstream controller IS externally reached via
+  # gnc_factories.build_autopilot_backend.
+  - id: gnc/scheduler_stash
+    reason: "Rule #46 stash-and-warn (`emit_stash_warning`) + reject-and-warn (`emit_reject_warning`) helper — consumed in C++ by 7 controllers at install boundary: control.cpp (PIDCascadeAutopilot), indi_autopilot.cpp, sliding_mode_controller.cpp, linear_mpc_controller.cpp, l1_adaptive_controller.cpp, nonlinear_mpc_controller.cpp, autothrottle.cpp. Founding session: J-R-CTRL-1 (2026-06-02). Registered as exception in J-R7.RULE10-CTRL-1-CLOSURE (2026-06-06)."
+  - id: gnc/scheduler_deprecation
+    reason: "Rule #24 deprecation lane helper (`schedule_envelope_recommends_q_normalisation` q_max/q_min > 5× heuristic) — consumed in C++ by gnc/three_loop_autopilot::set_schedule at install boundary; emits one-shot stderr warning when the classical scheduler is installed on a wide-envelope archetype (cruise / SAM / SRBM / HGV). Founding session: J-GS.QNORM.F (2026-06-02). Registered as exception in J-R7.RULE10-CTRL-1-CLOSURE (2026-06-06)."
+
+  # -- Sim sensor noise models (consumed by the C++ sim runtime only) -----
+  # The reach scanner only detects external bindings (pybind / WASM /
+  # endpoint / CLI); these models are consumed INSIDE C++ by the sim
+  # runtime, which the scanner does not walk. Confirmed consumers:
+  #   core_cpp/src/sim/sensor_models/simulated_imu.cpp (ImuModel/MagModel)
+  #   core_cpp/src/gnc/truth_navigation.cpp (NoisyTruthNavigation)
+  - id: sim/sensor_models/imu_model
+    reason: "ImuModel — consumed in C++ by SimulatedImu (simulated_imu.cpp) + NoisyTruthNavigation (truth_navigation.cpp); no external binding (J-R7.43.3)"
+  - id: sim/sensor_models/gps_model
+    reason: "GpsModel — consumed in C++ by NoisyTruthNavigation (truth_navigation.cpp); no external binding (J-R7.43.3)"
+  - id: sim/sensor_models/mag_model
+    reason: "MagModel — consumed in C++ by NoisyTruthNavigation (truth_navigation.cpp); no external binding (J-R7.43.3)"
+
+  # -- SDRE autopilot internals (consumed by the externally-reached SdreController) --
+  # jihad/gnc/sdre_controller.hpp includes both headers (lines 85 + 88); the
+  # SdreController TU is externally reached (pybind + endpoint via
+  # gnc_factories.build_autopilot_backend + CLI tools/sdre_design.py → wired).
+  # The reach scanner only walks external bindings, not the C++-internal include
+  # chain, so these two math/GNC helpers read as orphans without this registration
+  # (same pattern as math/dare_kernel under LqrController).
+  - id: gnc/sdre_sdc_model
+    reason: "SDRE State-Dependent Coefficient (SDC) matrix builder — consumed in C++ by gnc/sdre_controller (via sdre_controller.hpp); SdreController is externally reached (pybind + endpoint + CLI). No direct external binding. Registered when the SDRE controller commit added it (drift closure)."
+  - id: math/sd_dre
+    reason: "State-Dependent DARE kernel (fixed-size mirror of dare_kernel) — consumed in C++ by gnc/sdre_controller (via sdre_controller.hpp online_solve path); SdreController is externally reached. No direct external binding. Registered when the SDRE controller commit added it (drift closure)."

@@ -1,0 +1,28 @@
+schema_version: 1
+id: gps-navdata160
+category: gps
+chip_name: mPilot NavData160 GPS receiver
+manufacturer: unknown
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: UART
+nominal_rate_hz: 5
+stats:
+  protocol_name: mPilot NavData160
+  protocol_id: protocol/navdata160
+  sync_bytes: "0x81 0x7E"
+  payload_bytes: 160
+  crc: CRC-16/CCITT-XMODEM
+  nominal_rate_hz: 5
+  baud_max: 115200
+  interface_voltage_v: 3.3
+  voltage_v: 5.0
+  current_max_a: 1.0
+  current_value_kind: connector_polyfuse_protected_upper_bound
+  current_operating_point: "RC06 P3 supply through F1 BSMD0603L-100 1 A polyfuse"
+  power_contract_scope: "connector installation limit; receiver draw is not separately measured"
+  source_document: "RC06 mPilot carrier netlist/BOM, P3 and F1"
+  source_evidence: docs/validation/mpilot-h753/catalog_sources_2026-08-02.md
+  donor_validation_level: donor_bench_only
+  donor_evidence_ref: "goz/‏‏GNC_STM - نسخة/DOCS/HARDWARE/HW_LIVE_STATUS.md"
+notes: "Software-closed bounded decoder for the exact deployed mPilot UART5 GPS1 NavData path. The receiver's commercial model remains unresolved; 5 V and 1 A are the source-backed P3 connector supply envelope, not a claim that the receiver draws 1 A. m13 antenna/HIL evidence remains pending."

@@ -1,0 +1,67 @@
+# JIHAD — Hardware Catalog Schema Version Manifest
+# ─────────────────────────────────────────────────────────────────────
+# Per SR-HW-CAT-002, this file declares the currently shipped schema set
+# for `data/hw_catalog/`. Flight builds (per SR-HW-BUILD-001) shall pin to
+# a specific `schema_version` recorded in the build audit row; CI shall
+# reject any build request whose pinned version does not exist here.
+#
+# Loading the catalog without a pinned version (e.g., `latest`) shall be
+# REJECTED for any build with `dal_target ≥ B`.
+#
+# Versioning policy (SemVer):
+#   - PATCH (1.x.Y) — additive, fully back-compat (e.g. new enum value
+#                     in capabilities[], new optional field).
+#   - MINOR (1.X.0) — additive but new required fields. Old catalog
+#                     files need a migration shim or CI rejects.
+#   - MAJOR (X.0.0) — breaking. Reserved for v2 redesign.
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §3a.1   SR-HW-CAT-002
+#   docs/system/SRS.yaml            SR-HW-CAT-002
+# ─────────────────────────────────────────────────────────────────────
+
+version_manifest:
+  manifest_version: "1.0.1"
+  generated_by: "Sprint 0a — HARDWARE_MASTER_PLAN.md §6.1"
+  generated_date: "2026-08-04"
+
+  schemas:
+    board:
+      file: "_schema/board_v1.yaml"
+      version: "1.0.0"
+      status: shipped
+      since: "2026-05-10"
+      compat_range: ">=1.0.0 <2.0.0"
+
+    sensor:
+      file: "_schema/sensor_v1.yaml"
+      version: "1.0.0"
+      status: shipped
+      since: "2026-05-10"
+      compat_range: ">=1.0.0 <2.0.0"
+
+    protocol:
+      file: "_schema/protocol_v1.yaml"
+      version: "1.0.1"
+      status: shipped
+      since: "2026-08-04"
+      compat_range: ">=1.0.0 <2.0.0"
+
+    compatibility:
+      file: "_schema/compatibility_v1.yaml"
+      version: "1.0.0"
+      status: shipped
+      since: "2026-05-10"
+      compat_range: ">=1.0.0 <2.0.0"
+
+  # ── DAL-pin policy (per SR-HW-CAT-002) ───────────────────────────
+  dal_pinning:
+    rule: "Flight builds with dal_target >= B must pin schema_version explicitly."
+    rejection_message: "schema_version pinning required for DAL-B+ builds; `latest` is REJECTED."
+    enforced_by: "tools/hw_catalog_validate.py + py_glue/m13_py/server/hw_build.py"
+
+  # ── Deprecation policy ───────────────────────────────────────────
+  deprecation_policy:
+    minor_grace_period_days: 90
+    major_grace_period_days: 365
+    rule: "When a schema is bumped MAJOR, the previous version remains 'shipped' for 1 year so that flight builds pinned to the old version still validate."

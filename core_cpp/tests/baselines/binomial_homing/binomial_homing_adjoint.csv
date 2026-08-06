@@ -1,0 +1,41 @@
+# Fifth-order binomial PN homing-loop miss — Zarchan Ch.6 published design curves.
+#
+# Source: Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+#   AIAA Vol. 239. Chapter 6 "Proportional Navigation and Miss Distance":
+#   the fifth-order binomial guidance adjoint (Listing 6.1) → step/ramp/parabolic
+#   normalized miss design curves (Figs 6.6/6.7/6.8), and the optimal target
+#   evasive-maneuver analysis (Figs 6.9/6.10/6.11): induced miss = 2·Σ|lobe
+#   extrema| of the step miss-sensitivity curve.
+#
+# These are TEXTBOOK figure-read / worked-example values (Ch.6 plots its curves;
+# the analyst reads them). Normalization (Ch.6 convention, dimensionless):
+#   step      ordinate = Miss / (T²·n_T)   [n_T in g]
+#   ramp      ordinate = Miss / (T³·r_T)   [r_T = jerk, g/s]
+#   parabolic ordinate = Miss / (T⁴·p_T)   [p_T = yank, g/s²]
+#   optimal_evasive_coeff: Miss_opt = C·T²·n_T  (C = 2·Σ|lobe|, ft convention)
+# The abscissa t_F/T = 5 is Zarchan's recurring worked-example point (T=0.5 s,
+# t_F=2.5 s). optimal_lobe rows are the |extrema| of the step curve, ascending.
+#
+# Frozen — do NOT hand-edit. The fifth-order binomial adjoint
+# (jihad::design::run_binomial_adjoint / optimal_evasive_miss) reproduces these
+# within the per-row tol_pct. Cross-checked through pybind in
+# py_glue/tests/test_binomial_homing_design.py (CSV anchor) + inline in
+# core_cpp/tests/test_binomial_homing_adjoint.cpp.
+#
+# quantity,nav_ratio,index,published_value,tol_pct
+optimal_evasive_coeff,3,0,82.8,3
+optimal_evasive_coeff,4,0,97.8,3
+optimal_evasive_coeff,5,0,124.6,3
+step_peak_norm,3,0,41.4,5
+step_miss_norm_tf5,3,0,12.0,15
+ramp_miss_norm_tf5,3,0,120.0,15
+ramp_miss_norm_tf5,4,0,40.0,15
+parabolic_miss_norm_tf5,3,0,300.0,15
+parabolic_miss_norm_tf5,4,0,150.0,15
+parabolic_miss_norm_tf5,5,0,75.0,15
+optimal_lobe,3,0,41.4,8
+optimal_lobe,4,0,19.1,8
+optimal_lobe,4,1,29.8,8
+optimal_lobe,5,0,8.4,8
+optimal_lobe,5,1,24.0,8
+optimal_lobe,5,2,29.9,8

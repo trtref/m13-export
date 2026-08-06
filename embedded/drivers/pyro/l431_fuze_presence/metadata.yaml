@@ -1,0 +1,28 @@
+schema_version: 1
+id: pyro-l431-fuze
+category: pyro
+chip_name: L431 fuze presence monitor
+manufacturer: Manufacturer not declared
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: CAN
+stats:
+  interface_standard: ISO-11898-2
+  board_bus: FDCAN2
+  bitrate_bps: 250000
+  can_frame_format: classic_can_2_0a
+  request_can_id: "0x100"
+  request_payload: "0x07"
+  response_can_id: "0x101"
+  present_latch: "0x03"
+  response_timeout_ms: 200
+  check_period_ms: 1000
+  driver_interface: IPresenceMonitor
+  actuation_authority: none
+  physical_validation_level: catalog_only
+  donor_validation_level: donor_bench_only
+  donor_evidence_ref: "goz/‏‏GNC_STM - نسخة/DOCS/HARDWARE/HW_LIVE_STATUS.md"
+notes: >-
+  Software-closed, non-actuating presence monitor for the removable L431
+  fuze module on mPilot FDCAN2. A 0x101/0x03 reply proves protocol presence
+  only; it grants no arming or firing authority. m13 target HIL is pending.

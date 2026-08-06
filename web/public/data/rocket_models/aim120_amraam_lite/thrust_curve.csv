@@ -1,0 +1,7 @@
+# Synthetic thrust — aim120_amraam_lite, burn=6.0s, Isp=230s
+# Method: F = m_p*Isp*g0 / t_burn with 10% tail-off ramp.
+t_s,thrust_n,mdot_kg_s
+0.0,11011.0,4.88
+5.4,11011.0,4.88
+6.0,0.0,0.0
+6.05,0.0,0.0

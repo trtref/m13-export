@@ -1,0 +1,641 @@
+# JIHAD — Semantic Audience Audit Registry (Rule #83)
+#
+# Authority: AGENTS.md §1 Rule #83 — Semantic Audience Audit Discipline
+#            (Operator-Tagged = Execution Consumer).
+#
+# Founded:   2026-06-05 (J-D2.RULE83.1 — D2 deep inspection founding).
+#
+# ─────────────────────────────────────────────────────────────────────
+# WHAT THIS FILE IS FOR
+# ─────────────────────────────────────────────────────────────────────
+#
+# Rule #47 carves every Pydantic field in the DAL ≥ B run-time path into
+# four audience buckets (`operator` / `expert` / `design_time` /
+# `deprecated`) and enforces the STRUCTURAL conditions of each tag (Vue
+# input + `<ModifiedBadge>` + `UI_RUNTIME_REACH.yaml` entry for
+# `operator`, `Consumer:` reference + `EXPERT_PARAMS.yaml` for `expert`,
+# ...).
+#
+# Rule #83 closes the orthogonal gap: structural conditions can be
+# satisfied while the SEMANTIC promise of the tag is broken. The
+# canonical case is a field tagged `audience("operator")` that
+# nominally invites the operator to tune a flight-relevant knob, but
+# whose value never reaches an execution consumer (factory call,
+# `RunRequest` forward, pybind binding, or C++ tick body) — the
+# wizard's edit is UI theatre while the run uses defaults.
+#
+# This registry tracks every Pydantic field where the `audience` tag is
+# KNOWN to mis-represent the runtime behaviour. Three possible states:
+#
+#   • `orphan_pending_retag`   — the field is currently `operator` but
+#                                semantically `design_time` /
+#                                `deprecated`. The retag is scheduled
+#                                here (use `proposed_retag`).
+#   • `wired_after_followup`   — the field is `operator` and the wire-
+#                                up is scheduled in a future session
+#                                (use `remove_by_session`).
+#   • `permanent_design_time`  — the field has been retagged already;
+#                                this entry documents WHY for future
+#                                auditors (e.g. an incompatible-
+#                                representation rationale like
+#                                Rule #83 founding instance NavigationConfig.q).
+#
+# `tools/check_semantic_audience.py` (J-D2.RULE83.2) enforces:
+#
+#   • every `audience("operator")` field has an execution consumer
+#     (factory, run-wire, pybind, or C++ tick) confirmed by grep
+#   • orphans without execution consumers are listed here OR in
+#     `MOCK_DEBT.yaml::semantic_audience_drift`
+#   • entries with `remove_by_session` past their deadline are blockers
+#     (Rule #60 advisory sunset)
+#
+# ─────────────────────────────────────────────────────────────────────
+# SCHEMA (per entry — Rule #62 taxonomy)
+# ─────────────────────────────────────────────────────────────────────
+#
+#   - id: <stable-kebab-case>           # unique handle (used by the gate)
+#     module: <python module>           # e.g. py_glue/m13_py/server/gnc_config.py
+#     model: <Pydantic class>           # e.g. NavigationConfig
+#     field: <python field name>        # e.g. q
+#     alias: <camelCase alias>          # e.g. q (none here, kept for grep)
+#     current_audience: operator|expert|design_time|deprecated
+#     proposed_retag: operator|expert|design_time|deprecated|null
+#     status: orphan_pending_retag|wired_after_followup|permanent_design_time
+#     reason: |
+#       1-3 sentence rationale — WHY the tag is currently wrong (or why
+#       the design_time retag is correct) + the consumer graph that
+#       proves it.
+#     consumers_observed:
+#       - kind: persist|display|signature|validate|audit
+#         location: <file:line or symbol reference>
+#     consumers_missing:
+#       - kind: factory|run_wire|pybind|tick
+#         expected_location: <where the gate looked>
+#         rationale: <why this consumer kind matters>
+#     resolution:
+#       kind: retag|wire_up|delete
+#       commit: <session id, once landed>
+#       remove_by_session: <J-...>      # required for wired_after_followup
+#     evidence:
+#       - <test file or comment that documents the gap, for future auditors>
+#     founded_in: <session id>
+#     rule_cross_refs:
+#       - Rule #16  # runtime reach (the structural side)
+#       - Rule #47  # audience taxonomy (the tag definition)
+#       - Rule #66  # durable evidence (the persist consumer)
+#       - Rule #67  # artifact provenance (the signature consumer)
+#
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+
+taxonomy:
+  current_audience:
+    - operator
+    - expert
+    - design_time
+    - deprecated
+  proposed_retag:
+    - operator
+    - expert
+    - design_time
+    - deprecated
+    - null   # for wired_after_followup entries — no retag, wire-up instead
+  status:
+    - orphan_pending_retag      # legacy operator tag, retag scheduled
+    - wired_after_followup      # legacy operator tag, runtime wire-up scheduled
+    - permanent_design_time     # retag already landed; permanent record for auditors
+  resolution_kind:
+    - retag
+    - wire_up
+    - delete
+  consumer_kind:
+    - persist          # SQLite / JSON record (Rule #66)
+    - display          # Vue template / YAML preview / Page review
+    - signature        # Ed25519 sign manifest inclusion (Rule #67)
+    - validate         # /validate endpoint shape-check (no execution)
+    - audit            # Rule #33 structured log
+    # The four below are EXECUTION consumers (Rule #83 requires ≥ 1):
+    - factory          # gnc_factories.build_*_backend(name, params=value)
+    - run_wire         # RunRequest forward from useSimStore::startMockRun
+    - pybind           # py_glue/bindings/jihad_py_module.cpp constructor / setter
+    - tick             # core_cpp closed_loop_runner.cpp::tick or callees
+
+entries:
+  # ────────────────────────────────────────────────────────────────────
+  # FOUNDING INSTANCES — D2 deep inspection (2026-06-05)
+  # ────────────────────────────────────────────────────────────────────
+
+  - id: navigation-config-q-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationConfig
+    field: q
+    alias: q
+    current_audience: design_time              # retagged in J-D2.RULE83.1
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      EKF process-noise COVARIANCE diagonal (15-state Q for
+      ekf15/ukf15/ckf15, 22-state for ekf22) — the persist/validate
+      representation enforced by `gnc_config.NavigationConfig`. The
+      closed-loop run consumes process-noise SPECTRAL DENSITIES
+      (`NavigationParams.ekf_q_diag`, 4/7 entries) — an INCOMPATIBLE
+      representation with no faithful covariance↔density mapping.
+      `useSimStore.startMockRun` deliberately drops `navigation.q/.r`
+      from the run-wire body (see the comment block in `useSimStore.ts`
+      around `buildEkfDiagWire` + the regression guard in
+      `web/src/stores/__tests__/gnc_param_wireup.spec.ts` which asserts
+      `navParams` does NOT carry `ekf_q_diag`/`ekf_r_diag` derived from
+      this diagonal). The legacy `audience("operator")` tag was the
+      Rule #83 founding instance: every Page 3.2 tweak the operator
+      made had ZERO effect on the trajectory. Retagged to `design_time`
+      so the audit registry + UI explainer + Rule #47 gate reflect the
+      actual consumer graph.
+    consumers_observed:
+      - kind: persist
+        location: py_glue/m13_py/server/gnc_config.py::NavigationConfig (SQLite persist via missions.py / vehicles.py)
+      - kind: display
+        location: web/src/views/stage3/Page32Navigation.vue (filter-covariance-reference card, read-only)
+      - kind: display
+        location: web/src/views/stage3/Page37Review.vue (gncDraftToYaml → YAML preview)
+      - kind: signature
+        location: py_glue/m13_py/server/missions.py::sign_simulation_scenario (embedded in SimulationScenarioSignManifest)
+      - kind: validate
+        location: /api/gnc-config/validate (Pydantic shape-check only)
+    consumers_missing:
+      - kind: factory
+        expected_location: py_glue/m13_py/server/gnc_factories.py::build_navigation_backend
+        rationale: |
+          The factory reads `params.ekf_q_diag` (4/7 spectral densities,
+          schemas.NavigationParams), NOT the 15-element covariance q
+          from NavigationConfig. The two contracts are incompatible by
+          construction.
+      - kind: run_wire
+        expected_location: web/src/stores/useSimStore.ts::startMockRun
+        rationale: |
+          The store EXPLICITLY does not forward `navigation.q/.r` into
+          the run-wire (see the dedicated comment block + regression
+          test); routing them verbatim made every run 422 (the J-R7.62
+          regression — length 15≠4 plus zero bias entries violate the
+          strict-positive validator).
+      - kind: pybind
+        expected_location: py_glue/bindings/jihad_py_module.cpp
+        rationale: |
+          The EKF15/22 constructors take a `NavigationConfig` C++ struct
+          whose `process_noise` member is populated from
+          `NavigationParams.ekf_q_diag`, never from the persist-side q.
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: |
+          The tick body propagates the EKF via Q built inside the
+          filter from the wrapper config; the persist-side q is never
+          read.
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.1
+      remove_by_session: null
+    evidence:
+      - py_glue/tests/test_run_endpoint_nav_qr_contract.py (the run succeeds WITHOUT forwarding q/r; routing the 15-element wizard seed as `ekf_q_diag` returns 422 — proof of why the frontend must not route it)
+      - web/src/stores/__tests__/gnc_param_wireup.spec.ts ("The covariance diagonal must NOT have leaked into the run-wire" — direct assertion `navParams` is missing `ekf_q_diag`/`ekf_r_diag` when the wizard's q/r are populated)
+      - web/src/stores/useSimStore.ts (the comment block above `buildEkfDiagWire` documents the deliberate non-forward of `navigation.q/.r`)
+    founded_in: J-D2.RULE83.1
+    rule_cross_refs:
+      - Rule #14   # cross-language schema parity (TS NavigationSpec.q ↔ Python NavigationConfig.q)
+      - Rule #16   # runtime reach (q has 3 NON-execution consumers — that was the trap)
+      - Rule #47   # audience taxonomy — the previous `operator` tag was a semantic lie
+      - Rule #66   # durable evidence (persist consumer)
+      - Rule #67   # artifact provenance (signature consumer)
+      - Rule #83   # founding instance
+
+  - id: navigation-config-r-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationConfig
+    field: r
+    alias: r
+    current_audience: design_time              # retagged in J-D2.RULE83.1
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      EKF measurement-noise COVARIANCE diagonal (6-element for
+      ekf15/ukf15/ckf15, 10-element for ekf22) — same Rule #83 founding
+      story as `q` above. The run-wire uses
+      `NavigationParams.ekf_r_diag` (3/4 per-sensor VARIANCES, mapped
+      to wrapper σ=√var inside `gnc_factories._apply_ekf_r_diag`), an
+      incompatible representation. Retagged to `design_time` so the
+      tag reflects the actual consumer graph (persist + display +
+      signature only).
+    consumers_observed:
+      - kind: persist
+        location: py_glue/m13_py/server/gnc_config.py::NavigationConfig (SQLite persist)
+      - kind: display
+        location: web/src/views/stage3/Page32Navigation.vue (filter-covariance-reference card)
+      - kind: display
+        location: web/src/views/stage3/Page37Review.vue (gncDraftToYaml)
+      - kind: signature
+        location: py_glue/m13_py/server/missions.py::sign_simulation_scenario
+      - kind: validate
+        location: /api/gnc-config/validate
+    consumers_missing:
+      - kind: factory
+        expected_location: py_glue/m13_py/server/gnc_factories.py::build_navigation_backend
+        rationale: same rationale as navigation-config-q (incompatible representation)
+      - kind: run_wire
+        expected_location: web/src/stores/useSimStore.ts::startMockRun
+        rationale: same as navigation-config-q (regression-guarded)
+      - kind: pybind
+        expected_location: py_glue/bindings/jihad_py_module.cpp
+        rationale: same as navigation-config-q (the C++ EKF reads variances from the wrapper, never from persist-side r)
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: same as navigation-config-q
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.1
+      remove_by_session: null
+    evidence:
+      - py_glue/tests/test_run_endpoint_nav_qr_contract.py (test_wizard_r6_routed_as_ekf_r_diag_is_rejected — length 6 ≠ 3)
+      - web/src/stores/__tests__/gnc_param_wireup.spec.ts (covariance diagonal must NOT leak into run-wire)
+    founded_in: J-D2.RULE83.1
+    rule_cross_refs:
+      - Rule #14
+      - Rule #16
+      - Rule #47
+      - Rule #66
+      - Rule #67
+      - Rule #83
+
+  - id: navigation-config-chain-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationConfig
+    field: chain
+    alias: chain
+    current_audience: design_time              # retagged in J-D2.RULE83.1
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      Chain composer payload specifying a multi-stage estimator
+      topology (Rule #83 founding instance). No C++ ClosedLoopRunner
+      chain backend wrapper exists today — `chain` is excluded from
+      `gnc_factories.RUNNABLE_NAVIGATION_BACKENDS`; the picker greys it
+      out via the server-authoritative `runnable` flag (see
+      `UI_RUNTIME_REACH.yaml::gnc-navigation-backend-runnable`). The
+      legacy `operator` tag was a semantic lie: the operator could not
+      even SELECT chain (the picker disables it) let alone author a
+      payload that reaches the run. Retagged to `design_time` so the
+      tag reflects the validator-only consumer graph; re-promote to
+      `operator` only after MOCK_DEBT::nav-chain-runner-pending lands
+      a C++ `EstimatorChain` runner + pybind binding.
+    consumers_observed:
+      - kind: validate
+        location: py_glue/m13_py/server/gnc_config.py::NavigationConfig._chain_present_iff_backend_chain (shape validator)
+      - kind: persist
+        location: py_glue/m13_py/server/gnc_config.py::NavigationConfig (SQLite persist for legacy v3 drafts)
+      - kind: display
+        location: web/src/views/stage3/Page37Review.vue (gncDraftToYaml — design documentation)
+      - kind: signature
+        location: py_glue/m13_py/server/missions.py::sign_simulation_scenario
+    consumers_missing:
+      - kind: factory
+        expected_location: py_glue/m13_py/server/gnc_factories.py::build_navigation_backend
+        rationale: |
+          The chain id raises `ValueError` in the factory dispatch —
+          excluded from `RUNNABLE_NAVIGATION_BACKENDS`.
+      - kind: pybind
+        expected_location: py_glue/bindings/jihad_py_module.cpp
+        rationale: no `EstimatorChain` C++ class exists yet
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: chain has no runtime representation in the closed-loop runner
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.1
+      remove_by_session: null   # permanent design-only until the C++ runner lands
+    evidence:
+      - py_glue/tests/test_algorithms_meta.py::test_non_runnable_nav_backends_raise_in_factory
+      - py_glue/tests/test_algorithms_meta.py::test_navigation_runnable_flag_matches_run_pipeline
+      - web/src/views/stage3/__tests__/Page32Navigation.runtime_reach.spec.ts (chain rendered disabled + reason)
+    founded_in: J-D2.RULE83.1
+    rule_cross_refs:
+      - Rule #14
+      - Rule #16
+      - Rule #24   # extensibility — chain is registry-future (await runner)
+      - Rule #47
+      - Rule #83
+
+  # ─────────────────────────────────────────────────────────────────────
+  # J-D2.RULE83.CHAIN-LEAVES — complete the chain-composer retag.
+  #
+  # The founding instance above (navigation-config-chain-design-reference)
+  # retagged the PARENT field `NavigationConfig.chain` to design_time but
+  # left the six LEAF fields of the child models (`NavigationChainConfig`
+  # and `NavigationChainStage`) tagged `operator`. Those leaves carry the
+  # identical Rule #83 semantic lie: they are persisted / validated /
+  # displayed but `_ENGINE_CAPABILITIES["navigation"]["chain"] == False`,
+  # so the run loop falls back to truth-state nav and not one of them
+  # reaches an execution consumer (factory / run-wire / pybind / C++ tick).
+  # Re-promote to `operator` only after MOCK_DEBT::nav-chain-runner-pending
+  # lands a C++ EstimatorChain runner + pybind binding (same gate as the
+  # parent). All six share the parent's consumer graph and evidence.
+  # ─────────────────────────────────────────────────────────────────────
+
+  - id: navigation-chain-config-stages-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationChainConfig
+    field: stages
+    alias: stages
+    current_audience: design_time              # retagged in J-D2.RULE83.CHAIN-LEAVES
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      Leaf of the `chain` composer — see navigation-config-chain-design-
+      reference. The ordered estimator topology is validated + persisted +
+      displayed only; the chain backend is non-runnable
+      (_ENGINE_CAPABILITIES["navigation"]["chain"] == False), so the stage
+      list never reaches a factory / run-wire / pybind / C++ tick consumer.
+    consumers_observed:
+      - kind: validate
+        location: py_glue/m13_py/server/gnc_config.py::NavigationChainConfig._stages_non_empty_and_unique
+      - kind: display
+        location: web/src/views/stage3/Page37Review.vue (gncDraftToYaml — design documentation)
+    consumers_missing:
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: chain has no runtime representation in the closed-loop runner
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.CHAIN-LEAVES
+      remove_by_session: null   # permanent design-only until the C++ runner lands
+    evidence:
+      - py_glue/tests/test_algorithms_meta.py::test_non_runnable_nav_backends_raise_in_factory
+      - py_glue/tests/test_algorithms_meta.py::test_navigation_runnable_flag_matches_run_pipeline
+    founded_in: J-D2.RULE83.CHAIN-LEAVES
+    rule_cross_refs:
+      - Rule #16
+      - Rule #47
+      - Rule #83
+
+  - id: navigation-chain-config-policy-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationChainConfig
+    field: policy
+    alias: policy
+    current_audience: design_time              # retagged in J-D2.RULE83.CHAIN-LEAVES
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      Leaf of the `chain` composer — see navigation-config-chain-design-
+      reference. The arbitration policy (phase_priority | wcet_only) is
+      design metadata for a non-runnable backend; no execution consumer.
+    consumers_observed:
+      - kind: persist
+        location: py_glue/m13_py/server/gnc_config.py::NavigationChainConfig
+      - kind: display
+        location: web/src/views/stage3/Page37Review.vue (gncDraftToYaml — design documentation)
+    consumers_missing:
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: chain arbitration policy has no runtime representation
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.CHAIN-LEAVES
+      remove_by_session: null
+    evidence:
+      - py_glue/tests/test_algorithms_meta.py::test_navigation_runnable_flag_matches_run_pipeline
+    founded_in: J-D2.RULE83.CHAIN-LEAVES
+    rule_cross_refs:
+      - Rule #16
+      - Rule #47
+      - Rule #83
+
+  - id: navigation-chain-config-wcet-budget-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationChainConfig
+    field: wcet_budget_us
+    alias: wcetBudgetUs
+    current_audience: design_time              # retagged in J-D2.RULE83.CHAIN-LEAVES
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      Leaf of the `chain` composer — see navigation-config-chain-design-
+      reference. The per-tick WCET budget is consumed ONLY by the Python
+      EstimatorChain reference model (estimator_chain.py — endpoint/test
+      surface), never by the closed-loop run: the chain backend is excluded
+      from RUNNABLE_NAVIGATION_BACKENDS so the budget cannot gate any real
+      run. Promote to operator together with the C++ runner.
+    consumers_observed:
+      - kind: validate
+        location: py_glue/m13_py/server/estimator_chain.py (Python reference model — endpoint/test only)
+      - kind: display
+        location: web/src/views/stage3/Page37Review.vue (gncDraftToYaml — design documentation)
+    consumers_missing:
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: no C++ EstimatorChain runner consumes the WCET budget in a real run
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.CHAIN-LEAVES
+      remove_by_session: null
+    evidence:
+      - py_glue/tests/test_algorithms_meta.py::test_non_runnable_nav_backends_raise_in_factory
+      - py_glue/tests/test_estimator_chain.py
+    founded_in: J-D2.RULE83.CHAIN-LEAVES
+    rule_cross_refs:
+      - Rule #16
+      - Rule #47
+      - Rule #83
+
+  - id: navigation-chain-stage-backend-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationChainStage
+    field: backend
+    alias: backend
+    current_audience: design_time              # retagged in J-D2.RULE83.CHAIN-LEAVES
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      Leaf of a `chain` composer stage — see navigation-config-chain-
+      design-reference. Names the child estimator inside a non-runnable
+      composer; validated against CHAIN_CHILD_BACKENDS but never dispatched
+      to build_navigation_backend in a real run.
+    consumers_observed:
+      - kind: validate
+        location: py_glue/m13_py/server/gnc_config.py::NavigationChainStage._backend_is_chain_child
+    consumers_missing:
+      - kind: factory
+        expected_location: py_glue/m13_py/server/gnc_factories.py::build_navigation_backend
+        rationale: chain children are never individually instantiated by the run factory
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.CHAIN-LEAVES
+      remove_by_session: null
+    evidence:
+      - py_glue/tests/test_chain_child_set_closure_d6.py
+    founded_in: J-D2.RULE83.CHAIN-LEAVES
+    rule_cross_refs:
+      - Rule #16
+      - Rule #47
+      - Rule #83
+
+  - id: navigation-chain-stage-phase-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationChainStage
+    field: phase
+    alias: phase
+    current_audience: design_time              # retagged in J-D2.RULE83.CHAIN-LEAVES
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      Leaf of a `chain` composer stage — see navigation-config-chain-
+      design-reference. Optional flight-phase tag for stage arbitration in
+      a non-runnable composer; no execution consumer.
+    consumers_observed:
+      - kind: display
+        location: web/src/views/stage3/Page37Review.vue (gncDraftToYaml — design documentation)
+    consumers_missing:
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: chain stage phase tagging has no runtime representation
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.CHAIN-LEAVES
+      remove_by_session: null
+    evidence:
+      - py_glue/tests/test_algorithms_meta.py::test_navigation_runnable_flag_matches_run_pipeline
+    founded_in: J-D2.RULE83.CHAIN-LEAVES
+    rule_cross_refs:
+      - Rule #16
+      - Rule #47
+      - Rule #83
+
+  - id: navigation-chain-stage-enabled-design-reference
+    module: py_glue/m13_py/server/gnc_config.py
+    model: NavigationChainStage
+    field: enabled
+    alias: enabled
+    current_audience: design_time              # retagged in J-D2.RULE83.CHAIN-LEAVES
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      Leaf of a `chain` composer stage — see navigation-config-chain-
+      design-reference. Enables/disables a stage in a non-runnable
+      composer; affects only the persisted/validated topology, never a run.
+    consumers_observed:
+      - kind: validate
+        location: py_glue/m13_py/server/gnc_config.py::NavigationChainConfig._stages_non_empty_and_unique (requires >=1 enabled)
+    consumers_missing:
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: chain stage enable flag has no runtime representation
+    resolution:
+      kind: retag
+      commit: J-D2.RULE83.CHAIN-LEAVES
+      remove_by_session: null
+    evidence:
+      - py_glue/tests/test_estimator_chain.py
+    founded_in: J-D2.RULE83.CHAIN-LEAVES
+    rule_cross_refs:
+      - Rule #16
+      - Rule #47
+      - Rule #83
+
+  # ────────────────────────────────────────────────────────────────────
+  # STAGE 5-9 INSPECTION — C7 pyrotechnics cosmetic-gap closure (2026-06-29)
+  # ────────────────────────────────────────────────────────────────────
+
+  - id: vehicle-draft-pyrotechnics-design-reference
+    module: py_glue/m13_py/server/vehicles.py
+    model: VehicleDraft
+    field: pyrotechnics
+    alias: pyrotechnics
+    current_audience: design_time              # retagged in J-INSPECT-STAGE5-9.C7
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      BOM / procurement attributes (igniterCount, igniterRedundancy, …)
+      retained for imported and legacy vehicle drafts. The C7 inspection found the legacy
+      `audience("operator")` tag was a Rule #99 silent backdoor: the
+      inputs claimed to feed PyroController flight logic +
+      trajectory, but no execution consumer reads them — the firmware
+      PyroController arms from the board-side BSP pyro-channel map, NOT
+      from this draft field, and the 6-DOF simulator has no ignition-
+      redundancy physics. The values are real operator-authored
+      procurement data that persist in the draft (how many igniters to
+      buy + the redundancy scheme) but are design-time / BOM, never
+      flight-runtime. Retagged to design_time so the Rule #47 gate + the
+      persistence and signature contracts reflect the true consumer
+      graph (Rule #102 meaning-contract).
+    consumers_observed:
+      - kind: persist
+        location: py_glue/m13_py/server/vehicles.py::VehicleDraft (SQLite persist via _persist)
+      - kind: signature
+        location: py_glue/m13_py/server/vehicles.py::sign_vehicle (embedded in the signed VehicleDraft manifest)
+    consumers_missing:
+      - kind: factory
+        expected_location: py_glue/m13_py/server/gnc_factories.py
+        rationale: |
+          No GNC/flight factory reads igniterCount/igniterRedundancy —
+          the PyroController is a board-side firmware concern armed from
+          the BSP pyro-channel map, not from this draft field.
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: |
+          The 6-DOF simulator has no ignition-redundancy physics; igniter
+          count cannot change the trajectory. The operator tag implied a
+          runtime effect that does not exist (Rule #99 silent backdoor).
+    resolution:
+      kind: retag
+      commit: J-INSPECT-STAGE5-9.C7
+      remove_by_session: null
+    evidence:
+      - web/src/views/stage6/__tests__/page65_pyrotechnics.spec.ts
+    founded_in: J-INSPECT-STAGE5-9.C7
+    rule_cross_refs:
+      - Rule #47   # audience taxonomy
+      - Rule #83   # semantic audience audit
+      - Rule #99   # input influence verification (the silent backdoor)
+      - Rule #102  # meaning-contract (the false UI claim)
+
+  - id: vehicle-draft-payload-mass-historical-metadata
+    module: py_glue/m13_py/server/vehicles.py
+    model: VehicleDraft
+    field: payload_mass_kg
+    alias: payloadMassKg
+    current_audience: design_time
+    proposed_retag: null
+    status: permanent_design_time
+    reason: |
+      Historical signed drafts may contain this nullable field, so removing it
+      from VehicleDraft would break durable artifact round-trips. It is not an
+      independent physical input: dry mass already includes the payload, and
+      RunRequest plus the propulsion-preview contract now reject the obsolete
+      field. The persist representation is therefore intentionally broader
+      than the runtime wire.
+    consumers_observed:
+      - kind: persist
+        location: py_glue/m13_py/server/vehicles.py::VehicleDraft
+      - kind: signature
+        location: py_glue/m13_py/server/vehicles.py::sign_vehicle
+    consumers_missing:
+      - kind: run_wire
+        expected_location: py_glue/m13_py/server/schemas.py::RunRequest
+        rationale: |
+          Deliberately absent: accepting the field would recreate a second,
+          dead mass authority and violate Rules #13, #99, and #111.
+      - kind: tick
+        expected_location: core_cpp/src/sim/closed_loop_runner.cpp::tick
+        rationale: dry mass is the sole runtime mass authority.
+    resolution:
+      kind: retag
+      commit: J-VEHICLE-AUTHORITY-ROOT-CLOSURE
+      remove_by_session: null
+    evidence:
+      - py_glue/tests/test_run_endpoint_payload_mass.py
+      - py_glue/tests/test_propulsion_preview_endpoint.py::test_obsolete_payload_field_is_rejected
+    founded_in: J-VEHICLE-AUTHORITY-ROOT-CLOSURE
+    rule_cross_refs:
+      - Rule #13
+      - Rule #16
+      - Rule #47
+      - Rule #83
+      - Rule #99
+      - Rule #111

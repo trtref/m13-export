@@ -1,0 +1,32 @@
+# J-R12.1.1 — Product-card marketing copy for agm88_lite (AGM-88 HARM).
+# Sources: Raytheon HARM product page, USAF fact sheet, Janes Air-Launched
+# Weapons. English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  High-speed anti-radiation missile that homes on the emissions of
+  enemy radar systems, suppressing surface-to-air defenses for strike
+  packages and clearing corridors for follow-on aircraft.
+
+mission_capabilities:
+  - "Suppression of Enemy Air Defense (SEAD) strike profile"
+  - "Destruction of Enemy Air Defense (DEAD) terminal engagement"
+  - "Broadband radio-frequency seeker with target-of-opportunity logic"
+  - "Pre-briefed and self-protect launch modes"
+  - "Supersonic transit to minimize defender reaction time"
+  - "Compatible with multi-aircraft strike-package timing"
+
+potential_targets:
+  - "Search and acquisition radars"
+  - "Surface-to-air missile fire-control radars"
+  - "Anti-aircraft artillery directors"
+  - "Naval air-defense emitters"
+  - "Early-warning and air-traffic-control sites"
+
+notes: |
+  Lite model — open-literature emissions library and seeker behavior;
+  no classified RF tables. Mission copy mirrors Janes and USAF public
+  capability statements.

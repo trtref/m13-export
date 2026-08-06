@@ -1,0 +1,381 @@
+// SPDX-License-Identifier: Apache-2.0
+// shared/protocol/bridge_v1.fbs — JIHAD bridge wire format (canonical schema).
+//
+// @req SR-BRIDGE-PROTO-001
+// @req SR-BRIDGE-PROTO-002
+// @req SR-BRIDGE-PROTO-003
+// @req SR-BRIDGE-TELEM-001
+// @req SR-BRIDGE-TELEM-003
+// @req SR-BRIDGE-TELEM-005
+// @req SR-BRIDGE-TELEM-006
+//
+// This file is the single source of truth for the bridge protocol field
+// layout (J-R4.8.1). It is written in FlatBuffers IDL syntax so any future
+// integration with the FlatBuffers ecosystem (e.g. a JS client that wants
+// schema-driven decoding) can consume it directly. **However**, the C++ and
+// Python wire codecs (J-R4.8.1) are hand-rolled POD writers/readers — they
+// do NOT depend on flatc at build time. The .fbs file is normative for the
+// field set; the byte offsets are pinned in code via `static_assert`s.
+//
+// Why hand-rolled POD instead of FlatBuffers vtables?
+//   1. Hot path. The bridge daemon (J-R4.8.2) writes 1 frame / ms in DAL-B
+//      real-time. FlatBuffers vtable indirection costs ~30 ns / field; we
+//      can pay 0 ns by using fixed offsets.
+//   2. Static analysis. SR-BRIDGE-PROTO-002 requires "no heap alloc in the
+//      encoder". A FlatBufferBuilder allocates internally; a fixed-offset
+//      writer does not.
+//   3. Flight-firmware footprint. STM32H7 boards do not need flatc in the
+//      toolchain. Pulling FlatBuffers (~50 kB code) for a 72-byte frame is
+//      a poor trade.
+//   4. Determinism. Fixed offsets are bit-identical across compilers and
+//      across C++/Python; FlatBuffers vtables can re-order fields if the
+//      builder optimises them, which complicates parity testing.
+//
+// Endianness: ALL multi-byte integer + float fields are little-endian.
+// Every supported flight target (STM32H7 Cortex-M7, x86-64, ARM64, ESP32)
+// is LE. A `static_assert` in `bridge_v1.hpp` rejects big-endian builds.
+//
+// Frame layout reference (header is identical for every frame type):
+//
+//     Offset  Size  Field                                Type
+//     ──────  ────  ───────────────────────────────────  ─────────────
+//     0       4     magic = 0x4244484A ('JHDB' LE)       uint32 LE
+//     4       1     frame_type ∈ {1, ..., 7}             uint8
+//     5       1     reserved = 0                         uint8
+//     6       2     schema_version (frame-specific)      uint16 LE
+//
+// ServoCommandFrame body (header offsets 8..71, total 72 bytes):
+//
+//     Offset  Size  Field                Notes
+//     ──────  ────  ───────────────────  ──────────────────────────────
+//     8       8     seq                  monotonic, sender side
+//     16      8     sim_time_us          sim clock, sub-µs resolution
+//     24      8     wall_time_us         sender wall clock
+//     32      1     mode                 0=Auto, 1=Manual, 2=Hybrid
+//     33      2     watchdog_ms          fail-safe budget (default 100)
+//     35      5     reserved (must be 0)
+//     40      32    fin_rad[4]           4 × float64 LE — fin commands
+//     ──────  ────  ────────────────────────────────────────────────────
+//     Total: 72 bytes
+//
+// ServoFeedbackFrame body (header offsets 8..127, total 128 bytes):
+//
+//     Offset  Size  Field
+//     ──────  ────  ───────────────────
+//     8       8     seq                  matches command seq
+//     16      8     recv_time_us         bridge wall clock when read
+//     24      4     reachable_mask       bit i = reachable[i]
+//     28      1     status               hal::HalStatus encoded
+//     29      3     reserved
+//     32      32    fin_meas_rad[4]      4 × float64 LE — encoder rad
+//     64      32    current_a[4]         4 × float64 LE — motor A
+//     96      32    temp_c[4]            4 × float64 LE — servo °C
+//     ──────  ────  ────────────────────────────────────────────────────
+//     Total: 128 bytes
+//
+// BridgeStatusFrame body (header offsets 8..95, total 96 bytes):
+//
+//     Offset  Size  Field
+//     ──────  ────  ───────────────────
+//     8       8     daemon_uptime_s
+//     16      8     cmds_received
+//     24      8     cmds_dropped
+//     32      8     fb_published
+//     40      8     watchdog_trips
+//     48      16    reserved
+//     64      32    hal_platform         UTF-8, NUL-padded after first NUL
+//     ──────  ────  ────────────────────────────────────────────────────
+//     Total: 96 bytes
+//
+// ─────────────────────────────────────────────────────────────────────
+// Telemetry frames (J-R2.6.3, frame_type=4..7). HealthBeacon, StatusText,
+// and SysStatus use schema_version=1; NavState uses schema_version=3.
+// Forward-compatible extension: existing decoders for frame_type 1..3
+// continue to work; only `probe_frame` is widened from raw_type ≤ 3 to
+// raw_type ≤ 7. Each new frame is a fixed-size POD; allocation-free
+// encoders/decoders mirror the 1..3 patterns above.
+// ─────────────────────────────────────────────────────────────────────
+//
+// HealthBeaconFrame body (frame_type=4, total 40 bytes):
+//
+//     Offset  Size  Field                Notes
+//     ──────  ────  ───────────────────  ──────────────────────────────
+//     8       8     uptime_us            monotonic boot clock, µs
+//     16      4     state                FlightState enum
+//     20      4     flags                bit0=armed, bit1=brownout_active,
+//                                        bit2=watchdog_recovered_this_boot,
+//                                        bit3=mission_loaded, bit4=bit_passed
+//     24      4     reset_count          unexpected resets recovered (cumulative)
+//     28      4     reserved (must be 0)
+//     32      8     reserved (must be 0)
+//     ──────  ────  ────────────────────────────────────────────────────
+//     Total: 40 bytes (1 Hz emission rate target, ~ 320 bps)
+//
+// StatusTextFrame body (frame_type=5, total 96 bytes):
+//
+//     Offset  Size  Field
+//     ──────  ────  ───────────────────
+//     8       8     wall_time_us
+//     16      4     severity             0=DEBUG, 1=INFO, 2=WARN, 3=ERROR, 4=CRITICAL
+//     20      4     source_id            Subsystem enum (BOOT, FDIR, GNC, ...)
+//     24      8     reserved (must be 0)
+//     32      64    text                 UTF-8, NUL-padded; max 63 chars
+//     ──────  ────  ────────────────────────────────────────────────────
+//     Total: 96 bytes (event-driven, recovered_crash STATUSTEXT analog)
+//
+// SysStatusFrame body (frame_type=6, total 96 bytes):
+//
+//     Offset  Size  Field
+//     ──────  ────  ───────────────────
+//     8       8     wall_time_us
+//     16      4     battery_mv           uint32, supply rail
+//     20      4     current_ma           int32, signed (charge negative)
+//     24      4     brownout_count       uint32, cumulative
+//     28      4     watchdog_trips       uint32, cumulative
+//     32      4     cpu_load_pct_x10     uint32, 0..1000 (= 0.0..100.0%)
+//     36      4     fdir_state           uint32, FDIR subsystem state (FlightState code)
+//     40      8     uptime_us            duplicated from beacon for diagnostics
+//     48      8     imu_temp_c           float64, °C
+//     56      8     baro_pressure_pa     float64, Pa
+//     64      8     baro_altitude_m      float64, m
+//     72      8     reserved (must be 0)
+//     80      8     reserved (must be 0)
+//     88      8     reserved (must be 0)
+//     ──────  ────  ────────────────────────────────────────────────────
+//     Total: 96 bytes (5 Hz emission rate target, ~ 3.8 kbps)
+//
+// NavStateFrame v3 body (frame_type=7, total 96 bytes):
+//
+//     Offset  Size  Field
+//     ──────  ────  ───────────────────
+//     8       8     sample_time_us        flight monotonic acquisition time
+//     16      4     pos_n_m              float32, NED north
+//     20      4     pos_e_m              float32, NED east
+//     24      4     pos_d_m              float32, NED down
+//     28      4     vel_n_mps            float32
+//     32      4     vel_e_mps            float32
+//     36      4     vel_d_mps            float32
+//     40      4     q_w                  float32, body→NED quaternion
+//     44      4     q_x                  float32
+//     48      4     q_y                  float32
+//     52      4     q_z                  float32
+//     56      1     nav_health           NavigationHealth ordinal
+//     57      1     failure_reason       NavigationFailureReason ordinal
+//     58      1     state_valid          strict bool (0/1)
+//     59      1     flight_phase         FlightPhase ordinal
+//     60      4     reset_count          estimator reset count
+//     64      8     nav_failed_ticks     cumulative failed navigation ticks
+//     72      8     phase_start_time_us  authoritative phase-entry time
+//     80      4     phase_epoch          increments on each phase transition
+//     84      1     transition_reason    closed PhaseTransitionReason ordinal
+//     85      1     burnout_evidence     None/Thrust+Accel/Schedule+Accel
+//     86      2     reserved             emitted zero, tolerated on read
+//     88      4     burnout_accel_x      observed trigger acceleration, m/s²
+//     92      4     burnout_threshold    configured acceleration threshold, m/s²
+//     ──────  ────  ────────────────────────────────────────────────────
+//     Total: 96 bytes (50 Hz emission rate target, ~ 38 kbps)
+//
+// Bandwidth budget vs RFD900x air-data rate (57.6 kbps @ 1W):
+//   beacon (40 B × 1 Hz)  =      0.32 kbps
+//   sys_status (96B × 5)  =      3.84 kbps
+//   nav_state (96B × 50)  =     38.4  kbps
+//   status_text (avg 1Hz) =      0.77 kbps
+//   RF payload total      ≈     43.33 kbps  (75.23% of raw air rate)
+// The transparent local UART is 115.2 kbaud, 8-N-1. Including ten UART
+// symbols per byte, all four streams consume 54.16 kbaud (47.01%), which
+// keeps the 50 Hz producer below the local serial capacity independently of
+// the configured 57.6 kbps radio air-data rate.
+// Budget validated against the SR-BRIDGE-TELEM-005 link-budget gate.
+//
+// Version negotiation (J-R4.8.4 WebSocket relay handshake):
+//   1. Daemon receives frame → calls probe_frame(bytes[0..7]).
+//   2. probe_frame returns std::nullopt if magic mismatch.
+//   3. Otherwise returns (frame_type, schema_version).
+//   4. The daemon validates the frame-specific version: NavState accepts
+//      version 3; every other current frame accepts version 1.
+//
+// The two implementations are at:
+//   - C++:    embedded/protocols/bridge_v1.hpp
+//   - Python: shared/protocol/python/bridge_v1.py
+//
+// Bit-exact parity is enforced by:
+//   - py_glue/tests/test_bridge_v1_parity.py
+//
+// Forward compatibility note: schema_version is scoped to each frame type.
+// The `reserved` slots permit compatible additions within a frame version;
+// changing the meaning/layout of occupied bytes MUST bump that frame's
+// schema version. Field renames are never allowed within a frame version.
+
+namespace jihad.bridge.v1;
+
+enum FrameType : ubyte {
+  Invalid       = 0,
+  Command       = 1,
+  Feedback      = 2,
+  Status        = 3,
+  HealthBeacon  = 4,   // J-R2.6.3
+  StatusText    = 5,   // J-R2.6.3
+  SysStatus     = 6,   // J-R2.6.3
+  NavState      = 7,   // J-R2.6.3
+}
+
+// Severity levels for StatusTextFrame.severity (mirrors syslog/MAVLink).
+enum StatusSeverity : ubyte {
+  Debug    = 0,
+  Info     = 1,
+  Warning  = 2,
+  Error    = 3,
+  Critical = 4,
+}
+
+// Source subsystem for StatusTextFrame.source_id.
+enum StatusSource : ubyte {
+  Unknown   = 0,
+  Boot      = 1,
+  Fdir      = 2,
+  Gnc       = 3,
+  Power     = 4,
+  Sensors   = 5,
+  Mission   = 6,
+  Watchdog  = 7,
+}
+
+// FlightState for HealthBeaconFrame.state.
+enum FlightState : ubyte {
+  Boot       = 0,
+  Standby    = 1,
+  Armed      = 2,
+  Active     = 3,
+  Reserved4  = 4,
+  Reserved5  = 5,
+  Postflight = 6,
+}
+
+enum ControlMode : ubyte {
+  Auto   = 0,
+  Manual = 1,
+  Hybrid = 2,
+}
+
+// Header is the same shape for every frame; appears as the first 8 bytes
+// of any encoded frame. Defined as a struct so its layout is fixed.
+struct FrameHeader {
+  magic         : uint32;   // = 0x4244484A ('JHDB' little-endian)
+  frame_type    : FrameType;
+  reserved      : ubyte;    // must be 0
+  schema_version: uint16;   // frame-specific: NavState=3, all others=1
+}
+
+// 72-byte frame.
+struct ServoCommandFrame {
+  header        : FrameHeader;       // bytes 0..7
+  seq           : uint64;             // bytes 8..15
+  sim_time_us   : uint64;             // bytes 16..23
+  wall_time_us  : uint64;             // bytes 24..31
+  mode          : ControlMode;        // bytes 32
+  watchdog_ms   : uint16;             // bytes 33..34 (unaligned by design)
+  reserved_5    : [ubyte:5];          // bytes 35..39 (must be 0)
+  fin_rad       : [float64:4];        // bytes 40..71
+}
+
+// 128-byte frame.
+struct ServoFeedbackFrame {
+  header        : FrameHeader;       // bytes 0..7
+  seq           : uint64;             // bytes 8..15
+  recv_time_us  : uint64;             // bytes 16..23
+  reachable_mask: uint32;             // bytes 24..27 (bit i = reachable[i])
+  status        : ubyte;              // bytes 28
+  reserved_3    : [ubyte:3];          // bytes 29..31
+  fin_meas_rad  : [float64:4];        // bytes 32..63
+  current_a     : [float64:4];        // bytes 64..95
+  temp_c        : [float64:4];        // bytes 96..127
+}
+
+// 96-byte frame.
+struct BridgeStatusFrame {
+  header          : FrameHeader;     // bytes 0..7
+  daemon_uptime_s : uint64;           // bytes 8..15
+  cmds_received   : uint64;           // bytes 16..23
+  cmds_dropped    : uint64;           // bytes 24..31
+  fb_published    : uint64;           // bytes 32..39
+  watchdog_trips  : uint64;           // bytes 40..47
+  reserved_16     : [ubyte:16];       // bytes 48..63
+  hal_platform    : [ubyte:32];       // bytes 64..95 (NUL-padded UTF-8)
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// J-R2.6.3 — Telemetry frames (frame_type=4..7; schema_version is
+// frame-specific: NavState=3, the other telemetry frames=1).
+// Each is fixed-size POD with explicit byte offsets pinned by both
+// C++ static_asserts and Python tests.
+// ─────────────────────────────────────────────────────────────────────
+
+// 40-byte frame.
+struct HealthBeaconFrame {
+  header        : FrameHeader;       // bytes 0..7
+  uptime_us     : uint64;             // bytes 8..15  (monotonic boot µs)
+  state         : FlightState;        // bytes 16..16 (FlightState enum, packed in 4-byte slot below)
+  state_pad_3   : [ubyte:3];          // bytes 17..19 (must be 0)
+  flags         : uint32;             // bytes 20..23
+  reset_count   : uint32;             // bytes 24..27
+  reserved_4    : [ubyte:4];          // bytes 28..31 (must be 0)
+  reserved_8    : [ubyte:8];          // bytes 32..39 (must be 0)
+}
+
+// 96-byte frame.
+struct StatusTextFrame {
+  header        : FrameHeader;       // bytes 0..7
+  wall_time_us  : uint64;             // bytes 8..15
+  severity      : StatusSeverity;     // bytes 16..16
+  severity_pad  : [ubyte:3];          // bytes 17..19 (must be 0)
+  source_id     : StatusSource;       // bytes 20..20
+  source_pad    : [ubyte:3];          // bytes 21..23 (must be 0)
+  reserved_8    : [ubyte:8];          // bytes 24..31 (must be 0)
+  text          : [ubyte:64];         // bytes 32..95 (NUL-padded UTF-8, max 63 chars)
+}
+
+// 96-byte frame.
+struct SysStatusFrame {
+  header             : FrameHeader;  // bytes 0..7
+  wall_time_us       : uint64;        // bytes 8..15
+  battery_mv         : uint32;        // bytes 16..19
+  current_ma         : int32;         // bytes 20..23 (signed; charge negative)
+  brownout_count     : uint32;        // bytes 24..27
+  watchdog_trips     : uint32;        // bytes 28..31
+  cpu_load_pct_x10   : uint32;        // bytes 32..35 (0..1000 = 0.0..100.0%)
+  fdir_state         : uint32;        // bytes 36..39, FDIR subsystem state (FlightState code)
+  uptime_us          : uint64;        // bytes 40..47
+  imu_temp_c         : float64;       // bytes 48..55
+  baro_pressure_pa   : float64;       // bytes 56..63
+  baro_altitude_m    : float64;       // bytes 64..71
+  reserved_24        : [ubyte:24];    // bytes 72..95 (must be 0)
+}
+
+// 96-byte frame.
+struct NavStateFrame {
+  header        : FrameHeader;       // bytes 0..7
+  sample_time_us: uint64;             // bytes 8..15
+  pos_n_m       : float32;            // bytes 16..19
+  pos_e_m       : float32;            // bytes 20..23
+  pos_d_m       : float32;            // bytes 24..27
+  vel_n_mps     : float32;            // bytes 28..31
+  vel_e_mps     : float32;            // bytes 32..35
+  vel_d_mps     : float32;            // bytes 36..39
+  q_w           : float32;            // bytes 40..43
+  q_x           : float32;            // bytes 44..47
+  q_y           : float32;            // bytes 48..51
+  q_z           : float32;            // bytes 52..55
+  nav_health    : ubyte;              // byte 56
+  failure_reason: ubyte;              // byte 57
+  state_valid   : ubyte;              // byte 58, strict bool 0/1
+  flight_phase  : ubyte;              // byte 59
+  reset_count   : uint32;             // bytes 60..63
+  nav_failed_ticks: uint64;           // bytes 64..71
+  phase_start_time_us: uint64;        // bytes 72..79
+  phase_epoch   : uint32;             // bytes 80..83
+  phase_transition_reason: ubyte;     // byte 84
+  burnout_evidence: ubyte;            // byte 85
+  reserved_2    : [ubyte:2];          // bytes 86..87
+  burnout_accel_body_x_m_s2: float32; // bytes 88..91
+  burnout_threshold_m_s2: float32;    // bytes 92..95
+}

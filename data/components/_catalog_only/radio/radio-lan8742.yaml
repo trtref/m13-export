@@ -1,0 +1,23 @@
+schema_version: 1
+id: radio-lan8742
+category: radio
+name: LAN8742 Ethernet PHY
+manufacturer: Microchip Technology
+mass_g: 0.0
+catalog_status: prototyped
+physical_validation_level: catalog_only
+evidence_ref: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+stats:
+  interface: RMII
+  interface_standard: "IEEE 802.3 100BASE-TX / STM32 RMII"
+  nominal_rate_hz: 100000000
+  mdio_address: 0
+  placement: onboard_only
+  driver_path: embedded/drivers/ethernet/lan8742
+  observed_link: up
+  observed_ipv4: "192.168.0.2"
+notes: >-
+  Fixed carrier PHY retained under the legacy radio/comms catalog taxonomy for
+  identity only. It is board-bus plumbing, never an external installation
+  choice. m13 implements bounded MDIO identity/reset/autoneg/link handling;
+  MAC DMA and the IP stack remain separate network-layer work.

@@ -1,0 +1,65 @@
+algorithm: core_cpp/include/jihad/gnc/target_maneuver_estimator.hpp
+scenario: maneuvering_missile_target_accel_beta80
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: |
+    Chapter 7 (Digital Fading Memory Noise Filters in the Homing Loop),
+    "Estimating Target Maneuver" — Listing 7.4 + Figs 7.23-7.25. A three-state
+    fading-memory filter on the relative-position pseudo-measurement
+    y* = range * (LOS_angle + noise) estimates relative position, velocity and
+    acceleration; subtracting the KNOWN missile acceleration isolates the
+    TARGET maneuver:
+      pred = yh + Ts*ydh + 0.5*Ts^2*(xnth - aM)
+      res  = ystar - pred
+      yh   = pred + G*res
+      ydh  = ydh + Ts*(xnth - aM) + (H/Ts)*res
+      xnth = xnth + (2K/Ts^2)*res     # xnth = estimated TARGET acceleration
+  url: null
+  page: 158
+  figure: "Listing 7.4; Figs 7.24-7.25 (LOS-rate + maneuver estimates)"
+
+scenario_description: |
+  TARGET maneuvers at a_T = 30 m/s^2 (~3g) while the MISSILE simultaneously
+  maneuvers at a KNOWN a_M = 20 m/s^2, so the OBSERVED relative acceleration is
+  only a_T - a_M = 10 m/s^2. The estimator is fed the relative-position
+  pseudo-measurement y* = 0.5*(a_T - a_M)*(n*Ts)^2 (noise-free for the frozen
+  baseline) and the known missile acceleration a_M = 20. beta = 0.8, Ts = 0.1 s
+  (G = 0.488, H = 0.108, K = 0.004). The CSV holds
+  (rel_pos_n, rel_vel_n, target_accel_n) for n = 0..20.
+
+  This is the Rule #19 anchor for the J-R7.CH7.5 fix (closing the absent
+  Chapter-7 target-maneuver estimator). It locks the property that DISTINGUISHES
+  Listing 7.4 from a bare three-state filter: the third state converges to the
+  TARGET acceleration (30), NOT the observed relative acceleration (10) — the
+  known-missile-acceleration coupling isolates the target maneuver. Without the
+  coupling the third state would estimate 10 and APN would under-augment. Over
+  600 samples n_T_hat -> 30.0 (zero steady-state error); at n=20 it is still
+  climbing (25.0) because beta = 0.8 is deliberately sluggish (Fig 7.25: the
+  filter takes ~5 s to give a reasonable maneuver estimate).
+
+tolerance:
+  per_sample_rel_pos_n:      { tol: "<= 1e-12 absolute", justification: "FP reassociation only" }
+  per_sample_rel_vel_n:      { tol: "<= 1e-12 absolute", justification: "FP reassociation only" }
+  per_sample_target_accel_n: { tol: "<= 1e-12 absolute", justification: "FP reassociation only" }
+  steady_state_target_accel_error:
+    tol: "<= 1e-4 of true target accel after 600 samples"
+    justification: |
+      The three-state estimator has zero steady-state lag for a constant
+      maneuver by construction; with the known-input coupling it converges to
+      the TARGET accel (30) not the relative accel (10).
+
+decision_class: parity_anchor
+
+notes: |
+  Rule #34 / approximation contract: NOT an approximation — it is the exact
+  discrete Listing 7.4 recursion. No convergence (dt-halving) test is required:
+  it is not an integrator. The "convergence" asserted is the estimator's
+  steady-state tracking of a constant maneuver, a property of the recursion.
+
+  With a_M = 0 the recursion reduces to the generic three-state filter
+  (FadingMemoryFilter3) and the third state tracks the relative accel; the
+  a_M-coupling tested here is the homing-loop-specific value Listing 7.4 adds.

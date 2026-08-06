@@ -1,0 +1,77 @@
+schema_version:
+  major: 2
+  minor: 0
+
+meta:
+  id: booster
+  display_name: Raj Intact Stage-1 Configuration
+  family: tactical_ballistic_missile
+
+geometry:
+  length_m: 4.188
+  diameter_m: 0.397
+  # AERO.CPP derives Aref=pi*D_body^2/4 from D_body=0.397 m.
+  ref_area_m2: 0.12378581913490842
+  fin_config_type: X
+  fin_location_kind: canard
+  fin_set_id: warhead_control_fins
+
+mass:
+  mass_dry_kg: 204.64245
+  mass_propellant_kg: 416.748
+  cg_dry_body_m: [1.995907, 0.0, 0.0]
+  cg_full_body_m: [2.448802, 0.0, 0.0]
+  inertia_dry: {Ixx: 5.450438, Iyy: 311.273479, Izz: 311.273479}
+  inertia_full: {Ixx: 13.434399, Iyy: 538.321029, Izz: 538.321029}
+
+stages:
+  - stage_id: main
+    propellant: solid
+    mass:
+      mass_dry_kg: 204.64245
+      mass_propellant_kg: 416.748
+    solid:
+      thrust_curve_csv: thrust_curve.csv
+      nozzle_exit_area_m2: 0.07068583470577035
+      nozzle_exit_pressure_pa: 74700.0
+      nozzle_exit_station_from_nose_m: 4.188
+    role: boost
+    # Legacy Init_guid() sets Del_tm=22 s for this engagement; Sep_func()
+    # measures the delay from detected burnout and separates near 45.55 s.
+    # 22.00 s guidance delay + 0.09 s burnout confirmation + 0.08 s
+    # stop/belt/push command chain, measured from the 23.55 s curve endpoint.
+    separation_mode: cold
+
+aero:
+  # Legacy AERO.CPP queries the CA grid with rho*V/mu [1/m], without L_ref.
+  ca_reynolds_coordinate: rho_velocity_over_mu_per_m
+  damping_units: per_degree
+  damping_rate_reference: inertial
+  # AERO.CPP forms the coefficient moment at the source reduction station;
+  # SUBSYS.CPP adds ``-xbc*fngb[1]`` in the pitch equation. Operational
+  # Choice-5 runs with m_flag=2, so M_char() suppresses xbc_er and uses the
+  # nominal xcg2_1=1.995907 m station. The +0.04219121790 m authoring-pass
+  # perturbation belongs to cp_shift_m, not to this table definition.
+  moment_reference_semantics: fixed_reference_station
+  moment_reference_point_m: 1.995907
+  low_mach_policy: linear_extrapolate_first_interval
+  # AERO.CPP reduces pitch/yaw independently:
+  # alpha=atan2(v_down,u), beta=atan2(v_right,u).
+  sideslip_angle_policy: axial_yaw_plane
+  aero_coeffs_csv: aero_coeffs.csv
+  ca_3d_motor_on_csv: ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: damping_coeffs.csv
+  fin_deflection_csv: fin_deflection_coeffs.csv
+  fin_deflection_drag_csv: fin_deflection_drag.csv
+  roll_aero_csv: roll_aero_coeffs.csv
+  # Source equation is cll = -cllda + cllp*p*ddv; the imported table already
+  # carries canonical Cll_body=-cllda.
+  launcher_support_caa_csv: launcher_support_caa.csv
+
+provenance:
+  source: /home/yoga/FULL/sim/‏‏‏‏‏‏simulator_rajeh_v4/{SUBSYS.CPP,RAJEH_STHR_S1.dat,RAJEH_AERO_S1.dat,RAJEH_CA_ON_S1.dat,RAJEH_CA_OFF_S1.dat,RAJEH_CO_ROLL_S1.dat}
+  aero_data_provided: true
+  thrust_curve_provided: true
+  last_modified_iso: '2026-07-16'
+  notes: Source stage-1 mass, CG, and inertia describe the complete intact vehicle; this record is not additive with the warhead snapshot. CA retains all 9 populated Reynolds stations; CAD is converted to per-fin deflection drag using the v4 divide-by-four law.

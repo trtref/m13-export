@@ -1,0 +1,85 @@
+# JIHAD — Python tooling configuration
+#
+# This file currently configures `ruff` (lint gate, P0.8). Other
+# tools that read pyproject.toml (mypy, black, coverage) MAY be added
+# later but must NOT enable rules retroactively without a cleanup
+# pass — see `docs/system/CI_GATES.md` §3 for the rule.
+
+# ---------------------------------------------------------------------------
+# Ruff — lint gate, P0.8
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+# Two-tier scope:
+#   * `include` (default): every Python source file.
+#   * `extend-exclude`: build artefacts + vendored copies (no false
+#     positives, no PR noise from auto-generated trees).
+extend-exclude = [
+    "**/build*/**",
+    "**/_deps/**",
+    "**/__pycache__/**",
+    "**/site-packages/**",
+    "py_glue/build/**",
+    "core_cpp/build*/**",
+    "embedded/build*/**",
+    "web/node_modules/**",
+    "6DOF_v4_pure/**",          # frozen reference impl, not actively maintained
+    "*.generated.py",
+    "**/*_generated.py",
+]
+
+[tool.ruff.lint]
+# Conservative rule set during the initial roll-out (P0.8).
+# Phase 2 cleanup will widen this to the full `E`, `W`, `I`, `B`,
+# `UP`, `C4`, `SIM`, `PIE`, `RUF` selection after a one-time
+# `ruff --fix` sweep over the existing tree (tracked as P0.8.1).
+select = [
+    "F",        # pyflakes  — unused imports, undefined names
+    "E",        # pycodestyle errors
+    "W",        # pycodestyle warnings
+]
+ignore = [
+    "E501",     # line too long — formatter's job, not lint
+    "E701",     # multiple statements on one line — used heavily in
+                # the bench/twin classifier (intentional terse style)
+    "E731",     # lambda assignment — common in test fixtures
+    "F541",     # f-string without placeholders — too noisy on logs
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests + tools may shadow imports and use star imports.
+"py_glue/tests/**" = ["F811", "E402"]
+"tools/**"         = ["E402"]
+"py_glue/m13_py/server/bench/preflight_gate.py" = ["F401"]
+# Demos / generated-by-hand-but-noisy callsites stay quiet until
+# the bulk cleanup pass.
+
+# ---------------------------------------------------------------------------
+# Pytest plugin defaults (shared with `pytest.ini`).
+#
+# `pytest.ini` is the source-of-truth for collection + markers; this
+# block exists only so `pytest --cov` reads the same omit list as the
+# `coverage` standalone CLI.
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+branch = true
+source = ["py_glue/m13_py"]
+omit = [
+    "py_glue/build/**",
+    "**/__pycache__/**",
+    "**/*_generated.py",
+    "**/*.generated.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+# Phase 1: no minimum yet. Phase 2 (P0.8.2) will raise the floor
+# to 60% module-by-module as the test suite stabilises post-R7.
+fail_under = 0

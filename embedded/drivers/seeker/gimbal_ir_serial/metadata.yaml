@@ -1,0 +1,15 @@
+schema_version: 1
+id: seeker-gimbal-ir-serial
+category: seeker
+chip_name: Serial IR gimbal
+manufacturer: JIHAD
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: UART
+nominal_rate_hz: 50
+stats:
+  sensor_class: infrared
+  interface_voltage_v: 3.3
+  los_axes: 2
+  protocol: framed-serial-crc
+notes: "Driver-backed serial IR gimbal interface; exact head mass is installation-specific."

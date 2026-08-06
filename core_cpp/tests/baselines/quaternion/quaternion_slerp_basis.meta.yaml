@@ -1,0 +1,40 @@
+algorithm: core_cpp/src/math/quaternion.cpp
+scenario: quaternion_slerp_basis
+source:
+  type: peer_reviewed_paper
+  citation: |
+    Shoemake, K. (1985). Animating Rotation with Quaternion Curves.
+    SIGGRAPH '85 Conference Proceedings, Vol. 19, No. 3, pp. 245-254.
+    ACM Press.
+  locator: "§3 (quaternion algebra basis identities); §4 (SLERP — spherical linear interpolation)"
+  url: null   # ACM Digital Library paywall
+
+scenario_description: |
+  Three classes of quaternion identities:
+   1. Hamilton-product basis: i*j=k, j*k=i, k*i=j, i²=j²=k²=-1
+   2. SLERP endpoints: slerp(q1, q2, 0) = q1, slerp(q1, q2, 1) = q2
+   3. SLERP midpoint: at t=0.5 the result is the normalized angular
+      midpoint (relevant for attitude interpolation tests).
+
+tolerance:
+  hamilton_basis_per_component:
+    tol: "±1e-15"
+    justification: "exact rationals — double-precision arithmetic"
+  slerp_endpoint_per_component:
+    tol: "±1e-15"
+    justification: "exact identity"
+  slerp_unit_norm:
+    tol: "±1e-12"
+    justification: "round-off in cos/sin/normalize chain"
+  slerp_midpoint_per_component:
+    tol: "±1e-12"
+
+notes: |
+  Markley 2003 §III defines the aerospace convention used by JIHAD
+  (scalar-first, body-to-NED rotation, A(p)A(q) = A(p ⊗ q) Hamilton-style).
+  Shoemake 1985 is the canonical SIGGRAPH paper that introduced SLERP
+  to the graphics + aerospace community.
+
+  Property-based tests in `core_cpp/tests/test_property_quaternion.cpp`
+  (R5.10) form the secondary regression layer (fuzz testing against the
+  Hamilton-product / unit-norm invariants).

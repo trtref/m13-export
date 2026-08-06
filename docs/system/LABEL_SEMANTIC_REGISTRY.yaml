@@ -1,0 +1,172 @@
+# JIHAD — Label Semantic Conditional Registry (Rule #56)
+#
+# Authority: AGENTS.md §1 Rule #56 — Label Semantic Conditional.
+# Visual labels/badges/pins/icons in DAL ≥ B operator surfaces must
+# be conditional on the underlying data state. Static labels that
+# assume a default state are blockers.
+#
+# Founded 2026-06-04 (J-RULE-AUDIT-2026-06-04). Stage 4 deep
+# inspection found three static-label drifts:
+#   - Cesium "IMPACT" pin showed for technical-failure endpoints (Finding M7).
+#   - Page46 "Compare" button label implies multi-trial MC (Finding M5).
+#   - Page42 phase indicator falls back to "coast" for 11/17 C++
+#     FlightPhase values (Finding C2 — addressed by Rule #52 codegen
+#     + label_mapping coverage).
+#
+# Schema (per entry):
+#   file                    .vue / .ts file containing the label
+#   label                   the rendered text (or symbolic id)
+#   conditional_expression  the Vue/TS expression driving the label
+#                           (or "static" with rationale when static)
+#   fallback                what the label becomes for non-default states
+#   test                    test that exercises every conditional branch
+#   remove_by_session       (optional) when a static gap closes
+
+schema_version: 1
+entries:
+  # ─── GNC accuracy / physical-footprint verdict — CLOSED 2026-07-15 ───
+  - file: web/src/composables/useGncLiveLabSummary.ts
+    label: "Accuracy pass/fail | Physical footprint hit"
+    conditional_expression: |
+      if (missPhysicalHit === true)
+        ⇒ "Physical footprint hit" (physical target-radius test)
+      else if (missHit === true)
+        ⇒ "Accuracy pass: within {missSuccessRadiusM} m"
+      else if (missHit === false)
+        ⇒ "Accuracy fail: outside {missSuccessRadiusM} m"
+      else
+        ⇒ advisory / ready state (no fabricated engagement verdict)
+
+      `missIntercepted` is deliberately absent: it reports only that the CPA
+      solver resolved and cannot prove contact. A null `missPhysicalHit`
+      produces an explicit "Physical impact was not evaluated" disclosure.
+    fallback: |
+      CLOSED 2026-07-15. The pre-fix headline rendered `Hit` whenever
+      RunResponse.miss.hit was true, even though that field is only the
+      acceptance predicate (achieved miss <= success_radius_m). The runtime
+      mapping now preserves both threshold values (`success_radius_m` and
+      `target_radius_m`) beside their booleans, and the operator label names
+      the evaluated contract. Only `physical_hit=true` may render physical-hit
+      wording. This closes the Rule #36/#54/#56/#110 semantic conflation.
+    test: |
+      web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts
+        (accuracy pass with physical_hit=null never says Hit; threshold shown;
+         physical wording requires physical_hit=true)
+      web/src/api/__tests__/mapRunResponse_charts_wire.spec.ts
+        (both thresholds and both verdict booleans survive the wire mapping)
+    closed_in_session: J-QABTHAH1-LINEAGE-SEMANTICS
+    closed_in_date: 2026-07-15
+    backend_source: |
+      RunResponse.miss.{hit,success_radius_m,physical_hit,target_radius_m}
+
+  # ─── Cesium Impact pin — CLOSED 2026-06-04 (J-R7.RULE51.3) ─────────
+  - file: web/src/views/stage4/Page43Map.vue
+    label: "IMPACT / FAILED · {reason} / END (HORIZON) / PREVIEW END"
+    conditional_expression: |
+      const event = sim.telemetry.meta.impactEvent
+      if (event == null)                        ⇒ 'PREVIEW END'      (grey)
+      else if (event.kind === 'ground_impact')  ⇒ 'IMPACT'            (red)
+      else if (event.kind === 'failed')         ⇒ 'FAILED · ${REASON}' (amber)
+      else                                       ⇒ 'END (HORIZON)'    (grey)
+    fallback: |
+      ✅ CLOSED 2026-06-04 by J-R7.RULE51.3 (cross-references Rule #56
+      + Rule #51 + Rule #36). The conditional ladder above is now in
+      `Page43Map.vue::drawTrack` and reads the backend's honest
+      `impactEvent.kind` discriminator (sourced from C++
+      `Simulator::flight_phase` at end-of-run). The pin colour mirrors
+      the kind so an RSO never plans a clearance on a misleading red
+      marker for a run that ended in a technical failure.
+
+      The pre-fix behaviour (always "IMPACT" in red at the last sample
+      regardless of how the run ended) is now impossible: the truth
+      field is `Optional` only in TS (for fixture compatibility);
+      Pydantic enforces required, so a regression that omits
+      `impact_event` trips the wire-level test in
+      `py_glue/tests/test_run_response_kpi_truth_source.py`.
+    test: |
+      web/src/views/stage4/__tests__/page43_map.spec.ts
+        (Rule #51 D1-D + Rule #56 — pin label/colour conditional)
+      web/src/api/__tests__/mapRunResponse_truth_source.spec.ts
+        (D1-D impactEvent + Cesium pin provenance)
+      py_glue/tests/test_impact_classifier.py
+    closed_in_session: J-R7.RULE51.3
+    backend_source: RunResponse.impact_event.kind
+
+  # ─── Cesium Apogee pin — D7-E founding closure (NEW 2026-06-04) ───
+  - file: web/src/views/stage4/Page43Map.vue
+    label: "APOGEE · {{ (meta.apogee_m / 1000).toFixed(1) }} km"
+    conditional_expression: |
+      // Only renders when the apogee is NOT the trivial first-sample
+      // apogee (a ballistic-down run where launch = apex) AND not the
+      // last-sample apogee (a still-climbing horizon-end run).
+      if (Number.isInteger(apogeeSampleIndex)
+          && apogeeSampleIndex > 0
+          && apogeeSampleIndex < fullSamples.length - 1) {
+        // Render APOGEE pin in teal at (lon, lat, alt) of the apogee
+        // sample. Label carries the TRUTH altitude (`meta.apogee_m`)
+        // formatted as "APOGEE · 8.4 km" so the eye picks up the
+        // altitude at the same glance as the location.
+      } else {
+        // Suppress — would overlap LAUNCH/IMPACT and clutter the scene.
+      }
+    fallback: |
+      ✅ NEW 2026-06-04 by J-R7.RULE57.D7-E. Pre-fix Cesium only
+      marked LAUNCH + IMPACT, so the operator had no visual cue WHERE
+      the apex was on the globe — they had to scrub Page42's altitude
+      chart, eyeball the peak, then mentally project it onto the
+      ground track. The new pin lands on `samples[meta.apogeeIndex]`
+      (the truth-anchored index from `mapRunResponse`) and renders as
+      a teal "APOGEE" marker matching the JIHAD palette + the
+      polyline colour.
+
+      The label uses the TRUTH `meta.apogee_m` (from
+      `Simulator::peak_geofence_altitude_m` via `RunResponse.max_altitude`,
+      NOT a subsampled `samples[apogeeIndex].alt` — Rule #51 truth-source).
+      The position uses the SAMPLE altitude so the pin sits on the
+      visible polyline (a pin floating above the rendered ground
+      track would confuse the eye more than its small altitude drift
+      relative to the truth peak).
+    test: |
+      web/src/views/stage4/__tests__/stage4_d7_render_limits.spec.ts
+        (Page43Map D7-E — Apogee Cesium entity with truth-altitude label)
+    closed_in_session: J-R7.RULE57.D7
+    closed_in_date: 2026-06-04
+    backend_source: RunResponse.max_altitude + samples[meta.apogeeIndex]
+
+  # ─── Phase indicator — CLOSED 2026-06-04 (J-R7.RULE52.1) ───────────
+  - file: web/src/views/stage4/Page42Charts.vue
+    label: "{{ currentSample?.phase ?? '—' }}"
+    conditional_expression: |
+      currentSample?.phase ⇐ TelemetrySample.phase (6-bucket UI category)
+      ⇐ mapRunResponse ⇐ flightPhaseCategory(s.flight_phase)
+      ⇐ web/src/types/enums/flight_phase.generated.ts (generated from
+                                                       C++ FlightPhase)
+    fallback: |
+      ✅ CLOSED 2026-06-04 by J-R7.RULE52.1 (cross-references Rule #52
+      + Rule #56). The phase indicator now reads from the generated
+      mirror so every C++ FlightPhase value is mapped to one
+      of 6 UI categories (preflight/boost/coast/apogee/terminal/safe).
+      The pre-fix "11 phases silently fall back to coast" defect is
+      gone.
+
+      Defensive defaults:
+        - `null`/`undefined` phase → `'—'` (Vue template, never lies)
+        - out-of-range int → `'safe'` (Rule #36 — unknown is a
+          malfunction, not a healthy coast)
+
+      A new C++ FlightPhase value WITHOUT regenerating the TS mirror
+      will be caught by `tools/check_enum_codegen_freshness.py`
+      before merge.
+    test: |
+      web/src/api/__tests__/mapRunResponse_phase.spec.ts
+        (8 D2-founding regression tests covering 7 specific id→
+         category mappings + out-of-range default)
+      web/src/views/stage4/__tests__/page42_charts.spec.ts
+        (existing — locks the template binding to meta.phase)
+      tools/tests/test_cpp_enum_codegen.py
+        (Python-side codegen tool unit tests — coverage, parser,
+         freshness gate)
+    closed_in_session: J-R7.RULE52.1
+    backend_source: |
+      web/src/types/enums/flight_phase.generated.ts
+      (generated from core_cpp/include/jihad/dynamics/flight_phase.hpp)

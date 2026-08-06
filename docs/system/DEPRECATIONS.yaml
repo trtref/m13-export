@@ -1,0 +1,170 @@
+# JIHAD — Deprecation Registry (Rule #24)
+#
+# Every breaking API/schema/algorithm change MUST have an entry here
+# before the breaking commit lands. CI gate enforces via
+# tools/check_deprecation_lane.py.
+#
+# Workflow:
+#   1. Add entry with kind + deprecated_in + removed_in + reason + owner
+#   2. Set AvailabilityStatus::Deprecated on the algorithm (C++ registry)
+#      or add Field(deprecated="...") on the Pydantic model
+#   3. Surface soft warning in logger/UI for >= 1 release
+#   4. Remove in the release named by removed_in
+#
+# Valid kinds:
+#   api_field        — a Pydantic / TypeScript field that callers must migrate
+#   endpoint         — a FastAPI route that callers must migrate
+#   algorithm        — an algorithm id in jihad::gnc::registry that selectors
+#                      must migrate
+#   config_key       — a settings / env / YAML key
+#   schema_field     — a wire/persistence layout field
+#   scheduler_usage  — a usage PATTERN of a scheduler that is deprecated for a
+#                      SCOPED set of consumers (e.g. wide-envelope archetypes)
+#                      but stays valid for the rest. Added 2026-06-02 by
+#                      J-GS.QNORM.F. Requires `warning_emitted_at` so the
+#                      install-time warning is auditable.
+#
+# Schema (per entry):
+#   id                                — unique key (kebab-case)
+#   kind                              — one of the valid kinds above
+#   field   | target                  — full name / path of the deprecated
+#                                       thing. `field` is the canonical name
+#                                       for narrow API fields; `target` is the
+#                                       canonical name for scheduler-usage /
+#                                       algorithm / endpoint entries whose
+#                                       deprecated surface is broader than a
+#                                       single field. EXACTLY ONE of the two
+#                                       must be present (gate enforces).
+#   deprecated_in     | deprecated_in_release
+#                                     — session id when the deprecation
+#                                       lane opened. Either spelling accepted
+#                                       (the `_release` suffix is the newer
+#                                       convention; old entries keep the short
+#                                       form for backward compat). EXACTLY ONE.
+#   removed_in        | removed_in_release
+#                                     — session id when the field/algorithm/
+#                                       endpoint is REMOVED. The string
+#                                       "never (<reason>)" is valid for
+#                                       scheduler_usage entries that are
+#                                       archetype-scoped (the classical
+#                                       scheduler stays for A1_tactical even
+#                                       though it is deprecated for cruise/
+#                                       SAM/SRBM/HGV). EXACTLY ONE.
+#   migration                         — required text — what callers should
+#                                       do instead.
+#   reason            | rationale     — required text — why it is deprecated.
+#                                       EXACTLY ONE (`rationale` is the newer
+#                                       convention; old entries keep `reason`).
+#   warning_emitted_at                — REQUIRED for kind=scheduler_usage —
+#                                       text identifying the install-time
+#                                       warning sink (file::function + the
+#                                       trigger condition). Recommended for
+#                                       all other kinds.
+#   owner             | tracker       — owner is a human / team. tracker is a
+#                                       MOCK_DEBT id and/or session id (e.g.
+#                                       "gain-schedule-q-normalised-scheduler
+#                                       (MOCK_DEBT) + GAIN_SCHEDULING_PLAN.md").
+#                                       EXACTLY ONE.
+
+schema_version: 1
+
+entries:
+  - id: flight-execution-package-v2-contained-history
+    kind: schema_field
+    target: m13.flight-execution-package.v2 / JEXE v2 historical record contract
+    deprecated_in_release: J-MISSION-EVENT-SYSTEM-PHASE0B (2026-08-05)
+    removed_in_release: J-MISSION-EVENT-SYSTEM-PHASE9
+    migration: |
+      No historical record is migrated into new flight authority. Existing
+      durable records may be listed, read, integrity-verified, or revoked only.
+      New discrete-event authority will be authored as FlightEventPlan and a
+      separately signed hardware-binding artifact after their contracts are
+      implemented; neither may deserialize or translate JEXE v2 as authority.
+    warning_emitted_at: |
+      Server forward boundaries return HTTP 409 with reason
+      flight_execution_v2_contained; the bounded C++ semantic decoder returns
+      ContainedSchema before mission selection, event HAL binding, or task
+      registration. The Execution and Stage 8 views label retained records
+      historical and non-releasable.
+    rationale: |
+      FlightExecutionPackage v2 mixed physical phase ownership, GNC-adjacent
+      policy, hardware endpoints, and discrete event commands. Its only live
+      consumer during the deprecation window is the durable-history audit and
+      revocation reader for records created before containment. It has no live
+      producer, release consumer, board activation path, or external protocol
+      compatibility claim. Phase 9 archives the reader/serializer fixtures and
+      removes the remaining v2 types and bounded decoder after the replacement
+      authority chain is operational.
+    owner: flight authority architecture
+
+  - id: seeker-filter-cutoff-hz
+    kind: api_field
+    field: SeekerLosNoise.filter_cutoff_hz
+    deprecated_in: J-R7.CH7.1
+    removed_in: J-R8.0.0
+    migration: |
+      Use SeekerLosNoise.filter_beta (Zarchan Ch.7 two-state fading-memory
+      factor β ∈ [0,1)). The legacy first-order-IIR cutoff is bridged to β at
+      the run boundary via β = exp(−π·f_c·dt) (app.py), so saved scenarios that
+      still send filter_cutoff_hz keep running with no 422 until removal.
+    reason: |
+      J-R7.CH7.1 replaced the seeker LOS-rate estimator (noisy finite-difference
+      + first-order IIR) with the Zarchan Ch.7 two-state fading-memory filter
+      whose single knob is the memory factor β. The cutoff-Hz parameter belongs
+      to the old first-order IIR and no longer maps to a structural filter
+      parameter — it is retained only as a dt-aware compatibility alias.
+    owner: server maintainer
+
+  # ── J-GS.QNORM.F (2026-06-02) — Classical three-loop scheduler is deprecated
+  # for cruise/SAM/SRBM/HGV archetypes. A1_tactical (q variation ~2×) is NOT
+  # affected — this is an archetype-SCOPED deprecation (the `removed_in_release`
+  # is intentionally "never ..." rather than a session id). The companion
+  # `QNormalisedThreeLoopScheduler` stores q-invariant gains and divides by
+  # the runtime dynamic pressure; produces ~50× smoother schedules for the
+  # wider envelopes. The warning is emitted ONCE per install at
+  # `ThreeLoopAutopilot::set_schedule` when the schedule's anchor set spans
+  # an envelope with q_max/q_min > 5.
+  - id: three-loop-scheduler-classical-for-wide-envelope
+    kind: scheduler_usage
+    target: jihad::gnc::ThreeLoopScheduler::params_at on archetypes A2_sam, A3_srbm, A4_cruise, A6_hgv
+    deprecated_in_release: J-GS.QNORM.F (2026-06-02)
+    removed_in_release: "never — classical scheduler stays for A1_tactical (q variation ~2×); deprecation is archetype-scoped only"
+    migration: |
+      For cruise/SAM/SRBM/HGV archetypes (q variation 10-120×), switch to:
+        - Build: tools/build_gain_schedule.py --controller three-loop --q-normalised
+        - Wire:  ThreeLoopAutopilot::set_schedule_q_normalised(QNormalisedThreeLoopScheduler)
+      The q-normalised scheduler stores q-invariant factors and divides by
+      runtime q from nav.air_data; produces ~50× smoother schedules.
+      A1_tactical airframes (q variation < 5×) keep classical without warning.
+    warning_emitted_at: |
+      jihad::gnc::ThreeLoopAutopilot::set_schedule (core_cpp/src/gnc/three_loop_autopilot.cpp),
+      via jihad::gnc::deprecation::schedule_envelope_recommends_q_normalisation
+      (core_cpp/src/gnc/scheduler_deprecation.cpp). The check runs once per
+      set_schedule call (install boundary, NOT in the tick body — Rule #26).
+      Trigger: q_max/q_min across the anchor set exceeds 5 (computed from the
+      schedule's mach × altitude axes via an ISA exponential atmosphere
+      approximation). Sink: stderr (std::fputs, identical precedent to
+      heap_guard.cpp:64); migrates to structured_logger when J-R7.33.2 lands.
+    rationale: |
+      Classical scheduler stores K_a/K_q/K_d/K_roll directly; these gains
+      scale with dynamic pressure q. Cruise/SAM/SRBM/HGV envelopes have q
+      variation 30-120×, producing schedules with extreme |ΔK|/Δaxis rates
+      that trip the lipschitz CI gate (10 rockets currently fail with default
+      bounds; only resolved today via per-archetype Lipschitz bounds in
+      LIPSCHITZ_BOUNDS.yaml — see J-GS.VERIFY.F4). The q-normalised
+      scheduler (J-GS.QNORM.A-E) stores q-INVARIANT factors and divides by
+      runtime q; the same physics but ~50× smoother schedules, and the
+      Lipschitz gate passes with default bounds. Tactical airframes (q
+      variation ~2×) don't benefit and don't need the runtime division
+      overhead.
+    tracker: gain-schedule-q-normalised-scheduler (MOCK_DEBT) + GAIN_SCHEDULING_PLAN.md (Phase F deprecation lane)
+
+  # Example entry (for reference):
+  # - id: example-pid-kp-flat-field
+  #   kind: api_field
+  #   field: VehicleDraft.pid_kp
+  #   deprecated_in: J-R7.6.0
+  #   removed_in: J-R8.5.0
+  #   migration: tools/migrate_v3_pid_to_control_params.py
+  #   reason: "replaced by control_params.pid_kp (nested structure)"
+  #   owner: server maintainer

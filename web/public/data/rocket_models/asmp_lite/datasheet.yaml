@@ -1,0 +1,32 @@
+# J-R12.1.1 — Product-card marketing copy for asmp_lite (ASMP-A).
+# Sources: MBDA / Direction Generale de l'Armement public statements,
+# Janes Strategic Weapons. Open-literature only. English content per the
+# AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Air-launched supersonic stand-off cruise missile with ramjet
+  sustainer propulsion, providing the airborne component of a
+  strategic deterrent posture from supersonic carrier aircraft.
+
+mission_capabilities:
+  - "Air-launched stand-off strike from supersonic strike aircraft"
+  - "Solid booster + ramjet sustainer two-stage propulsion"
+  - "Low-altitude high-speed cruise with terrain following"
+  - "Pre-planned waypoint navigation with terminal homing"
+  - "Hardened-target penetration profile"
+  - "Designed for very low radar cross-section"
+
+potential_targets:
+  - "Hardened command-and-control bunkers"
+  - "Fortified strategic infrastructure"
+  - "Time-critical strategic targets"
+  - "Naval surface combatants (counter-force role)"
+
+notes: |
+  Lite model — geometry / mass / envelope from open MBDA statements;
+  the ramjet sustainer wires through the R10.1 RamjetEngine physics
+  block. Marketing copy is paraphrased open literature only.

@@ -1,0 +1,7 @@
+# Synthetic thrust for lrasm_lite, burn=600.00s, Isp=600s
+# Method: F = m_p*Isp*g0 / t_burn with 10% tail-off ramp.
+t_s,thrust_n,mdot_kg_s
+0.0,2941.995,0.5
+540.0,2941.995,0.5
+600.0,0.0,0.0
+600.05,0.0,0.0

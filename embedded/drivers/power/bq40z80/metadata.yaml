@@ -1,0 +1,25 @@
+schema_version: 1
+id: bms-bq40z80
+category: bms
+chip_name: BQ40Z80 smart battery manager
+manufacturer: Texas Instruments
+mass_g: 0.0
+dimensions_mm: [0.0, 0.0, 0.0]
+interface: SMBUS
+nominal_rate_hz: 1
+stats:
+  cells_max: 4
+  default_address: "0x0B"
+  driver_interface: IBattery
+  physical_validation_level: catalog_only
+  voltage_v: 3.3
+  interface_voltage_v: 3.3
+  device_supply_min_v: 2.2
+  device_supply_max_v: 32.0
+  current_typ_a: 0.000663
+  current_value_kind: datasheet_typical_normal_mode
+  current_operating_point: "NORMAL mode, ADC and coulomb counter enabled"
+  source_document: BQ40Z80 datasheet Rev D and SLUUBT5C TRM
+  source_url: https://www.ti.com/lit/ds/symlink/bq40z80.pdf
+  source_evidence: docs/validation/pixhawk-6x/catalog_sources_2026-08-02.md
+notes: "Driver-backed SBS read-only BMS for an explicitly selected external pack. Pixhawk SMBus exposure does not imply that a BQ40Z80 is installed."

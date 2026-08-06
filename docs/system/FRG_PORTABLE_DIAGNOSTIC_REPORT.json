@@ -1,0 +1,132 @@
+{
+  "blockers": [
+    "historical_runtime_inputs_missing",
+    "runtime_io_static_input_missing",
+    "runtime_io_dynamic_path_unresolved"
+  ],
+  "build": {
+    "attempted": true,
+    "binary_sha256": "98d54df455b94777a8536d5cc0ef6fc116d38fab7c5b95b275ba62e4906c08b4",
+    "returncode": 0,
+    "stderr_sha256": "571a4315768e0de0893acc2e1526fc8d0f1f88d6631f3084842024119cf69037",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "case_aliases": {
+    "ACC_V8.h": "ACC_V8.H",
+    "CAMOTOR.dat": "CAMOTOR.DAT",
+    "GUIDANCE.CPP": "GUIDANCE.cpp",
+    "MAT_DEF.CPP": "MAT_DEF.cpp",
+    "MAT_DEF.H": "MAT_DEF.h",
+    "MAT_MUL.CPP": "MAT_MUL.cpp",
+    "MAT_SUM.CPP": "MAT_SUM.cpp",
+    "MAT_TRAN.CPP": "MAT_TRAN.cpp",
+    "PMOTOR.dat": "PMOTOR.DAT",
+    "aplt.CPP": "aplt.cpp",
+    "atmo.bin": "ATMO.BIN",
+    "cep.dat": "CEP.DAT",
+    "char.dat": "CHAR.DAT",
+    "data.CPP": "data.cpp",
+    "ercep.dat": "ERCEP.DAT",
+    "error.dat": "ERROR.DAT",
+    "guidance.dat": "GUIDANCE.DAT",
+    "guidance.h": "GUIDANCE.H",
+    "input_tf.dat": "INPUT_TF.DAT",
+    "k_acc8.dat": "K_ACC8.DAT",
+    "k_acc9.dat": "K_ACC9.dat",
+    "laun.dat": "LAUN.DAT",
+    "m273n.h": "M273N.H",
+    "position.dat": "POSITION.DAT",
+    "sl1.dat": "SL1.DAT",
+    "tetac.dat": "TETAC.DAT",
+    "zm.dat": "zm.DAT"
+  },
+  "claim_class": "diagnostic_only",
+  "compiler": {
+    "flags": [
+      "-std=c++17",
+      "-O0",
+      "-g0",
+      "-fno-fast-math",
+      "-ffp-contract=off"
+    ],
+    "path": "/usr/lib/ccache/g++",
+    "version": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+  },
+  "diagnostic_id": "J-FRG-PORTABLE-DIAGNOSTIC-INSTRUMENTATION",
+  "dynamic_io_provenance": {
+    "aggregate_sha256": "0068a5b4fd3c3486a2a0db23a8bafb8403a824bf31b0f09738302a2759ad8a73",
+    "captured": true,
+    "classified_callsite_count": 25,
+    "dynamic_callsite_count": 25,
+    "execution_safe": false,
+    "provenance_status_counts": {
+      "partial": 6,
+      "resolved": 11,
+      "unreachable": 8
+    },
+    "reachability_counts": {
+      "branch_gated": 9,
+      "current_portable_path": 8,
+      "no_portable_caller": 8
+    },
+    "runtime_io_aggregate_sha256": "e65b2808ca4433c66f484097e0e67cbdd86d32deb0299d7ef907cbd4b8d906c5",
+    "source_closure_aggregate_sha256": "c080219b5b4bc71ff2251da908053bdabe34d0817ac3f7a3302cb813ad18b6d4"
+  },
+  "g0_status": "BLOCKED_INDEFINITE",
+  "invocation": {
+    "launch_index": 5,
+    "target_index": 1
+  },
+  "lane": "portable_diagnostic",
+  "milestone_a_eligible": false,
+  "oracle_eligible": false,
+  "parity_eligible": false,
+  "preflight": {
+    "missing_alias_targets": [],
+    "missing_runtime_inputs": [
+      "target3.dat",
+      "launchp.dat"
+    ],
+    "required_runtime_inputs": [
+      "target3.dat",
+      "launchp.dat"
+    ]
+  },
+  "run": {
+    "attempted": false,
+    "returncode": null,
+    "stderr_sha256": null,
+    "stdout_sha256": null
+  },
+  "schema_version": 1,
+  "source": {
+    "dynamic_io_provenance_sha256": "887727067f8ffb1035ea19504b1eec5f6d1a5e5a1853b7575d53ab5c441b967a",
+    "harness_sha256": "bc4add1b988a526353be3b3ee98374a13cee9ee7a2fb72e7d3e0b6f2507b19a1",
+    "legacy_directory_name": "\u200f\u200f\u200f\u200f\u200f\u200fsimulator_rajeh_v4",
+    "mex_sim_h_sha256": "0b48c6fab7f8dd5ae1df31b029f49d677aa084b1ab7e5ac6a506f06ae4c2c3d9",
+    "runtime_io_scanner_sha256": "d286c38af9451671f594224865f37152ce04f6e0674d8d241ed942df97878422",
+    "tool_sha256": "7357f79f2f06712c4f1c392bef190c67dafb85fe15069622a090e658663c984a"
+  },
+  "source_closure": {
+    "aggregate_sha256": "c080219b5b4bc71ff2251da908053bdabe34d0817ac3f7a3302cb813ad18b6d4",
+    "alias_count": 27,
+    "captured": true,
+    "file_count": 56
+  },
+  "runtime_io_closure": {
+    "aggregate_sha256": "e65b2808ca4433c66f484097e0e67cbdd86d32deb0299d7ef907cbd4b8d906c5",
+    "callsite_count": 66,
+    "captured": true,
+    "dynamic_path_count": 25,
+    "escaping_literal_paths": [],
+    "execution_safe": false,
+    "literal_path_count": 41,
+    "missing_literal_inputs": [
+      "launchp.dat",
+      "target3.dat",
+      "tr1300.dat",
+      "tr1300w.dat"
+    ]
+  },
+  "status": "run_blocked"
+}

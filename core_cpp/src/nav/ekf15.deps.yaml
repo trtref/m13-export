@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the 15-state Error-State EKF.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: ekf15
+display_name: "15-state Error-State EKF (INS+GPS+Baro)"
+kind: estimator
+category: flight_optional
+
+sources:
+  - core_cpp/src/nav/ekf15.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/nav/wmm.cpp
+    category: flight_essential
+  - path: core_cpp/src/nav/lever_arm.cpp
+    category: flight_essential
+  - path: core_cpp/src/nav/air_data.cpp
+    category: flight_essential
+  - path: core_cpp/src/nav/alignment.cpp
+    category: flight_essential
+  - path: core_cpp/src/calibration/mag_ellipsoid.cpp
+    category: flight_essential
+
+# No offline tuning artifact — process noise spectra are baked into the
+# header as compile-time constants tuned per phase.
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense, eigen_decomposition, timer_1khz]
+
+# Predict + update on a 15-state vector with ~5 measurement channels.
+# Measured at 28 µs on a Cortex-M7F @ 480 MHz under the steady-state path;
+# initialisation can spike to ~40 µs during the first alignment cycle.
+tick_time_us_estimate: 28
+
+requirements:
+  - SR-NAV-EKF15-001
+  - SR-NAV-EKF15-002
+  - SR-NAV-EKF15-003
+  - SR-NAV-UKF-EKF-PARITY-001
+
+owner: NAV team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Default estimator on the mcu profile. UKF15 (R3.5.1) is an upgrade
+  for re-entry / high non-linearity regimes but exceeds the mcu tick
+  budget — see ekf15 vs ukf15 in <algo>.deps.yaml side-by-side.
+  Activated when FlightGncPackage.navigation_id == "ekf15".

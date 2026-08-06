@@ -1,0 +1,28 @@
+# J-R7.RULE81 — Debounced-Flush Drainage Discipline allow-list.
+#
+# Stores listed under `exempt:` skip the Rule #81 contract check
+# (run by `tools/check_debounced_flush_drainage.py`). The two
+# legitimate exemptions today:
+#
+#   * Stores with a debouncer but NO side-effect action (e.g.
+#     `useGncStore` debounces a read-only validate() call — no
+#     server state changes, no Sign workflow, no D-MIS-3 race
+#     possible).
+#   * Read-only / view stores that never PATCH the server.
+#
+# The gate's `_has_side_effect_action` heuristic already filters
+# out-of-scope stores at scan time (no debouncer OR no
+# sign/lock/release/publish method) — this allow-list exists for
+# cases where the heuristic mis-classifies a store as in-scope but
+# the design is intentionally exempt (rare; J-R7.RULE81 founding has
+# zero entries here).
+#
+# Schema:
+#   exempt:
+#     - file: web/src/stores/useXxxStore.ts
+#       reason: <one-line justification, ≤ 200 chars>
+#       added_in: J-RX.Y.Z
+#       reviewer_signoff: <session id that approved the exemption>
+
+schema_version: 1
+exempt: []

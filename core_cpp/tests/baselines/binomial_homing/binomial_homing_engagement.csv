@@ -1,0 +1,26 @@
+# Fifth-order binomial PN homing engagement (nonlinear/parasitic) — Zarchan Ch.6.
+#
+# Source: Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+#   AIAA Vol. 239. Chapter 6 "Proportional Navigation and Miss Distance":
+#   the homing loop with acceleration saturation (Fig 6.14/6.16 worked example),
+#   the engagement simulation with radome effects (Listing 6.2, Fig 6.22), and
+#   the thrust-vector-control turning-rate relation T_a = W·V_M/(T·g).
+#
+# Forward-time engagement (jihad::design::engagement_miss), PHYSICAL miss in feet
+# (canonical ft units: V_c=4000, V_M=3000 ft/s, g0=32.2 ft/s²). The saturation
+# worked example is N'=3, T=0.5 s, t_F=2.5 s (t_F/T=5), 4-g target; the miss grows
+# from ~12 ft (unlimited/linear) as the acceleration limit n_CLIM tightens. The
+# TVC example is V_M=20000 ft/s, T/W=57.3 → T_a ≈ 10.8 s.
+#
+# Frozen — do NOT hand-edit. Reproduced by engagement_miss /
+# turning_rate_time_constant_tvc, cross-checked through pybind in
+# py_glue/tests/test_binomial_homing_design.py + inline in
+# core_cpp/tests/test_binomial_homing_engagement.cpp.
+#
+# quantity,arg,published_value,tol_pct
+saturation_miss_ft,0.0,12.0,20
+saturation_miss_ft,20.0,18.9,5
+saturation_miss_ft,16.0,31.1,5
+saturation_miss_ft,12.0,58.1,5
+saturation_miss_ft,8.0,112.0,5
+tvc_turning_rate_tau_s,0.0,10.8,2

@@ -1,0 +1,145 @@
+# JIHAD — Browser Console Audit Baseline
+#
+# Per-page contract for `tools/audit_browser_console.mjs`. The tool
+# captures every console message + network failure for each declared
+# page in a fresh Playwright session and fails if any bound is
+# exceeded.
+#
+# Authority: AGENTS.md Rule #33 (Observability) + Rule #31 audit
+# follow-up J-R7.31.17 (2026-05-24). Founding session surfaced a
+# confusing "Send console errors (36)" indicator in the Cursor IDE
+# preview of Page 1.0; clean-session capture showed 0 errors + 4
+# WebGL GPU-stall warnings + 0 network failures. The cumulative "36"
+# was session noise (HMR reloads + cross-page nav + a 4-hour-stale
+# backend missing newly-added routes). This file gives every page a
+# named, reviewed bound so the gap between "IDE indicator" and
+# "actually-broken" is auditable.
+#
+# Schema (per page):
+#   path                    URL path (router slug) — exact match
+#   max_errors              upper bound on console.error + uncaught (default 0)
+#   max_warnings            upper bound on console.warn (default 0)
+#   max_network_failures    upper bound on HTTP 4xx/5xx + request-failed (default 0)
+#   notes                   free-text explanation of any non-zero bound
+#   waived_categories       optional list { kind, matcher, count, owner,
+#                           rationale, remove_session } for known-noise
+#                           items so future contributors see the
+#                           historical context inline.
+#
+# Editing policy:
+#   * Raising a bound REQUIRES a `notes` paragraph + (if it represents
+#     a real issue rather than driver-level GPU noise) an entry in
+#     `MOCK_DEBT.yaml` with a `remove_session`. The 4-WebGL allowance
+#     below documents the policy in practice.
+#   * New page = new entry. Default-zero bounds keep the tool strict
+#     by default (Rule #13 fail-loud — silence requires explicit
+#     justification).
+#
+# Updated: 2026-05-24 (J-R7.31.17 founding entry — Page 1.0 only;
+# additional pages will be added as their per-page deep-inspection
+# audits land).
+
+schema_version: 1
+
+pages:
+  # ─── Stage 1 — Vehicle Wizard ────────────────────────────────────────
+
+  - path: /stage/vehicle/entry
+    max_errors: 0
+    max_warnings: 4
+    max_network_failures: 0
+    notes: |
+      Page 1.0 (Identity). Baseline restored 2026-05-25 (J-R7.31.32
+      closure) from `max_warnings: 8` → `max_warnings: 4` after the
+      two HDR-related waiver categories were closed at the source
+      (RGBELoader → HDRLoader migration + `probeAssetExists()`
+      HEAD-equivalent check in `hdrEnvironments.ts`). The remaining
+      4 warnings are the same J-R7.31.17 founding driver-noise:
+
+        * 4 driver-level WebGL `GL_CLOSE_PATH_NV` GPU-stall warnings
+          (J-R7.31.17 founding waiver — unchanged)
+
+      Closed waivers (preserved here as historical comments):
+        * threejs_rgbeloader_deprecation (was 2) — closed in
+          J-R7.31.32 via `MOCK_DEBT::rocket-composer-rgbeloader-deprecation`.
+        * hdr_asset_missing_with_fallback (was 2) — closed in
+          J-R7.31.32 via `MOCK_DEBT::page10-hdr-env-asset-missing`.
+
+      The 4-count budget keeps the tool strict (any 5th warning
+      fails the audit + forces investigation), matching the
+      J-R7.31.17 + J-R7.31.18 baseline that held for the first
+      6 weeks of audit history before the J-R7.31.19 regressions.
+    waived_categories:
+      - kind: webgl_driver_noise
+        matcher: 'GL_CLOSE_PATH_NV.*ReadPixels'
+        count: 4
+        owner: Wizard UX maintainer
+        rationale: |
+          Linux Mesa OpenGL driver emits a GL_CLOSE_PATH_NV debug
+          message every time Three.js synchronously reads back framebuffer
+          pixels (used for power-of-two FBO sizing + tonemapping
+          calibration on RocketComposer mount). The message is a
+          performance hint, not an error. Suppressing it at the source
+          requires either (a) shipping a custom Three.js renderer with
+          the debug extension disabled, or (b) patching Mesa — neither
+          is in scope. The 4-count budget here accepts the noise while
+          the audit tool catches any GROWTH (a fifth warning would
+          fail CI + force a fresh investigation).
+        remove_by_session: null  # accepted as permanent driver-level noise
+
+  # ─── Stage 0 — Home / Landing ────────────────────────────────────────
+
+  - path: /
+    max_errors: 0
+    max_warnings: 4
+    max_network_failures: 0
+    notes: |
+      HomeView (Mission Control landing page). Hosts the
+      `HeroRocket3D.vue` Three.js animation. Baseline added
+      2026-05-25 (J-R7.31.32) after the user-driven console
+      inspection that surfaced the `THREE.Clock` deprecation
+      warning — closed at source in the same session via migration
+      to `THREE.Timer` (see `MOCK_DEBT::hero-rocket-three-clock-
+      deprecation`). The remaining 4 warnings share the same
+      `webgl_driver_noise` matcher as Page 1.0 — both pages mount
+      a Three.js scene, both trigger the same Mesa driver hint.
+    waived_categories:
+      - kind: webgl_driver_noise
+        matcher: 'GL_CLOSE_PATH_NV.*ReadPixels'
+        count: 4
+        owner: Wizard UX maintainer
+        rationale: |
+          Same root cause as Page 1.0 entry above — Linux Mesa
+          driver hint on framebuffer ReadPixels from Three.js
+          tonemapping calibration. Not in JIHAD scope to suppress.
+        remove_by_session: null  # accepted as permanent driver-level noise
+
+  # Additional Stage 1 pages will be added as their audits land. The
+  # following pages are KNOWN clean in J-R7.31.17 multi-page sweep
+  # (0/0/0) but await their own deep-inspection audit before being
+  # declared baselined here:
+  #   /stage/vehicle/mission-class   J-R31-Page11 audit follow-up
+  #   /stage/vehicle/frame           J-R31-Page12 (deep audit done; baseline pending)
+  #   /stage/vehicle/mass            audit pending
+  #   /stage/vehicle/aerodynamics    audit pending
+  #   /stage/vehicle/thermal         audit pending
+
+  # ─── Known-noisy pages — open MOCK_DEBT, not baselined yet ──────────
+  #
+  # Multi-page sweep in J-R7.31.17 captured the following:
+  #
+  #   /stage/vehicle/stages → 2 errors (WASM streaming-fetch abort →
+  #     auto-fallback to ArrayBuffer instantiation; functionally
+  #     harmless but logs as console.error). Tracked in
+  #     `MOCK_DEBT::page13-wasm-streaming-fallback`. Not baselined yet
+  #     because the underlying behaviour is being investigated for
+  #     either silencing (Three.js renderer config) or replacement
+  #     (preload WASM before Three.js boots).
+  #
+  #   /scenarios → 2 errors + 5 network failures (4 GLB HEAD aborts
+  #     for missing `model.glb` files + 1 stale `/api/scenarios` 404
+  #     — the running backend was 4h old, missing the route added in
+  #     J-R7.34.7). Tracked in `MOCK_DEBT::scenarios-missing-glb-heads`
+  #     and `MOCK_DEBT::backend-stale-routes-operational`. Backend
+  #     restart will clear the API 404; GLB 404s need either the
+  #     files generated or the HEAD check defensive-skipped.

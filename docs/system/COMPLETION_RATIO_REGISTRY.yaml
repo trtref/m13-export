@@ -1,0 +1,200 @@
+# J-R7.RULE82.MISSIONS — Rule #82 (Completion-Ratio Transparency) — D-MIS-5
+#
+# Registry of every wizard sign-off in DAL ≥ B that must implement the
+# Rule #82 contract: visited-pages tracking + acknowledge-partial gate
+# + completion projection in the signed manifest + audit row coverage.
+#
+# Each entry declares the wizard's authoring surface set + the implementation surfaces
+# that compose the contract. The CI gate `tools/check_completion_ratio_
+# transparency.py` enumerates registry entries + asserts the implementation
+# files contain the required elements (frozenset constant, validator,
+# audit projection, manifest field, frontend recordVisit, UI meter).
+#
+# Status legend:
+#   * wired      — full contract implemented; CI gate passes.
+#   * pending    — registered + scheduled, but implementation deferred to
+#                  a follow-up session (MOCK_DEBT entry tracks blocker).
+#   * exempt     — single-page workflow OR API-only (no UI wizard) →
+#                  Rule #82 N/A; documented for completeness so the gate
+#                  doesn't flag the absence as drift.
+#
+# Schema (per entry):
+#   id                       kebab-case, stable handle
+#   wizard                   human label for the wizard surface
+#   stage                    Stage number (Stage 1/2/3/...)
+#   status                   wired | pending | exempt
+#   authoring_pages          ordered list of page slugs (the canonical set
+#                            the operator can choose to visit)
+#   review_page              slug of the sign-action page (excluded from
+#                            authoring_pages — visiting it IS the sign)
+#   surfaces                 paths of every file participating in the
+#                            contract (Pydantic model + endpoint + frontend
+#                            store + Vue UI + tests)
+#   sign_manifest_field      name of the `completion_ratio` field on the
+#                            sign manifest (lets the gate find the schema)
+#   audit_pattern            substring the audit row must contain so a
+#                            reviewer can grep `completion=N/M` for
+#                            post-hoc certification queries
+#   founding_session         J-RX.Y.Z that introduced the entry
+#   tracking_session         J-RX.Y.Z follow-up (for `pending` entries)
+
+schema_version: 1
+
+entries:
+  - id: mission-sign
+    wizard: Stage-2 Mission wizard
+    stage: 2
+    status: wired
+    authoring_pages:
+      - mission-type
+      - launch-site
+      - launch-setup
+      - target-type
+      - target-details
+      - trajectory
+      - environment
+      - constraints
+      - success
+    review_page: review
+    surfaces:
+      backend:
+        - py_glue/m13_py/server/missions.py
+      frontend_store:
+        - web/src/stores/useSimulationScenarioStore.ts
+      frontend_layout:
+        - web/src/views/stage2/MissionWizardLayout.vue
+      frontend_review:
+        - web/src/views/stage2/Page210Review.vue
+      frontend_ui:
+        - web/src/components/verify/MissionCompletionMeter.vue
+      frontend_types:
+        - web/src/types/simulationScenario.ts
+        - web/src/api/simulationScenarios.ts
+      tests_backend:
+        - py_glue/tests/test_missions_completion_ratio.py
+      tests_frontend:
+        - web/src/stores/__tests__/useSimulationScenarioStore.spec.ts
+    sign_manifest_field: completion_ratio
+    audit_pattern: "completion="
+    founding_session: J-R7.RULE82.MISSIONS
+    tracking_session: null
+
+  - id: vehicle-sign
+    wizard: Stage-1 Vehicle wizard
+    stage: 1
+    status: wired
+    authoring_pages:
+      # The canonical set = web/src/types/vehicle.ts::VEHICLE_AUTHORING_PAGE_SLUGS
+      # == py_glue/.../vehicles.py::VEHICLE_AUTHORING_PAGES (Rule #14 parity),
+      # which is the subset of the Stage-1 wizard pages whose route-open event
+      # VehicleWizardLayout sends through the dedicated server visit endpoint.
+      # The server owns and durably de-duplicates the evidence; create/PATCH
+      # payloads cannot assert it. The `review`
+      # page is excluded (visiting it IS the sign action). NOTE: the earlier
+      # 9-slug guess (aero/hardware/sensors/actuators) was wrong — those are
+      # not Stage-1 vehicle authoring slugs; corrected to the 7 real slugs
+      # when J-R7.RULE82.WIDER-SWEEP wired the backend.
+      - entry
+      - mission-class
+      - frame
+      - stages
+      - mass
+      - aerodynamics
+      - thermal
+    review_page: review
+    surfaces:
+      backend:
+        - py_glue/m13_py/server/vehicles.py
+      frontend_store:
+        - web/src/stores/useVehicleStore.ts
+      frontend_layout:
+        - web/src/views/stage1/VehicleWizardLayout.vue
+      frontend_review:
+        - web/src/views/stage1/Page19Review.vue
+      frontend_ui:
+        - web/src/components/wizard/CompletionMeter.vue
+      frontend_types:
+        - web/src/types/vehicle.ts
+        - web/src/api/vehicles.ts
+      tests_backend:
+        - py_glue/tests/test_vehicles_completion_ratio.py
+      tests_frontend:
+        - web/src/composables/__tests__/useDraftDiff.spec.ts
+        - web/src/api/__tests__/vehicles.spec.ts
+        - web/src/stores/__tests__/useVehicleStore.spec.ts
+    sign_manifest_field: completion_ratio
+    audit_pattern: "completion="
+    founding_session: J-R7.RULE82.WIDER-SWEEP
+    tracking_session: null
+
+  - id: gnc-sign
+    wizard: Stage-3 GNC wizard
+    stage: 3
+    status: wired
+    authoring_pages:
+      # Mirrors GNC_AUTHORING_PAGE_SLUGS in web/src/types/gnc.ts and
+      # GNC_AUTHORING_PAGES in py_glue/m13_py/server/approvals.py.
+      - sensors
+      - navigation
+      - guidance
+      - seeker
+      - control
+      - allocation
+      - discrete-commands
+    review_page: review
+    surfaces:
+      backend:
+        - py_glue/m13_py/server/approvals.py
+      frontend_store:
+        - web/src/stores/useGncStore.ts
+      frontend_layout:
+        - web/src/views/stage3/GncFlowView.vue
+      frontend_review:
+        - web/src/components/gnc/GncReviewCard.vue
+      frontend_ui:
+        - web/src/components/wizard/CompletionMeter.vue
+        - web/src/components/ApprovalGate.vue::acknowledgePartial prop
+      frontend_types:
+        - web/src/types/gnc.ts::GNC_AUTHORING_PAGE_SLUGS
+        - web/src/types/gnc.ts::GncDraft.visitedPages
+        - web/src/api/approvals.ts::ApprovalRequest.acknowledgePartial
+        - web/src/api/gnc.ts::stripNavigationRunWireFields (visitedPages strip)
+      tests_backend:
+        - py_glue/tests/test_gnc_completion_ratio.py
+      tests_frontend:
+        - web/src/components/gnc/__tests__/GncReviewCard.spec.ts (Rule #82 section)
+    sign_manifest_field: completion_ratio
+    audit_pattern: "completion="
+    founding_session: J-R7.RULE82.GNC
+    tracking_session: J-R7.RULE82.WIDER-SWEEP
+
+  # Exempt: single-step actions (lock, release, deploy) have no
+  # authoring surfaces — the operator just picks an algorithm + board and
+  # confirms. The completion-ratio concept doesn't apply. Listed here so
+  # the gate doesn't flag the lock endpoints as missing the pattern.
+  - id: mission-lock
+    wizard: Stage-5 Mission lock (single-step)
+    stage: 5
+    status: exempt
+    authoring_pages: []
+    review_page: null
+    surfaces:
+      backend:
+        - py_glue/m13_py/server/missions.py
+      frontend_store: []
+      frontend_layout: []
+      frontend_review: []
+      frontend_ui: []
+      frontend_types: []
+      tests_backend: []
+      tests_frontend: []
+    sign_manifest_field: null
+    audit_pattern: null
+    founding_session: null
+    tracking_session: null
+    exempt_reason: |
+      Lock is a single-step authority decision (pick algorithm + board
+      + rocket, confirm). There is no multi-page authoring flow to
+      track. The lock's certification posture is governed by Rule #67
+      (provenance) + Rule #75 (cross-stage pin) + Rule #76 (authority
+      validation) instead.

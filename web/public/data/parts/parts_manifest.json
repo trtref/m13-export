@@ -1,0 +1,156 @@
+{
+  "version": "J-PARTS.S2",
+  "convention": {
+    "up": "+Y",
+    "nose": "+Y",
+    "units": "m",
+    "winding": "CCW"
+  },
+  "count": 16,
+  "parts": [
+    {
+      "category": "bodies",
+      "id": "body_plain",
+      "material": "painted_metal",
+      "vertices": 1152,
+      "triangles": 384,
+      "bytes": 42644,
+      "sha256": "d6b8952be552a373555e559d1202799a63f23b76a4bb027987aa51d7a8328928"
+    },
+    {
+      "category": "fins",
+      "id": "fin_delta",
+      "material": "bare_aluminum",
+      "vertices": 36,
+      "triangles": 12,
+      "bytes": 2400,
+      "sha256": "dde8742b396238ad2dc1603344753850337d9fe617849ef9f4f1ea7856e1ae86"
+    },
+    {
+      "category": "greebles",
+      "id": "acs_band",
+      "material": "nozzle_steel",
+      "vertices": 576,
+      "triangles": 192,
+      "bytes": 21916,
+      "sha256": "dad36346bd58aa87da351246b04834f3ff0fb2fa1f09a30972286328624e9c97"
+    },
+    {
+      "category": "greebles",
+      "id": "band_clamp",
+      "material": "nozzle_steel",
+      "vertices": 720,
+      "triangles": 240,
+      "bytes": 27100,
+      "sha256": "6bf3ed42c94238b9df8e398e55cfea37911021152c9f38eedffd1e714518ac6c"
+    },
+    {
+      "category": "greebles",
+      "id": "fin_conduit",
+      "material": "nozzle_steel",
+      "vertices": 288,
+      "triangles": 96,
+      "bytes": 11504,
+      "sha256": "3a1f0daa8d69b92d329f659b9018d28e431339190cee69996c096a9fc515d8af"
+    },
+    {
+      "category": "greebles",
+      "id": "intake_scoop",
+      "material": "nozzle_steel",
+      "vertices": 108,
+      "triangles": 36,
+      "bytes": 5032,
+      "sha256": "06d88ceabfd3304acfc4916ecbb14410da1359b965a5b9e1d01c97937d088821"
+    },
+    {
+      "category": "greebles",
+      "id": "ramjet_duct",
+      "material": "nozzle_steel",
+      "vertices": 72,
+      "triangles": 24,
+      "bytes": 3724,
+      "sha256": "76a6067d3ee29503f157d74875272611092efac66db17963d5106336c2fa56ea"
+    },
+    {
+      "category": "greebles",
+      "id": "wing_root_fairing",
+      "material": "painted_metal",
+      "vertices": 108,
+      "triangles": 36,
+      "bytes": 5032,
+      "sha256": "3abdfb8d390728a366e58524877e80025ecfdb08f08b7ef4d4650fcfa566f7c7"
+    },
+    {
+      "category": "greebles",
+      "id": "wing_spar",
+      "material": "painted_metal",
+      "vertices": 36,
+      "triangles": 12,
+      "bytes": 2400,
+      "sha256": "579ef0b20b46aeb4e1e5bb3625cdae3d9913066a6dac135cda628c8a128b8727"
+    },
+    {
+      "category": "nosecones",
+      "id": "conical",
+      "material": "painted_metal",
+      "vertices": 5472,
+      "triangles": 1824,
+      "bytes": 198184,
+      "sha256": "d5948f125f325cfb1a2c32a1203ef11c49d76c5c97f1d91ffc7bf5ae556c39d4"
+    },
+    {
+      "category": "nosecones",
+      "id": "haack",
+      "material": "painted_metal",
+      "vertices": 7776,
+      "triangles": 2592,
+      "bytes": 281128,
+      "sha256": "b885b5874ead1b40d9524d5dbd5a1ff0d4b18c02748d1635593dc85d83868841"
+    },
+    {
+      "category": "nosecones",
+      "id": "ogive",
+      "material": "painted_metal",
+      "vertices": 7776,
+      "triangles": 2592,
+      "bytes": 281112,
+      "sha256": "da5a163cad30b1b786f3fcaaec891255687be6b457270cf63e86d67e4db08ab6"
+    },
+    {
+      "category": "nosecones",
+      "id": "parabolic",
+      "material": "painted_metal",
+      "vertices": 6624,
+      "triangles": 2208,
+      "bytes": 239656,
+      "sha256": "43d6d7aee7ad67c40bcef21e60735e3ddf8d35b7b7ae833bb67ff7df2c83e0e7"
+    },
+    {
+      "category": "nosecones",
+      "id": "seeker_dome",
+      "material": "painted_metal",
+      "vertices": 6624,
+      "triangles": 2208,
+      "bytes": 239656,
+      "sha256": "d55c9f0e32cdd617d840b672e537a170d872455b664c3035c20a1abaca5c0568"
+    },
+    {
+      "category": "nozzles",
+      "id": "boattail_skirt",
+      "material": "nozzle_steel",
+      "vertices": 288,
+      "triangles": 96,
+      "bytes": 11544,
+      "sha256": "992a6e104fd8d654b8ad771029a3cab684df92111626e39f2e9761dd36c75c75"
+    },
+    {
+      "category": "nozzles",
+      "id": "nozzle_bell",
+      "material": "nozzle_steel",
+      "vertices": 7200,
+      "triangles": 2400,
+      "bytes": 260388,
+      "sha256": "46877635b9fd7ba8878506419a1353788d98bcc043967450ea2c264151f9f1ec"
+    }
+  ]
+}

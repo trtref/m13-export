@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Generate HardwareConfigurationV2 JSON Schema and TypeScript companion.
+
+The executable Pydantic contract is introspected so the committed schema and
+frontend type cannot drift from the server boundary.  ``--check`` is the CI
+mode; ``--write`` performs the deterministic update.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent.parent
+SCHEMA_PATH = ROOT / "shared" / "schemas" / "hardware_configuration_v2.json"
+TS_PATH = ROOT / "web" / "src" / "types" / "hardwareConfiguration.generated.ts"
+
+
+def _load_model():
+    sys.path.insert(0, str(ROOT / "py_glue"))
+    from m13_py.server.hardware_configurations import HardwareConfigurationV2
+
+    return HardwareConfigurationV2
+
+
+def render_schema() -> str:
+    schema = _load_model().model_json_schema()
+    schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+    schema["$id"] = "https://jihad.local/schemas/hardware-configuration-v2.json"
+    schema["x-hash-algorithm"] = "sha256-canonical-json-v1"
+    schema["x-generated-by"] = "tools/codegen_hardware_configuration.py"
+    return json.dumps(schema, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def render_typescript() -> str:
+    schema = _load_model().model_json_schema()
+    enum_aliases: dict[tuple[object, ...], str] = {
+        ("mcu", "linux", "accelerated"): "HardwareBoardProfile",
+        ("fin", "tvc", "rcs", "spin"): "HardwareStabilizationMode",
+        (
+            "spi",
+            "i2c",
+            "smbus",
+            "uart",
+            "can",
+            "fdcan",
+            "ethernet",
+            "pwm",
+            "dshot",
+            "adc",
+            "gpio",
+        ): "HardwareTransport",
+    }
+
+    def literal(value: object) -> str:
+        if value is None:
+            return "null"
+        if value is True:
+            return "true"
+        if value is False:
+            return "false"
+        return json.dumps(value, ensure_ascii=False)
+
+    def ts_type(node: dict[str, object]) -> str:
+        reference = node.get("$ref")
+        if isinstance(reference, str):
+            return reference.rsplit("/", 1)[-1]
+        if "const" in node:
+            return literal(node["const"])
+        values = node.get("enum")
+        if isinstance(values, list):
+            key = tuple(values)
+            alias = enum_aliases.get(key)
+            return alias or " | ".join(literal(value) for value in values)
+        alternatives = node.get("anyOf") or node.get("oneOf")
+        if isinstance(alternatives, list):
+            rendered = [
+                ts_type(item)
+                for item in alternatives
+                if isinstance(item, dict)
+            ]
+            return " | ".join(dict.fromkeys(rendered)) or "unknown"
+        node_type = node.get("type")
+        if node_type == "string":
+            return "string"
+        if node_type in {"number", "integer"}:
+            return "number"
+        if node_type == "boolean":
+            return "boolean"
+        if node_type == "null":
+            return "null"
+        if node_type == "array":
+            items = node.get("items")
+            item_type = ts_type(items) if isinstance(items, dict) else "unknown"
+            return f"{item_type}[]"
+        if node_type == "object":
+            additional = node.get("additionalProperties")
+            if isinstance(additional, dict):
+                return f"Record<string, {ts_type(additional)}>"
+            return "Record<string, unknown>"
+        return "unknown"
+
+    def render_interface(name: str, node: dict[str, object]) -> list[str]:
+        properties = node.get("properties")
+        if not isinstance(properties, dict):
+            raise RuntimeError(f"JSON Schema definition {name!r} has no properties")
+        # Canonical server responses call model_dump(), so defaulted nullable
+        # fields are present as explicit null/list values.  Interfaces describe
+        # that normalized wire shape, not the looser create-input shorthand.
+        lines = [f"export interface {name} {{"]
+        for field_name, field_schema in properties.items():
+            if not isinstance(field_name, str) or not isinstance(field_schema, dict):
+                raise RuntimeError(f"invalid JSON Schema property in {name!r}")
+            lines.append(f"  {field_name}: {ts_type(field_schema)};")
+        lines.append("}")
+        return lines
+
+    def render_definition(name: str, node: dict[str, object]) -> list[str]:
+        values = node.get("enum")
+        if isinstance(values, list) and values:
+            return [
+                f"export type {name} = "
+                + " | ".join(literal(value) for value in values)
+                + ";"
+            ]
+        return render_interface(name, node)
+
+    lines = [
+        "// AUTO-GENERATED by tools/codegen_hardware_configuration.py.",
+        "// Source contract: Pydantic HardwareConfigurationV2 JSON Schema.",
+        "// Do not edit by hand; run the generator with --write.",
+        "",
+    ]
+    for values, alias in enum_aliases.items():
+        lines.append(
+            f"export type {alias} = "
+            + " | ".join(literal(value) for value in values)
+            + ";"
+        )
+    lines.append("")
+
+    definitions = schema.get("$defs")
+    if not isinstance(definitions, dict):
+        raise RuntimeError("HardwareConfigurationV2 JSON Schema has no $defs")
+    for name in sorted(definitions):
+        definition = definitions[name]
+        if not isinstance(name, str) or not isinstance(definition, dict):
+            raise RuntimeError("invalid HardwareConfigurationV2 JSON Schema definition")
+        lines.extend(render_definition(name, definition))
+        lines.append("")
+    root_name = schema.get("title")
+    if not isinstance(root_name, str):
+        raise RuntimeError("HardwareConfigurationV2 JSON Schema has no title")
+    lines.extend(render_interface(root_name, schema))
+    return "\n".join(lines) + "\n"
+
+
+def _check(path: Path, expected: str) -> bool:
+    return path.is_file() and path.read_text(encoding="utf-8") == expected
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--write", action="store_true")
+    group.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+
+    outputs = {
+        SCHEMA_PATH: render_schema(),
+        TS_PATH: render_typescript(),
+    }
+    if args.write:
+        for path, text in outputs.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            print(f"wrote {path.relative_to(ROOT)}")
+        return 0
+
+    stale = [path for path, text in outputs.items() if not _check(path, text)]
+    if stale:
+        for path in stale:
+            print(f"STALE: {path.relative_to(ROOT)}", file=sys.stderr)
+        print("run tools/codegen_hardware_configuration.py --write", file=sys.stderr)
+        return 1
+    print("HardwareConfigurationV2 schema/TypeScript companions are current.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

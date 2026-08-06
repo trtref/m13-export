@@ -1,0 +1,35 @@
+# J-R12.1.1 — Product-card marketing copy for aim9_lite (AIM-9X Sidewinder).
+# Open-literature sources: Raytheon AIM-9X public PR + NAVAIR fact sheet +
+# DoD AIM-9X Blk II Selected Acquisition Report (FOIA 20-F-0568, Dec 2019).
+# English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Fifth-generation short-range air-to-air missile with imaging-infrared
+  terminal homing, high off-boresight engagement, and thrust-vector
+  control for extreme post-launch maneuverability.
+
+mission_capabilities:
+  - "Within-visual-range air-to-air engagement"
+  - "High off-boresight (HOBS) launch with helmet-cued targeting"
+  - "Thrust-vector control for sub-second initial turn"
+  - "Two-color imaging-IR seeker with counter-flare logic"
+  - "Lock-on after launch (LOAL) for shoulder-launched profiles"
+  - "Net-enabled engagement via Link-16 hand-off"
+  - "Operates in heavy clutter and against low-IR targets"
+
+potential_targets:
+  - "Fighter aircraft (4th and 5th generation)"
+  - "Strike aircraft and bombers"
+  - "Attack helicopters"
+  - "UAVs and slow-moving aerial vehicles"
+  - "Cruise missiles in self-defense role"
+
+notes: |
+  Lite model — outer-mold and mass match the production round, but
+  aero coefficients and thrust profile are synthetic engineering
+  approximations. Marketing copy reflects published Raytheon and
+  NAVAIR capability claims (open literature only).

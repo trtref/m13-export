@@ -1,0 +1,25 @@
+# JIHAD — Semantic Role Allow-List (Rule #110 transitional exemptions)
+#
+# Every entry EXEMPTS a value-carrying edge from the Rule #110 flow-matrix /
+# role-compatibility gate (tools/check_semantic_role_flow.py). Unlike the
+# INPUT_INFLUENCE_ALLOW_LIST, a semantic-role exemption is NEVER permanent:
+# a forbidden causal edge is a latent circular-verdict / model-coupling bug,
+# so every entry MUST carry `remove_by_session`. An expired entry (session
+# already closed) FAILS CI — the exemption is a countdown, not a waiver.
+#
+# Fields:
+#   id                 stable slug
+#   edge               "Source.field -> Sink.field" (must match a mapping id or edge)
+#   mapping_id         the mappings[].id in SEMANTIC_ROLE_REGISTRY this exempts
+#   reason             >= 30 chars, why the forbidden/unconverted edge is
+#                      tolerated transitionally
+#   risk               what breaks if it drifts (circular verdict / model coupling)
+#   owner              who removes it
+#   remove_by_session  MANDATORY — the session by which this edge must be fixed
+#                      or converted; no permanent semantic-role exemptions
+#
+# Empty by design: the current tree has no forbidden semantic-role edges in
+# production (the founding fan-out lives only as a gate-test fixture).
+
+schema_version: 1
+entries: []

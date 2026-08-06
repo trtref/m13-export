@@ -1,0 +1,357 @@
+# JIHAD — Hardware Catalog: Compatibility Rules (v1.2 COTS scope)
+# ─────────────────────────────────────────────────────────────────────
+# This file is the authoritative L2 compatibility ruleset consumed by:
+#   * Backend `/api/hw/compatibility` + `/api/hw/validate` (Sprint 3)
+#   * Hardware Configurator UI (Sprint 4 — live "Build button" gate)
+#
+# The file validates against `data/hw_catalog/_schema/compatibility_v1.yaml`
+# (per SR-HW-CAT-001) and pins `schema_version: "1.0.0"`
+# (per SR-HW-CAT-002).
+#
+# Three rule kinds (per SR-HW-VAL-002 a-d):
+#   1. compatibility_matrix  — explicit board↔sensor / board↔protocol
+#                              allow / deny / conditional triples
+#   2. constraints           — pin-conflict, power-budget, DRDY collision,
+#                              DAL mixing rules
+#   3. redundancy_rules      — mission-class-driven minima (e.g.
+#                              tactical → ≥2 IMU)
+#
+# Sprint 2a opens this file with Pixhawk 6X-specific rules + the
+# baseline constraint set. Subsequent sprints expand the matrix as
+# more boards / sensors enter the catalog.
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §3a.1
+#   docs/system/SRS.yaml      SR-HW-VAL-001/002, SR-HW-CAT-*
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: "1.0.0"
+
+# ── Board × Sensor / Protocol matrix ──────────────────────────────
+compatibility_matrix:
+
+  board_sensor:
+    # Pixhawk 6X — explicit allow-list for the on-board sensors
+    - board_id: "px4/fmu-v6x"
+      sensor_id: "tdk/icm-45686"
+      mode: "allow"
+      reason: "Pixhawk 6X primary IMU on SPI1"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      sensor_id: "tdk/icm-42688p"
+      mode: "allow"
+      reason: "Pixhawk 6X redundant IMU on SPI2"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      sensor_id: "bosch/bmi088"
+      mode: "allow"
+      reason: "Pixhawk 6X redundant IMU on SPI3 (vendor diversity)"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      sensor_id: "bosch/bmp388"
+      mode: "allow"
+      reason: "Pixhawk 6X primary baro"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      sensor_id: "tdk/icp-20100"
+      mode: "allow"
+      reason: "Pixhawk 6X redundant baro"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      sensor_id: "bosch/bmm150"
+      mode: "allow"
+      reason: "Pixhawk 6X internal mag (supplemental — primary should be in external GPS module)"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      sensor_id: "ublox/zed-f9p"
+      mode: "allow"
+      reason: "External RTK GPS module via GPS1/GPS2 UART (preferred external mag in module)"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      sensor_id: "ti/ina226"
+      mode: "allow"
+      reason: "Pixhawk 6X dual-rail power monitoring"
+      since_schema: "1.0.0"
+
+    # ── Pixhawk-class derivatives (Sprint 5) ──────────────────────
+    # The 4 derivative boards (6C / 6X-RT / CUAV X7+ / ARK FMU V6X) all
+    # share the same sensor superset as Pixhawk 6X. Per-rule allow
+    # entries would be 4 × 8 = 32 lines; instead we use board wildcards
+    # and let the bus-compatibility check (bus-not-on-board + bus-not-
+    # supported-by-sensor) be the actual gate.
+    - board_id: "*"
+      sensor_id: "tdk/icm-45686"
+      mode: "allow"
+      reason: "ICM-45686 is the recommended primary IMU on every Pixhawk-class board"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "tdk/icm-42688p"
+      mode: "allow"
+      reason: "ICM-42688-P is broadly compatible across STM32H7 Pixhawk derivatives"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "bosch/bmi088"
+      mode: "allow"
+      reason: "BMI088 is the diversity IMU on every Pixhawk-class board"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "bosch/bmp388"
+      mode: "allow"
+      reason: "BMP388 is the universal Pixhawk primary baro"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "tdk/icp-20100"
+      mode: "allow"
+      reason: "ICP-20100 ships on every Pixhawk-class board with dual-baro capability"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "bosch/bmm150"
+      mode: "allow"
+      reason: "BMM150 is the on-PCB mag on every Pixhawk-class board (supplemental only)"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "ublox/zed-f9p"
+      mode: "allow"
+      reason: "External RTK GPS module attaches via UART on every Pixhawk-class board"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "ti/ina226"
+      mode: "allow"
+      reason: "I2C power monitor universal across Pixhawk derivatives"
+      since_schema: "1.0.0"
+
+    # ── Sprint 7: safety subsystems (DAL-B JIHAD code, DAL-A inherited)
+    # COTS pyro module. Per HARDWARE_MASTER_PLAN.md v1.13: every
+    # Pixhawk-class board exposes AUX pins for the hardware arm switch.
+    # Recovery subsystem REMOVED v1.13 (tactical scope).
+    - board_id: "*"
+      sensor_id: "featherweight/pyro-computer"
+      mode: "allow"
+      reason: "Featherweight pyro driver wires to any Pixhawk AUX pin (SR-HW-IGNITER-001)"
+      since_schema: "1.0.0"
+
+    # ── v1.16: MicoAir H743 explicit allow-list for its on-board sensors ─
+    # The Pixhawk-class wildcards above DO NOT cover BMI270 + DPS310 +
+    # IST8310 (they're MicoAir-specific). These explicit entries plus the
+    # generic BMI088 wildcard above complete the MicoAir sensor stack.
+    - board_id: "micoair/h743"
+      sensor_id: "bosch/bmi270"
+      mode: "allow"
+      reason: "MicoAir H743 primary IMU on SPI4 (SR-DRV-BMI270-001)"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      sensor_id: "bosch/bmi088"
+      mode: "allow"
+      reason: "MicoAir H743 redundant IMU on SPI1+SPI2 (dual-IMU pairing with BMI270)"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      sensor_id: "infineon/dps310"
+      mode: "allow"
+      reason: "MicoAir H743 baro on I2C1 (SR-DRV-DPS310-001)"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      sensor_id: "isentek/ist8310"
+      mode: "allow"
+      reason: "MicoAir H743 on-board mag on I2C1 (also valid as external mag in Pixhawk GPS puck)"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      sensor_id: "ublox/zed-f9p"
+      mode: "allow"
+      reason: "External RTK GPS module via USART1 (J-R2.3.4 UBX driver shared with Pixhawk path)"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      sensor_id: "ti/ina226"
+      mode: "allow"
+      reason: "I2C power monitor on I2C2 — same driver as Pixhawk 6X (J-R2.4.3)"
+      since_schema: "1.0.0"
+
+    # ── BMI270 + DPS310 + IST8310 wildcard rules (admit them on every
+    # board that exposes a compatible bus, mirroring the BMI088 +
+    # ICP-20100 + BMM150 pattern above). This lets future bench boards
+    # pick the MicoAir sensor mix without per-board compatibility edits.
+    - board_id: "*"
+      sensor_id: "bosch/bmi270"
+      mode: "allow"
+      reason: "BMI270 is supported on any board with a free SPI or I²C slot"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "infineon/dps310"
+      mode: "allow"
+      reason: "DPS310 is supported on any board with a free I²C or SPI slot"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      sensor_id: "isentek/ist8310"
+      mode: "allow"
+      reason: "IST8310 is supported on any board with a free I²C slot (1320 LSB/Gauss external mag)"
+      since_schema: "1.0.0"
+
+  board_protocol:
+    - board_id: "px4/fmu-v6x"
+      protocol_id: "mavlink-v2"
+      mode: "allow"
+      reason: "Primary telemetry stack (TELEM1/TELEM2/Ethernet)"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      protocol_id: "cyphal-v1"
+      mode: "allow"
+      reason: "CAN1/CAN2 FDCAN buses available for Cyphal nodes"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      protocol_id: "ubx"
+      mode: "allow"
+      reason: "UBX over GPS1/GPS2 UART (primary path)"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      protocol_id: "dshot"
+      mode: "allow"
+      reason: "DShot via MAIN_OUT/AUX_OUT PWM pins"
+      since_schema: "1.0.0"
+    - board_id: "px4/fmu-v6x"
+      protocol_id: "sbus"
+      mode: "allow"
+      reason: "SBUS via dedicated RC_IN pin"
+      since_schema: "1.0.0"
+
+    # ── Pixhawk-class derivatives (Sprint 5) ──────────────────────
+    - board_id: "*"
+      protocol_id: "mavlink-v2"
+      mode: "allow"
+      reason: "MAVLink v2 is the universal telemetry stack across Pixhawk-class boards"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      protocol_id: "cyphal-v1"
+      mode: "allow"
+      reason: "Every Pixhawk derivative ships ≥ 2 FDCAN buses for Cyphal"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      protocol_id: "ubx"
+      mode: "allow"
+      reason: "u-blox UBX over UART is universal"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      protocol_id: "dshot"
+      mode: "allow"
+      reason: "DShot via PWM pins is universal across Pixhawk derivatives"
+      since_schema: "1.0.0"
+    - board_id: "*"
+      protocol_id: "sbus"
+      mode: "allow"
+      reason: "SBUS RC input is universal"
+      since_schema: "1.0.0"
+
+    # ── v1.16: MicoAir H743 explicit protocol allow-list ────────────────
+    # The Pixhawk-class wildcards above already cover the 5 listed
+    # protocols. These explicit entries make UI traceability obvious in
+    # the validation panel ("which board × which protocol fired this
+    # rule?") and document the bus that carries each.
+    - board_id: "micoair/h743"
+      protocol_id: "mavlink-v2"
+      mode: "allow"
+      reason: "Primary telemetry stack (USART2/USART3)"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      protocol_id: "cyphal-v1"
+      mode: "allow"
+      reason: "CAN1/CAN2 FDCAN buses available for Cyphal nodes"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      protocol_id: "ubx"
+      mode: "allow"
+      reason: "UBX over USART1 (single GPS UART vs Pixhawk's dual)"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      protocol_id: "dshot"
+      mode: "allow"
+      reason: "DShot via MAIN_OUT 8 PWM channels (TIM1+TIM4 OC) — no AUX_OUT bank"
+      since_schema: "1.0.0"
+    - board_id: "micoair/h743"
+      protocol_id: "sbus"
+      mode: "allow"
+      reason: "SBUS via USART6 (inverted RX)"
+      since_schema: "1.0.0"
+
+# ── Constraint rules (per SR-HW-VAL-002 a-d) ──────────────────────
+constraints:
+
+  pin_uniqueness:
+    enabled: true
+    severity: "error"
+    message_template: >-
+      Pin '{pin}' assigned to {role_a} AND {role_b} on board '{board_id}'.
+      Each MCU pin must serve exactly one function (SR-HW-VAL-002 a).
+
+  drdy_collision:
+    enabled: true
+    severity: "error"
+    forbidden_overlap_with:
+      - "spi_clk"
+      - "spi_miso"
+      - "spi_mosi"
+      - "i2c_sda"
+      - "i2c_scl"
+      - "uart_tx"
+      - "uart_rx"
+      - "can_tx"
+      - "can_rx"
+    message_template: >-
+      Sensor '{sensor_id}' DRDY GPIO '{drdy_pin}' overlaps with
+      bus signal '{bus_signal}' on board '{board_id}'. DRDY lines
+      must be on dedicated GPIOs (SR-HW-VAL-002 b).
+
+  power_budget:
+    enabled: true
+    severity: "error"
+    margin_pct: 20.0
+    message_template: >-
+      Power draw {actual_w:.2f} W exceeds {budget_w:.2f} W budget
+      (with {margin_pct}% margin) for board '{board_id}'.
+      Reduce sensor count or upgrade PSU (SR-HW-VAL-002 c).
+
+  dal_mixing:
+    enabled: true
+    severity: "error"
+    rules:
+      - if_sensor_dal: "A"
+        then_bus_dal_min: "B"
+        reason: >-
+          DAL-A sensors (pyro) must not share a bus with DAL-D
+          devices. Use a dedicated bus or a higher-DAL bus.
+      - if_sensor_dal: "B"
+        then_bus_dal_min: "C"
+        reason: >-
+          DAL-B sensors (primary IMU, GPS-RTK) cannot share a bus
+          with DAL-D-only devices.
+
+# ── Redundancy rules (mission-class minima per SR-HW-VAL-002 d) ──
+redundancy_rules:
+
+  - mission_class: "tactical"
+    requires:
+      min_imu_count: 3                 # Triple-IMU voter (SR-HW-IMU-VOTE-001)
+      min_baro_count: 2
+      min_gps_count: 1
+      requires_brownout_failsafe: true
+    reason: >-
+      Tactical missions require triple-IMU voting + dual baro +
+      brownout failsafe per HARDWARE_MASTER_PLAN.md §3 Tier-1
+      critical sprints.
+
+  # sounding mission_class REMOVED 2026-05-21 (J-R7.7.5.23) — out of scope.
+
+  - mission_class: "hobby"
+    requires:
+      min_imu_count: 1
+      min_baro_count: 1
+      min_gps_count: 0
+      requires_brownout_failsafe: false
+    reason: >-
+      Hobby / amateur high-power range.
+
+  - mission_class: "sitl"
+    requires:
+      min_imu_count: 0
+      min_baro_count: 0
+      min_gps_count: 0
+      requires_brownout_failsafe: false
+    reason: >-
+      SITL — software-in-the-loop, no real hardware constraints.

@@ -1,0 +1,434 @@
+# Rule #47 — atomic capability exposure contracts.
+#
+# This registry is deliberately capability-level.  Field-level audience
+# classification remains in Pydantic ``audience(...)`` tags; this file closes
+# the wider gap for a new algorithm, enum value, or selectable capability.
+#
+# ``path:fragment`` references are executable evidence: the Rule #47 gate
+# opens the file and requires the fragment to exist.  An operator capability
+# is incomplete unless every required layer and both tests are present in one
+# contract.  An internal-only capability must instead declare a public leak
+# guard whose forbidden tokens are absent from every listed public root.
+
+schema_version: 1
+
+taxonomy:
+  kind: [algorithm, enum_value, capability]
+  audience: [operator, expert, design_time, internal_only, deprecated]
+  status: [enforced, deprecated]
+
+required_operator_layers:
+  - core_cpp
+  - binding
+  - server
+  - schema
+  - ui
+  - e2e
+
+entries:
+  - id: launcher-longitudinal-plane-translation-constraint
+    kind: enum_value
+    audience: operator
+    status: enforced
+    owner: simulation
+    rationale: >-
+      A rail platform may have a lateral guide that reacts crossrange motion
+      during distributed-support handoff. The choice is a general launcher
+      property, not a Raj-specific branch, and the operator must see both its
+      geometry and whether the current support-transition configuration makes
+      it effective.
+    source_symbol: SupportTranslationConstraint
+    layers:
+      core_cpp:
+        - "core_cpp/include/jihad/sim/launchers/rail_launcher.hpp:SupportTranslationConstraint"
+        - "core_cpp/src/sim/launchers/rail_launcher.cpp:apply_translation_constraint"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:launcher_meta_to_list"
+      server:
+        - "py_glue/m13_py/server/missions_launcher_inner_types.py:support_translation_constraint"
+      schema:
+        - "web/src/types/launcherConfig.generated.ts:support_translation_constraint?:"
+      ui:
+        - "web/src/components/wizard/launchers/LauncherConfigForm.vue:launcher-translation-constraint-section"
+      e2e:
+        - "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:support_translation_constraint: longitudinal_plane"
+    tests:
+      ui:
+        - "web/src/components/wizard/launchers/__tests__/launcher_config_form.spec.ts:renders the rail translation constraint as a visual control, not a raw enum"
+      e2e:
+        - "core_cpp/tests/test_rail_launcher.cpp:GenericLongitudinalPlaneReactsCrossrangeDuringSupportHandoff"
+        - "py_glue/tests/test_missions_launcher_inner_types.py:test_rail_longitudinal_plane_is_valid_with_generic_integration"
+        - "py_glue/tests/test_simulator_launcher_integration.py:test_longitudinal_plane_platform_property_reaches_rail_run"
+    atomic_change: true
+    closed_in_session: J-LAUNCHER-LONGITUDINAL-PLANE-VERTICAL-SLICE
+
+  - id: launcher-legacy-gill-output-phase
+    kind: enum_value
+    audience: expert
+    status: enforced
+    owner: simulation
+    rationale: >-
+      Raj's recovered drkg4 updates output forces after the first derivative
+      evaluation of each outer step. This source-backed launcher support phase
+      must be an explicit profile choice; the generic semi-implicit model
+      remains the default and no vehicle-name branch is permitted.
+    source_symbol: LegacyGillOutputPhase
+    layers:
+      core_cpp:
+        - "core_cpp/include/jihad/sim/launchers/rail_launcher.hpp:LegacyGillOutputPhase"
+        - "core_cpp/src/sim/launchers/rail_launcher.cpp:LegacyGillOutputPhase"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:launcher_meta_to_list"
+      server:
+        - "py_glue/m13_py/server/launchers.py:class LauncherEntry"
+        - "py_glue/m13_py/server/missions_launcher_inner_types.py:legacy_gill_output_phase"
+      schema:
+        - "web/src/types/launcherConfig.generated.ts:legacy_gill_output_phase"
+      ui:
+        - "web/src/components/wizard/launchers/LauncherConfigForm.vue:launcher-enum-"
+      e2e:
+        - "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:legacy_gill_output_phase"
+    tests:
+      ui:
+        - "web/src/components/wizard/launchers/__tests__/launcher_config_form.spec.ts:legacy_gill_output_phase"
+      e2e:
+        - "core_cpp/tests/test_rail_launcher.cpp:LegacyGillOutputPhaseUsesRecoveredForceWeights"
+        - "py_glue/tests/test_missions_launcher_inner_types.py:test_rail_integration_mode_rejects_unknown_value"
+    atomic_change: true
+    closed_in_session: J-FRG-LAUNCHER-LOCAL-MODE-REGRESSION-FIX
+
+  - id: frg-rate-filter-zero-state-initialization
+    kind: enum_value
+    audience: operator
+    status: enforced
+    owner: gnc
+    rationale: >-
+      Filter-memory initialization changes the first active reserve-controller
+      command after launch release. Raj requires zero-valued memory from its
+      executed launch-gate call ordering, while generic modern profiles retain
+      first-sample seeding; the operator must see and author the distinction per
+      phase instead of receiving a hidden vehicle-specific branch.
+    source_symbol: ZeroState
+    layers:
+      core_cpp:
+        - "core_cpp/include/jihad/gnc_fused/fused_control.hpp:FrgRateFilterInitialState"
+        - "core_cpp/src/gnc_fused/fused_control.cpp:FrgRateFilterInitialState::ZeroState"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:FrgRateFilterInitialState"
+      server:
+        - "py_glue/m13_py/server/fused_reserve_loader.py:_FILTER_INITIAL_STATE_TO_INT"
+      schema:
+        - "py_glue/m13_py/server/schemas.py:initial_state: Literal["
+        - "shared/schemas/universal_spec_v2.json:initial_state"
+      ui:
+        - "web/src/components/gnc/FrgGainScheduleCard.vue:frg-rate-filter-initial-state"
+      e2e:
+        - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_profile_is_typed_complete_and_keeps_mission_tables_out"
+    tests:
+      ui:
+        - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:frg-rate-filter-initial-state"
+      e2e:
+        - "core_cpp/tests/test_fused_gnc.cpp:ZeroStateFirstTickMatchesRajLaunchGateMemory"
+        - "py_glue/tests/test_fused_reserve_gnc.py:bad_initial_state"
+    atomic_change: true
+    closed_in_session: J-FRG-RAJ-RATE-FILTER-INITIAL-STATE
+
+  - id: firing-frame-j2-gravity-model
+    kind: enum_value
+    audience: operator
+    status: enforced
+    owner: simulation
+    rationale: >-
+      The coupled ECEF Earth convention changes the propagated trajectory and
+      must be an explicit simulation-setting choice. Firing-frame J2 is the
+      shared system/UI default and automatically owns its recovered
+      atmosphere-altitude conversion; WGS-84 J2 owns the canonical geodetic
+      conversion. Rocket catalogs are forbidden from owning either choice.
+    source_symbol: FiringFrameJ2
+    layers:
+      core_cpp:
+        - "core_cpp/src/dynamics/earth_model.cpp:firing_frame_j2_gravity"
+        - "core_cpp/src/sim/simulator.cpp:atmosphere_altitude_msl"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:FiringFrameJ2"
+      server:
+        - "py_glue/m13_py/server/earth_model_policy.py:DEFAULT_ROUND_EARTH_GRAVITY_MODEL"
+      schema:
+        - "py_glue/m13_py/server/schemas.py:round_earth_gravity_model"
+      ui:
+        - "web/src/components/gnc/GncSimSettingsGate.vue:gnc-sim-gate-gravity-model"
+      e2e:
+        - "py_glue/tests/test_integration_frame_run_wiring.py:test_firing_frame_j2_is_default_and_wgs84_remains_selectable"
+    tests:
+      ui:
+        - "web/src/components/gnc/__tests__/GncSimSettingsGate.spec.ts:gnc-sim-gate-gravity-model"
+        - "web/src/views/stage3/__tests__/GncFlowView.spec.ts:roundEarthGravityModel"
+      e2e:
+        - "py_glue/tests/test_integration_frame_run_wiring.py:round_earth_gravity_model"
+        - "py_glue/tests/test_scenarios_run_fidelity.py:round_earth_gravity_model"
+        - "core_cpp/tests/test_simulator.cpp:FiringFrameProfileUsesRecoveredAltitudeForFullTickEvent"
+    atomic_change: true
+    closed_in_session: J-SIM.FIRING-FRAME-ATMOSPHERE-COUPLING
+
+  - id: recovered-positive-launcher-caa-grid
+    kind: capability
+    audience: expert
+    status: enforced
+    owner: simulation
+    rationale: >-
+      This opt-in compatibility contract reproduces a recovered source deck's
+      positive launcher CAA sign without weakening the general physical-force
+      default. It is exposed only as an expert-authored reference input.
+    source_symbol: RecoveredPositiveCoefficientGrid
+    closed_in_session: J-FRG-BALLISTIC-PLANT-FIRST-DIVERGENCE-CLOSURE
+
+  - id: legacy-float32-mach-first-aero-interpolation
+    kind: enum_value
+    audience: design_time
+    status: enforced
+    owner: simulation
+    rationale: >-
+      Reproduces the recovered AERO.CPP binary32 operand rounding and
+      Mach-first/angle-second source order only for sealed generated-reference
+      parity. Modern float64 interpolation remains the operational default,
+      and the native constructor rejects this value without explicit internal
+      reference authorization.
+    source_symbol: LegacyFloat32MachFirst
+    layers:
+      core_cpp:
+        - "core_cpp/include/jihad/dynamics/aerodynamics.hpp:LegacyFloat32MachFirst"
+        - "core_cpp/src/dynamics/aerodynamics.cpp:legacy interpolation requires"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:LegacyFloat32MachFirst"
+      server:
+        - "py_glue/m13_py/server/reference_trajectory.py:legacy_float32_mach_first"
+    tests:
+      core_cpp:
+        - "core_cpp/tests/test_aerodynamics.cpp:LegacyFloat32MachFirstMatchesRecoveredLiteral"
+      server:
+        - "py_glue/tests/test_reference_trajectory_generation.py:legacy_float32_mach_first"
+    atomic_change: true
+    closed_in_session: J-FRG-BALLISTIC-GENERATED-REFERENCE-PARITY-CLOSURE
+
+  - id: frg-regime-entry-gain-latch
+    kind: capability
+    audience: operator
+    status: enforced
+    owner: gnc
+    rationale: >-
+      Some causal reserve-control laws capture a resolved gain at a pressure
+      regime boundary and hold a scaled value instead of recomputing it from q.
+      This changes the active flight command, so it is a typed, authorable
+      schedule semantic for any vehicle; Raj supplies only catalog scales.
+    source_symbol: RegimeEntryLatchedScale
+    layers:
+      core_cpp:
+        - "core_cpp/include/jihad/gnc_fused/fused_gain_schedule.hpp:regime_entry_latched_scale"
+        - "core_cpp/src/gnc_fused/fused_gnc.cpp:set_regime_entry_latched_gain_scale"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:set_regime_entry_latched_gain_scale"
+      server:
+        - "py_glue/m13_py/server/fused_reserve_loader.py:_apply_regime_entry_latched_scale"
+      schema:
+        - "py_glue/m13_py/server/schemas.py:regime_entry_latched_scale"
+        - "shared/schemas/universal_spec_v2.json:regime_entry_latched_scale"
+        - "web/src/types/gnc.ts:regime_entry_latched_scale"
+      ui:
+        - "web/src/components/gnc/FrgGainScheduleCard.vue:frg-entry-latched-scale-"
+      e2e:
+        - "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:regime_entry_latched_scale"
+    tests:
+      ui:
+        - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors a regime-entry gain latch"
+      e2e:
+        - "core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt"
+        - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_high_q_attitude_gain_is_captured_from_last_low_q_tick"
+    atomic_change: true
+    closed_in_session: J-FRG-RAJ-REGIME-ENTRY-GAIN-LATCH
+
+  - id: frg-selective-partial-gain-transition
+    kind: capability
+    audience: operator
+    status: enforced
+    owner: gnc
+    rationale: >-
+      A source law may ramp only selected gain channels and intentionally stop
+      before the destination expression. The cap affects the direct-fin hot
+      path and must be authored and displayed per phase/regime/channel.
+    source_symbol: TransitionBlendMaxFraction
+    layers:
+      core_cpp:
+        - "core_cpp/include/jihad/gnc_fused/fused_gain_schedule.hpp:transition_blend_max_fraction"
+        - "core_cpp/src/gnc_fused/fused_gnc.cpp:set_regime_transition_blend_max_fraction"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:set_regime_transition_blend_max_fraction"
+      server:
+        - "py_glue/m13_py/server/fused_reserve_loader.py:_apply_transition_blend_max_fraction"
+      schema:
+        - "py_glue/m13_py/server/schemas.py:transition_blend_max_fraction"
+        - "shared/schemas/universal_spec_v2.json:transition_blend_max_fraction"
+        - "web/src/types/gnc.ts:transition_blend_max_fraction"
+      ui:
+        - "web/src/components/gnc/FrgGainScheduleCard.vue:frg-transition-max-fraction-"
+      e2e:
+        - "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:transition_blend_max_fraction"
+    tests:
+      ui:
+        - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors a partial channel ramp"
+      e2e:
+        - "core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt"
+        - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_post_peak_yaw_uses_source_partial_ramp_only"
+    atomic_change: true
+    closed_in_session: J-FRG-RAJ-POST-PEAK-SOURCE-SEMANTICS
+
+  - id: frg-cross-channel-entry-gain-latch
+    kind: capability
+    audience: operator
+    status: enforced
+    owner: gnc
+    rationale: >-
+      A destination loop can derive its entry gain from a different previously
+      resolved channel. The typed source channel and scale prevent duplicating
+      a vehicle-specific formula in the runtime.
+    source_symbol: RegimeEntryLatchedSourceChannel
+    layers:
+      core_cpp:
+        - "core_cpp/include/jihad/gnc_fused/fused_gain_schedule.hpp:regime_entry_latched_source_channel"
+        - "core_cpp/src/gnc_fused/fused_gnc.cpp:set_regime_entry_latched_gain_source"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:set_regime_entry_latched_gain_source"
+      server:
+        - "py_glue/m13_py/server/fused_reserve_loader.py:_apply_regime_entry_latched_from"
+      schema:
+        - "py_glue/m13_py/server/schemas.py:regime_entry_latched_from"
+        - "shared/schemas/universal_spec_v2.json:regime_entry_latched_from"
+        - "web/src/types/gnc.ts:regime_entry_latched_from"
+      ui:
+        - "web/src/components/gnc/FrgGainScheduleCard.vue:frg-entry-latched-source-"
+      e2e:
+        - "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:regime_entry_latched_from"
+    tests:
+      ui:
+        - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors a cross-channel regime-entry latch"
+      e2e:
+        - "core_cpp/tests/test_fused_gnc.cpp:CrossChannelLatchStoresTypedSourceAndScale"
+        - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_post_peak_yaw_uses_source_partial_ramp_only"
+    atomic_change: true
+    closed_in_session: J-FRG-RAJ-POST-PEAK-SOURCE-SEMANTICS
+
+  - id: frg-transition-time-origin
+    kind: enum_value
+    audience: operator
+    status: enforced
+    owner: gnc
+    rationale: >-
+      A causal source law may measure transition progress from the destination
+      regime-entry sample or from the previous executed sample boundary. The
+      choice changes the first active gain by one control dt and therefore must
+      be typed and visible instead of being hidden in event-order code.
+    source_symbol: FrgTransitionTimeOrigin
+    layers:
+      core_cpp:
+        - "core_cpp/include/jihad/gnc_fused/fused_gain_schedule.hpp:FrgTransitionTimeOrigin"
+        - "core_cpp/src/gnc_fused/fused_gnc.cpp:set_regime_transition_time_origin"
+      binding:
+        - "py_glue/bindings/jihad_py_module.cpp:set_regime_transition_time_origin"
+      server:
+        - "py_glue/m13_py/server/fused_reserve_loader.py:_TRANSITION_TIME_ORIGIN_TO_INT"
+      schema:
+        - "py_glue/m13_py/server/schemas.py:transition_time_origin"
+        - "shared/schemas/universal_spec_v2.json:transition_time_origin"
+        - "web/src/types/gnc.ts:transition_time_origin"
+      ui:
+        - "web/src/components/gnc/FrgGainScheduleCard.vue:frg-transition-time-origin-"
+      e2e:
+        - "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:transition_time_origin"
+    tests:
+      ui:
+        - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors the causal transition clock"
+      e2e:
+        - "core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt"
+        - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_post_peak_yaw_uses_source_partial_ramp_only"
+    atomic_change: true
+    closed_in_session: J-FRG-RAJ-SAME-STATE-GAIN-PARITY
+
+  - id: mpilot-ac160-uart-actuator
+    kind: capability
+    audience: operator
+    status: enforced
+    owner: embedded
+    rationale: >-
+      AC160 is the source-backed mPilot fin actuator, so the operator must be
+      able to author its concrete endpoint/driver/protocol tuple and see the
+      exact software-vs-physical readiness boundary. Raw protocol commands and
+      EEPROM-changing operations remain internal to the flight authority path.
+    source_symbol: Ac160UartDriver
+    layers:
+      core_cpp:
+        - "embedded/drivers/actuator/ac160_uart/ac160_uart_driver.hpp:class Ac160UartDriver"
+        - "embedded/runtime/servo_actuator_sink.cpp:ServoActuatorSink::apply"
+      binding:
+        - "embedded/firmware/hardware_configuration_runtime.hpp:HardwareConfigurationAssignmentView"
+      server:
+        - "py_glue/m13_py/server/hardware_catalog_v2.py:class HardwareDriverV2"
+        - "py_glue/m13_py/server/hardware_configurations.py:class HardwareConfigurationV2"
+      schema:
+        - "data/hw_catalog/protocols.yaml:catalog_id: \"ac160-rs232-v1\""
+        - "web/src/types/hardwareConfiguration.ts:HardwareComponentV2"
+      ui:
+        - "web/src/components/hardware/Ac160IntegrationPanel.vue:ac160-integration-panel"
+      e2e:
+        - "embedded/boards/mpilot-h753/sensor_buses_init.cpp:kAc160Assignment"
+        - "embedded/boards/mpilot-h753/default.bsp:drivers_actuator_ac160_uart"
+    tests:
+      ui:
+        - "web/src/components/hardware/__tests__/Ac160IntegrationPanel.spec.ts:AC160"
+      e2e:
+        - "embedded/drivers/actuator/ac160_uart/tests/test_ac160_uart_driver.cpp:Ac160Driver"
+        - "embedded/boards/mpilot-h753/tests/test_mpilot_sensor_buses_wire.cpp:FullFactoryConstructsExactlyTenConcreteDrivers"
+        - "embedded/boards/mpilot-h753/tests/test_mpilot_ac160_flight_wire.cpp:GncFinVectorReachesFourProtocolFramesInOrder"
+        - "py_glue/tests/test_hardware_catalog_v2.py:ac160"
+        - "py_glue/tests/test_hardware_materializer.py:test_ac160_command_and_feedback_materialize_into_firmware_contract"
+    atomic_change: true
+    closed_in_session: J-GOZ.MPILOT.AC160-FULL-STACK
+
+  - id: mpilot-dronecan-gps2-diagnostics
+    kind: capability
+    audience: operator
+    status: enforced
+    owner: embedded
+    rationale: >-
+      The mPilot DroneCAN GPS2 path is source-backed and software-consumable,
+      but donor evidence explicitly keeps it out of navigation until antenna/
+      HIL evidence and a signed voter policy exist. The operator must be able
+      to author and inspect the exact FDCAN1/Fix2 tuple without confusing
+      software readiness, donor bench evidence, or simulation with flight
+      navigation authority.
+    source_symbol: DronecanGpsDriver
+    layers:
+      core_cpp:
+        - "embedded/drivers/gps/dronecan/dronecan_gps_driver.hpp:class DronecanGpsDriver"
+        - "embedded/drivers/gps/dronecan/dronecan_fix2_codec.hpp:class Fix2Codec"
+      binding:
+        - "embedded/firmware/hardware_configuration_runtime.hpp:HardwareConfigurationAssignmentView"
+      server:
+        - "py_glue/m13_py/server/hardware_catalog_v2.py:class HardwareDriverV2"
+        - "py_glue/m13_py/server/hardware_configurations.py:class HardwareConfigurationV2"
+      schema:
+        - "data/hw_catalog/protocols.yaml:catalog_id: \"dronecan-fix2-v0\""
+        - "web/src/types/hardwareConfiguration.ts:HardwareComponentV2"
+      ui:
+        - "web/src/components/hardware/DronecanGpsIntegrationPanel.vue:dronecan-gps-integration-panel"
+      e2e:
+        - "embedded/boards/mpilot-h753/sensor_buses_init.cpp:kDronecanGpsAssignment"
+        - "embedded/boards/mpilot-h753/default.bsp:drivers_gps_dronecan_fix2"
+    tests:
+      ui:
+        - "web/src/components/hardware/__tests__/DronecanGpsIntegrationPanel.spec.ts:DronecanGpsIntegrationPanel"
+      e2e:
+        - "embedded/drivers/gps/dronecan/tests/test_dronecan_gps_driver.cpp:DronecanGpsDriver"
+        - "embedded/boards/mpilot-h753/tests/test_mpilot_sensor_buses_wire.cpp:FullFactoryConstructsExactlyTenConcreteDrivers"
+        - "embedded/boards/mpilot-h753/tests/test_peripheral_bringup.cpp:ProgramsFdcan1GpsFabricExactly"
+        - "py_glue/tests/test_hardware_catalog_v2.py:dronecan"
+    atomic_change: true
+    closed_in_session: J-GOZ.MPILOT.DRONECAN-GPS-FULL-STACK

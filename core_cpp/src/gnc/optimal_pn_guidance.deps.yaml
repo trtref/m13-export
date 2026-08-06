@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for Optimal Proportional Navigation (OPN).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: optimal_pn_guidance
+display_name: "Optimal Proportional Navigation"
+kind: guidance
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/optimal_pn_guidance.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/quaternion.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+# Single closed-form acceleration command per tick. ~3 µs on Cortex-M7F.
+tick_time_us_estimate: 3
+
+requirements:
+  - SR-GUI-OPN-001
+  - SR-GUI-OPN-002
+  - SR-GUI-OPN-003
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Bryson & Ho 1969 optimal control formulation with miss-distance
+  penalty and acceleration-cost term. Default choice for short-range
+  intercept on tactical airframes. Activated when
+  FlightGncPackage.guidance_program[].law_id == "optimal_pn".

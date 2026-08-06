@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Bang-Bang Guidance (Wertz §18.6).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: bang_bang_guidance
+display_name: "Bang-Bang Guidance (Wertz §18.6)"
+kind: guidance
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/bang_bang_guidance.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 3
+
+requirements:
+  - SR-GUI-BB-001
+  - SR-GUI-BB-002
+  - SR-GUI-BB-003
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Time-optimal bang-bang acceleration guidance for short-range intercepts. Activated when FlightGncPackage.guidance_program[].law_id == "bang_bang".

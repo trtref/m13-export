@@ -1,0 +1,265 @@
+# JIHAD — Encapsulated Global Data Allow-List (Rule #45)
+#
+# Authority: AGENTS.md §1 Rule #45 (Encapsulated Global Data —
+# JSF-AV §4.26 AV 207). Founded 2026-06-02 (J-R7.46.x).
+#
+# Purpose: every unencapsulated global in DAL ≥ B scope (extern non-const,
+# anonymous namespace mutable, static mutable in function/file scope,
+# Python module-level mutable, thread_local for shared state, inline static
+# in class header, @lru_cache on functions) MUST have an entry below
+# justifying (a) why class wrapping is insufficient, (b) thread-safety
+# guarantee, (c) DAL impact, and (d) whether permanent or temporary.
+#
+# Schema (per entry):
+#   id                              — kebab-case unique identifier
+#   file       (or files: [...])    — single file or list
+#   pattern                         — the global symbol(s) used (regex-friendly)
+#   dal                             — A | B | C | D
+#   thread_safety                   — mutex | atomic | single-threaded |
+#                                     thread_local | init-time-only
+#   justification                   — 1-3 sentence rationale
+#   permanent: true                 — fundamental (Meyers singleton, registry)
+#   remove_by_session: J-RX.Y.Z     — closing session (mutually exclusive)
+#
+# Drift detection: tools/check_global_state.py --check
+#   - Scans DAL ≥ B scope for unencapsulated globals
+#   - Any hit NOT covered = FAIL
+#   - Any entry past remove_by_session = FAIL
+
+schema_version: 1
+
+allow_list:
+  # ─── Heap guard: Meyers singleton + thread_local scope tracking ───────
+  - id: heap-guard-singleton
+    file: core_cpp/src/rt/heap_guard.cpp
+    pattern: "HeapGuard::instance"
+    dal: B
+    thread_safety: "C++11 magic statics (thread-safe init) + atomic counters"
+    justification: |
+      Heap allocation guard requires a single source of truth across the
+      entire flight binary to track scope depth and violation count. The
+      Meyers singleton pattern (static T local inside function) is the
+      canonical thread-safe-init C++ idiom (no static init order fiasco).
+      Internal state uses thread_local for per-thread scope depth and
+      std::atomic for cross-thread counters.
+    permanent: true
+
+  - id: heap-guard-thread-local-depth
+    file: core_cpp/src/rt/heap_guard.cpp
+    pattern: "thread_local int g_scope_depth|thread_local char g_active_name"
+    dal: B
+    thread_safety: "per-thread state, NEVER shared between threads"
+    justification: |
+      Track NoAllocScope nesting depth per-thread. Each thread has its own
+      depth counter; cross-thread shared state uses atomic counters
+      separately (in instance()). thread_local here is per-thread query,
+      NOT shared state. JIHAD_HEAP_DIAG_ENABLED gate ensures these are
+      zero-overhead when diagnostics are off.
+    permanent: true
+
+  # ─── Algorithm registries (Meyers singleton, init-time only) ──────────
+  - id: gnc-algorithm-registries
+    file: core_cpp/src/gnc/algorithm_registrations.cpp
+    pattern: "guidance_registry|control_registry|navigation_registry|allocation_registry"
+    dal: B
+    thread_safety: "init-time only (before the verified scheduler/task activation boundary), read-only after"
+    justification: |
+      JIHAD_REGISTER_* macros use Meyers singleton for algorithm registries
+      (Rule #24 extensibility). Registries are populated at static-init time
+      before the tick loop starts; thereafter read-only via find/create.
+      No mutex needed because there are no writes during flight.
+    permanent: true
+
+  # ─── POSIX errno (cross-listed with STDLIB_ALLOW_LIST Rule #42) ───────
+  - id: posix-errno-cross-list
+    file: core_cpp/src/rt/posix_scheduler.cpp
+    pattern: errno
+    dal: B
+    thread_safety: "errno is thread-local on POSIX (IEEE Std 1003.1-2017 §2.3)"
+    justification: |
+      Cross-listed with STDLIB_ALLOW_LIST::posix-scheduler-errno (Rule #42).
+      errno is technically a global but POSIX guarantees it is thread-local.
+      Required for system call error reporting; no alternative exists.
+    permanent: true
+
+  # ─── Python: audit chain (in-memory cache backed by SQLite — Rule #66) ─
+  - id: audit-chain-cache
+    file: py_glue/m13_py/server/audit.py
+    pattern: "_ENTRIES|_COUNTER|_LOCK|_DB_PATH|_DB_INITIALIZED"
+    dal: A
+    thread_safety: |
+      `threading.Lock` (_LOCK) serialises mutators + SQLite WAL provides
+      crash-consistent durable writes. The in-memory `_ENTRIES` list and
+      `_COUNTER` are a CACHE rehydrated lazily from disk via `_ensure_db()`;
+      the on-disk `audit_chain.db` (SQLite + WAL, `JIHAD_AUDIT_DB_PATH`
+      override per Rule #42) is the source of truth.
+    justification: |
+      The audit chain is signed certification evidence (DO-178C §11.13). It
+      MUST survive process restart — see Rule #66 (Durable Evidence
+      Discipline). Pre-J-R7.RULE66.1 the chain was in-memory only; the
+      founding bug was discovered 2026-06-04 (SG-1) — every server restart
+      erased every Ed25519-signed approval. The fix puts the disk as the
+      source of truth and keeps the in-memory list as a fast cache so the
+      `verify` endpoint + per-request iteration stay O(N) without DB hits.
+      Write-through contract: `_persist()` (SQLite transaction) runs
+      before the cache is mutated; failure raises (Rule #13) and the
+      cache is untouched. Tests in `test_audit_durability.py` cover
+      restart survival, counter continuity, chain link survival,
+      signature survival, corrupt-load fail-loud, partial-write rollback,
+      and first-boot empty.
+    permanent: true
+
+  # ─── Python @lru_cache: hot caches for static catalog data ────────────
+  - id: server-lru-cache-catalog-readers
+    pattern: "lru_cache|@lru_cache"
+    dal: A-B
+    files:
+      - py_glue/m13_py/server/hw_catalog.py
+      - py_glue/m13_py/server/presets.py
+      - py_glue/m13_py/server/rocket_product.py
+      - py_glue/m13_py/server/rockets.py
+      - py_glue/m13_py/server/schema_loader.py
+      - py_glue/m13_py/server/sensor_library.py
+      - py_glue/m13_py/server/templates_registry.py
+    thread_safety: "asyncio single-threaded event loop; functools.lru_cache is thread-safe"
+    justification: |
+      Hot caches for read-only catalog data (rocket fleet, schema, sensor
+      library, recommendation templates). The wrapped functions return
+      immutable data structures. lru_cache enforces bounded memory with
+      explicit maxsize. Cache invalidation on rebuild is via FastAPI
+      lifespan reset, not per-request. Tested via the gate test suite that
+      proves cache hits do not leak state between tests.
+    permanent: true
+
+  # ─── Python module-level _CACHE / _SINGLETON / _DB_INIT patterns ──────
+  - id: server-module-level-caches
+    pattern: "_MANIFEST_CACHE|_SINGLETON|_DB_INITIALIZED|_registry|_HASH_EXCLUDE|_STORE|_MODE|_LAST_AUDIT_ENTRY_ID|_LAST_ACTOR|global_decl|module_mutable"
+    dal: A-B
+    files:
+      - py_glue/m13_py/server/missions.py
+      - py_glue/m13_py/server/parameters.py
+      - py_glue/m13_py/server/playground.py
+      - py_glue/m13_py/server/selection_validator.py
+      - py_glue/m13_py/server/telemetry_validator.py
+      - py_glue/m13_py/server/vehicles.py
+      - py_glue/m13_py/server/verify.py
+    thread_safety: "FastAPI lifespan-init + async single-threaded event loop"
+    justification: |
+      One-time-init caches (manifest catalog, telemetry registry, SQLite DB
+      connection state). Initialised lazily on first request via `global`
+      declaration + module-level sentinel pattern. Tests provide their own
+      reset hooks (e.g., test_vehicles.py resets _DB_INITIALIZED in fixture).
+      All entries point to specific files; new caches in new files require
+      either DI conversion or a new allow-list entry.
+    permanent: true
+
+  # ─── Python module-level immutable constants (typing.Final-equivalent) ──
+  # Module-level dict/list/set ASSIGNED ONCE and used as read-only catalog
+  # or routing table. The gate currently flags these as "module_mutable"
+  # because the type hint is missing Final[...]. These entries cover known
+  # legitimate uses across the server layer.
+  - id: server-immutable-catalogs
+    pattern: "module_mutable"
+    dal: A-B
+    files:
+      - py_glue/m13_py/server/acceptance.py
+      - py_glue/m13_py/server/actuator_library.py
+      - py_glue/m13_py/server/algorithm_registry.py
+      - py_glue/m13_py/server/approvals.py
+      - py_glue/m13_py/server/audit.py
+      - py_glue/m13_py/server/batch_runs.py
+      - py_glue/m13_py/server/bridge_service.py
+      - py_glue/m13_py/server/controls_preview.py
+      - py_glue/m13_py/server/foxglove_mdb.py
+      - py_glue/m13_py/server/gcs.py
+      - py_glue/m13_py/server/golden.py
+      - py_glue/m13_py/server/hw_build.py
+      - py_glue/m13_py/server/hw_catalog.py
+      - py_glue/m13_py/server/hw_compatibility.py
+      - py_glue/m13_py/server/parameters.py
+      - py_glue/m13_py/server/playground.py
+      - py_glue/m13_py/server/presets.py
+    thread_safety: "read-only after module import"
+    justification: |
+      Module-level catalogs / routing tables / enum value maps assigned
+      once at import time and treated as read-only thereafter. Type hints
+      should ideally be `Final[Mapping[...]]` (J-R7.46.x sweep) but the
+      pattern itself is sound. Tests do not mutate; production code does
+      not mutate. The gate stays vigilant: new module-level mutables in
+      new files require either typing.Final + MappingProxyType OR a new
+      allow-list entry justifying the write-after-init pattern.
+    remove_by_session: J-R7.46.2
+
+  # ─── Lazy init `global X` patterns (one-time-init caches/keys) ────────
+  - id: server-lazy-init-globals
+    pattern: "global_decl"
+    dal: A-B
+    files:
+      - py_glue/m13_py/server/approvals.py
+      - py_glue/m13_py/server/audit.py
+      - py_glue/m13_py/server/batch_runs.py
+      - py_glue/m13_py/server/bridge_service.py
+      - py_glue/m13_py/server/golden.py
+      - py_glue/m13_py/server/hw_build.py
+      - py_glue/m13_py/server/parameters.py
+      - py_glue/m13_py/server/playground.py
+      - py_glue/m13_py/server/missions.py
+      - py_glue/m13_py/server/selection_validator.py
+      - py_glue/m13_py/server/telemetry_validator.py
+      - py_glue/m13_py/server/vehicles.py
+      - py_glue/m13_py/server/verify.py
+    thread_safety: "FastAPI async single-threaded; lazy-init via global on first request"
+    justification: |
+      Lazy-init pattern for signing keys, daemons, registries, burn group
+      ids, and catalog paths. The `global X` declaration is the Python
+      idiom for write-once-then-read pattern in module-level state.
+      Tests reset these via dedicated fixtures (test_*.py). The gate stays
+      vigilant: NEW files using `global` outside this allow-list still fail.
+    remove_by_session: J-R7.46.3
+
+  # ─── Server lru_cache: extra files not in catalog-readers list ────────
+  - id: server-lru-cache-misc
+    pattern: "lru_cache"
+    dal: A-B
+    files:
+      - py_glue/m13_py/server/acceptance.py
+      - py_glue/m13_py/server/actuator_library.py
+    thread_safety: "asyncio single-threaded event loop; lru_cache is thread-safe"
+    justification: |
+      Same rationale as server-lru-cache-catalog-readers: hot caches for
+      read-only catalog data (acceptance fixtures, actuator library,
+      components catalog). Bounded by maxsize.
+    permanent: true
+
+  # ─── J-R7.RULE45.CLASS-WRAP (2026-06-28) — CLOSED ─────────────────────
+  #
+  # All 7 server modules were class-wrapped in J-R7.RULE45.CLASS-WRAP:
+  #   catalog_integrity.py     → _RuntimeVerifyCache class
+  #   command_verifier.py      → _CommandState class
+  #   disturbance.py           → _DisturbanceHistory class
+  #   manufacturing_traveler.py → _TravelerLock class
+  #   mcap_archive.py          → _ArchiveStore class
+  #   recommendation_dismiss.py → ThreadSafeStore (shared _store.py)
+  #   scenarios.py             → _ScenarioStore class
+  #
+  # The allow-list entry is removed; the gate now passes without waiver.
+  # Shared helper: py_glue/m13_py/server/_store.py (Rule #23).
+
+  # ─── J-R7.RULE45.REGEX-FIX (2026-06-06) — launcher_registry lazy snapshot —
+  - id: server-lru-cache-launchers-snapshot
+    pattern: "lru_cache"
+    dal: B
+    files:
+      - py_glue/m13_py/server/launchers.py
+    thread_safety: |
+      jihad_py.launcher_registry is populated at C++ static-init and never
+      mutates (Rule #20 determinism + Rule #24 plugin-first), so the
+      Pydantic mirror is cached for the FastAPI process lifetime. lru_cache
+      itself is thread-safe.
+    justification: |
+      Documented in-source at launchers.py:265-270: the 10 launcher
+      archetypes (~30 kB total of param_schema payloads) are cached for the
+      process lifetime to skip per-request json.loads. Same shape as
+      server-lru-cache-catalog-readers — the difference is just the data
+      source (C++ static registry vs. on-disk catalog files).
+    permanent: true

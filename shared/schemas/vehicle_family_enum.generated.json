@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jihad.local/schemas/vehicle_family_enum.generated.json",
+  "title": "Vehicle Taxonomy — Canonical Enums (Generated)",
+  "description": "Auto-generated from shared/schemas/vehicle_taxonomy.yaml. Do not edit by hand. Run `python3 tools/taxonomy_codegen.py` to regenerate. CI enforces idempotency via `--check`.",
+  "$defs": {
+    "CanonicalFamily": {
+      "type": "string",
+      "enum": [
+        "air_to_air_short_range",
+        "air_to_air_medium_range",
+        "surface_to_air_atbm",
+        "surface_to_air_long_range",
+        "surface_to_air_multirole",
+        "manpads",
+        "anti_tank_atgm",
+        "air_to_ground_atgm",
+        "anti_ship_missile",
+        "anti_radiation_missile",
+        "artillery_rocket",
+        "loitering_munition",
+        "tactical_ballistic_missile",
+        "cruise_missile",
+        "single_stage_tactical",
+        "hypersonic_glide_vehicle"
+      ],
+      "description": "Authoritative vehicle.family identifier."
+    },
+    "DisplayGroup": {
+      "type": "string",
+      "enum": [
+        "tactical",
+        "interceptor",
+        "cruise",
+        "glide"
+      ],
+      "description": "UI display category for Stage 1.0 wizard."
+    },
+    "MissionClass": {
+      "type": "string",
+      "enum": [
+        "single-stage",
+        "two-stage",
+        "multi-stage"
+      ],
+      "description": "Staging structure (independent of family)."
+    }
+  }
+}

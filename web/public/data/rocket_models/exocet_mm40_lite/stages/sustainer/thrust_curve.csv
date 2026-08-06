@@ -1,0 +1,11 @@
+# Synthetic thrust — exocet_mm40_lite
+# Stage 1 (booster): burn=2.0s, Isp=250s, F=30646 N
+# Stage 2 (sustainer): burn=150.0s, Isp=220s, F=4998 N
+# Method: F = m_p*Isp*g0 / t_burn with 10% tail-off ramp per stage.
+t_s,thrust_n,mdot_kg_s
+0.0,30646.0,12.5
+1.8,30646.0,12.5
+2.0,4998.0,2.317
+151.8,4998.0,2.317
+152.0,0.0,0.0
+152.05,0.0,0.0

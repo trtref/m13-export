@@ -1,0 +1,20 @@
+schema_version: 1
+id: baro-icp201xx
+category: baro
+chip_name: ICP-201xx
+manufacturer: TDK InvenSense
+mass_g: 0.02
+dimensions_mm: [2.0, 2.0, 0.72]
+interface: I2C
+nominal_rate_hz: 120
+stats:
+  pressure_min_hpa: 300
+  pressure_max_hpa: 1250
+  max_rate_hz: 200
+  voltage_v: 3.3
+  default_address: "0x64"
+  current_typ_a: 0.000222
+  current_typ_condition: "MODE1, 120 Hz ODR; TDK AN-000270 table 2"
+  source_datasheet: "TDK DS-000416 revision 1.4"
+  source_application_note: "TDK AN-000270 revision 1.0"
+notes: "Driver-backed Pixhawk 6X internal barometer. PX4 V6X_1/V6X_6/V6X_8 binds AD0=1 at I2C4 address 0x64. Current is a documented typical value, not a guaranteed maximum."

@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Trim L/D (1-g glide estimate over the
+# Barrowman / Polhamus / Allen-Perkins canonical building blocks).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: trim_ld
+display_name: "Trim L/D (1-g glide estimate)"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/design/trim_ld.cpp
+
+transitive_deps:
+  # Rule #23 composer — verbatim consumers, no copy-paste:
+  - path: core_cpp/src/design/static_margin.cpp     # nose_contribution + fins_contribution
+    category: design_only
+  - path: core_cpp/src/design/wing_lift.cpp         # wing_contribution + wing_ca_increment + wing_aspect_ratio
+    category: design_only
+  - path: core_cpp/src/design/ballistic_estimator.cpp  # atmo_density + speed_of_sound + estimate_cd_from_fineness
+    category: design_only
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-TRIM-LD-001
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Founding instance (Rule #58, 2026-06-05 — F-G closure): replaces the
+  pre-J-F-G family-constant lookup `LIFT_TO_DRAG_BY_FAMILY[family]` in
+  `web/src/composers/familyDesignProfile.ts:215` (a partial Rule #37
+  violation that escaped CI because `tools/check_input_derived_physics.py`
+  scope did not include `web/src/composers/`). The wizard's Range badge
+  (Stage 1.2 Design Constraints) now consumes this derived L/D for the
+  seven "horizontal" tactical families (ATGM / AAM / SAM / cruise /
+  anti-ship / anti-radiation / loitering / artillery), making the
+  badge respond monotonically to fin / wing / body geometry changes
+  on the live draft. Tier A estimate — declared ±20% budget vs the
+  6-DoF aero-CSV-based truth (`mission_envelope.max_range_m`), which
+  remains authoritative for certification.

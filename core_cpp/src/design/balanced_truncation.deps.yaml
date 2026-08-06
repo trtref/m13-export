@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Moore (1981) Balanced Truncation.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: balanced_truncation
+display_name: "Moore (1981) Balanced Truncation"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/design/balanced_truncation.cpp
+
+transitive_deps:
+  - path: core_cpp/src/math/lyap_eq.cpp
+    category: flight_optional
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, eigen_dense, eigen_decomposition, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-BAL-001
+  - SR-DSN-BAL-002
+  - SR-DSN-BAL-003
+  - SR-DSN-BAL-004
+
+owner: GNC team
+dal: B
+status: design_only
+notes: >
+  Model order reduction via balanced realization + Hankel singular value truncation.

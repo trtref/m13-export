@@ -1,0 +1,243 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "Raj — مقارنة مولد المسار: النظام القديم والحديث",
+    "description": "مقارنة تقنية تفصل تطابق جداول المولد عن نتيجة محاكاة GNC الكاملة عند ارتفاع إطلاق مشترك.",
+    "generatedAt": "2026-07-31T00:00:00Z",
+    "cards": [],
+    "charts": [
+      {
+        "id": "generator_similarity_chart",
+        "title": "التشابه العددي لقنوات المولد",
+        "subtitle": "132 نقطة لكل قناة. المولد شديد التشابه؛ المحاكاة الكاملة غير متكافئة (15.317 m مقابل 902.465 m).",
+        "type": "bar",
+        "dataset": "generator_channels",
+        "sourceId": "report_data_sql",
+        "valueFormat": "number",
+        "unit": "%",
+        "encodings": {
+          "x": {
+            "field": "channel",
+            "type": "nominal",
+            "label": "القناة"
+          },
+          "y": {
+            "field": "similarity_pct",
+            "type": "quantitative",
+            "label": "التشابه (%)",
+            "unit": "%"
+          },
+          "tooltip": [
+            {
+              "field": "correlation_pct",
+              "type": "quantitative",
+              "label": "الارتباط (%)",
+              "unit": "%"
+            },
+            {
+              "field": "rmse",
+              "type": "quantitative",
+              "label": "RMSE"
+            },
+            {
+              "field": "max_abs_difference",
+              "type": "quantitative",
+              "label": "أكبر فرق مطلق"
+            },
+            {
+              "field": "unit",
+              "type": "text",
+              "label": "الوحدة"
+            }
+          ]
+        }
+      }
+    ],
+    "tables": [],
+    "sources": [
+      {
+        "id": "comparison_record",
+        "label": "سجل المقارنة المحسوب",
+        "path": "reports/raj_common_altitude_comparison_2026-07-31/comparison.json"
+      },
+      {
+        "id": "report_data_sql",
+        "label": "استعلام تجميع صفوف التقرير المراجعة",
+        "path": "reports/raj_common_altitude_comparison_2026-07-31/report_data.sql"
+      },
+      {
+        "id": "raj_catalog",
+        "label": "كتالوج مهمة راجح",
+        "path": "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml"
+      },
+      {
+        "id": "legacy_harness",
+        "label": "مشغّل المصدر القديم المعزول",
+        "path": "tools/legacy_trace_harness/synthetic_chain_main.cpp"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "sourceId": "comparison_record",
+        "body": "# Raj — مقارنة مولد المسار: النظام القديم والحديث\n\n**الخلاصة:** جداول المولد شديدة التشابه، لكن المحاكاة الكاملة غير متكافئة. أثبت أثر GNC استلام الحزمة وقراءة مرجعَي الاتجاه والجانب؛ الفجوة بعد التوليد والتوصيل."
+      },
+      {
+        "id": "generator_similarity_visual",
+        "type": "chart",
+        "chartId": "generator_similarity_chart"
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-07-31T00:00:00Z",
+    "status": "ready",
+    "datasets": {
+      "headline": [
+        {
+          "legacy_generator_miss_m": 191.99188856279244,
+          "modern_generator_miss_m": 214.01787804019145,
+          "generator_miss_delta_m": 22.02598947739901,
+          "legacy_full_miss_m": 15.317052110730595,
+          "modern_full_miss_m": 902.4650569315838,
+          "full_miss_delta_m": 887.1480048208532
+        }
+      ],
+      "generator_scalars": [
+        {
+          "metric": "زاوية التصويب",
+          "legacy": 0.214874376,
+          "modern": 0.21459547523606531,
+          "delta": -0.0002789007639346892,
+          "unit": "deg"
+        },
+        {
+          "metric": "زاوية منصة الإطلاق المحلولة",
+          "legacy": 66.003671908,
+          "modern": 66.03441476428476,
+          "delta": 0.03074285628475737,
+          "unit": "deg"
+        },
+        {
+          "metric": "Teta0",
+          "legacy": 64.70618171,
+          "modern": 64.69744491013316,
+          "delta": -0.00873679986683884,
+          "unit": "deg"
+        },
+        {
+          "metric": "خطأ حل منصة الإطلاق",
+          "legacy": 93.45,
+          "modern": 85.77309864421841,
+          "delta": -7.676901355781591,
+          "unit": "m"
+        },
+        {
+          "metric": "خطأ نهاية مسار المولد",
+          "legacy": 191.99188856279244,
+          "modern": 214.01787804019145,
+          "delta": 22.02598947739901,
+          "unit": "m"
+        },
+        {
+          "metric": "زمن نهاية مسار المولد",
+          "legacy": 402.733904924,
+          "modern": 401.1399999997802,
+          "delta": -1.593904924219778,
+          "unit": "s"
+        }
+      ],
+      "generator_channels": [
+        {
+          "channel": "tetac",
+          "similarity_pct": 99.82853277974644,
+          "correlation_pct": 99.99998938892182,
+          "rmse": 0.052551273663313205,
+          "max_abs_difference": 0.061000000000003496,
+          "mean_signed_difference": 0.051787878787879396,
+          "unit": "deg",
+          "samples": 132
+        },
+        {
+          "channel": "psic",
+          "similarity_pct": 99.28656698378671,
+          "correlation_pct": 99.97413078314305,
+          "rmse": 0.00043519413989010793,
+          "max_abs_difference": 0.0010000000000061349,
+          "mean_signed_difference": -0.00018939393939465616,
+          "unit": "deg",
+          "samples": 132
+        },
+        {
+          "channel": "zm position",
+          "similarity_pct": 99.93847114940834,
+          "correlation_pct": 99.99999769669617,
+          "rmse": 0.2779738106260009,
+          "max_abs_difference": 0.43899999999996453,
+          "mean_signed_difference": 0.23307575757575832,
+          "unit": "m",
+          "samples": 132
+        },
+        {
+          "channel": "zm velocity",
+          "similarity_pct": 99.91216296854415,
+          "correlation_pct": 99.99993959203972,
+          "rmse": 0.006218861827074332,
+          "max_abs_difference": 0.01100000000000012,
+          "mean_signed_difference": 0.005583333333333312,
+          "unit": "m/s",
+          "samples": 132
+        }
+      ],
+      "full_sim": [
+        {
+          "metric": "زاوية الإطلاق الفعلية",
+          "legacy": 70.0,
+          "modern": 70.0,
+          "delta": 0.0,
+          "unit": "deg"
+        },
+        {
+          "metric": "خطأ/أقرب اقتراب",
+          "legacy": 15.317052110730595,
+          "modern": 902.4650569315838,
+          "delta": 887.1480048208532,
+          "unit": "m"
+        },
+        {
+          "metric": "زمن النهاية",
+          "legacy": 399.596712773,
+          "modern": 428.33231027211986,
+          "delta": 28.735597499119843,
+          "unit": "s"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "comparison_record",
+      "label": "سجل المقارنة المحسوب",
+      "path": "reports/raj_common_altitude_comparison_2026-07-31/comparison.json"
+    },
+    {
+      "id": "report_data_sql",
+      "label": "استعلام تجميع صفوف التقرير المراجعة",
+      "path": "reports/raj_common_altitude_comparison_2026-07-31/report_data.sql"
+    },
+    {
+      "id": "raj_catalog",
+      "label": "كتالوج مهمة راجح",
+      "path": "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml"
+    },
+    {
+      "id": "legacy_harness",
+      "label": "مشغّل المصدر القديم المعزول",
+      "path": "tools/legacy_trace_harness/synthetic_chain_main.cpp"
+    }
+  ]
+}

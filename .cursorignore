@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: Apache-2.0
+# JIHAD .cursorignore (created 2026-06-05)
+#
+# Purpose: exclude paths from Cursor's AI context + semantic index.
+# Cursor honours .gitignore implicitly, but this file adds:
+# (a) paths NOT in .gitignore but still useless to the AI (node_modules, dist, vendored deps)
+# (b) large reference material (PDFs, papers, 3D models, frozen baselines)
+# (c) generated binary artefacts that fragment the embeddings
+#
+# Effect: file count drops from ~68K -> ~12K. AI chat + autocomplete get faster
+# and more relevant because the context window stops carrying dependency code.
+#
+# Syntax: same as .gitignore (one path/glob per line, `#` for comments).
+
+# -------------------------------------------------------------------
+# Dependencies (vendored — not authored here, not edited here)
+# -------------------------------------------------------------------
+node_modules/
+**/node_modules/
+**/_deps/
+**/.venv/
+**/venv/
+**/site-packages/
+
+# -------------------------------------------------------------------
+# Build artefacts (mirror of .gitignore, but explicit for Cursor)
+# -------------------------------------------------------------------
+build/
+build-*/
+core_cpp/build*/
+embedded/build*/
+py_glue/build*/
+web/dist/
+**/dist/
+**/.next/
+**/coverage/
+**/htmlcov/
+**/*.lcov
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+
+# -------------------------------------------------------------------
+# Python caches (mirror of .gitignore)
+# -------------------------------------------------------------------
+__pycache__/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.hypothesis/
+*.pyc
+*.pyo
+**/*.egg-info/
+.coverage
+
+# -------------------------------------------------------------------
+# Generated binary artefacts (large, opaque)
+# -------------------------------------------------------------------
+**/*.wasm
+**/*.mcap
+**/*.bin
+**/*.hex
+**/*.elf
+**/*.img
+**/*.iso
+
+# -------------------------------------------------------------------
+# Frozen / reference snapshots (read-only by policy)
+# -------------------------------------------------------------------
+6DOF_v4_pure/
+
+# -------------------------------------------------------------------
+# Bulky reference material (textbooks, papers, vendor PDFs, 3D models)
+# These live in-repo for offline lookup but are NOT working code.
+# -------------------------------------------------------------------
+Modeling and Simulation of Aerospace Vehicle Dynamics, Second Edition __/
+Tactical and Strategic Missile Guidance/
+docs/references/
+**/*.pdf
+**/*.glb
+**/*.gltf
+**/*.fbx
+**/*.obj
+**/*.stl
+
+# -------------------------------------------------------------------
+# Generated codegen output (the generator is the source, not the output)
+# -------------------------------------------------------------------
+**/*.generated.json
+**/*.generated.ts
+**/*.generated.hpp
+**/*.generated.cpp
+**/*.generated.py
+
+# -------------------------------------------------------------------
+# Telemetry / logs / scratch
+# -------------------------------------------------------------------
+*.log
+*.tmp
+/tmp/
+tmp/
+artifacts/
+Testing/golden-replays/
+data/golden/**/_local_*
+**/*.csv.gz
+**/*.parquet
+
+# -------------------------------------------------------------------
+# Editor / OS scratch
+# -------------------------------------------------------------------
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+
+# -------------------------------------------------------------------
+# Secrets (defence-in-depth — already gitignored, doubly excluded here)
+# -------------------------------------------------------------------
+secrets/*
+!secrets/.gitkeep
+!secrets/README.md
+!secrets/*.example.yaml
+docs/security/jihad-signing-keys/*.priv
+docs/security/jihad-signing-keys/*.priv.pem
+**/keys/*.priv
+**/keys/*.priv.pem
+
+# -------------------------------------------------------------------
+# Added 2026-06-06 — performance audit (workspace = 7.5 GB / 69K files,
+# memory pressure: 11/15 GiB RAM + 2/2 GiB swap full)
+# -------------------------------------------------------------------
+
+# Plan backups — 2.9 MB markdown duplicates, AI context noise
+.plan-migration-backup/
+**/*.bak
+
+# Built web bundles (Cesium + Plotly + Three vendor + source maps)
+web/dist/assets/
+web/dist/cesium/
+web/dist/data/
+
+# Large authored CSVs (aero/thrust grids — code reads them, AI cannot
+# meaningfully suggest edits to a 7 MB numeric table)
+**/rocket_models/**/thrust_curve.csv
+**/rocket_models/**/aero_coeffs.csv
+**/rocket_models/**/ca_3d_coeffs_motor_*.csv
+**/rocket_models/**/damping_coeffs.csv
+**/rocket_models/**/fin_deflection_coeffs.csv
+**/rocket_models/**/roll_aero_coeffs.csv
+
+# pybind compiled module (binary, regenerated per build)
+py_glue/m13_py/*.cpython-*.so
+
+# Backup reference book directory (in addition to the textbook dir above)
+Modeling and Simulation of Aerospace Vehicle Dynamics, Second Edition/
+
+# Cesium vendor copy inside web/public
+web/public/cesium/

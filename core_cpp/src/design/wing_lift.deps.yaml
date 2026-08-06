@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Wing Lift (lifting-surface analytical method).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: wing_lift
+display_name: "Wing Lift (finite lifting-surface analytical method)"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/design/wing_lift.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Finite-wing lifting-surface estimate (Polhamus NACA TN 1862 + DATCOM §4.1.3.2
+  + Anderson §5.3 induced drag). Sibling of static_margin's fins_contribution:
+  same AeroContribution roll-up, but a fixed CN_alpha lift surface (the wing)
+  rather than a CN_delta control surface (the fin). Consumed by static_margin
+  (CP coupling, Rule #18), the synthetic + catalog aero grid (CN/CA injection,
+  Rule #16), and the Stage-1 wing-authoring live preview (Rule #1). Tier A
+  estimate — flight fidelity stays in MOCK_DEBT::cruise-aero-fidelity (Tier B).

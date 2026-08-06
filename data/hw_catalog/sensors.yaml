@@ -1,0 +1,408 @@
+# JIHAD — Hardware Catalog: Sensors (v1.2 COTS scope)
+# ─────────────────────────────────────────────────────────────────────
+# This file is the authoritative L2 catalog of sensors consumed by:
+#   * Hardware Configurator UI (Sprint 4 — `SensorAssignmentBoard.vue`)
+#   * Backend `/api/hw/catalog/sensors` (Sprint 3)
+#
+# Each entry validates against `data/hw_catalog/_schema/sensor_v1.yaml`
+# (per SR-HW-CAT-001) and pins `schema_version: "1.0.0"` (per
+# SR-HW-CAT-002).
+#
+# Sprint 2a seeds this file with the 8 sensors present on Pixhawk 6X:
+#   IMU primary + 2 redundant, dual baro, internal mag, GPS module,
+#   power monitor. Per HARDWARE_MASTER_PLAN.md §5.2 the v1.2 inventory
+#   targets ~30 sensors total — Sprint 5 (derivatives) adds another
+#   ~12; the safety inventory includes pre-launch pyro hardware only.
+#   (Recovery kits REMOVED 2026-05-11 — tactical scope, see v1.13).
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §5.2
+#   docs/system/SRS.yaml         SR-DRV-001..020, SR-HW-CAT-001/002
+# ─────────────────────────────────────────────────────────────────────
+
+# ── IMU (3 entries — triple-IMU on Pixhawk 6X) ────────────────────
+
+- schema_version: "1.0.0"
+  catalog_id: "tdk/icm-45686"
+  vendor:
+    name: "TDK InvenSense"
+    website: "https://invensense.tdk.com"
+  product:
+    name: "ICM-45686 9-axis IMU"
+    part_number: "ICM-45686"
+    datasheet_url: "https://invensense.tdk.com/products/motion-tracking/9-axis/icm-45686"
+  kind: "imu"
+  dal_target: "B"
+  status: "software-closed"
+  bus_options:
+    - bus: "spi"
+      max_speed_hz: 24000000
+      addr_or_cs: "cs"
+      drdy_required: true
+    - bus: "i2c"
+      max_speed_hz: 1000000
+      addr_or_cs: "0x68"
+      drdy_required: true
+  performance:
+    max_rate_hz: 8000
+    range:
+      accel_g: 16
+      gyro_dps: 4000
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 1.5
+    current_max_ma: 3.0
+  driver:
+    cpp_path: "embedded/drivers/imu/invensense/icm45686/icm45686_driver.cpp"
+    px4_ref: "src/drivers/imu/invensense/icm45686"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+- schema_version: "1.0.0"
+  catalog_id: "tdk/icm-42688p"
+  vendor:
+    name: "TDK InvenSense"
+    website: "https://invensense.tdk.com"
+  product:
+    name: "ICM-42688-P 6-axis IMU"
+    part_number: "ICM-42688-P"
+  kind: "imu"
+  dal_target: "B"
+  status: "software-closed"
+  bus_options:
+    - bus: "spi"
+      max_speed_hz: 24000000
+      addr_or_cs: "cs"
+      drdy_required: true
+  performance:
+    max_rate_hz: 8000
+    range:
+      accel_g: 16
+      gyro_dps: 2000
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 1.0
+  driver:
+    cpp_path: "embedded/drivers/imu/invensense/icm42688p/icm42688p_driver.cpp"
+    px4_ref: "src/drivers/imu/invensense/icm42688p"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+- schema_version: "1.0.0"
+  catalog_id: "bosch/bmi088"
+  vendor:
+    name: "Bosch Sensortec"
+    website: "https://www.bosch-sensortec.com"
+  product:
+    name: "BMI088 6-axis IMU"
+    part_number: "BMI088"
+  kind: "imu"
+  dal_target: "B"
+  status: "software-closed"
+  bus_options:
+    - bus: "spi"
+      max_speed_hz: 10000000
+      addr_or_cs: "cs"
+      drdy_required: true
+  performance:
+    max_rate_hz: 2000
+    range:
+      accel_g: 24
+      gyro_dps: 2000
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 5.0
+  driver:
+    cpp_path: "embedded/drivers/imu/bosch/bmi088/bmi088_driver.cpp"
+    px4_ref: "src/drivers/imu/bosch/bmi088"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+# ── BMI270 — MicoAir H743 primary IMU (v1.16 — dual-IMU pairing with BMI088) ──
+- schema_version: "1.0.0"
+  catalog_id: "bosch/bmi270"
+  vendor:
+    name: "Bosch Sensortec"
+    website: "https://www.bosch-sensortec.com"
+  product:
+    name: "BMI270 6-axis IMU"
+    part_number: "BMI270"
+    datasheet_url: "https://www.bosch-sensortec.com/products/motion-sensors/imus/bmi270/"
+  kind: "imu"
+  dal_target: "B"
+  status: "software-closed"               # v1.16 — 32/32 host GTest PASS + ARM cross-compile OK
+  bus_options:
+    - bus: "spi"
+      max_speed_hz: 10000000
+      addr_or_cs: "cs"
+      drdy_required: true
+    - bus: "i2c"
+      max_speed_hz: 1000000
+      addr_or_cs: "0x68"                  # SDO = LOW; 0x69 if SDO = HIGH
+  performance:
+    max_rate_hz: 1600                     # output data rate, default config
+    range:
+      accel_g: 16
+      gyro_dps: 2000
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 0.685                 # full performance mode (accel + gyro)
+  driver:
+    cpp_path: "embedded/drivers/imu/bmi270/bmi270_driver.cpp"
+    px4_ref: "src/drivers/imu/bosch/bmi270"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+# ── Barometers (3 entries — dual-baro on Pixhawk 6X + DPS310 on MicoAir H743) ──
+
+- schema_version: "1.0.0"
+  catalog_id: "bosch/bmp388"
+  vendor:
+    name: "Bosch Sensortec"
+  product:
+    name: "BMP388 Pressure Sensor"
+    part_number: "BMP388"
+  kind: "baro"
+  dal_target: "B"
+  status: "software-closed"
+  bus_options:
+    - bus: "spi"
+      max_speed_hz: 10000000
+      addr_or_cs: "cs"
+    - bus: "i2c"
+      max_speed_hz: 3400000
+      addr_or_cs: "0x76"
+  performance:
+    max_rate_hz: 200
+    range:
+      pressure_hpa: { min: 300, max: 1250 }
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 0.5
+  driver:
+    cpp_path: "embedded/drivers/barometer/bmp388/bmp388_driver.cpp"
+    px4_ref: "src/drivers/barometer/bmp388"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+- schema_version: "1.0.0"
+  catalog_id: "tdk/icp-20100"
+  vendor:
+    name: "TDK InvenSense"
+  product:
+    name: "ICP-20100 Pressure Sensor"
+    part_number: "ICP-20100"
+  kind: "baro"
+  dal_target: "B"
+  status: "software-closed"
+  bus_options:
+    - bus: "spi"
+      max_speed_hz: 6000000
+      addr_or_cs: "cs"
+    - bus: "i2c"
+      max_speed_hz: 1000000
+      addr_or_cs: "0x63"
+  performance:
+    max_rate_hz: 200
+    range:
+      pressure_hpa: { min: 300, max: 1250 }
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 0.6
+  driver:
+    cpp_path: "embedded/drivers/barometer/invensense/icp201xx/icp201xx_driver.cpp"
+    px4_ref: "src/drivers/barometer/invensense/icp201xx"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+# ── DPS310 — MicoAir H743 baro (v1.16 — 3rd-vendor diversity in baro roster) ──
+- schema_version: "1.0.0"
+  catalog_id: "infineon/dps310"
+  vendor:
+    name: "Infineon Technologies"
+    website: "https://www.infineon.com"
+  product:
+    name: "DPS310 Pressure Sensor"
+    part_number: "DPS310"
+    datasheet_url: "https://www.infineon.com/cms/en/product/sensor/pressure-sensors/dps310/"
+  kind: "baro"
+  dal_target: "B"
+  status: "software-closed"               # v1.16 — 29/29 host GTest PASS + ARM cross-compile OK
+  bus_options:
+    - bus: "i2c"
+      max_speed_hz: 3400000
+      addr_or_cs: "0x76"                  # SDO = LOW; 0x77 if SDO = HIGH
+    - bus: "spi"
+      max_speed_hz: 10000000
+      addr_or_cs: "cs"
+  performance:
+    max_rate_hz: 128                      # 128 Hz max OSR=2; default config 16x oversampling
+    range:
+      pressure_hpa: { min: 300, max: 1200 }
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 0.05                  # 50 µA standby + measurement bursts
+  driver:
+    cpp_path: "embedded/drivers/baro/dps310/dps310_driver.cpp"
+    px4_ref: "src/drivers/barometer/infineon/dps310"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+# ── Magnetometers (2 entries — BMM150 on Pixhawk 6X + IST8310 on MicoAir H743) ──
+
+- schema_version: "1.0.0"
+  catalog_id: "bosch/bmm150"
+  vendor:
+    name: "Bosch Sensortec"
+  product:
+    name: "BMM150 3-axis Magnetometer"
+    part_number: "BMM150"
+  kind: "mag"
+  dal_target: "C"                        # Internal mag is supplemental
+  status: "software-closed"
+  bus_options:
+    - bus: "i2c"
+      max_speed_hz: 400000
+      addr_or_cs: "0x10"
+  performance:
+    max_rate_hz: 100
+    range:
+      flux_density_uT: 1300
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 0.5
+  driver:
+    cpp_path: "embedded/drivers/magnetometer/bosch/bmm150/bmm150_driver.cpp"
+    px4_ref: "src/drivers/magnetometer/bosch/bmm150"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+# ── IST8310 — MicoAir H743 mag (also used as Pixhawk 6X external mag in GPS puck) ──
+- schema_version: "1.0.0"
+  catalog_id: "isentek/ist8310"
+  vendor:
+    name: "Isentek"
+    website: "https://www.isentek.com"
+  product:
+    name: "IST8310 3-axis Magnetometer"
+    part_number: "IST8310"
+    datasheet_url: "https://www.isentek.com/en/product/IST8310"
+  kind: "mag"
+  dal_target: "B"                        # External mag is primary heading source
+  status: "software-closed"              # J-R2.3.7b — 20/20 host GTest PASS
+  bus_options:
+    - bus: "i2c"
+      max_speed_hz: 400000
+      addr_or_cs: "0x0E"                  # 0x0C/0x0D/0x0E/0x0F via CAD0/CAD1 strapping
+  performance:
+    max_rate_hz: 200                      # 200 Hz max single-measurement rate
+    range:
+      flux_density_uT: 1600               # ±1600 µT full scale, 1320 LSB/Gauss
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 0.28
+  driver:
+    cpp_path: "embedded/drivers/mag/ist8310/ist8310_driver.cpp"
+    px4_ref: "src/drivers/magnetometer/isentek/ist8310"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+# ── GPS module ────────────────────────────────────────────────────
+
+- schema_version: "1.0.0"
+  catalog_id: "ublox/zed-f9p"
+  vendor:
+    name: "u-blox"
+    website: "https://www.u-blox.com"
+  product:
+    name: "ZED-F9P RTK GNSS"
+    part_number: "ZED-F9P"
+    datasheet_url: "https://www.u-blox.com/en/product/zed-f9p-module"
+  kind: "gps_rtk"
+  dal_target: "B"
+  status: "software-closed"
+  bus_options:
+    - bus: "uart"
+      max_speed_hz: 921600
+      addr_or_cs: "n/a"
+      protocol: "ubx"
+    - bus: "i2c"
+      max_speed_hz: 400000
+      addr_or_cs: "0x42"
+      protocol: "ubx"
+  performance:
+    max_rate_hz: 25
+    range:
+      horizontal_accuracy_cm: 1
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 80.0
+    current_max_ma: 130.0
+  driver:
+    cpp_path: "embedded/drivers/gps/ublox/ubx_driver.cpp"
+    px4_ref: "src/drivers/gps/devices"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+# ── Safety subsystems — pyro (DAL-B max, DAL-A inherited)
+#
+# Sprint 7 entries per master plan v1.13 (COTS-only). JIHAD code is DAL-B;
+# DAL-A properties are inherited from vendor certification declared in
+# `dal_inherited_from`. Recovery kits removed v1.13 (tactical scope).
+# @req SR-HW-IGNITER-001
+
+- schema_version: "1.0.0"
+  catalog_id: "featherweight/pyro-computer"
+  vendor:
+    name: "Featherweight Altimeters"
+    website: "https://www.featherweightaltimeters.com"
+  product:
+    name: "Featherweight Pyro Computer"
+    part_number: "FW-PYRO-V1"
+    datasheet_url: "https://www.featherweightaltimeters.com/peregrine.html"
+  kind: "pyro_driver_cots"
+  dal_target: "B"
+  dal_inherited_from: "Vendor-cert: TRA / NAR amateur high-power class certification"
+  status: "draft"
+  bus_options:
+    - bus: "uart"
+      max_speed_hz: 115200
+      addr_or_cs: "n/a"
+    - bus: "digital_out"                  # AUX pin → ARM/FIRE GPIO
+      addr_or_cs: "AUXn"
+  performance:
+    max_rate_hz: 100
+    range:
+      pyro_channels: 4
+      max_current_a: 10
+  power:
+    voltage_v: 5.0
+    current_typ_ma: 50.0
+    current_max_ma: 200.0                  # firing current is bypass — capacitor-driven
+  driver:
+    cpp_path: "embedded/drivers/pyro/featherweight/pyro_driver.cpp"
+    provenance_ref: "docs/system/PROVENANCE.md"
+
+# NOTE (2026-05-11): Recovery COTS entries (perfectflite/stratologger-cf,
+# eggtimer/quark) removed — tactical rocket scope has no parachute/recovery
+# subsystem (single-use kinetic kill / direct impact). See
+# HARDWARE_MASTER_PLAN.md v1.13 changelog.
+
+# ── Power monitor ─────────────────────────────────────────────────
+
+- schema_version: "1.0.0"
+  catalog_id: "ti/ina226"
+  vendor:
+    name: "Texas Instruments"
+  product:
+    name: "INA226 Power Monitor"
+    part_number: "INA226"
+  kind: "power_monitor"
+  dal_target: "C"
+  status: "software-closed"
+  bus_options:
+    - bus: "i2c"
+      max_speed_hz: 2940000
+      addr_or_cs: "0x40"                # configurable 0x40-0x4F via A0/A1
+  performance:
+    max_rate_hz: 1000
+    range:
+      voltage_v: { min: 0, max: 36 }
+      current_a_max: 20
+  power:
+    voltage_v: 3.3
+    current_typ_ma: 0.4
+  driver:
+    cpp_path: "embedded/drivers/power_monitor/ti/ina226/ina226_driver.cpp"
+    px4_ref: "src/drivers/power_monitor/ti/ina226"
+    provenance_ref: "docs/system/PROVENANCE.md"

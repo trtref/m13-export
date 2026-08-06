@@ -1,0 +1,59 @@
+{
+  "cache": {
+    "build_type": "Release",
+    "cxx_compiler": "/usr/lib/ccache/c++",
+    "cxx_compiler_version": null,
+    "cxx_flags_release": "-O3 -DNDEBUG",
+    "fast_runner_enabled": "ON"
+  },
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "/home/yoga/FULL/m13/py_glue/build-frg-fast",
+      "--target",
+      "jihad_py",
+      "-j",
+      "4"
+    ],
+    "configure": [
+      "cmake",
+      "-UCMAKE_HAVE_LIBC_PTHREAD",
+      "-UCMAKE_HAVE_PTHREAD_H",
+      "-UCMAKE_USE_PTHREADS_INIT",
+      "-UThreads_FOUND",
+      "-S",
+      "/home/yoga/FULL/m13/py_glue",
+      "-B",
+      "/home/yoga/FULL/m13/py_glue/build-frg-fast",
+      "-GNinja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG",
+      "-DJIHAD_REFERENCE_FAST_RUNNER=ON",
+      "-DJIHAD_BUILD_TESTS=OFF",
+      "-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON=/home/yoga/FULL/m13/py_glue/build/_deps/nlohmann_json-src",
+      "-DFETCHCONTENT_SOURCE_DIR_PYBIND11=/home/yoga/FULL/m13/py_glue/build/_deps/pybind11-src"
+    ]
+  },
+  "compile_command_audit": {
+    "binding_wrong_effective_optimization_indexes": [],
+    "contains_o0_indexes": [],
+    "missing_deterministic_fp_flags": {},
+    "missing_o3_indexes": [],
+    "status": "pass",
+    "translation_units": 229
+  },
+  "execution": {
+    "build_wall_time_s": 176.88607917800005,
+    "configure_wall_time_s": 0.7009824819999722
+  },
+  "gate_id": "J-FRG-GENERATED-REFERENCE-FAST-RUNNER-BUILD",
+  "module": {
+    "path": "py_glue/m13_py/jihad_py.cpython-310-x86_64-linux-gnu.so",
+    "sha256": "2f843dbd7b953f84ce1cd0f5316fb5c4e0ac895dd489da2a4684d6fc365236a9",
+    "size_bytes": 56395472
+  },
+  "profile": "frg-optimized-deterministic-v2",
+  "schema_version": 1,
+  "status": "pass"
+}

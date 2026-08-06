@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "phase_id": "J-GNC-UI-00",
+  "captured_on": "2026-07-26",
+  "status": "baseline_complete",
+  "scope": {
+    "primary_route": "/stage/gnc/live-lab",
+    "primary_view": "web/src/views/stage3/GncFlowView.vue",
+    "primary_canvas": "web/src/components/gnc/GncLiveComparisonPanel.vue",
+    "upstream_mission_reference": "web/src/views/stage2/Page26Trajectory.vue",
+    "gcs_overlap": [
+      "web/src/views/GcsLiveView.vue",
+      "web/src/views/GcsAnalysisView.vue",
+      "web/src/components/gcs/ReplayPlayer.vue",
+      "web/src/components/gcs/PredictiveTrajectoryLayer.vue"
+    ]
+  },
+  "target_viewports": [
+    {
+      "id": "operator-primary",
+      "width": 1920,
+      "height": 1080,
+      "device_scale_factor": 1,
+      "support": "primary"
+    },
+    {
+      "id": "operator-minimum",
+      "width": 1366,
+      "height": 768,
+      "device_scale_factor": 1,
+      "support": "minimum"
+    },
+    {
+      "id": "compact-landscape",
+      "width": 1024,
+      "height": 768,
+      "device_scale_factor": 1,
+      "support": "secondary"
+    }
+  ],
+  "route_ownership": {
+    "gnc_decision_route": "/stage/gnc/live-lab",
+    "standalone_analysis_route": null,
+    "standalone_dashboard_route": null,
+    "legacy_slugs_redirect_to": "/stage/gnc/live-lab",
+    "duplicate_analysis_or_dashboard_forbidden": true,
+    "gcs_live_owner": "real-time flight safety, command, link health and live vehicle telemetry",
+    "gcs_postflight_owner": "archived flight replay and post-flight analysis",
+    "gnc_live_lab_owner": "design-time reference/current comparison, GNC diagnosis, tuning evidence and sign readiness"
+  },
+  "rail_sections": [
+    "sensors",
+    "nav",
+    "guidance",
+    "seeker",
+    "control",
+    "allocation",
+    "mc",
+    "sensitivity",
+    "margins",
+    "saturation",
+    "faults",
+    "guidance-analysis",
+    "params",
+    "review"
+  ],
+  "chart_pages": [
+    "reference",
+    "overview",
+    "gnc",
+    "diag",
+    "aero",
+    "terminal",
+    "sensor"
+  ],
+  "chart_ids": [
+    "range-altitude",
+    "trajectory-3d",
+    "accel",
+    "attitude",
+    "omega",
+    "fins",
+    "guidance",
+    "control",
+    "actuator-trace",
+    "nav-health",
+    "controller-diag",
+    "margins",
+    "environment",
+    "aero-coeff",
+    "body-loads",
+    "los-rate",
+    "zem",
+    "tgo",
+    "closing",
+    "min-range",
+    "los-rejections",
+    "program-timeline",
+    "seeker-los",
+    "target-accel",
+    "sensor-actuator",
+    "seeker-gate",
+    "mission-reference-channel",
+    "mission-runtime-lateral",
+    "mission-runtime-control"
+  ],
+  "trajectory_roles": [
+    {
+      "id": "mission-reference",
+      "meaning": "mission-authoritative generated and adopted reference package",
+      "source_chain": "Page26Trajectory -> POST reference generation/adoption -> mission.draft.trajectory.activeGncReference* -> GncFlowView.syncMissionReference -> fetchGeneratedReferenceTrajectory -> buildMissionReferenceSeries",
+      "visual_identity": "mission reference",
+      "control_active": "authored reference package; not the current closed-loop result",
+      "validity": "only when generation hash, rocket id, case id, mission solve hash and runtime acceptance agree"
+    },
+    {
+      "id": "diagnostic-no-control-reference",
+      "meaning": "simulated naked diagnostic baseline",
+      "source_chain": "GncFlowView.buildReferenceRequest -> useGncLiveComparison.runReference -> POST /api/runs -> mapRunResponse",
+      "visual_identity": "gray reference",
+      "control_active": "passthrough navigation/control/allocation by construction",
+      "validity": "immutable when MCAP-backed; regenerated explicitly when simulated and stale"
+    },
+    {
+      "id": "current-closed-loop",
+      "meaning": "latest closed-loop result for the exact visible GNC/vehicle/mission/simulation inputs",
+      "source_chain": "GncFlowView.buildCurrentRequest -> useGncLiveComparison.runCurrent -> POST /api/runs -> mapRunResponse",
+      "visual_identity": "cyan current",
+      "control_active": "selected GNC stack",
+      "validity": "cleared synchronously on semantic input change and accepted only when request identity still matches"
+    }
+  ],
+  "wire_availability": [
+    {
+      "quantity": "flight phase",
+      "gnc_live_lab": "available",
+      "source": "TelemetrySample.phase and GncTraceSample.phase from RunResponse history/gnc_trace",
+      "timing_domain": "published simulation sample time",
+      "owner": "GNC diagnosis"
+    },
+    {
+      "quantity": "MET / elapsed simulation time",
+      "gnc_live_lab": "available",
+      "source": "TelemetrySample.t; in-flight compute progress is separate wall-clock runElapsedMs",
+      "timing_domain": "simulation time for results; browser wall-clock for request progress",
+      "owner": "GNC diagnosis"
+    },
+    {
+      "quantity": "link state / freshness",
+      "gnc_live_lab": "unavailable",
+      "source": "useFlightStore.linkHealth and secondsSinceLastFrame exist only on the GCS live route",
+      "timing_domain": "100 ms GCS wall-clock tick; 5 s stale and 60 s recovering thresholds",
+      "owner": "GCS live",
+      "backend_need": null
+    },
+    {
+      "quantity": "recording status",
+      "gnc_live_lab": "unavailable",
+      "source": "no authoritative recording-active field on GNC RunResponse or GCS TelemetryFrame",
+      "timing_domain": "not defined",
+      "owner": "GCS live",
+      "backend_need": "GNC-UI-BE-RECORDING-STATUS"
+    },
+    {
+      "quantity": "power health",
+      "gnc_live_lab": "unavailable",
+      "source": "power-fault configuration exists, but no authoritative bus-voltage/current/SOC result is published to GNC or GCS telemetry",
+      "timing_domain": "not defined",
+      "owner": "GCS live",
+      "backend_need": "GNC-UI-BE-POWER-TELEMETRY"
+    },
+    {
+      "quantity": "actuator command and position",
+      "gnc_live_lab": "available",
+      "source": "RunResponse history fin_cmd/fin_deflections and gnc_trace allocation command/position saturation fields",
+      "timing_domain": "published simulation sample time",
+      "owner": "GNC diagnosis"
+    },
+    {
+      "quantity": "predicted impact and dispersion",
+      "gnc_live_lab": "available-in-gcs-only",
+      "source": "useMissionAwareness -> /api/awareness/impact -> PredictiveTrajectoryLayer",
+      "timing_domain": "1 Hz polling in GcsLiveView; 50 deterministic MC samples with seed 42",
+      "owner": "GCS live",
+      "backend_need": null
+    },
+    {
+      "quantity": "configured limits",
+      "gnc_live_lab": "available",
+      "source": "RunResponse g_load/envelope sidecars and run acceptance; interval analysis never invents a limit",
+      "timing_domain": "per completed run",
+      "owner": "GNC diagnosis"
+    }
+  ],
+  "metric_contracts": [
+    {
+      "id": "command-miss",
+      "window": "complete current run",
+      "numerator": "backend miss_distance_m, else backend min_range_m for unresolved CPA",
+      "denominator": "none",
+      "sample_count": "backend full-rate solver, not displayed-history count",
+      "source": "RunResponse.miss -> mapRunResponse.meta.missDistanceM",
+      "unavailable": "em dash when no engagement target or no finite result"
+    },
+    {
+      "id": "command-apogee",
+      "window": "complete current run",
+      "numerator": "backend max_altitude",
+      "denominator": "none",
+      "sample_count": "backend full-rate accumulator",
+      "source": "RunResponse.max_altitude -> mapRunResponse.meta.apogee_m",
+      "unavailable": "em dash when absent or non-finite"
+    },
+    {
+      "id": "interval-mean",
+      "window": "operator-selected inclusive displayed-sample interval",
+      "numerator": "sum of finite displayed values",
+      "denominator": "finite displayed sample count",
+      "sample_count": "shown explicitly for current and reference",
+      "source": "gncIntervalAnalysis.summarizePoints",
+      "unavailable": "null when the selected interval has no finite samples"
+    },
+    {
+      "id": "interval-rate",
+      "window": "actual current displayed-sample coverage inside the selected interval",
+      "numerator": "last finite displayed value minus first finite displayed value",
+      "denominator": "last finite sample time minus first finite sample time",
+      "sample_count": "same finite points used by the interval summary",
+      "source": "gncIntervalAnalysis.summarizePoints",
+      "unavailable": "null for fewer than two samples or non-positive time delta"
+    },
+    {
+      "id": "acceptance-eight",
+      "window": "backend controller-class benchmark attached to the completed run",
+      "numerator": "backend AcceptanceReport values",
+      "denominator": "defined by py_glue/m13_py/server/acceptance.py; not recomputed in the browser",
+      "sample_count": "not exposed by the current backend contract",
+      "source": "RunResponse.acceptance -> currentAcceptance",
+      "unavailable": "hidden for gain schedules and shown as unavailable when report is null"
+    },
+    {
+      "id": "performance-fps",
+      "window": "2 seconds after the cockpit reaches a settled DOM state",
+      "numerator": "requestAnimationFrame callbacks",
+      "denominator": "measured browser wall-clock seconds",
+      "sample_count": "reported frame callback count",
+      "source": "baseline capture script",
+      "unavailable": "null when requestAnimationFrame cannot be sampled"
+    },
+    {
+      "id": "percentiles",
+      "window": "rolling latest 50 current design-run dispatch lifecycle events",
+      "numerator": "nearest-rank percentile over finite settled client-observed dispatch durations",
+      "denominator": "minimum 20 settled lifecycle events; request and superseded/cancelled rates use the same positive observed wall-clock window",
+      "sample_count": "shown explicitly as settled n/20 and bounded window n/50",
+      "source": "useGncLiveComparison.currentRunLifecycleEvents -> buildHostServiceTimingFacts; client-observed host simulation service wall-clock including transport",
+      "unavailable": "p50/p95/p99 remain absent before 20 settled events; rates remain absent for a non-positive denominator; SERVICE SLO remains unavailable because no owner/version/threshold is configured"
+    }
+  ],
+  "surface_map": [
+    {
+      "id": "sim-settings-gate",
+      "question": "What numerical and environment regime will this comparison use?",
+      "surface": "GncSimSettingsGate",
+      "field_or_source": "useGncLiveComparison.simSettings, seeded from Stage-4 sim config and confirmed by the operator",
+      "context_time": "before any Live Lab run; persisted browser choice",
+      "shape": "scalar settings plus enums and deterministic-noise/dispersions toggles",
+      "semantic_role": "configuration",
+      "unit_frame": "dt/duration seconds; Earth-model enums; NED wind where authored",
+      "validity": "client envelope plus backend RunRequest validation",
+      "prediction_or_limit": "integration limits are visible inputs",
+      "timing_window": "per run",
+      "refresh_cost": "confirmation rebuilds the current request and may dispatch a heavy run"
+    },
+    {
+      "id": "command-status",
+      "question": "Is the latest result usable and what exact inputs/source does it represent?",
+      "surface": "GncFlowView command strip",
+      "field_or_source": "useGncLiveLabSummary plus run_snapshot, vehicle signing identity and warnings",
+      "context_time": "latest accepted current run",
+      "shape": "categorical verdict, provenance badges and two scalar KPIs",
+      "semantic_role": "status and decision gate",
+      "unit_frame": "miss m; apogee km above launch-pad model",
+      "validity": "invalid outranks miss; stale result cleared on input mutation",
+      "prediction_or_limit": "success radius and physical-hit/TOF gates come from backend metadata",
+      "timing_window": "complete run",
+      "refresh_cost": "cheap reactive summary after a heavy backend run"
+    },
+    {
+      "id": "command-actions",
+      "question": "Which reference/current run should be dispatched and at what cost?",
+      "surface": "GncFlowView command action row",
+      "field_or_source": "reference source, templates, auto/manual state, pending request, run counters and runElapsedMs",
+      "context_time": "current browser session and current draft",
+      "shape": "commands, categorical modes and counters",
+      "semantic_role": "operator command",
+      "unit_frame": "wall-clock elapsed seconds; run count",
+      "validity": "dispatch compatibility validation blocks invalid combinations",
+      "prediction_or_limit": "10 s stall threshold; superseded-run count",
+      "timing_window": "100 ms wall-clock ticker while a request is in flight",
+      "refresh_cost": "reference/current POST /api/runs is heavy; draft edits debounce at 1 s"
+    },
+    {
+      "id": "configuration-rails",
+      "question": "Which subsystem or analysis tool owns the next operator decision?",
+      "surface": "GncFlowView left GNC rail, right design rail and compact launcher",
+      "field_or_source": "14 LabSectionId entries mapped to existing cards",
+      "context_time": "current GNC draft and signed/locked state",
+      "shape": "categorical navigation",
+      "semantic_role": "workflow ownership",
+      "unit_frame": "not applicable",
+      "validity": "locked mode remains inspectable; mutation controls enforce read-only",
+      "prediction_or_limit": "multiple bounded movable inspectors",
+      "timing_window": "immediate UI state",
+      "refresh_cost": "local render; cards may call their own analysis endpoints"
+    },
+    {
+      "id": "trajectory-overlay",
+      "question": "How do mission intent, the diagnostic baseline and the current closed loop differ?",
+      "surface": "range-altitude and 3-D charts",
+      "field_or_source": "missionReference.path, referenceTrajectory.samples and currentTrajectory.samples",
+      "context_time": "three explicitly distinct trajectory identities",
+      "shape": "time series / 2-D and 3-D paths",
+      "semantic_role": "reference, diagnostic and current result",
+      "unit_frame": "horizontal range km, altitude km, NED-derived path",
+      "validity": "each role has separate identity and unavailable state",
+      "prediction_or_limit": "not a GCS future-impact prediction",
+      "timing_window": "full published run history",
+      "refresh_cost": "Plotly redraw on dataset/page/locale changes"
+    },
+    {
+      "id": "mission-reference-details",
+      "question": "Was the Page 2.9 reference actually adopted, complete and used at runtime?",
+      "surface": "reference chart page and GuidanceProgramEffectivePanel",
+      "field_or_source": "generated artifact channels, binding identity and current run guidance_reference_package",
+      "context_time": "authored reference versus realized current-run package",
+      "shape": "time series, registry rows and categorical coverage",
+      "semantic_role": "authority and runtime evidence",
+      "unit_frame": "channel-defined SI units and NED/FRD labels",
+      "validity": "hash/case/rocket/mission/runtime-acceptance equality",
+      "prediction_or_limit": "missing channels are listed, never zero-filled",
+      "timing_window": "artifact generation and current completed run",
+      "refresh_cost": "artifact GET plus Plotly draw"
+    },
+    {
+      "id": "number-matrix",
+      "question": "What changed numerically between the diagnostic reference and current run?",
+      "surface": "GncLiveComparisonPanel numbers mode",
+      "field_or_source": "RESULT_METRICS over mapRunResponse metadata, samples and gnc_trace",
+      "context_time": "full reference/current run summaries",
+      "shape": "scalar extrema, times, counts and deltas",
+      "semantic_role": "diagnostic comparison",
+      "unit_frame": "declared per metric; SI converted only at display boundary",
+      "validity": "non-finite or absent values render em dash",
+      "prediction_or_limit": "lower-is-better coloring is limited to declared metrics",
+      "timing_window": "complete published run",
+      "refresh_cost": "client reduction over at most the retained samples"
+    },
+    {
+      "id": "chart-pages",
+      "question": "Which flight, GNC, diagnostic, aero, terminal or sensor relationship explains the result?",
+      "surface": "seven chart pages and 29 registered charts",
+      "field_or_source": "TelemetryDataset samples, gnc_trace, run sidecars, mission artifact channels and margin sweep",
+      "context_time": "reference/current full history",
+      "shape": "scalar/vector/fixed-capacity-vector time series and 3-D path",
+      "semantic_role": "diagnostic evidence",
+      "unit_frame": "declared by each chart registry/extractor",
+      "validity": "charts self-hide or render empty when their source is unavailable",
+      "prediction_or_limit": "configured envelopes come only from response sidecars or authored settings",
+      "timing_window": "published simulation samples",
+      "refresh_cost": "Plotly; only visible pages are drawn in canvas chrome"
+    },
+    {
+      "id": "engineering-events",
+      "question": "Where should the operator inspect peaks, transitions, saturation and impact?",
+      "surface": "GncEngineeringEventStrip linked to all charts",
+      "field_or_source": "gncEngineeringEvents from backend peaks, displayed samples, published phase/stage indices, gnc_trace and backend impact_event",
+      "context_time": "current and reference published run evidence",
+      "shape": "ordered discrete events",
+      "semantic_role": "navigation to evidence",
+      "unit_frame": "event time seconds; value/unit by event",
+      "validity": "canonical phases only; repeated events are bounded and omission count is shown",
+      "prediction_or_limit": "ground-impact label only for backend ground_impact",
+      "timing_window": "complete published history",
+      "refresh_cost": "deterministic client scan"
+    },
+    {
+      "id": "linked-moment-inspector",
+      "question": "What was happening at this exact displayed sample?",
+      "surface": "GncMomentInspector in dock and focus workspace",
+      "field_or_source": "nearest displayed current/reference samples plus run sidecars",
+      "context_time": "pinned cursor time; no interpolation",
+      "shape": "scalar and vector snapshot with causal explanation",
+      "semantic_role": "point evidence",
+      "unit_frame": "declared metric units and frames",
+      "validity": "rates unavailable for duplicate/non-increasing timestamps",
+      "prediction_or_limit": "limit evidence only when configured",
+      "timing_window": "one nearest published sample with adjacent-sample context",
+      "refresh_cost": "cheap reactive lookup"
+    },
+    {
+      "id": "interval-analysis",
+      "question": "What happened over the selected interval rather than at one point?",
+      "surface": "inline and bounded analysis dock",
+      "field_or_source": "gncIntervalAnalysis over finite displayed samples and configured response sidecars",
+      "context_time": "operator-selected inclusive interval",
+      "shape": "min/max/mean/delta/rate, sample counts, limits and transitions",
+      "semantic_role": "interval evidence",
+      "unit_frame": "declared per metric",
+      "validity": "actual coverage and current/reference counts shown; unavailable state explicit",
+      "prediction_or_limit": "configured g-load and q limits only",
+      "timing_window": "actual sample coverage within selected endpoints",
+      "refresh_cost": "deterministic client scan"
+    },
+    {
+      "id": "chart-focus",
+      "question": "Can the operator isolate, zoom, pan and compare the decisive signal?",
+      "surface": "GncLiveComparisonPanel focus workspace",
+      "field_or_source": "registered CHART_DEFINITIONS and the same plotted datasets",
+      "context_time": "selected chart and up to two compatible layers",
+      "shape": "focused time series or 3-D path",
+      "semantic_role": "analysis workspace",
+      "unit_frame": "inherited from the selected chart",
+      "validity": "only charts with rendered data are offered as layers",
+      "prediction_or_limit": "no new values are calculated",
+      "timing_window": "current chart viewport",
+      "refresh_cost": "one Plotly focus render plus at most two layers"
+    },
+    {
+      "id": "acceptance",
+      "question": "Does the controller-class benchmark pass its declared thresholds?",
+      "surface": "eight-metric acceptance section",
+      "field_or_source": "RunResponse.acceptance and canonical threshold descriptors",
+      "context_time": "current completed run; controller-class benchmark, not current schedule gains",
+      "shape": "eight scalars with pass/fail/unscored state",
+      "semantic_role": "benchmark evidence",
+      "unit_frame": "s, %, dB, degrees and ms",
+      "validity": "provenance disclosure adjacent; schedule mode is unavailable",
+      "prediction_or_limit": "six globally graded thresholds; rise, settle and lag are unscored where no global line exists",
+      "timing_window": "backend benchmark scope",
+      "refresh_cost": "cheap reactive render"
+    },
+    {
+      "id": "warnings-faults-end-state",
+      "question": "Did the run terminate honestly and what advisories or injected faults affected it?",
+      "surface": "RunWarningsBanner, fault report and run end-state cards",
+      "field_or_source": "RunResponse.warnings, fault_injection_report and impact_event",
+      "context_time": "exact current/reference completed response",
+      "shape": "categorical warnings, counts and termination cards",
+      "semantic_role": "validity and diagnosis",
+      "unit_frame": "termination time/altitude plus backend reason",
+      "validity": "stale evidence cleared with the trajectory; horizon/failure are not called impact",
+      "prediction_or_limit": "none invented",
+      "timing_window": "complete run",
+      "refresh_cost": "cheap reactive render"
+    },
+    {
+      "id": "review-and-sign",
+      "question": "Is the authored GNC complete, server-valid and signable?",
+      "surface": "GncReviewCard",
+      "field_or_source": "GNC store readiness, server validation, visited-page completion and sign response",
+      "context_time": "current persisted GNC draft/version",
+      "shape": "checklist, completion ratio, validation issues and signature state",
+      "semantic_role": "workflow gate",
+      "unit_frame": "not applicable",
+      "validity": "server validation and optimistic-concurrency record are authoritative",
+      "prediction_or_limit": "sign disabled until gates pass",
+      "timing_window": "current draft revision",
+      "refresh_cost": "validation API and sign mutation"
+    },
+    {
+      "id": "gcs-live-overlap",
+      "question": "What is the vehicle doing now, is the link alive and are monitoring limits violated?",
+      "surface": "GcsLiveView",
+      "field_or_source": "useFlightStore from /api/gcs/ws/{flightId}, TelemetryFrame and awareness endpoints",
+      "context_time": "live/recorded flight identity",
+      "shape": "phase, MET, link state, nine KPIs, sparklines, map and commands",
+      "semantic_role": "real-time safety and command",
+      "unit_frame": "launch-pad-relative altitude, scalar speed, NED velocity where present, geodetic lat/lon",
+      "validity": "mock provenance banner and link freshness thresholds",
+      "prediction_or_limit": "impact prediction is visually dashed and opt-in",
+      "timing_window": "12,000-frame buffer; sparklines use last 200 frames",
+      "refresh_cost": "WS plus optional 1 Hz awareness polling"
+    },
+    {
+      "id": "gcs-postflight-overlap",
+      "question": "What happened in the archived flight?",
+      "surface": "GcsAnalysisView and ReplayPlayer",
+      "field_or_source": "fetchAnalysis, fetchTelemetryLog and fetchEvents",
+      "context_time": "archived flight id",
+      "shape": "reports, phase segments, full-log sparklines and scrubber",
+      "semantic_role": "post-flight replay",
+      "unit_frame": "GCS TelemetryFrame units",
+      "validity": "no-data states explicit",
+      "prediction_or_limit": "none",
+      "timing_window": "complete archived telemetry log",
+      "refresh_cost": "REST log fetch and client SVG rendering"
+    }
+  ],
+  "shared_components": [
+    {
+      "component": "GncEngineeringEventStrip",
+      "state": "mounted",
+      "reuse_decision": "preserve"
+    },
+    {
+      "component": "GncMomentInspector",
+      "state": "mounted",
+      "reuse_decision": "preserve"
+    },
+    {
+      "component": "GncNavigationDiagnostics",
+      "state": "mounted",
+      "reuse_decision": "preserve"
+    },
+    {
+      "component": "GncChartCardHeader",
+      "state": "mounted",
+      "reuse_decision": "preserve"
+    },
+    {
+      "component": "RunWarningsBanner",
+      "state": "mounted",
+      "reuse_decision": "preserve"
+    },
+    {
+      "component": "GuidanceProgramEffectivePanel",
+      "state": "mounted",
+      "reuse_decision": "preserve"
+    },
+    {
+      "component": "ReplayPlayer",
+      "state": "GCS-owned",
+      "reuse_decision": "do not duplicate into GNC"
+    },
+    {
+      "component": "PredictiveTrajectoryLayer",
+      "state": "GCS-owned",
+      "reuse_decision": "reuse only if a future GNC prediction contract provides the same authoritative inputs"
+    }
+  ],
+  "backend_needs": [
+    {
+      "id": "GNC-UI-BE-RECORDING-STATUS",
+      "priority": "P1",
+      "need": "authoritative recording active/degraded/off state, recorder identity and last durable write time",
+      "ui_policy": "do not show a recording value until this contract exists"
+    },
+    {
+      "id": "GNC-UI-BE-POWER-TELEMETRY",
+      "priority": "P1",
+      "need": "authoritative bus voltage, current, battery state and validity/provenance on the live telemetry wire",
+      "ui_policy": "do not derive or hardcode power health from configured fault inputs"
+    },
+    {
+      "id": "GNC-UI-BE-ACCEPTANCE-POPULATION",
+      "priority": "P2",
+      "need": "sample count/window/formula metadata for each backend AcceptanceReport metric",
+      "ui_policy": "retain controller-class provenance and do not claim current-gain statistics"
+    }
+  ],
+  "regression_assets": [
+    "web/src/components/gnc/__tests__/GncEngineeringEventStrip.spec.ts",
+    "web/src/components/gnc/__tests__/GncMomentInspector.spec.ts",
+    "web/src/components/gnc/__tests__/GncNavigationDiagnostics.spec.ts",
+    "web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts",
+    "web/src/components/gnc/__tests__/GuidanceProgramEffectivePanel.spec.ts",
+    "web/src/components/gnc/__tests__/GncSimSettingsGate.spec.ts",
+    "web/src/components/gnc/__tests__/GncReviewCard.spec.ts",
+    "web/src/views/stage2/__tests__/page26_reference_trajectory.spec.ts",
+    "web/src/views/stage3/__tests__/GncFlowView.spec.ts",
+    "web/src/router/__tests__/gnc_legacy_redirects.spec.ts",
+    "web/e2e/gnc_operator_interface_baseline.spec.ts"
+  ],
+  "evidence": {
+    "runtime_metrics": "docs/audits/evidence/gnc-operator-interface/2026-07-26/runtime-baseline.json",
+    "screenshots_directory": "docs/audits/evidence/gnc-operator-interface/2026-07-26",
+    "capture_script": "web/e2e/capture_gnc_operator_interface_baseline.mjs",
+    "static_contract_test": "web/src/views/stage3/__tests__/GncOperatorInterfaceBaseline.spec.ts",
+    "runtime_contract_test": "web/e2e/gnc_operator_interface_baseline.spec.ts"
+  },
+  "acceptance_gate": {
+    "all_current_v1_surface_groups_have_sources": true,
+    "all_trajectory_roles_are_distinct": true,
+    "all_unavailable_fields_are_explicit": true,
+    "no_new_ui_value_is_invented": true,
+    "route_duplication_is_forbidden": true,
+    "ready_for_next_phase": true
+  }
+}

@@ -1,0 +1,923 @@
+# JIHAD — Physical Validation Provenance Registry (Rule #95)
+#
+# Authority: AGENTS.md §1 Rule #95 — Physical Validation Provenance Discipline.
+#
+# Founded: 2026-06-07 (J-R7.RULE95.1) — proactive founding triggered by user's
+# deep-inspection question: "ما هو اكبر خطأ في النظام خطأ لن نكتشفه الى بعد عام كامل"
+# (what's the biggest error we won't discover for a whole year).
+#
+# Purpose: Track the physical_validation_level of every artifact in DAL ≥ B
+# that represents an assumption about physical reality. The Rule guards the
+# digital envelope from drifting too far from physical truth. Every artifact
+# starts at `catalog_only` (level 1) and must be explicitly promoted with
+# citation evidence.
+#
+# Schema v2 (per entry):
+#   id                   kebab-case unique identifier (matches artifact id)
+#   kind                 vehicle | board | aero_csv | sensor_model | actuator_model | driver
+#   artifact_path        relative path to the canonical spec/data file
+#   physical_validation_level   one of the 7 enum values (catalog_only → full_scale_flown)
+#   source_evidence      non-promotional, hash-bound evidence that records where
+#                        real/catalog/measurement data came from; it never raises
+#                        physical_validation_level by itself
+#   validation_evidence  block with report_path + performed_at + performed_by + environment
+#                        (REQUIRED for level >= cfd_validated, null for catalog_only)
+#   validation_history   chronological list of all level promotions (append-only)
+#   mock_debt_entry      ref to MOCK_DEBT.yaml entry tracking the promotion
+#   dal                  A | B | C | D (propagates from consuming subsystem)
+#   notes                free-form rationale / context
+#
+# Closure progression:
+#   - J-R7.RULE95.1 (2026-06-07): founding registry + skeleton
+#   - J-RULE95.ENFORCEMENT (2026-07-31): complete on-disk vehicle/board
+#     coverage, blocking structural CI, promotion helper, four authority
+#     endpoint guards, and immutable 2026-08-30 runtime activation
+#   - J-R7.RULE95.2 (~6h): Pydantic + TS schema parity for physical_validation_level
+#     field on VehicleRecord + BoardRecord (Rule #14)
+#   - J-R7.RULE95.3: CLOSED by J-RULE95.ENFORCEMENT
+#   - J-R7.RULE95.4: endpoint guards are wired; manifest-snapshot widening
+#     remains separately reviewable because signed hash schemas are immutable
+
+schema_version: 2
+
+# ─── Taxonomy enum (Rule #62 governance) ─────────────────────────────────
+taxonomy:
+  physical_validation_level:
+    - catalog_only            # 1 — no qualifying campaign evidence beyond recorded source/catalog identity
+    - cfd_validated           # 2 — aero from confirmed CFD run + mesh independence
+    - wind_tunnel_validated   # 3 — aero measured in actual wind tunnel + reference correlation
+    - pcb_fabricated          # 4 — board fabricated + electrically verified + boots
+    - hil_bench_tested        # 5 — flight binary runs on real board with stubs + actuator loop
+    - sub_scale_flown         # 6 — sub-scale test article flown (1/4 - 1/8 scale typical)
+    - full_scale_flown        # 7 — full-scale prototype flown successfully
+  source_evidence_basis:
+    - manufacturer_documented
+    - operator_attested_real_article
+    - measurement_backed
+    - mixed_real_sources
+  kind:
+    - vehicle                 # rocket_properties.yaml entries
+    - board                   # embedded/boards/<id>/board.yaml entries
+    - aero_csv                # aero_coeffs.csv + damping_coeffs.csv + fin_deflection_coeffs.csv + roll_aero_coeffs.csv + ca_3d_coeffs_*
+    - propulsion_csv          # thrust_curve.csv entries
+    - sensor_model            # core_cpp/src/sim/sensor_models/*_model.cpp
+    - actuator_model          # core_cpp/src/dynamics/actuator.cpp + servo models
+    - driver                  # embedded/drivers/<type>/<chip>/*_driver.cpp
+    - atmosphere_profile      # web/public/data/atmosphere_profiles/<id>/ (J-ENV-MSIS)
+  # J-ENV-MSIS (2026-07-06) — domain-specific axis for kind:atmosphere_profile.
+  # These sit OUTSIDE the 7-level hardware ladder above: a climatology table
+  # cannot be "fabricated" or "flown"; its reality-gap axis is reference-
+  # standard vs statistical-empirical-model. Governed by the atmosphere
+  # schema enum (web/public/data/atmosphere_profiles/_schema/
+  # atmosphere_table_v1.json) + verified per-profile by
+  # tools/regenerate_atmosphere_index.py --check (SR-ENV-ATM-MSIS-002).
+  atmosphere_physical_validation_level:
+    - standard_isa            # extended US Standard 1976 reference column
+    - climatology_msis        # NRLMSISE-00 statistical climatology (Picone 2002; ±10% density ≤ 100 km)
+  dal:
+    - A
+    - B
+    - C
+    - D
+
+# ─── DAL minimum level targets (enforced by authority policy) ───────────
+dal_minimum_levels:
+  # Format: dal_<X>_<action>: <minimum_level>
+  dal_d_sign: catalog_only      # DAL-D sign: any level ≥ 1
+  dal_c_sign: cfd_validated     # DAL-C sign: ≥ 2
+  dal_b_sign: wind_tunnel_validated  # DAL-B sign: ≥ 3
+  dal_a_sign: pcb_fabricated    # DAL-A sign: ≥ 4
+  dal_a_release: hil_bench_tested  # DAL-A release: ≥ 5
+  field_deployment: full_scale_flown  # Field flight: ≥ 7
+
+# ─── Release-gate alarm thresholds ────────────────────────────────────────
+release_gate:
+  max_catalog_only_pct: 50      # release-gate fails if > 50% of signed artifacts at level 1
+  required_for_release_tag: cfd_validated  # J-RX.Y.0 tag minimum
+
+# Rule #60 activation contract. vehicles.sign is the only current API guard and
+# remains an explicit audit-recorded advisory because it seals design bytes.
+# SimulationScenario sign/lock is design evidence only. Phase 0B has no active
+# package-release/upload authority; any replacement must register here as a
+# blocking context before it can authorize the board. No environment bypass.
+enforcement:
+  blocking_from: "2026-08-30"
+
+# ─── Entries: 36 vehicles + 4 boards on disk ──────────────────────────────
+entries:
+
+  # ─── Vehicles (36) — all currently at catalog_only ───
+  # Every discovered rocket_properties.yaml is present; the blocking gate
+  # rejects both an unregistered on-disk vehicle and a stale registry path.
+
+  - id: Qabthah1
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/Qabthah1/rocket_properties.yaml
+    source_evidence:
+      report_path: docs/validation/qabthah1/catalog_and_bench_evidence_2026-08-04.md
+      recorded_at: '2026-08-04'
+      recorded_by: JIHAD project operator; assertion recorded without cryptographic identity authentication
+      basis: mixed_real_sources
+      source_files:
+        - path: web/public/data/rocket_models/Qabthah1/rocket_properties.yaml
+          sha256: 3db5ec7f89212c3540367b71ef7398987d8bfd98f95cdf661f455331d8b6e155
+          claim_scope: Real-article geometry, mass properties, stage definition, and source lineage
+        - path: web/public/data/rocket_models/Qabthah1/hardware.yaml
+          sha256: 5c4d9c7b0f41ba56f18384a74165c066f7bec46620ea28af5ffe66b826571108
+          claim_scope: Servo datasheet facts and documented 2026-05-02 bench/HIL measurements
+        - path: web/public/data/rocket_models/Qabthah1/datasheet.yaml
+          sha256: ba3f7ad87190bc10159f94f4f8b1ba7a2ab4f145fda93db671ed529d30e2a792
+          claim_scope: Internal real test-article identity and declared HIL use
+        - path: web/public/data/rocket_models/Qabthah1/aero_coeffs.csv
+          sha256: c918018b5e1f6f775b779fb60102d95260ac7906f637e2654cfe8b3540fec90c
+          claim_scope: Supplied aerodynamic coefficient table; validation method not established here
+        - path: web/public/data/rocket_models/Qabthah1/ca_3d_coeffs_motor_off.csv
+          sha256: fddefbc71d9a788990944e0b098235d476764119e08a318df54513bce778b33e
+          claim_scope: Supplied motor-off axial coefficient table; validation method not established here
+        - path: web/public/data/rocket_models/Qabthah1/ca_3d_coeffs_motor_on.csv
+          sha256: 0ef87d4f07ba9801ffeae934418946fee991d9ae2fb680000c6846d0b20f911e
+          claim_scope: Supplied motor-on axial coefficient table; validation method not established here
+        - path: web/public/data/rocket_models/Qabthah1/damping_coeffs.csv
+          sha256: 2645504100ae09b07ff2e5f612870faa45b9f9eddb6c7a24a5355c86bd2477c0
+          claim_scope: Supplied aerodynamic damping table; validation method not established here
+        - path: web/public/data/rocket_models/Qabthah1/fin_deflection_coeffs.csv
+          sha256: bf6383cad6796e54f80b47e95ae19ed0e9f62be4272c78c3acc464769eb084eb
+          claim_scope: Supplied fin-control derivative table; validation method not established here
+        - path: web/public/data/rocket_models/Qabthah1/roll_aero_coeffs.csv
+          sha256: 26c6ccfffbd94e2e6f0434d6e337d22ec21ef089be84dab27fd46c18a12abd75
+          claim_scope: Supplied roll aerodynamic table; validation method not established here
+        - path: web/public/data/rocket_models/Qabthah1/thrust_curve.csv
+          sha256: a8e81c8d26cb9a5532a27a32cf25ed4210d11a4e68bf7dda47b822a9374ea478
+          claim_scope: Supplied real-article thrust and mass-flow curve; raw motor-test report not present
+        - path: docs/J-R7-CH1-AUDIT-RETRY-REPORT.md
+          sha256: 6f27fc014fced8c102ce0aa859ec3bb927dee05a9b397f0fb902e785ca569671
+          claim_scope: Independent repository audit classifying the Qabthah1 servo constant as bench measured
+        - path: docs/system/SIM_DT_WAIVER.yaml
+          sha256: c74212cd8399d5bc01e148179e2d6d16133df0ec019656caf8c16de33775d312
+          claim_scope: Durable cross-reference to the bench-measured servo time constant and fit quality
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-Qabthah1-pending
+    dal: B
+    notes: |
+      Real internal test article with operator-attested vehicle data, measured
+      lifting-surface geometry, and measurement-backed servo dynamics. The
+      source-evidence report is hash-bound and distinguishes those real facts
+      from supplied aero/thrust tables whose originating CFD, tunnel, motor-test,
+      or flight reports are not present. Source reality is therefore recorded
+      without falsely promoting the Rule #95 validation ladder.
+
+  - id: aim9_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/aim9_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-aim9_lite-pending
+    dal: B
+    notes: |
+      AIM-9 reference lite. Public-domain aero approximation; not validated
+      against any AIM-9 wind tunnel data.
+
+  - id: aim120_amraam_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/aim120_amraam_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-aim120_amraam_lite-pending
+    dal: B
+
+  - id: agm88_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/agm88_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-agm88_lite-pending
+    dal: B
+
+  - id: asmp_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/asmp_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-asmp_lite-pending
+    dal: B
+
+  - id: bm21_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/bm21_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-bm21_lite-pending
+    dal: B
+
+  - id: brimstone_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/brimstone_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-brimstone_lite-pending
+    dal: B
+
+  - id: dart_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/dart_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-dart_lite-pending
+    dal: B
+
+  - id: exocet_mm40_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/exocet_mm40_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-exocet_mm40_lite-pending
+    dal: B
+
+  - id: hellfire_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/hellfire_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-hellfire_lite-pending
+    dal: B
+
+  - id: iskander_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/iskander_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-iskander_lite-pending
+    dal: B
+
+  - id: javelin_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/javelin_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-javelin_lite-pending
+    dal: B
+
+  - id: lancet_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/lancet_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-lancet_lite-pending
+    dal: B
+
+  - id: lrasm_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/lrasm_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-lrasm_lite-pending
+    dal: B
+    notes: |
+      Cross-reference: MOCK_DEBT::cruise-aero-fidelity already tracks aero
+      level. The vehicle as a whole still at catalog_only.
+
+  - id: meteor_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/meteor_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-meteor_lite-pending
+    dal: B
+
+  - id: patriot_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/patriot_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-patriot_lite-pending
+    dal: B
+
+  - id: patriot_pac3_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/patriot_pac3_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-patriot_pac3_lite-pending
+    dal: B
+
+  - id: sm2_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/sm2_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-sm2_lite-pending
+    dal: B
+
+  - id: sm6_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/sm6_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-sm6_lite-pending
+    dal: B
+
+  - id: spice_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/spice_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-spice_lite-pending
+    dal: B
+
+  - id: storm_shadow_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/storm_shadow_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-storm_shadow_lite-pending
+    dal: B
+
+  - id: switchblade_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/switchblade_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-switchblade_lite-pending
+    dal: B
+
+  - id: tomahawk_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/tomahawk_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-tomahawk_lite-pending
+    dal: B
+
+  - id: tow_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/tow_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-tow_lite-pending
+    dal: B
+
+  - id: x43_lite
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/x43_lite/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-x43_lite-pending
+    dal: B
+    notes: |
+      NASA X-43 reference. Hypersonic waverider — aero is highly Mach-sensitive,
+      validation cliff is acute (sim error at hypersonic ≫ subsonic).
+
+  - id: rocket_canard_single_ba_s
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/rocket_canard_single_ba_s/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-rocket_canard_single_ba_s-pending
+    dal: B
+
+  - id: rocket_canard_single_ba_siker_n
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/rocket_canard_single_ba_siker_n/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-rocket_canard_single_ba_siker_n-pending
+    dal: B
+
+  - id: rocket_canard_single_Sa_r
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/rocket_canard_single_Sa_r/rocket_properties.yaml
+    source_evidence:
+      report_path: docs/validation/saier/catalog_and_goz_source_evidence_2026-08-04.md
+      recorded_at: '2026-08-04'
+      recorded_by: JIHAD project operator; assertion recorded without cryptographic identity authentication
+      basis: mixed_real_sources
+      source_files:
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/rocket_properties.yaml
+          sha256: 1fbe434882465e8a9badbbb1f5f9dc48fe3998f85771eeb290f1f2e4edb57249
+          claim_scope: SAIER identity, M325C geometry, mass, aero bindings, and source lineage
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/datasheet.yaml
+          sha256: 85ac5508fe97960d7032dd3275df3f6236178cdf1e71c2f97514c9cb25989d81
+          claim_scope: SAIER product identity, source authority, and disclosed conversion semantics
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/hardware.yaml
+          sha256: 4f59870b4c7e48d1e039b02be686185e8e37b73e20ff1aa1559628cc820a6471
+          claim_scope: GOZ actuator-model anchors, not physical bench or HIL evidence
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/provenance/goz_m325c_reference.json
+          sha256: 6adf15f9a3cf9e0fc96cd823b204f658c093a5b3e0d7b369acffef5a5b45d9ff
+          claim_scope: Complete durable GOZ M325C plant and aerodynamic snapshot with upstream hashes
+        - path: tools/import_goz_m325c.py
+          sha256: d7d464a6077b38ab4315997650b5a3bc52569edebe383a5a90f11ab9542e58f1
+          claim_scope: Deterministic source-to-catalog conversion and metadata validation contract
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/aero_coeffs.csv
+          sha256: 0c1fdb7c93dafbbb9eb88ebb519d0d8d7603917d9851859f75811ca6702b93b7
+          claim_scope: GOZ-derived static CN, CM, and calibrated axial table
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/ca_3d_coeffs_motor_off.csv
+          sha256: 57647fe5ec3ddeb958b57a2df13334737464f761d41e36cfdfe6f7d294de11c7
+          claim_scope: GOZ-derived motor-off Mach, alpha, and Reynolds axial table
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/ca_3d_coeffs_motor_on.csv
+          sha256: a56d7329e13bb4cb0a2f2a6383b5b9dbbce8872734053c75a817509b57cc7f9c
+          claim_scope: GOZ-derived motor-on Mach, alpha, and Reynolds axial table
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/damping_coeffs.csv
+          sha256: d7eccffae6eaee4d5d14322b0ced6327c8b74742b2d73e8f493fc4afd644bd18
+          claim_scope: GOZ-derived pitch, yaw, and roll damping table with disclosed zero channels
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/fin_deflection_coeffs.csv
+          sha256: 5303a732cde11257b4c88c736fddfb8e244a54f6d42835034ab70a3b12eb4e9d
+          claim_scope: GOZ-derived canonical canard-control table
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/fin_deflection_coeffs_2d.csv
+          sha256: 5303a732cde11257b4c88c736fddfb8e244a54f6d42835034ab70a3b12eb4e9d
+          claim_scope: Runtime-selected duplicate of the canonical GOZ canard-control table
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/fin_deflection_drag.csv
+          sha256: 8c836964a2fa426b1e6e14cb4908a4b6f1d930e73655440b59adfff6449ed024
+          claim_scope: GOZ-derived unscaled fin-drag increment table
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/roll_aero_coeffs.csv
+          sha256: da7605a912df3c3b3347b0cc218e4a14652e79822081c699873e0a6f373e693e
+          claim_scope: GOZ-derived canonical body-roll coefficient table
+        - path: web/public/data/rocket_models/rocket_canard_single_Sa_r/thrust_curve.csv
+          sha256: 33c218ebd4f206e0f0ad22381515eccf0181a846d4f6ce46d5969482123ae6a9
+          claim_scope: GOZ SA-444 3525-point thrust and mass-flow curve
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-rocket_canard_single_Sa_r-pending
+    dal: B
+    notes: |
+      SAIER is the operator-confirmed display identity of the real internal
+      GOZ/M325C-backed engineering dataset. The complete committed source
+      snapshot, upstream source hashes, deterministic importer, and runtime
+      tables are hash-bound. No CFD qualification, tunnel correlation,
+      physical actuator feedback, HIL, or flight-correlation report is
+      attached, so source truth is recorded without promoting the ladder.
+
+  - id: rocket_canard_warhead_ph2_n
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/rocket_canard_warhead_ph2_n/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-rocket_canard_warhead_ph2_n-pending
+    dal: B
+
+  - id: rocket_canard_warhead_ZO_n
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/rocket_canard_warhead_ZO_n/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-rocket_canard_warhead_ZO_n-pending
+    dal: B
+
+  - id: rocket_tail_single_s
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/rocket_tail_single_s/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-rocket_tail_single_s-pending
+    dal: B
+
+  - id: jeh_2_s
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/jeh_2_s/rocket_properties.yaml
+    source_evidence:
+      report_path: docs/validation/jeh_2_s/catalog_and_cfd_source_evidence_2026-08-04.md
+      recorded_at: '2026-08-04'
+      recorded_by: JIHAD project operator; assertion recorded without cryptographic identity authentication
+      basis: mixed_real_sources
+      source_files:
+        - path: web/public/data/rocket_models/jeh_2_s/rocket_properties.yaml
+          sha256: fa3f46c5d917421400cdd7968773bcb044d1eebcc173c4d417f4a6ba97ebd13b
+          claim_scope: Vehicle identity, configuration semantics, mass properties, and source lineage
+        - path: web/public/data/rocket_models/jeh_2_s/datasheet.yaml
+          sha256: 9c446a7ba706f445c02b9322f649f440018bf2472653f238107513858d9ce354
+          claim_scope: Raw-workbook hashes, table coverage, conversion policy, and disclosed exclusions
+        - path: docs/validation/jeh_2_s/raw_source_snapshot_2026-08-04.yaml
+          sha256: e5440fada9941b4eea482c5918a5db16333fe4b7fc90345b591265f835d6864e
+          claim_scope: Complete 466-file raw-package tree identity and fourteen primary-input hashes
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/rocket_properties.yaml
+          sha256: cf4d8c111e43c23cc04874a51dc18eff7c1bd81e80084dfbec40027573fdb9df
+          claim_scope: Booster runtime configuration and provenance
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/aero_coeffs.csv
+          sha256: c792f9a980a8c457cefb23774238fc922310aa1cbcf450c9d16bbe675397d7a8
+          claim_scope: Booster ANSYS static aerodynamic table
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/ca_3d_coeffs_motor_off.csv
+          sha256: 810f73aea05c7833c15b80243640697227313d783feb6ed8ee4869e6a3a01ebf
+          claim_scope: Booster DATCOM motor-off axial table after documented symmetry conversion
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/ca_3d_coeffs_motor_on.csv
+          sha256: 726b2cb94ed1a4896a7f15d83e3b66e5dc3723733d3e861612cdc617806a4410
+          claim_scope: Booster DATCOM motor-on axial table after documented symmetry conversion
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/damping_coeffs.csv
+          sha256: 0c3c02d93b7e21a8db518f6038665d14d1bc72657693a9767d48de0ae030f6a3
+          claim_scope: Booster ANSYS damping table
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/fin_deflection_coeffs.csv
+          sha256: f5af3070c9dda40aa6594d47ecebb5928b1deb9af44aa3f262dd4fcc523b77c6
+          claim_scope: Booster ANSYS control-derivative table
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/fin_deflection_drag.csv
+          sha256: c6b9a71eb222627bdb1e366b01f6d356a1efb1f9dd338129d90cafabdea81477
+          claim_scope: Booster per-fin drag increment derived from preserved whole-vehicle source
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/launcher_support_caa.csv
+          sha256: fef7bcbdc171951111ae2385c1d51256b920a6a1931f5dc2b4f5255c8762af80
+          claim_scope: Explicit Raj-derived launcher proxy excluded from JEH-specific evidence
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/roll_aero_coeffs.csv
+          sha256: 1410901dbf3dcf6eed703f94517e59170d19a08fbb6eff6911be7be1da8068b4
+          claim_scope: Booster ANSYS roll table
+        - path: web/public/data/rocket_models/jeh_2_s/stages/booster/thrust_curve.csv
+          sha256: 92154629fab0afa214cc5925ac41dd8d6129e8afffdb9c65b69d38638536445e
+          claim_scope: Booster thrust and mass-flow table exported from supplied workbook
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/rocket_properties.yaml
+          sha256: 97850ae16e9c433e5d5b2f8447afa99efc45362eb658e8b42242758636255bb4
+          claim_scope: Warhead runtime configuration and provenance
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/aero_coeffs.csv
+          sha256: 64a700f23799be8a79f1dfb0969958384977dc0c9867c8ca227ad1c76a7cf170
+          claim_scope: Warhead ANSYS static aerodynamic table
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/ca_3d_coeffs_motor_off.csv
+          sha256: d12f0c9c54617ffffec1fc6ac1578420a8dc2bd672f7416777fb0f6a67415657
+          claim_scope: Warhead DATCOM motor-off axial table after documented symmetry conversion
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/ca_3d_coeffs_motor_on.csv
+          sha256: 129afe7f1fc333a8cc2c0a419499432dee99842ad93a4c3dc96202d966c3f433
+          claim_scope: Warhead DATCOM motor-on axial table after documented symmetry conversion
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/damping_coeffs.csv
+          sha256: 4eb4cc59058cc15d470c54d5dac668920933b82e10c2119988fbe0edc786801f
+          claim_scope: Warhead ANSYS damping table
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/fin_deflection_coeffs.csv
+          sha256: c56e78caf46c856189049bb0df99dd0750c820ff1d23f1dec3d00b91f7d965e0
+          claim_scope: Warhead ANSYS control-derivative table
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/fin_deflection_drag.csv
+          sha256: 72d48f68f302cfb2ec7eb855260376152aefca04469eeab54319049e11b00287
+          claim_scope: Warhead per-fin drag increment derived from preserved whole-vehicle source
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/roll_aero_coeffs.csv
+          sha256: d1a9fed158a19ee736411e07794b4255ec1c10d150be782453fd6fef18f9f402
+          claim_scope: Warhead ANSYS roll table
+        - path: web/public/data/rocket_models/jeh_2_s/stages/warhead/thrust_curve.csv
+          sha256: 83618ebe3f22219f1630042fe55887390f4e1ed5fddc84b2a935fb7f7931a1db
+          claim_scope: Warhead thrust and mass-flow table exported from supplied workbook
+        - path: web/public/data/rocket_models/jeh_2_s/provenance/booster_ca_motor_off_source.csv
+          sha256: 125707758f3615db9a2fe6d3f4cd02ec3680f348726b83f46443aec40f6f8fcd
+          claim_scope: Preserved booster motor-off DATCOM source grid
+        - path: web/public/data/rocket_models/jeh_2_s/provenance/booster_ca_motor_on_source.csv
+          sha256: 17e98318378023d8b9f6739a67fd53737d03fbad38da9a96ac5c7703f38c464e
+          claim_scope: Preserved booster motor-on DATCOM source grid
+        - path: web/public/data/rocket_models/jeh_2_s/provenance/booster_fin_deflection_drag_total_source.csv
+          sha256: 4be5eaa30d1169e465a8f52aec8d36b8bde97bb2405088b5fec4cd17c853e143
+          claim_scope: Preserved booster whole-vehicle fin-drag source grid
+        - path: web/public/data/rocket_models/jeh_2_s/provenance/warhead_ca_motor_off_source.csv
+          sha256: ac313211f80c6f273190bfc407def11d84490d3e8b99a24fb3132a38b7113859
+          claim_scope: Preserved warhead motor-off DATCOM source grid
+        - path: web/public/data/rocket_models/jeh_2_s/provenance/warhead_ca_motor_on_source.csv
+          sha256: c9f365938dfb5a1cef07c483cd3ff51485bb26c307c64e7a520e4dcce7d310b5
+          claim_scope: Preserved warhead motor-on DATCOM source grid
+        - path: web/public/data/rocket_models/jeh_2_s/provenance/warhead_fin_deflection_drag_total_source.csv
+          sha256: e4eab7b4a064b615c18b7a5ca90bd36b8023bfaeb03114012c736a395e48e097
+          claim_scope: Preserved warhead whole-vehicle fin-drag source grid
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-jeh-2-s-pending
+    dal: B
+    notes: |
+      Real operator-attested M600-02-v11 engineering package with hash-bound
+      ANSYS, Missile DATCOM, SolidWorks, thrust, and runtime source lineage.
+      The launcher-support CAA remains an explicitly disclosed Raj proxy, and
+      no mesh-independence, tunnel, HIL, or flight report is attached. Source
+      reality is recorded without falsely promoting the validation ladder.
+
+  - id: m180_is_01_v2
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/m180_is_01_v2/rocket_properties.yaml
+    source_evidence:
+      report_path: docs/validation/m180_is_01_v2/catalog_and_engineering_source_evidence_2026-08-04.md
+      recorded_at: '2026-08-04'
+      recorded_by: JIHAD project operator; assertion recorded without cryptographic identity authentication
+      basis: mixed_real_sources
+      source_files:
+        - path: web/public/data/rocket_models/m180_is_01_v2/rocket_properties.yaml
+          sha256: 6a658ffbadd62fa4c7dc25c233bca5675a1da8810c34b5b289d50b85c4ad47bf
+          claim_scope: Geometry, mass, propulsion, aero bindings, source lineage, and disclosed inferences
+        - path: docs/validation/m180_is_01_v2/raw_source_snapshot_2026-08-04.yaml
+          sha256: 804635b1aa0d8ed5554f0b196209631c3e1082715737688dd93a654dba3f25b7
+          claim_scope: Complete 66-file raw-package tree identity and eleven primary-input hashes
+        - path: web/public/data/rocket_models/m180_is_01_v2/aero_coeffs.csv
+          sha256: 90636445766674ee386be2c193cf1951bfc35ea614879708c015c67e77265797
+          claim_scope: ANSYS static aerodynamic table
+        - path: web/public/data/rocket_models/m180_is_01_v2/ca_3d_coeffs_motor_off.csv
+          sha256: 811bcf2afd6f0b5fe93435d070872504bae0210a3d439681a2ccc9e1717196f1
+          claim_scope: Supplied motor-off axial-force table
+        - path: web/public/data/rocket_models/m180_is_01_v2/ca_3d_coeffs_motor_on.csv
+          sha256: d136899b3c2e29c3917b480b956c10e24f1d68fdb7b2e5b47ccb75b52ba6b5cc
+          claim_scope: Supplied motor-on axial-force table
+        - path: web/public/data/rocket_models/m180_is_01_v2/damping_coeffs.csv
+          sha256: 8ed0584ad5e0bc2da7a896578a8bdb9686ddfa9ee0dcd4677bf66da3665e9c7b
+          claim_scope: ANSYS damping table
+        - path: web/public/data/rocket_models/m180_is_01_v2/fin_deflection_coeffs.csv
+          sha256: f64a41d0dee9b4ad1a2dc132c67d198dc2ff2e4266f2bffb6f02e73a0b4b680f
+          claim_scope: ANSYS control-derivative table
+        - path: web/public/data/rocket_models/m180_is_01_v2/roll_aero_coeffs.csv
+          sha256: 1137c249daa4cd46910986fa844df329a9aa36b559799963f138ffcf108ff48f
+          claim_scope: ANSYS roll table
+        - path: web/public/data/rocket_models/m180_is_01_v2/thrust_curve.csv
+          sha256: 41ccbc200ed475dd4941a7e8f9d74a2557110f59b4d12d2230adab746618b5e2
+          claim_scope: Exact workbook-derived time, thrust, and source mass-flow curve
+        - path: web/public/data/rocket_models/m180_is_01_v2/hardware.yaml
+          sha256: a79d3f44403697c277a0cc79ddcf8cf2d5f0977ec15d68e94951390c1140daf5
+          claim_scope: Explicit SITL placeholder retained as an exclusion, not real hardware evidence
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-m180-is-01-v2-pending
+    dal: B
+    notes: |
+      Real operator-attested M180-IS-01-v2 engineering package with
+      hash-bound ANSYS, SolidWorks, STEP, thrust, and runtime source lineage.
+      Tail configuration and hardware remain explicitly disclosed inferences
+      or placeholders. No mesh-independence, tunnel, HIL, or flight report is
+      attached, so the validation level is not promoted.
+
+  - id: rocket_canard_warhead_raj
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-rocket-canard-warhead-raj-pending
+    dal: B
+
+  - id: rocket_canard_warhead_mex397
+    kind: vehicle
+    artifact_path: web/public/data/rocket_models/rocket_canard_warhead_mex397/rocket_properties.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-rocket-canard-warhead-mex397-pending
+    dal: B
+    notes: |
+      The archived mex 397 v3.1 simulator and HL2T16 software replay establish
+      source/software-reference provenance only. No CFD mesh-independence,
+      wind-tunnel, HIL, sub-scale, or full-scale flight campaign is claimed.
+
+  # ─── Boards (4 on disk) ───
+  # J-FIX-AUDIT-2026-06-29 (Rule #38 honesty): count corrected 4→3 + the
+  # `jetson-orin` ghost entry removed (no embedded/boards/jetson-orin/ on
+  # disk — it was a copy-paste skeleton whose artifact_path + mock_debt_entry
+  # both dangled). jetson-orin is a PLANNED linux-class companion board
+  # (referenced in AGENTS.md §6.1 layout + LINUX_RT_BUDGET.md) — when its
+  # embedded/boards/jetson-orin/board.yaml lands, re-add the entry here.
+  # Note: pixhawk-6x + micoair-h743 board.yaml carry `status: prototyped`
+  # ("COTS hardware, but JIHAD BSP is not production until driver coverage
+  # >=80% + HIL"). Even prototyped/COTS-mature ≠ JIHAD physical validation:
+  # the `status` field (workflow maturity) and `physical_validation_level`
+  # (reality) are independent dimensions per Rule #95.
+
+  - id: pixhawk-6x
+    kind: board
+    artifact_path: embedded/boards/pixhawk-6x/board.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-board-pixhawk-6x-pending
+    dal: A
+    notes: |
+      board.yaml::status=prototyped (COTS PX4-derived; JIHAD BSP not
+      production until driver coverage >=80% + HIL). JIHAD has consumed the
+      pin map + clock tree from the PX4 reference but has not procured +
+      electrically verified a unit. The chain-integrity gate (Rule #87)
+      flashes a 213,532-byte binary that runs `for(;;) ++g_heartbeat` because
+      FlightTaskBindings is empty (Rule #5 §expansion 2026-06-06). Even if
+      the board hardware worked perfectly, the deployed binary would do
+      nothing flight-relevant.
+
+  - id: micoair-h743
+    kind: board
+    artifact_path: embedded/boards/micoair-h743/board.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-board-micoair-h743-pending
+    dal: A
+    notes: |
+      COTS PX4-derived board. Same situation as pixhawk-6x:
+      board.yaml::status=prototyped, but JIHAD has no fabricated/HIL'd unit.
+
+  - id: badr3-h753
+    kind: board
+    artifact_path: embedded/boards/badr3-h753/board.yaml
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-board-badr3-h753-pending
+    dal: A
+    notes: |
+      Custom JIHAD board. board.yaml::status=draft (correctly acknowledges
+      no fabrication yet). Pin map + clock tree + memory layout are written
+      in code + pass tools/sync_board_catalog.py and the direct
+      py_glue/tests/test_bsp_components_match_mdb.py consistency gate —
+      but no PCB has been fabricated. First fabrication may reveal pin
+      assignment errors (the schematic was never validated against the
+      datasheet pinout by hand).
+
+  - id: mpilot-h753
+    kind: board
+    artifact_path: embedded/boards/mpilot-h753/board.yaml
+    physical_validation_level: pcb_fabricated
+    validation_evidence:
+      report_path: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+      performed_at: "2026-07-19"
+      performed_by: "mPilot/goz owner bench record"
+      environment: "STM32H753 mPilot board; donor firmware; SWD/ST-Link and peripheral bench checks"
+    validation_history:
+      - from: catalog_only
+        to: pcb_fabricated
+        promoted_at: "2026-07-28"
+        evidence: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+        reason: "Fabricated board boot and electrical/peripheral observations imported with exact source hashes"
+    mock_debt_entry: physical-validation-board-mpilot-h753-hil-pending
+    dal: B
+    notes: |
+      A physical mPilot unit exists and the donor project records successful
+      SWD boot plus live peripheral checks, so pcb_fabricated is supported.
+      This does not validate the new m13 BSP or flight binary. Promotion to
+      hil_bench_tested remains blocked until m13 itself runs a closed
+      sensor/GNC/AC160 loop with watchdog, WCET, stack, flash, and RAM
+      evidence on the identified unit.
+
+  # ─── Aero CSVs (~38, mostly synthetic) ───
+  # Mass entry deferred to J-R7.RULE95.2 (Pydantic schema landing) — the
+  # full aero CSV sweep across all 38 rockets will be auto-populated by a
+  # helper that reads each rocket folder and writes the corresponding
+  # entries with `aero_source: synthetic` annotation where applicable.
+  # Founding session enumerates the first instance as the pattern.
+
+  - id: aero-lrasm_lite
+    kind: aero_csv
+    artifact_path: web/public/data/rocket_models/lrasm_lite/aero_coeffs.csv
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: cruise-aero-fidelity  # EXISTING entry, cross-reference
+    dal: B
+    aero_source: synthetic
+    declared_error_budget_pct: 35
+    notes: |
+      Cross-references the existing MOCK_DEBT::cruise-aero-fidelity entry.
+      The aero data was generated by tools/synthesize_aero.py using a
+      Barrowman + DATCOM rule-of-thumb baseline — NOT a CFD run, NOT a
+      tunnel measurement. The 35% declared error budget is honest about
+      the gap. This is the pattern Rule #95 enforces: synthetic aero stays
+      at catalog_only, no false promotion to cfd_validated.
+
+  # ─── Sensor models (5 — IMU + GPS + Mag + Baro + Pitot) ───
+  # All currently at catalog_only. The Gaussian noise + bias assumptions
+  # in core_cpp/src/sim/sensor_models/*.cpp are paper specs, not
+  # Allan-variance measurements against real MEMS hardware.
+
+  - id: sensor-imu-model
+    kind: sensor_model
+    artifact_path: core_cpp/src/sim/sensor_models/imu_model.cpp
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-sensor-imu-model-pending
+    dal: B
+    notes: |
+      Gaussian noise + bias model. Real MEMS IMUs exhibit Allan-variance
+      bias-instability + temperature-dependent drift + g-sensitivity that
+      this model does not capture. Promotion to wind_tunnel_validated
+      requires Allan-variance test on a specific IMU part (e.g. BMI088).
+
+  - id: sensor-gps-model
+    kind: sensor_model
+    artifact_path: core_cpp/src/sim/sensor_models/gps_model.cpp
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-sensor-gps-model-pending
+    dal: B
+
+  - id: sensor-mag-model
+    kind: sensor_model
+    artifact_path: core_cpp/src/sim/sensor_models/mag_model.cpp
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-sensor-mag-model-pending
+    dal: B
+
+  - id: sensor-baro-model
+    kind: sensor_model
+    artifact_path: core_cpp/src/sim/sensor_models/baro_model.cpp
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-sensor-baro-model-pending
+    dal: B
+
+  - id: sensor-pitot-model
+    kind: sensor_model
+    artifact_path: core_cpp/src/sim/sensor_models/pitot_model.cpp
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-sensor-pitot-model-pending
+    dal: B
+
+  # ─── Actuator model (1) ───
+  - id: actuator-2nd-order
+    kind: actuator_model
+    artifact_path: core_cpp/src/dynamics/actuator.cpp
+    physical_validation_level: catalog_only
+    validation_evidence: null
+    validation_history: []
+    mock_debt_entry: physical-validation-actuator-model-pending
+    dal: B
+    notes: |
+      2nd-order servo model. Real servos exhibit nonlinear friction +
+      backlash + temperature-dependent rate limits + EMI sensitivity
+      that this model does not capture. Promotion to hil_bench_tested
+      requires bench measurement on the specific actuator (e.g. HS-422)
+      with the JIHAD ServoBench fixture (R4 §6B procurement).
+
+  # ─── Atmosphere profiles (6) — J-ENV-MSIS (2026-07-06) ───
+  # kind:atmosphere_profile uses the domain-specific
+  # atmosphere_physical_validation_level axis (see taxonomy above), NOT the
+  # 7-level hardware ladder. Each entry mirrors the sealed provenance.yaml
+  # in the artifact folder; drift is machine-caught by the index gate
+  # (tools/regenerate_atmosphere_index.py --check).
+
+  - id: atmosphere-isa-standard
+    kind: atmosphere_profile
+    artifact_path: web/public/data/atmosphere_profiles/isa_standard/
+    physical_validation_level: standard_isa
+    validation_evidence: US Standard Atmosphere 1976 (NOAA-S/T-76-1562)
+    validation_history: []
+    mock_debt_entry: null
+    dal: B
+
+  - id: atmosphere-midlat-avg-solaravg
+    kind: atmosphere_profile
+    artifact_path: web/public/data/atmosphere_profiles/midlat_avg_solaravg/
+    physical_validation_level: climatology_msis
+    validation_evidence: NRLMSISE-00 (Picone 2002) — ±10% density ≤ 100 km
+    validation_history: []
+    mock_debt_entry: msis-simple-wind-estimate
+    dal: B
+
+  - id: atmosphere-midlat-summer-solarmax
+    kind: atmosphere_profile
+    artifact_path: web/public/data/atmosphere_profiles/midlat_summer_solarmax/
+    physical_validation_level: climatology_msis
+    validation_evidence: NRLMSISE-00 (Picone 2002) — ±10% density ≤ 100 km
+    validation_history: []
+    mock_debt_entry: msis-simple-wind-estimate
+    dal: B
+
+  - id: atmosphere-midlat-winter-solarmin
+    kind: atmosphere_profile
+    artifact_path: web/public/data/atmosphere_profiles/midlat_winter_solarmin/
+    physical_validation_level: climatology_msis
+    validation_evidence: NRLMSISE-00 (Picone 2002) — ±10% density ≤ 100 km
+    validation_history: []
+    mock_debt_entry: msis-simple-wind-estimate
+    dal: B
+
+  - id: atmosphere-tropical-avg-solaravg
+    kind: atmosphere_profile
+    artifact_path: web/public/data/atmosphere_profiles/tropical_avg_solaravg/
+    physical_validation_level: climatology_msis
+    validation_evidence: NRLMSISE-00 (Picone 2002) — ±10% density ≤ 100 km
+    validation_history: []
+    mock_debt_entry: msis-simple-wind-estimate
+    dal: B
+
+  - id: atmosphere-polar-avg-solaravg
+    kind: atmosphere_profile
+    artifact_path: web/public/data/atmosphere_profiles/polar_avg_solaravg/
+    physical_validation_level: climatology_msis
+    validation_evidence: NRLMSISE-00 (Picone 2002) — ±10% density ≤ 100 km
+    validation_history: []
+    mock_debt_entry: msis-simple-wind-estimate
+    dal: B

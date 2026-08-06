@@ -1,0 +1,38 @@
+# JIHAD Python dependencies — runtime + test
+# Pinned to versions known compatible with the pybind11 bindings.
+numpy>=1.24
+pybind11>=2.9,<3
+
+# Phase 4 — FastAPI server
+fastapi>=0.100
+uvicorn[standard]>=0.23
+pydantic>=2.0
+
+# Durable Ed25519 signatures for audit, approvals, calibration, and
+# certification artifacts.  This was previously an undeclared transitive/
+# workstation dependency, which made clean CI and deployments non-reproducible.
+cryptography>=42
+
+# R3.11.4 — Paired Monte Carlo statistics (Student's t-distribution).
+# Used by py_glue/m13_py/server/paired_mc.py.
+scipy>=1.7
+
+# R3.11.5 — Compare Workbench PDF export.
+# Used by py_glue/m13_py/server/comparison_pdf.py.
+reportlab>=3.6
+
+# J-REPORT-DISP Work C — server-side flight-report PDF plots.
+# design/server-only (Rule #6 design_only): matplotlib renders the
+# trajectory / velocity / thrust time-history PNGs embedded into the
+# ReportLab document by py_glue/m13_py/server/flight_report_pdf.py.
+# NEVER imported by any flight binary. arabic_reshaper + python-bidi
+# shape the optional Arabic cover/caption lines; both fail-soft so a
+# host without them (or without an Arabic TTF) still renders Latin-only.
+matplotlib>=3.5
+arabic-reshaper>=3.0
+python-bidi>=0.4
+
+# Test dependencies
+pytest>=7
+httpx>=0.27        # fastapi TestClient dependency
+hypothesis>=6

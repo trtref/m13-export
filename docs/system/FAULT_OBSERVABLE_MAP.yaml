@@ -1,0 +1,322 @@
+# J-CPG Phase 4 — fault × visual observable map.
+#
+# Authority: PLANS/LAUNCHER_AND_SYSTEM_GAPS/06_CI_PARITY_GATES.md §Phase-4
+# Pattern:   [[seven-systemic-gap-patterns]] P3 (observable side) + P6 (gates)
+# Tool:      tools/check_fault_observable_map.py
+#
+# ─────────────────────────────────────────────────────────────────────
+# Invariant: every `status: wired` entry in FAULT_INJECTION_INVENTORY.yaml
+# must declare AT LEAST ONE observable surface here. Without this, a
+# future commit could silently disconnect the fault → operator surface
+# bridge and no test would catch it.
+#
+# Observable kinds (canonical, gate-enforced):
+#   log_event       — structured fault event emitted by the matching
+#                     FaultManager (universal baseline; every wired
+#                     fault inherits IFaultInjector and emits a
+#                     `JIHAD.fault.<id>.injected` event)
+#   ui_authoring    — operator-facing wizard / lab surface where the
+#                     fault state is visible (today: the Stage-3 GNC
+#                     fault-injection panel)
+#   sim_state_field — bit / scalar on `SimSnapshot` (`SnapshotJs`) that
+#                     flips when the fault triggers — visible through
+#                     the WASM preview path
+#   hud_indicator   — operator HUD tile / warning glyph (J-MOC Phase 2-3
+#                     ships these; entries staged here for the ratchet)
+#   cinema_effect   — cinematic-replay visual effect (smoke, debris,
+#                     attitude drift) added by J-MOC Phase 3
+#   test            — explicit test asserting the observable triggers
+#                     when the fault injects (the `tests:` list on the
+#                     inventory entry)
+#
+# Schema (per entry, hand-curated; parser at
+#  tools/check_fault_observable_map.py `load_observable_map`):
+#
+#   - fault_id: A.1                    # cross-ref FAULT_TAXONOMY.yaml
+#     observables:
+#       - kind: log_event
+#         description: <one line>      # required
+#         source: <one line>           # required for log_event
+#       - kind: ui_authoring
+#         location: file:line          # required for ui/hud/cinema
+#         description: <one line>
+#
+# Bootstrap policy (2026-06-20): every wired fault gets two universal
+# observables — `log_event` (FaultManager structured emission) and
+# `ui_authoring` (GncFaultInjectionPanel.vue surfacing per the
+# `ui_consumer` field on the inventory entry). The drift gate's PURPOSE
+# is to prevent silent regression; the per-fault visual upgrades (HUD
+# warnings, cinema effects) land in J-MOC Phase 3 + are appended here
+# as additional observables, not replacements.
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+
+# Default observables that every wired fault inherits unless overridden
+# below in an `entries:` row. The gate applies these globally to keep the
+# initial population concise; per-fault rows declare ADDITIONAL
+# observables (HUD indicators, cinema effects, per-fault state bits).
+defaults:
+  observables:
+    - kind: log_event
+      source: jihad/sim/fault_injection/i_fault_injector.hpp
+      description: every wired fault inherits IFaultInjector and emits a structured JIHAD.fault.<id>.injected event when the fault triggers (visible to acceptance-suite collectors and operator log tail)
+    - kind: ui_authoring
+      location: web/src/components/gnc/GncFaultInjectionPanel.vue
+      description: operator-facing fault-injection panel; every wired fault has a ui_consumer pointer to this file on its inventory entry (Rule #16 reach invariant)
+
+entries:
+  # ─── Category A — Sensors (8 wired) ─────────────────────────────────
+  - fault_id: A.1
+    notes: gyro stuck → omega_body field stays at frozen value in SnapshotJs
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.omegaBody
+        description: post-fault gyro freezes; visible in HUD ω tile (J-MOC Phase 2)
+  - fault_id: A.2
+    notes: GPS dropout → no position update path; navigation diverges
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.posNed (navigation estimate drift)
+        description: dropout drives the navigation estimator off-truth
+  - fault_id: A.3
+    notes: accelerometer bias drift
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.specificForceBodyMS2
+        description: bias drift visible on the body specific-force HUD tile
+  - fault_id: A.4
+    notes: magnetometer hard-iron offset
+    observables: []
+  - fault_id: A.5
+    notes: barometer pressure offset
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.altitude (estimated)
+        description: altitude estimate diverges from truth
+  - fault_id: A.6
+    notes: thermocouple stuck
+    observables: []
+  - fault_id: A.7
+    notes: pitot tube blockage / freezing
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.dynamicPressurePa
+        description: q estimate from blocked pitot does not track truth airspeed
+  - fault_id: A.8
+    notes: AoA vane jam
+    observables: []
+
+  # ─── Category B — Actuators (7 wired) ───────────────────────────────
+  - fault_id: B.1
+    notes: fin jam at angle
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.finDeflections (jam-locked element)
+        description: jammed fin stays at angle regardless of command
+      - kind: test
+        location: core_cpp/tests/test_fin_jam_response.cpp
+        description: existing acceptance test asserts jam locks fin
+  - fault_id: B.2
+    notes: fin runaway (full-deflection command)
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.anySaturated
+        description: runaway saturates the actuator + flips the bit
+  - fault_id: B.3
+    notes: fin loss (panel separation)
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.motorAnomaly (broader anomaly bit)
+        description: aerodynamic asymmetry after loss is visible in trajectory
+  - fault_id: B.4
+    notes: TVC pitch drive failure
+    observables: []
+  - fault_id: B.5
+    notes: TVC yaw drive failure
+    observables: []
+  - fault_id: B.6
+    notes: thrust misalignment (chronic bias)
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.specificForceBodyMS2 (lateral component)
+        description: chronic lateral specific-force from off-axis thrust
+  - fault_id: B.7
+    notes: RCS thruster latched-open
+    observables: []
+
+  # ─── Category C — Engine / propulsion (7 wired) ────────────────────
+  - fault_id: C.1
+    notes: motor burst (over-pressure)
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.motorAnomaly
+        description: motor anomaly bit set on burst
+  - fault_id: C.2
+    notes: motor underburn (low thrust)
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.thrust
+        description: thrust scalar below nominal
+  - fault_id: C.3
+    notes: motor late-light (delayed ignition)
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.flightPhase + SnapshotJs.thrust
+        description: thrust=0 in BURN phase visible as phase/thrust mismatch
+  - fault_id: C.4
+    notes: motor early-cutoff
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.thrust
+        description: thrust drops to 0 before burn time expected
+  - fault_id: C.5
+    notes: pogo oscillation
+    observables: []
+  - fault_id: C.6
+    notes: plume impingement
+    observables: []
+  - fault_id: C.7
+    notes: thrust oscillation
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.thrust (time-series)
+        description: oscillating thrust profile visible in HUD time series
+  # ─── Category D — Power / electrical (7 wired) ──────────────────────
+  - fault_id: D.1
+    notes: battery brownout
+    observables: []
+  - fault_id: D.2
+    notes: bus undervoltage
+    observables: []
+  - fault_id: D.3
+    notes: power supply ripple
+    observables: []
+  - fault_id: D.4
+    notes: battery thermal runaway (modelled limit-only)
+    observables: []
+  - fault_id: D.5
+    notes: solar-cell shadow
+    observables: []
+  - fault_id: D.6
+    notes: power switching glitch
+    observables: []
+  - fault_id: D.7
+    notes: ground-loop EMI
+    observables: []
+
+  # ─── Category F — Recontact tracking (2 wired) ─────────────────────
+  - fault_id: F.4
+    notes: stage recontact event
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.motorAnomaly
+        description: recontact event triggers anomaly bit
+  - fault_id: F.5
+    notes: recontact tracking state
+    observables: []
+
+  # ─── Category G — FCS / autopilot (3 wired) ────────────────────────
+  - fault_id: G.1
+    notes: FCS watchdog trip
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.flightPhase (transition to recovery)
+        description: phase machine reflects watchdog recovery
+  - fault_id: G.2
+    notes: FCS stack overflow
+    observables: []
+  - fault_id: G.3
+    notes: FCS WCET overrun
+    observables: []
+
+  # ─── Category I — IMU / mechanical (4 wired) ───────────────────────
+  - fault_id: I.1
+    notes: IMU mounting bolt loose (small vibration mode)
+    observables: []
+  - fault_id: I.2
+    notes: IMU calibration drift
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.omegaBody (estimator drift)
+        description: gradual omega bias from calibration drift
+  - fault_id: I.3
+    notes: IMU power-on transient
+    observables: []
+  - fault_id: I.4
+    notes: IMU temperature stratification bias
+    observables: []
+
+  # ─── Category K — Comms / link / weather (11 wired) ────────────────
+  - fault_id: K.1
+    notes: comms link loss (long)
+    observables: []
+  - fault_id: K.2
+    notes: comms link intermittent
+    observables: []
+  - fault_id: K.3
+    notes: comms link jamming
+    observables: []
+  - fault_id: K.4
+    notes: GPS jamming
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.posNed (navigation estimate)
+        description: navigation estimate diverges under jamming
+  - fault_id: K.5
+    notes: GPS spoofing
+    observables: []
+  - fault_id: K.6
+    notes: weather — high wind gust
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.velNed (cross-track component)
+        description: gust visibly perturbs velocity
+  - fault_id: K.7
+    notes: weather — wind shear
+    observables: []
+  - fault_id: K.8
+    notes: weather — low temperature
+    observables: []
+  - fault_id: K.9
+    notes: weather — humidity / icing
+    observables: []
+  - fault_id: K.10
+    notes: weather — turbulence
+    observables: []
+  - fault_id: K.11
+    notes: weather — heavy precipitation drag
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.dynamicPressurePa (modified profile)
+        description: precipitation drag visible on q profile
+  # ─── Category N — Separation / staging (4 wired) ───────────────────
+  - fault_id: N.1
+    notes: separation event missed
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.flightPhase
+        description: phase machine does not advance past staging
+  - fault_id: N.3
+    notes: separation late
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.flightPhase + SnapshotJs.t
+        description: separation timestamp exceeds nominal
+  - fault_id: N.4
+    notes: separation early
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.flightPhase + SnapshotJs.t
+        description: separation timestamp precedes nominal
+  - fault_id: N.5
+    notes: separation tumble
+    observables:
+      - kind: sim_state_field
+        source: SnapshotJs.omegaBody (post-sep tumble rate)
+        description: tumble rates visible on omega tiles
+
+  # ─── Category SENS — sensor convenience (1 wired) ──────────────────
+  - fault_id: SENS.1
+    notes: aggregate sensor health degradation
+    observables: []

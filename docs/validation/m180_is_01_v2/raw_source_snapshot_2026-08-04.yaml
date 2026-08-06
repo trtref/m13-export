@@ -1,0 +1,47 @@
+schema_version: 1
+artifact_id: m180_is_01_v2
+captured_at: '2026-08-04'
+source_root_hint: /home/yoga/FULL/data/FROM_ARCHIVE_ALL_ROCKET/M180-IS-01-v2
+snapshot:
+  algorithm: sha256-of-sorted-sha256sum-lines-v1
+  command: >-
+    find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum |
+    sha256sum
+  path_semantics: paths are relative to source_root_hint and begin with ./
+  file_count: 66
+  total_bytes: 28770798
+  sha256: 6d62b520a475e9c1dae05daa13f3ef8996502b877123dd93184b5dc0987c4036
+primary_inputs:
+  - path: AERODYNAMICS_M180-IS-01-v2/ANSYS_M180-IS-01-v2/ANSYS_M180-IS-01-v2.xlsx
+    sha256: 8eb3d604c18b2c8b8c2c11675c097cd35ea8afe45318ea19cb120d1e3fa88fd9
+    role: ANSYS aerodynamic workbook
+  - path: AERODYNAMICS_M180-IS-01-v2/ANSYS_M180-IS-01-v2/ESMAIL_AERO_S1.dat
+    sha256: 6da9d9f66f602a7c3b6f7c1a3bbd302bfca711c976264fccfd070bc2f234e1df
+    role: static and damping aerodynamic grid
+  - path: AERODYNAMICS_M180-IS-01-v2/ANSYS_M180-IS-01-v2/ESMAIL1_CA_ON_S1.dat
+    sha256: 92c2d39b79079e49e7a7f1e3dbd872450e1f807d6cc89ebc4b98af2ea3ea7642
+    role: motor-on axial coefficients
+  - path: AERODYNAMICS_M180-IS-01-v2/ANSYS_M180-IS-01-v2/ESMAIL1_CA_OFF_S1.dat
+    sha256: dc73244aba33c85e071c0d1930c4f213ecbdd14d6cfea4718b18955149b6cd5e
+    role: motor-off axial coefficients
+  - path: AERODYNAMICS_M180-IS-01-v2/ANSYS_M180-IS-01-v2/ESMAIL_CO_ROLL_S1.dat
+    sha256: 2b6f1dca32a995929c9861f8e7eff37cdce77c961032cccc20dda8e8d6b7394d
+    role: roll aerodynamic coefficients
+  - path: THRUST_M180-IS-01-v2/thrust_M180_L_v3_e8.xlsx
+    sha256: e91f13880ed110a95a433e6e24b463906a0630e6e1b7ec1ba8488d0625766657
+    role: authoritative thrust and source mass-flow workbook
+  - path: THRUST_M180-IS-01-v2/ESMAI11L_STHR_S1.dat
+    sha256: b011942020a02cfd79d08197cd316095e0c33e08520d0759cab6c8a33d8e553e
+    role: secondary sparse thrust cross-check
+  - path: MASS AND MOMENT/EMPTY.pdf
+    sha256: 3272b12031830982382068240dde77ee552d5bf7b49ecbc51f9cabca86ca4adb
+    role: empty SolidWorks mass properties
+  - path: MASS AND MOMENT/FULL.pdf
+    sha256: 752f004b06a26de389c2e6c494b7182ed6dc913069cab10c4945c229b34776f7
+    role: full SolidWorks mass properties
+  - path: MASS AND MOMENT/fuel.pdf
+    sha256: a273f2680dca672b7627c5ad863305e0e6b8800d53f714b646e70b1f3748fc95
+    role: propellant-component mass properties
+  - path: SOLIDWORKE_M180-IS-01-v2/to_aero/M180_v26_e8_.STEP
+    sha256: 3812981dcc43c4d756821769a0c936c4db5ce7874629c676290bbb23a38b8333
+    role: aerodynamic reference geometry

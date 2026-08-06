@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the q-normalised three-loop
+# gain-table binary loader (JTLQ format). Consumed by:
+#   * tools/source_category_check.py — Rule #6 audit
+#   * tools/dependency_resolver.py   — package-sliced build
+#   * tools/generate_cmake.py        — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+#
+# Phase 5 J-BPI.5.4 founding (BOARD_PAYLOAD_DELIVERY_PLAN.md §5
+# F105 closure): this manifest closes the gap between the
+# `q_normalised_three_loop_gain_table.{hpp,cpp}` translation unit (which
+# already existed since J-GS.QNORM.C) and the dependency resolver +
+# FlightGncPackage source slate — pre-fix the resolver never saw the q-normalised
+# loader as a flight-essential source, so package-sliced firmware builds
+# silently omitted the symbol. The 10 catalog rockets shipping JTLQ
+# schedules (asmp / iskander / lrasm / patriot / sm2 / sm6 / spice /
+# storm_shadow / tomahawk / x43) would link cleanly but the on-board
+# loader (Phase 5.4 sibling `parse_q_normalised_three_loop_gain_table`
+# in embedded/runtime/gain_table_loader.cpp) would never be linked in.
+
+algorithm: q_normalised_three_loop_gain_table
+display_name: "Q-Normalised Three-Loop Autopilot Gain-Table Loader (JTLQ binary)"
+kind: support              # not an algorithm itself — companion to q_normalised_three_loop_scheduler
+category: flight_optional
+
+sources:
+  - core_cpp/src/control/q_normalised_three_loop_gain_table.cpp
+
+# Reuses the IEEE 802.3 CRC32 routine declared in gain_table.cpp.
+# Rule #23 — single source of truth for the polynomial / init / final
+# XOR convention; this loader does not duplicate the function.
+transitive_deps:
+  - path: core_cpp/src/control/gain_table.cpp
+    category: flight_essential
+
+# No offline tuning artifact — the loader is a pure validator/parser.
+# The .bin files it consumes are produced by tools/build_gain_schedule.py
+# (which writes the JTLQ format via `pack_q_normalised_three_loop_to_bytes`,
+# J-GS.QNORM.C). The on-flash partition is shared with the JGTB + JTLS
+# siblings (Phase 3a §2 sector 2 bank 2, 0x08140000, 128 KB); the magic
+# at offset 0 disambiguates the format. The embedded loader
+# (embedded/runtime/gain_table_loader.cpp) reads the section + dispatches
+# to `parse_q_normalised_three_loop_gain_table` when
+# `peek_gain_table_format()` returns `Jtlq`.
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+# Single-pass byte scan + 32-byte header check + IEEE 802.3 CRC32 over
+# the body. For a 50-anchor schedule the body is ~3.6 KB → CRC takes
+# ~20 µs on a 480 MHz STM32H7. Runs ONCE at boot, not per-tick.
+# (Identical timing to the JTLS sibling; the per-anchor record is the
+# same 72-byte footprint — only the semantic interpretation changes
+# from physical K_* to q-invariant k_*_star.)
+tick_time_us_estimate: 0   # boot-only path, no per-tick cost
+
+requirements:
+  # SR-CTL-Q-NORMALISED-TABLE-001 registered in docs/system/SRS.yaml
+  # (J-BPI.5.4 closure, 2026-06-08).
+  - SR-CTL-Q-NORMALISED-TABLE-001
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# The loader itself has no controller affinity; inherits the
+# q-normalised three-loop autopilot's classification. q-normalisation
+# is specifically tuned for cruise / SAM / SRBM / HGV envelopes where
+# `q̄` varies 30×-120× — same scope as the consuming
+# `Q_NormalisedThreeLoopScheduler`.
+applicable_classifications: [stable, marginal]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production  # binary format frozen, host loader + embedded loader
+                    # both ship today (J-GS.QNORM.C built the C++ loader,
+                    # J-BPI.5.4 closed the embedded wrapper + writer
+                    # + burn-pipeline acceptance check).
+
+notes: >
+  Binary gain-table loader for the q-normalised Garnell three-loop
+  autopilot. Sibling of jihad/control/three_loop_gain_table.hpp (JTLS)
+  and jihad/control/gain_table.hpp (JGTB / LQR). All 3 formats share
+  the IEEE 802.3 CRC32 routine via Rule #23 — single source of truth
+  lives in gain_table.cpp. No allocation, no exceptions, no STL
+  containers on the boot path; cross-compiles cleanly under
+  `-fno-exceptions -fno-rtti -ffreestanding`.
+
+  Per-anchor record stores `k_*_star = K_* * q_design` (q-invariant
+  factors); the runtime
+  `QNormalisedThreeLoopScheduler::params_at(mach, alt, q_dyn)` recovers
+  the physical gain by `K_* = k_*_star / max(q_dyn, q_floor)`. This
+  flattens the schedule by ~50× across wide-q envelopes so adjacent-
+  anchor differences stop tripping the Lipschitz CI gate (root cause
+  that motivated the q-normalised refactor — H2-POC, J-GS.QNORM).

@@ -1,0 +1,236 @@
+schema_version: 2
+spec_id: J-FRG-TRUTH-SPEC-GATE-R2
+status: source_backed
+ready_for_0B: false
+g0_decision: BLOCKED_INDEFINITE
+g0_decision_record: docs/system/FRG_G0_RECOVERY_DECISION.yaml
+readiness_blockers:
+  - bl5t1-generation-transcript
+  - historical-matlab-mex-toolchain
+  - bl5t1-generating-matlab-driver
+scope:
+  included: legacy v4 cadence, phase logic, q definitions, control/output/actuator chain, configuration provenance, and reset state
+  excluded: execution parity, historical replay, portable rebuild equivalence, and instrumented traces
+taxonomy:
+  fact_status:
+    - verified_source
+    - blocked_unknown
+facts:
+  - semantic_id: cadence.base_frequency
+    status: verified_source
+    claim: The archived default is freq=1, annotated as 100 Hz; freq=4 is annotated as 400 Hz.
+    source: legacy:M273N.CPP
+    line: 41-43
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ["int freq = 1", "4:400Hz 1:100Hz"]
+  - semantic_id: cadence.integrator_step_coupled_to_freq
+    status: verified_source
+    claim: The integrator step is delt=1/(freq*100); freq therefore changes both step size and discrete servo-delay selection and is not a pure continuous-step refinement knob.
+    source: legacy:M273N.CPP
+    line: 540-550
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ["dtt = 1 * freq", "delt = 1. / (dtt * 100)"]
+  - semantic_id: cadence.output_callback_separate_from_rhs
+    status: verified_source
+    claim: om273na is passed as the output callback and f6dm273na as the RHS callback; the legacy loop explicitly calls om273na before drkg4.
+    source: legacy:M273N.CPP
+    line: 925-953
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ["om273na();", "drkg4(ndim, f6dm273na, om273na)"]
+  - semantic_id: cadence.gill_four_substages
+    status: verified_source
+    claim: drkg4 is a four-substage Gill-form integrator with coefficient arrays a, b, and c; it is neither RK2 nor the classical RK4 tableau.
+    source: legacy:SUBMATH.CPP
+    line: 137-174
+    source_hash: 0fd3e12ff01d94d170607460725ab569e89498302d86c56213a65e4e931096a6
+    proof_tokens: ["integ_step<4", ".2928932188134525", "1.707106781186547"]
+  - semantic_id: cadence.gill_callback_order
+    status: verified_source
+    claim: drkg4 evaluates fun before its first out callback, calls out at each step start and once after the loop, and calls fun after every Gill substage.
+    source: legacy:SUBMATH.CPP
+    line: 143-177
+    source_hash: 0fd3e12ff01d94d170607460725ab569e89498302d86c56213a65e4e931096a6
+    proof_tokens: ["fun();", "if(out())", "out();"]
+  - semantic_id: cadence.gill_duplicate_rhs_timestamps
+    status: verified_source
+    claim: Time advances after substage 0 and substage 2 only, so RHS evaluations are duplicated at the midpoint and endpoint timestamps.
+    source: legacy:SUBMATH.CPP
+    line: 163-174
+    source_hash: 0fd3e12ff01d94d170607460725ab569e89498302d86c56213a65e4e931096a6
+    proof_tokens: ["integ_step==0", "integ_step==2", "fun();"]
+  - semantic_id: phase.priority_order
+    status: verified_source
+    claim: "Phase selection is ordered and stateful: flg_stage latch, burn/separation hold, t<45 stage 2, ascending-q stage 3, terminal latch stage 6, descending-low-q stage 5, then ballistic stage 4."
+    source: legacy:GUIDANCE.cpp
+    line: 97-107
+    source_hash: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    proof_tokens: ["if (flg_stage)", "t < 45", "return 3", "return 6", "return 5", "return 4"]
+  - semantic_id: q.law_piecewise_ground_speed
+    status: verified_source
+    claim: PilotGain computes law q from ground-speed-squared Vm_t_2 divided by a piecewise altitude-dependent power of two; this q is neither Pa nor plant air-relative dynamic pressure.
+    source: legacy:PILOT.CPP
+    line: 143-185
+    source_hash: 95c08c6ec6710d1edc22b7b28c645a8a07d1288795c83c17edb16b868a4a1d3e
+    proof_tokens: ["Hme<4000", "Hme<11.e3", "q_new=Vm_t_2/rhot3", "q = q_new"]
+  - semantic_id: q.plant_air_relative_pa
+    status: verified_source
+    claim: The aerodynamic plant separately computes dynpres=0.5*dens*v^2 from the magnitude of air-relative body velocity vbwb and uses it with Aref.
+    source: legacy:AERO.CPP
+    line: 468-490
+    source_hash: e61b9ec3809b70ea990b3d1436f12cb9ccca3fde1ec2759e169bad0a284dbaa1
+    proof_tokens: ["v = mag(3, vbwb)", "dynpres = 0.5 * dens * v * v", "forcc = dynpres * Aref"]
+  - semantic_id: actuator.fifo_selection
+    status: verified_source
+    claim: At freq=1 the servo input selects FIFO index 3 normally and index 5 in phase 6; these are discrete sample indices, not independently established 30 ms and 50 ms physical delays.
+    source: legacy:SUBSYS.CPP
+    line: 367-380
+    source_hash: 06178eb904de6ceff131cf89444623e653079f9cb72f8916fb6a25d135b1177f
+    proof_tokens: ["dley_servo = 3", "s_s == 6", "dley_servo = 5"]
+  - semantic_id: actuator.second_order_servo
+    status: verified_source
+    claim: Each fin actuator is a rate-limited second-order servo driven by the selected FIFO command, with wn=70, zeta=0.6617, and speed_servo=75 deg/s.
+    source: legacy:SUBSYS.CPP
+    line: 137-145
+    source_hash: 06178eb904de6ceff131cf89444623e653079f9cb72f8916fb6a25d135b1177f
+    proof_tokens: ["wn = 70.", "zeta = 0.6617", "speed_servo =75"]
+  - semantic_id: actuator.second_order_rhs
+    status: verified_source
+    claim: Servo position and rate are continuous states y[30..33] and y[24..27]; the FIFO drives the acceleration RHS rather than the actual fin output instantaneously.
+    source: legacy:SUBSYS.CPP
+    line: 387-405
+    source_hash: 06178eb904de6ceff131cf89444623e653079f9cb72f8916fb6a25d135b1177f
+    proof_tokens: ["dy[30] = y[24]", "wn * wn * stk1[dley_servo]", "dy[27]"]
+  - semantic_id: output.command_then_fifo
+    status: verified_source
+    claim: Guidance, gain scheduling, autopilot, output mixing, and separation execute before the FIFO shift; stk[0] receives commanded dac in radians, not actual servo position.
+    source: legacy:SUBSYS.CPP
+    line: 753-797
+    source_hash: 06178eb904de6ceff131cf89444623e653079f9cb72f8916fb6a25d135b1177f
+    proof_tokens: ["Guidance();", "PilotGain();", "AutoPilot(1)", "Outputs();", "stk1[0] = delc1=dac[0]*d2r"]
+  - semantic_id: output.priority_saturation_and_mixing
+    status: verified_source
+    claim: Outputs applies mode/phase zeroing, rudder/elevator/aileron priority limits, a four-fin mixing matrix, and final per-fin clipping including the phase-6 q branch.
+    source: legacy:PILOT.CPP
+    line: 1060-1132
+    source_hash: 95c08c6ec6710d1edc22b7b28c645a8a07d1288795c83c17edb16b868a4a1d3e
+    proof_tokens: ["rudder_limit", "elevator_limit", "aileron_limit", "dac[0]", "s_s==6", "q>60"]
+  - semantic_id: terminal.dispatch_identity
+    status: verified_source
+    claim: In phase 6, stg6_guid or hgv_flg selects M_acc_pitch_command; otherwise the code selects LOS_estimate2 biased-PN behavior.
+    source: legacy:GUIDANCE.cpp
+    line: 918-936
+    source_hash: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    proof_tokens: ["if(stg6_guid ||hgv_flg)", "M_acc_pitch_command();", "LOS_estimate2()"]
+  - semantic_id: filter.phase_dependent_order
+    status: verified_source
+    claim: "Body-rate filtering is phase-dependent: first-order moving filters in coast/boost, while post-separation boost uses a lead recurrence for pitch and yaw; it is not one universal second-order rate filter."
+    source: legacy:PILOT.CPP
+    line: 801-830
+    source_hash: 95c08c6ec6710d1edc22b7b28c645a8a07d1288795c83c17edb16b868a4a1d3e
+    proof_tokens: ["s_s == 3", "Wx_filter", "z1_new", "Wz_filter", "y1_new"]
+  - semantic_id: config.declared_defaults
+    status: verified_source
+    claim: Archived mode declarations set hgv_flg=0 and stg6_guid=0.
+    source: legacy:M273N.CPP
+    line: 97-113
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ["hgv_flg = 0", "stg6_guid=0"]
+  - semantic_id: config.guidance_declared_defaults
+    status: verified_source
+    claim: Archived guidance declarations set Npn=4.3, impact_angle1=-70, tau_pn1=25, and t_burn1=30.
+    source: legacy:GUIDANCE.cpp
+    line: 9-45
+    source_hash: b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e
+    proof_tokens: ["Npn=4.3", "impact_angle1=-70", "tau_pn1=25", "t_burn1=30"]
+  - semantic_id: config.initialized_overrides
+    status: verified_source
+    claim: simulate initializes run state and overwrites the declared t_burn1=30 with t_burn1=25 while resetting flgm_5 and ss_6.
+    source: legacy:M273N.CPP
+    line: 660-686
+    source_hash: 22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a
+    proof_tokens: ["flgm_5", "t_burn1=25", "ss_6=0"]
+  - semantic_id: config.runtime_mex_overrides
+    status: verified_source
+    claim: mexFunction overwrites runtime flags from SimStrct fields including HGV, Stg6Guid, ReentryIgn, and thr_type before main1.
+    source: legacy:mex_sim.CPP
+    line: 93-114
+    source_hash: e9b4d996e8eb1f449f6aa5fbe7423cf9b115e41ca528ce9ce9a5031b293e53bc
+    proof_tokens: ["mxGetField", "\"HGV\"", "\"Stg6Guid\"", "\"ReentryIgn\"", "\"thr_type\""]
+  - semantic_id: config.bl5t1_effective_unknown
+    status: blocked_unknown
+    claim: The effective BL5T1 configuration is unknown because no provenance binds raw inputs, SimStrct bytes, invocation order, or conversion transcript to raj_v4_bl5t1.json.
+    source: legacy:mex_sim.CPP
+    line: 93-114
+    source_hash: e9b4d996e8eb1f449f6aa5fbe7423cf9b115e41ca528ce9ce9a5031b293e53bc
+    proof_tokens: ["SimStrct", "mxGetField"]
+  - semantic_id: reset.mex_entry_makezero
+    status: verified_source
+    claim: mexFunction invokes MakeZero at entry, but MakeZero is incomplete and must not be treated as a fresh-process-equivalent reset.
+    source: legacy:mex_sim.CPP
+    line: 69-78
+    source_hash: e9b4d996e8eb1f449f6aa5fbe7423cf9b115e41ca528ce9ce9a5031b293e53bc
+    proof_tokens: ["mexFunction", "MakeZero();"]
+  - semantic_id: reset.makezero_incomplete
+    status: verified_source
+    claim: MakeZero omits flgm_5 and clears only FIFO indices 0..2, while several guidance scalars and counters remain outside its reset assignments.
+    source: legacy:SUBSYS.CPP
+    line: 1403-1465
+    source_hash: 06178eb904de6ceff131cf89444623e653079f9cb72f8916fb6a25d135b1177f
+    proof_tokens: ["//flgm_5=0", "for(i=0;i<3;i++)", "stk1[i]"]
+forbidden_legacy_claims:
+  - id: stale-rk2
+    pattern: "\\b(?:legacy|integrator|drkg4).{0,30}\\b(?:is|uses)\\s+rk2\\b"
+    replacement_semantic_id: cadence.gill_four_substages
+  - id: stale-one-law-call
+    pattern: "\\bexactly one law call (?:per|for each) 100(?:-hz| hz)"
+    replacement_semantic_id: cadence.output_callback_separate_from_rhs
+  - id: stale-single-q
+    pattern: "\\b(?:one|single) dynamic pressure (?:is used|feeds)"
+    replacement_semantic_id: q.law_piecewise_ground_speed
+  - id: stale-instantaneous-actuator
+    pattern: "\\bactuator (?:is|response is) instantaneous\\b"
+    replacement_semantic_id: actuator.second_order_rhs
+  - id: stale-delc-actual
+    pattern: "\\bdelc (?:is|equals) (?:the )?actual fin"
+    replacement_semantic_id: output.command_then_fifo
+  - id: stale-fifo-milliseconds
+    pattern: "\\bfifo index (?:3|5) (?:is|means|equals) (?:30|50) ms"
+    replacement_semantic_id: actuator.fifo_selection
+  - id: stale-phase-without-t45
+    pattern: "\\bphase (?:selection|logic).{0,30}(?:omits|does not include) t<45"
+    replacement_semantic_id: phase.priority_order
+  - id: stale-terminal-inversion
+    pattern: "\\bstg6_guid.{0,30}(?:selects|calls) los_estimate2"
+    replacement_semantic_id: terminal.dispatch_identity
+  - id: stale-universal-second-order-filter
+    pattern: "\\b(?:body-)?rate filter (?:is|uses) (?:a )?universal second-order"
+    replacement_semantic_id: filter.phase_dependent_order
+  - id: stale-freq-refinement
+    pattern: "\\bfreq (?:is|provides) (?:a )?pure (?:dt|step) refinement"
+    replacement_semantic_id: cadence.integrator_step_coupled_to_freq
+  - id: stale-incomplete-mixing
+    pattern: "\\boutput mixing (?:is|consists of) only four sums"
+    replacement_semantic_id: output.priority_saturation_and_mixing
+gap_debt_mapping:
+  - gap: G0
+    debt_ids: [frg-oracle-provenance-incomplete]
+  - gap: G1
+    debt_ids: [frg-legacy-spec-incomplete]
+  - gap: G2
+    debt_ids: [frg-legacy-rhs-cadence-and-side-effects, frg-mex-state-leak-and-historical-sequence-ambiguity]
+  - gap: G3
+    debt_ids: [frg-rate-filter-single-order-vs-v4-phase-schedule, frg-roll-loop-single-gain-vs-v4-phase-schedule, frg-accel-feedback-terminal-only-roll-stabilised]
+  - gap: G4
+    debt_ids: [frg-direct-fin-output-boundary, frg-output-boundary-priority-saturation-missing]
+  - gap: G5
+    debt_ids: [frg-saturation-qbar-v4-vs-isa, frg-atomic-plant-profile]
+  - gap: G6
+    debt_ids: [frg-config-compiler-fail-open]
+  - gap: G7a/G7b
+    debt_ids: [frg-mode-only-open-loop-rest-ws]
+  - gap: G8a/G8b/G8c
+    debt_ids: [frg-effective-config-sign-and-readback-identity, frg-ui-per-phase-lock-and-live-stack]
+  - gap: G9a/G9b/G9c/G9d/G9e/G9f/G9g/G9h
+    debt_ids: [frg-flight-rt-eligibility, frg-flight-signed-topology, frg-flight-dispatch, frg-flight-direct-fin-handoff, frg-flight-air-data, frg-flight-servo-hal, frg-flight-signed-host-replay, frg-flight-hil]
+  - gap: G10
+    debt_ids: [frg-reserve-not-automatic-failover]

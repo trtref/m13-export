@@ -1,0 +1,1799 @@
+{
+  "build": {
+    "binary_sha256": "e20dc4f5095e233ca809f567f995e39b64c30749e626f453ea07e069aff2668e",
+    "returncode": 0,
+    "stderr_sha256": "3e2c104204a119af4f25edee6f6186256d603da4a07c622b54423864ff4e977b",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "claim_class": "engineering_observation_only",
+  "compiler": {
+    "flags": [
+      "-std=c++17",
+      "-O0",
+      "-g",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer"
+    ],
+    "path": "/usr/lib/ccache/g++",
+    "reproducible_path_flags": [
+      "-ffile-prefix-map=<TEMP>=/frg-sealed-build",
+      "-fdebug-prefix-map=<TEMP>=/frg-sealed-build",
+      "-ffile-prefix-map=<REPO>=/repo",
+      "-fdebug-prefix-map=<REPO>=/repo"
+    ],
+    "source_date_epoch": "0"
+  },
+  "control_tuning": {
+    "assessment": "blocked_disconnected_tuning_channel",
+    "changed_result_fields": [],
+    "evidence": "the current mex source reads the tuning flag but exposes no active gain consumer",
+    "input_effective": false
+  },
+  "experiment_id": "J-FRG-SYNTHETIC-LEGACY-CHAIN-3-4-5",
+  "generated_artifacts": {
+    "BurnOutVelocity.dat": {
+      "sha256": "e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3",
+      "size_bytes": 37
+    },
+    "guidance.dat": {
+      "sha256": "9c41e32d8b951ad22ec13cb0045bb0087a5b3ad7b2d7c48dd93bb2cff735eb27",
+      "size_bytes": 61
+    },
+    "position.dat": {
+      "sha256": "2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3",
+      "size_bytes": 18834
+    },
+    "psic.dat": {
+      "sha256": "bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31",
+      "size_bytes": 2361
+    },
+    "sl1.dat": {
+      "sha256": "3a232b22346b6d3076c9aab414de49b9e38bd8016833213c1dc0fadb0cb00d0e",
+      "size_bytes": 15
+    },
+    "tetac.dat": {
+      "sha256": "7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c",
+      "size_bytes": 2618
+    },
+    "zm.dat": {
+      "sha256": "7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907",
+      "size_bytes": 3743
+    }
+  },
+  "generated_artifacts_after_choice3": {
+    "BurnOutVelocity.dat": {
+      "sha256": "e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3",
+      "size_bytes": 37
+    },
+    "position.dat": {
+      "sha256": "2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3",
+      "size_bytes": 18834
+    },
+    "psic.dat": {
+      "sha256": "bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31",
+      "size_bytes": 2361
+    },
+    "sl1.dat": {
+      "sha256": "3a232b22346b6d3076c9aab414de49b9e38bd8016833213c1dc0fadb0cb00d0e",
+      "size_bytes": 15
+    },
+    "tetac.dat": {
+      "sha256": "7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c",
+      "size_bytes": 2618
+    },
+    "zm.dat": {
+      "sha256": "7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907",
+      "size_bytes": 3743
+    }
+  },
+  "historical_equivalence_claimed": false,
+  "invocation": {
+    "launch_index": 5,
+    "target_index": 1
+  },
+  "lane": "synthetic_experiment",
+  "oracle_eligible": false,
+  "parity_eligible": false,
+  "phases": [
+    {
+      "choice": 3,
+      "result": {
+        "aiming": 0.202295863,
+        "choice": 3,
+        "launch": 5,
+        "launch_elevation": 67.527384004,
+        "range": 565000.015901636,
+        "rmf_x": 563434.263112217,
+        "rmf_y": -27112.606159845,
+        "rmf_z": 56.838370302,
+        "rtf_x": 564263.71323284,
+        "rtf_y": -27184.709072055,
+        "rtf_z": -0.016520806,
+        "target": 1,
+        "target_azimuth": 67.29016577,
+        "terminal_error_m": 834.5171125828155,
+        "teta0": 65.225262488,
+        "time": 411.51,
+        "tuning": 0
+      },
+      "returncode": 0,
+      "runtime_io": {
+        "failed": [],
+        "opened": [
+          {
+            "mode": "r",
+            "path": "RAJEH_STHR_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "STHR_M591_STG2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_AERO_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CO_ROLL_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_ON_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_OFF_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_AERO_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CO_ROLL_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_OFF_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "PMOTOR.dat"
+          },
+          {
+            "mode": "r",
+            "path": "CAMOTOR.dat"
+          },
+          {
+            "mode": "r",
+            "path": "k_acc8.dat"
+          },
+          {
+            "mode": "r",
+            "path": "char.dat"
+          },
+          {
+            "mode": "r",
+            "path": "laun.dat"
+          },
+          {
+            "mode": "r",
+            "path": "target3.dat"
+          },
+          {
+            "mode": "r",
+            "path": "launchp.dat"
+          },
+          {
+            "mode": "r",
+            "path": "error.dat"
+          },
+          {
+            "mode": "rb",
+            "path": "atmo.bin"
+          },
+          {
+            "mode": "wt",
+            "path": "plsfile.dat"
+          },
+          {
+            "mode": "wb",
+            "path": "plsfile.mat"
+          },
+          {
+            "mode": "wb",
+            "path": "hgv_fd.mat"
+          },
+          {
+            "mode": "wt",
+            "path": "tetac.dat"
+          },
+          {
+            "mode": "wt",
+            "path": "psic.dat"
+          },
+          {
+            "mode": "wt",
+            "path": "zm.dat"
+          },
+          {
+            "mode": "r",
+            "path": "tetac.dat"
+          },
+          {
+            "mode": "r",
+            "path": "psic.dat"
+          },
+          {
+            "mode": "r+",
+            "path": "laun.dat"
+          },
+          {
+            "mode": "wt",
+            "path": "position.dat"
+          },
+          {
+            "mode": "wt",
+            "path": "sl1.dat"
+          },
+          {
+            "mode": "wt",
+            "path": "BurnOutVelocity.dat"
+          }
+        ]
+      },
+      "sanitizer_findings": [],
+      "sealed_output_paths": [
+        "BurnOutVelocity.dat",
+        "ERROR.DAT",
+        "LAUN.DAT",
+        "hgv_fd.mat",
+        "laun.dat",
+        "plsfile.dat",
+        "plsfile.mat",
+        "position.dat",
+        "psic.dat",
+        "sl1.dat",
+        "tetac.dat",
+        "zm.dat"
+      ],
+      "stderr_sha256": "4ecc6b3b9509f4c2dcde2f457ac086db9ea3cf1ca70fb2517cbe299cbe2815e6",
+      "stdout_sha256": "ecfaed521f48ea9ec9925f452398a7dea1ea45f3c89558ed3255518b084b636f",
+      "trajectory_iteration": {
+        "iteration": 100,
+        "within_100_m_horizontal_criterion": false,
+        "x_error_m": -138.9,
+        "z_error_m": -1.02
+      },
+      "tuning_requested": false
+    },
+    {
+      "choice": 4,
+      "result": {
+        "aiming": 0.202295863,
+        "choice": 4,
+        "launch": 5,
+        "launch_elevation": 72.0,
+        "range": 565000.015901636,
+        "rmf_x": 567158.023594246,
+        "rmf_y": -27442.266022428,
+        "rmf_z": 52.375601425,
+        "rtf_x": 564263.71323284,
+        "rtf_y": -27184.709072055,
+        "rtf_z": -0.016520806,
+        "target": 1,
+        "target_azimuth": 67.29016577,
+        "terminal_error_m": 2906.2197069904796,
+        "teta0": 65.2252625,
+        "time": 414.11,
+        "tuning": 0
+      },
+      "returncode": 0,
+      "runtime_io": {
+        "failed": [],
+        "opened": [
+          {
+            "mode": "r",
+            "path": "RAJEH_STHR_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "STHR_M591_STG2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_AERO_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CO_ROLL_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_ON_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_OFF_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_AERO_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CO_ROLL_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_OFF_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "PMOTOR.dat"
+          },
+          {
+            "mode": "r",
+            "path": "CAMOTOR.dat"
+          },
+          {
+            "mode": "r",
+            "path": "k_acc8.dat"
+          },
+          {
+            "mode": "r",
+            "path": "char.dat"
+          },
+          {
+            "mode": "r",
+            "path": "laun.dat"
+          },
+          {
+            "mode": "r",
+            "path": "target3.dat"
+          },
+          {
+            "mode": "r",
+            "path": "launchp.dat"
+          },
+          {
+            "mode": "r",
+            "path": "error.dat"
+          },
+          {
+            "mode": "rb",
+            "path": "atmo.bin"
+          },
+          {
+            "mode": "wt",
+            "path": "plsfile.dat"
+          },
+          {
+            "mode": "wb",
+            "path": "plsfile.mat"
+          },
+          {
+            "mode": "wb",
+            "path": "hgv_fd.mat"
+          },
+          {
+            "mode": "r",
+            "path": "tetac.dat"
+          },
+          {
+            "mode": "wt",
+            "path": "guidance.dat"
+          }
+        ]
+      },
+      "sanitizer_findings": [],
+      "sealed_output_paths": [
+        "BurnOutVelocity.dat",
+        "ERROR.DAT",
+        "LAUN.DAT",
+        "guidance.dat",
+        "hgv_fd.mat",
+        "plsfile.dat",
+        "plsfile.mat",
+        "position.dat",
+        "psic.dat",
+        "sl1.dat",
+        "tetac.dat",
+        "zm.dat"
+      ],
+      "stderr_sha256": "e3987780229fe9d34c8e060bf9bb60cb00dbcb059d0287b7685a562aafc6bfd1",
+      "stdout_sha256": "bfd4cbd07d747abc7b65efa75bf54b7e8eb2eb48bcc17f72b0724afac1550233",
+      "tuning_requested": false
+    },
+    {
+      "choice": 5,
+      "result": {
+        "aiming": 0.202295863,
+        "choice": 5,
+        "launch": 5,
+        "launch_elevation": 70.0,
+        "range": 565000.015901636,
+        "rmf_x": 564270.103226102,
+        "rmf_y": -27186.887587665,
+        "rmf_z": -19.926650716,
+        "rtf_x": 564263.71323284,
+        "rtf_y": -27184.709072055,
+        "rtf_z": -0.016520806,
+        "target": 1,
+        "target_azimuth": 67.29016577,
+        "terminal_error_m": 21.023587162628772,
+        "teta0": 65.2252625,
+        "time": 400.85,
+        "tuning": 0
+      },
+      "returncode": 0,
+      "runtime_io": {
+        "failed": [],
+        "opened": [
+          {
+            "mode": "r",
+            "path": "RAJEH_STHR_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "STHR_M591_STG2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_AERO_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CO_ROLL_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_ON_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_OFF_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_AERO_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CO_ROLL_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_OFF_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "PMOTOR.dat"
+          },
+          {
+            "mode": "r",
+            "path": "CAMOTOR.dat"
+          },
+          {
+            "mode": "r",
+            "path": "k_acc8.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./char.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./laun.dat"
+          },
+          {
+            "mode": "r",
+            "path": "target3.dat"
+          },
+          {
+            "mode": "r",
+            "path": "launchp.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./error.dat"
+          },
+          {
+            "mode": "rb",
+            "path": "atmo.bin"
+          },
+          {
+            "mode": "wt",
+            "path": "plsfile.dat"
+          },
+          {
+            "mode": "wb",
+            "path": "plsfile.mat"
+          },
+          {
+            "mode": "wb",
+            "path": "hgv_fd.mat"
+          },
+          {
+            "mode": "w",
+            "path": "diary.dat"
+          },
+          {
+            "mode": "wb",
+            "path": "out.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./zm.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./tetac.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./psic.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./position.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./BurnOutVelocity.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./sl1.dat"
+          }
+        ]
+      },
+      "sanitizer_findings": [],
+      "sealed_output_paths": [
+        "BurnOutVelocity.dat",
+        "ERROR.DAT",
+        "LAUN.DAT",
+        "diary.dat",
+        "guidance.dat",
+        "hgv_fd.mat",
+        "out.dat",
+        "plsfile.dat",
+        "plsfile.mat",
+        "position.dat",
+        "psic.dat",
+        "sl1.dat",
+        "tetac.dat",
+        "zm.dat"
+      ],
+      "stderr_sha256": "0c6f79dffb65d2d9afc0e738b15b4c80832b3c0310a5f52e539b472e262239af",
+      "stdout_sha256": "0470331887b582d317faee70df7a60f05784d577bd3cb92663b4320b63031e13",
+      "tuning_requested": false
+    },
+    {
+      "choice": 5,
+      "result": {
+        "aiming": 0.202295863,
+        "choice": 5,
+        "launch": 5,
+        "launch_elevation": 70.0,
+        "range": 565000.015901636,
+        "rmf_x": 564270.103226102,
+        "rmf_y": -27186.887587665,
+        "rmf_z": -19.926650716,
+        "rtf_x": 564263.71323284,
+        "rtf_y": -27184.709072055,
+        "rtf_z": -0.016520806,
+        "target": 1,
+        "target_azimuth": 67.29016577,
+        "terminal_error_m": 21.023587162628772,
+        "teta0": 65.2252625,
+        "time": 400.85,
+        "tuning": 1
+      },
+      "returncode": 0,
+      "runtime_io": {
+        "failed": [],
+        "opened": [
+          {
+            "mode": "r",
+            "path": "RAJEH_STHR_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "STHR_M591_STG2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_AERO_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CO_ROLL_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_ON_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_OFF_S1.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_AERO_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CO_ROLL_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "RAJEH_CA_OFF_S2.dat"
+          },
+          {
+            "mode": "r",
+            "path": "PMOTOR.dat"
+          },
+          {
+            "mode": "r",
+            "path": "CAMOTOR.dat"
+          },
+          {
+            "mode": "r",
+            "path": "k_acc8.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./char.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./laun.dat"
+          },
+          {
+            "mode": "r",
+            "path": "target3.dat"
+          },
+          {
+            "mode": "r",
+            "path": "launchp.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./error.dat"
+          },
+          {
+            "mode": "rb",
+            "path": "atmo.bin"
+          },
+          {
+            "mode": "wt",
+            "path": "plsfile.dat"
+          },
+          {
+            "mode": "wb",
+            "path": "plsfile.mat"
+          },
+          {
+            "mode": "wb",
+            "path": "hgv_fd.mat"
+          },
+          {
+            "mode": "w",
+            "path": "diary.dat"
+          },
+          {
+            "mode": "wb",
+            "path": "out.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./zm.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./tetac.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./psic.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./position.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./BurnOutVelocity.dat"
+          },
+          {
+            "mode": "r",
+            "path": "./sl1.dat"
+          }
+        ]
+      },
+      "sanitizer_findings": [],
+      "stderr_sha256": "0c6f79dffb65d2d9afc0e738b15b4c80832b3c0310a5f52e539b472e262239af",
+      "stdout_sha256": "c5852948f74ce108cba2ad09d29632fc91a4e3c0773c9a3e7d3ad28f1f5e031b",
+      "tuning_requested": true
+    }
+  ],
+  "quarantined_stale_answers": [
+    {
+      "path": "Available_targets.dat",
+      "quarantined_to": "Available_targets.dat",
+      "sha256": "d3b7ac302dba3217f66ae0a948376221ccbcbdd2ca2dda3875217ece6bb65eaf"
+    },
+    {
+      "path": "BL5T1/Available_targets.dat",
+      "quarantined_to": "BL5T1/Available_targets.dat",
+      "sha256": "d3b7ac302dba3217f66ae0a948376221ccbcbdd2ca2dda3875217ece6bb65eaf"
+    },
+    {
+      "path": "BL5T1/BurnOutVelocity.dat",
+      "quarantined_to": "BL5T1/BurnOutVelocity.dat",
+      "sha256": "3433e6e71bbe27dc72a0796cd664df69428513bdc9d1b21248eee0090a95f333"
+    },
+    {
+      "path": "BL5T1/guidance.dat",
+      "quarantined_to": "BL5T1/guidance.dat",
+      "sha256": "ea145dae80d740f757f35ac12f26b6eb1aa210a01870b7654bbce18852606deb"
+    },
+    {
+      "path": "BL5T1/position.dat",
+      "quarantined_to": "BL5T1/position.dat",
+      "sha256": "91839442b45b1839f141a8a411221a8a9160fb9696318abf63bac6df019805d7"
+    },
+    {
+      "path": "BL5T1/psic.dat",
+      "quarantined_to": "BL5T1/psic.dat",
+      "sha256": "2097d4e7e44455edab0bb5092a3f8111cdd120bd46572be0fc8e4f71ed352211"
+    },
+    {
+      "path": "BL5T1/sl1.dat",
+      "quarantined_to": "BL5T1/sl1.dat",
+      "sha256": "a7a11461d9f93f2c883ee7c647be5448dd0c3c476206ccefd83d48f98ef6c8db"
+    },
+    {
+      "path": "BL5T1/tetac.dat",
+      "quarantined_to": "BL5T1/tetac.dat",
+      "sha256": "ebad31987a1d55bb062b8bfffa525257b078e7b2cdb71c8d4a15e1305834c951"
+    },
+    {
+      "path": "BL5T1/zm.dat",
+      "quarantined_to": "BL5T1/zm.dat",
+      "sha256": "5ece89d57c99974a6b989810db53caa34a1a2b881bdc2fd39bfffa42e7efc901"
+    },
+    {
+      "path": "BurnOutVelocity.dat",
+      "quarantined_to": "BurnOutVelocity.dat",
+      "sha256": "420888d4108d49a270665b10715ccd88cfe0f3e3e0bc0b871cf1c5d7bb131f6d"
+    },
+    {
+      "path": "GUIDANCE.DAT",
+      "quarantined_to": "GUIDANCE.DAT",
+      "sha256": "7c77dae6cbbe7c30378a8e6879524783f82a77f5158d6da8f9209204e0607a8e"
+    },
+    {
+      "path": "POSITION.DAT",
+      "quarantined_to": "POSITION.DAT",
+      "sha256": "c04c3d65c01d7cd34ec82b3bbce828f5f6a547245e81bfbf61b9873e45860294"
+    },
+    {
+      "path": "SL1.DAT",
+      "quarantined_to": "SL1.DAT",
+      "sha256": "f5bbfa62fff4946bb21604e97b83fbaf872d28b1a6f6d2d2674eff4ea04203f2"
+    },
+    {
+      "path": "TETAC.DAT",
+      "quarantined_to": "TETAC.DAT",
+      "sha256": "60b399cd0277796b785d3f449dba73d93accee9a8c2c58834670b3355d4502a0"
+    },
+    {
+      "path": "psic.dat",
+      "quarantined_to": "psic.dat",
+      "sha256": "b8c1353d4be7e03ecf162e96e141483243170e54c3d55957c0e2b129db1bd2df"
+    },
+    {
+      "path": "zm.DAT",
+      "quarantined_to": "zm.DAT",
+      "sha256": "732806e3b900a12ae40a94a99f8145567b2c6eb1ea2e32aa26112d23fce39cab"
+    }
+  ],
+  "schema_version": 1,
+  "sealed_package": {
+    "claim": "reproducible new run of the recovered Raj source; not the unknown historical producer of archived BL5T1",
+    "file_count": 101,
+    "files": [
+      {
+        "path": "binary/synthetic_chain",
+        "role": "executed_binary",
+        "sha256": "e20dc4f5095e233ca809f567f995e39b64c30749e626f453ea07e069aff2668e",
+        "size_bytes": 4395840
+      },
+      {
+        "path": "inputs/CAMOTOR.dat",
+        "role": "initial_runtime_input",
+        "sha256": "d53271cac4d60b46fdd76b26c562ce411367ef75781c3598d7a5f5a542a8776c",
+        "size_bytes": 4143
+      },
+      {
+        "path": "inputs/PMOTOR.dat",
+        "role": "initial_runtime_input",
+        "sha256": "3ab983e80c4bf17bc3c3ef401c5ae784b73e1678ca808789bc65c27a578a3964",
+        "size_bytes": 5704
+      },
+      {
+        "path": "inputs/RAJEH_AERO_S1.dat",
+        "role": "initial_runtime_input",
+        "sha256": "7fb9bba2e32634ee86afb1337145c87a7559a0e3451a91f91115fd722cb1953d",
+        "size_bytes": 5960
+      },
+      {
+        "path": "inputs/RAJEH_AERO_S2.dat",
+        "role": "initial_runtime_input",
+        "sha256": "6e1adfdcc0b53f2b6731444244ef601fe724744e9f60b6cce0b088150865f1ae",
+        "size_bytes": 6612
+      },
+      {
+        "path": "inputs/RAJEH_CA_OFF_S1.dat",
+        "role": "initial_runtime_input",
+        "sha256": "2f1ecea8982d77f8e4dc2b65ee120f22bebf27e29b36ea5064531b14bc407fec",
+        "size_bytes": 6076
+      },
+      {
+        "path": "inputs/RAJEH_CA_OFF_S2.dat",
+        "role": "initial_runtime_input",
+        "sha256": "2274fa8eb879bfaf80124d6c74c033b8bc7b1677ccf8b423bd4dc003dfccee47",
+        "size_bytes": 4749
+      },
+      {
+        "path": "inputs/RAJEH_CA_ON_S1.dat",
+        "role": "initial_runtime_input",
+        "sha256": "e8e3289c1f33876d18532797f039b9f6ae8b26bc5d9b343c5665366015ff4bcf",
+        "size_bytes": 6075
+      },
+      {
+        "path": "inputs/RAJEH_CO_ROLL_S1.dat",
+        "role": "initial_runtime_input",
+        "sha256": "ff947a0650f7070c78a3056c5c053c9da704a967771551aa10b0ad25349a6ba2",
+        "size_bytes": 2810
+      },
+      {
+        "path": "inputs/RAJEH_CO_ROLL_S2.dat",
+        "role": "initial_runtime_input",
+        "sha256": "5ad492c62b4803d9fff81c013b65fd3f4bb2987dce2bae763d9d3f7562f0e4d6",
+        "size_bytes": 2857
+      },
+      {
+        "path": "inputs/RAJEH_STHR_S1.dat",
+        "role": "initial_runtime_input",
+        "sha256": "1e9dd8874990310a5f3da1f98d07134e055f9134c4552271849d75726eabdd16",
+        "size_bytes": 7290
+      },
+      {
+        "path": "inputs/STHR_M591_STG2.dat",
+        "role": "initial_runtime_input",
+        "sha256": "63343b10b505c73843ef69d7f514b53f7a3cf5d11ec1282baff32e716a21a94e",
+        "size_bytes": 5735
+      },
+      {
+        "path": "inputs/atmo.bin",
+        "role": "initial_runtime_input",
+        "sha256": "2b8be4d1a28787b8edd62a2b7e6468e0b2bdd1eb449d2166232f8cc8051cce31",
+        "size_bytes": 15168
+      },
+      {
+        "path": "inputs/char.dat",
+        "role": "initial_runtime_input",
+        "sha256": "0b4b4821d0f3cc8760cf406d2d5d826932ad733dd338ea91d6ab6e1365d9f029",
+        "size_bytes": 288
+      },
+      {
+        "path": "inputs/char.dat",
+        "role": "initial_runtime_input",
+        "sha256": "0b4b4821d0f3cc8760cf406d2d5d826932ad733dd338ea91d6ab6e1365d9f029",
+        "size_bytes": 288
+      },
+      {
+        "path": "inputs/error.dat",
+        "role": "initial_runtime_input",
+        "sha256": "98552b54de13b0fbb5707711f44355fed987326b061e9d1042f979478b836d18",
+        "size_bytes": 504
+      },
+      {
+        "path": "inputs/error.dat",
+        "role": "initial_runtime_input",
+        "sha256": "98552b54de13b0fbb5707711f44355fed987326b061e9d1042f979478b836d18",
+        "size_bytes": 504
+      },
+      {
+        "path": "inputs/k_acc8.dat",
+        "role": "initial_runtime_input",
+        "sha256": "d1f3c6088a99104168c0d096141775a3b420fcf6bedfb2e8d2399cf4b08aec2c",
+        "size_bytes": 3026
+      },
+      {
+        "path": "inputs/laun.dat",
+        "role": "initial_runtime_input",
+        "sha256": "a2ea627080934019e85c441c5d9adf2e0bb3c7ce025bb6c02dd8e5247141c83b",
+        "size_bytes": 736
+      },
+      {
+        "path": "inputs/laun.dat",
+        "role": "initial_runtime_input",
+        "sha256": "a2ea627080934019e85c441c5d9adf2e0bb3c7ce025bb6c02dd8e5247141c83b",
+        "size_bytes": 736
+      },
+      {
+        "path": "inputs/launchp.dat",
+        "role": "initial_runtime_input",
+        "sha256": "40d461525c00cf982b134131f3a033d047aa1a2416f44c77cae7da12785ac104",
+        "size_bytes": 852
+      },
+      {
+        "path": "inputs/target3.dat",
+        "role": "initial_runtime_input",
+        "sha256": "9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa",
+        "size_bytes": 5825
+      },
+      {
+        "path": "outputs/choice3/BurnOutVelocity.dat",
+        "role": "choice3_output",
+        "sha256": "e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3",
+        "size_bytes": 37
+      },
+      {
+        "path": "outputs/choice3/ERROR.DAT",
+        "role": "choice3_output",
+        "sha256": "98552b54de13b0fbb5707711f44355fed987326b061e9d1042f979478b836d18",
+        "size_bytes": 504
+      },
+      {
+        "path": "outputs/choice3/LAUN.DAT",
+        "role": "choice3_output",
+        "sha256": "48b9895f60ef970bcb17de78111232e4a0562ab30287201514bdd55da6f8e5e0",
+        "size_bytes": 736
+      },
+      {
+        "path": "outputs/choice3/hgv_fd.mat",
+        "role": "choice3_output",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "outputs/choice3/laun.dat",
+        "role": "choice3_output",
+        "sha256": "48b9895f60ef970bcb17de78111232e4a0562ab30287201514bdd55da6f8e5e0",
+        "size_bytes": 736
+      },
+      {
+        "path": "outputs/choice3/plsfile.dat",
+        "role": "choice3_output",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "outputs/choice3/plsfile.mat",
+        "role": "choice3_output",
+        "sha256": "df9d4e162ed454a416cfd223e49788f811604707979c42ff4e94ccd2b9ade9dd",
+        "size_bytes": 46
+      },
+      {
+        "path": "outputs/choice3/position.dat",
+        "role": "choice3_output",
+        "sha256": "2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3",
+        "size_bytes": 18834
+      },
+      {
+        "path": "outputs/choice3/psic.dat",
+        "role": "choice3_output",
+        "sha256": "bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31",
+        "size_bytes": 2361
+      },
+      {
+        "path": "outputs/choice3/sl1.dat",
+        "role": "choice3_output",
+        "sha256": "3a232b22346b6d3076c9aab414de49b9e38bd8016833213c1dc0fadb0cb00d0e",
+        "size_bytes": 15
+      },
+      {
+        "path": "outputs/choice3/tetac.dat",
+        "role": "choice3_output",
+        "sha256": "7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c",
+        "size_bytes": 2618
+      },
+      {
+        "path": "outputs/choice3/zm.dat",
+        "role": "choice3_output",
+        "sha256": "7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907",
+        "size_bytes": 3743
+      },
+      {
+        "path": "outputs/choice4/BurnOutVelocity.dat",
+        "role": "choice4_output",
+        "sha256": "e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3",
+        "size_bytes": 37
+      },
+      {
+        "path": "outputs/choice4/ERROR.DAT",
+        "role": "choice4_output",
+        "sha256": "98552b54de13b0fbb5707711f44355fed987326b061e9d1042f979478b836d18",
+        "size_bytes": 504
+      },
+      {
+        "path": "outputs/choice4/LAUN.DAT",
+        "role": "choice4_output",
+        "sha256": "48b9895f60ef970bcb17de78111232e4a0562ab30287201514bdd55da6f8e5e0",
+        "size_bytes": 736
+      },
+      {
+        "path": "outputs/choice4/guidance.dat",
+        "role": "choice4_output",
+        "sha256": "9c41e32d8b951ad22ec13cb0045bb0087a5b3ad7b2d7c48dd93bb2cff735eb27",
+        "size_bytes": 61
+      },
+      {
+        "path": "outputs/choice4/hgv_fd.mat",
+        "role": "choice4_output",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "outputs/choice4/plsfile.dat",
+        "role": "choice4_output",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "outputs/choice4/plsfile.mat",
+        "role": "choice4_output",
+        "sha256": "df9d4e162ed454a416cfd223e49788f811604707979c42ff4e94ccd2b9ade9dd",
+        "size_bytes": 46
+      },
+      {
+        "path": "outputs/choice4/position.dat",
+        "role": "choice4_output",
+        "sha256": "2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3",
+        "size_bytes": 18834
+      },
+      {
+        "path": "outputs/choice4/psic.dat",
+        "role": "choice4_output",
+        "sha256": "bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31",
+        "size_bytes": 2361
+      },
+      {
+        "path": "outputs/choice4/sl1.dat",
+        "role": "choice4_output",
+        "sha256": "3a232b22346b6d3076c9aab414de49b9e38bd8016833213c1dc0fadb0cb00d0e",
+        "size_bytes": 15
+      },
+      {
+        "path": "outputs/choice4/tetac.dat",
+        "role": "choice4_output",
+        "sha256": "7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c",
+        "size_bytes": 2618
+      },
+      {
+        "path": "outputs/choice4/zm.dat",
+        "role": "choice4_output",
+        "sha256": "7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907",
+        "size_bytes": 3743
+      },
+      {
+        "path": "outputs/choice5/BurnOutVelocity.dat",
+        "role": "choice5_output",
+        "sha256": "e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3",
+        "size_bytes": 37
+      },
+      {
+        "path": "outputs/choice5/ERROR.DAT",
+        "role": "choice5_output",
+        "sha256": "98552b54de13b0fbb5707711f44355fed987326b061e9d1042f979478b836d18",
+        "size_bytes": 504
+      },
+      {
+        "path": "outputs/choice5/LAUN.DAT",
+        "role": "choice5_output",
+        "sha256": "48b9895f60ef970bcb17de78111232e4a0562ab30287201514bdd55da6f8e5e0",
+        "size_bytes": 736
+      },
+      {
+        "path": "outputs/choice5/diary.dat",
+        "role": "choice5_output",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "outputs/choice5/guidance.dat",
+        "role": "choice5_output",
+        "sha256": "9c41e32d8b951ad22ec13cb0045bb0087a5b3ad7b2d7c48dd93bb2cff735eb27",
+        "size_bytes": 61
+      },
+      {
+        "path": "outputs/choice5/hgv_fd.mat",
+        "role": "choice5_output",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "outputs/choice5/out.dat",
+        "role": "choice5_output",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "outputs/choice5/plsfile.dat",
+        "role": "choice5_output",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "outputs/choice5/plsfile.mat",
+        "role": "choice5_output",
+        "sha256": "df9d4e162ed454a416cfd223e49788f811604707979c42ff4e94ccd2b9ade9dd",
+        "size_bytes": 46
+      },
+      {
+        "path": "outputs/choice5/position.dat",
+        "role": "choice5_output",
+        "sha256": "2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3",
+        "size_bytes": 18834
+      },
+      {
+        "path": "outputs/choice5/psic.dat",
+        "role": "choice5_output",
+        "sha256": "bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31",
+        "size_bytes": 2361
+      },
+      {
+        "path": "outputs/choice5/sl1.dat",
+        "role": "choice5_output",
+        "sha256": "3a232b22346b6d3076c9aab414de49b9e38bd8016833213c1dc0fadb0cb00d0e",
+        "size_bytes": 15
+      },
+      {
+        "path": "outputs/choice5/tetac.dat",
+        "role": "choice5_output",
+        "sha256": "7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c",
+        "size_bytes": 2618
+      },
+      {
+        "path": "outputs/choice5/zm.dat",
+        "role": "choice5_output",
+        "sha256": "7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907",
+        "size_bytes": 3743
+      },
+      {
+        "path": "sources/legacy/ACC_V8.H",
+        "role": "compile_dependency",
+        "sha256": "804479eadfce60ada2346bab8bc1aefe3be0d71c39afb12d6515d59aef127178",
+        "size_bytes": 739
+      },
+      {
+        "path": "sources/legacy/AERO.CPP",
+        "role": "compile_dependency",
+        "sha256": "977eaefe1ec43604fb49e27d30a2d484d36043bb691ed68d75900c834a979712",
+        "size_bytes": 38751
+      },
+      {
+        "path": "sources/legacy/ATMOSP.CPP",
+        "role": "compile_dependency",
+        "sha256": "4814d2ba6f03b52e1dbfb79014346bd9573417a7caf06984879312fe659c85cf",
+        "size_bytes": 4957
+      },
+      {
+        "path": "sources/legacy/GUIDANCE.H",
+        "role": "compile_dependency",
+        "sha256": "99806728316315c52ce99d745b7cfb5222b84b84f028d9fae9440443fceb97ea",
+        "size_bytes": 2992
+      },
+      {
+        "path": "sources/legacy/GUIDANCE.cpp",
+        "role": "compile_dependency",
+        "sha256": "b4903dad5885a9ef130206942e82d7d52c647eeb853974248d03587dc598cc1e",
+        "size_bytes": 30218
+      },
+      {
+        "path": "sources/legacy/HGV_V1.H",
+        "role": "compile_dependency",
+        "sha256": "00583d7c093c9e761217719cb9b520a7801510375ed20fc854cf8f6fbc0f1474",
+        "size_bytes": 3414
+      },
+      {
+        "path": "sources/legacy/K_ACC61.h",
+        "role": "compile_dependency",
+        "sha256": "ee8966da47282aeb32b19e8d9e3a34ebc5f37ba2b756af6c97fae1867ae32be7",
+        "size_bytes": 4854
+      },
+      {
+        "path": "sources/legacy/K_ACC7.h",
+        "role": "compile_dependency",
+        "sha256": "4e5df6c0229b80ef59daafd7478c1a76dfe3b8f065088f21eab05c41b081d38e",
+        "size_bytes": 3389
+      },
+      {
+        "path": "sources/legacy/K_ACC9.h",
+        "role": "compile_dependency",
+        "sha256": "bb58a8b2e9be901e72c69a5c1dd137f7e6fcdc888dacb3cd5099228b6d569096",
+        "size_bytes": 2590
+      },
+      {
+        "path": "sources/legacy/M273N.CPP",
+        "role": "compile_dependency",
+        "sha256": "22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a",
+        "size_bytes": 50133
+      },
+      {
+        "path": "sources/legacy/M273N.H",
+        "role": "compile_dependency",
+        "sha256": "2f6f0b86348606a5211500fbeffaa98c5d603c40cd17e8210233bf7df6a5a986",
+        "size_bytes": 20352
+      },
+      {
+        "path": "sources/legacy/M273N.H",
+        "role": "compile_dependency",
+        "sha256": "2f6f0b86348606a5211500fbeffaa98c5d603c40cd17e8210233bf7df6a5a986",
+        "size_bytes": 20352
+      },
+      {
+        "path": "sources/legacy/M273NH.H",
+        "role": "compile_dependency",
+        "sha256": "e7746512a09ec29217c8aa68cc6e12c079ef188f9b8c4c7a1bc4e7ce785e706c",
+        "size_bytes": 11564
+      },
+      {
+        "path": "sources/legacy/MAT_DEF.cpp",
+        "role": "compile_dependency",
+        "sha256": "1b416da0ae484b228ead80f71dae5d9d2a1ad6de95450544e2c3e57ce5efb323",
+        "size_bytes": 1420
+      },
+      {
+        "path": "sources/legacy/MAT_DEF.h",
+        "role": "compile_dependency",
+        "sha256": "18e50a60fe8dc8bda6f1f0f5e4e32f1cf35eb0969d1ea9ac746fa08540d51ca6",
+        "size_bytes": 9223
+      },
+      {
+        "path": "sources/legacy/MAT_MUL.cpp",
+        "role": "compile_dependency",
+        "sha256": "a03cdbc24ed5686fed5cc714093852b59bd8a8528cd35f27cca3a6ae8e030b2f",
+        "size_bytes": 5629
+      },
+      {
+        "path": "sources/legacy/MAT_SUM.cpp",
+        "role": "compile_dependency",
+        "sha256": "485c904917a0cc73d4a4fd83f5424e90ccbe178069336aa1883fa5793135958b",
+        "size_bytes": 2086
+      },
+      {
+        "path": "sources/legacy/MAT_TRAN.cpp",
+        "role": "compile_dependency",
+        "sha256": "e8b0f90b4e89e360cb9a43d169cb40c6f9de86a02ccbd662d9ac5fa8745ff2e0",
+        "size_bytes": 2295
+      },
+      {
+        "path": "sources/legacy/PILOT.CPP",
+        "role": "compile_dependency",
+        "sha256": "95c08c6ec6710d1edc22b7b28c645a8a07d1288795c83c17edb16b868a4a1d3e",
+        "size_bytes": 95865
+      },
+      {
+        "path": "sources/legacy/PSI_V52.H",
+        "role": "compile_dependency",
+        "sha256": "187b4061ccfc55ca931208e4568508ae9009e9c4c6204555d60359bbd920e777",
+        "size_bytes": 1888
+      },
+      {
+        "path": "sources/legacy/PSI_V6.H",
+        "role": "compile_dependency",
+        "sha256": "bfb8028cd82446a1db049afd7622619316fc0c67ae2e72ec01d0aa66a0ab78a1",
+        "size_bytes": 6344
+      },
+      {
+        "path": "sources/legacy/PSI_V7.H",
+        "role": "compile_dependency",
+        "sha256": "f04d6d808e7ceebce64b64e9225ce8b07404768ce8c1d656b8de3ce91366ed85",
+        "size_bytes": 6259
+      },
+      {
+        "path": "sources/legacy/SUBM.CPP",
+        "role": "compile_dependency",
+        "sha256": "08c0b101f8bdece8e0f9986182c903d9bce5914525f86eadb15efb280144f62b",
+        "size_bytes": 18252
+      },
+      {
+        "path": "sources/legacy/SUBMATH.CPP",
+        "role": "compile_dependency",
+        "sha256": "0fd3e12ff01d94d170607460725ab569e89498302d86c56213a65e4e931096a6",
+        "size_bytes": 9620
+      },
+      {
+        "path": "sources/legacy/SUBNAV.CPP",
+        "role": "compile_dependency",
+        "sha256": "f9617169649f09b9fd38ea948f9418fbb98497375656130a56556e93b4c05f9f",
+        "size_bytes": 33909
+      },
+      {
+        "path": "sources/legacy/SUBSYS.CPP",
+        "role": "compile_dependency",
+        "sha256": "06178eb904de6ceff131cf89444623e653079f9cb72f8916fb6a25d135b1177f",
+        "size_bytes": 51230
+      },
+      {
+        "path": "sources/legacy/TRANS2.CPP",
+        "role": "compile_dependency",
+        "sha256": "a454374face2561388dcf28e67796458fc37a99cfa31d42e44ece59e5bd4b47c",
+        "size_bytes": 13434
+      },
+      {
+        "path": "sources/legacy/aplt.cpp",
+        "role": "compile_dependency",
+        "sha256": "fd316162709ad27f5bf5b26c5d41d2eab6b682f7c7cbc38a0447a13b03c4c2de",
+        "size_bytes": 10422
+      },
+      {
+        "path": "sources/legacy/aplt.h",
+        "role": "compile_dependency",
+        "sha256": "17379c25377d38a1da42721495aee145c2eda5dbb2817287a16e424fe7b94540",
+        "size_bytes": 3905
+      },
+      {
+        "path": "sources/legacy/data.cpp",
+        "role": "compile_dependency",
+        "sha256": "1ca7b27046fe7d2c49c50d533626e2cc877fd512b866d798584c799a97561e6f",
+        "size_bytes": 4573
+      },
+      {
+        "path": "sources/legacy/mex_sim.h",
+        "role": "compile_dependency",
+        "sha256": "0b48c6fab7f8dd5ae1df31b029f49d677aa084b1ab7e5ac6a506f06ae4c2c3d9",
+        "size_bytes": 953
+      },
+      {
+        "path": "sources/legacy/qCond_V4.H",
+        "role": "compile_dependency",
+        "sha256": "23435747a641aea7e5f517b576e6ca139026bba66884d6578d8a83d73997fd5c",
+        "size_bytes": 5294
+      },
+      {
+        "path": "sources/legacy/rtwtypes.h",
+        "role": "compile_dependency",
+        "sha256": "0a7ff7d152874ab86e649832df87e61025f569577da1929fde4e0691b081e08b",
+        "size_bytes": 3535
+      },
+      {
+        "path": "sources/legacy/stdafx.h",
+        "role": "compile_dependency",
+        "sha256": "1ee5b187ac14250c7906ce83451745eaf308a2a35cb42880858aa27ef33f79fd",
+        "size_bytes": 952
+      },
+      {
+        "path": "sources/repo/tools/legacy_trace_harness/include/conio.h",
+        "role": "compile_dependency",
+        "sha256": "20ffa7e05582c8c2b664f9c9004cc3c2c6fa5ce769651417cca6f43134a571d1",
+        "size_bytes": 48
+      },
+      {
+        "path": "sources/repo/tools/legacy_trace_harness/include/dos.h",
+        "role": "compile_dependency",
+        "sha256": "36e9230ecfd5ad50be0570ed21e161390170ced61b0bd53cd140b3afe2868408",
+        "size_bytes": 14
+      },
+      {
+        "path": "sources/repo/tools/legacy_trace_harness/include/io.h",
+        "role": "compile_dependency",
+        "sha256": "94eb4d7f376459e50fc2ca659a51fc8452489989ce062c159fc76466733734a0",
+        "size_bytes": 106
+      },
+      {
+        "path": "sources/repo/tools/legacy_trace_harness/include/iostream.h",
+        "role": "compile_dependency",
+        "sha256": "d705ef986be6ec07513f4be94c43b827065ada7d06290dadd7722514f952a49b",
+        "size_bytes": 308
+      },
+      {
+        "path": "sources/repo/tools/legacy_trace_harness/include/math.h",
+        "role": "compile_dependency",
+        "sha256": "75f0088612fd44bb59defbc53f0d65d24c295f82a5d0a40eece602b69ec8d34c",
+        "size_bytes": 222
+      },
+      {
+        "path": "sources/repo/tools/legacy_trace_harness/include/mex.h",
+        "role": "compile_dependency",
+        "sha256": "21ca188457727b11c1c1207ada3dd089971c2d54fed6ae123cd71001d69e6c2f",
+        "size_bytes": 205
+      },
+      {
+        "path": "sources/repo/tools/legacy_trace_harness/synthetic_chain_main.cpp",
+        "role": "compile_dependency",
+        "sha256": "08a02037b41a98ab746e76b9e2efae603edf0b100fe7f0b1e5755971d2314e1a",
+        "size_bytes": 28228
+      }
+    ],
+    "generated_before_read": [
+      "./BurnOutVelocity.dat",
+      "./position.dat",
+      "./psic.dat",
+      "./sl1.dat",
+      "./tetac.dat",
+      "./zm.dat",
+      "psic.dat",
+      "tetac.dat"
+    ],
+    "initial_runtime_inputs": [
+      {
+        "package_path": "inputs/char.dat",
+        "runtime_path": "./char.dat"
+      },
+      {
+        "package_path": "inputs/error.dat",
+        "runtime_path": "./error.dat"
+      },
+      {
+        "package_path": "inputs/laun.dat",
+        "runtime_path": "./laun.dat"
+      },
+      {
+        "package_path": "inputs/CAMOTOR.dat",
+        "runtime_path": "CAMOTOR.dat"
+      },
+      {
+        "package_path": "inputs/PMOTOR.dat",
+        "runtime_path": "PMOTOR.dat"
+      },
+      {
+        "package_path": "inputs/RAJEH_AERO_S1.dat",
+        "runtime_path": "RAJEH_AERO_S1.dat"
+      },
+      {
+        "package_path": "inputs/RAJEH_AERO_S2.dat",
+        "runtime_path": "RAJEH_AERO_S2.dat"
+      },
+      {
+        "package_path": "inputs/RAJEH_CA_OFF_S1.dat",
+        "runtime_path": "RAJEH_CA_OFF_S1.dat"
+      },
+      {
+        "package_path": "inputs/RAJEH_CA_OFF_S2.dat",
+        "runtime_path": "RAJEH_CA_OFF_S2.dat"
+      },
+      {
+        "package_path": "inputs/RAJEH_CA_ON_S1.dat",
+        "runtime_path": "RAJEH_CA_ON_S1.dat"
+      },
+      {
+        "package_path": "inputs/RAJEH_CO_ROLL_S1.dat",
+        "runtime_path": "RAJEH_CO_ROLL_S1.dat"
+      },
+      {
+        "package_path": "inputs/RAJEH_CO_ROLL_S2.dat",
+        "runtime_path": "RAJEH_CO_ROLL_S2.dat"
+      },
+      {
+        "package_path": "inputs/RAJEH_STHR_S1.dat",
+        "runtime_path": "RAJEH_STHR_S1.dat"
+      },
+      {
+        "package_path": "inputs/STHR_M591_STG2.dat",
+        "runtime_path": "STHR_M591_STG2.dat"
+      },
+      {
+        "package_path": "inputs/atmo.bin",
+        "runtime_path": "atmo.bin"
+      },
+      {
+        "package_path": "inputs/char.dat",
+        "runtime_path": "char.dat"
+      },
+      {
+        "package_path": "inputs/error.dat",
+        "runtime_path": "error.dat"
+      },
+      {
+        "package_path": "inputs/k_acc8.dat",
+        "runtime_path": "k_acc8.dat"
+      },
+      {
+        "package_path": "inputs/laun.dat",
+        "runtime_path": "laun.dat"
+      },
+      {
+        "package_path": "inputs/launchp.dat",
+        "runtime_path": "launchp.dat"
+      },
+      {
+        "package_path": "inputs/target3.dat",
+        "runtime_path": "target3.dat"
+      }
+    ],
+    "phase_outputs": {
+      "choice3": [
+        "BurnOutVelocity.dat",
+        "ERROR.DAT",
+        "LAUN.DAT",
+        "hgv_fd.mat",
+        "laun.dat",
+        "plsfile.dat",
+        "plsfile.mat",
+        "position.dat",
+        "psic.dat",
+        "sl1.dat",
+        "tetac.dat",
+        "zm.dat"
+      ],
+      "choice4": [
+        "BurnOutVelocity.dat",
+        "ERROR.DAT",
+        "LAUN.DAT",
+        "guidance.dat",
+        "hgv_fd.mat",
+        "plsfile.dat",
+        "plsfile.mat",
+        "position.dat",
+        "psic.dat",
+        "sl1.dat",
+        "tetac.dat",
+        "zm.dat"
+      ],
+      "choice5": [
+        "BurnOutVelocity.dat",
+        "ERROR.DAT",
+        "LAUN.DAT",
+        "diary.dat",
+        "guidance.dat",
+        "hgv_fd.mat",
+        "out.dat",
+        "plsfile.dat",
+        "plsfile.mat",
+        "position.dat",
+        "psic.dat",
+        "sl1.dat",
+        "tetac.dat",
+        "zm.dat"
+      ]
+    },
+    "root_sha256": "4a73af253769f95ef7189176173f3b98d8adea12e4d0f4eeca28e3444eb32736",
+    "schema_version": 1,
+    "source_locations": [
+      {
+        "location": "repo:tools/legacy_trace_harness/synthetic_chain_main.cpp",
+        "package_path": "sources/repo/tools/legacy_trace_harness/synthetic_chain_main.cpp"
+      },
+      {
+        "location": "legacy:mex_sim.h",
+        "package_path": "sources/legacy/mex_sim.h"
+      },
+      {
+        "location": "repo:tools/legacy_trace_harness/include/mex.h",
+        "package_path": "sources/repo/tools/legacy_trace_harness/include/mex.h"
+      },
+      {
+        "location": "legacy:M273N.CPP",
+        "package_path": "sources/legacy/M273N.CPP"
+      },
+      {
+        "location": "legacy:stdafx.h",
+        "package_path": "sources/legacy/stdafx.h"
+      },
+      {
+        "location": "legacy:M273NH.H",
+        "package_path": "sources/legacy/M273NH.H"
+      },
+      {
+        "location": "legacy:M273N.H",
+        "package_path": "sources/legacy/M273N.H"
+      },
+      {
+        "location": "repo:tools/legacy_trace_harness/include/dos.h",
+        "package_path": "sources/repo/tools/legacy_trace_harness/include/dos.h"
+      },
+      {
+        "location": "repo:tools/legacy_trace_harness/include/io.h",
+        "package_path": "sources/repo/tools/legacy_trace_harness/include/io.h"
+      },
+      {
+        "location": "repo:tools/legacy_trace_harness/include/conio.h",
+        "package_path": "sources/repo/tools/legacy_trace_harness/include/conio.h"
+      },
+      {
+        "location": "repo:tools/legacy_trace_harness/include/math.h",
+        "package_path": "sources/repo/tools/legacy_trace_harness/include/math.h"
+      },
+      {
+        "location": "legacy:MAT_DEF.h",
+        "package_path": "sources/legacy/MAT_DEF.h"
+      },
+      {
+        "location": "repo:tools/legacy_trace_harness/include/iostream.h",
+        "package_path": "sources/repo/tools/legacy_trace_harness/include/iostream.h"
+      },
+      {
+        "location": "legacy:aplt.h",
+        "package_path": "sources/legacy/aplt.h"
+      },
+      {
+        "location": "legacy:rtwtypes.h",
+        "package_path": "sources/legacy/rtwtypes.h"
+      },
+      {
+        "location": "legacy:AERO.CPP",
+        "package_path": "sources/legacy/AERO.CPP"
+      },
+      {
+        "location": "legacy:ATMOSP.CPP",
+        "package_path": "sources/legacy/ATMOSP.CPP"
+      },
+      {
+        "location": "legacy:M273N.H",
+        "package_path": "sources/legacy/M273N.H"
+      },
+      {
+        "location": "legacy:SUBM.CPP",
+        "package_path": "sources/legacy/SUBM.CPP"
+      },
+      {
+        "location": "legacy:SUBMATH.CPP",
+        "package_path": "sources/legacy/SUBMATH.CPP"
+      },
+      {
+        "location": "legacy:SUBNAV.CPP",
+        "package_path": "sources/legacy/SUBNAV.CPP"
+      },
+      {
+        "location": "legacy:SUBSYS.CPP",
+        "package_path": "sources/legacy/SUBSYS.CPP"
+      },
+      {
+        "location": "legacy:GUIDANCE.H",
+        "package_path": "sources/legacy/GUIDANCE.H"
+      },
+      {
+        "location": "legacy:TRANS2.CPP",
+        "package_path": "sources/legacy/TRANS2.CPP"
+      },
+      {
+        "location": "legacy:MAT_DEF.cpp",
+        "package_path": "sources/legacy/MAT_DEF.cpp"
+      },
+      {
+        "location": "legacy:MAT_MUL.cpp",
+        "package_path": "sources/legacy/MAT_MUL.cpp"
+      },
+      {
+        "location": "legacy:MAT_SUM.cpp",
+        "package_path": "sources/legacy/MAT_SUM.cpp"
+      },
+      {
+        "location": "legacy:MAT_TRAN.cpp",
+        "package_path": "sources/legacy/MAT_TRAN.cpp"
+      },
+      {
+        "location": "legacy:GUIDANCE.cpp",
+        "package_path": "sources/legacy/GUIDANCE.cpp"
+      },
+      {
+        "location": "legacy:PILOT.CPP",
+        "package_path": "sources/legacy/PILOT.CPP"
+      },
+      {
+        "location": "legacy:K_ACC9.h",
+        "package_path": "sources/legacy/K_ACC9.h"
+      },
+      {
+        "location": "legacy:K_ACC61.h",
+        "package_path": "sources/legacy/K_ACC61.h"
+      },
+      {
+        "location": "legacy:K_ACC7.h",
+        "package_path": "sources/legacy/K_ACC7.h"
+      },
+      {
+        "location": "legacy:ACC_V8.H",
+        "package_path": "sources/legacy/ACC_V8.H"
+      },
+      {
+        "location": "legacy:PSI_V52.H",
+        "package_path": "sources/legacy/PSI_V52.H"
+      },
+      {
+        "location": "legacy:PSI_V6.H",
+        "package_path": "sources/legacy/PSI_V6.H"
+      },
+      {
+        "location": "legacy:PSI_V7.H",
+        "package_path": "sources/legacy/PSI_V7.H"
+      },
+      {
+        "location": "legacy:HGV_V1.H",
+        "package_path": "sources/legacy/HGV_V1.H"
+      },
+      {
+        "location": "legacy:qCond_V4.H",
+        "package_path": "sources/legacy/qCond_V4.H"
+      },
+      {
+        "location": "legacy:aplt.cpp",
+        "package_path": "sources/legacy/aplt.cpp"
+      },
+      {
+        "location": "legacy:data.cpp",
+        "package_path": "sources/legacy/data.cpp"
+      }
+    ]
+  },
+  "sequence": [
+    3,
+    4,
+    5
+  ],
+  "source": {
+    "harness_sha256": "08a02037b41a98ab746e76b9e2efae603edf0b100fe7f0b1e5755971d2314e1a",
+    "legacy_directory_name": "\u200f\u200f\u200f\u200f\u200f\u200fsimulator_rajeh_v4",
+    "legacy_header_sha256": "0b48c6fab7f8dd5ae1df31b029f49d677aa084b1ab7e5ac6a506f06ae4c2c3d9",
+    "runner_sha256": "0e7aec883071cf335da981d41fda10278fab60c89ba5f8bd19e16f40b4fc14e5"
+  },
+  "status": "chain_complete_tuning_disconnected",
+  "substitute_inputs": {
+    "launchp.dat": {
+      "role": "borrowed_sibling_legacy",
+      "sha256": "40d461525c00cf982b134131f3a033d047aa1a2416f44c77cae7da12785ac104",
+      "size_bytes": 852,
+      "source": "/home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/launchp.dat",
+      "validation": {
+        "minimum_rows": 28,
+        "row_count": 30
+      }
+    },
+    "target3.dat": {
+      "role": "repo_recovered_reference",
+      "sha256": "9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa",
+      "size_bytes": 5825,
+      "source": "data/reference_oracles/raj_v4_bl5t1/raw/target3.dat",
+      "validation": {
+        "minimum_rows": 194,
+        "row_count": 213
+      }
+    },
+    "tr1300.dat": {
+      "role": "borrowed_sibling_renamed",
+      "sha256": "aa47e1876114ea64c6e381edd4b504a5d07aa2e415e521dc9cee72a028de2e9b",
+      "size_bytes": 3985,
+      "source": "/home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/tr1300.txt"
+    },
+    "tr1300w.dat": {
+      "role": "borrowed_sibling_renamed",
+      "sha256": "fd09fd590a2b917ea109260c051509cfb8cbfa1ba3269747c0ec57209e6946ac",
+      "size_bytes": 3517,
+      "source": "/home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/tr1300w.txt"
+    }
+  },
+  "temporary_compatibility_patches": [
+    {
+      "original_sha256": "62fe02c999c8e953817a76f8ed100e8c6edfcbe29cceeafb1c31d5abee99766e",
+      "patch_id": "trans2_table_label_memory_safety",
+      "patched_sha256": "a454374face2561388dcf28e67796458fc37a99cfa31d42e44ece59e5bd4b47c",
+      "source": "TRANS2.CPP",
+      "unsafe_reads_replaced": 10
+    },
+    {
+      "file_layers_consumed": 9,
+      "original_sha256": "e61b9ec3809b70ea990b3d1436f12cb9ccca3fde1ec2759e169bad0a284dbaa1",
+      "patch_id": "aero_reynolds_dimension_memory_safety",
+      "patched_sha256": "977eaefe1ec43604fb49e27d30a2d484d36043bb691ed68d75900c834a979712",
+      "readers_patched": 2,
+      "source": "AERO.CPP",
+      "stored_layers": 7
+    },
+    {
+      "original_sha256": "35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949",
+      "patch_id": "subm_portable_workdir_separator",
+      "patched_sha256": "08c0b101f8bdece8e0f9986182c903d9bce5914525f86eadb15efb280144f62b",
+      "paths_patched": 3,
+      "source": "SUBM.CPP"
+    }
+  ]
+}

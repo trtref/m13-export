@@ -1,0 +1,9 @@
+schema_version: 2
+registry_type: ui_control_unclassified_baseline
+purpose: Exact shrinking baseline of generated UI control instances awaiting semantic classification.
+source: docs/system/UI_CONTROL_INVENTORY.generated.yaml::instances
+baseline:
+  count: 0
+  sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  inventory_sha256: cb673d8d9a40f4099d0217f4cf8d1c084dfaf0fd12a04eb9b271b32afd30ca5c
+  identities: []

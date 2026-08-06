@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Guidance base orchestration.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: guidance_base
+display_name: "Guidance base orchestration (phase dispatch)"
+kind: guidance
+category: flight_essential
+
+sources:
+  - core_cpp/src/gnc/guidance.cpp
+
+# J-PIPELINE.E2E.24.1 — guidance.cpp (always-shipped base) hard-references
+# AltitudeHold at link time (CruiseGuidance::compute -> AltitudeHold). `cruise`
+# is a never-slice base guidance law, so altitude_hold.cpp is effectively
+# flight_essential on every binary. (No manifest before — orphan TU.)
+transitive_deps:
+  - path: core_cpp/src/gnc/altitude_hold.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 2
+
+requirements: []
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# bundled base (passthrough/ballistic/pitch_program/PN/APN/waypoint)
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Base guidance orchestration shared by all guidance laws.
+  Ships on every flight binary.

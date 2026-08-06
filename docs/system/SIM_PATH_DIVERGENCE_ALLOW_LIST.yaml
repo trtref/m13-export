@@ -1,0 +1,189 @@
+# JIHAD — Sim Path Divergence Allow-List (Rule #100 exemptions)
+#
+# Authority: AGENTS.md §1 Rule #100 (Sim Path Convergence Discipline).
+#
+# Documented exceptions where one simulator construction path
+# legitimately consumes a catalog field that another path does not.
+#
+# The CI gate `tools/check_sim_path_convergence.py` honors entries
+# here when computing the symmetric difference between path pairs.
+#
+# Schema (per entry):
+#   id                     kebab-case unique identifier
+#   divergent_field        catalog field id (from CATALOG_FIELD_REACH.yaml)
+#                          OR a placeholder when the v1.1 wider sweep is open
+#   path_consumes          List[sim_path_id] — paths that DO consume the field
+#   path_omits             List[sim_path_id] — paths that legitimately omit
+#   divergence_rationale   1-3 sentences explaining why the divergence is OK
+#   permanent              true (permanent design) | false (transitional)
+#   remove_by_session      J-... when permanent: false
+#   notes                  optional
+
+schema_version: 1
+
+taxonomy:
+  status:
+    - permanent     # divergence is a permanent architectural decision
+    - transitional  # tracked for closure (v1.1 wider sweep)
+
+# ============================================================
+# FOUNDING ENTRIES (J-RULE-FIX-2026-06-08)
+# ============================================================
+# 14 transitional entries covering the v1.1 wider sweep + 1 permanent
+# entry for the embedded build path.
+
+entries:
+  # ----------------------------------------------------------
+  # Transitional — v1.1 wider sweep closures
+  # ----------------------------------------------------------
+  - id: damping-cmq-grid-python-wizard-pending
+    divergent_field: damping-cmq-grid
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Damping Cmq grid consumed by C++ fleet_runner; Python wizard
+      drops the file. v1.1 Phase 1 closes the divergence.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.1.DAMPING
+
+  - id: damping-cnq-grid-python-wizard-pending
+    divergent_field: damping-cnq-grid
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Same as damping-cmq-grid. v1.1 Phase 1 closes.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.1.DAMPING
+
+  - id: damping-clp-grid-python-wizard-pending
+    divergent_field: damping-clp-grid
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Same as damping-cmq-grid. v1.1 Phase 1 closes.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.1.DAMPING
+
+  - id: damping-clnr-grid-python-wizard-pending
+    divergent_field: damping-clnr-grid
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Optional damping coefficient (where present). v1.1 Phase 1 closes.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.1.DAMPING
+
+  - id: damping-cyr-grid-python-wizard-pending
+    divergent_field: damping-cyr-grid
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Optional damping coefficient (where present). v1.1 Phase 1 closes.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.1.DAMPING
+
+  - id: fin-deflection-cl-d-python-wizard-pending
+    divergent_field: fin-deflection-cl-d
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Fin roll-moment derivative Cl_d. C++ parser harvests cols 5-6 of
+      fin_deflection_coeffs.csv; Python parser drops them explicitly.
+      v1.1 Phase 2 closes (BTT controllers gain real roll authority).
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.2.FIN-CL-CH
+
+  - id: fin-deflection-ch-d-python-wizard-pending
+    divergent_field: fin-deflection-ch-d
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Hinge moment derivative paired with Cl_d. Same closure as above.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.2.FIN-CL-CH
+
+  - id: roll-aero-cll-grid-python-wizard-pending
+    divergent_field: roll-aero-cll-grid
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Roll aerodynamics 3-D grid Cll(Mach, alpha, def_roll). Python
+      wizard drops the entire file. v1.1 Phase 3 closes.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.3.ROLL-AERO
+
+  - id: ca-3d-motor-on-python-wizard-pending
+    divergent_field: ca-3d-motor-on
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Reynolds-aware axial drag (motor on). v1.1 Phase 4 closes
+      (may require Atmosphere extension for Reynolds).
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.4.CA-3D
+
+  - id: ca-3d-motor-off-python-wizard-pending
+    divergent_field: ca-3d-motor-off
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Reynolds-aware axial drag (motor off — coast phase + base bleed).
+      v1.1 Phase 4 closes.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.4.CA-3D
+
+  - id: fin-deflection-drag-cd-delta-python-wizard-pending
+    divergent_field: fin-deflection-drag-cd-delta
+    path_consumes: [cpp_fleet_runner]
+    path_omits: [python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      Fin-deflection-induced drag Cd_delta from fin_deflection_drag.csv (5
+      rockets ship it). The C++ fleet factory (rocket_simulator_factory.hpp:
+      471-479) auto-feeds it -> compute_fin_drag=true; the production /api/runs
+      builder hardcodes compute_fin_drag=False (presets.py:3400,3593) + never
+      parses the file. Audit finding #8 / Rule #100 — an UNregistered silent
+      divergence until J-FIX-AUDIT-2026-06-29. Converging enables fin-drag for
+      the 5 rockets -> shorter range -> golden + cert baselines must be
+      regenerated + physics-validated, so the production auto-feed is deferred.
+    permanent: false
+    remove_by_session: J-CATALOG-WIRE.DRAG-AUTOFEED
+
+  # ----------------------------------------------------------
+  # Permanent — embedded build divergence (legitimate by design)
+  # ----------------------------------------------------------
+  - id: catalog-manifest-sha-embedded-only
+    divergent_field: catalog-manifest-sha
+    path_consumes: [embedded_build_catalog_pack]
+    path_omits: [cpp_fleet_runner, python_wizard_runs, python_mc_harness]
+    divergence_rationale: |
+      The catalog manifest SHA is the embedded build's unique
+      payload — a Merkle root of the catalog directory tree that the
+      board verifies post-flash (Rule #68 catalog integrity +
+      Rule #87 chain integrity). The runtime simulator paths
+      (fleet_runner / wizard / MC) consume the actual CSV/YAML
+      contents directly from disk and do not need the manifest hash.
+      This is a permanent architectural distinction between build
+      artifact and runtime input — Rule #100 cannot enforce
+      convergence here without conflating two different data planes.
+    permanent: true
+
+  - id: embedded-build-catalog-contents-deferred
+    divergent_field: "ALL_CSV_CONTENTS"  # placeholder — represents the contents subset
+    path_consumes: [cpp_fleet_runner, python_wizard_runs, python_mc_harness]
+    path_omits: [embedded_build_catalog_pack]
+    divergence_rationale: |
+      Embedded firmware build packs the catalog manifest + SHA only.
+      The board loads the actual CSV contents from on-board NVM (Rule
+      #96 Payload Delivery Completeness governs the NVM delivery
+      chain). The embedded build path legitimately does not consume
+      CSV contents because the board reads them post-flash, not from
+      the build artifact. The bridge between catalog SoT and embedded
+      NVM is BOARD_PAYLOAD_DELIVERY_PLAN.md Phase 3g.4.
+    permanent: false
+    remove_by_session: J-BPI.3g.4
+    notes: |
+      Marked permanent: false because BOARD_PAYLOAD_DELIVERY_PLAN.md
+      Phase 3g.4 will close the gap by adding the contents bridge.
+      After that, the divergence still survives but as a permanent
+      architectural distinction (build path vs runtime path) — at that
+      point this entry flips to permanent: true.

@@ -1,0 +1,54 @@
+algorithm: core_cpp/src/design/acceptance_metrics.cpp
+scenario: three_loop_mach3_alpha10
+source:
+  type: peer_reviewed_paper
+  citation: |
+    Jackson, P. B. (2010). Overview of Missile Flight Control Systems.
+    Johns Hopkins APL Technical Digest, Vol. 29, No. 1, pp. 9-24.
+  locator: "Fig. 6 topology; Eq. 19 airframe; pp. 19-20 actuator/gains; Figs. 14-15 response and margins"
+  url: https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V29-N01/29-01-Jackson.pdf
+scenario_description: |
+  Published pitch-acceleration example for a tail-controlled missile,
+  linearised at Mach 3 and alpha=10 degrees. The paper supplies the two
+  airframe transfer functions, a second-order actuator (wn=150 rad/s,
+  zeta=0.7), Fig. 6 gains Kdc=1.1/Ka=4.5/Ki=14.3/Kr=-0.37, and a UNIT-step
+  acceleration command. No altitude or 10-g command is specified.
+
+expected:
+  time_constant_s: 0.18
+  overshoot: "only a few percent"
+  steady_state_error: "approximately zero in Fig. 14"
+  initial_response: negative
+  gain_margin_db: 12.3
+  phase_margin_deg: 44.0
+
+tolerance:
+  published_numeric_inputs:
+    tol: "CSV parse must reproduce every printed value at its shown precision"
+  time_constant_s:
+    tol: "±0.05 s"
+    justification: "The prose says approximately 0.18 s; the figure is not a tabulated trace."
+  overshoot_pct_of_steady_state:
+    tol: "0 < overshoot <= 5%"
+    justification: "Conservative numeric interpretation of the paper's qualitative phrase 'only a few percent'."
+  steady_state_error_pct:
+    tol: "<= 3%"
+    justification: "Fig. 14 describes zero steady-state error; Eq. 19 reconstruction gives about 1.9%."
+  initial_response:
+    tol: "minimum response < 0"
+  gain_margin_db:
+    tol: "±0.2 dB"
+    justification: "Fig. 15 labels 12.3 dB; interpolation grid contributes only small numerical error."
+  phase_margin_deg:
+    tol: "±1 degree"
+    justification: "Fig. 15 labels 44 degrees."
+
+test_file: core_cpp/tests/test_acceptance_metrics.cpp
+notes: |
+  This fixture contains only values actually printed by Jackson. The test reads
+  the CSV, reconstructs Eq. 19 and the Fig. 6 loop independently of the
+  repository's synthetic AcceptanceAirframe, integrates the unit step, and
+  evaluates the actuator-break return ratio in
+  JacksonPublishedBenchmark.MatchesFrozenEq19Fixture. The synthetic
+  compute_three_loop_acceptance regression is intentionally not called a
+  Jackson parity test.

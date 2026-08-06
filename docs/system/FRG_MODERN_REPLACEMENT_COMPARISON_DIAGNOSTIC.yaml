@@ -1,0 +1,131 @@
+schema_version: 1
+diagnostic_id: J-FRG-MODERN-REPLACEMENT-COMPARISON-DIAGNOSTIC-1
+date: '2026-07-22'
+classification: structural_discovery_not_acceptance_result
+reference:
+  artifact: data/reference_baselines/frg_reconstructed_legacy_v1.json
+  launch_index: 5
+  target_index: 1
+  terminal_error_3d_m: 2.639720054542523
+  simulated_impact_time_s: 429.577859512
+modern_run:
+  path: POST /api/runs
+  rocket_id: rocket_canard_warhead_raj
+  case_id: raj_v4_bl5t1
+  gnc_mode: fused_reserve
+  dt_s: 0.02
+  pitch_table_offset_deg: 0.0
+  bearing_table_offset_deg: 0.0
+  request_sha256: f64795e28989c1e61fa82f8d87ec0ddec020ac1666df29a4a9616bebdb493f75
+  result:
+    status: fail
+    terminal_event: descending_target_altitude_shell_crossing
+    time_s: 219.5817755892319
+    surface_range_m: 148204.2493574972
+    downrange_error_m: -416795.76464250276
+    crossrange_error_m: 27455.373419268875
+    terminal_error_3d_m: 417699.0626677537
+  diagnostics:
+    burnout_probe_time_s: 23.62
+    burnout_probe_speed_mps: 1459.4473527842654
+    burnout_probe_altitude_m: 12070.322962478336
+    max_abs_roll_rate_rad_s: 0.15134682071528038
+    max_body_rate_rad_s: 75.55529342622492
+    max_abs_fin_deflection_rad: 0.2617993877991494
+    saturated_history_rows: 1953
+    history_rows: 2197
+control_experiments:
+  open_loop_to_23_6_s:
+    purpose: isolate propulsion_and_plant_from_fused_control
+    speed_mps: 2294.1336384049887
+    altitude_m: 15286.820178423772
+    legacy_reference_speed_mps: 2316.022879
+    conclusion: propulsion_and_open_loop_plant_are_not_the_dominant_range_loss
+  catalog_canard_binding_to_23_6_s:
+    speed_mps: 1460.3355387239883
+    altitude_m: 12049.277581679627
+    max_abs_axis_rates_rad_s: [0.09540043581741836, 0.21943260471108897, 8.054058171512532]
+    saturated_rows: 123
+  diagnostic_tail_override_to_23_6_s:
+    purpose: disprove_a_one_line_canard_sign_flip_as_a_complete_fix
+    persisted_as_configuration: false
+    speed_mps: 1690.1975149367302
+    altitude_m: 1620.8600353909694
+    max_abs_axis_rates_rad_s: [0.2436527781153648, 1.050542977761805, 0.9812486570536326]
+    saturated_rows: 928
+structural_findings:
+  - id: FRG-AXIS-1
+    finding: fixed_roll_sign_was_not_derived_from_the_stage_plant_tables
+    disposition: corrected_in_working_tree_by_deriving_both_stage_signs_from_roll_aero_csv
+    observed_effect: max_abs_roll_rate_reduced_from_departure_scale_to_0_1513468207_rad_s
+  - id: FRG-AXIS-2
+    finding: pitch_yaw_direct_fin_authority_chain_is_not_compatible_with_the_loaded_plant
+    evidence: fused_control_loses_about_835_mps_by_23_6_s_while_open_loop_tracks_legacy_burnout_speed
+    disposition: must_close_in_J-FRG-CPP-LAW-CONTROL-OUTPUT_before_any_tuning
+  - id: FRG-AXIS-3
+    finding: changing_only_the_canard_tail_flip_does_not_restore_the_trajectory
+    evidence: tail_override_reduces_axis_rate_but_saturates_928_rows_and_collapses_altitude_to_1620_86_m
+    disposition: require_per_axis_command_to_moment_trace_and_stage_transition_proof
+  - id: FRG-GENERATION-1
+    finding: independent_modern_path_generation_does_not_converge_to_the_adopted_old_path
+    evidence: data/reference_baselines/frg_generated_reference_comparison_v1.json
+    disposition: isolate_old_table_replay_through_modern_open_loop_plant_before_control
+generated_reference_equivalence:
+  gate_id: J-FRG-GENERATED-REFERENCE-EQUIVALENCE
+  evidence: data/reference_baselines/frg_generated_reference_comparison_v1.json
+  evidence_sha256: b19389036cbda51a598cacfbce516464dbc13cb8e8d7fdd6f1173a811fcd4a98
+  wall_time_s: 5442.630679063004
+  candidate_identity:
+    rocket_id: rocket_canard_warhead_raj
+    case_id: raj_v4_bl5t1
+    legacy_case: BL5T1
+    launch_index: 5
+    target_index: 1
+    status: pass
+  non_circular_dependency_boundary: pass
+  launcher_geometry_solve:
+    status: not_converged
+    attempted_iterations: 43
+    best_iteration: 18
+    best_launcher_elevation_deg: 69.13828884758323
+    best_aiming_angle_deg: 0.22603459205690118
+    best_error_m: 3793.8747809573542
+  base_pitch_solve:
+    status: not_converged
+    attempted_iterations: 100
+    best_iteration: 84
+    best_base_pitch_deg: 66.59844322525056
+    best_error_m: 3338.0904865268385
+  first_blocking_difference:
+    component: pitch_command
+    time_s: 1.09
+    modern_deg: 66.14519016694753
+    old_deg: 64.082662
+    delta_deg: 2.06252816694753
+  metrics:
+    impact_m: 3338.2076000160564
+    pitch_rmse_deg: 3.046306122347021
+    bearing_rmse_deg: 0.03759450690833873
+    lateral_position_rmse_m: 12.83836290751046
+    path_range_rmse_m: 2718.2405634963443
+    path_altitude_rmse_m: 2591.4034140829235
+    path_speed_rmse_m_s: 3.6175200772299374
+    burnout_speed_abs_m_s: 2.6679661941752784
+  verdict: fail_before_control
+  causal_interpretation: >-
+    Identity and oracle isolation pass. Bearing, lateral position, path speed,
+    and burnout speed are inside their budgets, but the sequential authoring
+    solver cannot close downrange and shifts the pitch table past the adopted
+    old table. The next diagnostic must replay the old table through the
+    modern open-loop/ideal plant and locate the first physical-model divergence.
+plan_effect:
+  tuning_allowed: false
+  final_dt_0_01_acceptance_run_allowed: false
+  next_gate: J-FRG-GENERATED-REFERENCE-EQUIVALENCE/REFERENCE-PLANT-PATH-ISOLATION
+  governing_phase: Phase 1A
+  resume_comparison_after:
+    - old_table_modern_reference_plant_path_isolation_pass
+    - non_circular_old_3_4_vs_modern_generation_comparison_pass
+    - per_axis_sign_unit_and_mixing_contract_pass
+    - command_to_actual_fin_to_plant_moment_trace_pass
+    - short_horizon_burnout_energy_and_saturation_gate_pass

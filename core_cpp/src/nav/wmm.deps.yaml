@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — World Magnetic Model (simplified IGRF-13).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: wmm
+display_name: "World Magnetic Model (simplified IGRF-13)"
+kind: navigation
+category: flight_essential
+
+sources:
+  - core_cpp/src/nav/wmm.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 15
+
+requirements: []
+
+owner: NAV team
+dal: B
+status: production
+notes: >
+  Spherical-harmonic expansion (n_max=4) from IGRF-13 epoch 2020.0 + linear SV. Allocation-free and deterministic — safe for mcu.

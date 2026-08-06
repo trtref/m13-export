@@ -1,0 +1,39 @@
+{
+  "earth_equatorial_radius_m": 6378178.0,
+  "earth_polar_radius_m": 6356798.0,
+  "evaluator": "legacy_layered_raj_v4",
+  "max_geometric_altitude_m": 116000.0,
+  "molecular_weight_coefficients": [
+    -865.18,
+    33.809,
+    -0.47567,
+    0.0029541,
+    -6.8485e-06
+  ],
+  "reference_initialization": {
+    "authored_laun_dat": {
+      "launch_altitude_m": 1807.0,
+      "launch_latitude_deg": 16.457392,
+      "launch_longitude_deg": 44.115439,
+      "note": "Seed launch table is retained for provenance. M397 HL2T16 flies the M273N.CPP override, not these authored rows."
+    },
+    "launch_altitude_m": 1500.0,
+    "launch_geodetics_source": "M273N.CPP:383-384 launch geodetic override + M273N.CPP:402 Hl assignment",
+    "launch_latitude_deg": 18.09999967,
+    "launch_longitude_deg": 45.04999967,
+    "reference_case": "HL2T16",
+    "season": 2,
+    "selected_table_index": 0,
+    "surface_temperature_K": 298.15,
+    "wind_down_m_s": 0.0,
+    "wind_east_m_s": 0.0,
+    "wind_north_m_s": 0.0
+  },
+  "schema_version": 1,
+  "source": {
+    "atmo_bin_sha256": "2b8be4d1a28787b8edd62a2b7e6468e0b2bdd1eb449d2166232f8cc8051cce31",
+    "atmosp_cpp_sha256": "4814d2ba6f03b52e1dbfb79014346bd9573417a7caf06984879312fe659c85cf",
+    "m273n_cpp_sha256": "6b32d8d9df064142e13bb0a1e7695eb7030d4bf83f14e17fa9fb170e2499f010",
+    "reference_laun_sha256": "a2ea627080934019e85c441c5d9adf2e0bb3c7ce025bb6c02dd8e5247141c83b"
+  }
+}

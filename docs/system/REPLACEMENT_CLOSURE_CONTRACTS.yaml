@@ -1,0 +1,103 @@
+schema_version: 1
+registry_type: replacement_closure_contracts
+
+# Scope: this registry proves only sub-replacements that have actually closed.
+# It does not claim that every system migration is complete. Active transitions
+# remain in DEPRECATIONS.yaml until their removal release. In particular,
+# flight-execution-package-v2-contained-history stays a Phase 0B -> Phase 9
+# transition and is not represented here as a closed replacement. That one
+# transition includes its embedded runtime, build/upload, and release facets:
+# containment tombstones and reusable consumers are not an operational
+# replacement for the missing FlightEventPlan/board-binding authority.
+
+taxonomy:
+  status: [closed]
+  kind: [runtime_path, hardware_path, build_target, approval_path, api_path]
+
+entries:
+  - id: simulation-scenario-design-api
+    status: closed
+    kind: api_path
+    replacement_artifacts:
+      - py_glue/m13_py/server/missions.py
+      - web/src/api/simulationScenarios.ts
+      - web/src/views/stage2/Page210Review.vue
+    retired_artifacts:
+      - py_glue/m13_py/server/mission_file.py
+      - py_glue/m13_py/server/mission_runner.py
+      - web/src/api/missionFile.ts
+      - web/src/api/missions.ts
+      - web/src/components/MissionLockPanel.vue
+    forbidden_symbols:
+      - LockManifest
+      - locked_selection
+      - verify_simulation_scenario_lock
+      - mission_file
+      - mission_runner
+    scan_roots:
+      - py_glue/m13_py/server/missions.py
+      - py_glue/m13_py/server/app.py
+      - web/src/api/simulationScenarios.ts
+      - web/src/views/stage2/Page210Review.vue
+    evidence_tests:
+      - py_glue/tests/test_missions.py
+      - web/src/api/__tests__/mission.spec.ts
+
+  - id: simulation-launcher-flight-source-removal
+    status: closed
+    kind: build_target
+    replacement_artifacts:
+      - core_cpp/src/sim/launchers/simulation_launchers.deps.yaml
+      - tools/check_design_artifact_board_leak.py
+    retired_artifacts:
+      - core_cpp/src/sim/launchers/flight_launchers.deps.yaml
+    forbidden_symbols:
+      - JIHAD_MISSION_SOURCES_FILE
+      - flight_launchers
+    scan_roots:
+      - .github/workflows
+      - core_cpp/src/sim/launchers
+    evidence_tests:
+      - tools/tests/test_check_design_artifact_board_leak.py
+
+  - id: monte-carlo-studio-to-live-run-service
+    status: closed
+    kind: runtime_path
+    replacement_artifacts:
+      - py_glue/m13_py/server/app.py
+      - py_glue/m13_py/server/_mc_cep.py
+      - web/src/api/sim.ts
+    retired_artifacts:
+      - core_cpp/src/design/monte_carlo_studio.cpp
+      - core_cpp/src/design/monte_carlo_studio.deps.yaml
+      - core_cpp/include/jihad/design/monte_carlo_studio.hpp
+      - core_cpp/tests/test_monte_carlo_studio.cpp
+    forbidden_symbols:
+      - MonteCarloStudio
+      - MonteCarloConfig
+      - circular_error_probable
+      - monte_carlo_studio.cpp
+      - test_monte_carlo_studio
+    scan_roots:
+      - core_cpp/CMakeLists.txt
+      - core_cpp/tests/CMakeLists.txt
+      - core_cpp/src
+      - core_cpp/include/jihad
+      - core_cpp/tests
+      - py_glue/bindings
+      - py_glue/m13_py/server
+      - web/src
+      - tools/source_category_check.py
+      - tools/check_arm_canary.sh
+      - py_glue/tests/test_flight_library_split.py
+      - docs/system/SRS.yaml
+      - docs/system/traceability_matrix.yaml
+      - docs/system/standards/do178c_dal_mapping.yaml
+      - docs/system/SOURCE_CATEGORIES.md
+      - docs/system/ALGORITHM_REACH.yaml
+      - docs/system/RULES
+      - PLANS/GNC_DESIGN_ASSURANCE_AND_CLEARANCE
+    evidence_tests:
+      - py_glue/tests/test_montecarlo_endpoint.py
+      - py_glue/tests/test_montecarlo_dispersions.py
+      - web/src/stores/__tests__/montecarlo_run_wireup.spec.ts

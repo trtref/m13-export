@@ -1,0 +1,60 @@
+mutations:
+  - root_cause: wind
+    param: aero.cross_wind_gain
+    delta_scale: 0.3
+    rationale: "Wind detected — increase cross-wind compensation"
+
+  - root_cause: sensor
+    param: sensor.imu_cross_validation_threshold
+    delta_scale: -0.15
+    rationale: "Sensor bias — tighten cross-validation"
+
+  - root_cause: actuator
+    param: gnc.control_authority_limit
+    delta_scale: -0.10
+    rationale: "Actuator saturated — reduce commanded authority"
+
+  - root_cause: software
+    param: scheduler.guidance_rate_hz
+    delta_scale: -10.0
+    rationale: "Software fault — reduce guidance loop rate"
+
+  - root_cause: propulsion
+    param: propulsion.thrust_curve_scale
+    delta_scale: 0.08
+    rationale: "Propulsion under — scale thrust curve up"
+
+  - root_cause: aero
+    param: aero.drag_coeff_mach1_to_1p5
+    delta_scale: -0.10
+    rationale: "Aero drag high — reduce transonic drag coefficient"
+
+  - root_cause: gnc
+    param: gnc.pitch_rate_kd
+    delta_scale: 0.12
+    rationale: "GNC under-damped — increase pitch rate damping"
+
+  - root_cause: mass
+    param: mass.dry_mass_kg
+    delta_scale: 0.5
+    rationale: "Mass estimate low — increase dry mass"
+
+  - root_cause: structure
+    param: structure.tvc_throttle_max
+    delta_scale: -0.10
+    rationale: "Structural overstress — reduce TVC throttle ceiling"
+
+  # J-R11.8.4 (R11 ↔ R9 cross-pollination) — seeker failures emit
+  # root_cause="seeker" with the failure code disambiguating between
+  # lock-loss (centroid threshold remedy) and clutter overwhelm
+  # (DSMAC fallback remedy). Both entries are appended for every
+  # seeker failure; the operator picks one in the UI.
+  - root_cause: seeker
+    param: seeker.centroid_threshold
+    delta_scale: -0.10
+    rationale: "Seeker lock unstable — tighten centroid extractor threshold"
+
+  - root_cause: seeker
+    param: seeker.dsmac_fallback_snr_threshold_db
+    delta_scale: 0.15
+    rationale: "Background clutter overwhelm — raise DSMAC fallback SNR threshold"

@@ -1,0 +1,445 @@
+schema: jihad-failure-matrix-v2
+provenance:
+  recovery_source: docs/system/standards/source_snapshots/milstd882e_hazard_log_2026-05-18.yaml
+  recovery_source_sha256: 3783c810f09c60ebc6db5bb8c91ac7c794ce05878d115f3394d5969d7a28ff10
+  recovery_reason: Recovered the preserved 44-row authored catalog after the canonical source was replaced by two bootstrap placeholders.
+  verification_claims_revalidated: false
+entries:
+- id: FM-001
+  fault: imu_gyro_stuck_output
+  injection: hal_mock.imu.set_stuck(channel=0, value=last)
+  detection_target_ms: 50
+  recovery_target_ms: 200
+  recovery_action: switch to backup IMU via voting
+  test_id: test_fdir_imu_gyro_stuck
+  req_ids:
+  - SR-FDI-001
+  - SR-FDI-003
+  level: SIL
+- id: FM-002
+  fault: imu_accel_bias_jump
+  injection: hal_mock.imu.inject_bias(axis=x, offset=2.0)
+  detection_target_ms: 100
+  recovery_target_ms: 500
+  recovery_action: EKF detects innovation spike, downweight accel
+  test_id: test_fdir_imu_accel_bias
+  req_ids:
+  - SR-FDI-001
+  level: SIL
+- id: FM-003
+  fault: imu_nan_output
+  injection: hal_mock.imu.set_nan(channel=0)
+  detection_target_ms: 10
+  recovery_target_ms: 50
+  recovery_action: mark channel invalid, use remaining
+  test_id: test_fdir_imu_nan
+  req_ids:
+  - SR-FDI-001
+  level: SIL
+- id: FM-004
+  fault: imu_crc_error
+  injection: hal_mock.imu.corrupt_crc()
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  recovery_action: discard frame, use previous valid
+  test_id: test_fdir_imu_crc
+  req_ids:
+  - SR-FDI-001
+  level: SIL
+- id: FM-005
+  fault: imu_all_three_stuck
+  injection: hal_mock.imu.set_stuck(channel=all)
+  detection_target_ms: 50
+  recovery_target_ms: 100
+  recovery_action: declare critical navigation failure, log and telemeter
+  test_id: test_fdir_imu_total_failure
+  req_ids:
+  - SR-FDI-001
+  - SR-FDI-004
+  level: SIL
+- id: FM-006
+  fault: gps_dropout
+  injection: hal_mock.gps.set_dropout(duration_s=10)
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  recovery_action: switch to INS-only mode
+  test_id: test_fdir_gps_dropout
+  req_ids:
+  - SR-FDI-002
+  level: SIL
+- id: FM-007
+  fault: gps_dropout_extended
+  injection: hal_mock.gps.set_dropout(duration_s=60)
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  recovery_action: INS-only mode with CEP and geofence-margin violation reporting
+  test_id: test_fdir_gps_dropout_long
+  req_ids:
+  - SR-FDI-002
+  - SR-FDI-004
+  level: SIL
+- id: FM-008
+  fault: gps_spoof
+  injection: hal_mock.gps.inject_position_offset(lat=0.01, lon=0.01)
+  detection_target_ms: 500
+  recovery_target_ms: 1000
+  recovery_action: RAIM + IMU cross-check rejects spoofed fix
+  test_id: test_fdir_gps_spoof
+  req_ids:
+  - SR-SEC-003
+  - SR-FDI-002
+  level: SIL
+- id: FM-009
+  fault: gps_nan_fix
+  injection: hal_mock.gps.set_nan()
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  recovery_action: mark GPS invalid, INS-only
+  test_id: test_fdir_gps_nan
+  req_ids:
+  - SR-FDI-002
+  level: SIL
+- id: FM-010
+  fault: baro_stuck
+  injection: hal_mock.baro.set_stuck(value=101325)
+  detection_target_ms: 100
+  recovery_target_ms: 200
+  recovery_action: exclude baro from EKF altitude
+  test_id: test_fdir_baro_stuck
+  req_ids:
+  - SR-FDI-001
+  level: SIL
+- id: FM-011
+  fault: baro_nan
+  injection: hal_mock.baro.set_nan()
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  recovery_action: discard, use GPS altitude
+  test_id: test_fdir_baro_nan
+  req_ids:
+  - SR-FDI-001
+  level: SIL
+- id: FM-012
+  fault: mag_hard_iron_bias
+  injection: hal_mock.mag.inject_bias(x=50, y=30, z=0)
+  detection_target_ms: 1000
+  recovery_target_ms: 5000
+  recovery_action: online recalibration or mag exclusion
+  test_id: test_fdir_mag_bias
+  req_ids:
+  - SR-FDI-001
+  level: SIL
+- id: FM-013
+  fault: mag_total_failure
+  injection: hal_mock.mag.set_nan()
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  recovery_action: heading from gyro integration only
+  test_id: test_fdir_mag_fail
+  req_ids:
+  - SR-FDI-001
+  level: SIL
+- id: FM-014
+  fault: pitot_zero_stuck
+  injection: hal_mock.pitot.set_stuck(value=0)
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  recovery_action: use GPS-derived airspeed
+  test_id: test_fdir_pitot_stuck
+  req_ids:
+  - SR-FDI-001
+  level: SIL
+- id: FM-015
+  fault: servo_jam_fin1
+  injection: hal_mock.servo[0].set_jam(position_deg=5)
+  detection_target_ms: 50
+  recovery_target_ms: 200
+  recovery_action: control reallocation using remaining 3 fins
+  test_id: test_fdir_servo_jam
+  req_ids:
+  - SR-FDI-006
+  level: SIL
+- id: FM-016
+  fault: servo_lag_all
+  injection: hal_mock.servo.set_lag(delay_ms=20)
+  detection_target_ms: 100
+  recovery_target_ms: 500
+  recovery_action: reduce bandwidth, increase gain margin
+  test_id: test_fdir_servo_lag
+  req_ids:
+  - SR-FDI-006
+  level: SIL
+- id: FM-017
+  fault: servo_reversed_polarity
+  injection: hal_mock.servo[0].set_reversed()
+  detection_target_ms: 50
+  recovery_target_ms: 100
+  recovery_action: detect via response monitor, disable channel
+  test_id: test_fdir_servo_reversed
+  req_ids:
+  - SR-FDI-006
+  level: SIL
+- id: FM-018
+  fault: tvc_actuator_stuck
+  injection: hal_mock.tvc.set_stuck(axis=pitch, deg=0)
+  detection_target_ms: 50
+  recovery_target_ms: 100
+  recovery_action: switch to fin-only control
+  test_id: test_fdir_tvc_stuck
+  req_ids:
+  - SR-FDI-006
+  level: SIL
+- id: FM-019
+  fault: servo_current_spike
+  injection: hal_mock.servo[0].inject_current(amps=5.0)
+  detection_target_ms: 10
+  recovery_target_ms: 50
+  recovery_action: power-cycle servo, reallocation if unresponsive
+  test_id: test_fdir_servo_overcurrent
+  req_ids:
+  - SR-FDI-006
+  level: SIL
+- id: FM-020
+  fault: power_brownout
+  injection: hal_mock.power.set_voltage(v=2.8)
+  detection_target_ms: 5
+  recovery_target_ms: 50
+  recovery_action: enter degraded safe-state and wait for voltage recovery
+  test_id: test_fdir_power_brownout
+  req_ids:
+  - SR-AVL-001
+  level: SIL
+- id: FM-021
+  fault: battery_low
+  injection: hal_mock.power.set_voltage(v=3.1)
+  detection_target_ms: 1000
+  recovery_target_ms: N/A
+  recovery_action: alert GCS, reduce non-essential loads
+  test_id: test_fdir_battery_low
+  req_ids:
+  - SR-AVL-001
+  level: SIL
+- id: FM-022
+  fault: regulator_failure
+  injection: hal_mock.power.kill_regulator(rail=servo)
+  detection_target_ms: 10
+  recovery_target_ms: 100
+  recovery_action: switch to backup rail, declare actuator rail unavailable if absent
+  test_id: test_fdir_regulator_fail
+  req_ids:
+  - SR-AVL-001
+  level: SIL
+- id: FM-023
+  fault: telemetry_link_loss
+  injection: hal_mock.comm.set_dropout(duration_s=30)
+  detection_target_ms: 5000
+  recovery_target_ms: N/A
+  recovery_action: continue onboard mission, store logs and report link loss
+  test_id: test_fdir_link_loss
+  req_ids:
+  - SR-COM-001
+  level: SIL
+- id: FM-024
+  fault: telemetry_corruption
+  injection: hal_mock.comm.corrupt_crc(rate=0.1)
+  detection_target_ms: 10
+  recovery_target_ms: 10
+  recovery_action: discard corrupted frames, request retransmit
+  test_id: test_fdir_tlm_corruption
+  req_ids:
+  - SR-COM-001
+  level: SIL
+- id: FM-025
+  fault: command_replay_attack
+  injection: hal_mock.comm.replay_message(msg=arm_cmd, delay_s=10)
+  detection_target_ms: 100
+  recovery_target_ms: 100
+  recovery_action: reject (nonce expired outside 5 s window)
+  test_id: test_sec_replay
+  req_ids:
+  - SR-SEC-003
+  level: SIL
+- id: FM-026
+  fault: can_bus_stuck
+  injection: hal_mock.can.set_stuck()
+  detection_target_ms: 50
+  recovery_target_ms: 200
+  recovery_action: CAN error counter trips, switch to backup bus
+  test_id: test_fdir_can_stuck
+  req_ids:
+  - SR-COM-001
+  level: HIL
+- id: FM-027
+  fault: control_task_overrun
+  injection: scheduler_mock.inject_delay(task=control, ms=5)
+  detection_target_ms: 2
+  recovery_target_ms: 10
+  recovery_action: watchdog restart of control task
+  test_id: test_fdir_task_overrun
+  req_ids:
+  - SR-AVL-003
+  - SR-TIM-002
+  level: SIL
+- id: FM-028
+  fault: nav_task_overrun
+  injection: scheduler_mock.inject_delay(task=nav, ms=15)
+  detection_target_ms: 5
+  recovery_target_ms: 10
+  recovery_action: watchdog restart of nav task
+  test_id: test_fdir_nav_overrun
+  req_ids:
+  - SR-AVL-003
+  - SR-TIM-003
+  level: SIL
+- id: FM-029
+  fault: priority_inversion
+  injection: scheduler_mock.inject_inversion(low=tlm, high=control)
+  detection_target_ms: 2
+  recovery_target_ms: 10
+  recovery_action: priority inheritance protocol resolves
+  test_id: test_fdir_priority_inversion
+  req_ids:
+  - SR-TIM-002
+  level: SIL
+- id: FM-030
+  fault: stack_overflow_control
+  injection: scheduler_mock.inject_stack_usage(task=control, extra_kb=8)
+  detection_target_ms: 0
+  recovery_target_ms: 10
+  recovery_action: MPU trap + watchdog reset
+  test_id: test_fdir_stack_overflow
+  req_ids:
+  - SR-RES-001
+  level: SIL
+- id: FM-031
+  fault: heap_alloc_in_hot_path
+  injection: code_mock.inject_malloc(location=control_loop)
+  detection_target_ms: 0
+  recovery_target_ms: 0
+  recovery_action: assert fails in debug; heap_check catches in release
+  test_id: test_fdir_heap_check
+  req_ids:
+  - SR-RES-001
+  level: SIL
+- id: FM-032
+  fault: clock_drift
+  injection: hal_mock.timer.set_drift(ppm=500)
+  detection_target_ms: 10000
+  recovery_target_ms: N/A
+  recovery_action: GPS PPS resync
+  test_id: test_fdir_clock_drift
+  req_ids:
+  - SR-TIM-001
+  level: SIL
+- id: FM-033
+  fault: pyro_premature_fire
+  injection: hal_mock.pyro.inject_fire_cmd(stage=1, phase=boost)
+  detection_target_ms: 0
+  recovery_target_ms: N/A
+  recovery_action: phase-gate blocks (cmd rejected if not in separation phase)
+  test_id: test_safety_pyro_premature
+  req_ids:
+  - SR-SAF-003
+  level: SIL
+- id: FM-034
+  fault: pyro_squib_open_circuit
+  injection: hal_mock.pyro.set_open_circuit(squib=primary)
+  detection_target_ms: 0
+  recovery_target_ms: 0
+  recovery_action: POST detects open circuit, switch to backup squib
+  test_id: test_safety_pyro_open
+  req_ids:
+  - SR-SAF-002
+  level: HIL
+- id: FM-035
+  fault: staging_accel_false_trigger
+  injection: hal_mock.imu.inject_vibration(g=15, duration_ms=100)
+  detection_target_ms: 50
+  recovery_target_ms: 50
+  recovery_action: multi-condition AND gate (timer + accel + altitude) prevents false trigger
+  test_id: test_safety_staging_false
+  req_ids:
+  - SR-SAF-003
+  level: SIL
+- id: FM-036
+  fault: parachute_mortar_failure
+  injection: hal_mock.pyro.set_fail(channel=drogue_mortar)
+  detection_target_ms: 500
+  recovery_target_ms: 1000
+  recovery_action: timer backup fires main chute directly
+  test_id: test_safety_chute_fail
+  req_ids:
+  - SR-SAF-005
+  level: SIL
+- id: FM-037
+  fault: geofence_breach
+  injection: sim.inject_trajectory_offset(cross_track_m=500)
+  detection_target_ms: 100
+  recovery_target_ms: 100
+  recovery_action: record geofence violation and publish health telemetry
+  test_id: test_fdir_geofence_violation
+  req_ids:
+  - SR-FDI-004
+  level: SIL
+- id: FM-038
+  fault: pip_outside_safe_zone
+  injection: sim.inject_guidance_error(heading_deg=15)
+  detection_target_ms: 200
+  recovery_target_ms: 200
+  recovery_action: record predicted-footprint violation and invalidate acceptance evidence
+  test_id: test_fdir_pip_violation
+  req_ids:
+  - SR-FDI-004
+  - SR-SAF-001
+  level: SIL
+- id: FM-039
+  fault: ota_corrupted_image
+  injection: ota_mock.corrupt_firmware(byte_offset=1024)
+  detection_target_ms: 500
+  recovery_target_ms: 500
+  recovery_action: signature verify fails, reject image, keep bank A
+  test_id: test_sec_ota_corrupt
+  req_ids:
+  - SR-SEC-002
+  level: SIL
+- id: FM-040
+  fault: ota_power_loss_during_flash
+  injection: hal_mock.power.kill_during(operation=flash_write)
+  detection_target_ms: 0
+  recovery_target_ms: 5000
+  recovery_action: dual-bank rollback to known-good image
+  test_id: test_sec_ota_powerloss
+  req_ids:
+  - SR-SEC-002
+  level: HIL
+- id: FM-041
+  fault: motor_thrust_high
+  injection: sim.scale_thrust(factor=1.08)
+  detection_target_ms: N/A
+  recovery_target_ms: N/A
+  recovery_action: guidance compensates, MC validates CEP
+  test_id: test_mc_thrust_dispersion
+  req_ids:
+  - SR-PER-001
+  level: SIL
+- id: FM-042
+  fault: motor_premature_burnout
+  injection: sim.set_burn_time(factor=0.85)
+  detection_target_ms: 100
+  recovery_target_ms: N/A
+  recovery_action: PIP recalculation and footprint-violation reporting
+  test_id: test_mc_early_burnout
+  req_ids:
+  - SR-PER-001
+  - SR-SAF-001
+  level: SIL
+- id: FM-044
+  fault: cg_offset
+  injection: sim.set_cg_offset(x_cm=2, y_cm=1)
+  detection_target_ms: N/A
+  recovery_target_ms: N/A
+  recovery_action: control loop trims, MC validates stability
+  test_id: test_mc_cg_offset
+  req_ids:
+  - SR-PER-001
+  level: SIL

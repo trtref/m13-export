@@ -1,0 +1,87 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "damping_coeffs.csv",
+    "damping_units": "per_radian",
+    "enable_high_mach_corrections": true,
+    "fin_deflection_csv": "fin_deflection_coeffs.csv",
+    "fin_deflection_drag_csv": "fin_deflection_drag.csv",
+    "launcher_support_caa_csv": "launcher_support_caa.csv",
+    "moment_reference_point_m": 3.3,
+    "moment_reference_semantics": "fixed_reference_station",
+    "reference_diameter_m": 0.6,
+    "roll_aero_csv": "roll_aero_coeffs.csv",
+    "sideslip_angle_policy": "three_dimensional_velocity"
+  },
+  "geometry": {
+    "diameter_m": 0.6,
+    "fin_config_type": "X",
+    "fin_location_kind": "canard",
+    "fin_set_id": "warhead_control_fins",
+    "length_m": 9.773,
+    "ref_area_m2": 0.282743
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      3.269,
+      0.0,
+      0.0
+    ],
+    "cg_full_body_m": [
+      4.318,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      4.626,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 34.686,
+      "Iyy": 3522.61,
+      "Izz": 3522.668
+    },
+    "inertia_full": {
+      "Ixx": 119.399,
+      "Iyy": 7933.585,
+      "Izz": 7933.641
+    },
+    "mass_dry_kg": 636.476,
+    "mass_propellant_kg": 2026.577
+  },
+  "meta": {
+    "display_name": "JEH 2 S Booster",
+    "family": "tactical_ballistic_missile",
+    "id": "booster"
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-07-30",
+    "notes": "Complete intact-vehicle configuration snapshot. Source fin envelope is +/-20 deg at 300 deg/s. Deflection drag uses the detailed ANSYS alpha=0 CFD runs and the promoted static alpha=0 row as the source-omitted zero-deflection baseline. CA-3D preserves all seven authored Missile DATCOM Reynolds blocks and adds only even alpha symmetry. Mass properties use the dated stage1 empty/full SolidWorks reports; nozzle area uses the direct thrust-workbook 500 mm exit-diameter annotation. The dated JEH package has no launcher-support CAA table, so launcher_support_caa.csv is inherited byte-for-byte from rocket_canard_warhead_raj as a launcher-only proxy, not claimed as JEH CFD.\n",
+    "source": "/home/yoga/FULL/data/بيانات جهاد - 28-07-2026/M600-02-v11",
+    "thrust_curve_provided": true
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 0
+  },
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 636.476,
+        "mass_propellant_kg": 2026.577
+      },
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "nozzle_exit_area_m2": 0.19634954084936207,
+        "thrust_curve_csv": "thrust_curve.csv"
+      },
+      "stage_id": "main"
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+# OPAQUE_FIELD_MIGRATIONS.yaml — Rule #79 (Opaque Field Discipline)
+#
+# Every key rename / casing migration / schema shift on an inner key of
+# an `Optional[Dict[str, Any]]` field in a DAL ≥ B Pydantic schema MUST
+# have an entry here. The CI gate `tools/check_opaque_fields.py`
+# verifies that:
+#
+#   1. Every typed companion in `py_glue/m13_py/server/<module>_inner_types.py`
+#      is wired to a Pydantic `@field_validator` on the corresponding
+#      `Optional[Dict[str, Any]]` field.
+#   2. Every entry below names a (from_key, to_key) that the frontend
+#      `loadDraft` migrations actually rewrite — so the registry is the
+#      single inventory of historic + future renames, not a guess.
+#   3. Every typed companion's `_InnerType` subclass uses `extra="forbid"`
+#      so silent drift is impossible going forward.
+#
+# Schema (per entry):
+#
+#   id                  — short kebab-case label, unique
+#   status              — `enforced` | `legacy`
+#                         * `enforced` ⇒ Pydantic validator REJECTS the
+#                           old key + accepts only the new key
+#                         * `legacy` ⇒ historic record; the frontend
+#                           migration has been live for ≥ 1 release and
+#                           every cached draft has been migrated. The
+#                           old key is no longer accepted server-side
+#                           (the typed companion would reject it).
+#   module              — Pydantic module under py_glue/m13_py/server
+#   model               — Pydantic class whose `Optional[Dict[str, Any]]`
+#                         this migration concerns
+#   field               — the dotted path INSIDE the opaque dict (e.g.
+#                         `success.success.miss_distance_m`)
+#   from_key            — the obsolete inner key name
+#   to_key              — the canonical inner key name
+#   migration_function  — frontend `loadDraft` helper that rewrites the
+#                         cached draft on next mount
+#   from_session        — git/PR/J-… session that introduced the rename
+#   rationale           — operator-facing one-liner explaining the WHY
+#
+# Founded J-R7.RULE79.1 (closes the D-MIS-9 catastrophic blind spot for
+# the 4 opaque dicts on `SimulationScenarioDraft`).
+
+schema_version: 1
+
+# ---------------------------------------------------------------------------
+# Typed companions — the inner-type schemas this registry watches.
+# Each entry says "this field's inner keys are gated by this Pydantic
+# model" so the CI gate can cross-check that:
+#   (a) The typed companion exists in the named module.
+#   (b) A `@field_validator` is wired on the named field in the named
+#       model that delegates to the typed companion's validate_* helper.
+# ---------------------------------------------------------------------------
+
+typed_companions:
+  - module: missions
+    model: SimulationScenarioDraft
+    field: trajectory
+    inner_type_module: missions_inner_types
+    inner_type_class: TrajectoryDict
+    validator_function: validate_trajectory
+    founding_session: J-R7.RULE79.1
+
+  - module: missions
+    model: SimulationScenarioDraft
+    field: environment
+    inner_type_module: missions_inner_types
+    inner_type_class: EnvironmentDict
+    validator_function: validate_environment
+    founding_session: J-R7.RULE79.1
+
+  - module: missions
+    model: SimulationScenarioDraft
+    field: constraints
+    inner_type_module: missions_inner_types
+    inner_type_class: ConstraintsDict
+    validator_function: validate_constraints
+    founding_session: J-R7.RULE79.1
+
+  - module: missions
+    model: SimulationScenarioDraft
+    field: success
+    inner_type_module: missions_inner_types
+    inner_type_class: SuccessConfigDict
+    validator_function: validate_success
+    founding_session: J-R7.RULE79.1
+
+  # ─────────────────────────────────────────────────────────────────────
+  # J-G3.RULE79.LAUNCHER (2026-06-05) — `launcher_config` discriminated
+  # union for the 10 launcher archetypes. The host spec (`SimulationScenarioLaunchModeSpec`
+  # on the persistence side, `LaunchModeSpec` on the run-wire side) declares
+  # ONE `Optional[Dict[str, Any]]` field but its inner shape varies by
+  # `launcher_type`. We register one typed companion per (archetype × host)
+  # pair so the CI gate can enumerate them; the host spec wires a SHARED
+  # `@model_validator(mode="after")` that dispatches via
+  # `missions_launcher_inner_types.validate_launcher_config(raw, launcher_type)`.
+  #
+  # The `field` slot encodes the discriminator (`launcher_config:rail`,
+  # `launcher_config:tube`, ...) so the registry keeps a unique
+  # `module.model.field` triple per archetype; the gate's inventory
+  # check strips the discriminator suffix so the underlying Pydantic
+  # field (`launcher_config`) still counts as covered.
+  # ─────────────────────────────────────────────────────────────────────
+
+  # ── 10 archetypes × SimulationScenarioLaunchModeSpec (persistence) ──────────────
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:free_body
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: FreeBodyLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:rail
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: RailLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:tube
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: TubeLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:soft_tube
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: SoftTubeLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:canister_vls
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: CanisterVlsLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:silo
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: SiloLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:tel
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: TelLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:tower
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: TowerLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:aircraft_pylon
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: AircraftPylonLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config:aircraft_rail
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: AircraftRailLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  # ── 10 archetypes × LaunchModeSpec (run-wire) ────────────────────────
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:free_body
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: FreeBodyLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:rail
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: RailLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:tube
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: TubeLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:soft_tube
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: SoftTubeLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:canister_vls
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: CanisterVlsLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:silo
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: SiloLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:tel
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: TelLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:tower
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: TowerLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:aircraft_pylon
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: AircraftPylonLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+  - module: schemas
+    model: LaunchModeSpec
+    field: launcher_config:aircraft_rail
+    inner_type_module: missions_launcher_inner_types
+    inner_type_class: AircraftRailLauncherConfig
+    validator_function: validate_launcher_config
+    founding_session: J-G3.RULE79.LAUNCHER
+
+
+# ---------------------------------------------------------------------------
+# Historic migrations — the 4 receipts that prove Rule #79 was needed.
+# Each was added REACTIVELY after the drift was observed in the wild. With
+# Rule #79 active, future renames go through the registry FIRST (CI fails
+# until the entry is added) — proactive instead of reactive.
+# ---------------------------------------------------------------------------
+
+migrations:
+  # ─── 1. launchSetup.windowStart / windowEnd → window_start / window_end ──
+  - id: launch-setup-window-keys-snake-case
+    status: legacy
+    module: missions
+    model: SimulationScenarioDraft
+    # Note: launchSetup is its own typed Pydantic class (LaunchSetupSpec),
+    # not an opaque dict — this migration predates Rule #79 but is
+    # cataloged here because it is the EXACT same drift pattern that
+    # founded the rule (camelCase → snake_case inside a wizard-authored
+    # sub-block).
+    field: launchSetup.window_start
+    from_key: windowStart
+    to_key: window_start
+    migration_function: migrateLaunchWindowKeys
+    from_session: J-R7.21.21-F5
+    rationale: >-
+      Pre-snake launch-window keys (`windowStart` / `windowEnd`) were
+      normalised to full snake_case when `LaunchSetupSpec` adopted the
+      Rule #14 convention. Without the migration a cached draft would
+      silently lose its authored window once the page reads the new
+      snake keys (Rule #15 — no silent loss).
+
+  - id: launch-setup-window-end-snake-case
+    status: legacy
+    module: missions
+    model: SimulationScenarioDraft
+    field: launchSetup.window_end
+    from_key: windowEnd
+    to_key: window_end
+    migration_function: migrateLaunchWindowKeys
+    from_session: J-R7.21.21-F5
+    rationale: >-
+      Companion of `windowStart` rename above — both fields migrate
+      together (the wizard authors them as a pair).
+
+  # ─── 2. target.maneuver_g / maneuver_dir backfill (Ch.5) ────────────────
+  - id: moving-target-maneuver-backfill
+    status: legacy
+    module: missions
+    model: SimulationScenarioDraft
+    field: target.maneuver_g
+    from_key: null  # backfill (no rename) — old drafts simply lacked the field
+    to_key: maneuver_g
+    migration_function: migrateMovingTargetManeuver
+    from_session: Zarchan Ch.5 (J-R7.43.1)
+    rationale: >-
+      `MovingTargetSpec` gained `maneuver_g` + `maneuver_dir` to make
+      the commanded target maneuver authorable from the mission path
+      (Zarchan Ch.5 disturbance that drives miss distance + the
+      missile's 3-5× acceleration margin). Old drafts default to
+      a non-maneuvering target (0 g) so the legacy run stays bit-exact
+      (Rule #15/#20).
+
+  - id: moving-target-maneuver-kind-backfill
+    status: legacy
+    module: missions
+    model: SimulationScenarioDraft
+    field: target.maneuver_kind
+    from_key: null  # backfill
+    to_key: maneuver_kind
+    migration_function: migrateMovingTargetManeuver
+    from_session: Zarchan Ch.6 (J-R7.CH6.1)
+    rationale: >-
+      Ch.6 evasive-maneuver shaping — adds `maneuver_kind` + 
+      `maneuver_freq_rad_s`. Old drafts default to the constant Ch.5
+      step so the legacy run stays bit-exact.
+
+  # ─── 4. launcher_config typed-companion landing (J-G3.RULE79.LAUNCHER) ──
+  #
+  # Not a single-key rename — this is the closure of the
+  # `opaque-launcher-config-typed-union` debt that Rule #79's founding
+  # session (J-R7.RULE79.1) deferred via OPAQUE_FIELD_ALLOW_LIST. Logged
+  # here as `status: enforced` so the registry inventory has a single
+  # documented landing event for the 20 new typed_companions[] entries
+  # (10 archetypes × 2 host specs). The frontend has no migration helper
+  # because no inner key was renamed — the change is that previously
+  # accepted unknown keys (`tube_lenght_m`, `barrel_pressur_peak_Pa`, …)
+  # now reject loud at the boundary.
+  - id: launcher-config-typed-companion-landing
+    status: enforced
+    module: missions
+    model: SimulationScenarioLaunchModeSpec
+    field: launcher_config
+    from_key: null    # not a rename — closure event for the typed schema
+    to_key: launcher_config
+    migration_function: noop
+    from_session: J-G3.RULE79.LAUNCHER (2026-06-05)
+    rationale: >-
+      Closes the `opaque-launcher-config-typed-union` MOCK_DEBT entry
+      deferred by J-R7.RULE79.1. The host specs now wire a shared
+      `@model_validator(mode="after")` that dispatches on
+      `launcher_type` into `missions_launcher_inner_types`
+      (10 per-archetype Pydantic schemas with `extra="forbid"`).
+      Pre-fix the field was `Optional[Dict[str, Any]]` with no inner
+      validation; a typo in any C++-parser key silently dropped to
+      the C++ defaults. Post-fix every unknown key rejects with the
+      Rule #79 marker. No frontend migration was needed (no inner
+      keys were renamed). The 20 `typed_companions[]` entries below
+      this section give the CI gate enumeration coverage.

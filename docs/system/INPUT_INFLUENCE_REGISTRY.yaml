@@ -1,0 +1,3876 @@
+# JIHAD — Input Influence Registry (Rule #99 — Input Influence Verification)
+#
+# Authority: AGENTS.md §1 Rule #99 — the *behavioral* guarantee. Every
+# catalog field / operator-tagged Pydantic field / runtime parameter that
+# claims to affect physics in DAL ≥ B must have a *differential test*
+# proving that varying the input moves a measured output. Structural reach
+# (Rule #16 / #47 / #98) is necessary but not sufficient — a field can pass
+# every structural check and still be cosmetic (the Rule #46 stash-and-warn
+# controllers are the canonical instance: set_schedule() is called, the
+# stash is populated, the warn fires, the manifest seals, and compute()
+# ignores it entirely).
+#
+# Enforced by tools/check_input_influence.py:
+#   status: verified — executable behavioral proof. `--check` runs the exact
+#                      pytest node id and any failure blocks CI.
+#   status: wired    — legacy structural evidence only (file/token/value
+#                      checks). It MUST NOT be described as behavioral proof;
+#                      migrate it to verified with test_runner/test_selector.
+#   status: pending — soft check (reported, not blocking). A registered
+#                     stub awaiting its differential test; the matching
+#                     wire session lands the test + flips to wired.
+#   status: exempt  — listed for completeness; see INPUT_INFLUENCE_ALLOW_LIST.yaml
+#
+# ─────────────────────────────────────────────────────────────────────────
+# Provenance note (J-RULE99.REGISTRY-SHIP, 2026-06-29):
+#   The Rule #99 founding session (J-RULE-FIX-2026-06-08) + the J-INFLUENCE
+#   wave (2026-06-12) shipped the gate (check_input_influence.py), its unit
+#   tests, and the four differential test files — but NEVER committed this
+#   registry or its companion allow-list. `git log` on both paths returned
+#   empty: the files were never created, only described. The gate's --check
+#   mode therefore raised SystemExit ("registry not found") and CI silently
+#   ran it as --report to dodge the failure, while RULE_ADVISORY_DEADLINES
+#   + AGENTS.md + CATALOG_RUNTIME_WIRE_PLAN all CLAIMED the registry existed
+#   with 13 entries "gate-clean". This file closes that integrity gap by
+#   reconstructing the registry from ground truth:
+#     * the 4 wired entries are backed by real C++ wires (verified in
+#       guidance.cpp:603/816/817 + imm.cpp:95/112/252), real Pydantic field
+#       declarations (schemas.py:1293/1305/1317), and real differential
+#       test files that reference each field token.
+#     * the 9 pending entries are the founding stubs documented in
+#       CATALOG_RUNTIME_WIRE_PLAN.md v1.1 (5 Rule #46 stash-and-warn
+#       controllers + 3 aero defects + 1 validation reference-CEP check).
+# ─────────────────────────────────────────────────────────────────────────
+#
+# Schema (per entry):
+#   id                        kebab-case unique id
+#   field                     fully-qualified field path (the last token is
+#                             grepped in the test file by the gate)
+#   audience                  operator | expert | catalog_physics
+#   baseline_scenario         human description of the differential scenario
+#   baseline_value            the default / reference value
+#   perturbed_value           the alternative value (must differ)
+#   observable_kpi            the measured output the delta is asserted on
+#   expected_delta_threshold  minimum |delta| the test asserts (> 0)
+#   test_path                 the differential test file (must exist if wired)
+#   status                    wired | pending | exempt
+#
+# Compound partition extension (Rule #111):
+#   granularity               field (default) | partition
+#   semantic_contract         direct_signed | magnitude_even |
+#                             magnitude_odd | direct_indexed
+#   partition_selector        authored sub-domain changed in isolation
+#   target_query              query/output that MUST change
+#   isolation_query           disjoint query/output that MUST NOT change
+#   test_assertion_tokens     >=2 tokens proving target influence + isolation
+#   equivalence_assertion_tokens
+#                             required for magnitude_even/magnitude_odd; proves
+#                             the authored-domain folding relation at boundary
+
+schema_version: 3
+authority_domain_registry: docs/system/AUTHORITY_DOMAIN_REGISTRY.yaml
+authority_note: >-
+  Differential influence proves the named domain only. Simulation/design
+  influence does not imply board consumption. Board influence must be tied to
+  FlightGncPackage, BoardEventBindingPackage, OperationalMissionPackage, or
+  CalibrationPackage through the authority-domain registry.
+entries:
+  - id: navigation-backend-selector-influence
+    field: navigation_backend
+    audience: operator
+    baseline_scenario: |
+      Simulation-only navigation selector with one fixed NED plant snapshot;
+      compare exact truth passthrough with the deterministic noisy-truth sensor
+      model, then reconstruct truth to prove A→B→A restoration. This is not
+      flight-estimator evidence because both backends are flight-ineligible.
+    baseline_value: truth
+    perturbed_value: noisy
+    observable_kpi: navigation_position_ned_m
+    expected_delta_threshold: 1.0e-6
+    test_path: py_glue/tests/test_navigation_backend_influence.py
+    status: verified
+    test_selector: py_glue/tests/test_navigation_backend_influence.py::test_navigation_backend_selector_a_b_a_behavior
+    test_runner: pytest
+    closed_in_session: J-GNC-UI-EXECUTION-TRUTH
+
+  - id: navigation-chain-topology-influence
+    field: navigation_params.chain
+    audience: operator
+    baseline_scenario: |
+      Simulation-only estimator-chain run with one fixed NED snapshot stream,
+      boost phase, seed 123, and an EKF15 child. Change only the ordered child
+      topology to UKF15, then restore EKF15 to prove deterministic A→B→A
+      behavior. This is not flight-oracle evidence (Rule #112).
+    baseline_value: [{backend: ekf15, phase: boost, enabled: true}]
+    perturbed_value: [{backend: ukf15, phase: boost, enabled: true}]
+    observable_kpi: navigation_position_ned_m
+    expected_delta_threshold: 1.0e-6
+    test_path: py_glue/tests/test_navigation_backend_influence.py
+    status: verified
+    test_selector: py_glue/tests/test_navigation_backend_influence.py::test_navigation_chain_topology_a_b_a_behavior
+    test_runner: pytest
+    closed_in_session: J-MISSION-EVENT-PHASE1
+
+  - id: raj-ground-target-authority-mode-influence
+    field: recommended_mission.target.altitude_mode
+    audience: catalog_physics
+    baseline_scenario: Raj target coordinate and altitude held fixed while only its vertical authority changes.
+    baseline_value: ground
+    perturbed_value: absolute
+    observable_kpi: target_geodetic_is_ground_surface_and_elevation_provenance
+    expected_delta_threshold: 1
+    test_path: py_glue/tests/test_geodetic_target_seed.py
+    status: wired
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: raj-legacy-atmosphere-launch-anchor-influence
+    field: atmosphere_profile.surface_anchor_altitude_m
+    audience: catalog_physics
+    baseline_scenario: Exact Raj layered evaluator anchored at the saved 2200 m launch.
+    baseline_value: 2200.0
+    perturbed_value: 2274.004798560012
+    observable_kpi: lower_atmosphere_temperature_and_pressure
+    expected_delta_threshold: 0.000001
+    test_path: py_glue/tests/test_atmosphere_profile_parity.py
+    status: wired
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: raj-stage-machine-pressure-boundary-influence
+    field: frg_guidance.stage_machine.pressure_sample_boundary
+    audience: operator
+    baseline_scenario: Descending Raj state crossing terminal qbar in one scheduler tick.
+    baseline_value: current_scheduler_tick
+    perturbed_value: previous_scheduler_tick
+    observable_kpi: terminal_phase_entry_tick
+    expected_delta_threshold: 1
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: raj-stage-machine-actuator-boundary-influence
+    field: frg_guidance.stage_machine.actuator_phase_boundary
+    audience: operator
+    baseline_scenario: Raj M_stage terminal edge with identical q and navigation history.
+    baseline_value: current_controller_tick
+    perturbed_value: previous_controller_tick
+    observable_kpi: actuator_terminal_mode_entry_tick
+    expected_delta_threshold: 1
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: mission-reference-raj-far-pitch-gain-influence
+    field: generator_settings.launcher_far_pitch_gain
+    audience: operator
+    baseline_scenario: |
+      Hold the Raj mission target, initial launcher attitude, terminal
+      residual and every other generator setting fixed. Change only the
+      far-range pitch gain used by the Choice-3 launcher update.
+    baseline_value: 15.0
+    perturbed_value: 30.0
+    observable_kpi: second_launcher_candidate_elevation_deg
+    expected_delta_threshold: 0.000001
+    test_path: py_glue/tests/test_reference_trajectory_generation.py
+    status: wired
+
+  - id: frg-accel-feedback-frame-influence
+    field: frg_control_profile.phases.*.accel_feedback.rotate_by_bank
+    audience: catalog_physics
+    baseline_scenario: |
+      Apply a pure modern pitch-plane specific force (-body-Z) at zero and
+      +/-90 degree bank. Rotation must move it between semantic pitch/yaw
+      channels without copying Raj's legacy Ay/Az array indices.
+    baseline_value: false
+    perturbed_value: true
+    observable_kpi: frg_accel_feedback_pitch_yaw_g
+    expected_delta_threshold: 0.9
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-SYSTEM-AXIS-CONTRACT
+
+  - id: frg-accel-feedback-boundary-timing-influence
+    field: frg_control_profile.phases.*.accel_feedback.output_semantics
+    audience: catalog_physics
+    baseline_scenario: |
+      Start with a zero EMA memory and apply a non-zero sensed load factor.
+      current_boundary affects the same command; recovered_previous_boundary
+      returns zero on the first boundary, updates the EMA, and affects the next
+      command, exactly reproducing Raj's Guidance[n] then AutoPilot[n] source
+      order. latched_previous_plant_boundary remains available for pipelines
+      whose sensor payload itself is explicitly delayed by one plant boundary.
+    baseline_value: current_boundary
+    perturbed_value: recovered_previous_boundary
+    observable_kpi: frg_accel_feedback_pitch_yaw_g
+    expected_delta_threshold: 0.25
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-YAW-CAUSAL-PARITY
+
+  - id: frg-accel-feedback-gravity-normalization-influence
+    field: frg_control_profile.phases.*.accel_feedback.normalization_gravity_mps2
+    audience: catalog_physics
+    baseline_scenario: |
+      Apply the same finite body specific force with standard-gravity and
+      source-authored 9.81 m/s² divisors. The filtered pitch/yaw load-factor
+      outputs must change by the analytically expected ratio.
+    baseline_value: 9.80665
+    perturbed_value: 9.81
+    observable_kpi: frg_accel_feedback_pitch_yaw_g
+    expected_delta_threshold: 0.0001
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-YAW-CAUSAL-PARITY
+
+  - id: frg-terminal-yaw-law-influence
+    field: frg_guidance.terminal.yaw_law
+    audience: catalog_physics
+    baseline_scenario: |
+      Same terminal target geometry and velocity. Compare generic positive
+      proportional-navigation yaw with Raj's independent signed LOS-rate law.
+    baseline_value: proportional_navigation
+    perturbed_value: los_rate
+    observable_kpi: frg_guidance_yaw_accel_cmd_g
+    expected_delta_threshold: 0.01
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-TERMINAL-LAW-PARITY
+
+  - id: frg-terminal-command-envelope-influence
+    field: frg_guidance.terminal.command_envelope
+    audience: catalog_physics
+    baseline_scenario: |
+      Same terminal target geometry at low qbar. Compare the generic fixed
+      35 g command caps with the catalog pressure envelope, then switch only
+      the q-history latch from rising to falling.
+    baseline_value: "fixed pitch/yaw hard limits"
+    perturbed_value: "typed rising/falling qbar rational limits"
+    observable_kpi: frg_terminal_pitch_limit_g
+    expected_delta_threshold: 0.1
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    granularity: partition
+    semantic_contract: direct_indexed
+    partition_selector: "command_envelope.rising_q/falling_q"
+    target_query: "frg_pn_biased_stage(...).terminal_pitch_limit_g"
+    isolation_query: "frg_pn_biased_stage(...).terminal_yaw_law"
+    test_assertion_tokens: ["EXPECT_NEAR", "EXPECT_GT"]
+    closed_in_session: J-FRG-RAJ-TERMINAL-LAW-PARITY
+
+  - id: frg-terminal-pitch-axis-gate-influence
+    field: frg_guidance.terminal.pitch_axis/pitch_gate
+    audience: catalog_physics
+    baseline_scenario: |
+      Place the missile beyond the target on the fixed launch-to-target axis.
+      The generic unsigned-range law continues to command; the Raj signed axis
+      plus ahead/not-above gate emits neutral pitch and does not initialize the
+      bias integrator.
+    baseline_value: unsigned_horizontal_magnitude/none
+    perturbed_value: launch_to_target_axis/target_ahead_and_not_above
+    observable_kpi: frg_terminal_pitch_gate_blocked
+    expected_delta_threshold: 1.0
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-SOURCE-CAUSAL-PARITY
+
+  - id: frg-terminal-yaw-gate-influence
+    field: frg_guidance.terminal.yaw_gate
+    audience: catalog_physics
+    baseline_scenario: |
+      Use identical LOS geometry with missile velocity projected away from the
+      current target axis. The generic law commands yaw; Raj's positive-axis
+      gate commands zero.
+    baseline_value: none
+    perturbed_value: positive_target_axis_velocity
+    observable_kpi: frg_terminal_yaw_gate_blocked
+    expected_delta_threshold: 1.0
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-SOURCE-CAUSAL-PARITY
+
+  - id: frg-terminal-gravity-source-influence
+    field: frg_guidance.terminal.gravity_compensation
+    audience: catalog_physics
+    baseline_scenario: |
+      Hold target, position and velocity fixed while setting body pitch to
+      60 degrees. The generic velocity-path cosine and Raj's body-attitude
+      gravity projection must differ by the analytically predicted amount.
+    baseline_value: flight_path_cosine
+    perturbed_value: body_attitude_projection
+    observable_kpi: frg_guidance_pitch_accel_cmd_g
+    expected_delta_threshold: 0.4
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-SOURCE-CAUSAL-PARITY
+
+  # ═══════════════════════════════════════════════════════════════════════
+  # WIRED — C++ consumes the field + differential test exists + token grep'd
+  # ═══════════════════════════════════════════════════════════════════════
+
+  - id: stage-separation-device-influence
+    field: stages[].separation_device
+    audience: catalog_physics
+    baseline_scenario: |
+      Same unpowered stage state and atmosphere with no separation device;
+      add a four-thruster zero-cant ring at the active boundary.
+    baseline_value: null
+    perturbed_value: "4 x 2500 N for 0.04 s"
+    observable_kpi: separation_device_force_body_n
+    expected_delta_threshold: 10000.0
+    test_path: core_cpp/tests/test_simulator.cpp
+    status: wired
+    closed_in_session: J-FRG.COMP007-SEPARATION-DEVICE
+
+  - id: aero-enable-high-mach-corrections-influence
+    field: aero.enable_high_mach_corrections
+    audience: catalog_physics
+    baseline_scenario: |
+      Same above-table-ceiling trajectory and cone angle; change only the
+      explicit catalog/runtime correction policy from false to true.
+    baseline_value: false
+    perturbed_value: true
+    observable_kpi: trajectory_altitude_and_range
+    expected_delta_threshold: 0.01
+    test_path: py_glue/tests/test_high_mach_toggle_e2e.py
+    status: wired
+    closed_in_session: J-RULE117.CATALOG-FORK-PHYSICAL-IDENTITY
+
+  - id: round-earth-gravity-model-influence
+    field: round_earth_gravity_model
+    audience: operator
+    baseline_scenario: |
+      Identical deterministic ECEF run at the same launch site, initial
+      condition, integrator, atmosphere, and vehicle. Change only the
+      round-Earth J2 convention.
+    baseline_value: firing_frame_j2
+    perturbed_value: wgs84_j2
+    observable_kpi: ecef_trajectory_history_position_m_and_effective_atmosphere_altitude_m
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_integration_frame_run_wiring.py
+    status: wired
+    closed_in_session: J-SIM.FIRING-FRAME-ATMOSPHERE-COUPLING
+
+  - id: launcher-support-station-influence
+    field: launcher_config.support_station_from_nose_m
+    audience: expert
+    baseline_scenario: |
+      Identical distributed-support rail step with fixed vehicle state.
+      Only the authored axial support station changes, so the measured
+      support pitch-rate response must change.
+    baseline_value: 3.419
+    perturbed_value: 3.4611912179
+    observable_kpi: pitch_rate_rad_s
+    expected_delta_threshold: 1.0e-9
+    test_path: core_cpp/tests/test_rail_launcher.cpp
+    status: wired
+
+  - id: launcher-rail-integration-mode-influence
+    field: launcher_config.integration_mode
+    audience: expert
+    baseline_scenario: |
+      Identical rail force step and identical rear-support pitch moment.
+      Change only the typed integration contract from the generic
+      semi-implicit update to the recovered Raj output-before-Gill phase.
+    baseline_value: semi_implicit_euler
+    perturbed_value: legacy_gill_output_phase
+    observable_kpi: rail_distance_velocity_and_pitch_rate
+    expected_delta_threshold: 1.0e-12
+    test_path: core_cpp/tests/test_rail_launcher.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-LAUNCH-GILL-PHASE-PARITY
+
+  - id: launcher-support-gravity-projection-influence
+    field: launcher_config.support_gravity_projection
+    audience: expert
+    baseline_scenario: |
+      Identical distributed-support rail step with a nonzero horizontal J2
+      gravity component. The full-vector policy reacts to that component;
+      the local-vertical-magnitude policy preserves only gravity magnitude
+      and launcher elevation as declared by the source deck.
+    baseline_value: full_vector
+    perturbed_value: local_vertical_magnitude
+    observable_kpi: pitch_rate_rad_s
+    expected_delta_threshold: 1.0e-8
+    test_path: core_cpp/tests/test_rail_launcher.cpp
+    status: wired
+
+  - id: launcher-support-axial-aero-semantics-influence
+    field: launcher_config.support_axial_aero_semantics
+    audience: expert
+    baseline_scenario: |
+      Identical constrained rail state with a signed -100 N plant axial force.
+      The physical default preserves that force; the explicit recovered policy
+      instead evaluates the authored positive CAA grid.
+    baseline_value: physical_force
+    perturbed_value: recovered_positive_coefficient_grid
+    observable_kpi: velocity_along_rail_m_s
+    expected_delta_threshold: 1.0e-6
+    test_path: core_cpp/tests/test_rail_launcher.cpp
+    status: wired
+
+  - id: launcher-support-caa-catalog-influence
+    field: aero.launcher_support_caa_csv
+    audience: expert
+    baseline_scenario: |
+      The Raj catalog declares its optional Mach/Reynolds-per-metre CAA deck.
+      The native fleet loader preserves all 50 cells, AerodynamicsModel owns
+      the interpolator, and the rail receives only the evaluated coefficient.
+      Other rockets omit the field and retain their existing physical-force
+      launcher path.
+    baseline_value: field_absent_default_none
+    perturbed_value: raj_launcher_support_caa_csv
+    observable_kpi: launcher_support_axial_coefficient
+    expected_delta_threshold: 1.0e-9
+    test_path: py_glue/tests/test_launcher_support_caa_wire.py
+    status: wired
+
+  - id: launcher-support-pitch-attitude-semantics-influence
+    field: launcher_config.support_pitch_attitude_semantics
+    audience: expert
+    baseline_scenario: |
+      Identical distributed-support rail state with changing pitch. The
+      physical policy evaluates the current boundary attitude; the explicit
+      recovered policy evaluates the previous boundary attitude to reproduce
+      the source deck's M_aero-before-M_attitude call order.
+    baseline_value: current_boundary
+    perturbed_value: recovered_previous_boundary
+    observable_kpi: pitch_rate_rad_s
+    expected_delta_threshold: 1.0e-12
+    test_path: core_cpp/tests/test_rail_launcher.cpp
+    status: wired
+
+  - id: launcher-support-pitch-reference-frame-influence
+    field: launcher_config.support_pitch_reference_frame
+    audience: expert
+    baseline_scenario: |
+      Identical distributed-support rail state at nonzero coordinate-frame
+      rotation and elapsed time. The general policy evaluates the angle in the
+      launch-fixed rotating frame; the explicit source-deck policy evaluates
+      it in the inertial basis that coincided with the launch frame at t=0.
+    baseline_value: coordinate_relative
+    perturbed_value: launch_inertial
+    observable_kpi: pitch_rate_rad_s
+    expected_delta_threshold: 1.0e-6
+    test_path: core_cpp/tests/test_rail_launcher.cpp
+    status: wired
+
+  - id: launcher-support-translation-constraint-influence
+    field: launcher_config.support_translation_constraint
+    audience: operator
+    baseline_scenario: |
+      Identical generic distributed-support rail state with a nonzero
+      crossrange plant load. The three-dimensional policy preserves that
+      component; the longitudinal-plane policy represents a lateral guide
+      reaction and removes it while leaving axial and pitch-plane motion.
+    baseline_value: three_dimensional
+    perturbed_value: longitudinal_plane
+    observable_kpi: crossrange_velocity_m_s
+    expected_delta_threshold: 1.0e-4
+    test_path: core_cpp/tests/test_rail_launcher.cpp
+    status: wired
+
+  - id: catalog-inertia-interpolation-influence
+    field: dynamics.inertia_interpolation
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical variable-mass stage at half propellant consumption. Only the
+      interpolation policy changes between SPD Cholesky-factor interpolation
+      and direct linear-tensor interpolation; the midpoint inertia changes.
+    baseline_value: cholesky_spd
+    perturbed_value: linear_tensor
+    observable_kpi: pitch_inertia_kg_m2
+    expected_delta_threshold: 1.0e-6
+    test_path: core_cpp/tests/test_mass_properties.cpp
+    status: wired
+
+  - id: catalog-inertia-derivative-policy-influence
+    field: dynamics.use_inertia_derivative
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical mid-burn rigid-body state with nonzero pitch rate. Enabling
+      the inertia-rate term adds -I_dot*omega to Euler's equation; disabling
+      it leaves the principal-axis angular acceleration at zero.
+    baseline_value: true
+    perturbed_value: false
+    observable_kpi: pitch_angular_acceleration_rad_s2
+    expected_delta_threshold: 1.0e-6
+    test_path: core_cpp/tests/test_eom.cpp
+    status: wired
+
+  - id: catalog-aero-moment-reference-point-influence
+    field: aero.moment_reference_point_m
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical Raj intact-body catalog aero state with a nonzero normal
+      force and fixed live CG. Only the authored coefficient-reduction
+      station changes; the dimensional pitch moment must change.
+    baseline_value: 2.448802
+    perturbed_value: 2.0380982179
+    observable_kpi: pitch_moment_body_n_m
+    expected_delta_threshold: 0.01
+    test_path: py_glue/tests/test_rocket_raj_catalog_integration.py
+    status: wired
+
+  - id: catalog-aero-reference-diameter-influence
+    field: aero.reference_diameter_m
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical Raj separated-warhead catalog state and coefficient deck.
+      Only D_body changes while physical geometry diameter and S_ref remain
+      fixed; the aerodynamic damping and dimensional moment scales must change.
+    baseline_value: 0.1
+    perturbed_value: 0.125
+    observable_kpi: active_stage_aerodynamic_reference_diameter_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_run_endpoint_perstage_aero_swap.py
+    status: wired
+
+  - id: catalog-aero-reference-area-influence
+    field: StageOverrideSpec.reference_area_m2
+    audience: operator
+    baseline_scenario: |
+      Identical Raj separated-warhead state, coefficient deck, D_body, and
+      physical geometry. Change only S_ref and measure the dimensional native
+      force and pitch-moment outputs, then return A to prove determinism.
+    baseline_value: 0.1
+    perturbed_value: 0.12378581913490842
+    observable_kpi: aerodynamic_force_and_pitch_moment_body
+    expected_delta_threshold: 0.01
+    test_path: py_glue/tests/test_run_endpoint_perstage_aero_swap.py
+    status: verified
+    test_runner: pytest
+    test_selector: py_glue/tests/test_run_endpoint_perstage_aero_swap.py::test_reference_area_changes_native_forces_and_moments_and_repeats
+    closed_in_session: J-AERO-REFERENCE-AREA-UI-RUNTIME
+
+  - id: catalog-aero-low-mach-policy-influence
+    field: aero.low_mach_policy
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical Raj intact-body state at Mach 0.15 and nonzero angle of
+      attack. Only the catalog policy changes between holding Mach 0.3
+      and linearly extrapolating the first authored interval.
+    baseline_value: hold_lowest_slice
+    perturbed_value: linear_extrapolate_first_interval
+    observable_kpi: pitch_moment_body_n_m
+    expected_delta_threshold: 0.01
+    test_path: py_glue/tests/test_rocket_raj_catalog_integration.py
+    status: wired
+
+  - id: catalog-aero-static-alpha-policy-influence
+    field: aero.static_alpha_policy
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical Raj separated-warhead state at alpha=30 degrees. Only the
+      static CN/CM alpha-boundary policy changes between holding the authored
+      20-degree edge and extending the final authored interval.
+    baseline_value: hold_authored_envelope
+    perturbed_value: linear_extrapolate_boundary_intervals
+    observable_kpi: static_pitch_moment_coefficient
+    expected_delta_threshold: 1.0e-3
+    test_path: py_glue/tests/test_rocket_raj_catalog_integration.py
+    status: wired
+
+  - id: catalog-aero-force-application-policy-influence
+    field: aero.force_application_policy
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical Raj separated-warhead state at alpha=45 degrees. Only the
+      coefficient-to-force policy changes between the modern high-alpha
+      crossflow/energy projection and direct source-deck q*S*C body forces.
+    baseline_value: crossflow_energy_guard
+    perturbed_value: direct_body_coefficients
+    observable_kpi: pitch_normal_force_body_n
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_rocket_raj_catalog_integration.py
+    status: wired
+
+  - id: catalog-aero-sideslip-angle-policy-influence
+    field: aero.sideslip_angle_policy
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical Raj separated-warhead body velocity with simultaneous pitch-
+      plane and yaw-plane components. Only beta definition changes between
+      full 3-D velocity and independent axial/yaw-plane reduction.
+    baseline_value: three_dimensional_velocity
+    perturbed_value: axial_yaw_plane
+    observable_kpi: yaw_side_force_and_moment_coefficients
+    expected_delta_threshold: 1.0e-6
+    test_path: py_glue/tests/test_rocket_raj_catalog_integration.py
+    status: wired
+
+  - id: vehicle-aero-ca-angle-policy-influence
+    field: ca_angle_policy
+    audience: operator
+    baseline_scenario: |
+      Identical authored CA table and body velocity with simultaneous pitch
+      and yaw components. Only the signed lookup convention changes between
+      combined total angle and pitch-plane alpha.
+    baseline_value: total_angle
+    perturbed_value: pitch_plane_alpha
+    observable_kpi: axial_force_body_n
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_run_endpoint_perstage_aero_swap.py
+    status: wired
+
+  - id: catalog-aero-ca-reynolds-coordinate-influence
+    field: aero.ca_reynolds_coordinate
+    audience: catalog_physics
+    baseline_scenario: |
+      Identical Reynolds-aware CA table, atmosphere, velocity, and vehicle.
+      Only the declared third-axis coordinate changes between dimensionless
+      rho*V*L_ref/mu and source-deck rho*V/mu [1/m].
+    baseline_value: dimensionless
+    perturbed_value: rho_velocity_over_mu_per_m
+    observable_kpi: axial_force_coefficient_ca
+    expected_delta_threshold: 1.0e-6
+    test_path: core_cpp/tests/test_aerodynamics.cpp
+    status: wired
+
+  - id: run-integrator-method-influence
+    field: integrator
+    audience: operator
+    baseline_scenario: |
+      Identical one-second 6-DOF free-flight runs at a fixed 10 ms step.
+      Only the selected numerical integration recurrence changes.
+    baseline_value: rk4
+    perturbed_value: fixed-euler
+    observable_kpi: vertical_position_difference_m
+    expected_delta_threshold: 1.0e-3
+    test_path: core_cpp/tests/test_simulator.cpp
+    status: wired
+
+  - id: fin-servo-dynamics-mode-influence
+    field: actuator_override.kind
+    audience: operator
+    baseline_scenario: |
+      Identical four-fin actuator state, 0.1 rad command, 10 ms first tick,
+      0.1 s authored lag, rate ceiling, and mechanical hard stops. Change only
+      the explicit design/SIL actuator dynamics mode from first_order to ideal,
+      then restore first_order.
+    baseline_value: first_order
+    perturbed_value: ideal
+    observable_kpi: first_tick_fin_deflection_rad
+    expected_delta_threshold: 1.0e-3
+    test_path: core_cpp/tests/test_actuator.cpp
+    status: wired
+
+  # ── J-RULE111.ACCEPTED-DOMAIN — field-level influence was insufficient:
+  #    positive-alpha rows made the whole table influential while negative
+  #    rows were accepted dead data. These entries pin local influence and
+  #    non-leakage for the signed partitions themselves.
+  - id: aero-static-negative-alpha-partition
+    field: aerodynamics.CM
+    audience: catalog_physics
+    granularity: partition
+    semantic_contract: direct_signed
+    partition_selector: "alpha_deg < 0 in signed CN/CM grid"
+    target_query: "AeroState.CM at alpha_deg = -20"
+    isolation_query: "AeroState.CM at alpha_deg = +20"
+    baseline_scenario: |
+      Mach 0.8 signed static table matching rocket_canard_single_ba_s.
+      Change only the authored negative-alpha CM cell; the negative query
+      must move while the positive query remains bit-exact.
+    baseline_value: -19.0
+    perturbed_value: -7.25
+    observable_kpi: AeroState.CM
+    expected_delta_threshold: 1.0e-12
+    test_assertion_tokens:
+      - "EXPECT_NE(a_negative.CM, b_negative.CM)"
+      - "EXPECT_DOUBLE_EQ(a_positive.CM, b_positive.CM)"
+    test_path: core_cpp/tests/test_aerodynamics.cpp
+    status: wired
+
+  - id: aero-damping-cnq-negative-alpha-partition
+    field: aerodynamics.CNq
+    audience: catalog_physics
+    granularity: partition
+    semantic_contract: direct_signed
+    partition_selector: "alpha_deg < 0 in signed Cnq grid"
+    target_query: "AeroState.CN damping term at alpha_deg = -20"
+    isolation_query: "AeroState.CN damping term at alpha_deg = +20"
+    baseline_scenario: |
+      Mach 0.8 zero-static-force model with q_body=1 and signed Cnq values
+      {-2, 0, +2}. The negative and positive alpha queries must consume
+      their independent authored rows.
+    baseline_value: -2.0
+    perturbed_value: -0.5
+    observable_kpi: AeroState.CN
+    expected_delta_threshold: 1.0e-12
+    test_assertion_tokens:
+      - "EXPECT_NE(negative_a.CN, negative_b.CN)"
+      - "EXPECT_DOUBLE_EQ(signed_positive.CN, positive_b.CN)"
+    test_path: core_cpp/tests/test_aerodynamics.cpp
+    status: wired
+
+  # ── J-SENSOR-CALIB-WIRE — GPS/Mag calibration knobs (were defined in the
+  #    C++ NoisyTruthConfig + pybind-bound but had NO Python schema/resolver/UI
+  #    path — a silent backdoor the ui_exposure_gap audit flagged). Now the
+  #    operator authors them in Stage 3.1 (GncSensorsCard override pane); they
+  #    resolve → NoisyTruthConfig → NoisyTruthNavigation passthrough output.
+  - id: gps-lever-arm-influence
+    field: noisy_truth_config.gps_lever_arm_body_m
+    audience: operator
+    baseline_scenario: |
+      NoisyTruthNavigation passthrough backend, zeroed noise, truth snapshot
+      with non-zero body rates. The GPS antenna lever arm displaces the
+      reported position by R·(ω×r); a zero lever arm is bit-exact legacy.
+    baseline_value: "[0.0, 0.0, 0.0]"
+    perturbed_value: "[1.5, 0.0, -0.5]"
+    observable_kpi: nav_pos_ned_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_sensor_calibration.py
+    status: wired
+
+  - id: gps-latency-influence
+    field: noisy_truth_config.gps_latency_s
+    audience: operator
+    baseline_scenario: |
+      Same passthrough backend + non-zero truth velocity. A GPS fix latency τ
+      lags the reported position by v·τ (velocity unlagged, deterministic).
+      τ=0 is bit-exact legacy. Option A: the ublox-zed-f9p datasheet's 50 ms
+      is now auto-consumed even without an explicit override.
+    baseline_value: 0.0
+    perturbed_value: 0.3
+    observable_kpi: nav_pos_ned_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_sensor_calibration.py
+    status: wired
+
+  - id: mag-hard-iron-influence
+    field: noisy_truth_config.mag_hard_iron_body_nt
+    audience: operator
+    baseline_scenario: |
+      Same passthrough backend, 30° truth yaw. A hard-iron bias adds a fixed
+      body-frame offset to the sensed field, biasing the tilt-compensated
+      compass heading (Ozyagcilar AN4248) → NavState.quat. Zero bias skips
+      the distortion path (bit-exact legacy, Rule #20).
+    baseline_value: "[0.0, 0.0, 0.0]"
+    perturbed_value: "[5000.0, 0.0, 0.0]"
+    observable_kpi: nav_quat_heading
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_sensor_calibration.py
+    status: wired
+
+  - id: mag-soft-iron-influence
+    field: noisy_truth_config.mag_soft_iron
+    audience: operator
+    baseline_scenario: |
+      Same passthrough backend, 30° truth yaw. An off-diagonal soft-iron gain
+      distorts the sensed field via the Renaudin model, rotating the recovered
+      compass heading → NavState.quat. Identity matrix skips the distortion
+      path (bit-exact legacy, Rule #20).
+    baseline_value: identity_matrix
+    perturbed_value: "xy=yx=0.15"
+    observable_kpi: nav_quat_heading
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_sensor_calibration.py
+    status: wired
+
+  - id: cruise-k-alt-accel-influence
+    field: guidance_params.k_alt_accel_mps2_per_m
+    audience: operator
+    baseline_scenario: |
+      Unsaturated 10 ms lrasm_lite turbofan cruise probe starting 20 m above
+      the hold band. Higher altitude gain must command more NED-down
+      acceleration and move the closed-loop position.
+    baseline_value: 0.5
+    perturbed_value: 2.0
+    observable_kpi: max_path_delta_m
+    expected_delta_threshold: 0.25
+    test_path: py_glue/tests/test_input_influence_cruise_accel.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_cruise_accel.py::test_k_alt_accel_influence_under_three_loop
+    status: verified
+
+  - id: cruise-k-vz-accel-influence
+    field: guidance_params.k_vz_accel_mps2_per_mps
+    audience: operator
+    baseline_scenario: |
+      Unsaturated 10 ms lrasm_lite turbofan cruise probe released in descent.
+      Higher vertical-rate damping must command stronger upward braking and
+      move the closed-loop position.
+    baseline_value: 1.5
+    perturbed_value: 0.1
+    observable_kpi: max_path_delta_m
+    expected_delta_threshold: 0.25
+    test_path: py_glue/tests/test_input_influence_cruise_accel.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_cruise_accel.py::test_k_vz_accel_influence_under_three_loop
+    status: verified
+
+  - id: guidance-k-gamma-accel-influence
+    field: guidance_params.k_gamma_accel
+    audience: operator
+    baseline_scenario: |
+      Unmasked lrasm_lite air-launch glide-to-target under three-loop control
+      (carrier 8000 m / 230 m/s, target 40 km). The 2.0 versus 0.2 differential
+      must first move the vertical acceleration in the expected direction,
+      then steepen terminal flight-path angle/descent rate and separate the
+      physical path by at least 1 m. The prior minimum-altitude/2% metric
+      divided a real path separation by the 8 km release datum and ran with
+      allocator/actuator saturation throughout, so it was not valid evidence.
+    baseline_value: 2.0
+    perturbed_value: 0.2
+    observable_kpi: terminal_flight_path_angle_deg_and_max_path_delta_m
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_input_influence_glide_accel.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_glide_accel.py::test_k_gamma_accel_influence_under_three_loop
+    status: verified
+    closed_in_session: J-GLIDE-CRUISE-METRIC-TRUTH
+
+  # ── Guidance attitude-path gains (J-GUIDANCE-ATT-GAINS, 2026-07-10) ───────
+  # Nine attitude/quaternion-path twins of the accel-path gains above. Each
+  # Cruise/Glide/PnBiased law emits BOTH an accel command AND an attitude
+  # command; the accel-path gains were exposed earlier but the attitude-path
+  # twins stayed hardcoded inside the C++ Config defaults — a Rule #36
+  # provenance gap. Consumed by ``_make_{glide,cruise,pn_biased}_config``;
+  # each None ⇒ C++ default ⇒ pre-fix trajectory bit-identical (Rule #20).
+  # The influence test asserts each value reaches the C++ Config struct (the
+  # attitude path is the active shaper under quat-tracking autopilots — lqr /
+  # indi / sdre / h-infinity / smc).
+  - id: cruise-alpha-trim-influence
+    field: guidance_params.cruise_alpha_trim_deg
+    audience: operator
+    baseline_scenario: |
+      Two CruiseConfig instances differing ONLY in the attitude-path baseline
+      trim α. Default 3.0° (level-cruise nose trim); override to 5.5°. Applied
+      verbatim by ``_make_cruise_config``. Observable = cfg.alpha_trim_deg
+      after the write.
+    baseline_value: 3.0
+    perturbed_value: 5.5
+    observable_kpi: cruise_alpha_trim_deg
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: cruise-k-alt-influence
+    field: guidance_params.cruise_k_alt
+    audience: operator
+    baseline_scenario: |
+      CruiseConfig differing ONLY in the attitude-path altitude-hold gain k_alt
+      (rad α per metre). Default 0.002; override to 0.005. Observable =
+      cfg.k_alt after ``_make_cruise_config``.
+    baseline_value: 0.002
+    perturbed_value: 0.005
+    observable_kpi: cruise_k_alt
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: cruise-k-vz-influence
+    field: guidance_params.cruise_k_vz
+    audience: operator
+    baseline_scenario: |
+      CruiseConfig differing ONLY in the attitude-path climb-rate damping gain
+      k_vz (rad α per m/s). Default 0.02; override to 0.04. Observable =
+      cfg.k_vz after ``_make_cruise_config``.
+    baseline_value: 0.02
+    perturbed_value: 0.04
+    observable_kpi: cruise_k_vz
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: cruise-k-i-influence
+    field: guidance_params.cruise_k_i
+    audience: operator
+    baseline_scenario: |
+      CruiseConfig differing ONLY in the integral-as-trim gain k_i (rad α per
+      metre·s). Default 0.0 (pure PD, bit-exact legacy); override to 0.001 to
+      wind the steady-state trim α up. Observable = cfg.k_i after
+      ``_make_cruise_config``.
+    baseline_value: 0.0
+    perturbed_value: 0.001
+    observable_kpi: cruise_k_i
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: glide-alpha-trim-influence
+    field: guidance_params.glide_alpha_trim_deg
+    audience: operator
+    baseline_scenario: |
+      GlideConfig differing ONLY in the attitude-path trim α (the nose-above-
+      velocity glide AoA). Default 4.0°; override to 6.0°. Observable =
+      cfg.alpha_trim_deg after ``_make_glide_config``.
+    baseline_value: 4.0
+    perturbed_value: 6.0
+    observable_kpi: glide_alpha_trim_deg
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: glide-k-gamma-influence
+    field: guidance_params.glide_k_gamma
+    audience: operator
+    baseline_scenario: |
+      GlideConfig differing ONLY in the attitude-path γ-tracking gain (α per
+      radian of γ error — glide-slope stiffness). Default 0.5; override to 1.2.
+      Observable = cfg.k_gamma after ``_make_glide_config``.
+    baseline_value: 0.5
+    perturbed_value: 1.2
+    observable_kpi: glide_k_gamma
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: pn-biased-alpha-trim-influence
+    field: guidance_params.pn_biased_alpha_trim_deg
+    audience: operator
+    baseline_scenario: |
+      PnBiasedConfig differing ONLY in the nose trim added to the commanded
+      elevation. Default 0.0°; override to 2.5°. Observable =
+      cfg.alpha_trim_deg after ``_make_pn_biased_config``.
+    baseline_value: 0.0
+    perturbed_value: 2.5
+    observable_kpi: pn_biased_alpha_trim_deg
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: pn-biased-k-att-influence
+    field: guidance_params.pn_biased_k_att_rad_per_mps2
+    audience: operator
+    baseline_scenario: |
+      PnBiasedConfig differing ONLY in the attitude-twin influence (rad of
+      nose-elevation bias per m/s² of commanded perpendicular accel — the
+      Rule #99 folding of a_com onto the attitude autopilot). Default 0.02;
+      override to 0.05. Observable = cfg.k_att_rad_per_mps2 after
+      ``_make_pn_biased_config``.
+    baseline_value: 0.02
+    perturbed_value: 0.05
+    observable_kpi: pn_biased_k_att_rad_per_mps2
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: pn-biased-att-bias-limit-influence
+    field: guidance_params.pn_biased_att_bias_limit_rad
+    audience: operator
+    baseline_scenario: |
+      PnBiasedConfig differing ONLY in the attitude-twin bias envelope (rad) —
+      the stall-guard clamp so a saturated a_com cannot fold the nose past a
+      sane AoA proxy (Rule #32). Default 0.349 (≈ 20°); override to 0.6.
+      Observable = cfg.att_bias_limit_rad after ``_make_pn_biased_config``.
+    baseline_value: 0.349
+    perturbed_value: 0.6
+    observable_kpi: pn_biased_att_bias_limit_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_guidance_attitude_gains.py
+    status: wired
+
+  - id: pn-gain-influence
+    field: guidance_params.pn_gain
+    audience: operator
+    baseline_scenario: |
+      Air-launched lrasm_lite PN homing under the DEFAULT three-loop autopilot
+      against a far cross-range target (40 km down-range, 12 km east). PN
+      guides from release to end-of-flight; the 12 km east offset commands a
+      sustained lateral pull whose magnitude scales with N' (a = N'·V_c·λ̇).
+      Over the 120 s flight the lateral authority accumulates into a large,
+      robustly N'-sensitive east excursion (peak east ~68 m at N'=3 → ~112 m
+      at N'=5, a 66% delta — 33× the 2% threshold). pn_gain is THE most-cited
+      GNC knob (Rule #93's N > 2 convergence floor was founded on it); this is
+      the founding closure of the Rule #99 coverage ratchet (caught as
+      uncovered, then promoted from frozen-debt to wired).
+    baseline_value: 3.0
+    perturbed_value: 5.0
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pn_gain.py
+    status: wired
+
+  # ── FinAllocator operator tunables (J-FINALLOC-UI, 2026-07-10) ──────────
+  - id: fin-alloc-q-dyn-floor-influence
+    field: allocation_params.fin_q_dyn_floor_pa
+    audience: operator
+    baseline_scenario: |
+      FinAllocator (tail airframe, cm_delta=-17/rad) commanded a fixed body
+      moment at q≈45 kPa. The dynamic-pressure floor gates whether the fins
+      have authority: below the floor the allocator emits zero deflection.
+      Observable = RMS of the 4 fin deflections; a floor above the live q
+      (1e6 Pa) collapses every deflection to 0 vs the non-zero baseline.
+    baseline_value: 50.0
+    perturbed_value: 1000000.0
+    observable_kpi: fin_deflection_rms_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_fin_allocator_tunables.py
+    status: wired
+
+  - id: fin-alloc-delta-scale-influence
+    field: allocation_params.fin_delta_scale
+    audience: operator
+    baseline_scenario: |
+      Same FinAllocator scenario. delta_scale multiplies each physical fin
+      deflection after the inverse-mixer (allocation.cpp Step 4). Observable =
+      per-fin deflection; scale [0.5,0.5,0.5,0.5] halves every deflection vs
+      the unity baseline (exact, within the ±20° clip).
+    baseline_value: 1.0
+    perturbed_value: 0.5
+    observable_kpi: fin_deflection_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_fin_allocator_tunables.py
+    status: wired
+
+  - id: fin-alloc-delta-trim-influence
+    field: allocation_params.fin_delta_trim_deg
+    audience: operator
+    baseline_scenario: |
+      Same FinAllocator scenario. delta_trim adds a per-fin bias (deg→rad)
+      after the inverse-mixer. Observable = fin-0 deflection; a +2° trim on
+      fin 0 shifts it by exactly radians(2°) while fins 1–3 stay put.
+    baseline_value: 0.0
+    perturbed_value: 2.0
+    observable_kpi: fin0_deflection_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_fin_allocator_tunables.py
+    status: wired
+
+  # ── TVCAllocator operator tunables (J-TVC-UI, 2026-07-10) ────────────────
+  - id: tvc-alloc-l-arm-influence
+    field: allocation_params.tvc_l_arm_m
+    audience: operator
+    baseline_scenario: |
+      TVCAllocator commanded a fixed pitch moment (100 N·m) at thrust=1000 N.
+      L_tvc sets the moment arm in θ = M / (T·L). Observable = pitch gimbal
+      angle; doubling L (0.5 → 1.0 m) halves θ on non-clipped axes.
+    baseline_value: 0.5
+    perturbed_value: 1.0
+    observable_kpi: tvc_gimbal_pitch_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_tvc_allocator_tunables.py
+    status: wired
+
+  - id: tvc-alloc-gimbal-max-influence
+    field: allocation_params.tvc_gimbal_max_deg
+    audience: operator
+    baseline_scenario: |
+      Same scenario but with a saturating moment (10 kN·m). gimbal_max clips
+      the output at ±θ_max. Observable = max |gimbal| across axes; tightening
+      the stop from ±8° to ±2° reduces the clipped magnitude by 6°.
+    baseline_value: 8.0
+    perturbed_value: 2.0
+    observable_kpi: tvc_gimbal_max_abs_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_tvc_allocator_tunables.py
+    status: wired
+
+  - id: tvc-alloc-thrust-floor-influence
+    field: allocation_params.tvc_thrust_floor_n
+    audience: operator
+    baseline_scenario: |
+      TVCAllocator at thrust=100 N. Below thrust_floor the allocator emits
+      zero gimbal (unpowered / tail-off). Observable = gimbal magnitude;
+      raising the floor from 50 N to 1000 N (above current thrust) collapses
+      both axes to 0 vs the non-zero baseline.
+    baseline_value: 50.0
+    perturbed_value: 1000.0
+    observable_kpi: tvc_gimbal_abs_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_tvc_allocator_tunables.py
+    status: wired
+
+  # ── RCSAllocator operator tunables (J-RCS-UI, 2026-07-10) ────────────────
+  # NOTE: n_thrusters is intentionally not registered — the C++ constructor
+  # hard-throws on ≠ 6 (allocation.cpp:214), so it is a structural domain
+  # fact (Rule #103), not an operator knob.
+  - id: rcs-alloc-moment-per-thruster-influence
+    field: allocation_params.rcs_moment_per_thruster_nm
+    audience: operator
+    baseline_scenario: |
+      RCSAllocator commanded a fixed pitch moment (my=1.0 N·m). Duty cycle
+      per axis = |M| / moment_per_thruster clipped to [0, 1]. Observable =
+      the pitch-axis pulse; doubling moment_per_thruster from 5 → 10 N·m
+      halves the duty (0.20 → 0.10, a 50% delta).
+    baseline_value: 5.0
+    perturbed_value: 10.0
+    observable_kpi: rcs_pulse_pitch_duty
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_rcs_allocator_tunables.py
+    status: wired
+
+  - id: rcs-alloc-deadband-influence
+    field: allocation_params.rcs_deadband_nm
+    audience: operator
+    baseline_scenario: |
+      Same RCS scenario with a tiny pitch command (my=0.02 N·m). The default
+      deadband (0.05 N·m) exceeds the command → axis silent (all pulses 0).
+      Setting deadband=0 lets the axis fire (nonzero pulse). Observable =
+      whether the pitch pair fires; the transition is binary but the influence
+      test measures duty magnitude vs baseline zero.
+    baseline_value: 0.05
+    perturbed_value: 0.0
+    observable_kpi: rcs_pulse_axis_active
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_rcs_allocator_tunables.py
+    status: wired
+
+  # ── SDRE per-phase + terminal weights (J-SDRE-TERMINAL, 2026-07-10) ──────
+  - id: sdre-q-attitude-influence
+    field: control_params.sdre_q_attitude
+    audience: operator
+    baseline_scenario: |
+      Default {10, 10, 10}. Overriding via ControlParams overwrites
+      `cfg.Q_attitude` verbatim through `_apply_sdre_weights`. Observable =
+      the config vector after the write (pybind aligned Vec3 setter, Rule
+      #23 shared with the terminal setter).
+    baseline_value: 10.0
+    perturbed_value: 20.0
+    observable_kpi: sdre_q_attitude_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_sdre_terminal_weights.py
+    status: wired
+
+  - id: sdre-q-rate-influence
+    field: control_params.sdre_q_rate
+    audience: operator
+    baseline_scenario: |
+      Default {1, 1, 1}. Overriding via ControlParams overwrites
+      `cfg.Q_rate` verbatim. Observable = the config vector after the write.
+    baseline_value: 1.0
+    perturbed_value: 2.0
+    observable_kpi: sdre_q_rate_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_sdre_terminal_weights.py
+    status: wired
+
+  - id: sdre-r-control-influence
+    field: control_params.sdre_r_control
+    audience: operator
+    baseline_scenario: |
+      Default {1, 1, 1}. Overriding via ControlParams overwrites
+      `cfg.R_control` verbatim. Observable = the config vector after the
+      write.
+    baseline_value: 1.0
+    perturbed_value: 3.0
+    observable_kpi: sdre_r_control_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_sdre_terminal_weights.py
+    status: wired
+
+  - id: sdre-per-phase-weights-influence
+    field: control_params.sdre_per_phase_weights
+    audience: operator
+    baseline_scenario: |
+      Default SdreControllerParams — per_phase_weights=False. Toggle to True
+      via ControlParams and the C++ config carries it through. Observable =
+      the config's `per_phase_weights` flag on the built controller (unit
+      test asserts state; a full closed-loop physics test lives in
+      test_sdre_parity.py once the terminal-phase transition is wired
+      through the runner).
+    baseline_value: 0.0
+    perturbed_value: 1.0
+    observable_kpi: sdre_per_phase_weights_flag
+    expected_delta_threshold: 0.5
+    test_path: py_glue/tests/test_sdre_terminal_weights.py
+    status: wired
+
+  - id: sdre-q-attitude-terminal-influence
+    field: control_params.sdre_q_attitude_terminal
+    audience: operator
+    baseline_scenario: |
+      Default {2.5, 2.5, 2.5}. Overriding via ControlParams overwrites
+      `cfg.Q_attitude_terminal` verbatim. Observable = the config vector
+      after `_apply_sdre_weights` — full transitivity through the C++
+      SdreControllerParams def_property setter (pybind aligned Vec3).
+    baseline_value: 2.5
+    perturbed_value: 10.0
+    observable_kpi: sdre_q_attitude_terminal_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_sdre_terminal_weights.py
+    status: wired
+
+  - id: sdre-q-rate-terminal-influence
+    field: control_params.sdre_q_rate_terminal
+    audience: operator
+    baseline_scenario: |
+      Default {0.25, 0.25, 0.25}. Overriding via ControlParams overwrites
+      `cfg.Q_rate_terminal`. Observable = the config vector after
+      `_apply_sdre_weights`.
+    baseline_value: 0.25
+    perturbed_value: 1.0
+    observable_kpi: sdre_q_rate_terminal_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_sdre_terminal_weights.py
+    status: wired
+
+  - id: sdre-r-control-terminal-influence
+    field: control_params.sdre_r_control_terminal
+    audience: operator
+    baseline_scenario: |
+      Default {3, 3, 3}. Overriding via ControlParams overwrites
+      `cfg.R_control_terminal`. Observable = the config vector after
+      `_apply_sdre_weights`.
+    baseline_value: 3.0
+    perturbed_value: 6.0
+    observable_kpi: sdre_r_control_terminal_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_sdre_terminal_weights.py
+    status: wired
+
+  # ── H∞ per-axis moment_max clamp (J-HINF-MOMENT-MAX, 2026-07-10) ─────────
+  # The H∞ K matrix ships as a design-time frozen gain table (Stevens §11
+  # mixed-sensitivity synthesis) — correctly NOT operator-editable. But the
+  # runtime moment saturation IS a legitimate per-airframe tunable and was
+  # frozen at the C++ default {0.5, 5, 5} N·m pre-wire.
+  - id: hinf-moment-max-influence
+    field: control_params.h_infinity_moment_max
+    audience: operator
+    baseline_scenario: |
+      Two HInfControllerParams differing ONLY in the per-axis moment_max clamp:
+      default {0.5, 5, 5} vs {1.25, 8.5, 8.5} N·m. Applied verbatim through
+      `_apply_hinf_weights_on_params` (Rule #23 shared helper, called inline at
+      the H∞ factory closure before `HInfController(cfg)` construction).
+      Observable = the config vector after the write (pybind def_property on
+      aligned Vec3, Rule #23 same pattern as FinAllocator delta_min/max).
+    baseline_value: 0.5
+    perturbed_value: 1.25
+    observable_kpi: hinf_moment_max_roll
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_hinf_moment_max.py
+    status: wired
+
+  # ── UKF15 sigma-point (α, β, κ) — J-UKF15-SIGMA, 2026-07-10 ──────────────
+  # The DEFINING knobs of a Wan-van der Merwe scaled UKF. Structurally
+  # meaningful ONLY for `ukf15`; consumed by `_ekf_family` in gnc_factories
+  # when the operator picks that backend, ignored for ekf15/ckf15/ekf22 —
+  # closes the Rule #47 audience gap where the tuning tab looked byte-copy
+  # of ekf15 despite the backend being fundamentally different.
+  - id: ukf15-alpha-influence
+    field: navigation_params.ukf15_alpha
+    audience: operator
+    baseline_scenario: |
+      UKF15NavConfig differing ONLY in α (sigma-point spread). Default 0.1
+      (scaled-UKF canonical); override to 0.5 → looser cluster around the
+      mean. Observable = cfg.alpha after the write; `_ekf_family` gates the
+      apply on `n == 'ukf15'` so ekf15/ckf15/ekf22 are structurally
+      unaffected (Rule #47).
+    baseline_value: 0.1
+    perturbed_value: 0.5
+    observable_kpi: ukf15_alpha
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ukf15_sigma.py
+    status: wired
+
+  - id: ukf15-beta-influence
+    field: navigation_params.ukf15_beta
+    audience: operator
+    baseline_scenario: |
+      UKF15NavConfig differing ONLY in β (prior-distribution weight). Default
+      2.0 (Gaussian-optimal per Wan-van der Merwe); override to 1.5 → weaker
+      Gaussian assumption. Observable = cfg.beta after the write.
+    baseline_value: 2.0
+    perturbed_value: 1.5
+    observable_kpi: ukf15_beta
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ukf15_sigma.py
+    status: wired
+
+  - id: ukf15-kappa-influence
+    field: navigation_params.ukf15_kappa
+    audience: operator
+    baseline_scenario: |
+      UKF15NavConfig differing ONLY in κ (secondary scaling). Default 0.0
+      (scaled-UKF canonical); override to −12.0 = 3 − n for n=15 (textbook
+      heuristic). Observable = cfg.kappa after the write. Envelope
+      [−20, 10] covers the 3 − n heuristic through n=23 (schema Rule #32).
+    baseline_value: 0.0
+    perturbed_value: -12.0
+    observable_kpi: ukf15_kappa
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ukf15_sigma.py
+    status: wired
+
+  # ── EKF15 aiding + FDIR reacquire (J-EKF15-AIDING, 2026-07-10) ───────────
+  # 11 EKF15NavConfig fields exposing the ``_apply_ekf15_stability_flooring``
+  # literals in ``gnc_factories.py:411-449`` that were hardcoded server-side
+  # pre-fix (Rule #36 provenance gap + Rule #99 tunability gap).
+  #
+  # Consumed ONLY when navigation_backend == 'ekf15' AND sensor mode ∈
+  # {library, custom}. The ``ideal`` mode short-circuits before any override
+  # reaches the config, preserving Rule #20 legacy replay byte-identical.
+  # All ``audience: operator`` — aviator-grade EKF aiding tunables, not
+  # solver numerics (Rule #47).
+  - id: ekf15-cov-floor-att-influence
+    field: navigation_params.ekf15_cov_floor_att_rad
+    audience: operator
+    baseline_scenario: |
+      Two EKF15NavConfig instances differing ONLY in the attitude-covariance
+      floor. Default 0.0175 (~1.0° 1σ, Titterton & Weston prescribed lower
+      bound); override to 0.035 loosens the floor. Applied verbatim through
+      ``_apply_ekf15_robustness`` (Rule #23 shared helper). Observable =
+      cfg.cov_floor_att_rad after the write.
+    baseline_value: 0.0175
+    perturbed_value: 0.035
+    observable_kpi: ekf15_cov_floor_att_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-cov-floor-gyro-bias-influence
+    field: navigation_params.ekf15_cov_floor_gyro_bias_rad_s
+    audience: operator
+    baseline_scenario: |
+      EKF15 gyro-bias covariance floor. Default 0.02 rad/s (~1.15°/s, tuned
+      against realistic turn-on/thermal gyro-bias uncertainty); override to 0.05. Observable
+      = cfg.cov_floor_gyro_bias_rad_s after the write.
+    baseline_value: 0.02
+    perturbed_value: 0.05
+    observable_kpi: ekf15_cov_floor_gyro_bias_rad_s
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-cov-floor-accel-bias-influence
+    field: navigation_params.ekf15_cov_floor_accel_bias_m_s2
+    audience: operator
+    baseline_scenario: |
+      EKF15 accel-bias covariance floor. Default 0.1 m/s²; override to 0.25
+      loosens the floor. Observable = cfg.cov_floor_accel_bias_m_s2.
+    baseline_value: 0.1
+    perturbed_value: 0.25
+    observable_kpi: ekf15_cov_floor_accel_bias_m_s2
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-nhc-aoa-tol-influence
+    field: navigation_params.ekf15_velocity_attitude_aoa_tol_rad
+    audience: operator
+    baseline_scenario: |
+      EKF15 NHC (velocity-vector attitude aid) AoA tolerance. Default 0.105
+      rad (~6°, wide enough not to fight real trim AoA); override to 0.175
+      (~10°). 0 ⇒ disable the constraint. Observable =
+      cfg.velocity_attitude_aoa_tol_rad after the write.
+    baseline_value: 0.105
+    perturbed_value: 0.175
+    observable_kpi: ekf15_velocity_attitude_aoa_tol_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-nhc-min-speed-influence
+    field: navigation_params.ekf15_velocity_attitude_min_speed_m_s
+    audience: operator
+    baseline_scenario: |
+      EKF15 NHC minimum activation speed (below this speed GPS velocity
+      carries no attitude information, Groves). Default 30 m/s; override
+      to 50. Observable = cfg.velocity_attitude_min_speed_m_s.
+    baseline_value: 30.0
+    perturbed_value: 50.0
+    observable_kpi: ekf15_velocity_attitude_min_speed_m_s
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-gravity-accel-tol-influence
+    field: navigation_params.ekf15_gravity_leveling_accel_tol_m_s2
+    audience: operator
+    baseline_scenario: |
+      EKF15 gravity-leveling specific-force band around 1 g (Titterton &
+      Weston). Default 2.0 m/s² (~0.2 g admits cruise + gentle turns);
+      override to 3.0 (~0.3 g). 0 ⇒ disable the aid. Observable =
+      cfg.gravity_leveling_accel_tol_m_s2.
+    baseline_value: 2.0
+    perturbed_value: 3.0
+    observable_kpi: ekf15_gravity_leveling_accel_tol_m_s2
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-gravity-sigma-influence
+    field: navigation_params.ekf15_gravity_leveling_sigma_m_s2
+    audience: operator
+    baseline_scenario: |
+      EKF15 gravity-leveling measurement σ. Default 0.5 m/s²; override to
+      0.25 (stronger filter trust in the low-dynamics attitude reference).
+      Observable = cfg.gravity_leveling_sigma_m_s2.
+    baseline_value: 0.5
+    perturbed_value: 0.25
+    observable_kpi: ekf15_gravity_leveling_sigma_m_s2
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-reacquire-att-sigma-influence
+    field: navigation_params.ekf15_reacquire_att_sigma_rad
+    audience: operator
+    baseline_scenario: |
+      EKF15 FDIR reacquire attitude re-open σ. Default 0.5 rad (~29°); on
+      sustained χ² rejection the attitude covariance inflates to this σ so
+      absolute aids (mag/gravity) can pass the gate and recover. Override
+      to 1.0 (~57° window). 0 ⇒ disable reacquire. Observable =
+      cfg.reacquire_att_sigma_rad.
+    baseline_value: 0.5
+    perturbed_value: 1.0
+    observable_kpi: ekf15_reacquire_att_sigma_rad
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-reacquire-gyro-bias-sigma-influence
+    field: navigation_params.ekf15_reacquire_gyro_bias_sigma_rad_s
+    audience: operator
+    baseline_scenario: |
+      EKF15 FDIR reacquire gyro-bias re-open σ (companion to attitude
+      re-open). Default 0.05 rad/s (~2.9°/s); override to 0.1. Observable =
+      cfg.reacquire_gyro_bias_sigma_rad_s.
+    baseline_value: 0.05
+    perturbed_value: 0.1
+    observable_kpi: ekf15_reacquire_gyro_bias_sigma_rad_s
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-reacquire-threshold-influence
+    field: navigation_params.ekf15_reacquire_rejection_accum_threshold
+    audience: operator
+    baseline_scenario: |
+      EKF15 FDIR sustained-rejection threshold (accumulated rejection units
+      before triggering reacquire). Default 30; override to 60 waits
+      longer (rejects noise-driven spurious triggers). Observable =
+      cfg.reacquire_rejection_accum_threshold.
+    baseline_value: 30.0
+    perturbed_value: 60.0
+    observable_kpi: ekf15_reacquire_rejection_accum_threshold
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: ekf15-reacquire-decay-influence
+    field: navigation_params.ekf15_reacquire_rejection_decay
+    audience: operator
+    baseline_scenario: |
+      EKF15 FDIR rejection accumulator decay (per-tick memory of past
+      rejections). Default 0.9; override to 0.5 forces faster reset.
+      Envelope [0, 1) — 1.0 is inadmissible (no decay ⇒ unbounded
+      accumulator; schema Rule #32). Observable =
+      cfg.reacquire_rejection_decay.
+    baseline_value: 0.9
+    perturbed_value: 0.5
+    observable_kpi: ekf15_reacquire_rejection_decay
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_ekf15_aiding_tunables.py
+    status: wired
+
+  - id: imm-prob-floor-influence
+    field: ImmConfig.prob_floor
+    audience: expert
+    baseline_scenario: |
+      Two Imm instances differing ONLY in ImmConfig.prob_floor, fed an
+      identical tiny mode probability (1e-12). Default 0.0 (bit-exact
+      legacy, Rule #20); 1e-6 = Bar-Shalom IMM regularisation. Pre-wire the
+      field looked configurable but imm.cpp clamped with a literal 0.0 lower
+      bound at lines 95/112/252 — a silent backdoor.
+    baseline_value: 0.0
+    perturbed_value: 1.0e-6
+    observable_kpi: mode_probability
+    expected_delta_threshold: 1.0e-7
+    test_path: py_glue/tests/test_input_influence_imm_prob_floor.py
+    status: wired
+
+  # ═══════════════════════════════════════════════════════════════════════
+  # Controller gain-schedule influence (Rule #46 + #99)
+  # ═══════════════════════════════════════════════════════════════════════
+  #
+  # J-GS.INDI-LMPC-WIRE (2026-06-29) — the C++ `compute()` of all 6 schedulable
+  # controllers consumes the live schedule, and the Python install path (loader
+  # builder + factory `_install_gain_schedule_if_available` wrap) now reaches
+  # `set_schedule` for every one of them. The 4 wired entries below carry a
+  # differential test that builds two schedules from the `gain_table.json`
+  # shape, installs each on the controller, and asserts the per-tick moment
+  # output moves — proving the schedule reaches the tick (NOT stash-and-warn).
+  # L1-adaptive stays pending because the controller is not a runnable
+  # AutopilotBackend (see entry note).
+  - id: pid-cascade-gain-schedule-influence
+    field: gain_table.json::pid_cascade
+    audience: operator
+    baseline_scenario: |
+      Two PidCascadeScheduler2D gain tables (differing inner Kp_rate) built via
+      gain_schedule_loader._build_pid_cascade_scheduler, each installed on a
+      PIDCascadeAutopilot via set_schedule(); assert the per-tick moment command
+      moves with the scheduled gain. compute() consumes the live schedule each
+      tick (the static-gain baseline is the empty-schedule path).
+    baseline_value: static_gains
+    perturbed_value: scheduled_gains
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_cascade_schedule.py
+    status: wired
+
+  - id: indi-gain-schedule-influence
+    field: gain_table.json::indi
+    audience: operator
+    baseline_scenario: |
+      Two IndiScheduler2D gain tables (control-effectiveness G = 1·I vs 4·I)
+      built via gain_schedule_loader._build_indi_scheduler, each installed on an
+      IndiAutopilot via set_schedule(); the INDI law u = G⁺·(ν − ω̇) halves the
+      moment when G doubles, so the per-tick moment command moves measurably.
+      compute() queries scheduler_.gain_at(mach, alt) each tick
+      (indi_autopilot.cpp:99-109).
+    baseline_value: static_gains
+    perturbed_value: scheduled_gains
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_indi_schedule.py
+    status: wired
+
+  - id: smc-gain-schedule-influence
+    field: gain_table.json::smc
+    audience: operator
+    baseline_scenario: |
+      Two SmcScheduler2D gain tables (differing robust gain K) built via
+      gain_schedule_loader._build_smc_scheduler, each installed on a
+      SlidingModeController via set_schedule(); assert the per-tick moment
+      command moves with the scheduled gain. compute() consumes the live
+      schedule each tick.
+    baseline_value: static_gains
+    perturbed_value: scheduled_gains
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_schedule.py
+    status: wired
+
+  - id: linear-mpc-gain-schedule-influence
+    field: gain_table.json::linear_mpc
+    audience: operator
+    baseline_scenario: |
+      Two LinearMpcScheduler2D gain tables (attitude_integral_gain = 0 vs > 0)
+      built via gain_schedule_loader._build_linear_mpc_scheduler, each installed
+      on a LinearMpcController via set_schedule(); under a sustained attitude
+      error the integral-output correction magnifies dtheta so the QP commands
+      progressively more moment, moving the per-tick output. compute() queries
+      scheduler_.gain_at(mach, alt) each tick (linear_mpc_controller.cpp:269-278).
+    baseline_value: static_gains
+    perturbed_value: scheduled_gains
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_linear_mpc_schedule.py
+    status: wired
+
+  # ─── J-RULE99.GNC-KNOB-COVERAGE.1 — PID-cascade inner-loop knobs ───
+  - id: pid-kp-pitch-influence
+    field: control_params.kp_pitch
+    audience: operator
+    baseline_scenario: |
+      PID rate proportional gain, pitch axis. Spinning body rate (4 rad/s) ⇒ steady rate error; moment = kp·error scales with the gain.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 1.0
+    perturbed_value: 8.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-kp-roll-influence
+    field: control_params.kp_roll
+    audience: operator
+    baseline_scenario: |
+      PID rate proportional gain, roll axis. Spinning body rate on roll ⇒ steady rate error; moment scales with the gain.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 1.0
+    perturbed_value: 8.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-kp-yaw-influence
+    field: control_params.kp_yaw
+    audience: operator
+    baseline_scenario: |
+      PID rate proportional gain, yaw axis. Spinning body rate on yaw ⇒ steady rate error; moment scales with the gain.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 1.0
+    perturbed_value: 8.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-kd-pitch-influence
+    field: control_params.kd_pitch
+    audience: operator
+    baseline_scenario: |
+      PID rate derivative gain, pitch. Ramping body rate ⇒ non-zero d/dt the kd term acts on (a steady rate is d/dt=0, FLAT for kd).
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.05
+    perturbed_value: 2.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-kd-roll-influence
+    field: control_params.kd_roll
+    audience: operator
+    baseline_scenario: |
+      PID rate derivative gain, roll. Ramping body rate on roll ⇒ non-zero d/dt; kd response scales.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.05
+    perturbed_value: 2.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-kd-yaw-influence
+    field: control_params.kd_yaw
+    audience: operator
+    baseline_scenario: |
+      PID rate derivative gain, yaw. Ramping body rate on yaw ⇒ non-zero d/dt; kd response scales.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.05
+    perturbed_value: 2.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-moment-max-pitch-influence
+    field: control_params.moment_max_pitch
+    audience: operator
+    baseline_scenario: |
+      PID moment saturation cap, pitch. Spinning rate + big kp drives the moment past a small cap; a large cap lets it through ⇒ the cap sets the output.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-moment-max-roll-influence
+    field: control_params.moment_max_roll
+    audience: operator
+    baseline_scenario: |
+      PID moment saturation cap, roll. Small-vs-large cap with a saturating roll command.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-moment-max-yaw-influence
+    field: control_params.moment_max_yaw
+    audience: operator
+    baseline_scenario: |
+      PID moment saturation cap, yaw. Small-vs-large cap with a saturating yaw command.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-omega-cmd-max-influence
+    field: control_params.omega_cmd_max
+    audience: operator
+    baseline_scenario: |
+      PID rate-command cap. A large outer attitude gain wants a big omega command; a small cap clips it, a large cap passes it ⇒ different rate error ⇒ different moment.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.1
+    perturbed_value: 20.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-omega-lpf-alpha-influence
+    field: control_params.omega_lpf_alpha
+    audience: operator
+    baseline_scenario: |
+      PID body-rate low-pass blend factor. A high-frequency body rate is filtered differently by a small vs large alpha ⇒ the kd term sees a different rate.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.05
+    perturbed_value: 0.95
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-omega-lpf-cutoff-hz-influence
+    field: control_params.omega_lpf_cutoff_hz
+    audience: operator
+    baseline_scenario: |
+      PID body-rate low-pass cutoff. A high-frequency body rate is attenuated by a low cutoff and passed by a high one ⇒ different kd response.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.5
+    perturbed_value: 40.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-integrator-clamp-pitch-influence
+    field: control_params.integrator_clamp_pitch
+    audience: operator
+    baseline_scenario: |
+      PID rate-integral anti-windup clamp, pitch. Sustained rate error + big ki winds the integral up; a small clamp caps it, a large clamp lets it grow ⇒ different moment.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.05
+    perturbed_value: 50.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-integrator-clamp-roll-influence
+    field: control_params.integrator_clamp_roll
+    audience: operator
+    baseline_scenario: |
+      PID rate-integral clamp, roll. Small-vs-large clamp with a wound-up roll integral.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.05
+    perturbed_value: 50.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-integrator-clamp-yaw-influence
+    field: control_params.integrator_clamp_yaw
+    audience: operator
+    baseline_scenario: |
+      PID rate-integral clamp, yaw. Small-vs-large clamp with a wound-up yaw integral.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.05
+    perturbed_value: 50.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-pid-kp-influence
+    field: control_params.pid_kp
+    audience: operator
+    baseline_scenario: |
+      PID broadcast proportional gain (all 3 axes). Spinning body rate ⇒ moment scales with the gain.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 1.0
+    perturbed_value: 8.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: pid-pid-kd-influence
+    field: control_params.pid_kd
+    audience: operator
+    baseline_scenario: |
+      PID broadcast derivative gain (all 3 axes). Ramping body rate ⇒ kd response scales.
+      Controller-level moment-RMS differential via build_autopilot_backend
+      ('pid-cascade', params=ControlParams(...)) — proves the ControlParams→C++
+      chain reaches compute() and moves the commanded moment (Rule #99).
+    baseline_value: 0.05
+    perturbed_value: 2.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_knobs.py
+    status: wired
+
+  - id: l1-adaptive-gain-schedule-influence
+    field: gain_table.json::l1_adaptive
+    audience: operator
+    baseline_scenario: |
+      L1AdaptiveController scheduled vs static gains. PENDING — NOT because the
+      schedule is dropped, but because L1AdaptiveController is NOT a runnable
+      AutopilotBackend: algorithm_registrations.cpp:390-397 + gnc_factories
+      _CONTROL_TABLE["adaptive"] both reject it ("SISO design-time tool — wrap
+      in an MIMO adapter"). The L1AdaptiveScheduler2D set_schedule wire exists
+      at the C++ unit level (5-arg update path) but cannot reach a flight tick
+      until the MIMO adapter lands — tracked in
+      MOCK_DEBT::adaptive-mimo-wrapper-pending. Flips to wired (with this
+      differential test) in that adapter session. MDB.yaml::adaptive now
+      honestly declares supports_scheduling: false (J-GS.INDI-LMPC-WIRE).
+    baseline_value: static_gains
+    perturbed_value: scheduled_gains
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_l1_adaptive_schedule.py
+    status: pending
+
+  # The 3 v1.1 aero defects: catalog CSV columns the Python wizard run path
+  # drops (structural Rule #98 + behavioral Rule #99). Each flips to wired
+  # when the parser → dataclass → AerodynamicsModel ctor chain lands + a
+  # differential trajectory test proves the coefficient moves the flight.
+  - id: damping-cmq-influence
+    field: damping_coeffs.csv::Cmq
+    audience: catalog_physics
+    baseline_scenario: |
+      Two trajectories differing only in the damping_coeffs.csv Cmq grid
+      (pitch-rate damping). Today the wizard path uses the hard-coded
+      CMq=-5.0 default — the catalog column never reaches the ctor.
+    baseline_value: -5.0
+    perturbed_value: -12.0
+    observable_kpi: pitch_rate_peak_dps
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_damping_cmq.py
+    status: pending
+
+  - id: roll-aero-cll-influence
+    field: roll_aero_coeffs.csv::Cll
+    audience: catalog_physics
+    baseline_scenario: |
+      Two trajectories differing only in the roll_aero_coeffs.csv Cll grid.
+      Today the wizard path uses Cll=0 (no roll dynamics) — the catalog
+      column never reaches the ctor.
+    baseline_value: 0.0
+    perturbed_value: -0.05
+    observable_kpi: roll_rate_peak_dps
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_roll_aero_cll.py
+    status: pending
+
+  - id: ca-3d-reynolds-influence
+    field: ca_3d_coeffs_motor_on.csv::CA
+    audience: catalog_physics
+    baseline_scenario: |
+      Two trajectories differing only in the Reynolds-aware CA 3-D tables
+      (motor on/off). Today the wizard path drops both files.
+    baseline_value: catalog_ca_default
+    perturbed_value: catalog_ca_high
+    observable_kpi: apogee_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_ca_3d.py
+    status: pending
+
+  - id: jeh-2-s-ca-motor-state-influence
+    field: ca_3d_coeffs_motor_off.csv::CA
+    audience: catalog_physics
+    baseline_scenario: |
+      Build the JEH 2 S booster and warhead CA interpolators from their
+      catalog stage manifests, then query an identical Mach, alpha, and
+      Reynolds point in the motor-on and motor-off tables. Both stages must
+      activate the C++ mode-B pair and return distinct axial coefficients.
+    baseline_value: motor_on_ca
+    perturbed_value: motor_off_ca
+    observable_kpi: axial_force_coefficient_ca
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_jeh_2_s_catalog_integration.py
+    status: wired
+
+  # The validation reference-CEP measured-vs-reference acceptance check.
+  - id: validation-reference-cep-influence
+    field: rocket_properties.validation.reference_cep_m
+    audience: catalog_physics
+    baseline_scenario: |
+      After an MC run, compare measured CEP to the catalog published
+      reference_cep_m (carries a source citation). Today the compliance
+      dashboard displays both side-by-side; the runtime never compares them
+      (silent acceptance gap). The influence here is on the acceptance
+      verdict, not the trajectory: a measured CEP > 1.5× reference must
+      flip the sandbox warning.
+    baseline_value: within_reference
+    perturbed_value: drifted_1p5x
+    observable_kpi: acceptance_cep_warning
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_reference_cep.py
+    status: pending
+
+# ═══════════════════════════════════════════════════════════════════════════
+# COVERAGE RATCHET (J-RULE99.GNC-KNOB-COVERAGE, 2026-06-29)
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# FOUNDING STATE (J-RULE99.GNC-KNOB-COVERAGE, 2026-06-29): only 13 entries
+# existed — the fields someone REMEMBERED to register. The founding gate
+# (check_input_influence.py) only VALIDATED registered entries — it had no
+# *converse* check answering "is every GNC input knob accounted for?". So
+# `entries: 13` told you nothing about whether that was 13/13 or 13/89. The
+# Live Lab's core promise — "every GNC edit moves the curve" — had ZERO
+# differential proof for ~86 of the ~90 knobs the operator tunes and signs
+# against.
+#
+# CURRENT STATE (J-RULE99.GNC-KNOB-COVERAGE.3, verified by the gate's own
+# --check output): 97 registry entries (92 wired + 5 pending) across 23
+# differential test files. The coverage ratchet reports covered=89 /
+# frozen-debt=0 / new-uncovered=0 against the 89-knob scope — i.e. the
+# 96%-unproven founding gap is FULLY CLOSED (coverage_baseline is now empty).
+# Wave .2 wired 63 controller/guidance/nav/allocator knobs; wave .3 wired the
+# final 3 (pid_ki broadcast + pitch_program_burnout_pitch_deg +
+# pitch_program_mode) under the attitude-tracking autopilots the founding probe
+# missed (pid-cascade / sliding-mode-control realize the bare boost quat that
+# three-loop/INDI ignore — that controller-coverage residual is scoped in
+# MOCK_DEBT::gnc-pitch-program-quat-handoff-rule41). The prose counts in this
+# block are kept as the founding narrative; the AUTHORITATIVE live counts are
+# whatever `python3 tools/check_input_influence.py --check` prints (Rule #38:
+# the gate output, not this comment, is ground truth).
+#
+# This block closes the structural gap with a RATCHET (not 86 fabricated
+# tests, not pure advisory):
+#
+#   coverage_scope   — the authoritative universe of GNC run-wire input knobs
+#                      (the Pydantic input sub-models nested in RunRequest that
+#                      reach the C++ controllers/guidance/nav/allocator). The
+#                      gate scans these for audience: operator fields.
+#   coverage_baseline— the frozen set of in-scope knobs that have NO
+#                      differential test + NO allow-list entry yet (measured
+#                      2026-06-29). This is honest known-debt, NOT a pass.
+#
+# Ratchet semantics (enforced by check_input_influence.py --check):
+#   uncovered     = scope_operator_fields − (registry.fields ∪ allow_list.fields)
+#   new_uncovered = uncovered − coverage_baseline   → BLOCK (exit 1)
+#   stale_baseline= coverage_baseline − uncovered   → soft (remove to shrink)
+#
+# Effect: a NEW operator knob added to any coverage_scope class WITHOUT a
+# registry/allow-list entry (the exact silent-backdoor the operator feared:
+# "فلا توجد بوّابة آلية تمنع الإسقاط التالي") FAILS CI today. The founding 86
+# pre-existing knobs were frozen + tracked; waves .2 + .3 wired all 86,
+# EMPTYING the coverage_baseline (0 frozen-debt). The ratchet stays armed for
+# the next knob someone adds; the backfill itself is complete.
+#
+# Tracked: MOCK_DEBT::input_influence_debt::gnc-knob-coverage-backfill
+# Deadline: RULE_ADVISORY_DEADLINES.yaml::rule_99_coverage
+#           (the BLOCKING ratchet ships now; the baseline-shrink-to-zero is the
+#            multi-session J-RULE99.GNC-KNOB-COVERAGE.1..N effort, mirroring
+#            Rule #47's J-AUDIT-AUDIENCE.1..8 classification waves).
+#
+# Field-key convention: `ClassName.field_name` (the gate matches the last
+# token against registry/allow-list `field:` paths, which use the snake
+# module prefix — e.g. registry `guidance_params.k_gamma_accel` covers scope
+# key `GuidanceParams.k_gamma_accel` via the shared `k_gamma_accel` token).
+
+  # ── J-RULE99.GNC-KNOB-COVERAGE.2 — 63 WIRED knobs (C1 three-loop/LQR/MPC + C2 SMC/INDI + E PID-outer + H nav/alloc + F guidance) ──
+  - id: three-loop-k-a-influence
+    field: control_params.three_loop_k_a
+    audience: operator
+    baseline_scenario: |
+      Three-loop forward accel-loop gain K_a. accel_cmd regime ⇒ commanded moment scales with the gain.
+    baseline_value: 0.1
+    perturbed_value: 5.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: three-loop-k-q-influence
+    field: control_params.three_loop_k_q
+    audience: operator
+    baseline_scenario: |
+      Three-loop pitch-rate-loop gain K_q. accel/rate regime ⇒ moment scales with the gain.
+    baseline_value: 0.1
+    perturbed_value: 5.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: three-loop-k-d-influence
+    field: control_params.three_loop_k_d
+    audience: operator
+    baseline_scenario: |
+      Three-loop rate-damping gain K_d. ramping body rate ⇒ the d/dt term scales the moment.
+    baseline_value: 0.01
+    perturbed_value: 2.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: three-loop-k-roll-influence
+    field: control_params.three_loop_k_roll
+    audience: operator
+    baseline_scenario: |
+      Three-loop roll-channel gain K_roll. roll regime ⇒ roll moment scales with the gain.
+    baseline_value: 0.1
+    perturbed_value: 5.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: three-loop-k-i-a-influence
+    field: control_params.three_loop_k_i_a
+    audience: operator
+    baseline_scenario: |
+      Three-loop accel-integral gain K_i_a. integral off→on ⇒ the wound integral grows the moment.
+    baseline_value: 0.0
+    perturbed_value: 5.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: three-loop-t-a-influence
+    field: control_params.three_loop_t_a
+    audience: operator
+    baseline_scenario: |
+      Three-loop accel-loop time constant T_a. shapes the accel-loop response ⇒ different moment.
+    baseline_value: 0.1
+    perturbed_value: 5.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: three-loop-accel-int-clamp-influence
+    field: control_params.three_loop_accel_int_clamp
+    audience: operator
+    baseline_scenario: |
+      Three-loop accel-integral anti-windup clamp. small→large clamp ⇒ different wound moment.
+    baseline_value: 0.05
+    perturbed_value: 50.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: three-loop-moment-max-influence
+    field: control_params.three_loop_moment_max
+    audience: operator
+    baseline_scenario: |
+      Three-loop moment saturation cap (3-vector). small→large cap ⇒ the cap sets the output moment.
+    baseline_value: [10.0, 10.0, 10.0]
+    perturbed_value: [900.0, 900.0, 900.0]
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: lqr-q-diag-influence
+    field: control_params.lqr_q_diag
+    audience: operator
+    baseline_scenario: |
+      LQR state-cost diagonal. higher Q ⇒ more aggressive control ⇒ larger commanded moment.
+    baseline_value: [0.01, 0.01, 0.01, 0.01, 0.01, 0.01]
+    perturbed_value: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: lqr-r-diag-influence
+    field: control_params.lqr_r_diag
+    audience: operator
+    baseline_scenario: |
+      LQR control-cost diagonal. lower R ⇒ cheaper control ⇒ more aggressive ⇒ larger moment.
+    baseline_value: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    perturbed_value: [0.01, 0.01, 0.01, 0.01, 0.01, 0.01]
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: lmpc-attitude-integral-gain-influence
+    field: control_params.lmpc_attitude_integral_gain
+    audience: operator
+    baseline_scenario: |
+      Linear-MPC attitude-integral gain. 0→on ⇒ the wound integral grows the commanded moment.
+    baseline_value: 0.0
+    perturbed_value: 10.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: lmpc-attitude-integral-leak-hz-influence
+    field: control_params.lmpc_attitude_integral_leak_hz
+    audience: operator
+    baseline_scenario: |
+      Linear-MPC integral leak rate. on→leaky ⇒ the integral bleeds off ⇒ different moment.
+    baseline_value: 0.0
+    perturbed_value: 30.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: lmpc-attitude-integral-clamp-pitch-influence
+    field: control_params.lmpc_attitude_integral_clamp_pitch
+    audience: operator
+    baseline_scenario: |
+      Linear-MPC integral clamp, pitch. small→large clamp ⇒ different wound moment.
+    baseline_value: 0.001
+    perturbed_value: 100.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: lmpc-attitude-integral-clamp-roll-influence
+    field: control_params.lmpc_attitude_integral_clamp_roll
+    audience: operator
+    baseline_scenario: |
+      Linear-MPC integral clamp, roll. small→large clamp ⇒ different wound moment.
+    baseline_value: 0.001
+    perturbed_value: 100.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: lmpc-attitude-integral-clamp-yaw-influence
+    field: control_params.lmpc_attitude_integral_clamp_yaw
+    audience: operator
+    baseline_scenario: |
+      Linear-MPC integral clamp, yaw. small→large clamp ⇒ different wound moment.
+    baseline_value: 0.001
+    perturbed_value: 100.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_three_loop_lqr_mpc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-eta-influence
+    field: control_params.smc_eta
+    audience: operator
+    baseline_scenario: |
+      SMC reaching-law gain eta. 0→large ⇒ the switching term scales the commanded moment.
+    baseline_value: 0.0
+    perturbed_value: 10.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-k-pitch-influence
+    field: control_params.smc_k_pitch
+    audience: operator
+    baseline_scenario: |
+      SMC sliding-surface gain, pitch. small→large ⇒ steeper surface ⇒ larger moment.
+    baseline_value: 1.0
+    perturbed_value: 50.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-k-roll-influence
+    field: control_params.smc_k_roll
+    audience: operator
+    baseline_scenario: |
+      SMC sliding-surface gain, roll. small→large ⇒ steeper surface ⇒ larger moment.
+    baseline_value: 1.0
+    perturbed_value: 50.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-k-yaw-influence
+    field: control_params.smc_k_yaw
+    audience: operator
+    baseline_scenario: |
+      SMC sliding-surface gain, yaw. small→large ⇒ steeper surface ⇒ larger moment.
+    baseline_value: 1.0
+    perturbed_value: 50.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-phi-pitch-influence
+    field: control_params.smc_phi_pitch
+    audience: operator
+    baseline_scenario: |
+      SMC boundary-layer thickness phi, pitch. thin→thick ⇒ different chattering/moment profile.
+    baseline_value: 0.1
+    perturbed_value: 9.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-phi-roll-influence
+    field: control_params.smc_phi_roll
+    audience: operator
+    baseline_scenario: |
+      SMC boundary-layer thickness phi, roll. thin→thick ⇒ different chattering/moment profile.
+    baseline_value: 0.1
+    perturbed_value: 9.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-phi-yaw-influence
+    field: control_params.smc_phi_yaw
+    audience: operator
+    baseline_scenario: |
+      SMC boundary-layer thickness phi, yaw. thin→thick ⇒ different chattering/moment profile.
+    baseline_value: 0.1
+    perturbed_value: 9.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-moment-max-pitch-influence
+    field: control_params.smc_moment_max_pitch
+    audience: operator
+    baseline_scenario: |
+      SMC moment saturation cap, pitch. small→large cap ⇒ the cap sets the output moment.
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-moment-max-roll-influence
+    field: control_params.smc_moment_max_roll
+    audience: operator
+    baseline_scenario: |
+      SMC moment saturation cap, roll. small→large cap ⇒ the cap sets the output moment.
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: smc-moment-max-yaw-influence
+    field: control_params.smc_moment_max_yaw
+    audience: operator
+    baseline_scenario: |
+      SMC moment saturation cap, yaw. small→large cap ⇒ the cap sets the output moment.
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: indi-moment-max-pitch-influence
+    field: control_params.indi_moment_max_pitch
+    audience: operator
+    baseline_scenario: |
+      INDI moment saturation cap, pitch. sustained nu_cmd + small→large cap ⇒ the cap sets the moment.
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: indi-moment-max-roll-influence
+    field: control_params.indi_moment_max_roll
+    audience: operator
+    baseline_scenario: |
+      INDI moment saturation cap, roll. sustained nu_cmd + small→large cap ⇒ the cap sets the moment.
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: indi-moment-max-yaw-influence
+    field: control_params.indi_moment_max_yaw
+    audience: operator
+    baseline_scenario: |
+      INDI moment saturation cap, yaw. sustained nu_cmd + small→large cap ⇒ the cap sets the moment.
+    baseline_value: 0.3
+    perturbed_value: 900.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: indi-omega-dot-cutoff-hz-influence
+    field: control_params.indi_omega_dot_cutoff_hz
+    audience: operator
+    baseline_scenario: |
+      INDI angular-accel estimator cutoff. low→high ⇒ different omega-dot tracking ⇒ different nu/moment.
+    baseline_value: 1.0
+    perturbed_value: 500.0
+    observable_kpi: moment_command_rms
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_smc_indi_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-k-att-pitch-influence
+    field: control_params.k_att_pitch
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude gain, pitch. Ground-launch patriot_lite programmed pitch-over; higher gain ⇒ larger peak pitch rate.
+    baseline_value: 4.0
+    perturbed_value: 20.0
+    observable_kpi: peak_omega_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-k-att-roll-influence
+    field: control_params.k_att_roll
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude gain, roll. Programmed pitch-over with bearing turn; higher gain ⇒ larger peak roll rate.
+    baseline_value: 4.0
+    perturbed_value: 20.0
+    observable_kpi: peak_omega_roll
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-k-att-yaw-influence
+    field: control_params.k_att_yaw
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude gain, yaw. Programmed pitch-over with bearing turn; higher gain ⇒ larger peak yaw rate.
+    baseline_value: 4.0
+    perturbed_value: 20.0
+    observable_kpi: peak_omega_yaw
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-k-att-i-pitch-influence
+    field: control_params.k_att_i_pitch
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude-integral gain, pitch. integrator off→on ⇒ different peak pitch rate.
+    baseline_value: 0.0
+    perturbed_value: 15.0
+    observable_kpi: peak_omega_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-k-att-i-roll-influence
+    field: control_params.k_att_i_roll
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude-integral gain, roll. integrator off→on ⇒ different peak roll rate.
+    baseline_value: 0.0
+    perturbed_value: 15.0
+    observable_kpi: peak_omega_roll
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-k-att-i-yaw-influence
+    field: control_params.k_att_i_yaw
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude-integral gain, yaw. integrator off→on ⇒ different peak yaw rate.
+    baseline_value: 0.0
+    perturbed_value: 15.0
+    observable_kpi: peak_omega_yaw
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-att-integrator-clamp-pitch-influence
+    field: control_params.att_integrator_clamp_pitch
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude-integral clamp, pitch (operative when k_att_i>0, active in both runs). small→large ⇒ different peak rate.
+    baseline_value: 0.02
+    perturbed_value: 10.0
+    observable_kpi: peak_omega_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-att-integrator-clamp-roll-influence
+    field: control_params.att_integrator_clamp_roll
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude-integral clamp, roll (k_att_i>0 both runs). small→large ⇒ different peak rate.
+    baseline_value: 0.02
+    perturbed_value: 10.0
+    observable_kpi: peak_omega_roll
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-att-integrator-clamp-yaw-influence
+    field: control_params.att_integrator_clamp_yaw
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude-integral clamp, yaw (k_att_i>0 both runs). small→large ⇒ different peak rate.
+    baseline_value: 0.02
+    perturbed_value: 10.0
+    observable_kpi: peak_omega_yaw
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-att-integrator-leak-hz-influence
+    field: control_params.att_integrator_leak_hz
+    audience: operator
+    baseline_scenario: |
+      PID outer attitude-integral leak (k_att_i>0 both runs). 0→leaky ⇒ integral bleeds ⇒ different peak rate.
+    baseline_value: 0.0
+    perturbed_value: 30.0
+    observable_kpi: peak_omega_roll
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-ki-pitch-influence
+    field: control_params.ki_pitch
+    audience: operator
+    baseline_scenario: |
+      PID rate-integral gain, pitch. closed-loop end-to-end; small→large ⇒ different peak pitch rate.
+    baseline_value: 0.05
+    perturbed_value: 8.0
+    observable_kpi: peak_omega_pitch
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-ki-roll-influence
+    field: control_params.ki_roll
+    audience: operator
+    baseline_scenario: |
+      PID rate-integral gain, roll. closed-loop end-to-end; small→large ⇒ different peak roll rate.
+    baseline_value: 0.005
+    perturbed_value: 8.0
+    observable_kpi: peak_omega_roll
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: pid-ki-yaw-influence
+    field: control_params.ki_yaw
+    audience: operator
+    baseline_scenario: |
+      PID rate-integral gain, yaw. closed-loop end-to-end; small→large ⇒ different peak yaw rate.
+    baseline_value: 0.05
+    perturbed_value: 8.0
+    observable_kpi: peak_omega_yaw
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_outer_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: alloc-blender-q-high-pa-influence
+    field: allocation_params.blender_q_high_pa
+    audience: operator
+    baseline_scenario: |
+      Aero/RCS blender upper dynamic-pressure threshold. shifts the fin↔RCS authority crossover ⇒ different cross-range.
+    baseline_value: 80000.0
+    perturbed_value: 20000.0
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_nav_alloc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: alloc-blender-q-low-pa-influence
+    field: allocation_params.blender_q_low_pa
+    audience: operator
+    baseline_scenario: |
+      Aero/RCS blender lower dynamic-pressure threshold. shifts the low-q RCS authority window ⇒ different apogee.
+    baseline_value: 5000.0
+    perturbed_value: 30000.0
+    observable_kpi: apogee_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_nav_alloc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: nav-sensor-noise-multipliers-influence
+    field: navigation_params.sensor_noise_multipliers
+    audience: operator
+    baseline_scenario: |
+      Per-sensor physical-noise multipliers feeding the synthetic UKF15 sensor
+      samples, independently of estimator R. Higher sampled noise ⇒ different
+      state estimate ⇒ different cross-range.
+    baseline_value: [1.0, 1.0, 1.0, 1.0]
+    perturbed_value: [5.0, 5.0, 5.0, 5.0]
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_nav_alloc_knobs.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.2
+
+  - id: nav-sensor-noise-seed-influence
+    field: navigation_params.sensor_noise_seed
+    audience: expert
+    baseline_scenario: |
+      Fixed physical sensor model and fixed EKF R. Changing only the RNG seed
+      must change the sampled GPS/baro/IMU sequence and navigation trajectory;
+      repeating the same seed must be bit-identical. Monte Carlo owns the
+      base_seed+i projection onto this field.
+    baseline_value: 73
+    perturbed_value: 74
+    observable_kpi: navigation_position_trace
+    expected_delta_threshold: 1.0e-12
+    test_path: core_cpp/tests/test_gnc_navigation.cpp
+    status: wired
+    closed_in_session: J-GNC-NAV-MC-SEED-INDEPENDENCE
+
+  - id: nav-ekf-r-independent-influence
+    field: navigation_params.ekf_r_diag
+    audience: expert
+    baseline_scenario: |
+      Fixed physical sensor sigma and fixed RNG seed. Changing only R must
+      change Kalman weighting/covariance without changing the sampled sensor
+      sequence. This prevents sensor truth noise and estimator belief from
+      being tuned by one coupled scalar.
+    baseline_value: [4.0, 0.04, 1.0]
+    perturbed_value: [400.0, 0.04, 1.0]
+    observable_kpi: navigation_position_trace
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_gnc_param_wiring.py
+    status: wired
+    closed_in_session: J-GNC-NAV-MC-SEED-INDEPENDENCE
+
+  - id: guidance-optimal-pn-n-prime-influence
+    field: guidance_params.optimal_pn_n_prime
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 catalog intercept; compare the exact unclipped Optimal-PN raw-command ratio, CPA miss, and maximum time-aligned 3-D path separation.
+    baseline_value: 2.5
+    perturbed_value: 9.5
+    observable_kpi: raw_accel_ratio_plus_cpa_miss_and_max_path_delta_m
+    expected_delta_threshold: 10.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_optimal_pn_n_prime_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-impact-angle-gamma-deg-influence
+    field: guidance_params.impact_angle_gamma_deg
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 catalog intercept; verify desired/current/error angle and raw correction term before grading CPA miss and 3-D path separation.
+    baseline_value: -20.0
+    perturbed_value: -85.0
+    observable_kpi: impact_angle_error_correction_plus_cpa_miss_and_max_path_delta_m
+    expected_delta_threshold: 10.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_impact_angle_gamma_deg_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-impact-angle-n1-influence
+    field: guidance_params.impact_angle_n1
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 catalog intercept; N1 must scale only the published PN term by 8/3 before CPA miss and path grading.
+    baseline_value: 3.0
+    perturbed_value: 8.0
+    observable_kpi: impact_pn_term_ratio_plus_cpa_miss_and_max_path_delta_m
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_impact_angle_n1_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-impact-angle-n2-influence
+    field: guidance_params.impact_angle_n2
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 catalog intercept; N2 must scale only the published angle-correction term by 8/3 before CPA miss and path grading.
+    baseline_value: 3.0
+    perturbed_value: 8.0
+    observable_kpi: impact_correction_term_ratio_plus_cpa_miss_and_max_path_delta_m
+    expected_delta_threshold: 2.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_impact_angle_n2_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-igc-n-influence
+    field: guidance_params.igc_n
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 catalog intercept with the PID-selected IGC acceleration realization; verify exact unclipped N ratio, predicted miss, CPA miss, and path.
+    baseline_value: 2.5
+    perturbed_value: 9.5
+    observable_kpi: igc_raw_accel_ratio_plus_predicted_and_cpa_miss_and_path_delta_m
+    expected_delta_threshold: 10.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_igc_n_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-igc-angular-accel-max-influence
+    field: guidance_params.igc_angular_accel_max_rad_s2
+    audience: operator
+    baseline_scenario: |
+      Air-launched IGC → INDI → physical six-thruster RCS; prove raw/limited angular acceleration, no downstream saturation, RCS duty, body-rate response, and path.
+    baseline_value: 0.001
+    perturbed_value: 0.1
+    observable_kpi: angular_limit_state_plus_rcs_duty_body_rate_and_path_delta_m
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_igc_angular_accel_max_rad_s2_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-smc-k-influence
+    field: guidance_params.smc_k
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 catalog intercept; equal surface/boundary input must produce the exact raw-command K ratio, a valid CPA, and path separation.
+    baseline_value: 10.0
+    perturbed_value: 80.0
+    observable_kpi: smc_raw_accel_ratio_plus_cpa_miss_and_max_path_delta_m
+    expected_delta_threshold: 10.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_smc_k_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-smc-phi-influence
+    field: guidance_params.smc_phi
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 catalog intercept; compare boundary occupancy/output, switch count, CPA miss, and time-aligned path separation.
+    baseline_value: 0.001
+    perturbed_value: 0.1
+    observable_kpi: smc_boundary_occupancy_switches_plus_cpa_miss_and_path_delta_m
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_smc_phi_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-accel-cmd-max-influence
+    field: guidance_params.accel_cmd_max
+    audience: operator
+    baseline_scenario: |
+      Bounded Qabthah1 SMC intercept; 5 m/s² must clip every active raw command while 500 m/s² clips none, with no downstream saturation.
+    baseline_value: 5.0
+    perturbed_value: 500.0
+    observable_kpi: raw_vs_limited_accel_plus_cpa_miss_and_max_path_delta_m
+    expected_delta_threshold: 5.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_accel_cmd_max_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-los-rate-filter-cutoff-hz-influence
+    field: guidance_params.los_rate_filter_cutoff_hz
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 catalog intercept; compare raw/filtered LOS-rate lag directly, then command, CPA miss, and time-aligned path separation.
+    baseline_value: 0.2
+    perturbed_value: 80.0
+    observable_kpi: los_filter_lag_ratio_plus_cpa_miss_and_max_path_delta_m
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_input_influence_guidance_homing_knobs.py
+    status: verified
+    test_selector: py_glue/tests/test_input_influence_guidance_homing_knobs.py::test_los_rate_filter_cutoff_hz_influence
+    test_runner: pytest
+    closed_in_session: J-TERMINAL-GUIDANCE-METRIC-TRUTH
+
+  - id: guidance-lift-drag-ratio-influence
+    field: guidance_params.lift_drag_ratio
+    audience: operator
+    baseline_scenario: |
+      Air-launch glide at a common initial state. Raising L/D from 2 to 8
+      selects a shallower Sänger equilibrium slope, must increase the initial
+      NED-up acceleration command by more than 4 m/s², and must separate the
+      physical paths by more than 10 m. This replaces the old minimum-altitude
+      ratio, whose large 7 km denominator hid a real 65 m path separation.
+    baseline_value: 2.0
+    perturbed_value: 8.0
+    observable_kpi: vertical_accel_command_delta_mps2_and_max_path_delta_m
+    expected_delta_threshold: 4.0
+    test_path: py_glue/tests/test_input_influence_guidance_cruise_glide_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_guidance_cruise_glide_knobs.py::test_lift_drag_ratio_influence
+    status: verified
+    closed_in_session: J-UI-BEHAVIOR-RUNTIME-DISCLOSURE.4.5
+
+  - id: guidance-cruise-altitude-m-influence
+    field: guidance_params.cruise_altitude_m
+    audience: operator
+    baseline_scenario: |
+      Unmasked turbofan lrasm_lite cruise starts at 6000 m between 5950 m and
+      6050 m setpoints. The lower setpoint must command NED-down acceleration,
+      the higher setpoint NED-up acceleration, and the higher command must
+      order the final altitude above a 6000 m nominal run and produce at least
+      1 m total path separation.
+      The old 600/2800 m pair started at 6000 m, drove both alternatives into
+      the same limits, and judged them by minimum altitude over only 30 s.
+    baseline_value: 5950.0
+    perturbed_value: 6050.0
+    observable_kpi: vertical_command_direction_and_max_path_delta_m
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_input_influence_guidance_cruise_glide_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_guidance_cruise_glide_knobs.py::test_cruise_altitude_m_influence
+    status: verified
+    closed_in_session: J-GLIDE-CRUISE-METRIC-TRUTH
+
+  - id: guidance-sea-skim-altitude-m-influence
+    field: guidance_params.sea_skim_altitude_m
+    audience: operator
+    baseline_scenario: |
+      Unsaturated 10 ms turbofan cruise at 100 m. A 15 m command must demand
+      descent while a 250 m command demands climb; both must move the path.
+    baseline_value: 15.0
+    perturbed_value: 250.0
+    observable_kpi: max_path_delta_m
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_input_influence_guidance_cruise_glide_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_guidance_cruise_glide_knobs.py::test_sea_skim_altitude_m_influence
+    status: verified
+    closed_in_session: J-GROUP3-INFLUENCE-FIX
+
+  - id: guidance-clos-kp-influence
+    field: guidance_params.clos_kp
+    audience: operator
+    baseline_scenario: |
+      Unsaturated 10 ms CLOS beam-rider probe. Kp 0.01→0.10 must increase the
+      effective acceleration magnitude and move the closed-loop path.
+    baseline_value: 0.01
+    perturbed_value: 0.1
+    observable_kpi: max_path_delta_m
+    expected_delta_threshold: 0.1
+    test_path: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py::test_clos_kp_influence
+    status: verified
+    closed_in_session: J-GROUP3-INFLUENCE-FIX
+
+  - id: guidance-clos-kd-influence
+    field: guidance_params.clos_kd
+    audience: operator
+    baseline_scenario: |
+      Unsaturated 10 ms CLOS beam-rider probe with Kp=0.01. Kd 0→0.5 must
+      increase effective acceleration and move the closed-loop path.
+    baseline_value: 0.0
+    perturbed_value: 0.5
+    observable_kpi: max_path_delta_m
+    expected_delta_threshold: 0.1
+    test_path: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py::test_clos_kd_influence
+    status: verified
+    closed_in_session: J-GROUP3-INFLUENCE-FIX
+
+  - id: guidance-pure-pursuit-k-influence
+    field: guidance_params.pure_pursuit_k
+    audience: operator
+    baseline_scenario: |
+      Unsaturated 10 ms turbofan pure-pursuit probe with a positive east target
+      offset. Higher K must increase acceleration and cross-range toward target.
+    baseline_value: 0.3
+    perturbed_value: 8.0
+    observable_kpi: max_path_delta_m
+    expected_delta_threshold: 1.0
+    test_path: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py::test_pure_pursuit_k_influence
+    status: verified
+    closed_in_session: J-GROUP3-INFLUENCE-FIX
+
+  - id: guidance-bang-bang-lambda-influence
+    field: guidance_params.bang_bang_lambda
+    audience: operator
+    baseline_scenario: |
+      Unmasked air-launched lrasm_lite with a live six-thruster RCS and a
+      crossing target. At release y_east=100 m and ydot_east=-10 m/s, so
+      lambda 0.05 yields s=-5 (minus-fire throughout), while 0.2 yields s=+10
+      then switches near 5 s. Runtime trace must expose the exact switching
+      surface/state, the physical yaw-thruster schedule must change, and the
+      paths must separate by at least 0.5 m. The old terminal-angle/2% probe
+      used high-q blended allocation, fired zero RCS pulses, and saturated the
+      controller, so it was not valid behavioral evidence.
+    baseline_value: 0.05
+    perturbed_value: 0.2
+    observable_kpi: switching_surface_state_schedule_rcs_and_max_path_delta_m
+    expected_delta_threshold: 0.5
+    test_path: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py::test_bang_bang_lambda_influence
+    status: verified
+    closed_in_session: J-BANG-BANG-METRIC-TRUTH
+
+  - id: guidance-bang-bang-u-max-influence
+    field: guidance_params.bang_bang_u_max_mps2
+    audience: operator
+    baseline_scenario: |
+      Same unmasked live-RCS crossing-target run. U_max 0.1 versus 2.0 m/s2
+      must preserve the initial switching decision while scaling the emitted
+      acceleration, cross the matched RCS valve threshold, produce real yaw
+      firings and additional propellant use, and separate the physical paths
+      by at least 0.2 m.
+    baseline_value: 0.1
+    perturbed_value: 2.0
+    observable_kpi: command_magnitude_rcs_firings_and_max_path_delta_m
+    expected_delta_threshold: 0.2
+    test_path: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_guidance_clos_bangbang_knobs.py::test_bang_bang_u_max_mps2_influence
+    status: verified
+    closed_in_session: J-BANG-BANG-METRIC-TRUTH
+
+  # ── J-RULE99.GNC-KNOB-COVERAGE.3 — the final 3 frozen-debt knobs ──────────
+  # Wave .2 left these in coverage_baseline as "flat/deferred". The founding
+  # flatness probe only swept three-loop/INDI/LQR/H∞; it MISSED the
+  # attitude-tracking autopilots (pid-cascade, sliding-mode-control) that DO
+  # consume the bare boost quat. Re-probed under those controllers, all 3 move
+  # the curve ≫ 2 % — they are WIRED, not flat. (The three-loop/INDI residual
+  # is scoped in MOCK_DEBT::gnc-pitch-program-quat-handoff-rule41.)
+  - id: control-pid-ki-broadcast-influence
+    field: control_params.pid_ki
+    audience: operator
+    baseline_scenario: |
+      pid-cascade outer-loop integral gain, BROADCAST to all three rate-loop
+      Ki (Ki_rate_pitch/yaw/roll) unless a per-axis ki_* override is given.
+      Boosted patriot_lite programmed pitch-over (γ₀ 85° → 12° burnout, 45°
+      bearing) winds the rate integrators on every axis; closed-loop
+      end-to-end so small → large broadcast gain ⇒ harder body rotation
+      (peak body rate ~302 % for 0.05 → 8.0).
+    baseline_value: 0.05
+    perturbed_value: 8.0
+    observable_kpi: peak_omega_max
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pid_ki_broadcast.py
+    status: wired
+    closed_in_session: J-RULE99.GNC-KNOB-COVERAGE.3
+
+  - id: guidance-pitch-program-burnout-pitch-influence
+    field: guidance_params.pitch_program_burnout_pitch_deg
+    audience: operator
+    baseline_scenario: |
+      Programmed-mode boost target pitch at burnout (PitchProgramGuidance
+      θ(t), Zarchan Ch.24), under an attitude-domain consumer. The exact 85°
+      and 5° commands must appear in the guidance quaternion at burnout and
+      the physical apogees must differ by more than 2%. Direction is asserted
+      at the command boundary; the untuned closed-loop SMC engagement is not
+      assumed to produce monotonic apogee under large attitude steps.
+    baseline_value: 85.0
+    perturbed_value: 5.0
+    observable_kpi: commanded_pitch_deg_at_burnout_and_apogee_delta
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pitch_program_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_pitch_program_knobs.py::test_burnout_pitch_deg_reshapes_apogee
+    status: verified
+    closed_in_session: J-UI-BEHAVIOR-RUNTIME-DISCLOSURE.4.5
+
+  - id: guidance-pitch-program-mode-influence
+    field: guidance_params.pitch_program_mode
+    audience: operator
+    baseline_scenario: |
+      Boost ascent pitch-program mode (programmed θ(t) ramp vs gravity-turn
+      velocity-aligned), realized under an attitude-domain controller.
+      iskander_lite with truth navigation; the two laws must materially change
+      apogee. Acceleration-only controllers are rejected as incompatible at
+      request validation instead of silently ignoring the attitude command.
+    baseline_value: programmed
+    perturbed_value: gravity-turn
+    observable_kpi: apogee_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pitch_program_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_pitch_program_knobs.py::test_pitch_program_mode_reshapes_apogee
+    status: verified
+    closed_in_session: J-UI-BEHAVIOR-RUNTIME-DISCLOSURE.4.5
+
+  - id: guidance-pitch-program-schedule-time-influence
+    field: guidance_params.pitch_program_schedule_s
+    audience: operator
+    baseline_scenario: |
+      Same tabulated pitch knots and query time; change only the mission table
+      time axis. The interpolated commanded pitch quaternion must change.
+    baseline_value: [0.0, 4.0, 8.0]
+    perturbed_value: [0.0, 2.0, 8.0]
+    observable_kpi: commanded_pitch_deg_at_2_s
+    expected_delta_threshold: 1.0e-3
+    test_path: py_glue/tests/test_run_endpoint_pitch_program.py
+    status: wired
+    closed_in_session: J-FRG.MISSION-REFERENCE-DIRECT-AUTHORITY
+
+  - id: guidance-pitch-program-schedule-pitch-influence
+    field: guidance_params.pitch_program_schedule_deg
+    audience: operator
+    baseline_scenario: |
+      Same tabulated time grid and runtime conditions; change only the
+      mission-generated tetac values. At t=20 s the exact 74° and 34°
+      commands must appear in the guidance quaternion and the physical apogees
+      must differ by more than 2%.
+    baseline_value: [78.0, 76.0, 74.0, 72.0]
+    perturbed_value: [50.0, 42.0, 34.0, 26.0]
+    observable_kpi: commanded_pitch_and_apogee
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_pitch_program_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_pitch_program_knobs.py::test_tabulated_schedule_reshapes_apogee
+    status: verified
+    closed_in_session: J-UI-BEHAVIOR-RUNTIME-DISCLOSURE.4.5
+
+  - id: guidance-pitch-program-schedule-bearing-influence
+    field: guidance_params.pitch_program_bearing_schedule_deg
+    audience: operator
+    baseline_scenario: |
+      Same tabulated time/pitch grid; change only the mission-generated psic
+      values from north to east. The commanded body bearing must rotate by
+      ninety degrees.
+    baseline_value: [0.0, 0.0]
+    perturbed_value: [90.0, 90.0]
+    observable_kpi: commanded_bearing_deg
+    expected_delta_threshold: 1.0e-3
+    test_path: py_glue/tests/test_run_endpoint_pitch_program.py
+    status: wired
+    closed_in_session: J-FRG.MISSION-REFERENCE-DIRECT-AUTHORITY
+
+  - id: frg-mission-lateral-time-influence
+    field: frg_params.boost_lateral_schedule_s
+    audience: operator
+    baseline_scenario: |
+      Same adopted zm position/velocity rows and boost state; change only the
+      generated time grid. Interpolation must change the direct fin command.
+    baseline_value: [1.0, 10.0]
+    perturbed_value: [1.0, 20.0]
+    observable_kpi: boost_fin_cmd_direct
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_fused_reserve_gnc.py
+    status: wired
+    closed_in_session: J-FRG.MISSION-REFERENCE-DIRECT-AUTHORITY
+
+  - id: frg-mission-lateral-position-influence
+    field: frg_params.boost_lateral_position_m
+    audience: operator
+    baseline_scenario: |
+      Same boost state and adopted package; reverse only the generated zm
+      position command. The direct yaw-fin command must change.
+    baseline_value: [0.0, 20.0]
+    perturbed_value: [0.0, -20.0]
+    observable_kpi: boost_fin_cmd_direct
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_fused_reserve_gnc.py
+    status: wired
+    closed_in_session: J-FRG.MISSION-REFERENCE-DIRECT-AUTHORITY
+
+  - id: frg-mission-lateral-velocity-influence
+    field: frg_params.boost_lateral_velocity_m_s
+    audience: operator
+    baseline_scenario: |
+      Same boost state and zero zm position; reverse only the generated zm
+      velocity command. The direct yaw-fin command must change sign.
+    baseline_value: [0.01, 0.01]
+    perturbed_value: [-0.01, -0.01]
+    observable_kpi: boost_fin_cmd_direct
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_fused_reserve_gnc.py
+    status: wired
+    closed_in_session: J-FRG.MISSION-REFERENCE-DIRECT-AUTHORITY
+
+  - id: frg-mission-lateral-velocity-weight-influence
+    field: frg_params.boost_lateral_k_vz
+    audience: operator
+    baseline_scenario: |
+      Same adopted zm velocity rows and boost state; change only their velocity
+      error weight. The direct yaw-fin magnitude must change.
+    baseline_value: 1.0
+    perturbed_value: 20.0
+    observable_kpi: boost_fin_cmd_direct
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_fused_reserve_gnc.py
+    status: wired
+    closed_in_session: J-FRG.MISSION-REFERENCE-DIRECT-AUTHORITY
+
+  - id: frg-mission-lateral-azimuth-influence
+    field: frg_params.boost_lateral_firing_azimuth_deg
+    audience: operator
+    baseline_scenario: |
+      Same vehicle NED state and zero generated command; rotate only the
+      adopted firing azimuth. The measured cross-track projection and fins
+      must change.
+    baseline_value: 0.0
+    perturbed_value: 90.0
+    observable_kpi: boost_fin_cmd_direct
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_fused_reserve_gnc.py
+    status: wired
+    closed_in_session: J-FRG.MISSION-REFERENCE-DIRECT-AUTHORITY
+
+  - id: frg-mission-lateral-sign-influence
+    field: frg_params.boost_lateral_cross_track_sign
+    audience: operator
+    baseline_scenario: |
+      Same vehicle NED state and generated zm rows; reverse only the adopted
+      legacy cross-track sign. The direct yaw-fin command must change sign.
+    baseline_value: 1.0
+    perturbed_value: -1.0
+    observable_kpi: boost_fin_cmd_direct
+    expected_delta_threshold: 1.0e-12
+    test_path: py_glue/tests/test_fused_reserve_gnc.py
+    status: wired
+    closed_in_session: J-FRG.MISSION-REFERENCE-DIRECT-AUTHORITY
+
+  # ── J-AUDIT-GREEN (2026-07-04) — backfill for the 11 knobs the
+  #    J-QABTHAH1-3500M / J-M130 waves added without registry entries ──
+  - id: control-alpha-trim-ff-gain-influence
+    field: control_params.alpha_trim_ff_gain
+    audience: operator
+    baseline_scenario: |
+      patriot_pac3_lite PN homing (crossing target 14 km) under pid-cascade
+      (Rule #104 roll-off) with expert-pinned alpha-auth aero (Cm_α=-60,
+      Cn_β=60, S=0.2, d=5) + un-masked output clamp (1000 N·m — the 5 N·m
+      default clips both runs to the same saturated moment and hides the
+      knob). Gain 0 ⇒ trim feedforward OFF vs 1.0 full weathercock cancel.
+    baseline_value: 0.0
+    perturbed_value: 1.0
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+  - id: control-alpha-ff-limit-rad-influence
+    field: control_params.alpha_ff_limit_rad
+    audience: operator
+    baseline_scenario: |
+      Same pinned-aero pid-cascade homing with alpha_trim_ff_gain=1.0. In a
+      PN homing run the FF holds α near zero so a small-but-nonzero clamp
+      never binds (0.005 vs 1.0 was bit-identical); the honest envelope-edge
+      differential is limit 0.0 (α gate fully closed ⇒ FF moment ≡ 0) vs
+      1.0 rad fully open.
+    baseline_value: 0.0
+    perturbed_value: 1.0
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+  - id: control-integral-authority-qbar-coeff-influence
+    field: control_params.integral_authority_qbar_coeff
+    audience: operator
+    baseline_scenario: |
+      pid-cascade homing with a starved static integrator clamp (0.01 rad)
+      + hot Ki (100): the baseline I-term is pinned at Ki·clamp; the
+      perturbed coeff (1.0) raises the clamp to c_i·q̄·S·d/Ki (the M130
+      ±5.5·q̄ pattern) and frees the integral moment.
+    baseline_value: 0.0
+    perturbed_value: 1.0
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+  - id: control-moment-max-qbar-coeff-influence
+    field: control_params.moment_max_qbar_coeff
+    audience: operator
+    baseline_scenario: |
+      pid-cascade homing with hot Kp (500) saturating the 5 N·m static
+      moment_max in the baseline; the perturbed coeff (10.0) raises the
+      pitch/yaw output clamp to max(static, 10·q̄·S·d) and un-saturates the
+      channel. The knob only RAISES the clamp, so saturation must be forced
+      in the baseline for the differential to be meaningful.
+    baseline_value: 0.0
+    perturbed_value: 10.0
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+  - id: control-three-loop-q-cmd-max-influence
+    field: control_params.three_loop_q_cmd_max
+    audience: operator
+    baseline_scenario: |
+      patriot_pac3_lite PN homing under three-loop. 0 (unset ⇒ rate-command
+      limiter OFF, bit-exact legacy) vs a tight 0.3 rad/s pitch-rate command
+      cap — the M130 q_cmd limiter the J-CAT-PID-MIGRATION diagnosis showed
+      three-loop lacks structurally at handoff.
+    baseline_value: 0.0
+    perturbed_value: 0.3
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+  - id: control-three-loop-accel-authority-qbar-coeff-influence
+    field: control_params.three_loop_accel_authority_qbar_coeff
+    audience: operator
+    baseline_scenario: |
+      Three-loop homing with the limiter ON in both runs (floor pinned to
+      0.1 m/s² so coeff·q̄ dominates): a starving 1e-6 coeff (~0.1 m/s² cap
+      at homing q̄) vs a workable 1e-4 (~10 m/s²). Only the coeff differs —
+      an OFF-vs-5e-4 probe was flat because the cap never bit the PN demand.
+    baseline_value: 1.0e-6
+    perturbed_value: 1.0e-4
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+  - id: control-three-loop-accel-authority-floor-mps2-influence
+    field: control_params.three_loop_accel_authority_floor_mps2
+    audience: operator
+    baseline_scenario: |
+      Three-loop homing with a negligible coeff (1e-8) so coeff·q̄ is always
+      below the floor ⇒ the floor IS the acceleration authority: 0.5 m/s²
+      (starved) vs 50 m/s² (generous).
+    baseline_value: 0.5
+    perturbed_value: 50.0
+    observable_kpi: peak_east_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+  - id: guidance-pn-biased-impact-angle-influence
+    field: guidance_params.impact_angle_deg
+    audience: operator
+    baseline_scenario: |
+      Production-projected Qabthah1 intercept under the pn-biased (M130
+      biased-PN impact-angle) law: desired terminal flight-path angle -20°
+      (shallow) vs -70° (steep dive). Both runs must resolve CPA and remain
+      inside the catalog accuracy radius; the steeper request must make the
+      achieved flight-path angle at CPA at least 5° more negative.
+    baseline_value: -20.0
+    perturbed_value: -70.0
+    observable_kpi: terminal_flight_path_angle_deg_at_cpa
+    expected_delta_threshold: 5.0
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_audit_knobs.py::test_impact_angle_deg_influences_trajectory
+    status: verified
+    closed_in_session: J-PN-BIASED-IMPACT-TRUTH
+
+  - id: guidance-pn-biased-tau-bias-influence
+    field: guidance_params.tau_bias_s
+    audience: operator
+    baseline_scenario: |
+      Same production Qabthah1 intercept: Bref bias-decay time constant 3 s
+      (fast convergence) vs 50 s (persistent bias). Both runs must resolve CPA
+      and remain inside the catalog accuracy radius; the achieved terminal
+      flight-path angles must separate by at least 3° in the direction pinned
+      by the direct law-state test.
+    baseline_value: 3.0
+    perturbed_value: 50.0
+    observable_kpi: terminal_flight_path_angle_deg_at_cpa
+    expected_delta_threshold: 3.0
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_audit_knobs.py::test_tau_bias_s_influences_trajectory
+    status: verified
+    closed_in_session: J-PN-BIASED-IMPACT-TRUTH
+
+  - id: guidance-boost-alt-hold-altitude-influence
+    field: guidance_params.boost_alt_hold_altitude_m
+    audience: operator
+    baseline_scenario: |
+      Qabthah1 boost under the boost-alt-hold (M130 altitude autopilot) law
+      (manual guard), three-loop: hold altitude 300 m vs 2500 m — observable
+      is peak altitude.
+    baseline_value: 300.0
+    perturbed_value: 2500.0
+    observable_kpi: peak_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+  - id: guidance-boost-alt-hold-direct-fin-output-influence
+    field: guidance_params.boost_alt_hold_direct_fin_output
+    audience: operator
+    baseline_scenario: |
+      Same Qabthah1 boost-alt-hold run (hold 800 m): False routes the
+      altitude command through the accel cascade; True routes the M130
+      _altitude_autopilot literal-gain fin command directly
+      (J-BOOST-ALT-HOLD-CASCADE-ROUTE, Rule #18 opt-in).
+    baseline_value: false
+    perturbed_value: true
+    observable_kpi: peak_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_audit_knobs.py
+    status: wired
+    closed_in_session: J-AUDIT-GREEN
+
+
+  - id: gnc-discrete-separation-condition-influence
+    field: discrete_commands.transitions[].conditions.elapsed_time_at_least_s
+    audience: operator
+    baseline_scenario: |
+      Same signed two-stage GNC design and physical Vehicle. Disable qbar and
+      vertical-velocity facts, then change only the elapsed-time condition.
+    baseline_value: 80.0
+    perturbed_value: 60.0
+    observable_kpi: stage_separation_time_s
+    expected_delta_threshold: 19.9
+    test_path: py_glue/tests/test_gnc_discrete_commands.py
+    status: wired
+    closed_in_session: J-GNC-DISCRETE-COMMANDS-V2
+
+  - id: frg-launch-gate-influence
+    field: frg_control_profile.launch_gate.max_hold_time_s
+    audience: catalog_physics
+    baseline_scenario: |
+      Same Boost-1 navigation state, reference package and gains at t=0.25 s.
+      The enabled 0.5 s launch gate commands neutral fins and clears state;
+      the released one-way latch permits the same law to command the fins.
+    baseline_value: 0.5
+    perturbed_value: 0.0
+    observable_kpi: frg_launch_gate_held
+    expected_delta_threshold: 1.0
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-CLOSED-LOOP-CAUSAL-EQUIVALENCE
+
+  - id: frg-launch-distance-metric-influence
+    field: frg_control_profile.launch_gate.distance_metric
+    audience: catalog_physics
+    baseline_scenario: |
+      Move the vehicle laterally beyond 20 m while keeping displacement on the
+      fixed firing-frame longitudinal axis below 20 m. Planar distance releases
+      the generic gate; Raj's source metric keeps it held until its time limit.
+    baseline_value: planar_distance
+    perturbed_value: firing_frame_longitudinal
+    observable_kpi: frg_launch_gate_held
+    expected_delta_threshold: 1.0
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-SOURCE-CAUSAL-PARITY
+
+  - id: frg-output-allocation-influence
+    field: frg_control_profile.output_allocation
+    audience: catalog_physics
+    baseline_scenario: |
+      Apply simultaneous large pitch/yaw/roll virtual commands. Raj's authored
+      24-degree channel budget preserves the 6/9/9 minima in executable
+      priority order, then applies the 25-degree or terminal 20-degree
+      physical-fin cap after inverse mixing.
+    baseline_value: unconstrained_virtual_channels
+    perturbed_value: raj_priority_and_phase_fin_caps
+    observable_kpi: frg_physical_fin_command_rad
+    expected_delta_threshold: 0.01
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-SOURCE-CAUSAL-PARITY
+
+  - id: frg-actuator-integration-mode-influence
+    field: frg_control_profile.actuator_model.integration_mode
+    audience: catalog_physics
+    baseline_scenario: |
+      Feed the same step command into the second-order servo. The generic mode
+      samples the FIFO once per outer update; Raj's Gill mode shifts after the
+      source's initial derivative callback and each of four Gill callbacks, so
+      taps 3/5 have their source-defined recurrence.
+    baseline_value: zero_order_hold_per_update
+    perturbed_value: legacy_gill_callback_fifo
+    observable_kpi: actuator_delayed_command_and_position
+    expected_delta_threshold: 0.001
+    test_path: core_cpp/tests/test_actuator.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-SOURCE-CAUSAL-PARITY
+
+  - id: frg-boost-low-q-floor-influence
+    field: frg_control_profile.pressure_tracking.boost1_q_floor_pa
+    audience: catalog_physics
+    baseline_scenario: |
+      Resolve the same Boost-1 low-pressure sample with a 300 Pa phase floor
+      and compare it with the general 10 Pa floor used outside Boost-1.
+    baseline_value: 300.0
+    perturbed_value: 10.0
+    observable_kpi: frg_effective_qbar_pa
+    expected_delta_threshold: 290.0
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-CLOSED-LOOP-CAUSAL-EQUIVALENCE
+
+  - id: frg-rate-axis-convention-influence
+    field: frg_control_profile.phases.*.frame.rate_axis_convention
+    audience: catalog_physics
+    baseline_scenario: |
+      Same filtered body rates [roll=0, body-Y=2, body-Z=3] and unit
+      rate-damping gain. Canonical maps pitch to body-Y and yaw to body-Z;
+      explicit legacy replay swaps only those two historical array channels.
+    baseline_value: body_y_pitch_body_z_yaw
+    perturbed_value: legacy_wz_pitch_wy_yaw
+    observable_kpi: frg_virtual_fin_pitch_yaw
+    expected_delta_threshold: 1.0
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-SYSTEM-AXIS-CONTRACT
+
+  - id: frg-roll-attitude-reference-influence
+    field: frg_control_profile.phases.*.frame.roll_attitude_reference
+    audience: catalog_physics
+    baseline_scenario: |
+      Same body-to-launch-fixed attitude (zero local bank), launch latitude
+      15.333333 degrees, 70-degree launch pitch, 66.789558-degree bearing and
+      t=0.5 s. The local contract returns zero bank; launch_inertial advances
+      the launch basis by the accepted Earth rate and returns the source-deck
+      inertial bank.
+    baseline_value: launch_fixed_local
+    perturbed_value: launch_inertial
+    observable_kpi: frg_control_bank_angle_rad
+    expected_delta_threshold: 0.00004
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-ROLL-ATTITUDE-FRAME-PARITY
+
+  - id: frg-rate-filter-initial-state-influence
+    field: frg_control_profile.phases.*.rate_filter.initial_state
+    audience: catalog_physics
+    baseline_scenario: |
+      First active Boost-1 controller tick after a held launch gate, with the
+      same 0.4 rad/s raw body pitch rate, alpha=0.25 and k_rate=3. Generic
+      first_sample seeding feeds back 0.4 rad/s; Raj zero_state feeds back
+      0.1 rad/s, exactly matching PILOT.CPP's zero global filter memory.
+    baseline_value: first_sample
+    perturbed_value: zero_state
+    observable_kpi: frg_virtual_fin_pitch
+    expected_delta_threshold: 0.8
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-RATE-FILTER-INITIAL-STATE
+
+  - id: frg-rate-filter-lead-coefficients-influence
+    field: frg_control_profile.phases.*.rate_filter.lead_*
+    audience: catalog_physics
+    baseline_scenario: |
+      Same terminal lead-second-order body-rate filter with k_rate=1.0, fixed
+      two-axis body-rate samples, no guidance command and constant qbar. The
+      neutral lead coefficients (state_feedback=0, output_prev=0,
+      output_raw=1) pass the raw body rates through; the Raj terminal
+      coefficients (0.5864, -0.17969, 1.22) amplify the first sample and alter
+      later samples through the explicit filter memory.
+    baseline_value: lead_state_feedback=0,lead_output_prev=0,lead_output_raw=1
+    perturbed_value: lead_state_feedback=0.5864,lead_output_prev=-0.17969,lead_output_raw=1.22
+    observable_kpi: frg_virtual_fin_pitch_yaw_lead_response_rad
+    expected_delta_threshold: 0.5
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.11
+
+  - id: frg-pitch-rate-feedback-influence
+    field: frg_control_profile.phases.*.frame.pitch_rate_feedback
+    audience: catalog_physics
+    baseline_scenario: |
+      Same zero body pitch rate at the equator, sea level, identity attitude,
+      and 100 m/s navigation speed with unit pitch-rate damping. Raw body-rate
+      feedback commands zero; alpha-dot mode adds the gravity-driven velocity
+      path turn from navigation state.
+    baseline_value: body_rate
+    perturbed_value: alpha_dot_gravity_compensated
+    observable_kpi: frg_virtual_fin_pitch
+    expected_delta_threshold: 0.09
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-ALPHA-DOT-FEEDBACK
+
+  - id: frg-active-regime-gains-run-history-influence
+    field: frg_control_profile.regime_gains
+    audience: operator
+    baseline_scenario: |
+      Run the same sealed Raj mission twice through POST /api/runs. The first
+      request carries the authored causal regime-gain pages; the second keeps
+      the same phase/control structure but neutralizes every numerator,
+      denominator-backed channel, surface, latch, and transition contribution.
+      The request identity and emitted fin-deflection history must both move.
+    baseline_value: "catalog-authored causal regime gains"
+    perturbed_value: "all causal gain channels neutralized"
+    observable_kpi: max_relative_fin_deflection_history_delta
+    expected_delta_threshold: 0.01
+    test_path: py_glue/tests/test_frg_mission_reference_authority.py
+    status: wired
+    closed_in_session: J-FRG-ACTIVE-GAIN-AUTHORITY
+
+  - id: frg-gain-surface-partition-influence
+    field: frg_control_profile.regime_gains.gain_surfaces
+    audience: catalog_physics
+    baseline_scenario: |
+      Resolve one Mach-altitude cell in the terminal inner-pitch gain surface,
+      perturb only its upper-right value, and query the same interior point.
+    baseline_value: "InnerPitch surface cell[Mach=3, altitude=1000]=30"
+    perturbed_value: "InnerPitch surface cell[Mach=3, altitude=1000]=34"
+    observable_kpi: active_k_inner_pitch
+    expected_delta_threshold: 0.9
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    granularity: partition
+    semantic_contract: direct_indexed
+    partition_selector: "gain_surfaces[InnerPitch].values[3]"
+    target_query: "FrgRegimeGainPage.resolve(...).k_inner_pitch"
+    isolation_query: "FrgRegimeGainPage.resolve(...).k_rate"
+    test_assertion_tokens: ["EXPECT_GT", "EXPECT_DOUBLE_EQ"]
+    closed_in_session: J-FRG-CLOSED-LOOP-CAUSAL-EQUIVALENCE
+
+  - id: frg-regime-gain-max-abs-influence
+    field: frg_control_profile.regime_gains.*.*[].gain_max_abs
+    audience: catalog_physics
+    baseline_scenario: |
+      Resolve Raj's DescentLowQ rational rate law at q=10 Pa, where the raw
+      expression 0.4/(0.0001 q) equals 400. Apply the catalog-authored
+      per-channel magnitude limit after rational evaluation and compare with
+      the otherwise identical page with that channel limit omitted.
+    baseline_value: "gain_max_abs.k_rate=20"
+    perturbed_value: "gain_max_abs.k_rate omitted"
+    observable_kpi: active_k_rate
+    expected_delta_threshold: 379.9
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-DESCENT-GAIN-BOUND
+
+  - id: frg-transition-time-origin-influence
+    field: frg_control_profile.regime_gains.*.*[].transition_time_origin
+    audience: catalog_physics
+    baseline_scenario: |
+      Enter the same post-peak gain page at t=1.4 after an executed source
+      sample at t=1.3. The destination yaw-integral expression is 140, the
+      captured previous value is 40, blend duration is 1 s, and the authored
+      maximum transition fraction is 0.08.
+    baseline_value: regime_entry
+    perturbed_value: previous_sample_boundary
+    observable_kpi: first_destination_sample_active_k_int_yaw
+    expected_delta_threshold: 0.79
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-RAJ-SAME-STATE-GAIN-PARITY
+
+  - id: frg-transition-previous-edge-source-influence
+    field: frg_control_profile.regime_gains.*.*[].transition_from_previous_edge_source
+    audience: catalog_physics
+    baseline_scenario: |
+      Enter Boost-2 after a low-to-high pressure edge. The low page's rate
+      gain is 4, the immediately previous resolved high-page gain is 100, the
+      destination is 50, and the selected source scale is 0.5. With a 0.2
+      transition cap and previous-sample timing, the first destination sample
+      must start from 2 rather than from 100.
+    baseline_value: "preceding-edge k_rate=4, source scale=0.5"
+    perturbed_value: "ordinary immediately previous k_rate=100"
+    observable_kpi: first_boost2_active_k_rate
+    expected_delta_threshold: 90.0
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    closed_in_session: J-FRG-BOOST2-CAUSAL-RATE-GAIN-TRANSITION
+
+  - id: frg-gain-surface-output-scale-influence
+    field: frg_control_profile.regime_gains.*.*[].gain_surfaces.*.output_scale
+    audience: catalog_physics
+    baseline_scenario: |
+      Resolve the same terminal inner-yaw Mach-altitude surface at the same
+      state, changing only its post-interpolation multiplier from the Raj
+      rising-pressure value 1.15 to its falling-pressure q>40 value 1.20.
+    baseline_value: 1.15
+    perturbed_value: 1.20
+    observable_kpi: active_k_inner_yaw
+    expected_delta_threshold: 0.49
+    test_path: core_cpp/tests/test_fused_gnc.cpp
+    status: wired
+    granularity: partition
+    semantic_contract: direct_indexed
+    partition_selector: "gain_surfaces[InnerYaw].output_scale"
+    target_query: "FrgRegimeGainPage.resolve(...).k_inner_yaw"
+    isolation_query: "FrgRegimeGainPage.resolve(...).k_rate"
+    test_assertion_tokens: ["EXPECT_NEAR", "EXPECT_DOUBLE_EQ"]
+    closed_in_session: J-FRG-RAJ-TERMINAL-INNER-YAW-PARITY
+
+  - id: fleet-range-matrix-enabled-influence
+    field: range_matrix_enabled
+    audience: operator
+    baseline_scenario: >-
+      One selected Qabthah1 catalog rocket, one launch-altitude slice and the
+      default 90 percent envelope point; change only the optional range-matrix
+      checkbox and then reset it.
+    baseline_value: false
+    perturbed_value: true
+    observable_kpi: n_range_scenarios
+    expected_delta_threshold: 3
+    test_path: py_glue/tests/test_batch_runs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_batch_runs.py::test_range_matrix_enabled_a_b_a_contract
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.5
+
+  - id: fleet-altitude-matrix-enabled-influence
+    field: altitude_matrix_enabled
+    audience: operator
+    baseline_scenario: >-
+      One selected Qabthah1 catalog rocket and one 90 percent envelope point;
+      change only the optional altitude-matrix checkbox from the primary
+      measured launch slice to both measured slices and then reset it.
+    baseline_value: false
+    perturbed_value: true
+    observable_kpi: n_launch_altitude_scenarios
+    expected_delta_threshold: 1
+    test_path: py_glue/tests/test_batch_runs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_batch_runs.py::test_altitude_matrix_enabled_a_b_a_contract
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.5
+
+  # ── P4.6 — altitude-hold control/guidance differential closure ────────
+  - id: control-alt-hold-kp-per-qbar-influence
+    field: control_params.alt_hold_kp_per_qbar
+    audience: operator
+    baseline_scenario: Qabthah1 boost-alt-hold setpoint routed through PID-cascade direct-fin altitude control; only proportional qbar gain changes.
+    baseline_value: 0.02
+    perturbed_value: 0.6
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_kp_per_qbar]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-ki-influence
+    field: control_params.alt_hold_ki
+    audience: operator
+    baseline_scenario: Same production run; only the altitude integral gain changes, followed by an exact baseline reset.
+    baseline_value: 0.0
+    perturbed_value: 0.3
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_ki]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-kd-influence
+    field: control_params.alt_hold_kd
+    audience: operator
+    baseline_scenario: Same production run; only the altitude derivative gain changes, followed by an exact baseline reset.
+    baseline_value: 0.0
+    perturbed_value: 1.5
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_kd]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-error-normalization-influence
+    field: control_params.alt_hold_err_norm_scale
+    audience: operator
+    baseline_scenario: Same production run; only the normalized altitude-error scale changes, followed by an exact baseline reset.
+    baseline_value: 0.3
+    perturbed_value: 4.0
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_err_norm_scale]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-integral-clamp-influence
+    field: control_params.alt_hold_integral_clamp
+    audience: operator
+    baseline_scenario: Same production run with nonzero integral gain; only the integral accumulator clamp changes.
+    baseline_value: 0.0
+    perturbed_value: 5.0
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_integral_clamp]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-p-term-clamp-influence
+    field: control_params.alt_hold_p_term_clamp_rad
+    audience: operator
+    baseline_scenario: Same production run with active proportional authority; only the P-term clamp changes.
+    baseline_value: 0.01
+    perturbed_value: 0.6
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_p_term_clamp_rad]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-d-term-clamp-influence
+    field: control_params.alt_hold_d_term_clamp_rad
+    audience: operator
+    baseline_scenario: Same production run with active derivative authority; only the D-term clamp changes.
+    baseline_value: 0.01
+    perturbed_value: 0.8
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_d_term_clamp_rad]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-rate-damping-influence
+    field: control_params.alt_hold_k_rate_damp
+    audience: operator
+    baseline_scenario: Same production run; only inner pitch-rate damping changes, followed by an exact baseline reset.
+    baseline_value: 0.0
+    perturbed_value: 0.8
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_k_rate_damp]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-rate-filter-influence
+    field: control_params.alt_hold_rate_filter_beta
+    audience: operator
+    baseline_scenario: Same production run with active pitch-rate damping; only the IIR filter pole changes.
+    baseline_value: 0.0
+    perturbed_value: 0.98
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_rate_filter_beta]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-command-limit-influence
+    field: control_params.alt_hold_cmd_limit_rad
+    audience: operator
+    baseline_scenario: Same production run with active proportional authority; only the final fin-command clamp changes.
+    baseline_value: 0.02
+    perturbed_value: 0.8
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_cmd_limit_rad]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-alt-hold-output-mode-influence
+    field: control_params.alt_hold_direct_fin_output
+    audience: operator
+    baseline_scenario: Same production run; only output routing changes from cascade realization to direct-fin altitude control.
+    baseline_value: false
+    perturbed_value: true
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_alt_hold_knob_influences_trajectory[alt_hold_direct_fin_output]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: control-start-delay-influence
+    field: control_params.control_start_delay_s
+    audience: operator
+    baseline_scenario: Same production run; only the closed-loop runner control-arm boundary moves from launch to two seconds.
+    baseline_value: 0.0
+    perturbed_value: 2.0
+    observable_kpi: relative_max_altitude_delta
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_control_start_delay_s_influences_trajectory
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: guidance-boost-alt-hold-kp-influence
+    field: guidance_params.boost_alt_hold_kp
+    audience: operator
+    baseline_scenario: Qabthah1 boost-alt-hold direct-fin guidance; only the proportional qbar gain changes.
+    baseline_value: 0.02
+    perturbed_value: 0.6
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_guidance_alt_hold_knob_influences_trajectory[boost_alt_hold_kp]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: guidance-boost-alt-hold-ki-influence
+    field: guidance_params.boost_alt_hold_ki
+    audience: operator
+    baseline_scenario: Same direct-fin guidance run; only the altitude integral gain changes, followed by an exact baseline reset.
+    baseline_value: 0.0
+    perturbed_value: 0.3
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_guidance_alt_hold_knob_influences_trajectory[boost_alt_hold_ki]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: guidance-boost-alt-hold-kd-influence
+    field: guidance_params.boost_alt_hold_kd
+    audience: operator
+    baseline_scenario: Same direct-fin guidance run; only the altitude derivative gain changes, followed by an exact baseline reset.
+    baseline_value: 0.0
+    perturbed_value: 1.5
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_guidance_alt_hold_knob_influences_trajectory[boost_alt_hold_kd]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: guidance-boost-alt-hold-command-limit-influence
+    field: guidance_params.boost_alt_hold_cmd_limit_rad
+    audience: operator
+    baseline_scenario: Same direct-fin guidance run with active proportional authority; only the output clamp changes.
+    baseline_value: 0.02
+    perturbed_value: 0.8
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_guidance_alt_hold_knob_influences_trajectory[boost_alt_hold_cmd_limit_rad]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+  - id: guidance-boost-alt-hold-rate-damping-influence
+    field: guidance_params.boost_alt_hold_k_rate_damp
+    audience: operator
+    baseline_scenario: Same direct-fin guidance run; only inner pitch-rate damping changes, followed by an exact baseline reset.
+    baseline_value: 0.0
+    perturbed_value: 0.8
+    observable_kpi: max_altitude_m
+    expected_delta_threshold: 0.02
+    test_path: py_glue/tests/test_input_influence_alt_hold_knobs.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_input_influence_alt_hold_knobs.py::test_guidance_alt_hold_knob_influences_trajectory[boost_alt_hold_k_rate_damp]
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.6
+
+
+  - id: board-component-id-mpilot-firmware-input-influence
+    field: HardwareConfigurationV2.board.component_id
+    audience: operator
+    baseline_scenario: >-
+      Hold the vehicle identity, MCU profile and flight applicability fixed;
+      change only the canonical Stage 6 board identity from Pixhawk 6X to
+      mPilot H753, then restore Pixhawk 6X.
+    baseline_value: board/pixhawk-6x
+    perturbed_value: board/mpilot-h753
+    observable_kpi: n_mpilot_fixed_runtime_assignments
+    expected_delta_threshold: 8
+    test_path: py_glue/tests/test_mpilot_hardware_catalog_integration.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_mpilot_hardware_catalog_integration.py::test_board_component_id_projects_mpilot_firmware_inputs_a_b_a
+    status: verified
+    closed_in_session: J-UI-CONTROL-BEHAVIORAL-CORRECTNESS-P4.7
+
+  - id: frame-wall-thickness-structural-diagnostic-influence
+    field: geometry_override.wall_thickness_mm
+    audience: operator
+    baseline_scenario: >-
+      Hold circular-section diameter and the same axial/bending/torsional
+      resultants fixed; change only wall thickness, then restore it exactly.
+    baseline_value: 1.0
+    perturbed_value: 4.0
+    observable_kpi: von_mises_stress_pa
+    expected_delta_threshold: 0.35
+    test_path: py_glue/tests/test_run_endpoint_geometry_override.py
+    test_runner: pytest
+    test_selector: py_glue/tests/test_run_endpoint_geometry_override.py::TestGeometryOverrideAccepted::test_wall_thickness_changes_runtime_advisory_stress_a_b_a
+    status: verified
+    closed_in_session: J-STRUCTURAL-REDUCED-ORDER-TRUTH
+
+
+coverage_scope:
+  modules:
+    - m13_py.server.schemas
+  classes:
+    # The 4 run-wire GNC input param sub-models nested in RunRequest — the
+    # canonical "~90 knobs" the Live Lab tunes. NOT the output Reports /
+    # Snapshots / Responses (those don't *claim* to affect physics — they ARE
+    # the physics output; Rule #99 is about inputs).
+    - ControlParams
+    - GuidanceParams
+    - NavigationParams
+    - AllocationParams
+
+coverage_baseline:
+  # Founding 2026-06-29 (J-RULE99.GNC-KNOB-COVERAGE) froze 86 operator GNC
+  # run-wire knobs with no differential test. Wave .2 wired 63; wave .3
+  # (J-RULE99.GNC-KNOB-COVERAGE.3) wired the FINAL 3 — pid_ki (broadcast),
+  # pitch_program_burnout_pitch_deg, pitch_program_mode — under the
+  # attitude-tracking autopilots the founding probe missed. The frozen-debt is
+  # now EMPTY: every operator GNC run-wire knob has a differential test or an
+  # allow-list entry (the gate's --check output is authoritative — Rule #38).
+  # The ratchet stays armed: any NEW operator knob added to a coverage_scope
+  # class without a registry/allow-list entry FAILS CI (it is new_uncovered,
+  # not frozen here).
+  []

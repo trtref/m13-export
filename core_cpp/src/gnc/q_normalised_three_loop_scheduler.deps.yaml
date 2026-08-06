@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the q-normalised three-loop
+# scheduler POC (J-GS.5.2-CRUISE-FOLLOWUP H2). Consumed by:
+#   * tools/source_category_check.py — Rule #6 audit
+#   * tools/dependency_resolver.py   — package-sliced build
+#   * tools/generate_cmake.py        — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: q_normalised_three_loop_scheduler
+display_name: "Q-normalised Three-Loop Autopilot Scheduler (Mach × altitude bilinear, runtime ÷ q)"
+kind: support              # not a controller itself — feeds three_loop_autopilot
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/q_normalised_three_loop_scheduler.cpp
+
+# Pulls in ThreeLoopAutopilotParams (output type, shared with the
+# classical scheduler) + LqrError (Rule #23 reuse — same noexcept
+# status enum as every other 2-D scheduler). control.cpp + types.cpp
+# are the standard flight_essential transitive kernel that any GNC
+# support TU includes.
+transitive_deps:
+  - path: core_cpp/src/gnc/three_loop_autopilot.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/lqr_error.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/control.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+
+# Schedule data SHAPE: identical row-major (mach × alt) layout as the
+# classical three-loop schedule, with anchor scalars stored as
+# q-invariant `(k_a_star, k_q_star, k_d_star, k_roll_star)` plus the
+# `moment_max_star` Vector3. The offline build path is reserved for
+# Phase B/C (tools/build_gain_schedule.py --q-normalised); today no
+# rocket ships a q-normalised schedule (POC only).
+tuning_artifact: null  # produced by tools/build_gain_schedule.py --q-normalised (Phase C, deferred)
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+# Per-tick cost: identical bilinear interpolation to the classical
+# scheduler (4 multiply-adds per scalar gain × 7 scalars ≈ 30 FP ops),
+# plus 4 single-precision divides for the q-normalisation step (≈ 20
+# extra FP ops on Cortex-M7). Net cost ≈ 5 µs at 480 MHz, same budget
+# allocation as the classical scheduler.
+tick_time_us_estimate: 5
+
+requirements:
+  # SR-CTL-Q-NORMALISED-SCHED-001 is a placeholder SR — registration in
+  # docs/system/SRS.yaml is deferred to Phase D (the controller wire-up
+  # session in MOCK_DEBT::gain-schedule-q-normalised-scheduler's
+  # remove_by_session J-GS.QNORM.B-F). Until then the algorithm registry
+  # CI gate is NOT activated on this manifest.
+  - SR-CTL-Q-NORMALISED-SCHED-001
+
+owner: GNC team
+dal: B
+
+# Rule #18 — same as the classical three-loop scheduler (the
+# q-normalised variant only changes the storage shape, not the
+# stability / response-type compatibility of the underlying
+# Garnell pole-placement design).
+applicable_classifications: [stable, marginal]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+
+# Rule #46 PROPOSED — every scheduled-gain controller should declare
+# supports_scheduling. The q-normalised variant supports scheduling
+# by definition; the consumer wiring is deferred to Phase D.
+supports_scheduling: true
+
+status: draft  # POC only; pybind exposure + runtime wiring + UI follow in J-GS.QNORM.B-F
+
+notes: >
+  Q-normalised sibling of three_loop_scheduler.cpp. Stores anchor gains
+  as `k* = K · q_design` and recovers the physical `K` at runtime by
+  dividing by the current measured `q_dynamic_pa` (Pa). Eliminates the
+  intrinsic q-scaling that drives the Lipschitz violations on cruise /
+  SAM / SRBM / HGV three-loop schedules (15 rockets in the catalog
+  today, see MOCK_DEBT::gain-schedule-tomahawk-three-loop-lipschitz-coarse-grid
+  + 9 sibling entries). Reuses LqrError (Rule #23) for noexcept factory
+  failures and ThreeLoopAutopilotParams (Rule #23) for the query output;
+  the only API surface delta vs the classical scheduler is that
+  params_at takes a third argument `q_dynamic_pa`. The clamp floor
+  `kQFloorPa = 1.0 Pa` (Rule #25 named constant) is the Rule #12
+  adversarial guard for the launch-pad `q ≈ 0` condition. Phase A POC
+  scope — no Python wrapper, no CLI, no controller wire-up, no rocket
+  consumer (see docs/Q_NORMALISED_SCHEDULER_DESIGN.md Phase B-F
+  migration path).

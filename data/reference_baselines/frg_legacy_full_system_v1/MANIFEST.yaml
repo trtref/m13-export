@@ -1,0 +1,80 @@
+schema_version: 1
+bundle_id: frg-legacy-full-system-v1
+case_id: BL5T1
+generated_on: 2026-07-25
+status: journey_complete_target_hit
+lane: reconstructed_hermetic_legacy_source_execution
+claim_class: engineering_observation_only
+historical_equivalence_claimed: false
+oracle_eligible: false
+report:
+  path: ../frg_legacy_user_journey_v1.json
+  sha256: d988e7237e2d183248a8b86daee2d66485f4bd3a33ac87542efd3e54e8cff9a0
+source:
+  tree_sha256_before: 55e6635ccd7a59e20c4ca74e458cbd33dbc6318d8b7dcc4a2722fb86ba97800d
+  tree_sha256_after: 55e6635ccd7a59e20c4ca74e458cbd33dbc6318d8b7dcc4a2722fb86ba97800d
+reference_authoring:
+  launch_solve_converged: false
+  iterations: 100
+  x_error_m: -138.90
+  z_error_m: -1.02
+  m_flag: 0
+  fin_and_servo_authority: forced_zero
+control_tuning:
+  baseline_terminal_error_m: 20.58432869463634
+  selected_terminal_error_m: 0.9981894984851547
+  accuracy_threshold_m: 1.0
+  accuracy_achieved: true
+  exact_result_repeatability_runs: 2
+  gains:
+    K_w_pitch: 1.3635000000000002
+    K_i_integ_acc: 0.7726500000000001
+    K_p_integ_acc: 1.389544238338988e-05
+  aiming_offset_deg: -0.0008500000000000001
+  launch_elevation_offset_deg: 0.0
+  aimpoint_bias_m: [8.05, -8.05, 0.0]
+files:
+  - path: raw/tetac.dat
+    role: open_plant_reference_table
+    data_rows: 132
+    sha256: 7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c
+  - path: raw/psic.dat
+    role: open_plant_reference_table
+    data_rows: 132
+    sha256: bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31
+  - path: raw/zm.dat
+    role: open_plant_reference_table
+    data_rows: 132
+    sha256: 7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907
+  - path: raw/position.dat
+    role: closed_loop_output
+    data_rows: 438
+    sha256: 2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3
+  - path: raw/guidance.dat
+    role: ballistic_sensitivity_output
+    data_rows: 1
+    sha256: 9c41e32d8b951ad22ec13cb0045bb0087a5b3ad7b2d7c48dd93bb2cff735eb27
+  - path: raw/sl1.dat
+    role: closed_loop_output
+    data_rows: 1
+    sha256: 3a232b22346b6d3076c9aab414de49b9e38bd8016833213c1dc0fadb0cb00d0e
+  - path: raw/BurnOutVelocity.dat
+    role: closed_loop_output
+    data_rows: 1
+    sha256: e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3
+  - path: raw/LAUN.DAT
+    role: effective_mixed_input_output
+    data_rows: 35
+    sha256: b03b10b1541d9bcddba9dbd32d7af65d8905a6b088f0e8bba3b69dd4e2c23e4f
+  - path: raw/CHAR.DAT
+    role: effective_input
+    data_rows: 13
+    sha256: 0936efe61bb12caa3f2f1147ec254bad93f7f7ce42fb1defd739af5ad73a716f
+  - path: raw/ERROR.DAT
+    role: effective_input
+    data_rows: 24
+    sha256: d8f9808a0d098f7b26875337a066a005d32b61238fa6bf7823fa1edbc4f65ea9
+  - path: raw/target3.dat
+    role: shared_input
+    data_rows: 213
+    sha256: 9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa

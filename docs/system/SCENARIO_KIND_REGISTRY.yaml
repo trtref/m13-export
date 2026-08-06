@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0
+# Scenario provenance taxonomy — registers the `Scenario.kind` enum.
+#
+# J-NCS.B1 (2026-06-05) — founding entry. Rule #62 (Registry Taxonomy
+# Governance) requires every categorical field on a Pydantic model that
+# crosses a wire boundary to have a canonical YAML taxonomy registry +
+# CI gate enforcing membership.
+#
+# Cross-references:
+#   - Python source: py_glue/m13_py/server/scenarios.py::ScenarioKind
+#   - TS mirror:     web/src/types/scenario.ts (Optional `kind?` field)
+#   - CI gate:       tools/check_registry_taxonomy.py (Rule #62)
+#   - Founding:      NO_CONTROL_SIM_PLAN.md §5 J-NCS.B1
+
+schema_version: 1
+domain: scenarios
+
+taxonomy:
+  kind:
+    - user-saved   # operator authored via wizard (the historical default)
+    - template     # loaded from a pre-built template (J-NCS.B1 founding)
+    - catalog-reference   # locked scenario seeded from catalog truth + gaps
+    - catalog-customized  # editable scenario seeded from a catalog rocket
+
+founding_session: J-NCS.B1
+founding_fault: F-NO-CONTROL-SYMBOLIC-MISMATCH
+
+rev3_correction: |
+  Rev 2 of NO_CONTROL_SIM_PLAN framed this as "ScenarioRecord.kind enum
+  extension", but:
+    (1) the actual class is `Scenario`, not `ScenarioRecord`, and
+    (2) the `kind` field did not exist on the class at all — it is a
+        NEW field with an Optional default, not an extension of an
+        existing taxonomy.
+  Rev 3 (this entry) registers the new taxonomy explicitly + acknowledges
+  that the default `"user-saved"` keeps Rule #20 bit-exact backward
+  compat for every pre-Rev 3 stored scenario (Pydantic load applies the
+  default transparently — re-serializing produces identical bytes plus
+  the new `{kind: "user-saved"}` key on the way out).
+
+notes: |
+  J-CAT-SCEN.1 decision (2026-06-10):
+    - `vehicle-variant` is NOT a Scenario.kind. A vehicle variant is a
+      VehicleRecord lineage concept owned by the vehicles backend
+      (`cloneSource` plus J-CAT-SCEN.6 `parentVehicleId` /
+      `variantOfRocketId`; see VEHICLE_LINEAGE_REGISTRY.yaml). A scenario
+      can point at that vehicle through `sourceVehicleId`, but the scenario
+      itself remains `user-saved`, `catalog-customized`, etc.
+
+  Future kinds (out-of-scope for J-NCS.B1/J-CAT-SCEN.1) might include:
+    - `imported`     — drag-and-drop YAML / MCAP import
+    - `regression`   — golden replay fixture
+    - `hil-capture`  — captured from an HIL bench run
+  Add a new id here AND in the Python `ScenarioKind` Literal + TS
+  mirror in the same commit (Rule #14 cross-language parity).

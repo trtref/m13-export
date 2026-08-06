@@ -1,0 +1,230 @@
+# =============================================================================
+# Vehicle Taxonomy — Single Source of Truth (SR-DSN-TAXONOMY-001, DAL B)
+# =============================================================================
+# Phase: J-R3.1.6.1 — Vehicle Taxonomy Codegen Backbone
+# DAL: B (mission file integrity — wrong family → wrong physics → mission failure)
+#
+# This file is the single source of truth for vehicle classification across the
+# entire system. From it, `tools/taxonomy_codegen.py` generates:
+#
+#   • web/src/types/vehicle_taxonomy.generated.ts       (TypeScript enum + maps)
+#   • py_glue/m13_py/server/vehicle_taxonomy_generated.py (Pydantic Literal + maps)
+#   • shared/schemas/vehicle_family_enum.generated.json (JSON Schema enum fragment)
+#
+# CI enforces idempotency via `python3 tools/taxonomy_codegen.py --check`.
+# Manual edits to generated files will be reverted.
+#
+# References:
+#   - SR-SCHEMA-002 (extends): family is required string
+#   - SR-DSN-TAXONOMY-001..003 (this file)
+#   - data/fleet_v2_reference.yaml (consumer)
+#   - data/templates/*.yaml (consumer)
+# =============================================================================
+
+schema_version: 1
+
+# ---------------------------------------------------------------------------
+# Canonical families
+# ---------------------------------------------------------------------------
+# Authoritative list of vehicle family identifiers used throughout the system.
+# These match the strings stored in `meta.family` in every spec_v2.yaml file
+# under data/ and public/data/. New entries require:
+#   1. PR review (DAL B — independent reviewer mandatory)
+#   2. SR justification (which mission profile requires this family)
+#   3. Migration plan if backwards-incompatible
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# `applicable_launchers` (J-R7.63, Rule #18 Physics-Architecture Coupling)
+# ---------------------------------------------------------------------------
+# The launch-platform archetypes each family is designed to fire from. This is
+# the SINGLE SOURCE for Rule #18 launcher compatibility: `rockets.py` derives a
+# rocket's `applicable_launcher_types` from its family (no per-vehicle hand-
+# write — a rocket overrides only when it differs from its family default), the
+# validate endpoint + the run-path sandbox warning read the same map, and the
+# Stage 2.3 picker greys out incompatible archetypes. Values are launcher
+# archetype ids (mirror of LAUNCHER_ARCHETYPES / launcher_registrations.cpp).
+# `free_body` is in EVERY set: it means "no launch constraint" — the operator
+# must always be able to run a vehicle unconstrained for sandbox/training
+# (Rule #34). Sourced from the family exemplars in the descriptions below
+# (AIM-9 → LAU-7 rail, Stinger → gripstock tube, Iskander → TEL, etc.) +
+# the archetype exemplars in `BaseLauncherForm.vue` — doctrine, not fabricated.
+# `tower` (SLV) + `silo` map only to ballistic/glide; orbital launch is out of
+# scope (sounding/launch_vehicle families were removed J-R7.7.5.23).
+# ---------------------------------------------------------------------------
+canonical_families:
+  - id: air_to_air_short_range
+    display_group: tactical
+    label: "Air-to-Air, Short Range"
+    description: "IR or RF guided, fighter-jet launched, 5-30 km."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, aircraft_rail, aircraft_pylon]
+
+  - id: air_to_air_medium_range
+    display_group: tactical
+    label: "Air-to-Air, Medium Range"
+    description: "Active radar / dual-mode, 30-100 km."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, aircraft_pylon, aircraft_rail, canister_vls]
+
+  - id: surface_to_air_atbm
+    display_group: interceptor
+    label: "Surface-to-Air, ATBM"
+    description: "Anti tactical-ballistic-missile interceptor (Patriot PAC-3 class)."
+    typical_staging: two-stage
+    applicable_launchers: [free_body, canister_vls, tel]
+
+  - id: surface_to_air_long_range
+    display_group: interceptor
+    label: "Surface-to-Air, Long Range"
+    description: "Long range air defense (S-300/400 class)."
+    typical_staging: two-stage
+    applicable_launchers: [free_body, canister_vls, tel]
+
+  - id: surface_to_air_multirole
+    display_group: interceptor
+    label: "Surface-to-Air, Multi-role"
+    description: "Multi-target dual-mode interceptor (SM-6 class)."
+    typical_staging: two-stage
+    applicable_launchers: [free_body, canister_vls]
+
+  - id: manpads
+    display_group: tactical
+    label: "MANPADS"
+    description: "Man-portable air-defense, infantry-launched, IR seeker."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, tube, soft_tube]
+
+  - id: anti_tank_atgm
+    display_group: tactical
+    label: "Anti-Tank ATGM"
+    description: "Wire/laser/optical fiber guided, infantry or vehicle-launched."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, soft_tube, tube, rail]
+
+  - id: air_to_ground_atgm
+    display_group: tactical
+    label: "Air-to-Ground ATGM"
+    description: "Helicopter/UCAV-launched ATGM (Hellfire class)."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, aircraft_rail, aircraft_pylon]
+
+  - id: anti_ship_missile
+    display_group: tactical
+    label: "Anti-Ship Missile"
+    description: "Sea-skimming or supersonic anti-ship strike (Exocet, LRASM)."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, canister_vls, aircraft_pylon, tel]
+
+  - id: anti_radiation_missile
+    display_group: tactical
+    label: "Anti-Radiation Missile"
+    description: "Home-on-jam SEAD/DEAD missile (AGM-88 HARM class)."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, aircraft_pylon, aircraft_rail]
+
+  - id: artillery_rocket
+    display_group: tactical
+    label: "Artillery Rocket"
+    description: "Unguided or GPS-aided multi-launch rocket artillery (BM-21, GMLRS)."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, tube, tel, rail]
+
+  - id: loitering_munition
+    display_group: tactical
+    label: "Loitering Munition"
+    description: "Endurance suicide drone / one-way attack UAV (Switchblade, Lancet)."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, tube, canister_vls, rail]
+
+  - id: tactical_ballistic_missile
+    display_group: tactical
+    label: "Tactical Ballistic Missile"
+    description: "Short-range ballistic missile (Iskander class), 300-500 km."
+    typical_staging: two-stage
+    applicable_launchers: [free_body, tel, silo, canister_vls, tower]
+
+  - id: cruise_missile
+    display_group: cruise
+    label: "Cruise Missile"
+    description: "Long-endurance subsonic/supersonic cruise (Tomahawk class)."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, canister_vls, aircraft_pylon, tube, tel]
+
+  - id: single_stage_tactical
+    display_group: tactical
+    label: "Single-Stage Tactical (Generic)"
+    description: "Generic single-stage solid tactical rocket — template baseline."
+    typical_staging: single-stage
+    applicable_launchers: [free_body, rail, tube, tel, canister_vls]
+
+  # sounding_rocket + launch_vehicle REMOVED 2026-05-21 (J-R7.7.5.23) —
+  # JIHAD is a tactical-rocket platform; atmospheric-science sounding +
+  # orbital-launch families are out of scope. Removed from SSOT to honour
+  # Rule #1 (Backend-First Discipline) — every UI option must have an
+  # owned consumer chain.
+
+  - id: hypersonic_glide_vehicle
+    display_group: glide
+    label: "Hypersonic Glide Vehicle"
+    description: "Boost-glide hypersonic, extended unpowered phase."
+    typical_staging: two-stage
+    applicable_launchers: [free_body, tel, silo, canister_vls]
+
+# ---------------------------------------------------------------------------
+# Display groups (UI Stage 1.0 high-level categories)
+# ---------------------------------------------------------------------------
+# The wizard groups canonical families under 5 broad categories for UX. Each
+# canonical family belongs to exactly one display group. This is the
+# UI-presentation layer; data and APIs always use canonical family IDs.
+# ---------------------------------------------------------------------------
+display_groups:
+  - id: tactical
+    label: "Tactical"
+    description: "Short to medium range, guided, X or + fin config."
+    order: 1
+    default_family: single_stage_tactical
+
+  - id: interceptor
+    label: "Interceptor"
+    description: "Manoeuvre-intensive engagement of fast targets."
+    order: 2
+    default_family: surface_to_air_atbm
+
+  - id: cruise
+    label: "Cruise"
+    description: "Long-endurance, air-breathing or sustained-thrust cruise."
+    order: 3
+    default_family: cruise_missile
+
+  - id: glide
+    label: "Glide"
+    description: "Boost-glide / hypersonic — extended unpowered phase."
+    order: 4
+    default_family: hypersonic_glide_vehicle
+
+  # sounding display_group REMOVED 2026-05-21 (J-R7.7.5.23) — see canonical
+  # families section above.
+
+# ---------------------------------------------------------------------------
+# Mission classes (staging structure — independent of family)
+# ---------------------------------------------------------------------------
+# Pure staging classification. Dynamics regime (glide/cruise/intercept) is
+# determined by `family`, NOT by mission_class. This eliminates the historic
+# duplication where MissionClass had `glide|cruise|interceptor` mirroring
+# `family` values without adding information (see R3.1.6 audit notes).
+# ---------------------------------------------------------------------------
+mission_classes:
+  - id: single-stage
+    label: "Single-stage"
+    description: "One motor, one continuous burn — simplest dynamics."
+    num_stages: 1
+
+  - id: two-stage
+    label: "Two-stage"
+    description: "Booster + sustainer, separation event modelled in trajectory."
+    num_stages: 2
+
+  - id: multi-stage
+    label: "Multi-stage"
+    description: "Three or more stages with sequenced separations."
+    num_stages: 3  # minimum

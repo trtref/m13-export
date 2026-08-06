@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "gate_id": "J-FRG-PLANT-ISOLATION",
+  "purpose": "diagnostic-only open-loop replay of the OLD attitude schedule on modern plant component models; NOT a candidate generator",
+  "case": {
+    "rocket_id": "rocket_canard_warhead_raj",
+    "case_id": "raj_v4_bl5t1",
+    "launch_index": 5,
+    "target_index": 1,
+    "teta0_deg": 64.550662,
+    "launcher_elevation_deg": 66.789558,
+    "firing_azimuth_deg": 67.290166,
+    "burnout_time_s": 23.6,
+    "burnout_speed_mps": 2316.022879,
+    "burnout_body_pitch_rad": 0.792362
+  },
+  "mass_thrust": {
+    "ordered_variable": "1_mass_thrust",
+    "curve_points": {
+      "catalog": 472,
+      "legacy": 472
+    },
+    "max_abs_time_delta_s": 0.0,
+    "max_abs_thrust_delta_N": 0.0,
+    "legacy_total_impulse_kgf_s": 104057.8542,
+    "trapezoid_total_impulse_kgf_s": 103891.70481651385,
+    "altitude_term_parity": {
+      "legacy": "thr = curve + Ae*(Pe - p), SUBSYS.CPP:1064-1086",
+      "modern": "F_alt = F_base + (reference_pressure - P_amb)*A_exit, propulsion.cpp:137",
+      "Ae_m2": 0.07068583470577035,
+      "Pe_Pa": 74700.0,
+      "identical_form": true
+    },
+    "mass_model_parity": {
+      "legacy": "mass = m_f - (m_f-m_e)*coef_1, coef_1 = int(sthr)/Total_Imp (SUBSYS.CPP:1155-1215)",
+      "modern": "catalog mass_flow column integrates the same curve/(Isp*g)",
+      "m_full_kg": 621.39045,
+      "m_empty_kg": 204.64245
+    },
+    "verdict": "match"
+  },
+  "atmosphere": {
+    "ordered_variable": "3_atmosphere_density",
+    "sealed_profile_matches_saved_anchor": {
+      "max_abs_base_temperature_delta_K": 3.641758675078904,
+      "conclusion": "the sealed raj_v4_bl5t1_legacy profile was generated with the SAVED anchor (hl=1807 m), not the EXECUTED anchor (hl=2200 m)"
+    },
+    "anchor_saved_hl_m": 1807.0,
+    "anchor_executed_hl_m": 2200.0,
+    "surface_temperature_K": 298.15,
+    "samples": [
+      {
+        "altitude_m": 0,
+        "T_saved_K": 311.5457413249211,
+        "T_executed_K": 315.1875,
+        "rho_saved": 1.1327274555555484,
+        "rho_executed": 1.1196396267623079,
+        "density_delta_pct_saved_vs_executed": 1.1689322600243242
+      },
+      {
+        "altitude_m": 1807,
+        "T_saved_K": 298.1840809157545,
+        "T_executed_K": 301.2298815501196,
+        "rho_saved": 0.9619249110869633,
+        "rho_executed": 0.9522673320612529,
+        "density_delta_pct_saved_vs_executed": 1.0141667891521453
+      },
+      {
+        "altitude_m": 2200,
+        "T_saved_K": 295.27908842910875,
+        "T_executed_K": 298.1953202775394,
+        "rho_saved": 0.927913646084103,
+        "rho_executed": 0.9190553908809712,
+        "density_delta_pct_saved_vs_executed": 0.9638434517685149
+      },
+      {
+        "altitude_m": 3000,
+        "T_saved_K": 289.366723576417,
+        "T_executed_K": 292.01925145445483,
+        "rho_saved": 0.8610271007164609,
+        "rho_executed": 0.8534462102490986,
+        "density_delta_pct_saved_vs_executed": 0.8882681036394384
+      },
+      {
+        "altitude_m": 5000,
+        "T_saved_K": 274.59229688727044,
+        "T_executed_K": 276.58585386820437,
+        "rho_saved": 0.7098304616235441,
+        "rho_executed": 0.7048887282541918,
+        "density_delta_pct_saved_vs_executed": 0.7010657386438273
+      },
+      {
+        "altitude_m": 8000,
+        "T_saved_K": 252.44801279329883,
+        "T_executed_K": 253.45388691033108,
+        "rho_saved": 0.5216787215551756,
+        "rho_executed": 0.519702988417785,
+        "density_delta_pct_saved_vs_executed": 0.38016582190640746
+      },
+      {
+        "altitude_m": 11000,
+        "T_saved_K": 230.32452974198094,
+        "T_executed_K": 230.34364801166151,
+        "rho_saved": 0.3738406612632224,
+        "rho_executed": 0.3738456778460015,
+        "density_delta_pct_saved_vs_executed": -0.0013418859910259713
+      },
+      {
+        "altitude_m": 15000,
+        "T_saved_K": 203.6626064722419,
+        "T_executed_K": 203.66805731720277,
+        "rho_saved": 0.22594602505130446,
+        "rho_executed": 0.22597162530635326,
+        "density_delta_pct_saved_vs_executed": -0.011328968853543219
+      },
+      {
+        "altitude_m": 20000,
+        "T_saved_K": 206.7195013841782,
+        "T_executed_K": 206.71516796197994,
+        "rho_saved": 0.09514978257525518,
+        "rho_executed": 0.0951691126461904,
+        "density_delta_pct_saved_vs_executed": -0.020311286296312493
+      },
+      {
+        "altitude_m": 30000,
+        "T_saved_K": 232.29237440233481,
+        "T_executed_K": 232.28880843854517,
+        "rho_saved": 0.018303697786974455,
+        "rho_executed": 0.018308375444437964,
+        "density_delta_pct_saved_vs_executed": -0.025549276492086843
+      }
+    ],
+    "first_divergence": {
+      "altitude_m": 0,
+      "T_saved_K": 311.5457413249211,
+      "T_executed_K": 315.1875,
+      "rho_saved": 1.1327274555555484,
+      "rho_executed": 1.1196396267623079,
+      "density_delta_pct_saved_vs_executed": 1.1689322600243242
+    },
+    "verdict": "diverges_below_11km"
+  },
+  "gravity_frame": {
+    "ordered_variable": "5_gravity_frame",
+    "legacy_constants": {
+      "Mu": 398600513257472.0,
+      "J_1p5_J2": 0.001623945,
+      "re_m": 6378140.0
+    },
+    "samples": [
+      {
+        "altitude_m": 0.0,
+        "g_at_lat_saved": 9.810362426837278,
+        "g_at_lat_executed": 9.81085530810843
+      },
+      {
+        "altitude_m": 2200.0,
+        "g_at_lat_saved": 9.803589857503326,
+        "g_at_lat_executed": 9.804082059637974
+      },
+      {
+        "altitude_m": 30000.0,
+        "g_at_lat_saved": 9.718610257005883,
+        "g_at_lat_executed": 9.719093977258629
+      },
+      {
+        "altitude_m": 80000.0,
+        "g_at_lat_saved": 9.568526427759776,
+        "g_at_lat_executed": 9.568995347499465
+      },
+      {
+        "altitude_m": 150000.0,
+        "g_at_lat_saved": 9.36418356594322,
+        "g_at_lat_executed": 9.36463270291395
+      }
+    ],
+    "max_abs_delta_mps2_between_latitudes": 0.0004928812711515462,
+    "site_identity": {
+      "saved_inputs": {
+        "label": "saved_inputs (raj_v4_bl5t1.json reference_inputs.launch / sealed profile)",
+        "launch_altitude_m": 1807.0,
+        "launch_latitude_deg": 16.457392,
+        "launch_longitude_deg": 44.115439,
+        "reshape_anchor_hl_m": 1807.0
+      },
+      "executed_binary": {
+        "label": "executed_binary (M273N.CPP::main1:347-349 unconditional override)",
+        "launch_altitude_m": 2200.0,
+        "launch_latitude_deg": 15.333333,
+        "launch_longitude_deg": 44.183333,
+        "reshape_anchor_hl_m": 2200.0
+      },
+      "launch_altitude_delta_m": 393.0,
+      "latitude_delta_deg": -1.124058999999999
+    },
+    "verdict": "gravity_negligible_site_identity_diverges"
+  },
+  "integration": {
+    "ordered_variable": "6_time_integration",
+    "legacy": "Gill 4-stage (SUBMATH.CPP:137-175), dt=0.01",
+    "modern": "classical RK4 (ClosedLoopRunner), dt=0.01",
+    "note": "both are 4th-order one-step methods with identical order of accuracy; at dt=0.01 on smooth boost dynamics the method difference is O(dt^5) per step \u2014 orders below the observed kilometre-scale divergence",
+    "verdict": "not_first_diverging_variable"
+  },
+  "open_loop_replay": {
+    "ordered_variable": "2_speed_position (via 4_lift_drag)",
+    "frame_note": "position.dat y compared in the launch frame (y=0 at pad); the flat-Earth 3-DOF accrues curvature/rotation error growing with x^2/2R (~490 m at x=79 km), so speed and downrange are the primary discriminants and altitude is secondary",
+    "saved_inputs": {
+      "site": {
+        "label": "saved_inputs (raj_v4_bl5t1.json reference_inputs.launch / sealed profile)",
+        "launch_altitude_m": 1807.0,
+        "launch_latitude_deg": 16.457392,
+        "launch_longitude_deg": 44.115439,
+        "reshape_anchor_hl_m": 1807.0
+      },
+      "burnout": {
+        "time_s": 23.6,
+        "speed_mps": 2286.3078113097054,
+        "gamma_rad": 0.8020509476162903
+      },
+      "burnout_speed_delta_mps": -29.715067690294745,
+      "first_common_sample": {
+        "time_s": 30.03,
+        "d_downrange_m": 75.9250172346874,
+        "d_altitude_m": -667.5124684732618,
+        "d_speed_mps": -38.69889105817265
+      },
+      "rmse_altitude_m": 1718.078453564296,
+      "rmse_speed_mps": 40.71903427909793,
+      "rmse_downrange_m": 45.51740794574881,
+      "last_sample_delta": {
+        "time_s": 64.99,
+        "d_downrange_m": -69.38949383463478,
+        "d_altitude_m": -2641.168075305497,
+        "d_speed_mps": -39.12725219263234
+      }
+    },
+    "executed_binary": {
+      "site": {
+        "label": "executed_binary (M273N.CPP::main1:347-349 unconditional override)",
+        "launch_altitude_m": 2200.0,
+        "launch_latitude_deg": 15.333333,
+        "launch_longitude_deg": 44.183333,
+        "reshape_anchor_hl_m": 2200.0
+      },
+      "burnout": {
+        "time_s": 23.6,
+        "speed_mps": 2314.2752337641755,
+        "gamma_rad": 0.8020997998353405
+      },
+      "burnout_speed_delta_mps": -1.7476452358246206,
+      "first_common_sample": {
+        "time_s": 30.03,
+        "d_downrange_m": 372.2815830028594,
+        "d_altitude_m": -348.2267069102745,
+        "d_speed_mps": -4.6820206343713835
+      },
+      "rmse_altitude_m": 915.6468744829389,
+      "rmse_speed_mps": 5.037858681731685,
+      "rmse_downrange_m": 758.9507964558527,
+      "last_sample_delta": {
+        "time_s": 64.99,
+        "d_downrange_m": 1112.013107367835,
+        "d_altitude_m": -1434.5502217852772,
+        "d_speed_mps": -3.113110056872074
+      }
+    }
+  },
+  "verdict": {
+    "first_diverging_variable": "launch position (altitude/latitude) + atmosphere reshape anchor \u2014 the saved case inputs carry laun.dat row 5 (1807 m / 16.457392 deg) while the executed legacy binary flew the M273N.CPP:347-349 override (2200 m / 15.333333 deg)",
+    "responsible_components": [
+      "web/public/data/rocket_models/rocket_canard_warhead_raj/reference_trajectories/raj_v4_bl5t1.json::reference_inputs.launch",
+      "web/public/data/atmosphere_profiles/raj_v4_bl5t1_legacy/legacy_config.json::reference_initialization.launch_altitude_m",
+      "tools/convert_legacy_atmosphere.py (anchored the reshape at 1807 m)",
+      "importer that captured laun.dat row 5 instead of the executed main1 override"
+    ],
+    "replay_prefers": "executed_binary",
+    "mass_thrust": "match",
+    "gravity": "negligible",
+    "integration": "not responsible"
+  }
+}

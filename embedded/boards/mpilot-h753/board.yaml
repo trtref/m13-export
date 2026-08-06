@@ -1,0 +1,312 @@
+# JIHAD mPilot H753 board manifest.
+#
+# Hardware authority, in descending order:
+#   1. goz/‏‏GNC_STM - نسخة/DOCS/HARDWARE/HW_LIVE_STATUS.md
+#      (SWD/bench observations dated 2026-07-13 and 2026-07-19).
+#   2. goz/‏‏GNC_STM - نسخة/DOCS/HARDWARE/CUBE_PINOUT_RC06.md
+#      (STM32H753IIK RC06 pin map).
+#   3. goz/‏‏GNC_STM - نسخة/DOCS/HARDWARE/mPilot_BOARD.{md,json}
+#      (carrier netlist/BOM).
+#
+# `status: prototyped` means that a physical board exists and its listed
+# devices were observed in the source project. It does NOT mean that the
+# JIHAD BSP has passed HIL. The board remains non-releaseable until this
+# BSP is flashed and its register, timing, watchdog and actuator gates pass.
+
+schema_version: 1
+board_id: mpilot-h753
+profile: mcu
+display_name: "mPilot H753 (FMUv6X RC06 carrier)"
+revision: RC06
+status: prototyped
+dal_target: B
+physical_validation_level: pcb_fabricated
+physical_validation_evidence: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+driver_coverage_percent: 76.0           # 19 software-wired of 25 non-absent BSP slots
+
+# Software capability contract for the bounded SWD diagnostic artifact. This
+# block controls ProbePlan derivation; it does not promote any item to HIL or
+# claim that an external installation is physically connected.
+hardware_probe_provider:
+  id: mpilot-h753-swd-mailbox-v3
+  contract_version: 1
+  transport: swd_mailbox
+  max_probe_entries: 32
+  max_report_bytes: 8192
+  command_policy: observation_only
+  capabilities:
+    - {probe_key: board/mpilot-h753/core/processor, source_kind: board_core, requirement: board_infrastructure, board_preflight_policy: required, assemble_policy: continuous, observability: identity_and_sample, sample_schema_id: processor_health_v1, safety_class: read_only_passive, handler_id: mpilot.processor_health, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/imu_primary, source_kind: endpoint, endpoint_slot: imu_primary, requirement: required_onboard, board_preflight_policy: required, assemble_policy: continuous, observability: identity_and_sample, sample_schema_id: imu_v1, safety_class: read_only_passive, handler_id: mpilot.imu_primary, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/imu_redundant_0, source_kind: endpoint, endpoint_slot: imu_redundant_0, requirement: required_onboard, board_preflight_policy: required, assemble_policy: continuous, observability: identity_and_sample, sample_schema_id: imu_v1, safety_class: read_only_passive, handler_id: mpilot.imu_redundant_0, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/imu_redundant_1, source_kind: endpoint, endpoint_slot: imu_redundant_1, requirement: required_onboard, board_preflight_policy: required, assemble_policy: continuous, observability: identity_and_sample, sample_schema_id: imu_v1, safety_class: read_only_passive, handler_id: mpilot.imu_redundant_1, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/mag, source_kind: endpoint, endpoint_slot: mag, requirement: required_onboard, board_preflight_policy: required, assemble_policy: continuous, observability: identity_and_sample, sample_schema_id: mag_v1, safety_class: read_only_passive, handler_id: mpilot.mag, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/baro, source_kind: endpoint, endpoint_slot: baro, requirement: required_onboard, board_preflight_policy: required, assemble_policy: continuous, observability: identity_and_sample, sample_schema_id: baro_v1, safety_class: read_only_passive, handler_id: mpilot.baro, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/power_monitor_pm1, source_kind: endpoint, endpoint_slot: power_monitor_pm1, requirement: required_onboard, board_preflight_policy: required, assemble_policy: continuous, observability: identity_and_sample, sample_schema_id: power_v1, safety_class: read_only_passive, handler_id: mpilot.power_pm1, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/power_monitor_pm2, source_kind: endpoint, endpoint_slot: power_monitor_pm2, requirement: required_onboard, board_preflight_policy: required, assemble_policy: continuous, observability: identity_and_sample, sample_schema_id: power_v1, safety_class: read_only_passive, handler_id: mpilot.power_pm2, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/config_fram, source_kind: endpoint, endpoint_slot: config_fram, requirement: required_onboard, board_preflight_policy: required, assemble_policy: continuous, observability: identity_only, sample_schema_id: storage_health_v1, safety_class: read_only_passive, handler_id: mpilot.config_fram, cadence_hz: 2, freshness_ms: 1500, source: embedded/boards/mpilot-h753/hardware_preflight.cpp}
+    - {probe_key: board/mpilot-h753/ethernet, source_kind: endpoint, endpoint_slot: ethernet, requirement: board_infrastructure, board_preflight_policy: deferred, assemble_policy: continuous, observability: identity_only, sample_schema_id: phy_identity_v1, safety_class: non_actuating_identity_query, handler_id: mpilot.lan8742_identity, cadence_hz: 2, freshness_ms: 1500, source: embedded/boards/mpilot-h753/peripheral_bringup.cpp}
+    - {probe_key: board/mpilot-h753/io_coprocessor, source_kind: endpoint, endpoint_slot: io_coprocessor, requirement: board_infrastructure, board_preflight_policy: deferred, assemble_policy: continuous, observability: identity_only, sample_schema_id: actuator_feedback_v1, safety_class: non_actuating_identity_query, handler_id: mpilot.px4io_identity, cadence_hz: 2, freshness_ms: 1500, source: embedded/boards/mpilot-h753/px4io_pwm_out.cpp}
+    - {probe_key: board/mpilot-h753/gps_primary, source_kind: endpoint, endpoint_slot: gps_primary, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: passive_stream, sample_schema_id: gnss_fix_v1, safety_class: read_only_passive, handler_id: mpilot.gps_primary, cadence_hz: 5, freshness_ms: 1000, source: embedded/boards/mpilot-h753/sensor_buses_init.cpp}
+    - {probe_key: board/mpilot-h753/gps_redundant, source_kind: endpoint, endpoint_slot: gps_redundant, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: passive_stream, sample_schema_id: gnss_fix_v1, safety_class: read_only_passive, handler_id: mpilot.gps_redundant, cadence_hz: 9, freshness_ms: 600, source: embedded/boards/mpilot-h753/sensor_buses_init.cpp}
+    - {probe_key: board/mpilot-h753/telemetry, source_kind: endpoint, endpoint_slot: telemetry, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: connection_not_observable, sample_schema_id: serial_frame_health_v1, safety_class: connection_not_observable, handler_id: mpilot.telemetry_tx_path, cadence_hz: 2, freshness_ms: 1500, source: embedded/boards/mpilot-h753/sensor_buses_init.cpp}
+    - {probe_key: board/mpilot-h753/seeker, source_kind: endpoint, endpoint_slot: seeker, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: passive_stream, sample_schema_id: serial_frame_health_v1, safety_class: read_only_passive, handler_id: mpilot.seeker_rx, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/sensor_buses_init.cpp}
+    - {probe_key: board/mpilot-h753/servo_command, source_kind: endpoint, endpoint_slot: servo_command, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: connection_not_observable, sample_schema_id: actuator_feedback_v1, safety_class: connection_not_observable, handler_id: mpilot.ac160_command_path, cadence_hz: 2, freshness_ms: 1500, source: embedded/boards/mpilot-h753/sensor_buses_init.cpp}
+    - {probe_key: board/mpilot-h753/servo_feedback, source_kind: endpoint, endpoint_slot: servo_feedback, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: passive_stream, sample_schema_id: actuator_feedback_v1, safety_class: read_only_passive, handler_id: mpilot.ac160_feedback, cadence_hz: 20, freshness_ms: 250, source: embedded/boards/mpilot-h753/sensor_buses_init.cpp}
+    - {probe_key: board/mpilot-h753/servo, source_kind: endpoint, endpoint_slot: servo, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: connection_not_observable, sample_schema_id: actuator_feedback_v1, safety_class: connection_not_observable, handler_id: mpilot.pwm_path, cadence_hz: 2, freshness_ms: 1500, source: embedded/boards/mpilot-h753/px4io_pwm_out.cpp}
+    - {probe_key: board/mpilot-h753/servo_can, source_kind: endpoint, endpoint_slot: servo_can, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: identity_only, sample_schema_id: can_node_health_v1, safety_class: non_actuating_identity_query, handler_id: mpilot.xqpower_identity, cadence_hz: 10, freshness_ms: 500, source: embedded/boards/mpilot-h753/sensor_buses_init.cpp}
+    - {probe_key: board/mpilot-h753/fuze, source_kind: endpoint, endpoint_slot: fuze, requirement: configured_external, board_preflight_policy: deferred, assemble_policy: continuous, observability: identity_only, sample_schema_id: can_node_health_v1, safety_class: non_actuating_identity_query, handler_id: mpilot.l431_presence, cadence_hz: 5, freshness_ms: 1000, source: embedded/boards/mpilot-h753/sensor_buses_init.cpp}
+    - {probe_key: board/mpilot-h753/ignition, source_kind: endpoint, endpoint_slot: ignition, requirement: configured_external, board_preflight_policy: prohibited, assemble_policy: prohibited, observability: active_test_prohibited, sample_schema_id: can_node_health_v1, safety_class: active_test_prohibited, handler_id: mpilot.ignition_prohibited, source: embedded/boards/mpilot-h753/default.bsp}
+
+mcu:
+  family: stm32h7
+  part_number: STM32H753IIK6
+  core: cortex-m7
+  fpu: double-precision
+  flash_kb: 2048
+  sram_kb: 1024
+  dtcm_kb: 128
+  itcm_kb: 64
+  axi_ram_kb: 512
+  sysclk_hz: 480000000
+
+# The carrier contains a separately flashable STM32F103 IO device. The JIHAD
+# BSP speaks the source-known IOPacket v5 contract over USART6 and preserves
+# the F103 hardware safety switch; target electrical/HIL evidence is pending.
+io_coprocessor:
+  part: STM32F103
+  role: "FMU I/O coprocessor for P9 PWM and independent failsafe"
+  link: usart6
+  link_baud: 1500000
+  vendor_managed: true
+
+clock_tree:
+  source: HSE
+  source_hz: 16000000
+  pll:
+    m: 1
+    n: 60
+    p: 2
+    q: 4
+    r: 8
+  peripheral_dividers:
+    ahb: 2
+    apb1: 2
+    apb2: 2
+    apb3: 2
+    apb4: 2
+
+memory_map:
+  flash:       {origin: "0x08000000", length_kb: 2048}
+  ram:         {origin: "0x24000000", length_kb: 512}
+  dtcm:        {origin: "0x20000000", length_kb: 128}
+  itcm:        {origin: "0x00000000", length_kb: 64}
+  axi_ram:     {origin: "0x30000000", length_kb: 288}
+  backup_sram: {origin: "0x38800000", length_kb: 4}
+
+# The measured goz image is a direct-SWD application at 0x08000000. A PX4
+# bootloader image may exist on other FMUv6X units, but this BSP must not
+# reserve 0x20000 or change VTOR until that exact deployed unit is proven.
+bootloader:
+  kind: jtag-only
+  vendor_managed: false
+  flash_method: stlink-swd
+  application_origin: "0x08000000"
+
+watchdogs:
+  iwdg_timeout_ms: 200
+
+sensors:
+  imu_primary:
+    part: LINS688BF
+    bus: spi3
+    cs_pin: PI4
+    drdy_pin: PI7
+    sample_rate_hz: 2000
+    notes: "Bench PROD_ID 0x4056; JIHAD driver and SPI3 binding present, m13 HIL pending"
+  imu_redundant:
+    - part: ICM-45686
+      bus: spi1
+      cs_pin: PI9
+      drdy_pin: PF2
+      sample_rate_hz: 1600
+      notes: "Bench WHOAMI 0xE9; JIHAD driver wired"
+    - part: IIM-42652
+      bus: spi2
+      cs_pin: PH5
+      drdy_pin: PA10
+      sample_rate_hz: 2000
+      notes: "Bench WHOAMI 0x6F; JIHAD driver and SPI2 binding present, m13 HIL pending"
+  mag:
+    part: BMM150
+    bus: i2c4
+    addr: "0x10"
+    rate_hz: 20
+    drdy: polled
+    notes: "Bench CHIPID 0x32; boot-time secure-element probe only on shared bus"
+  baro:
+    part: BMP388
+    bus: i2c2
+    addr: "0x76"
+    rate_hz: 50
+    drdy: polled
+    notes: "Bench CHIPID 0x50"
+  gps:
+    part: "selectable external receiver: donor NavData160 or Holybro H-RTK F9P"
+    bus: uart5
+    update_rate_hz: 5
+    notes: "Primary serial GPS through SW3; RX PD2 and TX PC12. NavData160 uses the evidenced RX-only donor path at 5 Hz; Holybro H-RTK F9P uses the bidirectional UBX path. Exact m13 antenna/RTK/HIL evidence remains pending."
+  gps_redundant:
+    part: DroneCAN-GPS
+    bus: fdcan1
+    node_id: 125
+    update_rate_hz: 9
+    notes: "Bench Fix2 DTID 1063 from node 125; JIHAD bounded decoder wired as diagnostic/hot-standby only, m13 antenna/HIL and voter policy pending"
+  seeker:
+    part: "optional framed-serial IR gimbal"
+    bus: uart8
+    update_rate_hz: 50
+    notes: "Direct 3.3 V TTL STM32H753 UART8 route at 115200 8-N-1: PE0 RX/PE1 TX AF8 on P6/GPS2. The BSP opens it only when HardwareConfigurationV2 grants this exclusive installation. Connector power and the exact seeker head remain installation/HIL facts, not inferred board capability."
+
+actuators:
+  servos:
+    bus: uart4-rs232
+    channels: 4
+    command_rate_hz: 100
+    max_deflection_deg: 25.0
+    command_pins: [PH13, PH14]
+    feedback_pins: [PD9, PF6]
+    feedback_return_ports_wired: 3
+    feedback_return_ports_total: 4
+    primary_bus: px4io-pwm
+    pwm_channels: 6
+    pwm_rate_hz: 400
+    canopen_bus: fdcan1
+    canopen_bitrate_bps: 500000
+    canopen_rate_hz: 100
+    notes: "Selectable external fabrics: AC160 UART4+USART3/UART7 returns; PWM400 via USART6 IOPacket to STM32F103 IO_CH1..6/P9; XQPOWER CANopen via FDCAN1/TJA1051. USART2/P17 AC160 return is not connected. FDCAN1 has one runtime owner."
+  pyro:
+    on_board: false
+    requires_shield: true
+    candidate_shield: mpilot-l431-fdcan2
+    arm_strategy: "FDCAN2 L431 external modules; the non-actuating fuze presence check is software-wired, while ignition remains prohibited because the donor command-only protocol has no reply, continuity input, or independent arm interlock"
+
+storage:
+  config_fram:
+    part: FM25V05
+    bus: spi5
+    cs_pin: PG7
+    size_kb: 64
+  flight_log_sd:
+    bus: sdmmc2
+    min_speed_mb_s: 10
+
+# RC06 carrier power-monitor topology. Both devices are INA228 silicon at
+# strap-selected address 0x41, but on distinct I2C controllers. The 20 Hz
+# cadence is the donor firmware's live power/status cadence, not an inferred
+# INA228 capability ceiling.
+power:
+  voltage_nominal_v: 5.0
+  voltage_min_v: 4.75
+  voltage_max_v: 5.5
+  brownout_threshold_v: 4.5
+  redundancy: triple-input-or
+  endpoint_allocations:
+    imu_primary:
+      rail_id: VDD_3V3_SENSORS3
+      supply_voltage_v: 3.3
+      current_limit_a: 0.25
+      limit_basis: reference_design_regulator_capacity
+      reference_part: "LP5907-Q1 (RC06 preferred reference-design regulator)"
+      source: docs/validation/mpilot-h753/catalog_sources_2026-08-02.md
+      notes: "Dedicated Sensor-3 rail for the SPI3 LINS688BF; design allocation is not a sensor-current measurement."
+    imu_redundant_0:
+      rail_id: VDD_3V3_SENSORS1
+      supply_voltage_v: 3.3
+      current_limit_a: 0.25
+      limit_basis: reference_design_regulator_capacity
+      reference_part: "LP5907-Q1 (RC06 preferred reference-design regulator)"
+      source: docs/validation/mpilot-h753/catalog_sources_2026-08-02.md
+      notes: "Dedicated Sensor-1 rail for the SPI1 ICM-45686; design allocation is not a sensor-current measurement."
+  monitors:
+    - rail: "POWER_MODULE_1"
+      part: INA228
+      interface: I2C1
+      address: "0x41"
+      shunt_ohms: 0.0005
+      measurement_full_scale_a: 327.68
+      rate_hz: 20
+      notes: "RC06 U13/R118; donor bench-live PM1; 0.5 mOhm/1%/10 W shunt. Measurement full scale is a conversion setting, not a continuous path rating."
+    - rail: "POWER_MODULE_2"
+      part: INA228
+      interface: I2C2
+      address: "0x41"
+      shunt_ohms: 0.0005
+      measurement_full_scale_a: 327.68
+      rate_hz: 20
+      notes: "RC06 U14/R119; donor bench-live PM2; 0.5 mOhm/1%/1 W shunt, shares I2C2 with BMP388. Measurement full scale is a conversion setting, not a continuous path rating."
+
+# The deployed NavData160 installation intentionally direction-shares UART5:
+# the receiver owns RX and the flight telemetry/RFD path owns TX. Both are
+# 8-N-1 at 115200. Selecting UBX instead grants the external GPS both RX and TX
+# through SW3 and therefore excludes the UART5 telemetry installation.
+communications:
+  fdcan2_safety_bus:
+    part: "onboard CAN transceiver; external L431 modules are removable installations"
+    placement: onboard
+    bus: FDCAN2
+    baud: 250000
+    interface_standard: ISO-11898-2
+    notes: "STM32H753 PB12 RX/PB13 TX AF9. The fuze presence monitor and ignition controller use distinct application protocols on this shared physical bus. The external-module supply voltage/current are not stated by the donor evidence and are not inferred."
+  ethernet_phy:
+    part: LAN8742AI-CZ-TR
+    placement: onboard
+    bus: RMII
+    mdio_address: 0
+    link_rate_bps: 100000000
+    interface_standard: "IEEE 802.3 100BASE-TX / STM32 RMII"
+    power_enable_pin: PG15
+    rmii_pins:
+      ref_clk: PA1
+      mdio: PA2
+      crs_dv: PA7
+      mdc: PC1
+      rxd0: PC4
+      rxd1: PC5
+      tx_en: PB11
+      txd0: PG13
+      txd1: PG12
+    notes: "Fixed carrier PHY at MDIO address 0. JIHAD owns bounded PHY identity/reset/autoneg/link-status handling; MAC DMA and lwIP service are a separate, still-unclaimed network layer."
+  gps_primary:
+    part: "NavData160 receiver or Holybro H-RTK F9P (ZED-F9P)"
+    bus: UART5
+    baud: 115200
+    logic_level_v: 3.3
+    supply_voltage_v: 5.0
+    connector_current_limit_a: 1.0
+    connector_current_limit_basis: connector_protection
+    connector_current_limit_source: docs/validation/mpilot-h753/catalog_sources_2026-08-02.md
+    routing: "SW3 selects the external AMASS or Pixhawk-compatible UART5 pair"
+    ownership: "NavData160=RX-only with telemetry TX; UBX=exclusive bidirectional"
+  telemetry:
+    part: RFD900x
+    bus: UART5
+    baud: 115200
+    maximum_baud: 1000000
+    logic_level_v: 3.3
+    direction: tx-only
+
+capabilities:
+  - fins
+  - pwm_servos
+  - canopen_servos
+  - cal_section
+  - triple_imu
+  - onboard_imu
+  - onboard_mag
+  - onboard_baro
+  - gps_external
+  - seeker
+  - fdcan
+  - ethernet
+
+supply_chain_ref: docs/system/SUPPLY_CHAIN.md

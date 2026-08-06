@@ -1,0 +1,49 @@
+name: release-gate
+
+# Rule #58/#65: releases are a distinct authority boundary. Ordinary PR CI
+# validates freshness, schema, deadlines, and append-only history; this
+# workflow adds the release-only decision: no open critical/high audit
+# finding and complete Q1/Q2/Q3 review attribution on the newest audit.
+on:
+  push:
+    tags:
+      - "J-R*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rule-system-release-integrity:
+    name: Rule #58 release outcome integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.10"
+
+      - name: Install audit-gate dependency
+        run: python3 -m pip install --require-hashes -r .github/requirements-release.lock
+
+      - name: Fresh audit plus complete release questions
+        run: python3 tools/check_rule_system_audit_freshness.py --release-mode
+
+      - name: No invalid, overdue, critical, or high audit outcome
+        run: python3 tools/check_rule_system_audit_outcomes.py --release-mode
+
+      - name: Rule #95 physical-validation release debt (BLOCKING)
+        # A release tag is forbidden while more than 50% of the governed
+        # physical artifacts remain catalog-only. This is intentionally red
+        # today: real evidence promotion, not a CI bypass, clears it.
+        run: python3 tools/check_physical_validation_level.py --release
+
+      - name: Mission authority separation (BLOCKING)
+        run: python3 tools/check_design_artifact_board_leak.py
+
+      - name: Rule #120 replacement closure (BLOCKING)
+        run: python3 tools/check_replacement_closure.py --check

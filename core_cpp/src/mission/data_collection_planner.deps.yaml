@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Data Collection Mission Planner (sounding profile).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: data_collection_planner
+display_name: "Data Collection Mission Planner (sounding profile)"
+kind: design
+category: design_only
+
+sources:
+  - core_cpp/src/mission/data_collection_planner.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements: []
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Trajectory shape selector for sounding/data-collection missions. Vertical, lofted, and glide profiles.

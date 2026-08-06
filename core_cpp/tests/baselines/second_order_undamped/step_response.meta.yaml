@@ -1,0 +1,80 @@
+algorithm: core_cpp/src/dynamics/actuator.cpp
+scenario: second_order_undamped_step_response_omega20
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: |
+    Chapter 1 (Numerical Techniques), §"Numerical Integration of
+    Differential Equations", Listing 1.1 + Fig. 1.2 — undamped
+    second-order step response  y(t) = (1 - cos(omega * t)) / omega
+    derived in closed form (pages 5-6, eqns above Listing 1.1) and
+    plotted in Fig. 1.2 against the second-order Runge–Kutta
+    integration of the same Y/X = omega / (s^2 + omega^2) transfer
+    function. Zarchan uses omega = 20 rad/s, h = 0.001 s.
+  url: null
+  page: 6-7
+  figure: "Fig. 1.2, Listing 1.1"
+
+scenario_description: |
+  Reference undamped 2nd-order step response with omega = 20 rad/s,
+  x = unit step. The closed-form solution
+
+      y(t) = (1 - cos(omega * t)) / omega
+
+  is what Zarchan compares the second-order Runge–Kutta integration
+  against (Fig. 1.2 shows the two curves overlapping exactly). The
+  CSV stores 101 samples at dt = 0.01 s covering t in [0, 1.0] —
+  enough to span ~3.18 oscillation periods (T = 2*pi/omega ≈ 0.314 s)
+  so any low-frequency phase / amplitude drift in a downstream
+  consumer is immediately visible.
+
+  This is the canonical Rule #19 + Rule #34 anchor for ANY 2nd-order
+  oscillator / system identification harness in the codebase:
+    * SecondOrderActuatorModel  (core_cpp/src/dynamics/actuator.cpp)
+        — uses the damped formula at construction-time (zeta > 0)
+        but the undamped baseline locks the bit-exactness of the
+        cos() implementation, the algebraic skeleton, and the test
+        framework's CSV reader.
+    * Future seeker low-pass filters / autopilot pre-filter rolloff
+        / sensor 2nd-order LPFs — all inherit this baseline.
+
+tolerance:
+  per_sample_y_t:
+    tol: "≤ 1e-12 absolute"
+    justification: |
+      The closed form y(t) = (1 - cos(omega*t)) / omega is a single
+      cos() call followed by two exact double-precision ops (subtract
+      from 1, divide by 20). std::cos() is correctly-rounded in
+      practice for these arguments on every JIHAD target (host x86-64
+      + ARM Cortex-M7 + Emscripten WASM — verified by R2 4-axis
+      parity). The 1e-12 floor exists only to absorb CSV reparse
+      round-off (repr() emits the shortest round-trip decimal, but
+      different libc strtod may add ±1 ULP).
+
+decision_class: parity_anchor
+
+notes: |
+  The closed-form solution itself is derived in Ch.1 pages 5-6 using
+  Laplace partial-fraction expansion:
+      Y(s) = omega / (s * (s^2 + omega^2))
+           = (1/omega) * [ 1/s  -  s/(s^2 + omega^2) ]
+  and Table 1.1 of the same chapter inverse-transforms each term.
+
+  Rule #34 / approximation contract: this baseline is *not* an
+  approximation — it is the analytic ground truth. Any 2nd-order
+  numerical integrator (RK2, RK4, semi-implicit Euler, Tustin) MUST
+  reproduce it to its declared convergence order; the dt-halving
+  recipe in the same Ch.1 section is the test (see
+  core_cpp/tests/test_rk4_convergence.cpp + sibling
+  test_design_ballistic_convergence.cpp). No convergence test is
+  required of this baseline itself — it IS the truth that the
+  integrators are measured against.
+
+  See ZARCHAN_CH1_CLOSURE_PLAN.md §J-R7.CH1.C for the campaign
+  rationale: SecondOrderActuatorModel was previously locked only
+  against a Python-generated golden CSV (self-referential parity,
+  Rule #19 violation). This anchor + the Ogata companion (damped
+  case) promote it to industry-anchored.

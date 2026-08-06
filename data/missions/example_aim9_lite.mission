@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+# data/missions/example_aim9_lite.mission
+# @req SR-RT-MISSION-001
+#
+# Example .mission file demonstrating the J-R2.6.6 schema. Loaded by
+# `embedded/runtime/tests/test_mission_loader.cpp` via the host-side
+# wrapper `jihad::runtime::load_mission_file()`. See top of
+# `embedded/runtime/mission_loader.cpp` for the full grammar.
+#
+# Lines beginning with '#' are comments. Blank lines are ignored.
+# Both LF and CRLF line endings are tolerated. Whitespace around the
+# `=` separator is allowed and stripped. String values may be wrapped
+# in double quotes (stripped) but are not required to be.
+
+# ── Identity ────────────────────────────────────────────────────────
+schema_version       = 1
+mission_id           = "M-EXAMPLE-AIM9-001"
+rocket_id            = aim9_lite
+
+# ── Launch pad (geodetic, MSL) ──────────────────────────────────────
+launch_lat_deg       = 33.0000
+launch_lon_deg       = 35.5000
+launch_alt_m         = 200.0
+
+# ── Terminal target (geodetic, MSL) ─────────────────────────────────
+target_lat_deg       = 33.1500
+target_lon_deg       = 35.4500
+target_alt_m         = 50.0
+
+# ── Initial attitude on the rail ────────────────────────────────────
+launch_azimuth_deg   = 270.0          # compass bearing, +N=0, +E=90
+launch_elevation_deg = 85.0           # tip-off elevation, 90=vertical
+
+# ── Preflight release limits ────────────────────────────────────────
+preflight_max_wind_kt          = 25.0 # surface wind ceiling at arming
+preflight_max_pad_tilt_deg     = 30.0 # pad tilt ceiling before release
+
+# ── Waypoints (0..16) ───────────────────────────────────────────────
+# Repeat-key syntax keeps the line grammar uniform. Each waypoint
+# carries lat (required), lon (required), alt (optional, default 0),
+# agl (optional bool, default false ⇒ alt is MSL).
+waypoint = lat=33.0500, lon=35.4900, alt=1000
+waypoint = lat=33.1000, lon=35.4800, alt=500, agl=1

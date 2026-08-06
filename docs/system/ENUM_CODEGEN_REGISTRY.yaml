@@ -1,0 +1,121 @@
+# JIHAD — Enum Cross-Language Codegen Registry (Rule #52)
+#
+# Authority: AGENTS.md §1 Rule #52 — Enum Cross-Language Codegen.
+# Every C++ `enum class` in {dynamics,gnc,nav,fdir,bsp,control}/ that
+# is consumed by TS or Python MUST be mirrored by codegen — never
+# hand-written.
+#
+# The Stage 4 deep inspection (2026-06-04) uncovered the Phase enum
+# mapping catastrophe: TS `PHASE_NAMES` covered 6/17 C++ FlightPhase
+# values, 3 of them REVERSED (PoweredAscent → "terminal", Launch →
+# "apogee", Armed → "coast"), 11 silently fell through to a "coast"
+# fallback. Operator phase indicator was wrong for 11/17 of the run.
+#
+# Founded 2026-06-04 (J-RULE-AUDIT-2026-06-04).
+#
+# Schema (per entry):
+#   enum_name        the C++ class name (e.g. FlightPhase)
+#   cpp_source       header file declaring the enum
+#   ts_generated     output path for the TS mirror
+#   py_generated     output path for the Python mirror (optional)
+#   consumers        files that read the enum across the boundary
+#   status           'wired' | 'pending_codegen'
+#   pending_session  migration target session id
+
+schema_version: 1
+entries:
+  # ─── FlightPhase — CLOSED 2026-06-04 (J-R7.RULE52.1) ───────────────
+  - enum_name: FlightPhase
+    cpp_source: core_cpp/include/jihad/dynamics/flight_phase.hpp
+    ts_generated: web/src/types/enums/flight_phase.generated.ts
+    py_generated: py_glue/m13_py/server/enums/flight_phase_generated.py
+    generator: tools/cpp_enum_codegen.py
+    freshness_gate: tools/check_enum_codegen_freshness.py
+    consumers:
+      - web/src/api/sim.ts (PHASE_NAMES removed; mapRunResponse reads flightPhaseCategory)
+      - web/src/views/stage3/Page36Tuning.vue (PHASE_LABELS removed; reads flightPhaseLabel)
+      - web/src/components/playground/useSimHud.ts (hand-written 15-name table removed)
+      - web/src/views/stage4/Page42Charts.vue (phase indicator now category-based)
+      - web/src/views/stage4/Page44Cinema.vue (ExhaustPlume reads canonical int)
+      - core_cpp/src/sim/simulator.cpp (writer — canonical source)
+    status: wired
+    closed_in_session: J-R7.RULE52.1
+    closure_notes: |
+      ✅ CLOSED 2026-06-04 (J-R7.RULE52.1 — D2 founding instance).
+
+      Pre-fix the TS layer carried THREE conflicting hand-written
+      maps of the C++ FlightPhase enum:
+        * `web/src/api/sim.ts::PHASE_NAMES` — 6/17 coverage, 3
+          REVERSED (Launch→"apogee", PoweredAscent→"terminal",
+          Armed→"coast"), 11 silent-fallback-to-"coast"
+        * `web/src/views/stage3/Page36Tuning.vue::PHASE_LABELS` —
+          5/17 coverage with EVERY value mapped to the wrong name
+          (1→"boost" when 1 is Preflight, etc.)
+        * `web/src/components/playground/useSimHud.ts::flightPhaseLabel`
+          + `phaseStringToInt` — 15 INVENTED phase names that don't
+          exist in the canonical C++ enum (Init/Loaded/Ignite/
+          Liftoff/Boost/Descent/Stage/Drogue/Crashed/Recovery)
+
+      Root cause (Rule #15): no codegen pipeline + no freshness gate
+      means a contributor adding a C++ enum value (or auditing the
+      existing 17) had no machine-checked way to spot any of the
+      three drifted mirrors. Each map was hand-maintained at a
+      different time by a different author and converged to
+      pairwise-inconsistent wrongness.
+
+      Closure deliverables:
+        * `tools/cpp_enum_codegen.py` — parses the C++ header,
+          emits `flight_phase.generated.ts` + `flight_phase_generated.py`
+          with all 16 values + 6-bucket UI category mapping +
+          human-readable label per value.
+        * `tools/check_enum_codegen_freshness.py` — CI gate; re-runs
+          generator with `--check` and exits 1 on drift.
+        * `tools/tests/test_cpp_enum_codegen.py` — parser and parity cases
+          (parser correctness, coverage assertions, TS/Python
+          emitter shape, Python int parity, freshness gate
+          idempotence).
+        * `web/src/api/__tests__/mapRunResponse_phase.spec.ts` — 8
+          vitest cases locking the corrected mapping (PoweredAscent
+          → boost NOT terminal; Launch → boost NOT apogee;
+          SafeMode → safe NOT silent coast; out-of-range
+          defaults to safe NOT coast).
+        * All three legacy maps removed; consumers import from the
+          generated mirror.
+
+      The defensive default for any unknown id is now `safe`, NOT
+      `coast` — an unknown phase is a malfunction, never a healthy
+      coast (Rule #36 output provenance: never fabricate a healthy
+      verdict when the data is malformed).
+
+  # ─── SeparationMode (multi-stage stage roles) ──────────────────────
+  - enum_name: SeparationMode
+    cpp_source: core_cpp/include/jihad/dynamics/mass_properties.hpp
+    ts_generated: web/src/types/enums/separation_mode.generated.ts
+    py_generated: py_glue/m13_py/server/enums/separation_mode_generated.py
+    consumers:
+      - web/src/types/vehicle.ts (StageOverrideSpec.separationMode literal union)
+      - py_glue/m13_py/server/schemas.py (StageOverrideRequest.separation_mode)
+      - core_cpp/src/sim/simulator.cpp
+    status: pending_codegen
+    pending_session: J-R7.RULE52.2
+
+  # ─── AvailabilityStatus (algorithm registry deprecation lane) ──────
+  - enum_name: AvailabilityStatus
+    cpp_source: core_cpp/include/jihad/gnc/registry.hpp
+    ts_generated: web/src/types/enums/availability_status.generated.ts
+    py_generated: py_glue/m13_py/server/enums/availability_status_generated.py
+    consumers:
+      - web/src/types/algorithms.ts (algorithm metadata)
+      - py_glue/m13_py/server/gnc_factories.py (deprecated warnings)
+    status: pending_codegen
+    pending_session: J-R7.RULE52.3
+
+# ─── Display-only mappings (allowed when separate from semantic enum) ──
+# Hand-written enums purely for UI display labels (badges, tooltips)
+# are permitted IF they import the generated semantic enum + map every
+# value. The label-to-display contract is registered here so future
+# enum additions trigger label expansions.
+display_mappings:
+  - enum: FlightPhase
+    display_file: web/src/lib/flightPhaseDisplay.ts (pending creation in J-R7.RULE52.1)
+    contract: "Maps every FlightPhase value to a UI label; CI checks coverage"

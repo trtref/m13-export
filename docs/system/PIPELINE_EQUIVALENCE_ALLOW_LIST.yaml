@@ -1,0 +1,104 @@
+# JIHAD — Pipeline Equivalence Allow-List (Rule #101 exemptions)
+#
+# Companion to PIPELINE_EQUIVALENCE_REGISTRY.yaml. An operator-tagged
+# field belongs here ONLY when it provably cannot influence the flight
+# binary's behaviour (so a sim-vs-flight equivalence test is N/A).
+#
+# Schema (per entry):
+#   id                  kebab-case unique identifier
+#   audience_field      Pydantic path / POD field
+#   audience            display_only | sim_only | design_time | deprecated
+#   rationale           >= 30 chars explaining why equivalence is N/A
+#   permanent           true | false  (false requires remove_by_session)
+#   remove_by_session   J-... (required when permanent: false)
+schema_version: 1
+
+entries:
+  - id: sim-run-control-fields
+    audience_field: sim.run_controls
+    covered_fields:
+      - dt
+      - duration
+      - integrator
+      - stop_on_ground_impact
+      - strict_physics_check
+    audience: sim_only
+    rationale: |
+      These fields control the simulator's integration envelope or local
+      validation policy. They are not flight-binary configuration knobs;
+      the board scheduler/rates are tracked separately in the registry.
+    permanent: true
+
+  - id: sim-initial-condition-fields
+    audience_field: sim.initial_conditions
+    covered_fields:
+      - launch_pitch_deg
+      - launch_heading_deg
+      - initial_speed_m_s
+      - launch_altitude_m
+      - launch_latitude_deg
+      - wind_ned
+      - surface_temperature_c
+      - surface_pressure_hpa
+      - humidity_pct
+    covered_prefixes:
+      - wind_profile
+    audience: sim_only
+    rationale: |
+      These values seed the simulation atmosphere and initial state. The
+      flight binary receives live sensors/mission data instead of replaying
+      this local initial-condition envelope.
+    permanent: true
+
+  - id: sim-fault-injection-fields
+    audience_field: sim.fault_injection
+    covered_fields:
+      - pogo_fault
+      - recontact_fault
+      - plume_impingement_fault
+      - separation_fault
+      - tumble_fault
+      - fcs_fault
+      - comms_fault
+      - power_fault
+      - environment_fault
+    covered_prefixes:
+      - actuator_faults
+      - engine_faults
+      - sensors.faults
+    audience: sim_only
+    rationale: |
+      Fault-injection knobs deliberately perturb the simulator/test harness.
+      They are not uploaded as flight configuration; flight fault handling is
+      verified through dedicated fault and HIL tests.
+    permanent: true
+
+  - id: sim-envelope-and-success-criteria
+    audience_field: sim.success_criteria
+    covered_fields:
+      - g_load_max
+      - max_q_pa
+      - geofence_max_range_m
+      - geofence_max_altitude_m
+      - geofence_lateral_bound_m
+      - success_radius_m
+      - target_radius_m
+      - success_tof_s
+      - min_terminal_velocity_mps
+    audience: sim_only
+    rationale: |
+      These fields grade the local simulation result and report envelope
+      violations. They do not directly configure the flight binary or alter
+      an active flight.
+    permanent: true
+
+  - id: calibration-override-sim-path
+    audience_field: calibration_override
+    covered_prefixes:
+      - calibration_override
+    audience: sim_only
+    rationale: |
+      RunRequest calibration_override is a simulator injection used for
+      calibration round-trip tests. Board CAL persistence is covered by the
+      independent Stage 9 /api/calibration/start+finish workflow.
+    permanent: true

@@ -1,0 +1,67 @@
+schema_version:
+  major: 2
+  minor: 0
+
+meta:
+  id: warhead
+  display_name: JEH 2 S Warhead
+  family: tactical_ballistic_missile
+
+geometry:
+  length_m: 2.217
+  diameter_m: 0.6
+  ref_area_m2: 0.1
+  fin_config_type: X
+  fin_location_kind: tail
+  fin_set_id: warhead_control_fins
+
+mass:
+  mass_dry_kg: 242.623
+  mass_propellant_kg: 99.340
+  cg_dry_body_m: [1.411, 0.0, 0.0]
+  cg_propellant_body_m: [1.720, 0.0, 0.0]
+  cg_full_body_m: [1.501, 0.0, 0.0]
+  inertia_dry: {Ixx: 8.688, Iyy: 93.210, Izz: 93.264}
+  inertia_full: {Ixx: 10.520, Iyy: 102.755, Izz: 102.810}
+
+stages:
+  - stage_id: main
+    propellant: solid
+    mass:
+      mass_dry_kg: 242.623
+      mass_propellant_kg: 99.340
+    solid:
+      thrust_curve_csv: thrust_curve.csv
+      nozzle_exit_area_m2: 0.029864765163187975
+    role: boost
+    separation_mode: cold
+
+aero:
+  enable_high_mach_corrections: true
+  reference_diameter_m: 0.1
+  moment_reference_semantics: fixed_reference_station
+  moment_reference_point_m: 1.442
+  damping_units: per_radian
+  sideslip_angle_policy: three_dimensional_velocity
+  aero_coeffs_csv: aero_coeffs.csv
+  ca_3d_motor_on_csv: ca_3d_coeffs_motor_on.csv
+  ca_3d_motor_off_csv: ca_3d_coeffs_motor_off.csv
+  damping_coeffs_csv: damping_coeffs.csv
+  fin_deflection_csv: fin_deflection_coeffs.csv
+  fin_deflection_drag_csv: fin_deflection_drag.csv
+  roll_aero_csv: roll_aero_coeffs.csv
+
+provenance:
+  source: /home/yoga/FULL/data/بيانات جهاد - 28-07-2026/M600-02-v11
+  aero_data_provided: true
+  thrust_curve_provided: true
+  last_modified_iso: '2026-07-30'
+  notes: >
+    Complete post-separation configuration snapshot. The 0.6 m physical body
+    diameter is distinct from the ANSYS 0.1 m aerodynamic reference diameter
+    and 0.1 m2 coefficient reference area. Mass properties use the dated
+    stage2 empty/full SolidWorks reports. The new 16 July 2026 motor test
+    replaces the older thrust curve and supplies the 195 mm nozzle exit.
+    Deflection drag comes from the explicit ANSYS motor-off Cad_of matrix.
+    Motor-on and motor-off CA use their distinct full seven-Reynolds-block
+    Missile DATCOM workbooks, with only even alpha symmetry added for runtime.

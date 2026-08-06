@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Seeker Model (IR/EO/RF unified pipeline).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: seeker_model
+display_name: "Seeker Model (IR/EO/RF unified pipeline)"
+kind: seeker
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/seeker_model.cpp
+
+transitive_deps:
+  - path: core_cpp/src/gnc/smoke_obscuration.cpp
+    category: flight_optional
+  - path: core_cpp/src/gnc/gimbal_control.cpp
+    category: design_only
+  - path: core_cpp/src/gnc/scene_matcher.cpp
+    category: flight_optional
+
+tuning_artifact: null
+
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense, large_stack]
+
+tick_time_us_estimate: 100
+
+requirements:
+  - SR-SEE-001
+  - SR-SEE-002
+  - SR-SEE-003
+  - SR-SEE-004
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Unified seeker measurement pipeline supporting IR, EO, and RF modalities. Activated when FlightGncPackage.seeker is set.

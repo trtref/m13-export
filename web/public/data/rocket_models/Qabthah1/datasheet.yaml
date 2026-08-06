@@ -1,0 +1,30 @@
+# J-R12.1.1 — Product-card marketing copy for Qabthah1.
+# Internal JIHAD test article — small single-stage solid-propellant
+# vehicle used for hardware-in-the-loop and trajectory regression.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Compact internal test article used as the simulator's reference
+  single-stage solid rocket. Anchors the trajectory regression suite
+  and the v2 schema parity tests across every release.
+
+mission_capabilities:
+  - "Single-stage solid-propellant flight profile"
+  - "Tail-stabilized aerodynamic configuration"
+  - "Reference vehicle for trajectory regression tests"
+  - "Reference vehicle for v2 schema validation"
+  - "Compatible with the closed-loop runner test harness"
+  - "Compatible with the legacy open-loop simulator path"
+
+potential_targets:
+  - "Internal regression and parity validation"
+  - "Continuous-integration golden trajectory anchor"
+  - "Wizard end-to-end smoke tests"
+  - "Hardware-in-the-loop bench reference vehicle"
+
+notes: |
+  Internal test article — no operational deployment. Used as the
+  canonical small single-stage rocket across the JIHAD test suite.

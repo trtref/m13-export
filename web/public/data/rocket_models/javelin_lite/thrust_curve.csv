@@ -1,0 +1,16 @@
+# Hand-authored 2026-05-19 — synthetic 2-phase thrust profile for javelin_lite.
+# Phase 1: Soft-launch ejection charge, 0.1 s @ 1500 N (propels missile out
+#          of CLU at ~15 m/s with minimal backblast).
+# Phase 2: Flight motor ignites at 0.5 s (after clearing ~8 m from gunner),
+#          burns for 1.0 s @ 4000 N (accelerates to ~300 m/s peak).
+# Mass loss: 0.15 kg in launch boost + 1.85 kg in flight motor = 2.0 kg total.
+# After burnout at 1.5 s, missile coasts on residual velocity; IIR seeker
+# maintains track and guidance loop steers to impact.
+t_s,thrust_n,mdot_kg_s
+0.0,1500.0,1.5
+0.1,1500.0,1.5
+0.101,0.0,0.0
+0.5,0.0,0.0
+0.501,4000.0,1.85
+1.5,4000.0,1.85
+1.501,0.0,0.0

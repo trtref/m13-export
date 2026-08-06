@@ -1,0 +1,696 @@
+# Rule #113 — Catalog-to-UI Semantic Reach registry.
+#
+# A catalog field that changes physics/control/table interpretation is not
+# complete until the operator can see its effective value, provenance, and
+# stage beside the affected value/table. Operator-authorable fields also need
+# a round-trip control and a non-default runtime influence test.
+
+schema_version: 1
+
+taxonomy:
+  audience: [operator_authorable, operator_visible, internal_only]
+
+entries:
+  - id: raj-ground-geodetic-target-authority
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:altitude_mode: ground"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/catalog_scenarios.py:_catalog_geodetic_target"
+    runtime_consumer: "py_glue/m13_py/server/schemas.py:target_geodetic: Optional"
+    api_field: "web/src/types/simulationScenario.ts:StationaryTargetSpec"
+    ui_component: "web/src/views/stage2/Page25TargetDetails.vue:stationary"
+    display_region: "Stage 2.5 target details — terrain-locked latitude, longitude, MSL altitude, tile, and resolution"
+    source_field: "web/src/stores/useSimulationScenarioStore.ts:targetPose"
+    stage_binding: "web/src/types/simulationScenario.ts:altitudeMode"
+    tests:
+      - "py_glue/tests/test_geodetic_target_seed.py:test_raj_ground_target_is_reprojected_from_stable_geodetic_authority"
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: raj-stage-machine-causal-ordering
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:pressure_sample_boundary:"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:FrgStageMachineWire"
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_gnc.cpp:FusedGnc::compute"
+    api_field: "web/src/types/gnc.ts:FrgStageMachineDraft"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-stage-pressure-boundary"
+    display_region: "GNC fused-reserve phase-machine panel — pressure and actuator causal boundaries"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:stage_machine"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:updateStageMachine"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:RajCausalOrderingDelaysStageAndActuatorByOneTickEach"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:generic causal profile editor"
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: raj-runtime-atmosphere-anchor-provenance
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:atmosphere_profile_id:"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/presets.py:_atmosphere_from_profile"
+    runtime_consumer: "core_cpp/src/dynamics/atmosphere.cpp:legacy layered evaluator"
+    api_field: "web/src/api/sim.ts:surface_anchor_altitude_m?:"
+    ui_component: "web/src/components/atmosphere/AtmosphereProvenanceRow.vue:atm-prov-anchor"
+    display_region: "Run KPI atmosphere provenance row — actual launch MSL anchor and sealed surface temperature"
+    source_field: "py_glue/m13_py/server/app.py:_atmosphere_provenance_report"
+    stage_binding: "web/src/components/atmosphere/AtmosphereKpiProvenanceChip.vue:provenance"
+    tests:
+      - "py_glue/tests/test_atmosphere_profile_parity.py:test_raj_v4_launch_anchor_influences_model_and_is_a_b_a_deterministic"
+      - "web/src/components/atmosphere/__tests__/atmosphere_kpi_provenance_chip.spec.ts:Raj run exposes the actual mission launch anchor beside its KPI"
+    closed_in_session: J-RAJ-UI-FULL-RUN-PARITY-CLOSURE
+
+  - id: launcher-support-translation-constraint
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:support_translation_constraint"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/missions_launcher_inner_types.py:support_translation_constraint: Optional["
+    runtime_consumer: "core_cpp/src/sim/launchers/rail_launcher.cpp:apply_translation_constraint"
+    api_field: "web/src/types/launcherConfig.generated.ts:support_translation_constraint?:"
+    ui_component: "web/src/components/wizard/launchers/LauncherConfigForm.vue:launcher-translation-constraint-section"
+    display_region: "Stage 2.3 rail configuration — two-state visual guide schematic, effective/inactive disclosure, and catalog/default/manual provenance"
+    source_field: "web/src/components/wizard/launchers/LauncherConfigForm.vue:supportTranslationConstraintSource"
+    stage_binding: "web/src/components/wizard/launchers/LauncherConfigForm.vue:supportTranslationConstraintField"
+    tests:
+      - "core_cpp/tests/test_rail_launcher.cpp:GenericLongitudinalPlaneReactsCrossrangeDuringSupportHandoff"
+      - "py_glue/tests/test_missions_launcher_inner_types.py:test_rail_longitudinal_plane_is_valid_with_generic_integration"
+      - "py_glue/tests/test_simulator_launcher_integration.py:test_longitudinal_plane_platform_property_reaches_rail_run"
+      - "web/src/components/wizard/launchers/__tests__/launcher_config_form.spec.ts:renders the rail translation constraint as a visual control, not a raw enum"
+      - "web/src/components/wizard/launchers/__tests__/launcher_config_form.spec.ts:shows catalog values, edits them, and restores the catalog block"
+    closed_in_session: J-LAUNCHER-LONGITUDINAL-PLANE-VERTICAL-SLICE
+
+  - id: raj-launcher-integration-mode
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:integration_mode"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/missions_launcher_inner_types.py:integration_mode: Optional["
+    runtime_consumer: "core_cpp/src/sim/launchers/rail_launcher.cpp:RailIntegrationMode::SemiImplicitEuler"
+    api_field: "web/src/types/launcherConfig.generated.ts:integration_mode?:"
+    ui_component: "web/src/components/wizard/launchers/LauncherConfigForm.vue:launcher-enum-"
+    display_region: "Stage 2.3 launcher configuration — typed integration value with catalog/default/manual provenance beside the effective value"
+    source_field: "web/src/components/wizard/launchers/LauncherConfigForm.vue:enumValue"
+    stage_binding: "web/src/components/wizard/launchers/LauncherConfigForm.vue:props.archetype"
+    tests:
+      - "py_glue/tests/test_missions_launcher_inner_types.py:test_rail_integration_mode_rejects_unknown_value"
+      - "web/src/components/wizard/launchers/__tests__/launcher_config_form.spec.ts:shows catalog values, edits them, and restores the catalog block"
+    closed_in_session: J-FRG-GILL-WIRE-REMOVAL-REASSERTION
+
+  - id: frg-terminal-law-and-pressure-envelope
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:frg_guidance.terminal"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/rockets.py:frg_terminal_guidance: Optional[FrgTerminalWire]"
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_guidance_pn_biased.cpp:frg_pn_biased_stage"
+    api_field: "web/src/api/rockets.ts:frg_terminal_guidance?: FrgTerminalDraft"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:terminalSource"
+    display_region: "Fused-reserve Terminal phase panel — yaw law/gain/sign, signed pitch axis, pitch/yaw geometry gates, body-attitude versus flight-path gravity source, pitch/yaw hard limits, range floors, and rising/falling qbar envelope beside one effective catalog/operator provenance badge; live trace shows gate decisions"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:terminalSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:draftTerminal"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:PressureEnvelopeLimitsRisingAndFallingAuthority"
+      - "core_cpp/tests/test_fused_gnc.cpp:LosRateYawLawMatchesIndependentSignedLegacyChannel"
+      - "core_cpp/tests/test_fused_gnc.cpp:RajPitchGateRejectsTargetBehindWithoutWindingBias"
+      - "core_cpp/tests/test_fused_gnc.cpp:RajGravityUsesBodyAttitudeInsteadOfVelocityTangent"
+      - "py_glue/tests/test_fused_reserve_gnc.py:TestFusedReserveTerminalContract"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:terminal law vertical reach"
+      - "web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts:plots the exact fused runtime table/control trace"
+    closed_in_session: J-FRG-RAJ-TERMINAL-LAW-PARITY
+
+  - id: frg-causal-control-profile
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:frg_control_profile"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/rockets.py:frg_control_profile: Optional[FrgCausalControlProfileWire]"
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_gnc.cpp:FusedGnc::compute"
+    api_field: "web/src/api/rockets.ts:frg_control_profile?: FrgCausalControlProfileDraft"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    display_region: "GNC fused-reserve phase rail — selected phase co-locates source-equation gains, causal filter/frame policy, q-history regimes/transitions, and saturation; launch metric, pressure coordinate, actuator, and allocation remain once under Global control context"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:phaseKey"
+    tests:
+      - "py_glue/tests/test_fused_reserve_gnc.py:TestFusedReserveCausalCatalogProfile"
+      - "core_cpp/tests/test_fused_gnc.cpp:RajLaunchGateUsesFixedFiringFrameLongitudinalDistance"
+      - "core_cpp/tests/test_fused_gnc.cpp:AppliesRajChannelPriorityInExecutableOrder"
+      - "core_cpp/tests/test_fused_gnc.cpp:PreviousBoundaryMatchesRajGuidanceThenPilotOrder"
+      - "core_cpp/tests/test_fused_gnc.cpp:RecoveredFilterTracksWhilePhaseAuthorityIsOpen"
+      - "core_cpp/tests/test_fused_gnc.cpp:DispatcherCarriesRecoveredFilterAcrossOpenCoast"
+      - "core_cpp/tests/test_fused_gnc.cpp:LatchedPlantSampleUpdatesAndReturnsCurrentMemory"
+      - "core_cpp/tests/test_fused_gnc.cpp:LatchedPlantFilterTracksWhilePhaseAuthorityIsOpen"
+      - "core_cpp/tests/test_fused_gnc.cpp:DispatcherSuppressesPreReleaseLatchedSampleOnce"
+      - "core_cpp/tests/test_actuator.cpp:SecondOrderGillFifoShiftsOnceAtLegacyOutputBoundary"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:generic causal profile editor"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors acceleration-feedback boundary timing per reserve phase"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors the specific-force gravity divisor per reserve phase"
+      - "web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts:plots the exact fused runtime table/control trace"
+    closed_in_session: J-FRG-CLOSED-LOOP-CAUSAL-EQUIVALENCE
+
+  - id: frg-roll-attitude-reference
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:roll_attitude_reference:"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:roll_attitude_reference: Literal["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_control.cpp:FrgThreeLoop::control_bank_angle_rad"
+    api_field: "web/src/types/gnc.ts:roll_attitude_reference:"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:roll_attitude_reference"
+    display_region: "Fused-reserve per-phase frame contract — roll-angle reference selector with local/inertial basis explanation; live comparison reports the executed reference and resolved bank angle"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:roll_attitude_reference"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:phaseKey"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:LaunchInertialRollReferenceRecoversEarthRotatedSourceAttitude"
+      - "py_glue/tests/test_fused_reserve_gnc.py:TestFusedReserveCausalCatalogProfile"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:roll_attitude_reference"
+      - "web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts:control_bank_angle_rad"
+    closed_in_session: J-FRG-ROLL-ATTITUDE-FRAME-PARITY
+
+  - id: frg-regime-gain-max-abs
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:gain_max_abs:"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:gain_max_abs: Optional[Dict["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_gain_schedule.cpp:FrgPhaseSchedule::apply_gain_limits"
+    api_field: "web/src/types/gnc.ts:gain_max_abs?: Partial<"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:bandPolicyFacts"
+    display_region: "Fused-reserve selected-phase policy panel — collapsed band details show max |K| beside the exact regime, pressure band, and catalog source; editor keeps per-channel authoring controls"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:bandIndex"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:PostEvaluationLimitsBoundRationalChannelsSymmetrically"
+      - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_descent_low_q_rate_gain_is_bounded_in_native_trace"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:shows catalog gain limits beside phase, regime, value, and source"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors and clears a per-channel post-evaluation gain limit"
+    closed_in_session: J-FRG-RAJ-DESCENT-GAIN-BOUND
+
+  - id: frg-regime-entry-latched-scale
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:regime_entry_latched_scale:"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:regime_entry_latched_scale: Optional[Dict["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_gnc.cpp:regime_entry_latched_gains_"
+    api_field: "web/src/types/gnc.ts:regime_entry_latched_scale?: Partial<"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-entry-latched-scale-"
+    display_region: "Fused-reserve causal gain editor — hold previous K × scale beside every phase/regime/band/channel"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:bandIndex"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt"
+      - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_high_q_attitude_gain_is_captured_from_last_low_q_tick"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors a regime-entry gain latch and atomically replaces a ramp seed"
+    closed_in_session: J-FRG-RAJ-REGIME-ENTRY-GAIN-LATCH
+
+  - id: frg-transition-blend-max-fraction
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:transition_blend_max_fraction:"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:transition_blend_max_fraction: Optional[Dict["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_gnc.cpp:transition_blend_max_fraction"
+    api_field: "web/src/types/gnc.ts:transition_blend_max_fraction?: Partial<"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-transition-max-fraction-"
+    display_region: "Fused-reserve causal gain editor and effective catalog summary, beside phase/regime/band/channel and duration"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:bandIndex"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt"
+      - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_post_peak_yaw_uses_source_partial_ramp_only"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors a partial channel ramp and atomically replaces a latch"
+    closed_in_session: J-FRG-RAJ-POST-PEAK-SOURCE-SEMANTICS
+
+  - id: frg-transition-from-previous-edge-source
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:transition_from_previous_edge_source:"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:transition_from_previous_edge_source: Optional[Dict["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_gnc.cpp:previous_edge_source_gains_"
+    api_field: "web/src/types/gnc.ts:transition_from_previous_edge_source?: Partial<"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-transition-prior-edge-source-"
+    display_region: "Fused-reserve causal gain editor and effective catalog summary, showing destination ramps from preceding-edge source × scale beside phase/regime/band/channel"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:bandIndex"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:TransitionCanUseSourceThatFedImmediatelyPrecedingCausalEdge"
+      - "py_glue/tests/test_fused_reserve_gnc.py:test_profile_rejects_unknown_or_unreachable_policy"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors a preceding-edge transition source with an explicit scale"
+    closed_in_session: J-FRG-BOOST2-CAUSAL-RATE-GAIN-TRANSITION
+
+  - id: frg-regime-entry-latched-from
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:regime_entry_latched_from:"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:regime_entry_latched_from: Optional[Dict["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_gnc.cpp:regime_entry_latched_source_channel"
+    api_field: "web/src/types/gnc.ts:regime_entry_latched_from?: Partial<"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-entry-latched-source-"
+    display_region: "Fused-reserve causal gain editor and catalog summary, showing destination = previous source × scale"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:bandIndex"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:CrossChannelLatchStoresTypedSourceAndScale"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors a cross-channel regime-entry latch with an explicit scale"
+    closed_in_session: J-FRG-RAJ-POST-PEAK-SOURCE-SEMANTICS
+
+  - id: frg-transition-time-origin
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:transition_time_origin:"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:transition_time_origin: Literal["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_gnc.cpp:previous_sample_transition_origin"
+    api_field: "web/src/types/gnc.ts:transition_time_origin?:"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-transition-time-origin-"
+    display_region: "Fused-reserve causal gain band, beside transition duration; catalog summary states the first-sample dt effect"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:bandIndex"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:RegimeEntryLatchCapturesPreviousResolvedGainAndHoldsIt"
+      - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_post_peak_yaw_uses_source_partial_ramp_only"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors the causal transition clock on the selected regime band"
+    closed_in_session: J-FRG-RAJ-SAME-STATE-GAIN-PARITY
+
+  - id: frg-rate-filter-initial-state
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:initial_state: zero_state"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:initial_state: Literal["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_control.cpp:FrgRateFilterInitialState::ZeroState"
+    api_field: "web/src/types/gnc.ts:initial_state:"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-rate-filter-initial-state"
+    display_region: "Fused-reserve causal phase editor, beside each phase's rate-filter kind and coefficients"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:phaseKey"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:ZeroStateFirstTickMatchesRajLaunchGateMemory"
+      - "py_glue/tests/test_fused_reserve_gnc.py:test_raj_profile_is_typed_complete_and_keeps_mission_tables_out"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:initializes a vehicle-neutral six-phase profile without mission tables"
+    closed_in_session: J-FRG-RAJ-RATE-FILTER-INITIAL-STATE
+
+  - id: frg-pitch-rate-feedback
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:pitch_rate_feedback: alpha_dot_gravity_compensated"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/schemas.py:pitch_rate_feedback: Literal["
+    runtime_consumer: "core_cpp/src/gnc_fused/fused_control.cpp:FrgThreeLoop::compute"
+    api_field: "web/src/types/gnc.ts:pitch_rate_feedback:"
+    ui_component: "web/src/components/gnc/FrgGainScheduleCard.vue:frg-pitch-rate-feedback"
+    display_region: "Fused-reserve causal profile phase editor and live runtime-control annotation"
+    source_field: "web/src/components/gnc/FrgGainScheduleCard.vue:causalProfileSource"
+    stage_binding: "web/src/components/gnc/FrgGainScheduleCard.vue:phaseKey"
+    tests:
+      - "core_cpp/tests/test_fused_gnc.cpp:AlphaDotFeedbackAddsGravityPathTurnFromNavState"
+      - "py_glue/tests/test_fused_reserve_gnc.py:TestFusedReserveCausalCatalogProfile"
+      - "web/src/components/gnc/__tests__/FrgGainScheduleCard.spec.ts:authors gravity-compensated alpha-dot pitch feedback per phase"
+      - "web/src/components/gnc/__tests__/GncLiveComparisonPanel.spec.ts:plots the exact fused runtime table/control trace"
+    closed_in_session: J-FRG-RAJ-ALPHA-DOT-FEEDBACK
+
+  - id: aero-high-mach-correction-policy
+    catalog_path: "web/public/data/rocket_models/Qabthah1/rocket_properties.yaml:enable_high_mach_corrections"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/catalog_scenarios.py:enable_high_mach_corrections"
+    runtime_consumer: "core_cpp/src/dynamics/aerodynamics.cpp:apply_high_mach_correction"
+    api_field: "py_glue/m13_py/server/schemas.py:enable_high_mach_corrections"
+    ui_component: "web/src/views/stage1/Page17Aerodynamics.vue:high-mach-policy-source"
+    display_region: "Page 1.7 high-Mach policy card beside the toggle and cone angle"
+    source_field: "web/src/views/stage1/Page17Aerodynamics.vue:highMachPolicySource"
+    stage_binding: "web/src/views/stage1/Page17Aerodynamics.vue:activeStageIdx"
+    tests:
+      - "py_glue/tests/test_scenarios_catalog_mode.py:test_qabthah_no_edit_catalog_fork_compiles_identical_effective_run_request"
+      - "py_glue/tests/test_high_mach_toggle_e2e.py:test_toggle_on_changes_trajectory_above_table_ceiling"
+      - "web/src/views/stage1/__tests__/Page17Aerodynamics.mount.spec.ts:shows catalog provenance until a fork changes the high-mach policy"
+    closed_in_session: J-RULE117.CATALOG-FORK-PHYSICAL-IDENTITY
+  - id: aero-damping-coefficient-rate-units
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:damping_units"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/rockets.py:damping_units"
+    runtime_consumer: "py_glue/m13_py/server/presets.py:_damping_units_enum"
+    api_field: "web/src/api/rockets.ts:coefficient_rate_units"
+    ui_component: "web/src/views/stage1/Page17Aerodynamics.vue:damping_coeffs"
+    display_region: "damping_coeffs table header + folded catalog summary"
+    source_field: "web/src/api/rockets.ts:coefficient_rate_units_source"
+    stage_binding: "web/src/views/stage1/Page17Aerodynamics.vue:activeStageIdx"
+    tests:
+      - "py_glue/tests/test_damping_wire.py:test_raj_legacy_damping_units_reach_native_rate_conversion"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_booster_is_catalog_ready"
+      - "py_glue/tests/test_catalog_csv_browse_endpoint.py:test_raj_selected_stage_damping_payload_discloses_legacy_basis"
+      - "web/src/composers/__tests__/loadCatalogAeroTables.spec.ts:per_degree"
+      - "web/src/views/stage1/__tests__/Page17Aerodynamics.mount.spec.ts:damping"
+    closed_in_session: J-RAJ-REFERENCE-PARITY-DAMPING-UNITS
+  - id: hardware-catalog-component-operability
+    catalog_path: "py_glue/m13_py/server/hardware_catalog_v2.py:class HardwareComponentV2"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/hardware_catalog_v2.py:_build_catalog"
+    runtime_consumer: "py_glue/m13_py/server/hardware_configurations.py:validate_configuration_record"
+    api_field: "web/src/types/hardwareConfiguration.ts:interface HardwareComponentV2"
+    ui_component: "web/src/views/stage6/HardwareConfiguratorView.vue:v-for=\"item in catalogItems\""
+    display_region: "Stage 6 catalog rail item, disabled reason, physical validation, and source provenance"
+    source_field: "web/src/views/stage6/HardwareConfiguratorView.vue:item.source_path"
+    stage_binding: "web/src/views/stage6/HardwareConfiguratorView.vue:mode === 'configure'"
+    tests:
+      - "py_glue/tests/test_hardware_catalog_v2.py:test_all_required_categories_exist_and_unroutable_ones_fail_closed"
+      - "web/src/views/stage6/__tests__/HardwareConfiguratorView.contract.spec.ts:unified Pinia store"
+    closed_in_session: J-HW-CONFIG-UNIFY
+  - id: hardware-catalog-endpoint-runtime-assignment
+    catalog_path: "py_glue/m13_py/server/hardware_catalog_v2.py:class HardwareEndpointV2"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/hardware_catalog_v2.py:raw_slots"
+    runtime_consumer: "embedded/firmware/hardware_configuration_runtime.cpp:match_assignment"
+    api_field: "web/src/types/hardwareConfiguration.ts:interface HardwareEndpointV2"
+    ui_component: "web/src/views/stage6/HardwareConfiguratorView.vue:compatibleEndpoints"
+    display_region: "Stage 6 assignment inspector and topology edge"
+    source_field: "web/src/views/stage6/HardwareConfiguratorView.vue:selectedAssignmentEndpoint.source"
+    stage_binding: "web/src/views/stage6/HardwareConfiguratorView.vue:assignmentDraft"
+    tests:
+      - "py_glue/tests/test_hardware_catalog_v2.py:test_every_catalog_cross_reference_is_closed"
+      - "py_glue/tests/test_hardware_materializer.py:test_driver_protocol_endpoint_selection_changes_generated_bytes"
+      - "web/src/views/stage6/__tests__/HardwareConfiguratorView.contract.spec.ts:connector and BSP pin facts read-only"
+    closed_in_session: J-HW-CONFIG-UNIFY
+  - id: aero-moment-reference-point
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:moment_reference_point_m"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/rockets.py:moment_reference_point_m"
+    runtime_consumer: "core_cpp/include/jihad/fleet/rocket_simulator_factory.hpp:moment_reference_point"
+    api_field: "web/src/api/rockets.ts:moment_reference_point_m"
+    ui_component: "web/src/views/stage1/CatalogDataStatusPanel.vue:momentReferenceLabel"
+    display_region: "Catalog data status panel — moment-reference summary chip beside the aero deck"
+    source_field: "web/src/api/rockets.ts:moment_reference_point_source"
+    stage_binding: "web/src/views/stage1/CatalogDataStatusPanel.vue:stageIndex"
+    tests:
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_booster_is_catalog_ready"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_default_aero_semantics_are_disclosed_not_hidden"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-moment-reference-summary"
+    closed_in_session: J-RULE113.AERO-SEMANTICS
+  - id: aero-reference-diameter
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/stages/warhead/rocket_properties.yaml:reference_diameter_m"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/rockets.py:aero_reference_diameter_m"
+    runtime_consumer: "py_glue/m13_py/server/presets.py:reference_diameter_m"
+    api_field: "web/src/api/rockets.ts:reference_diameter_m"
+    ui_component: "web/src/views/stage1/AerodynamicReferenceDimensionsCard.vue:referenceDiameter"
+    display_region: "Primary Aerodynamics page — dedicated per-stage reference-dimensions card immediately after the stage selector and before catalog-file readiness"
+    source_field: "web/src/api/rockets.ts:reference_diameter_source"
+    stage_binding: "web/src/views/stage1/Page17Aerodynamics.vue:activeStageIdx"
+    tests:
+      - "py_glue/tests/test_run_endpoint_perstage_aero_swap.py:test_raj_warhead_separates_aero_reference_diameter_from_geometry"
+      - "py_glue/tests/test_run_endpoint_perstage_aero_swap.py:test_operator_reference_diameter_override_is_isolated_and_repeatable"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_stage_selection_and_capability_truth"
+      - "web/src/composers/__tests__/aeroReferenceDiameter.spec.ts:keeps inheritance null"
+      - "web/src/views/stage1/__tests__/AerodynamicReferenceDimensionsCard.spec.ts:keeps the same semantic card editable"
+    closed_in_session: J-FRG-AERO-REFERENCE-DIAMETER-PARITY
+  - id: aero-reference-area
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/stages/warhead/rocket_properties.yaml:ref_area_m2"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/rockets.py:ref_area_m2=ref_area_m2"
+    runtime_consumer: "py_glue/m13_py/server/presets.py:reference_area_m2"
+    api_field: "web/src/api/rockets.ts:reference_area_m2"
+    ui_component: "web/src/views/stage1/AerodynamicReferenceDimensionsCard.vue:referenceArea"
+    display_region: "Primary Aerodynamics page — per-stage S_ref control, circular-geometry comparison, and inline provenance in the reference-dimensions card"
+    source_field: "web/src/api/rockets.ts:reference_area_source"
+    stage_binding: "web/src/views/stage1/Page17Aerodynamics.vue:activeStageIdx"
+    tests:
+      - "py_glue/tests/test_run_endpoint_perstage_aero_swap.py:test_reference_area_changes_native_forces_and_moments_and_repeats"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_stage_selection_and_capability_truth"
+      - "web/src/composers/__tests__/aeroReferenceDiameter.spec.ts:reference_area_m2"
+      - "web/src/views/stage1/__tests__/AerodynamicReferenceDimensionsCard.spec.ts:update-reference-area"
+    closed_in_session: J-AERO-REFERENCE-AREA-UI-RUNTIME
+  - id: aero-ca-angle-policy
+    catalog_path: "py_glue/m13_py/server/rockets.py:ca_angle_policy = \"total_angle\""
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/rockets.py:ca_angle_policy"
+    runtime_consumer: "core_cpp/src/dynamics/aerodynamics.cpp:cfg_.ca_angle_policy"
+    api_field: "web/src/types/vehicle.ts:caAnglePolicy"
+    ui_component: "web/src/views/stage1/Page17Aerodynamics.vue:ca-angle-policy-section"
+    display_region: "Primary Aerodynamics page — per-stage axial-force angle basis selector with effective source beside the control"
+    source_field: "web/src/views/stage1/Page17Aerodynamics.vue:caAnglePolicySource"
+    stage_binding: "web/src/views/stage1/Page17Aerodynamics.vue:activeStageIdx"
+    tests:
+      - "py_glue/tests/test_run_endpoint_perstage_aero_swap.py:test_ca_angle_policy_changes_native_axial_force_and_repeats"
+      - "web/src/views/stage1/__tests__/Page17Aerodynamics.mount.spec.ts:authors the signed CA table angle contract"
+    closed_in_session: J-AERO-CA-ANGLE-POLICY-UI
+  - id: reference-authoring-cp-shift
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:reference_authoring_cp_shift_m"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/rockets.py:reference_authoring_cp_shift_m"
+    runtime_consumer: "py_glue/m13_py/server/reference_trajectory.py:_reference_authoring_cp_shift_m"
+    api_field: "web/src/api/rockets.ts:reference_authoring_cp_shift_m"
+    ui_component: "web/src/views/stage2/Page26Trajectory.vue:reference-authoring-cp-shift-input"
+    display_region: "Stage 2.6 reference-trajectory authoring actions — explicit open-plant CP shift, catalog seed, and sealed-artifact disclosure"
+    source_field: "web/src/views/stage2/Page26Trajectory.vue:reference-authoring-cp-shift-source"
+    stage_binding: "web/src/views/stage2/Page26Trajectory.vue:referenceCatalogRocketId"
+    tests:
+      - "py_glue/tests/test_reference_trajectory_generation.py:test_reference_authoring_cp_shift_is_explicit_input_not_normal_run_policy"
+      - "web/src/views/stage2/__tests__/page26_reference_trajectory.spec.ts:reference-authoring-cp-shift-input"
+    closed_in_session: J-REFERENCE-AUTHORING-CP-SHIFT-UI
+  - id: aero-low-mach-policy
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:low_mach_policy"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/rockets.py:low_mach_policy"
+    runtime_consumer: "core_cpp/include/jihad/fleet/rocket_simulator_factory.hpp:low_mach_table_policy"
+    api_field: "web/src/api/rockets.ts:low_mach_policy"
+    ui_component: "web/src/views/stage1/CatalogDataStatusPanel.vue:lowMachPolicyLabel"
+    display_region: "Catalog data status panel — low-Mach policy summary chip beside the aero deck"
+    source_field: "web/src/api/rockets.ts:low_mach_policy_source"
+    stage_binding: "web/src/views/stage1/CatalogDataStatusPanel.vue:stageIndex"
+    tests:
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_booster_is_catalog_ready"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_default_aero_semantics_are_disclosed_not_hidden"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-low-mach-policy-summary"
+    closed_in_session: J-RULE113.AERO-SEMANTICS
+  - id: aero-static-alpha-policy
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/stages/warhead/rocket_properties.yaml:static_alpha_policy"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/rockets.py:static_alpha_policy"
+    runtime_consumer: "core_cpp/src/dynamics/aerodynamics.cpp:static_alpha_table_policy"
+    api_field: "web/src/api/rockets.ts:static_alpha_policy"
+    ui_component: "web/src/views/stage1/CatalogDataStatusPanel.vue:staticAlphaPolicyLabel"
+    display_region: "Catalog data status panel — static-alpha boundary policy beside the aero deck"
+    source_field: "web/src/api/rockets.ts:static_alpha_policy_source"
+    stage_binding: "web/src/views/stage1/CatalogDataStatusPanel.vue:stageIndex"
+    tests:
+      - "core_cpp/tests/test_aerodynamics.cpp:StaticAlphaBoundaryExtrapolationIsExplicitAndSourceFaithful"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_stage_selection_and_capability_truth"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-static-alpha-policy-summary"
+    closed_in_session: J-FRG-LEGACY-AERO-SAME-STATE-CLOSURE
+  - id: aero-force-application-policy
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/stages/warhead/rocket_properties.yaml:force_application_policy"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/rockets.py:force_application_policy"
+    runtime_consumer: "core_cpp/src/dynamics/aerodynamics.cpp:force_application_policy"
+    api_field: "web/src/api/rockets.ts:force_application_policy"
+    ui_component: "web/src/views/stage1/CatalogDataStatusPanel.vue:forceApplicationPolicyLabel"
+    display_region: "Catalog data status panel — coefficient-to-force policy beside the aero deck"
+    source_field: "web/src/api/rockets.ts:force_application_policy_source"
+    stage_binding: "web/src/views/stage1/CatalogDataStatusPanel.vue:stageIndex"
+    tests:
+      - "core_cpp/tests/test_aerodynamics.cpp:DirectBodyCoefficientForcesAreExplicitAndSourceFaithful"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_stage_selection_and_capability_truth"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-force-application-policy-summary"
+    closed_in_session: J-FRG-LEGACY-AERO-SAME-STATE-CLOSURE
+
+  - id: aero-sideslip-angle-policy
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/stages/warhead/rocket_properties.yaml:sideslip_angle_policy"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/rockets.py:sideslip_angle_policy"
+    runtime_consumer: "core_cpp/src/dynamics/aerodynamics.cpp:sideslip_angle_policy"
+    api_field: "web/src/api/sim.ts:sideslip_angle_policy"
+    ui_component: "web/src/views/stage1/Page17Aerodynamics.vue:sideslip-angle-policy-section"
+    display_region: "Stage 1.7 aerodynamic angle model — two-state visual selector with equations, stage binding, and effective catalog/default/custom provenance"
+    source_field: "web/src/views/stage1/Page17Aerodynamics.vue:sideslipPolicySource"
+    stage_binding: "web/src/views/stage1/Page17Aerodynamics.vue:activeStageIdx"
+    tests:
+      - "core_cpp/tests/test_aerodynamics.cpp:SideslipAnglePolicySelectsAuthoredReductionPlane"
+      - "py_glue/tests/test_rocket_raj_catalog_integration.py:test_warhead_sideslip_angle_policy_reaches_native_yaw_plane"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_stage_selection_and_capability_truth"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-sideslip-angle-policy-summary"
+      - "web/src/views/stage1/__tests__/Page17Aerodynamics.mount.spec.ts:authors the generic sideslip model visually and persists both choices"
+      - "web/src/composers/__tests__/sideslipAnglePolicy.spec.ts:carries a per-stage choice without changing sibling stages"
+    closed_in_session: J-FRG-YAW-ANGLE-CONTRACT-UI-AUTHORING
+  - id: aero-ca-reynolds-coordinate
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:ca_reynolds_coordinate"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/rockets.py:ca_reynolds_coordinate"
+    runtime_consumer: "core_cpp/src/dynamics/aerodynamics.cpp:ca_reynolds_coordinate"
+    api_field: "web/src/api/rockets.ts:ca_reynolds_coordinate"
+    ui_component: "web/src/views/stage1/CatalogDataStatusPanel.vue:caReynoldsCoordinateLabel"
+    display_region: "Catalog data status panel — CA Reynolds-axis meaning beside the Reynolds-aware CA tables"
+    source_field: "web/src/api/rockets.ts:ca_reynolds_coordinate_source"
+    stage_binding: "web/src/views/stage1/CatalogDataStatusPanel.vue:stageIndex"
+    tests:
+      - "core_cpp/tests/test_aerodynamics.cpp:CAReynoldsCoordinateContract"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_raj_booster_is_catalog_ready"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-ca-reynolds-coordinate-summary"
+    closed_in_session: J-FRG-BALLISTIC-GENERATED-REFERENCE-PARITY-CLOSURE
+  - id: aero-damping-rate-reference
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:damping_rate_reference"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/rockets.py:damping_rate_reference"
+    runtime_consumer: "core_cpp/include/jihad/fleet/rocket_simulator_factory.hpp:cfg.damping_rate_reference"
+    api_field: "web/src/api/rockets.ts:damping_rate_reference"
+    ui_component: "web/src/views/stage1/CatalogDataStatusPanel.vue:dampingRateReferenceLabel"
+    display_region: "Catalog data status panel — damping-rate frame chip beside the damping table"
+    source_field: "web/src/api/rockets.ts:damping_rate_reference_source"
+    stage_binding: "web/src/views/stage1/CatalogDataStatusPanel.vue:stageIndex"
+    tests:
+      - "core_cpp/tests/test_rocket_properties.cpp:damping_rate_reference"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_default_aero_semantics_are_disclosed_not_hidden"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-damping-rate-reference-summary"
+    closed_in_session: J-RULE113.PARSER-REACH
+  - id: dynamics-inertia-interpolation
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:inertia_interpolation"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/rockets.py:inertia_interpolation"
+    runtime_consumer: "core_cpp/include/jihad/fleet/rocket_simulator_factory.hpp:s.inertia_interpolation"
+    api_field: "web/src/api/rockets.ts:inertia_interpolation"
+    ui_component: "web/src/views/stage1/CatalogDataStatusPanel.vue:inertiaInterpolationLabel"
+    display_region: "Catalog data status panel — inertia-interpolation policy chip beside the aero deck"
+    source_field: "web/src/api/rockets.ts:inertia_interpolation_source"
+    stage_binding: "web/src/views/stage1/CatalogDataStatusPanel.vue:stageIndex"
+    tests:
+      - "core_cpp/tests/test_rocket_properties.cpp:inertia_interpolation"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_default_aero_semantics_are_disclosed_not_hidden"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-inertia-interpolation-summary"
+    closed_in_session: J-RULE113.PARSER-REACH
+  - id: dynamics-use-inertia-derivative
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:use_inertia_derivative"
+    audience: operator_visible
+    parser_field: "py_glue/m13_py/server/rockets.py:use_inertia_derivative"
+    runtime_consumer: "core_cpp/include/jihad/fleet/rocket_simulator_factory.hpp:dyn_cfg.use_inertia_derivative"
+    api_field: "web/src/api/rockets.ts:use_inertia_derivative"
+    ui_component: "web/src/views/stage1/CatalogDataStatusPanel.vue:inertiaDerivativeLabel"
+    display_region: "Catalog data status panel — inertia-derivative term chip beside the aero deck"
+    source_field: "web/src/api/rockets.ts:use_inertia_derivative_source"
+    stage_binding: "web/src/views/stage1/CatalogDataStatusPanel.vue:stageIndex"
+    tests:
+      - "core_cpp/tests/test_rocket_properties.cpp:use_inertia_derivative"
+      - "py_glue/tests/test_aero_status_endpoint.py:test_default_aero_semantics_are_disclosed_not_hidden"
+      - "web/src/views/stage1/__tests__/catalog_data_status_panel.spec.ts:catalog-data-inertia-derivative-summary"
+    closed_in_session: J-RULE113.PARSER-REACH
+  - id: propulsion-nozzle-exit-pressure
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:nozzle_exit_pressure_pa"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/presets.py:nep = prop_block.get(\"nozzle_exit_pressure_pa\")"
+    runtime_consumer: "py_glue/m13_py/server/presets.py:solid_exit_pressure"
+    api_field: "web/src/api/rockets.ts:nozzle_exit_pressure_pa"
+    ui_component: "web/src/components/wizard/PropulsionComposerPane.vue:nozzleExitPressurePa"
+    display_region: "Page 1.3 solid-stage nozzle card beside nozzle exit area"
+    source_field: "web/src/api/rockets.ts:nozzle_exit_pressure_source"
+    stage_binding: "web/src/components/wizard/PropulsionComposerPane.vue:propulsionStatusFor(idx)!.stage_id"
+    tests:
+      - "py_glue/tests/test_propulsion_status_endpoint.py:test_raj_nozzle_semantics_reach_api_with_catalog_provenance"
+      - "py_glue/tests/test_propulsion_status_endpoint.py:test_omitted_nozzle_semantics_disclose_effective_defaults"
+      - "web/src/api/__tests__/rocketsPropulsionStatus.spec.ts:passes the selected stage"
+      - "web/src/components/wizard/__tests__/propulsion_composer_nozzle_status.spec.ts:shows Raj catalog values"
+      - "web/src/components/wizard/__tests__/propulsion_composer_nozzle_status.spec.ts:fork edits become custom and reach stages_override"
+      - "py_glue/tests/test_nozzle_exit_area_altitude_correction.py:test_fork_authored_exit_pressure_reaches_pressure_thrust_term"
+    closed_in_session: J-RULE113.PROPULSION-NOZZLE-UI
+  - id: propulsion-nozzle-exit-station
+    catalog_path: "web/public/data/rocket_models/rocket_canard_warhead_raj/rocket_properties.yaml:nozzle_exit_station_from_nose_m"
+    audience: operator_authorable
+    parser_field: "py_glue/m13_py/server/presets.py:_ns = prop_block.get(\"nozzle_exit_station_from_nose_m\")"
+    runtime_consumer: "py_glue/m13_py/server/presets.py:sim.set_nozzle_station_m"
+    api_field: "web/src/api/rockets.ts:nozzle_exit_station_from_nose_m"
+    ui_component: "web/src/components/wizard/PropulsionComposerPane.vue:nozzleExitStationFromNoseM"
+    display_region: "Page 1.3 solid-stage nozzle card beside nozzle exit area"
+    source_field: "web/src/api/rockets.ts:nozzle_exit_station_source"
+    stage_binding: "web/src/components/wizard/PropulsionComposerPane.vue:propulsionStatusFor(idx)!.stage_id"
+    tests:
+      - "py_glue/tests/test_propulsion_status_endpoint.py:test_raj_nozzle_semantics_reach_api_with_catalog_provenance"
+      - "py_glue/tests/test_propulsion_status_endpoint.py:test_omitted_nozzle_semantics_disclose_effective_defaults"
+      - "web/src/api/__tests__/rocketsPropulsionStatus.spec.ts:passes the selected stage"
+      - "web/src/components/wizard/__tests__/propulsion_composer_nozzle_status.spec.ts:shows Raj catalog values"
+      - "web/src/components/wizard/__tests__/propulsion_composer_nozzle_status.spec.ts:fork edits become custom and reach stages_override"
+      - "py_glue/tests/test_nozzle_exit_area_altitude_correction.py:test_fork_authored_nozzle_station_reaches_native_moment_arm"
+    closed_in_session: J-RULE113.PROPULSION-NOZZLE-UI
+
+# ── Auto-discovery (Rule #113 root-cause hardening, J-RULE113.AERO-SEMANTICS) ──
+# The gate scans every rocket_properties.yaml for scalar keys under
+# `scanned_blocks` (top-level + per-stage overrides) and FAILS on any key not
+# classified here. This is the structural fix for the founding gap: a new
+# interpretation scalar (e.g. moment_reference_point_m) could reach the C++
+# runtime yet stay invisible to the operator AND to this gate, because the gate
+# only validated the registered set — never the completeness of the actual
+# field set. `tools/check_catalog_ui_reach.py --check` enforces it.
+discovery:
+  scanned_blocks: [aero, dynamics]
+  scanned_fields: [geometry.ref_area_m2]
+  classified:
+    # ── Interpretation semantics reaching a typed operator surface ──────────
+    - key: aero.damping_units
+      disposition: operator_authorable
+      entry: aero-damping-coefficient-rate-units
+    - key: aero.moment_reference_point_m
+      disposition: operator_visible
+      entry: aero-moment-reference-point
+    - key: aero.moment_reference_semantics
+      disposition: operator_visible
+      entry: aero-moment-reference-point
+    - key: aero.reference_diameter_m
+      disposition: operator_authorable
+      entry: aero-reference-diameter
+    - key: aero.ca_angle_policy
+      disposition: operator_authorable
+      entry: aero-ca-angle-policy
+    - key: aero.reference_authoring_cp_shift_m
+      disposition: operator_authorable
+      entry: reference-authoring-cp-shift
+    - key: geometry.ref_area_m2
+      disposition: operator_authorable
+      entry: aero-reference-area
+    - key: aero.low_mach_policy
+      disposition: operator_visible
+      entry: aero-low-mach-policy
+    - key: aero.static_alpha_policy
+      disposition: operator_visible
+      entry: aero-static-alpha-policy
+    - key: aero.force_application_policy
+      disposition: operator_visible
+      entry: aero-force-application-policy
+    - key: aero.sideslip_angle_policy
+      disposition: operator_visible
+      entry: aero-sideslip-angle-policy
+    - key: aero.ca_reynolds_coordinate
+      disposition: operator_visible
+      entry: aero-ca-reynolds-coordinate
+    - key: aero.damping_rate_reference
+      disposition: operator_visible
+      entry: aero-damping-rate-reference
+    - key: dynamics.inertia_interpolation
+      disposition: operator_visible
+      entry: dynamics-inertia-interpolation
+    - key: dynamics.use_inertia_derivative
+      disposition: operator_visible
+      entry: dynamics-use-inertia-derivative
+    - key: propulsion.nozzle_exit_pressure_pa
+      disposition: operator_authorable
+      entry: propulsion-nozzle-exit-pressure
+    - key: propulsion.nozzle_exit_station_from_nose_m
+      disposition: operator_authorable
+      entry: propulsion-nozzle-exit-station
+    # ── CSV/table pointers: the table content + load state reach the operator
+    #    via the aero-status file rows (CatalogDataStatusPanel), so the path
+    #    scalar itself needs no separate operator surface. ────────────────────
+    - key: aero.aero_coeffs_csv
+      disposition: table_reference
+      rationale: "Path to the primary aero coefficient deck; the deck content + load state reach the operator via the aero-status file row."
+    - key: aero.damping_coeffs_csv
+      disposition: table_reference
+      rationale: "Path to the damping-derivative deck; content + load state reach the operator via the damping_coeffs file row."
+    - key: aero.roll_aero_csv
+      disposition: table_reference
+      rationale: "Path to the roll aerodynamics deck; content + load state reach the operator via the roll_aero file row."
+    - key: aero.ca_3d_motor_on_csv
+      disposition: table_reference
+      rationale: "Path to the motor-on axial-drag deck; content + load state reach the operator via the ca_3d_motor_on file row."
+    - key: aero.ca_3d_motor_off_csv
+      disposition: table_reference
+      rationale: "Path to the motor-off axial-drag deck; content + load state reach the operator via the ca_3d_motor_off file row."
+    - key: aero.fin_deflection_csv
+      disposition: table_reference
+      rationale: "Path to the fin-effectiveness deck; content + load state reach the operator via the fin_deflection file row."
+    - key: aero.fin_deflection_drag_csv
+      disposition: table_reference
+      rationale: "Path to the fin-deflection drag deck; content + load state reach the operator via the fin_deflection_drag file row."
+    - key: aero.launcher_support_caa_csv
+      disposition: table_reference
+      rationale: "Optional launcher-support CAA deck; its Mach/Reynolds content and load state reach the operator via the launcher_support_caa file row. Omission is valid for rockets that use the normal physical-force launcher path."
+    # ── Free-text annotation, not a physics/control interpretation scalar ─────
+    - key: aero.notes
+      disposition: metadata
+      rationale: "Free-text author annotation on the aero block; carries no runtime interpretation semantics."
+    # ── Declared reach debt: reaches the C++ runtime but not yet a co-located
+    #    operator surface. Time-boxed, visible, never silent (Rule #7 + #113). ─
+    - key: aero.enable_high_mach_corrections
+      disposition: operator_authorable
+      entry: aero-high-mach-correction-policy
+  # Physics-scalar blocks not yet auto-scanned. Declared so the broader gap is
+  # visible + time-boxed; promoting a block to scanned_blocks then forces every
+  # scalar under it to be classified above.
+  deferred:
+    - block: propulsion
+      remove_by_session: J-RULE113.PROPULSION-BLOCK-DISCOVERY
+      rationale: "The two nozzle interpretation scalars are now classified and wired above. Wider propulsion-block auto-discovery remains deferred because the block also contains engine sizing/performance authoring fields that require a separate complete classification sweep before promotion into scanned_blocks."
+    - block: guidance
+      remove_by_session: J-RULE113.GNC-SIGN-BACKCALC-UI
+      fields: [cross_track_sign, kaw_back_calc]
+      rationale: "cross_track_sign flips lateral cross-track guidance sign and the kaw_*_back_calc_* fused-reserve fields reach the runtime via generic passthrough, but neither has a typed structured operator surface (gncSpecToDraft.ts excludes kaw_*)."
+    - block: rcs
+      remove_by_session: J-RULE113.RCS-TANK-CONSUMPTION
+      fields: [tank.pressure_initial_bar, tank.volume_liters]
+      rationale: "rcs.tank.pressure_initial_bar + volume_liters are validated by schema_loader but show no runtime consumer after validation; must be wired to RCS blowdown physics or honestly demoted to metadata."

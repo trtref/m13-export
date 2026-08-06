@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Command Verifier (DAL-A command authentication).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: command_verifier
+display_name: "Command Verifier (DAL-A command delivery/execution verification)"
+kind: safety
+category: flight_essential
+
+sources:
+  - core_cpp/src/command/command_verifier.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [timer_1khz]
+
+tick_time_us_estimate: 2
+
+requirements:
+  - SR-CMD-001
+  - SR-CMD-002
+  - SR-CMD-003
+  - SR-CMD-004
+  - SR-CMD-005
+  - SR-CMD-006
+  - SR-CMD-007
+
+owner: Safety team
+dal: A
+status: production
+notes: >
+  DAL-A command verification state machine — enforces command stage progression
+  (LOADED → UPLINKED → ACKED_BY_FC → EXECUTING → COMPLETED, plus terminal failures
+  TIMEOUT/NACK/REJECTED/FAILED) so ground state cannot disagree with flight state.
+  Command authentication (Ed25519 signing + hash-chained audit) is the caller's
+  responsibility, not this module's.

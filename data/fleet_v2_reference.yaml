@@ -1,0 +1,349 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# JIHAD Fleet v2 — Reference Missile Metadata
+# (R3.13 — Universal Rocket Coverage)
+#
+# ⚠️  Honesty notice
+# -------------------
+# This file is *publicly-available* metadata for 10 reference missile
+# families used as algorithm benchmarks (PN, OPN, IGC, IAC, etc.).
+#
+# Detailed aerodynamic coefficients (CD, CN_α, CM_α, CD_δ, ...), thrust
+# profiles, and CG-shift schedules are **NOT** provided here — those
+# values are export-controlled / classified for most of these systems.
+# Algorithm tuning against these reference rockets requires the user
+# to supply their own aero/propulsion data from one of:
+#
+#   * Manufacturer datasheet (where public)
+#   * Janes / DACA / similar open-source intelligence
+#   * Wind-tunnel test results (in-house)
+#   * Slender-body theory + DATCOM estimates (for academic use)
+#
+# What this file *is* useful for
+# ------------------------------
+#   * Algorithm catalog UI: list which rockets are supported
+#   * Validation: ensure each entry has the required schema fields
+#   * Capability-aware filtering: "show me only IR-seeker missiles"
+#   * Parity benchmarks: stub published miss distance / range / Mach
+#
+# @req SR-DSN-FLEET-001, SR-DSN-FLEET-002
+
+schema_version: "2.0"
+source: "Public-domain literature (Wikipedia, Janes, MDA Reports)"
+
+rockets:
+
+  # ------------------------------------------------------------------
+  # Air-to-Air — Short Range
+  # ------------------------------------------------------------------
+  - id: "aim9x_sidewinder"
+    name: "AIM-9X Sidewinder"
+    family: "air_to_air_short_range"
+    nation: "USA"
+    operator_class: "fighter_jets"
+
+    # Geometry (published).
+    length_m: 3.0
+    diameter_m: 0.127
+    mass_launch_kg: 85.0
+
+    # Performance envelope (published).
+    range_min_km: 0.5
+    range_max_km: 35.0
+    speed_max_mach: 2.5
+
+    # Architecture.
+    propulsion: "solid"
+    stabilization: "tail_fin_thrust_vectoring"
+    guidance_capabilities: ["pn", "apn", "optimal-pn"]
+    seeker_kind: "ir"
+    launch_mode: "air"
+    stages: 1
+
+    # Tuning hints for algorithm authors.
+    typical_engagement_km: 5.0
+    typical_target_g: 9.0
+
+    # Calibration status.
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Tail-thrust-vectored short-range AAM. Reference for PN/APN tuning."
+
+  # ------------------------------------------------------------------
+  # Surface-to-Air — Long Range Ballistic-Missile Defense
+  # ------------------------------------------------------------------
+  - id: "pac3_patriot"
+    name: "Patriot PAC-3 MSE"
+    family: "surface_to_air_atbm"
+    nation: "USA"
+    operator_class: "land_battery"
+
+    length_m: 5.20
+    diameter_m: 0.255
+    mass_launch_kg: 320.0
+
+    range_min_km: 3.0
+    range_max_km: 35.0
+    speed_max_mach: 4.0
+
+    propulsion: "solid"
+    stabilization: "tail_fin"
+    guidance_capabilities: ["pn", "apn", "lambert", "impact-angle"]
+    seeker_kind: "rf_active_ka"
+    launch_mode: "ground"
+    stages: 1
+
+    typical_engagement_km: 15.0
+    typical_target_g: 20.0
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Hit-to-kill ATBM. Reference for IAC and high-g terminal."
+
+  # ------------------------------------------------------------------
+  # Multi-Role Naval / Theatre
+  # ------------------------------------------------------------------
+  - id: "sm6_dual_ii"
+    name: "RIM-174 Standard SM-6"
+    family: "surface_to_air_multirole"
+    nation: "USA"
+    operator_class: "naval_vls"
+
+    length_m: 6.55
+    diameter_m: 0.34
+    mass_launch_kg: 1500.0
+
+    range_min_km: 5.0
+    range_max_km: 460.0
+    speed_max_mach: 3.5
+
+    propulsion: "solid_two_stage"
+    stabilization: "tail_fin"
+    guidance_capabilities: ["pn", "apn", "lambert", "optimal-pn"]
+    seeker_kind: "rf_active_x_band"
+    launch_mode: "ship"
+    stages: 2
+
+    typical_engagement_km: 200.0
+    typical_target_g: 6.0
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Dual-role anti-air + ASM. Reference for multi-stage Lambert."
+
+  # ------------------------------------------------------------------
+  # MANPADS — Man-Portable
+  # ------------------------------------------------------------------
+  - id: "fim92_stinger"
+    name: "FIM-92 Stinger"
+    family: "manpads"
+    nation: "USA"
+    operator_class: "infantry"
+
+    length_m: 1.52
+    diameter_m: 0.07
+    mass_launch_kg: 10.1
+
+    range_min_km: 0.2
+    range_max_km: 8.0
+    speed_max_mach: 2.2
+
+    propulsion: "solid"
+    stabilization: "tail_fin"
+    guidance_capabilities: ["pn", "pure-pursuit"]
+    seeker_kind: "ir_uv_dual"
+    launch_mode: "shoulder"
+    stages: 1
+
+    typical_engagement_km: 4.0
+    typical_target_g: 5.0
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Reference for simple PN + pure-pursuit, low-cost compute."
+
+  # ------------------------------------------------------------------
+  # Anti-Tank — Wire/Optical Guided (CLOS reference)
+  # ------------------------------------------------------------------
+  - id: "tow2b_aero"
+    name: "BGM-71F TOW 2B Aero"
+    family: "anti_tank_atgm"
+    nation: "USA"
+    operator_class: "infantry_vehicle"
+
+    length_m: 1.16
+    diameter_m: 0.152
+    mass_launch_kg: 22.6
+
+    range_min_km: 0.065
+    range_max_km: 4.5
+    speed_max_mach: 0.85
+
+    propulsion: "solid"
+    stabilization: "fin"
+    guidance_capabilities: ["clos", "pure-pursuit"]
+    seeker_kind: "none"
+    launch_mode: "tripod_vehicle"
+    stages: 1
+
+    typical_engagement_km: 2.0
+    typical_target_g: 1.0
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "SACLOS reference for ClosGuidance. Top-attack via flyover-shoot-down."
+
+  # ------------------------------------------------------------------
+  # Air-to-Ground — Anti-Tank from Helicopter
+  # ------------------------------------------------------------------
+  - id: "agm114r_hellfire"
+    name: "AGM-114R Hellfire II"
+    family: "air_to_ground_atgm"
+    nation: "USA"
+    operator_class: "rotary_wing"
+
+    length_m: 1.63
+    diameter_m: 0.178
+    mass_launch_kg: 49.0
+
+    range_min_km: 0.5
+    range_max_km: 11.0
+    speed_max_mach: 1.3
+
+    propulsion: "solid"
+    stabilization: "tail_fin"
+    guidance_capabilities: ["pn", "apn", "impact-angle"]
+    seeker_kind: "laser_semiactive"
+    launch_mode: "air"
+    stages: 1
+
+    typical_engagement_km: 5.0
+    typical_target_g: 0.5
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Reference for laser-SAL homing + IAC for top-attack."
+
+  # ------------------------------------------------------------------
+  # Cruise Missile — Long Range Subsonic
+  # ------------------------------------------------------------------
+  - id: "tomahawk_block_v"
+    name: "BGM-109 Tomahawk Block V"
+    family: "cruise_missile"
+    nation: "USA"
+    operator_class: "naval_vls"
+
+    length_m: 6.25
+    diameter_m: 0.518
+    mass_launch_kg: 1600.0
+
+    range_min_km: 100.0
+    range_max_km: 1700.0
+    speed_max_mach: 0.74
+
+    propulsion: "turbofan_solid_booster"
+    stabilization: "wing_fin"
+    guidance_capabilities: ["waypoint-3d", "lambert", "passthrough"]
+    seeker_kind: "tercom_dsmac_gps"
+    launch_mode: "ship_submarine"
+    stages: 2
+
+    typical_engagement_km: 1000.0
+    typical_target_g: 0.0
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Reference for waypoint-3D + TERCOM-style DSMAC navigation."
+
+  # ------------------------------------------------------------------
+  # Theatre Ballistic — Quasi-Ballistic Trajectory
+  # ------------------------------------------------------------------
+  - id: "iskander_m"
+    name: "9K720 Iskander-M (SS-26)"
+    family: "tactical_ballistic_missile"
+    nation: "Russia"
+    operator_class: "land_tel"
+
+    length_m: 7.30
+    diameter_m: 0.92
+    mass_launch_kg: 3800.0
+
+    range_min_km: 50.0
+    range_max_km: 500.0
+    speed_max_mach: 7.0
+
+    propulsion: "solid"
+    stabilization: "tail_fin"
+    guidance_capabilities: ["lambert", "impact-angle", "passthrough"]
+    seeker_kind: "optical_correlation_terminal"
+    launch_mode: "tel"
+    stages: 1
+
+    typical_engagement_km: 280.0
+    typical_target_g: 30.0
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Reference for quasi-ballistic Lambert + terminal IAC."
+
+  # ------------------------------------------------------------------
+  # Anti-Tank — Beam Rider (CLOS reference)
+  # ------------------------------------------------------------------
+  - id: "kornet_em"
+    name: "9M133M-2 Kornet-EM"
+    family: "anti_tank_atgm"
+    nation: "Russia"
+    operator_class: "tripod_vehicle"
+
+    length_m: 1.21
+    diameter_m: 0.152
+    mass_launch_kg: 31.0
+
+    range_min_km: 0.15
+    range_max_km: 10.0
+    speed_max_mach: 0.7
+
+    propulsion: "solid"
+    stabilization: "tail_fin"
+    guidance_capabilities: ["clos", "pure-pursuit"]
+    seeker_kind: "laser_beam_rider"
+    launch_mode: "tripod_vehicle"
+    stages: 1
+
+    typical_engagement_km: 5.5
+    typical_target_g: 1.0
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Beam-rider reference for ClosGuidance. Tandem-warhead vs ERA."
+
+  # ------------------------------------------------------------------
+  # Anti-Tank — Fiber-Optic Guided
+  # ------------------------------------------------------------------
+  - id: "spike_lr2"
+    name: "Spike LR2"
+    family: "anti_tank_atgm"
+    nation: "Israel"
+    operator_class: "infantry_vehicle"
+
+    length_m: 1.20
+    diameter_m: 0.13
+    mass_launch_kg: 12.7
+
+    range_min_km: 0.05
+    range_max_km: 5.5
+    speed_max_mach: 0.5
+
+    propulsion: "solid"
+    stabilization: "tail_fin"
+    guidance_capabilities: ["clos", "pure-pursuit", "lead-collision"]
+    seeker_kind: "imaging_ir_fiber_optic"
+    launch_mode: "tripod_vehicle"
+    stages: 1
+
+    typical_engagement_km: 3.0
+    typical_target_g: 1.0
+
+    aero_data_provided: false
+    thrust_curve_provided: false
+    notes: "Fire-and-update + man-in-loop reference. Top-attack profile."

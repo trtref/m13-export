@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the 2-D LQR gain scheduler
+# (J-GS.1.1 of GAIN_SCHEDULING_PLAN.md, Phase 1).
+#
+# Consumed by:
+#   * tools/source_category_check.py — Rule #6 audit (flight vs design)
+#   * tools/dependency_resolver.py    — package-sliced build composition
+#   * tools/generate_cmake.py         — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: lqr_scheduler_2d
+display_name: "LQR Gain Scheduler 2D (Mach × altitude)"
+kind: scheduler
+category: flight_optional
+
+sources:
+  - core_cpp/src/gnc/lqr_scheduler_2d.cpp
+
+# Files that link into the flight binary alongside this scheduler.
+# Each entry carries its own category so the dependency resolver can
+# detect contradictions (e.g. flight_optional A depending on
+# design_only B = build-time error).
+transitive_deps:
+  - path: core_cpp/src/gnc/lqr_error.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/types.cpp
+    category: flight_essential
+
+# The 2-D scheduler reads no on-disk artifact directly — the
+# embedded loader (J-GS.1.9) decodes the packed gain_table.bin via
+# jihad/control/gain_table.hpp and constructs the scheduler with
+# the resulting anchors. The artifact contract is owned by the
+# LqrController dependency manifest (lqr_controller.deps.yaml).
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, eigen_dense]
+
+# Worst-case lookup time on a Cortex-M7F @ 480 MHz (Pixhawk 6X). The
+# bilinear interp is O(log N_mach + log N_alt) — measured estimate
+# ≤ 5 µs for a typical 8 × 6 grid + 3 × 6 K matrix on the host
+# (J-GS.6.4 HIL bench will pin the on-board number). Well inside the
+# 12 µs LqrController tick budget (Rule #26).
+tick_time_us_estimate: 5
+
+requirements:
+  # TODO(J-GS Phase 1 closure session): register both SR-CTL-LQR-
+  # SCHED2D-001 + -002 in docs/system/SRS.yaml + docs/system/
+  # SR_TRACEABILITY.yaml before shipping in any release artifact.
+  # Tracked under MOCK_DEBT entry
+  # `gain-scheduler-2d-sr-registration-pending` (to be opened by
+  # the closure session per Rule #19 / Rule #29 baseline anchor
+  # requirement).
+  - SR-CTL-LQR-SCHED2D-001  # bilinear (Mach × altitude) interp + edge clamping
+  - SR-CTL-LQR-SCHED2D-002  # noexcept factory + grid validation
+
+owner: GNC team
+dal: B
+
+# Rule #18 — applicable across the stability spectrum the 1-D LQR
+# scheduler already supports; gain scheduling does not change the
+# controller-class compatibility (still LQR underneath).
+applicable_classifications: [marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+
+# Rule #19 — baseline anchor lives with the LqrController +
+# scheduler family (Stevens & Lewis "Aircraft Control and
+# Simulation" §6, Mach × altitude gain scheduling pattern). The
+# fixture itself lands with J-GS.6.1; this entry references the
+# planned location so the audit tool can surface the gap.
+baseline_anchor:
+  status: planned
+  source_type: textbook
+  citation: "Stevens & Lewis, Aircraft Control and Simulation (3rd ed.) §6"
+  remove_by_session: J-GS.6.1
+
+status: draft
+
+notes: >
+  2-D extension of jihad/gnc/lqr_scheduler.hpp (1-D Mach-only). Same
+  contract (sorted ascending axes, no extrapolation, noexcept
+  factory) plus bilinear interpolation across the Mach × altitude
+  product grid. Storage is row-major (i_mach * altitude_count +
+  i_alt) so a single packed artifact serves BOTH this runtime
+  scheduler AND the embedded gain_table.hpp loader (Rule #23 — one
+  layout, two consumers; no silent drift). NaN inputs throw/trap
+  (Rule #13); ±Inf inputs clamp to the corresponding edge — a
+  deliberate divergence from the 1-D scheduler that lets the run
+  loop handle an air-data Mach divergence as graceful degradation
+  instead of fail-stop (Rule #15). Companion `LqrController::
+  set_schedule(LqrScheduler2D&&)` overload lands in J-GS.1.6.

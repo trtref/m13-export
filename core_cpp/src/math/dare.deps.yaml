@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Discrete Algebraic Riccati Equation (DARE) Solver.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: dare
+display_name: "Discrete Algebraic Riccati Equation (DARE) Solver"
+kind: math
+category: flight_optional
+
+sources:
+  - core_cpp/src/math/dare.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [linux, accelerated]
+excluded_from_profiles: [mcu]
+required_capabilities: [fp64, eigen_dense, eigen_decomposition]
+
+tick_time_us_estimate: 200
+
+requirements:
+  - SR-CTL-LQR-001
+  - SR-CTL-LQR-002
+  - SR-CTL-LQR-003
+  - SR-CTL-LQR-LOADER-003
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Fixed-point DARE iteration. Transitional — used offline by tools/dare_offline_runner.py to produce gain_table.bin. Flight binary loads gains instead of computing DARE online.

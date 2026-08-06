@@ -1,0 +1,232 @@
+{
+  "aim1_iteration_budget": {
+    "applied": true,
+    "maximum_iterations": 150,
+    "original_sha256": "22660c35611d641192be7ac9964adc3004ca1dce0ef08ecdae27b104bff77d3a",
+    "patched_sha256": "3d095bfa650fb78146965d24fbbd98ce67fd88b51c0740fa502e9c7ba347992b",
+    "policy_change": "iteration budget only; update law/tolerance/seed unchanged"
+  },
+  "build": {
+    "binary_sha256": "d0822db6dbda34411e5e960720d8f356608e8e4307b44a1b257d2179978945a3",
+    "returncode": 0,
+    "stderr_sha256": "978b9dd02c312316a2175aa437b5fad2f63a7cab2c6f14ac8c8de61198bb085b",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "claim_class": "engineering_observation_only",
+  "fresh_inputs": {
+    "char_seed": "13 explicit zeros; traced inactive in this build",
+    "char_sha256": "0936efe61bb12caa3f2f1147ec254bad93f7f7ce42fb1defd739af5ad73a716f",
+    "discarded_laun_solution": {
+      "10": 67.6266691,
+      "11": 65.2171606,
+      "17": 1050.0,
+      "7": 565000.014,
+      "8": 67.2901658,
+      "9": 0.201352792
+    },
+    "error_seed": "24 explicit zeros; nominal/no-dispersion authoring",
+    "error_sha256": "d8f9808a0d098f7b26875337a066a005d32b61238fa6bf7823fa1edbc4f65ea9",
+    "laun_seed": {
+      "10": 65.0,
+      "11": 55.0,
+      "17": 1050.0,
+      "7": 565000.014,
+      "8": 67.2901658,
+      "9": 0.0
+    },
+    "laun_sha256": "08c4165a9294a4e9743c39fc04a70fd9667e568525c1c3f636680d5bc5b38784"
+  },
+  "historical_equivalence_claimed": false,
+  "invocation": {
+    "launch_index": 5,
+    "target_index": 1
+  },
+  "journey_id": "J-FRG-LEGACY-USER-JOURNEY-FRESH-AUTHORING",
+  "lane": "reconstructed_hermetic_legacy_source_execution",
+  "oracle_eligible": false,
+  "quarantined_stale_answers": [
+    {
+      "path": "Available_targets.dat",
+      "quarantined_to": "Available_targets.dat",
+      "sha256": "d3b7ac302dba3217f66ae0a948376221ccbcbdd2ca2dda3875217ece6bb65eaf"
+    },
+    {
+      "path": "BurnOutVelocity.dat",
+      "quarantined_to": "BurnOutVelocity.dat",
+      "sha256": "420888d4108d49a270665b10715ccd88cfe0f3e3e0bc0b871cf1c5d7bb131f6d"
+    },
+    {
+      "path": "GUIDANCE.DAT",
+      "quarantined_to": "GUIDANCE.DAT",
+      "sha256": "7c77dae6cbbe7c30378a8e6879524783f82a77f5158d6da8f9209204e0607a8e"
+    },
+    {
+      "path": "POSITION.DAT",
+      "quarantined_to": "POSITION.DAT",
+      "sha256": "c04c3d65c01d7cd34ec82b3bbce828f5f6a547245e81bfbf61b9873e45860294"
+    },
+    {
+      "path": "SL1.DAT",
+      "quarantined_to": "SL1.DAT",
+      "sha256": "f5bbfa62fff4946bb21604e97b83fbaf872d28b1a6f6d2d2674eff4ea04203f2"
+    },
+    {
+      "path": "TETAC.DAT",
+      "quarantined_to": "TETAC.DAT",
+      "sha256": "60b399cd0277796b785d3f449dba73d93accee9a8c2c58834670b3355d4502a0"
+    },
+    {
+      "path": "psic.dat",
+      "quarantined_to": "psic.dat",
+      "sha256": "b8c1353d4be7e03ecf162e96e141483243170e54c3d55957c0e2b129db1bd2df"
+    },
+    {
+      "path": "zm.DAT",
+      "quarantined_to": "zm.DAT",
+      "sha256": "732806e3b900a12ae40a94a99f8145567b2c6eb1ea2e32aa26112d23fce39cab"
+    }
+  ],
+  "reference_authoring": {
+    "authority_contract": {
+      "aim1_and_aim2_m_flag": 0,
+      "controller_routines_execute": true,
+      "excluded_outputs": [
+        "position.dat",
+        "sl1.dat",
+        "BurnOutVelocity.dat"
+      ],
+      "fin_and_servo_authority": "forced_zero",
+      "fixed_point_reentry_forbidden": true,
+      "reference_outputs": [
+        "tetac.dat",
+        "psic.dat",
+        "zm.dat"
+      ]
+    },
+    "hybrid_outputs_excluded_from_reference": {},
+    "launch_solve": {
+      "converged": false,
+      "iteration": {
+        "iteration": 150,
+        "within_100_m_horizontal_criterion": false,
+        "x_error_m": -131.99,
+        "z_error_m": -0.97
+      },
+      "legacy_unreachable_failure_guard": "tl_cnt >= 150",
+      "loop_limit": 150
+    },
+    "missing_hybrid_outputs": [
+      "position.dat",
+      "sl1.dat",
+      "BurnOutVelocity.dat"
+    ],
+    "missing_reference_outputs": [
+      "tetac.dat",
+      "psic.dat",
+      "zm.dat"
+    ],
+    "open_plant_tables": {},
+    "phase": {
+      "choice": 3,
+      "result": {
+        "aiming": 0.200613568,
+        "choice": 3,
+        "launch": 5,
+        "launch_elevation": 67.698117009,
+        "range": 565000.015901636,
+        "rmf_x": 564131.718697749,
+        "rmf_y": -27175.050553304,
+        "rmf_z": -0.985374993,
+        "rtf_x": 564263.71323284,
+        "rtf_y": -27184.709072055,
+        "rtf_z": -0.016520806,
+        "target": 1,
+        "target_azimuth": 67.29016577,
+        "terminal_error_m": 132.35098396605912,
+        "teta0": 55.0,
+        "time": 421.87,
+        "tuning": 0
+      },
+      "returncode": 0,
+      "sanitizer_findings": [],
+      "stderr_sha256": "b12595a589eb5883d700306341bd2ecbb796bfe121f9634cb783601d57b76bba",
+      "stdout_sha256": "8d3fa133a156985b8bf68347d028f1ff871839c16d57a9f4f0011c2017b60c01",
+      "trajectory_iteration": {
+        "iteration": 150,
+        "within_100_m_horizontal_criterion": false,
+        "x_error_m": -131.99,
+        "z_error_m": -0.97
+      },
+      "tuning_requested": false
+    },
+    "post_table_controller_solution": null
+  },
+  "schema_version": 1,
+  "source": {
+    "clone_tree_sha256_before": "20a9a918a0d0a00abed073863527483b18608a05a40f4bb6ac738e094f5a5085",
+    "original_tree_sha256_after": "20a9a918a0d0a00abed073863527483b18608a05a40f4bb6ac738e094f5a5085",
+    "original_tree_sha256_before": "20a9a918a0d0a00abed073863527483b18608a05a40f4bb6ac738e094f5a5085",
+    "path": "/home/yoga/FULL/m13/\u200f\u200f\u200f\u200f\u200f\u200fsimulator_rajeh_v4"
+  },
+  "status": "reference_authoring_incomplete_launch_solve",
+  "substitute_inputs": {
+    "launchp.dat": {
+      "role": "borrowed_sibling_legacy",
+      "sha256": "40d461525c00cf982b134131f3a033d047aa1a2416f44c77cae7da12785ac104",
+      "size_bytes": 852,
+      "source": "/home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/launchp.dat",
+      "validation": {
+        "minimum_rows": 28,
+        "row_count": 30
+      }
+    },
+    "target3.dat": {
+      "role": "repo_recovered_reference",
+      "sha256": "9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa",
+      "size_bytes": 5825,
+      "source": "data/reference_oracles/raj_v4_bl5t1/raw/target3.dat",
+      "validation": {
+        "minimum_rows": 194,
+        "row_count": 213
+      }
+    },
+    "tr1300.dat": {
+      "role": "borrowed_sibling_renamed",
+      "sha256": "aa47e1876114ea64c6e381edd4b504a5d07aa2e415e521dc9cee72a028de2e9b",
+      "size_bytes": 3985,
+      "source": "/home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/tr1300.txt"
+    },
+    "tr1300w.dat": {
+      "role": "borrowed_sibling_renamed",
+      "sha256": "fd09fd590a2b917ea109260c051509cfb8cbfa1ba3269747c0ec57209e6946ac",
+      "size_bytes": 3517,
+      "source": "/home/yoga/FULL/sim/hgv/hgv/R2000_Rl/R2000_Rl/simulator_2 - mex - Copy/tr1300w.txt"
+    }
+  },
+  "temporary_compatibility_patches": [
+    {
+      "original_sha256": "62fe02c999c8e953817a76f8ed100e8c6edfcbe29cceeafb1c31d5abee99766e",
+      "patch_id": "trans2_table_label_memory_safety",
+      "patched_sha256": "a454374face2561388dcf28e67796458fc37a99cfa31d42e44ece59e5bd4b47c",
+      "source": "TRANS2.CPP",
+      "unsafe_reads_replaced": 10
+    },
+    {
+      "file_layers_consumed": 9,
+      "original_sha256": "e61b9ec3809b70ea990b3d1436f12cb9ccca3fde1ec2759e169bad0a284dbaa1",
+      "patch_id": "aero_reynolds_dimension_memory_safety",
+      "patched_sha256": "977eaefe1ec43604fb49e27d30a2d484d36043bb691ed68d75900c834a979712",
+      "readers_patched": 2,
+      "source": "AERO.CPP",
+      "stored_layers": 7
+    },
+    {
+      "original_sha256": "35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949",
+      "patch_id": "subm_portable_workdir_separator",
+      "patched_sha256": "08c0b101f8bdece8e0f9986182c903d9bce5914525f86eadb15efb280144f62b",
+      "paths_patched": 3,
+      "source": "SUBM.CPP"
+    }
+  ],
+  "workspace": "/home/yoga/FULL/m13/.run/frg_legacy_user_journey/raj_bl5t1_980g6s6h"
+}

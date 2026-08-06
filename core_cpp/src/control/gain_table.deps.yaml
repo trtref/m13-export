@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest for the JGTB gain-table format helpers.
+# Consumed by:
+#   * tools/source_category_check.py — Rule #6 audit
+#   * tools/dependency_resolver.py   — package-sliced build
+#   * tools/generate_cmake.py        — DynamicCMakeGenerator
+# Schema reference: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: gain_table
+display_name: "JGTB Gain-Table Format + CRC32 Helper"
+kind: support              # not an algorithm itself — boot infrastructure
+category: flight_essential # J-BPI.3c.5 — boot orchestrator pulls it in
+                           # via embedded/runtime/gain_table_loader.cpp
+                           # regardless of whether LQR is active. The
+                           # CRC32 routine is also shared by params,
+                           # mission, and three_loop loaders (Rule #23).
+
+sources:
+  - core_cpp/src/control/gain_table.cpp
+
+transitive_deps: []
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+# Single-pass byte scan + 32-byte header check + IEEE 802.3 CRC32 over
+# the body. For a 50-anchor schedule the body is ~22 KB → CRC takes
+# ~120 µs on a 480 MHz STM32H7. Runs ONCE at boot, not per-tick.
+tick_time_us_estimate: 0   # boot-only path, no per-tick cost
+
+requirements:
+  # SR-CTL-GAIN-TABLE-002 registered in docs/system/SRS.yaml.
+  - SR-CTL-GAIN-TABLE-002
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# The format helper itself has no controller affinity; permissive
+# declaration covers every classification + response type the
+# downstream LQR/three-loop consumers support.
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+
+# Rule #46 — scheduled gains support classification (parent of the
+# scheduler-using controllers).
+supports_scheduling: classical_and_q_normalised
+
+notes: >
+  Canonical JGTB binary gain-table format + IEEE 802.3 CRC32 helper.
+  Promoted to flight_essential standalone (J-BPI.3c.5) because the
+  boot orchestrator's gain_table_loader pulls it in unconditionally
+  — the LQR scheduler is a downstream consumer, not the sole consumer.
+  No allocation, no exceptions, no STL containers on the boot path;
+  cross-compiles cleanly under `-fno-exceptions -fno-rtti -ffreestanding`.

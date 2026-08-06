@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Actuator Models (first-order, second-order, rate-limited).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: actuator
+display_name: "Actuator Models (first-order, second-order, rate-limited)"
+kind: dynamics
+category: flight_essential
+
+sources:
+  - core_cpp/src/dynamics/actuator.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64, timer_1khz]
+
+tick_time_us_estimate: 3
+
+requirements: []
+
+owner: GNC team
+dal: B
+status: production
+notes: >
+  Three actuator dynamics models (1st-order lag, 2nd-order, rate-limited). Ships on every flight binary.

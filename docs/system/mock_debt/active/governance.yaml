@@ -1,0 +1,753 @@
+schema_version: 2
+registry_type: mock_debt_shard
+lifecycle: active
+domain: governance
+entries:
+- id: deprecation-lane-unused
+  kind: extensibility_debt
+  location: core_cpp/include/jihad/gnc/registry.hpp:91
+  pattern: Deprecated
+  owner: API evolution lead
+  remove_by_session: J-R-DEP-LANE-ALGO-FIRST (when the first algorithm class is genuinely deprecated)
+  blocker: "HONEST RESCOPE (J-R7.SR-BACKFILL-2-FOLLOWUP, 2026-06-03):\nthe original blocker is partially\
+    \ stale and partially live —\nAGENTS.md Rule #24 section already documents the split:\n\n  ✅ INFRASTRUCTURE\
+    \ BUILT (J-GS.QNORM.F, 2026-06-02):\n    * `docs/system/DEPRECATIONS.yaml` registry exists + 1 live\n\
+    \      entry (`three-loop-scheduler-classical-for-wide-envelope`)\n    * `tools/check_deprecation_lane.py`\
+    \ CI gate exists + 8 tests\n      in `tools/tests/test_check_deprecation_lane.py`\n    * Install-time\
+    \ soft-warning sink in\n      `core_cpp/src/gnc/scheduler_deprecation.cpp` (stderr,\n      mirrors\
+    \ `heap_guard.cpp:64` pattern; migrates to\n      structured_logger at J-R7.33.2)\n    * `scheduler_usage`\
+    \ kind added to the registry vocabulary\n\n  ⏳ STILL PENDING (this entry's actual residual scope):\n\
+    \    * Zero algorithm classes in `algorithm_registrations.cpp`\n      currently use `AvailabilityStatus::Deprecated`\
+    \ —\n      mechanism is built but no algorithm has been deprecated\n      yet (so by definition the\
+    \ value is unused)\n    * UI badge `[deprecated]` next to algorithms in wizard —\n      no Vue surface\
+    \ reads `AvailabilityStatus`\n    * Python `gnc_factories.py` soft-warning when a Deprecated\n   \
+    \   algorithm is constructed (separate from the scheduler\n      soft-warning above — the algorithm-class\
+    \ warning needs\n      its own sink because the construction point is\n      different)\n\nThe first\
+    \ 2 sub-gaps will close NATURALLY when the first\nbreaking algorithm change happens (the new session\
+    \ will mark\nthe old algorithm `Deprecated`, add a `DEPRECATIONS.yaml` entry\nunder the `algorithm`\
+    \ kind, and the wizard badge will follow\nfrom Rule #16 reach). The 3rd (Python factory warning) is\
+    \ a\nstructured-logger follow-up tracked separately as `J-R7.33.x`.\n"
+  rationale: 'The infrastructure-only piece of this entry was closed by
+
+    J-GS.QNORM.F (which built DEPRECATIONS.yaml + the CI gate +
+
+    the scheduler-usage warning sink). The remaining "no algorithm
+
+    uses it yet" piece cannot be closed proactively without inventing
+
+    a fake deprecation — the right move is to leave the entry open
+
+    with the rescoped blocker text above, and close it the day the
+
+    first algorithm class is genuinely marked Deprecated. Tracker
+
+    session id renamed from `J-R7.13.3` → `J-R-DEP-LANE-ALGO-FIRST`
+
+    to reflect that this is gated on REAL deprecation work, not on
+
+    a generic enforcement push.
+
+    '
+  added_in: R3.2 (registry framework landed)
+  dal: B
+  status: open
+- id: drop-tank-catalog-geometry-source-pending
+  status: open
+  kind: catalog_data_pending
+  files:
+  - web/public/data/rocket_models/_schema/universal_spec_v2.json (extend StageSpec)
+  - py_glue/m13_py/server/vehicles.py (StageOverrideSpec.propulsion mirror)
+  - web/public/data/rocket_models/<archetype>/rocket_properties.yaml (per-rocket drop_tank_geometry block)
+  remove_by_session: J-FAULT.5.WIDER-SWEEP-CATALOG
+  rationale: "J-FAULT.5.WIDER-SWEEP (2026-06-08) closed the OPERATOR-AUTHORED\nlateral CG asymmetry path\
+    \ (Rule #34 advisory_only). The\nCANONICAL data source remains pending: today's catalog\n`rocket_properties.yaml`\
+    \ does not carry `stages[i].propulsion.\ndrop_tank_geometry` so the operator must type the (Y, Z)\n\
+    offset from scratch every time instead of inheriting the\nfactory drop-tank layout.\n\nWider sweep:\n\
+    \  1. Extend `universal_spec_v2.json::StageSpec` with an\n     OPTIONAL `drop_tank_geometry` block:\n\
+    \       {\n         side: \"left\" | \"right\" | \"belly\" | \"dorsal\",\n         offset_y_m: number\
+    \ ± 2.0,\n         offset_z_m: number ± 2.0,\n         dry_mass_kg: number > 0,\n         body_offset_m:\
+    \ number   # axial station (informational)\n       }\n  2. Mirror in Pydantic `StageOverrideSpec.propulsion.\n\
+    \     drop_tank_geometry` + `RocketProperties.stages[i].\n     propulsion.drop_tank_geometry`.\n \
+    \ 3. Add the block to the ~5 catalog rockets that actually\n     carry strap-on drop-tanks (currently\
+    \ all catalog rockets\n     are belly-mounted single-stage; AGM-86 / B-52 outboard\n     pylon archetypes\
+    \ will need the block when they land).\n  4. Wizard: when the operator enables D.7 + lateral CG sub-\n\
+    \     toggle, the seed defaults come FROM the catalog block\n     if present (instead of the 0.3 m\
+    \ hardcode); operator can\n     still override either field.\n\nScope: catalog data + schema extension\
+    \ only — no C++ injector\nchanges (the WIDER-SWEEP shipped the consuming surface).\n"
+  added_in: J-FAULT.5.WIDER-SWEEP (2026-06-08)
+  dal: D
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: fault-injection-fin-loss-cfd-parity-pending
+  status: open
+  kind: physics_honest_gap
+  files:
+  - core_cpp/src/dynamics/fin_loss.cpp::FinLossModel (linear CN_α / Cm_q / Cn_r multipliers — first-order
+    approximation)
+  - 'docs/system/APPROXIMATION_REGISTRY.yaml::fin_loss_aero_simple_multiplier (decision_class: advisory_only
+    until parity test lands)'
+  remove_by_session: J-FAULT.2.3.WIDER-SWEEP
+  rationale: "J-FAULT.2.3 (B.5) ships the FinLossModel with a Rule #34 contract\ndeclaring `decision_class:\
+    \ advisory_only` because the linear\nmultiplier\n  CN_α' = (num_active_fins / num_total_fins) · CN_α\n\
+    is a first-order approximation that has NOT been validated\nagainst CFD or wind-tunnel data. Real\
+    \ asymmetric fin loss\nproduces nonlinear roll-yaw coupling (the surviving 3 fins\ncannot maintain\
+    \ symmetric lift distribution, especially for\nadjacent-fin loss). The wider sweep will:\n  1. Run\
+    \ CFD on a representative 4-fin tactical missile with\n     one fin removed (Eilmer3 or OpenFOAM with\
+    \ mesh deformation)\n  2. Extract effective CN_α / Cm_q / Cn_r at the new lost-fin\n     configuration\
+    \ across Mach 0.3 / 1.5 / 2.5\n  3. Add a parity test that compares the linear multiplier\n     against\
+    \ the CFD ground truth at the 3 Mach points\n  4. Flip `decision_class: decision_ok_after_parity`\
+    \ in\n     APPROXIMATION_REGISTRY.yaml\nAlso pending: per-rocket fin mass + radial offset in the\n\
+    canonical catalog (`rocket_properties.yaml::fin_set` schema\naddition — currently the model uses heuristic\
+    \ defaults from\nFinLossGeometryConfig).\n"
+  added_in: J-FAULT.2.3 (closure of B.5 fin_loss — Phase 2 7/7 wired)
+  references:
+  - core_cpp/include/jihad/dynamics/fin_loss.hpp::FinLossGeometryConfig (heuristic per-fin geometry until
+    catalog schema extension)
+  - 'docs/system/APPROXIMATION_REGISTRY.yaml::fin_loss_aero_simple_multiplier (parity_test: null + convergence_test:
+    null mark the gap)'
+  dal: A
+  migration_incomplete_fields:
+  - blocker
+  - owner
+  owner: 'Rule #7 registry steward (legacy owner not recorded)'
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.
+- id: gain-schedule-agm88-anti-radiation-archetype-mapping-gap
+  kind: physics_honest_gap
+  location: docs/system/LIPSCHITZ_BOUNDS.yaml
+  pattern: agm88_lite per-rocket override (mach 350 / alt 0.05) covers HARM's Mach 2-3 anti-radar envelope
+    — its family `anti_radiation_missile` doesn't match any A1..A6 archetype token, so it fell through
+    to yaml-default 50.0/0.01 and tripped the gate
+  owner: GNC campaign maintainer
+  status: open
+  remove_by_session: J-GS.VERIFY.F4-FOLLOWUP-archetype-token-extension (extend A1's token list to include
+    `anti_radiation` + retire the per-rocket override once any future HARM-class rocket lands)
+  blocker: 'agm88_lite was registered after the J-GS.VERIFY.F4 audit
+
+    baseline (single instance, so the per-rocket override is the
+
+    pragmatic short-term fix). The proper long-term fix is to
+
+    extend `_ARCHETYPE_RULES` in
+
+    `tools/check_gain_table_lipschitz.py` with an
+
+    `anti_radiation` token under the A1_tactical archetype, then
+
+    retire this per-rocket override. Doing so today would not
+
+    help because A1''s general bound (50/0.01) is still mismatched
+
+    to HARM''s high-speed envelope (measured 278/0.040) — HARM
+
+    may warrant its own archetype id (e.g. A1h_high_speed) if
+
+    more such rockets land in the catalog.
+
+    '
+  rationale: 'Rule #38 honest exposure — the per-rocket override unblocks
+
+    CI but documents that a single-rocket per-rocket override is
+
+    a stop-gap; the proper fix is archetype-token extension or a
+
+    new archetype.
+
+    '
+  added_in: J-GS.VERIFY.F4 (2026-06-02 night — mid-session catalog growth)
+  dal: B
+- id: gain-schedule-bilinear-parity-test-staged
+  kind: rule_34_data
+  location: docs/system/APPROXIMATION_REGISTRY.yaml
+  pattern: bilinear_gain_interp_(lqr|three_loop|hinf)
+  owner: J-GS.6.1
+  status: open
+  remove_by_session: J-GS.6.1
+  blocker: 'Three `bilinear_gain_interp_*` entries in
+
+    `APPROXIMATION_REGISTRY.yaml` declare
+
+    `decision_class: decision_ok_after_parity` (the contract that
+
+    Rule #34 enforces a parity proof for). Each names its
+
+    parity_test field as e.g.
+
+    `core_cpp/tests/test_lqr_scheduler_2d.cpp (BilinearVsPointwise
+
+    — assertions staged for J-GS.6.1)`. The test FILE exists and
+
+    passes the contract gate''s `_find_source_path` existence
+
+    check, but the named TEST FUNCTION (`BilinearVsPointwise`)
+
+    does NOT exist in any of the three files — only structural
+
+    / interpolation-mechanics tests are present
+
+    (`CornersRecoverAnchorsExactly`, `LipschitzInMach`, etc.,
+
+    verified by `Grep ^TEST` 2026-06-02). The contract gate
+
+    currently passes because `check_approximation_contract.py`
+
+    only verifies the parity_test field is non-null (a literal
+
+    string mentioning the future test), NOT that the named test
+
+    function exists. So three entries claim
+
+    `decision_ok_after_parity` without a working parity proof —
+
+    a Rule #34 contract gap the gate cannot detect.
+
+    Closure requires EITHER (a) land the BilinearVsPointwise tests
+
+    in J-GS.6.1 per the staged plan (each test runs the pointwise
+
+    design solver — `design_lqr` / `design_three_loop` /
+
+    `design_hinf` — at multiple in-cell query points and asserts
+
+    `|K_interp - K_pointwise| / |K_pointwise| ≤ declared_error_
+
+    budget_pct`), OR (b) downgrade the three entries to
+
+    `decision_class: advisory_only` until the parity proofs land.
+
+    The follow-up should ALSO tighten the contract gate to
+
+    additionally verify the named test function exists (grep
+
+    `TEST(<Suite>, <Name>)` in the named .cpp), turning the
+
+    staged-test loophole into a hard contract failure.
+
+    '
+  rationale: 'Rule #34 contract #3: `decision_class == decision_ok_after_
+
+    parity ⇒ parity_test MUST be non-null` (an estimate may only
+
+    drive a red/green verdict after machine-checked parity within
+
+    the declared budget). The CURRENT contract is satisfied
+
+    literally (parity_test is non-null) but semantically violated
+
+    (the test does not exist). This pattern is a Rule #38
+
+    honest-emptiness failure: a staged-test claim disguised as a
+
+    shipped contract. The bilinear gain interpolation IS the
+
+    single largest fidelity claim in the gain-scheduling stack
+
+    (the three entries cover LQR + three-loop + H∞ — the entire
+
+    autopilot family), so accepting a staged parity proof here
+
+    is high blast-radius.
+
+    '
+  references:
+  - docs/system/APPROXIMATION_REGISTRY.yaml:849-944 (the three bilinear entries)
+  - core_cpp/tests/test_lqr_scheduler_2d.cpp (parity_test target — no BilinearVsPointwise function exists)
+  - core_cpp/tests/test_three_loop_scheduler.cpp (parity_test target — no BilinearVsPointwise function
+    exists)
+  - core_cpp/tests/test_hinf_scheduler.cpp (parity_test target — no BilinearVsPointwise function exists)
+  - tools/check_approximation_contract.py:140-147 (the contract that allows the staged-test loophole)
+  - docs/GAIN_SCHEDULING_CLOSURE_REPORT.md §J-GS.6.1 (the planned BilinearVsPointwise landing session)
+  - 'AGENTS.md Rule #34 (F28) + Rule #38 (Inspection Verdict — staged ≠ shipped)'
+  - docs/J-R7-CH1-AUDIT-RETRY-REPORT.md §Part 1 Task 1.3
+  added_in: J-R7.CH1.AUDIT-RETRY (2026-06-02)
+  dal: B
+- id: gain-schedule-fleet-migration-pending
+  kind: deferred_feature
+  location: tools/gnc_design_campaign.py
+  pattern: 16 of 38 rockets carry gain_table.json (~42% catalog coverage as of 2026-06-02 round 2 closure)
+  owner: GNC campaign maintainer
+  status: open
+  remove_by_session: J-GS.5.1 ✅ (pilot, 3 rockets) → J-GS.5.2 ✅ (first batch, 5 rockets) → J-GS.5.2 round
+    2 ✅ (second batch, 8 rockets incl Qabthah1 recovery) → J-GS.5.2 round 3 (next ~22 rockets) → J-GS.5.3
+    (7 fails)
+  blocker: '~22 of 38 rockets remain in the DARE compute backlog (most are
+
+    single-stage tactical / cruise / SAM variants that share aero
+
+    patterns with the 16 already-migrated rockets — each ~10-20s wall
+
+    time per rocket × 5×4 grid). The remaining work is approximately
+
+    4-5 hours of sequential build_gain_schedule.py invocations across
+
+    the catalog (parallelizable across CI workers) plus per-archetype
+
+    Q/R tuning for the cruise-class envelopes (lrasm + tomahawk + sm6
+
+    + patriot + dart + iskander + x43 + storm_shadow + spice + Qabthah1
+
+    = 10 rockets currently failing the default Lipschitz bound — see
+
+    the `*-three-loop-lipschitz-coarse-grid` entries below). The 3
+
+    known canard-unstable airframes still need H∞ fallback (see
+
+    `gnc-campaign-lqr-dare-canard-nonconvergence` +
+
+    `gain-schedule-rocket-canard-single-Sa-n-design-nonconvergence`).
+
+    '
+  rationale: 'Three of the four CI gates (parity ✅ + derived ✅ + envelope ✅)
+
+    now have real payloads to validate (16 rockets, 156+20=176 anchors
+
+    including Qabthah1 recovery). The fourth (lipschitz) is RED-but-
+
+    documented with 10 `physics_honest_gap` entries — every violation
+
+    is a real physics signal (q-scaling for cruise envelopes, transonic
+
+    ridge for hypersonic + glide) not a band-aid masking real bugs
+
+    (Rule #38). Recovery path: J-GS.5.2 round 3 (remaining ~22
+
+    partials) → J-GS.5.3 (7 fails) → J-GS.5.{2,3}-FOLLOWUP (per-
+
+    archetype Lipschitz bounds OR q-normalised three-loop gains —
+
+    eliminates the Lipschitz issue across the entire fleet).
+
+    '
+  added_in: J-GS.6.3 (2026-06-02 — closure aggregation)
+  last_updated: J-GS.5.2 round 2 closure (2026-06-02 — catalog 8→16, +8 rockets via parallel batch + Qabthah1
+    recovery)
+  dal: B
+- id: gain-schedule-parity-gate-three-loop-binary-assumption
+  kind: gate_design_limitation
+  location: tools/check_gain_table_parity.py:65-73
+  pattern: _REQUIRED_KEYS = ('sha256', ...) — hard-required for every sidecar
+  owner: J-GS infrastructure maintainer
+  status: open
+  remove_by_session: J-GS.2.4-FIXUP (gate extension to accept binary-less three-loop sidecars)
+  blocker: 'The J-GS.2.4 parity gate `tools/check_gain_table_parity.py`
+
+    unconditionally requires `sha256` in every gain_table.json sidecar
+
+    (line 65-73 `_REQUIRED_KEYS`) and then validates it against
+
+    `<rocket_dir>/gain_table.bin` (line 109-124). This is sound for LQR
+
+    (the J-GS.1.5 CLI writes both .json + .bin) but mismatched for
+
+    three-loop and h-infinity, where the CLI writes JSON-only because
+
+    the JTLS / JHIF binary formats are still on J-GS.1.2 / J-GS.1.3''s
+
+    backlog (see `docs/GAIN_SCHEDULING_CLOSURE_REPORT.md` Phase 1 deferred ⏳ items).
+
+    Discovered during J-GS.5.1 pilot when `tomahawk_lite` (three-loop)
+
+    could not pass parity despite a valid 20/20-anchor schedule.
+
+    Fix path: extend the gate to mark sha256 as optional when
+
+    `sidecar.controller_kind ∈ {three-loop, h-infinity}`, OR introduce
+
+    a JSON-self-sha256 idiom (hash the sidecar minus its own sha256
+
+    slot) — both are gate edits, deferred per the J-GS.5.1 brief which
+
+    forbade gate modifications.
+
+    '
+  rationale: 'Brief constraint: "Do NOT modify the schedulers, controllers,
+
+    CLI tool, or CI gates — strictly produce data + update YAML
+
+    manifests." The data-only path cannot close this case because the
+
+    gate''s contract assumes every sidecar has a binary companion.
+
+    Two of the three pilot rockets (aim9_lite + meteor_lite, both LQR)
+
+    pass parity cleanly. tomahawk_lite (three-loop, no binary by CLI
+
+    design) is the Rule #38 honest exposure of this gate-vs-CLI
+
+    mismatch. Fleet migration (J-GS.5.2/5.3) will hit the same wall
+
+    on every three-loop and h-infinity rocket until this is closed.
+
+    '
+  added_in: J-GS.5.1 (2026-06-02 — pilot migration)
+  dal: B
+- id: gravity-formula-doubled
+  kind: reusability_debt
+  location: core_cpp/src/math/gravity.cpp::gravity_somigliana (WGS84 Somigliana) vs core_cpp/src/dynamics/atmosphere.cpp
+    (IGF-1967 series)
+  pattern: "Latitude-dependent surface gravity is computed by TWO distinct\nmodels in two modules:\n \
+    \ * math/gravity.cpp::gravity_somigliana — closed-form WGS84\n    Somigliana (g_equator=9.7803253359,\
+    \ k=0.00193185265241,\n    e2=0.00669437999014). Consumer: nav gravity vector.\n  * dynamics/atmosphere.cpp\
+    \ — IGF-1967 series approximation\n    (g0=9.780327, (0.005279 + 0.000023·sin²)·sin²). Consumer:\n\
+    \    the atmospheric model's geopotential-altitude conversion.\nThey are BOTH valid (Somigliana is\
+    \ the exact form; IGF is the\nclassical series approximation of it) and serve different\nconsumers,\
+    \ so this is a DESIGN choice, not a bug — but it was\nundocumented (a future maintainer could wrongly\
+    \ \"unify\" them).\nJ-FIX-AUDIT-2026-06-29 partially addressed it: (a) extracted the\natmosphere.cpp\
+    \ INTERNAL duplication (the IGF expression was\nhand-written twice — constructor cache g0_lat_ + gravity_at\n\
+    query) into one bit-exact helper igf_surface_gravity(); (b)\nadded cross-reference comments in both\
+    \ modules. The REMAINING\ndebt is whether the nav + atmosphere consumers SHOULD share one\ngravity\
+    \ model (would need a parity decision + re-validation of\nboth consumers) — deferred.\n"
+  owner: Core C++ / nav maintainer
+  status: partial
+  remove_by_session: J-GRAVITY-MODEL-UNIFY
+  blocker: 'Decide whether nav (Somigliana) + atmosphere (IGF) should share
+
+    one model. If yes: pick the canonical form, route both consumers
+
+    through it, re-run nav + atmosphere parity (R2 4-axis) + the
+
+    EKF/trajectory golden tests. If no (keep both by design): close
+
+    this entry with the design rationale documented in both headers.
+
+    The atmosphere internal de-duplication is already DONE (bit-exact
+
+    helper, 2026-06-29).
+
+    '
+  rationale: 'Founding J-FIX-AUDIT-2026-06-29 (v7). Verified genuinely doubled.
+
+    The cheap, safe, bit-exact within-file de-duplication shipped this
+
+    pass; the cross-module model decision is the remaining tracked work.
+
+    '
+  added_in: J-FIX-AUDIT-2026-06-29
+  legacy_status: partial_closed
+- id: jihad-assert-density-controllers-ekf
+  kind: deferred_feature
+  location: core_cpp/src/gnc/{control,lqr_controller,nonlinear_mpc_controller,...}.cpp + core_cpp/src/nav/{ekf15,ekf22}.cpp
+  pattern: 'Rule #12 §inline-assertion-density (Holzmann Rule 5) requires
+
+    every DAL ≥ B hot-path function to carry ≥ 1 JIHAD_ASSERT
+
+    (pre/post-condition or loop-invariant) that fails loud at runtime.
+
+    Verification (J-FIX-AUDIT-2026-06-29) found 0 JIHAD_ASSERT in the
+
+    10 controllers (control.cpp, lqr_controller.cpp,
+
+    nonlinear_mpc_controller.cpp, ...) + EKF15 + EKF22. The algorithms
+
+    ARE adversarially hardened in OTHER ways (R-floor, LDLT-before-gate,
+
+    Joseph form, isfinite checks — the EKFs were the founding Rule #12
+
+    instance) but lack the explicit inline JIHAD_ASSERT density the
+
+    rule mandates. No CI gate enforces assertion density yet.
+
+    '
+  owner: GNC / nav maintainer
+  status: open
+  remove_by_session: J-RULE12.ASSERT-DENSITY
+  blocker: 'Add ≥ 1 meaningful JIHAD_ASSERT per hot-path function (e.g.
+
+    JIHAD_ASSERT(dt_s > 0.0) at predict() entry, JIHAD_ASSERT(P.isFinite())
+
+    after update, JIHAD_ASSERT(iter < kMaxIter) in solver loops). This
+
+    is careful per-function pre/post-condition design (NOT a mechanical
+
+    pass) on flight_essential code → each file needs re-test. Optionally
+
+    build tools/check_assert_density.py (Rule #12 + #59) to enforce going
+
+    forward. Est. ~10h (10 controllers + 2 EKFs + gate + tests).
+
+    '
+  rationale: 'Founding J-FIX-AUDIT-2026-06-29 (v7 honesty registration). The user
+
+    flagged sparse JIHAD_ASSERT density; verification confirmed 0 in the
+
+    named flight files. Registering makes the Rule #12 Holzmann-5 gap
+
+    visible + scopes the assertion campaign to its own session (adding
+
+    flight-code assertions inside an audit pass would be unscoped + risky).
+
+    '
+  added_in: J-FIX-AUDIT-2026-06-29
+- id: launcher-explicit-missing-free-body
+  kind: rule_34_data
+  algorithm: web/public/data/rocket_models/
+  owner: Fleet data maintainer
+  remove_by_session: J-R7.63-FOLLOWUP
+  blocker: audit the 38 explicit lists for free_body inclusion
+  rationale: 'Rule #34 (sandbox) requires the operator to always be able to run a
+
+    vehicle unconstrained (free_body). Some explicit per-vehicle
+
+    applicable_launcher_types omit free_body (confirmed: aim9_lite =
+
+    [aircraft_rail, aircraft_pylon]), so the Stage 2.3 picker greys out
+
+    free_body for those rockets. The J-R7.63 CI gate enforces free_body in
+
+    FAMILY sets but NOT in explicit per-vehicle overrides. Fix: extend
+
+    check_launcher_applicability.py to require free_body in every explicit
+
+    override too, then add free_body to the explicit lists that omit it.
+
+    '
+  added_in: J-R7.63 (2026-05-30)
+  dal: D
+  status: open
+- id: launcher-r7-21-implementation-status-audit-pending
+  kind: deferred_feature
+  location: docs/system/MOCK_DEBT.yaml
+  pattern: "Six launcher MOCK_DEBT entries describe BOTH the gap as if open\n(\"are absent\", \"not modeled\"\
+    ) AND the R7.21.X implementation that\ncloses it — but they carry NO `[CLOSED YYYY-MM-DD]` marker\
+    \ and NO\n`status: closed` field. Whether the R7.21.7/8/9/10/11 sessions\nactually landed needs verification\
+    \ before status can be flipped:\n  1. launcher-hold-down-not-modeled        (J-R7.21.10 TowerLauncher)\n\
+    \  2. launcher-canister-pressure-not-modeled (J-R7.21.7 CanisterVlsLauncher)\n  3. launcher-cold-launch-not-modeled\
+    \       (J-R7.21.7 + J-R7.21.8 Silo)\n  4. launcher-tel-erection-not-modeled      (J-R7.21.9 TelLauncher)\n\
+    \  5. launcher-tower-strongback-not-modeled  (J-R7.21.10 TowerLauncher)\n  6. launcher-pylon-downwash-not-modeled\
+    \    (J-R7.21.11 AircraftPylonLauncher)\n"
+  owner: Launcher subsystem maintainer
+  status: open
+  remove_by_session: J-G9.LAUNCHER-CLOSURE-AUDIT-PHASE-2
+  blocker: 'Needs per-entry verification: (a) does the implementation file (e.g.
+
+    core_cpp/src/sim/launchers/tower_launcher.cpp) actually exist + the
+
+    claimed physics is wired? (b) is there a baseline/regression test
+
+    that pins the published reference (Saturn V flight manual, NSWCDD-TR,
+
+    Iskander 90 s erection, etc.) within the stated tolerance? Flipping
+
+    `status: closed` without these checks = silent debt mislabeling
+
+    (Rule #38 F32 — consistency mistaken for completeness).
+
+    '
+  rationale: 'G9 surfaced (2026-06-05): 12 of 13 launcher MOCK_DEBT entries lacked
+
+    a `status:` field — Rule #11 requires the closure note to land on the
+
+    record. Of the 13, only 3 carried explicit `[CLOSED YYYY-MM-DD]`
+
+    markers (model-missing-port, rail-friction, tip-off-moment) — those
+
+    were the safe candidates for the J-G9.LAUNCHER-CLOSURE-AUDIT fix.
+
+    The remaining 6 entries DESCRIBE the planned R7.21.7/8/9/10/11
+
+    implementations as if done (last sentence of each rationale: "The
+
+    R7.21 TowerLauncher models this as..."), but none carry the
+
+    [CLOSED] marker that signals an audited closure. Bulk-flipping them
+
+    to `status: closed` based on the rationale wording alone violates
+
+    Rule #38 (consistency mistaken for completeness — the entries are
+
+    structurally consistent with closed siblings but lack the verification
+
+    that turned the OTHER three closed). Phase 2 of the audit visits
+
+    each implementation file + the corresponding baseline test + flips
+
+    the status one entry at a time with a per-entry citation.
+
+    '
+  added_in: J-G9.LAUNCHER-CLOSURE-AUDIT (2026-06-05)
+  dal: B
+- id: launcher-warning-vs-explicit-divergence
+  kind: rule_18_consistency
+  algorithm: py_glue/m13_py/server/_warnings.py
+  owner: Launcher subsystem maintainer
+  remove_by_session: J-R7.63-FOLLOWUP
+  blocker: needs the run request to carry the rocket's explicit applicable list
+  rationale: 'J-R7.63''s run-path warning (collect_launcher_compatibility_warnings)
+
+    derives the applicable set from the family DEFAULT (FAMILY_LAUNCHERS),
+
+    NOT the rocket''s EXPLICIT applicable_launcher_types. The picker + validate
+
+    guard use the explicit list when present (all 38 rockets). So for a rocket
+
+    whose explicit list diverges from its family default, the run-warning can
+
+    disagree with the picker (e.g. aim9_lite explicit omits free_body but the
+
+    family default includes it). The three Rule #18 surfaces should agree.
+
+    Fix: thread the rocket''s explicit list into the run request (or look it up
+
+    catalog-side) so the run-warning reads the same source as the picker.
+
+    '
+  added_in: J-R7.63 (2026-05-30)
+  dal: D
+  status: open
+- id: mcap-unstructured-91-files
+  kind: observability_debt
+  location: tools/mcap_replay_audit.py + 91 MCAP regression files
+  pattern: MCAP entries carry unstructured/free-text payload
+  owner: Replay infrastructure team
+  remove_by_session: J-R7.33.3 (write side) + R5.13.13 (read side, future)
+  blocker: J-R7.33.2 (log_schema.hpp + structured_logger.hpp must exist)
+  rationale: '91 MCAP regression files (closed in R5.13.12, 2026-05-16) round-trip
+
+    successfully (SHA-256 audit passes) but their payload is
+
+    unstructured — `/log/*` channels carry free-text messages, not
+
+    `LogEntry` protobuf with the 6 mandatory fields. Post-flight
+
+    analysis after a real flight failure = grep across 91 files =
+
+    ~2 days vs. ~3 minutes with structured queries (e.g.
+
+    `mcap cat flight.mcap --topic /log/nav | jq ''select(.event_type
+
+    == "innovation_rejected")''`). J-R7.33.3 (~8h) lands the C++
+
+    `StructuredLogger` writes that emit `LogEntry` protobuf to MCAP.
+
+    The 91 legacy files cannot be retroactively structured (they
+
+    come from sims that didn''t use the new logger) — they will be
+
+    regenerated when the affected sim configs re-run after J-R7.33.3.
+
+    DO-178C §11.13 (software life cycle data) treats unstructured
+
+    logs as inadequate for cert evidence — this debt blocks cert.
+
+    '
+  added_in: J-R7.33.1 (2026-05-24)
+  dal: B
+  status: open
+- id: msis-hwm14-optional-dep
+  kind: deferred_feature
+  location: tools/msis_atmosphere_generator/generate.py
+  pattern: HWM14 wind path requires optional pyhwm2014; falls back to simple + warning
+  owner: Environment / atmosphere maintainer
+  status: open
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'pyhwm2014 needs a Fortran toolchain at install time; keeping it out of
+
+    py_glue/requirements.txt keeps the server install light. The generator
+
+    detects the missing import, prints a Rule #13 warning, and generates
+
+    with wind_model: simple.
+
+    '
+  rationale: 'Rule #24 plugin-first: the generator''s wind stage is pluggable — when
+
+    pyhwm2014 lands, regenerating the library (+ reseal + index --write)
+
+    upgrades every profile to HWM14 columns without touching a consumer
+
+    (the CSV schema already carries the 3 wind columns).
+
+    '
+  added_in: J-ENV-MSIS (2026-07-06)
+  dal: D
+  migration_incomplete_fields:
+  - remove_by_session
+- id: msis-rarefied-speed-of-sound-continuum-limit
+  kind: model_fidelity
+  location: tools/msis_atmosphere_generator/generate.py
+  pattern: speed_of_sound column uses continuum sqrt(gamma*R*T) at ALL altitudes
+  owner: Environment / atmosphere maintainer
+  status: open
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'Physics, not code: above ~90-120 km (Kn > ~0.01) the continuum speed
+
+    of sound loses physical meaning. The frozen MSIS columns still carry
+
+    sqrt(gamma*R*T) so Mach stays finite + monotone for display + aero
+
+    table-lookup continuity.
+
+    '
+  rationale: 'Aerodynamic forces are negligible above ~100 km (rho < 1e-7 kg/m3), so
+
+    the loose Mach cannot meaningfully corrupt dynamics — drag vanishes
+
+    faster than the Mach error grows. Registered so no reviewer mistakes
+
+    the exo-atmospheric HUD Mach for a physical claim (Rule #38). Paired
+
+    APPROXIMATION_REGISTRY entry: msis_rarefied_speed_of_sound.
+
+    '
+  added_in: J-ENV-MSIS (2026-07-06)
+  dal: D
+  migration_incomplete_fields:
+  - remove_by_session
+- id: msis-simple-wind-estimate
+  kind: model_fidelity
+  location: tools/msis_atmosphere_generator/generate.py
+  pattern: wind columns from the simple analytic heuristic when pyhwm2014 absent
+  owner: Environment / atmosphere maintainer
+  status: open
+  remove_by_session: J-MOCK-DEBT-V2-LEGACY-COMPLETION
+  blocker: 'pyhwm2014 (the HWM14 Python wrapper) is an optional dependency with a
+
+    Fortran build step; the committed profile library was generated with
+
+    the ''simple'' analytic wind shape instead (boundary-layer shear +
+
+    jet-stream bump + thermospheric ramp).
+
+    '
+  rationale: 'The fallback is loud + labelled: provenance stamps wind_model: simple
+
+    + wind_is_estimate: true, and every UI provenance row surfaces the
+
+    estimate flag beside the values (Rule #13/#36/#88). Operators needing
+
+    real winds author wind_profile explicitly (Stage 2.7) — it takes
+
+    precedence on the run wire. Paired APPROXIMATION_REGISTRY entry:
+
+    simple_wind_heuristic.
+
+    '
+  added_in: J-ENV-MSIS (2026-07-06)
+  dal: D
+  migration_incomplete_fields:
+  - remove_by_session
+- id: wasm-parity-ci-wiring
+  kind: partial_wiring
+  location: .github/workflows/test.yml
+  pattern: WASM parity job absent — test_wasm_parity.py skips on runners
+  owner: BUILD team
+  status: open
+  added_in: J-AUDIT-GREEN (2026-07-04)
+  remove_by_session: TBD
+  rationale: 'The driver is checked in and works locally (13/13 pass with a local
+
+    emsdk-built jihad_core.wasm). CI needs one additional job: install
+
+    emsdk, cmake -DEMSCRIPTEN=ON -B core_cpp/build-wasm, then run
+
+    pytest tests/test_wasm_parity.py. Until then the 4-axis parity
+
+    matrix is claimed but only exercised on developer machines.
+
+    '
+  dal: C
+  migration_incomplete_fields:
+  - blocker
+  blocker: Legacy schema-v1 entry omitted its blocker; domain review is required by J-MOCK-DEBT-V2-LEGACY-COMPLETION.

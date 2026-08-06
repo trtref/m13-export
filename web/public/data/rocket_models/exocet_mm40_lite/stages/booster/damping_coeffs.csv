@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0
+# CATEGORY: design_only
+# F-AERO-3 (J-R-AERO-3, 2026-06-02): closes silent default-fallback (Rule #13).
+# NOT MEASURED — physically-plausible synthetic placeholder.
+# Replace with CFD / RASAero / Missile-DATCOM / wind-tunnel before any
+# flight-cert claim. See MOCK_DEBT::aero-csv-synthetic-9-rockets.
+# Source: synthetic, scaled from aim9_lite/damping_coeffs.csv × 1.0 (Cmq, Cnq, Clp scaled uniformly).
+# Archetype mapping rationale: anti-ship tactical cruise (subsonic, ~Mach 0.9). aim9_lite is the closest published archetype in the JIHAD catalog (small tactical, tail-controlled, X-fin). tomahawk_lite shares the same scaling. No diameter/length compensation applied — exocet is in the same tactical-size class for damping authority (Sref-normalised).
+# Mach axis + alpha axis copied verbatim from reference (8 Mach × 6 alpha = 48 rows).
+Mach,alpha_deg,Cmq,Cnq,Clp
+0.1,0.0,-7.96,-7.96,-0.44775
+0.1,2,-8.0396,-8.0396,-0.44775
+0.1,5,-8.159,-8.159,-0.44775
+0.1,10,-8.358,-8.358,-0.44775
+0.1,15,-8.557,-8.557,-0.44775
+0.1,20,-8.756,-8.756,-0.44775
+0.5,0.0,-7.8,-7.8,-0.43875
+0.5,2,-7.878,-7.878,-0.43875
+0.5,5,-7.995,-7.995,-0.43875
+0.5,10,-8.19,-8.19,-0.43875
+0.5,15,-8.385,-8.385,-0.43875
+0.5,20,-8.58,-8.58,-0.43875
+0.8,0.0,-7.68,-7.68,-0.432
+0.8,2,-7.7568,-7.7568,-0.432
+0.8,5,-7.872,-7.872,-0.432
+0.8,10,-8.064,-8.064,-0.432
+0.8,15,-8.256,-8.256,-0.432
+0.8,20,-8.448,-8.448,-0.432
+1,0.0,-7.6,-7.6,-0.4275
+1,2,-7.676,-7.676,-0.4275
+1,5,-7.79,-7.79,-0.4275
+1,10,-7.98,-7.98,-0.4275
+1,15,-8.17,-8.17,-0.4275
+1,20,-8.36,-8.36,-0.4275
+1.2,0.0,-7.52,-7.52,-0.423
+1.2,2,-7.5952,-7.5952,-0.423
+1.2,5,-7.708,-7.708,-0.423
+1.2,10,-7.896,-7.896,-0.423
+1.2,15,-8.084,-8.084,-0.423
+1.2,20,-8.272,-8.272,-0.423
+1.5,0.0,-7.4,-7.4,-0.41625
+1.5,2,-7.474,-7.474,-0.41625
+1.5,5,-7.585,-7.585,-0.41625
+1.5,10,-7.77,-7.77,-0.41625
+1.5,15,-7.955,-7.955,-0.41625
+1.5,20,-8.14,-8.14,-0.41625
+2,0.0,-7.2,-7.2,-0.405
+2,2,-7.272,-7.272,-0.405
+2,5,-7.38,-7.38,-0.405
+2,10,-7.56,-7.56,-0.405
+2,15,-7.74,-7.74,-0.405
+2,20,-7.92,-7.92,-0.405
+3,0.0,-6.8,-6.8,-0.3825
+3,2,-6.868,-6.868,-0.3825
+3,5,-6.97,-6.97,-0.3825
+3,10,-7.14,-7.14,-0.3825
+3,15,-7.31,-7.31,-0.3825
+3,20,-7.48,-7.48,-0.3825

@@ -1,0 +1,24 @@
+schema_version: 1
+id: baro-bmp388
+category: baro
+chip_name: BMP388
+manufacturer: Bosch Sensortec
+mass_g: 0.02
+dimensions_mm: [2.0, 2.0, 0.75]
+interface: SPI
+nominal_rate_hz: 50
+stats:
+  default_address: "0x76"
+  pressure_min_hpa: 300
+  pressure_max_hpa: 1250
+  max_rate_hz: 200
+  voltage_v: 3.3
+  operating_voltage_min_v: 1.65
+  operating_voltage_max_v: 3.6
+  current_max_a: 0.001675
+  current_value_kind: datasheet_calculated_maximum_at_authored_operating_point
+  current_operating_point: "50 Hz, pressure x16 and temperature x2 oversampling"
+  source_document: "Bosch BMP388 datasheet BST-BMP388-DS001-07 rev 1.7, table 20"
+  source_url: https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp388-ds001.pdf
+  source_evidence: docs/validation/mpilot-h753/catalog_sources_2026-08-02.md
+notes: "Driver-backed barometer used by Pixhawk 6X, Badr3, and mPilot H753; 0x76 is the RC06 strap-selected address. The current bound is 33.5 uA/Hz x 50 Hz at the driver's default x16/x2 cookbook."

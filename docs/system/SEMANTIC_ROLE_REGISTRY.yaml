@@ -1,0 +1,209 @@
+# JIHAD — Semantic Role Registry (Rule #110 — Evaluation–Execution Causal Separation)
+#
+# Authority: AGENTS.md §1 Rule #110 (+ Rule #102 meaning-contract, extended to
+# composers/adapters/fallbacks/mappers). Every sensitive field that crosses a
+# semantic boundary (composer / mapper / resolver / request-builder /
+# response-mapper) carries a *causal_role* from the closed taxonomy, and every
+# value-carrying edge between two roles is either allowed by the flow matrix or
+# declares an explicit `semantic_conversion` + negative test.
+#
+# The founding incident: RecommendedMission.acceptance.success_radius_m
+# (evaluation_threshold) was projected onto StationaryTargetSpec.radius_m
+# (physical_geometry / termination_condition). The same 100 m value terminated
+# the run (target-entry surface) AND graded it (100 <= 100 ⇒ circular hit).
+# Every shape/reach/influence gate was green; none guarded flow DIRECTION.
+#
+# NOTE: the founding fan-out is NOT re-introduced here as a production edge —
+# it lives as a frozen malicious fixture in
+# tools/tests/test_check_semantic_role_flow.py so the gate proves it would
+# reject the general form. This registry records the CORRECT current state:
+# success_radius_m / target_radius_m / success_tof_s are already distinct
+# RunRequest fields (no fan-out) as of J-R7.MISSION-TARGET-SIM-REACH.
+#
+# Enforced by tools/check_semantic_role_flow.py:
+#   status: enforced  — full check (role valid, flow allowed or converted,
+#                       field exists, test present). Any breach → exit 1.
+#   status: pending   — soft check (reported, not blocking); MUST carry a
+#                       remove_by_session (no permanent pending).
+# Exemptions live in SEMANTIC_ROLE_ALLOW_LIST.yaml (each with remove_by_session).
+#
+# ─────────────────────────────────────────────────────────────────────────
+# Schema:
+#   schema_version    int
+#   roles             the closed causal-role taxonomy (mirror of Rule #110)
+#   flow_matrix       source_role -> [allowed sink roles]
+#   fields[]          id, field (Class.field path), causal_role, means,
+#                     does_not_mean, allowed_sinks, forbidden_sinks, status
+#   mappings[]        id, source, source_role, sink, sink_role, site,
+#                     semantic_conversion (null unless declared), negative_test,
+#                     status
+#   coverage_baseline frozen list of known-unregistered semantic boundaries
+#                     (shrink-only ratchet; new boundary w/o entry FAILS)
+# ─────────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+
+# Closed causal-role taxonomy — mirror of AGENTS.md Rule #110. Adding a role
+# is a Rule #62 taxonomy change (registry + gate + Rule #110 table together).
+roles:
+  - plant_input
+  - initial_condition
+  - control_command
+  - physical_geometry
+  - termination_condition
+  - evaluation_threshold
+  - measurement
+  - derived_metric
+  - verdict
+  - display_only
+  - provenance
+
+# Default flow matrix — source role → allowed sink roles. Any edge whose
+# sink role is not listed here is FORBIDDEN unless the mapping declares an
+# explicit semantic_conversion + negative_test.
+flow_matrix:
+  plant_input: [plant_input, measurement, display_only]
+  initial_condition: [initial_condition, plant_input, measurement, display_only]
+  control_command: [control_command, plant_input, measurement, display_only]
+  physical_geometry: [physical_geometry, termination_condition, plant_input, verdict, display_only]
+  termination_condition: [termination_condition, measurement, verdict, display_only]
+  evaluation_threshold: [evaluation_threshold, verdict, display_only]
+  measurement: [measurement, derived_metric, verdict, display_only]
+  derived_metric: [derived_metric, verdict, display_only]
+  verdict: [verdict, display_only]
+  display_only: [display_only]
+  provenance: [provenance, verdict, display_only]
+
+# ═══════════════════════════════════════════════════════════════════════════
+# FIELDS — sensitive fields with their causal role.
+# ═══════════════════════════════════════════════════════════════════════════
+fields:
+  - id: run-success-radius
+    field: RunRequest.success_radius_m
+    causal_role: evaluation_threshold
+    means: intercept-accuracy acceptance threshold graded against an independently measured miss (CPA)
+    does_not_mean: physical target footprint, intercept/termination surface, or metric-observation window
+    allowed_sinks: [evaluation_threshold, verdict, display_only]
+    forbidden_sinks: [plant_input, control_command, initial_condition, termination_condition, physical_geometry, measurement]
+    status: enforced
+
+  - id: run-success-tof
+    field: RunRequest.success_tof_s
+    causal_role: evaluation_threshold
+    means: time-on-target acceptance threshold graded against an independently measured arrival time
+    does_not_mean: simulation horizon or run-duration cap
+    allowed_sinks: [evaluation_threshold, verdict, display_only]
+    forbidden_sinks: [plant_input, control_command, initial_condition, termination_condition, physical_geometry, measurement]
+    status: enforced
+
+  - id: run-min-terminal-velocity
+    field: RunRequest.min_terminal_velocity_mps
+    causal_role: evaluation_threshold
+    means: minimum terminal-speed acceptance threshold graded against the measured final speed
+    does_not_mean: a controller command, a plant input, or a termination trigger
+    allowed_sinks: [evaluation_threshold, verdict, display_only]
+    forbidden_sinks: [plant_input, control_command, initial_condition, termination_condition, physical_geometry, measurement]
+    status: enforced
+
+  - id: run-target-radius
+    field: RunRequest.target_radius_m
+    causal_role: physical_geometry
+    means: physical footprint (target structural size) — a physical fact, graded via physical_hit
+    does_not_mean: an accuracy/CEP acceptance threshold
+    allowed_sinks: [physical_geometry, termination_condition, verdict, display_only]
+    forbidden_sinks: [evaluation_threshold]
+    status: enforced
+
+  - id: run-stop-on-ground-impact
+    field: RunRequest.stop_on_ground_impact
+    causal_role: termination_condition
+    means: physical run-termination policy (stop when the vehicle returns to ground)
+    does_not_mean: an accuracy verdict or a grading threshold
+    allowed_sinks: [termination_condition, measurement, verdict, display_only]
+    forbidden_sinks: [evaluation_threshold, derived_metric]
+    status: enforced
+
+  - id: miss-distance
+    field: MissReport.miss_distance_m
+    causal_role: measurement
+    means: resolved separation/miss actually observed (analytic CPA, target-entry separation, or ballistic impact CEP)
+    does_not_mean: an acceptance threshold or a verdict
+    allowed_sinks: [measurement, derived_metric, verdict, display_only]
+    forbidden_sinks: [plant_input, control_command, evaluation_threshold]
+    status: enforced
+
+  - id: miss-metric-kind
+    field: MissReport.metric_kind
+    causal_role: provenance
+    means: provenance of the miss metric (cpa / target_entry / ballistic_impact) so a boundary-entry separation is never silently read as an independent CPA
+    does_not_mean: the accuracy verdict itself
+    allowed_sinks: [provenance, verdict, display_only]
+    forbidden_sinks: [plant_input, control_command]
+    status: enforced
+
+  - id: miss-hit
+    field: MissReport.hit
+    causal_role: verdict
+    means: accuracy PASS/FAIL (miss <= success_radius_m), null when not evaluable
+    does_not_mean: a physical contact fact or a measurement
+    allowed_sinks: [verdict, display_only]
+    forbidden_sinks: [plant_input, control_command, measurement, evaluation_threshold]
+    status: enforced
+
+  - id: miss-physical-hit
+    field: MissReport.physical_hit
+    causal_role: verdict
+    means: physical-footprint PASS/FAIL (miss <= target_radius_m), distinct from the accuracy verdict
+    does_not_mean: the accuracy/CEP verdict
+    allowed_sinks: [verdict, display_only]
+    forbidden_sinks: [plant_input, control_command, measurement, evaluation_threshold]
+    status: enforced
+
+# ═══════════════════════════════════════════════════════════════════════════
+# MAPPINGS — value-carrying edges across semantic boundaries.
+# Each edge must be allowed by flow_matrix OR declare semantic_conversion +
+# negative_test. The founding fan-out is deliberately ABSENT here (it lives as
+# a frozen malicious fixture in the gate test).
+# ═══════════════════════════════════════════════════════════════════════════
+mappings:
+  # Correct edge: the accuracy threshold is echoed into the report for the
+  # evaluator/display only — threshold -> threshold-echo (still evaluation_threshold).
+  - id: success-radius-echo-to-report
+    source: RunRequest.success_radius_m
+    source_role: evaluation_threshold
+    sink: MissReport.success_radius_m
+    sink_role: evaluation_threshold
+    site: py_glue/m13_py/server/app.py::_build_miss_report
+    semantic_conversion: null
+    negative_test: py_glue/tests/test_evaluation_non_interference.py
+    status: enforced
+
+  # Correct edge: the measured miss feeds the accuracy verdict (measurement -> verdict).
+  - id: miss-distance-to-hit-verdict
+    source: MissReport.miss_distance_m
+    source_role: measurement
+    sink: MissReport.hit
+    sink_role: verdict
+    site: py_glue/m13_py/server/app.py::_build_miss_report
+    semantic_conversion: null
+    negative_test: py_glue/tests/test_evaluation_non_interference.py
+    status: enforced
+
+  # Correct edge: physical footprint feeds the physical verdict (physical_geometry -> verdict).
+  - id: target-radius-to-physical-hit
+    source: RunRequest.target_radius_m
+    source_role: physical_geometry
+    sink: MissReport.physical_hit
+    sink_role: verdict
+    site: py_glue/m13_py/server/app.py::_build_miss_report
+    semantic_conversion: null
+    negative_test: py_glue/tests/test_evaluation_non_interference.py
+    status: enforced
+
+# ═══════════════════════════════════════════════════════════════════════════
+# COVERAGE BASELINE — known semantic boundaries not yet fully role-audited.
+# Shrink-only ratchet: a NEW *ToDraft* / *ToSpec* / project*/derive*/build*Request /
+# map*Response / fallback*/resolve* boundary that produces an input reaching
+# DAL >= B without a registry entry FAILS CI. Entries here are the frozen
+# known-debt set; each must carry remove_by_session.
+coverage_baseline: []

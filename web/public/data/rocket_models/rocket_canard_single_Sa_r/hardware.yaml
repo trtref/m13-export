@@ -1,0 +1,39 @@
+# ============================================================================
+# Hardware Configuration — GOZ M325C reference
+# ============================================================================
+#
+# Actuator anchors come from vehicles/reference.js:
+# servoWn=44.7 rad/s, servoZ=0.61, transportDelay=7.4 ms,
+# finMax=20 deg, finRateMax=100 deg/s.
+
+launcher:
+  enabled: true
+  rail_length: 6.161
+  rail_effective_length: 4.5
+  rail_friction_coefficient: 0.1
+  launch_elevation: 65.0
+
+# ==========================================================================
+# خصائص المشغلات (Actuator Properties)
+# ==========================================================================
+actuator:
+  type: Industrial Electric Servo
+  motor: brushless
+  model: M325C-GOZ
+  tau_servo: 0.02237136465
+  wn: 44.7
+  # M13 stores ζ·ωn, therefore 0.61 × 44.7 = 27.267.
+  zeta_wn: 27.267
+  # At the catalog 10 ms simulation step, GOZ's 7.4 ms transport delay is
+  # represented by one bounded delay step.
+  delay_steps: 1
+  delay_buffer_size: 3
+  delta_max: 20.0
+  delta_min: -20.0
+  rate_max: 100.0
+  n_actuators: 4
+  delta_trim: [0.0, 0.0, 0.0, 0.0]
+  delta_scale: [1.0, 1.0, 1.0, 1.0]
+  backlash: 0.0
+  torque_max_Nm: 15.0
+  voltage: 28.0

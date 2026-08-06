@@ -1,0 +1,39 @@
+# Product-card data for the stable catalog id rocket_canard_single_Sa_r.
+# Physical identity: GOZ M325C runtime reference vehicle.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  SAIER single-stage canard-controlled vehicle using the current GOZ/M325C
+  runtime reference data, including its SA-444 thrust trace, calibrated axial
+  drag, damping, fin-control, roll-control, mass and inertia data.
+
+mission_capabilities:
+  - "M325C single-stage solid-propellant reference configuration"
+  - "Four-canard X aerodynamic control"
+  - "SA-444 measured thrust trace through 16.0133 s"
+  - "Mach/Reynolds motor-on and motor-off axial-force surfaces"
+  - "GOZ-matched pitch, yaw and roll damping"
+  - "GOZ-matched fin normal-force, pitch-moment, roll-moment and drag tables"
+
+potential_targets:
+  - "GOZ/M13 plant-parity validation"
+  - "M325C trajectory and control-law regression"
+  - "Canard authority and actuator-envelope verification"
+  - "SA-444 propulsion sensitivity studies"
+
+notes: |
+  The directory name Sa_r is a stable catalog identifier, not a separate
+  physical airframe. Source authority is the M325C object in GOZ
+  vehicles/reference.js. Exact source objects and SHA-256 lineage are frozen
+  in provenance/goz_m325c_reference.json.
+
+  GOZ applies dragCal=1.20 to CAon/CAoff before adding fin drag. The catalog
+  importer bakes that calibration into the two CA tables and leaves
+  fin_deflection_drag.csv unscaled. GOZ Cll is converted to M13's canonical
+  positive Cll_body magnitude; the runtime applies command sign once.
+
+  Reference plant anchors: dry mass 358.02 kg, propellant 472.4 kg, full mass
+  830.42 kg, dry/full CG 2.808/3.337 m, and moment reference 3.087 m.

@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0
+# CATEGORY: design_only
+# F-AERO-3 (J-R-AERO-3, 2026-06-02): closes silent default-fallback (Rule #13).
+# NOT MEASURED — physically-plausible synthetic placeholder.
+# Replace with CFD / RASAero / Missile-DATCOM / wind-tunnel before any
+# flight-cert claim. See MOCK_DEBT::aero-csv-synthetic-9-rockets.
+# Source: synthetic, scaled from aim9_lite/fin_deflection_coeffs.csv × 1.0 (CNd, CMd scaled uniformly).
+# Archetype mapping rationale: Tail-controlled (fin_location_kind: tail), X-config, 4 fins. aim9_lite CNd/CMd magnitudes are representative of tactical tail-control airframes (Nielsen ch.5 templates).
+# 2-D Mach × delta grid (8 Mach × 7 delta = 56 rows). Header normalised to 'Cnd,Cmd' to match the Python _load_fin_deflection_coeffs_csv loader (Cnd / cn_delta / cn_d aliases all accepted by the C++ side).
+Mach,delta_deg,Cnd,Cmd
+0.1,-20,-0.8,1.2
+0.1,-10,-0.4,0.6
+0.1,-5,-0.2,0.3
+0.1,0.0,0.0,0.0
+0.1,5,0.2,-0.3
+0.1,10,0.4,-0.6
+0.1,20,0.8,-1.2
+0.5,-20,-0.8,1.2
+0.5,-10,-0.4,0.6
+0.5,-5,-0.2,0.3
+0.5,0.0,0.0,0.0
+0.5,5,0.2,-0.3
+0.5,10,0.4,-0.6
+0.5,20,0.8,-1.2
+0.8,-20,-0.8,1.2
+0.8,-10,-0.4,0.6
+0.8,-5,-0.2,0.3
+0.8,0.0,0.0,0.0
+0.8,5,0.2,-0.3
+0.8,10,0.4,-0.6
+0.8,20,0.8,-1.2
+1,-20,-0.784,1.176
+1,-10,-0.392,0.588
+1,-5,-0.196,0.294
+1,0.0,0.0,0.0
+1,5,0.196,-0.294
+1,10,0.392,-0.588
+1,20,0.784,-1.176
+1.2,-20,-0.768,1.152
+1.2,-10,-0.384,0.576
+1.2,-5,-0.192,0.288
+1.2,0.0,0.0,0.0
+1.2,5,0.192,-0.288
+1.2,10,0.384,-0.576
+1.2,20,0.768,-1.152
+1.5,-20,-0.744,1.116
+1.5,-10,-0.372,0.558
+1.5,-5,-0.186,0.279
+1.5,0.0,0.0,0.0
+1.5,5,0.186,-0.279
+1.5,10,0.372,-0.558
+1.5,20,0.744,-1.116
+2,-20,-0.704,1.056
+2,-10,-0.352,0.528
+2,-5,-0.176,0.264
+2,0.0,0.0,0.0
+2,5,0.176,-0.264
+2,10,0.352,-0.528
+2,20,0.704,-1.056
+3,-20,-0.624,0.936
+3,-10,-0.312,0.468
+3,-5,-0.156,0.234
+3,0.0,0.0,0.0
+3,5,0.156,-0.234
+3,10,0.312,-0.468
+3,20,0.624,-0.936

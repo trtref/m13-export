@@ -1,0 +1,16 @@
+schema_version: 1
+id: storage-sdmmc2-card
+category: storage
+name: mPilot SDMMC2 card
+mass_g: 0.0
+catalog_status: prototyped
+physical_validation_level: catalog_only
+evidence_ref: docs/validation/mpilot-h753/board_bench_2026-07-19.md
+stats:
+  interface: SDMMC2
+  bus_width_bits: 4
+  observed_capacity_gb: 7.95
+  observed_card_state: TRANSFER
+notes: >-
+  The inserted card passed donor-firmware write/read verification. Its vendor
+  and exact part number are not established, and no m13 SDMMC2 driver exists.

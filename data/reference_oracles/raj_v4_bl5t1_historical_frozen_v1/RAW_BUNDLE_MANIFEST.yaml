@@ -1,0 +1,88 @@
+schema_version: 1
+bundle_id: raj_v4_bl5t1-exact-raw-v1
+case_id: BL5T1
+recovery_status: exact_bytes_recovered
+ready_as_raw_content: true
+does_not_prove:
+- historical_invocation_order
+- effective_SimStrct_configuration
+- MATLAB_release_or_build_flags
+taxonomy:
+  role:
+  - generated_output
+  - initialization_input
+  - shared_input
+  recovery_method:
+  - json_lossless_projection
+  - sha256_constrained_decimal_recovery
+  - exact_sha256_copy
+anchors:
+  reference_json: web/public/data/rocket_models/rocket_canard_warhead_raj/reference_trajectories/raj_v4_bl5t1.json
+  reference_json_sha256: 1a856531ccbc2ad584b18e6a98ad2959991a3b8453014b966415c88082df8b70
+  legacy_laun_template_sha256: a2ea627080934019e85c441c5d9adf2e0bb3c7ce025bb6c02dd8e5247141c83b
+  legacy_output_formats:
+    source: legacy:SUBSYS.CPP + legacy:M273N.CPP
+    note: Windows text-mode fprintf formats reproduce CRLF and trailing spaces exactly.
+  laun_unique_sha256_solution:
+    row_9: 0.212743199
+    row_10: 66.7895584
+    row_11: 64.5506622
+  target3_discovery_sha256: 9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa
+files:
+- name: BurnOutVelocity.dat
+  path: raw/BurnOutVelocity.dat
+  sha256: 3433e6e71bbe27dc72a0796cd664df69428513bdc9d1b21248eee0090a95f333
+  size_bytes: 38
+  rows: 1
+  role: generated_output
+  recovery_method: json_lossless_projection
+- name: guidance.dat
+  path: raw/guidance.dat
+  sha256: ea145dae80d740f757f35ac12f26b6eb1aa210a01870b7654bbce18852606deb
+  size_bytes: 59
+  rows: 1
+  role: generated_output
+  recovery_method: json_lossless_projection
+- name: laun.dat
+  path: raw/laun.dat
+  sha256: 39b23c8fdbd8928f87d17acb75006ddf5f38747ce2e5b37c19e139026086114b
+  size_bytes: 736
+  rows: 35
+  role: initialization_input
+  recovery_method: sha256_constrained_decimal_recovery
+- name: position.dat
+  path: raw/position.dat
+  sha256: 91839442b45b1839f141a8a411221a8a9160fb9696318abf63bac6df019805d7
+  size_bytes: 19272
+  rows: 438
+  role: generated_output
+  recovery_method: json_lossless_projection
+- name: psic.dat
+  path: raw/psic.dat
+  sha256: 2097d4e7e44455edab0bb5092a3f8111cdd120bd46572be0fc8e4f71ed352211
+  size_bytes: 2493
+  rows: 132
+  role: generated_output
+  recovery_method: json_lossless_projection
+- name: target3.dat
+  path: raw/target3.dat
+  sha256: 9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa
+  size_bytes: 5825
+  rows: 213
+  role: shared_input
+  recovery_method: exact_sha256_copy
+- name: tetac.dat
+  path: raw/tetac.dat
+  sha256: ebad31987a1d55bb062b8bfffa525257b078e7b2cdb71c8d4a15e1305834c951
+  size_bytes: 2750
+  rows: 132
+  role: generated_output
+  recovery_method: json_lossless_projection
+- name: zm.dat
+  path: raw/zm.dat
+  sha256: 5ece89d57c99974a6b989810db53caa34a1a2b881bdc2fd39bfffa42e7efc901
+  size_bytes: 3878
+  rows: 132
+  role: generated_output
+  recovery_method: json_lossless_projection
+bundle_sha256: 8d050f74253939199d84cd5c6893d13deddf3a3ee8ed78a708f2ab4c35dd4f74

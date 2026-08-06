@@ -1,0 +1,85 @@
+# JIHAD — Integer Operator Safety Allow-List (Rule #43)
+#
+# Authority: AGENTS.md §1 Rule #43 (Integer Operator Safety —
+# JSF-AV §4.21 AV 162-167). Founded 2026-06-02 (J-R7.44.x).
+#
+# Purpose: every use of one of the 6 forbidden integer operator patterns
+# in DAL ≥ B scope MUST have an entry below justifying (a) why the pattern
+# is needed, (b) bounded behavior assurance, (c) DAL impact.
+#
+# The 6 forbidden patterns (JSF-AV §4.21):
+#   AV 162  — mixing signed with unsigned in comparison or arithmetic
+#   AV 163  — unsigned subtraction producing logically negative value
+#   AV 164  — shift with count outside [0, bit_width-1]
+#   AV 164.1 — right-shift on signed negative
+#   AV 165  — unary minus on unsigned expression
+#   AV 167  — integer division/modulo with negative operand undocumented
+#
+# Schema (per entry):
+#   id                              — kebab-case unique identifier
+#   scope      (or files: [...])    — affected scope
+#   pattern                         — the operator pattern allowed
+#   dal                             — A | B | C | D
+#   justification                   — 1-3 sentence rationale
+#   permanent: true                 — fundamental (STL idiom, Eigen API)
+#   remove_by_session: J-RX.Y.Z     — closing session
+#
+# Drift detection: tools/check_integer_operators.py --check
+#   - Compiler flags are PRIMARY enforcement (-Wsign-compare, -Wsign-conversion, etc.)
+#   - This YAML covers patterns the compiler cannot catch (AST-level)
+#   - Any hit NOT covered = FAIL
+#   - Any entry past remove_by_session = FAIL
+
+schema_version: 1
+
+allow_list:
+  # ─── STL container indexing: std::size_t is unsigned ──────────────────
+  - id: stl-size-t-loop-counter
+    pattern: "for (std::size_t i = 0; i < container.size(); ++i)"
+    scope: all_targets
+    dal: A-D
+    justification: |
+      Standard library containers use std::size_t (unsigned) for size().
+      Loop counters of matching type avoid the sign-compare warning entirely.
+      This is the C++ Core Guidelines recommended pattern (ES.107). The
+      check tool will allow `size_t` loop counters compared against
+      `.size()` calls.
+    permanent: true
+
+  # ─── Eigen library: Eigen::Index is signed by design ──────────────────
+  - id: eigen-index-signed
+    scope: "core_cpp/src/{nav,gnc,dynamics,estimator,sim,math}/"
+    pattern: "Eigen matrix/vector index via .rows()/.cols()/Index"
+    dal: B
+    justification: |
+      Eigen uses ptrdiff_t (signed) for indices by design to allow negative
+      offsets in block expressions (see Eigen manual:
+      https://eigen.tuxfamily.org/dox/group__TutorialMatrixClass.html).
+      Index arithmetic in Eigen does NOT trigger implicit unsigned
+      conversion because both sides are signed. Tool allows direct
+      `Eigen::Index` usage and ignores comparisons to `Mat.rows()`.
+    permanent: true
+
+  # ─── Wire format: shifts on unsigned with compile-time constants ──────
+  - id: protocol-unsigned-shift
+    scope: "embedded/protocols/"
+    pattern: "static_cast<uint16_t>((value & MASK) >> SHIFT)"
+    dal: B
+    justification: |
+      Wire format serialization (bridge_v1.hpp, sensor packets). All shifts
+      operate on unsigned operands with compile-time constant shift counts
+      (verified by `static_assert(SHIFT < sizeof(value)*8)`). Bit-level
+      operations are intentional and bounded.
+    permanent: true
+
+  # ─── Sensor drivers: bit field extraction on unsigned registers ───────
+  - id: sensor-register-bit-fields
+    scope: "embedded/drivers/{imu,gps,baro,mag,pitot}/"
+    pattern: "(reg >> N) & MASK"
+    dal: B
+    justification: |
+      Hardware register layouts (BMI088, BMP388, UBX, etc.) are documented
+      as packed bit fields. Extraction via shift+mask on unsigned register
+      types is the standard pattern. Datasheet-aligned shift counts are
+      always < bit_width.
+    permanent: true

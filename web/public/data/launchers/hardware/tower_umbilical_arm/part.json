@@ -1,0 +1,28 @@
+{
+  "detailScale": 0.5,
+  "mountPoints": [
+    {
+      "name": "base",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "dock",
+      "position": [
+        8.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "nativeAxial": 8.0,
+  "nativeRadius": 0.4,
+  "partClass": "pure-scale",
+  "scaleAxes": {
+    "xz": "host_size",
+    "y": "tower_height"
+  }
+}

@@ -1,0 +1,138 @@
+# ─────────────────────────────────────────────────────────────────────
+# pixhawk-6x default Board Support Package (PRIMARY flight target — v2).
+#
+# Maps each HAL I* interface to its concrete driver.  Unlike jihad-fc-v1
+# (custom PCB), Pixhawk 6X is a COTS board with vendor-managed FMU; the
+# DAL-A pre-launch pyro arming lives on a JIHAD-designed shield rather
+# than the FMU itself. No post-launch termination receiver is defined.
+#
+# Drivers below MUST be production-grade per `.windsurfrules` Rule #2.
+# Stubs are flagged explicitly with `_pending` suffix so CI can grep
+# them and refuse to build a `flight=true` profile until they are real.
+#
+# References:
+#   * docs/system/BOARD_DECISION.md v2 (Pixhawk 6X primary)
+#   * docs/system/PX4_LEVERAGE.md v2 §2.2 (vendored fork drivers)
+#   * embedded/boards/pixhawk-6x/board.yaml (manifest authority)
+# ─────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+board_id: pixhawk-6x
+
+drivers:
+  # ───────── Sensors (SR-DRV-001..005) — R2.3 vendored from PX4 ─────────
+  # Slot names mirror docs/system/MDB.yaml component ids (SR-MDB-008).
+  # Pixhawk 6X has 3 IMUs + 2 baros + 1 internal mag on the FMU; only
+  # The canonical authoring candidate is Holybro sensor set V6X_8.
+  # Runtime code MUST first detect the FMU module id from ADC3/EEPROM and
+  # compare it with variants.yaml; it never assumes this tuple merely because
+  # the operator selected "Pixhawk 6X".
+  imu_primary:      drivers_imu_icm45686              # V6X_8 SPI1, CS=PI9
+  imu_redundant_0:  drivers_imu_icm45686              # V6X_8 SPI2, CS=PH5
+  imu_redundant_1:  drivers_imu_icm45686              # V6X_8 SPI3, CS=PI4
+  gps:              drivers_gps_ublox                 # GPS1 = USART1, UBX
+  baro:             drivers_baro_icp201                # V6X_8 internal I2C4 @0x64
+  mag:              drivers_mag_bmm150                # on-board BMM150
+  pitot:            drivers_pitot_ms4525do_pending    # I2C4 / J9       | R2.3.8
+
+  # ───────── Actuators ─────────
+  seeker:           drivers_seeker_serial             # GPS2/UART8, framed external seeker
+  servo:            drivers_servo_pwm_dshot           # FMU PWM outputs 1..4
+  servo_can:        drivers_servo_xqpower_can         # CAN1, XQPOWER CANopen servos
+  motor_esc:        absent                             # no propulsion ESC on this airframe rev
+
+  # ───────── DAL A (REQUIRES SHIELD on Pixhawk 6X) ─────────
+  pyro:             drivers_pyro_shield_pending       # jihad-pyro-shield-v1, R2.5.2 (DAL A, JIHAD clean-room — NOT vendored)
+  # No in-flight termination receiver or command is present on this board.
+
+  # ───────── Power ─────────
+  power_monitor:    drivers_power_ina226              # external digital PM, I2C1 @0x41
+  battery_bms:      drivers_power_bq40z80              # optional external pack SMBus @0x0B
+
+  # ───────── Comms ─────────
+  telemetry:        drivers_uart_telemetry            # TELEM1 = UART7, transparent RFD900x link
+  can_bus:          drivers_fdcan1_pending            # generic CAN transport remains pending
+  serial:           drivers_uart_raw_pending
+
+  # ───────── Low-level peripherals ─────────
+  spi:              drivers_stm32_spi_pending         # SPI1/2/3/5/6 sensor + flash buses
+  gpio:             drivers_stm32_gpio_pending        # used by board_init for LEDs etc.
+  adc:              drivers_stm32_adc_pending         # ADC1 (5V_VALID, BRICK1/2 sense), ADC3 (HW_VER/REV)
+  timer:            drivers_stm32_systick_pending     # SysTick @ 1 ms tick
+  watchdog:         drivers_watchdog_iwdg_pending     # production IWDG | R2.4.5 (DAL A)
+
+  # ───────── Storage ─────────
+  config_fram:      drivers_storage_fm25v02a_pending  # SPI5, CS=PG7 (32 KB FRAM)
+  flight_log_sd:    drivers_storage_sdmmc_pending     # microSD slot
+
+# A physical SPI seat can carry different silicon on different FMU-module
+# revisions.  The `drivers:` rows above are only the V6X_8 authoring defaults;
+# this matrix is the complete source-known compatibility set for each immutable
+# seat.  Pending tokens remain visible but cannot receive runtime authority.
+# External GPS/radio/servo/seeker/power endpoints are intentionally absent:
+# they are installation choices, not FMU-revision choices.
+variant_drivers:
+  baro:
+    - drivers_baro_icp201
+  imu_primary:
+    - drivers_imu_icm20649_pending
+    - drivers_imu_icm42670p_pending
+    - drivers_imu_icm45686
+  imu_redundant_0:
+    - drivers_imu_icm42688p
+    - drivers_imu_iim42652
+    - drivers_imu_icm45686
+    - drivers_imu_iim42653_pending
+  imu_redundant_1:
+    - drivers_imu_bmi088
+    - drivers_imu_icm20649_pending
+    - drivers_imu_adis16470_pending
+    - drivers_imu_icm45686
+    - drivers_imu_iim42653_pending
+  mag:
+    - drivers_mag_bmm150
+
+# External installation choices are independent of the detected FMU module.
+# Only drivers that use the same physical transport/electrical contract share
+# an endpoint.  CAN/PWM/UART are separate endpoints; the UI never offers a
+# UART driver on a PWM pin merely because both implement IServo.
+installation_drivers:
+  gps:
+    - drivers_gps_ublox
+    - drivers_gps_navdata160
+  seeker:
+    - drivers_seeker_serial
+  servo:
+    - drivers_servo_pwm_dshot
+  servo_can:
+    - drivers_servo_xqpower_can
+  power_monitor:
+    - drivers_power_ina226
+    - drivers_power_ina228
+  battery_bms:
+    - drivers_power_bq40z80
+  telemetry:
+    - drivers_uart_telemetry
+
+# Notes on Pixhawk-6X-only resources NOT projected as MDB component slots:
+#   * Second baro (ICP-20100), external mag (IST8310), CANopen servo path,
+#     PX4IO co-processor link, and I2C buses live in board.yaml as facts
+#     about the silicon but are not first-class flight components today.
+#     They become BSP slots once R3.15.7-ext extends MDB.yaml — track in
+#     PROVENANCE.md §3 "Layer 2.1 follow-up" line.
+
+# ─────────────────────────────────────────────────────────────────────
+# Forbidden combinations (compile-time enforced by board_manifest_validator):
+#   pyro: absent     ← Pixhawk-6X flight build MUST have pyro driver
+#                      (via jihad-pyro-shield-v1; on-FMU pyro = N/A on this PCB)
+#   watchdog: absent ← MUST have production watchdog
+#   imu_primary: absent ← at least one IMU is mandatory; Pixhawk 6X has 3 onboard
+# `fts:` BSP slot + jihad-fts-shield-v1 program REMOVED 2026-05-12
+# (HARDWARE_MASTER_PLAN.md v1.15) — fire-and-forget tactical scope,
+# no RF uplink.
+#
+# Acceptance: `tools/board_manifest_validator.py embedded/boards/pixhawk-6x`
+# returns 0 even with `_pending` driver tokens (they signal "not yet
+# vendored from PX4"); the gate flips when a `flight=true` profile is
+# selected — to be added in R2.6 alongside FreeRTOS / scheduler decision.
+# ─────────────────────────────────────────────────────────────────────

@@ -1,0 +1,408 @@
+{
+  "aero": {
+    "aero_coeffs_csv": "stages/stage1/aero_coeffs.csv",
+    "ca_3d_motor_off_csv": "stages/stage1/ca_3d_coeffs_motor_off.csv",
+    "ca_3d_motor_on_csv": "stages/stage1/ca_3d_coeffs_motor_on.csv",
+    "damping_coeffs_csv": "stages/stage1/damping_coeffs.csv",
+    "enable_high_mach_corrections": true,
+    "fin_deflection_csv": "stages/glider/fin_deflection_coeffs.csv",
+    "roll_aero_csv": "stages/glider/roll_aero_coeffs.csv"
+  },
+  "capabilities": {
+    "allocation": [
+      "fins",
+      "tvc",
+      "blended",
+      "ballistic-passthrough"
+    ],
+    "control": [
+      "pid-cascade",
+      "lqr",
+      "h-infinity"
+    ],
+    "guidance": [
+      "passthrough",
+      "pitch-program",
+      "ballistic",
+      "glide",
+      "waypoint-3d",
+      "impact-angle"
+    ],
+    "navigation": [
+      "ekf15",
+      "ekf22"
+    ]
+  },
+  "envelope": {
+    "apogee_max_km": 850.0,
+    "apogee_typical_km": 532.1,
+    "burn_time_s": 189.6,
+    "cep_m": 5.0,
+    "range_max_km": 1500,
+    "range_min_km": 0,
+    "range_typical_km": 1400.0,
+    "reference_source": "Deterministic sequential-stage SITL baseline bounded by the public HTV-2 mission and Northrop Grumman Minotaur IV/V/VI User Guide release 2.5; not flight-certified performance.",
+    "speed_max_mach": 10.0,
+    "typical_engagement_km": 1000.0,
+    "typical_target_g": 0.0
+  },
+  "geometry": {
+    "diameter_m": 2.34,
+    "fin_config_type": "X",
+    "fin_count": 4,
+    "fin_location_kind": "tail",
+    "length_m": 23.88,
+    "ref_area_m2": 4.300840342764427
+  },
+  "launch": {
+    "launcher_config": {
+      "bore_diameter_m": 0.532,
+      "chamber_burn_time_s": 56.6,
+      "chamber_pressure_per_engine_peak_Pa": 10000000.0,
+      "gravity_m_s2": 9.80665,
+      "num_engines": 1,
+      "pre_ignition_align_time_s": 0.1,
+      "swing_arm_eccentric_offset_m": 0.05,
+      "swing_arm_retraction_time_s": 0.6,
+      "t_w_release_threshold": 1.2,
+      "tip_off_time_constant_s": 0.02,
+      "tower_height_m": 30.0,
+      "trigger": {
+        "fallback_time_s": 7.0,
+        "kind": "time",
+        "threshold": 0.01
+      }
+    },
+    "launcher_type": "tower",
+    "mode": "ground"
+  },
+  "mass": {
+    "cg_dry_body_m": [
+      11.94,
+      0.0,
+      0.0
+    ],
+    "cg_propellant_body_m": [
+      9.25,
+      0.0,
+      0.0
+    ],
+    "inertia_dry": {
+      "Ixx": 5631.655,
+      "Iyy": 393820.261,
+      "Izz": 393820.261
+    },
+    "inertia_full": {
+      "Ixx": 58315.14,
+      "Iyy": 4077963.81,
+      "Izz": 4077963.81
+    },
+    "mass_dry_kg": 8228.0,
+    "mass_propellant_kg": 76972.0
+  },
+  "meta": {
+    "applicable_launcher_types": [
+      "tower"
+    ],
+    "display_name": "HGV DART (lite)",
+    "family": "hypersonic_glide_vehicle",
+    "id": "dart_lite",
+    "nation": "generic",
+    "operator_class": "strategic_platform"
+  },
+  "mission_envelope": {
+    "algorithm_version": 3,
+    "allowed_regimes": [
+      "glide"
+    ],
+    "atmosphere_profile_id": "midlat_avg_solaravg",
+    "ballistic_tof_s": 791.1,
+    "derived": true,
+    "derived_at": "2026-08-03T06:43:44Z",
+    "derived_by": "tools/compute_rocket_mission_envelope.py",
+    "family": "hypersonic_glide_vehicle",
+    "launch_modes": [
+      "ground"
+    ],
+    "max_altitude_m": 522775.8,
+    "max_range_m": 3343505.9,
+    "optimal_range_loft_deg": 88.0,
+    "range_basis": "passive_ballistic_ground_impact_sweep",
+    "range_limit_kind": "empirical_sweep_benchmark",
+    "status": "derived",
+    "thrust_to_weight": 2.662
+  },
+  "provenance": {
+    "aero_data_provided": true,
+    "last_modified_iso": "2026-05-18",
+    "notes": "Four-stage represented configuration: Minotaur IV Lite SR118/SR119/SR120 boost stack followed by the unpowered DART glide vehicle. Public sources establish the three motors, thrust levels, SLC-8/HTV-2 mission connection, and the removal of the orbital fourth stage. Detailed mass properties, thrust ramps, and aerodynamic grids are explicitly engineering approximations for deterministic SITL only; they are not CFD, static-fire, ICD, HIL, or flight-certification evidence.",
+    "source": "HTV-2/Minotaur IV Lite represented configuration assembled from public Northrop Grumman and U.S. Space Force sources; stage mass splits remain open-literature engineering approximations.",
+    "thrust_curve_provided": true
+  },
+  "recommended_gnc": {
+    "acceptance": {
+      "gain_margin_db": 40.0,
+      "intercept": "pass",
+      "miss_m": 4.215275593055078,
+      "phase_margin_deg": 51.94368316072649
+    },
+    "allocation": "blended",
+    "control": "pid-cascade",
+    "control_tuning": {
+      "alpha_ff_limit_rad": 0.349,
+      "alpha_trim_ff_gain": 0.0,
+      "att_integrator_clamp_pitch": 1.0,
+      "att_integrator_clamp_roll": 1.0,
+      "att_integrator_clamp_yaw": 1.0,
+      "att_integrator_leak_hz": 0.0,
+      "integral_authority_qbar_coeff": 0.0,
+      "integrator_clamp_pitch": 5.0,
+      "integrator_clamp_roll": 1.0,
+      "integrator_clamp_yaw": 5.0,
+      "k_att_i_pitch": 0.0,
+      "k_att_i_roll": 0.0,
+      "k_att_i_yaw": 0.0,
+      "k_att_pitch": 4.0,
+      "k_att_roll": 0.0,
+      "k_att_yaw": 4.0,
+      "kaw_att_back_calc_pitch": 0.0,
+      "kaw_att_back_calc_roll": 0.0,
+      "kaw_att_back_calc_yaw": 0.0,
+      "kaw_back_calc_pitch": 0.0,
+      "kaw_back_calc_roll": 0.0,
+      "kaw_back_calc_yaw": 0.0,
+      "kd_pitch": 0.005,
+      "kd_roll": 0.0,
+      "kd_yaw": 0.005,
+      "ki_pitch": 0.05,
+      "ki_roll": 0.0,
+      "ki_yaw": 0.05,
+      "kp_pitch": 0.3,
+      "kp_roll": 0.0,
+      "kp_yaw": 0.3,
+      "moment_max_pitch": 5.0,
+      "moment_max_qbar_coeff": 0.0,
+      "moment_max_roll": 0.5,
+      "moment_max_yaw": 5.0,
+      "omega_cmd_max": 5.0,
+      "omega_lpf_alpha": 0.7,
+      "omega_lpf_cutoff_hz": 0.0
+    },
+    "control_tuning_contract": {
+      "campaign_authored": [
+        "k_att_roll",
+        "kd_roll",
+        "ki_roll",
+        "kp_roll"
+      ],
+      "completeness": "full",
+      "controller": "pid-cascade",
+      "expert_policy": {
+        "alpha_auth_aero": {
+          "policy": "expert_excluded",
+          "reason": "catalog-derived at runtime from the airframe aero tables (controls_design.resolve_alpha_auth_aero, Rule #37); operator override via control_params API"
+        },
+        "kaw_att_back_calc": "pinned_zero",
+        "kaw_back_calc": "pinned_zero"
+      },
+      "inherits_cpp_default": [],
+      "materialized_from": {
+        "backend": "PIDCascadeParams",
+        "generated_by": "tools/write_recommended_gnc.py",
+        "source": "campaign_control_params + cpp_defaults_parity_table"
+      }
+    },
+    "derived": true,
+    "derived_at": "2026-07-22T17:36:53Z",
+    "derived_by": "tools/gnc_design_campaign.py",
+    "engagement": {
+      "launch_pitch_deg": 78.0,
+      "success_radius_m": 30.0,
+      "target_ned": [
+        600.0,
+        0.0,
+        -2822.7780656870705
+      ]
+    },
+    "guidance": {
+      "program": [
+        {
+          "guard": "burnout",
+          "guard_value": null,
+          "law_id": "pitch-program"
+        },
+        {
+          "guard": "flight_phase_reached",
+          "guard_value": 11,
+          "law_id": "pn"
+        },
+        {
+          "guard": "manual",
+          "guard_value": null,
+          "law_id": "pn"
+        }
+      ]
+    },
+    "navigation": "ekf15",
+    "status": "pass"
+  },
+  "recommended_mission": {
+    "acceptance": {
+      "metric": "intercept",
+      "miss_m": 7.1225264595979665,
+      "success_radius_m": 30.0,
+      "within_envelope": true
+    },
+    "archetype": "M-D",
+    "derived": true,
+    "derived_at": "2026-07-22T17:47:36Z",
+    "derived_by": "tools/mission_design_campaign.py",
+    "launch": {
+      "azimuth_deg": 0.0,
+      "elevation_deg": 78.0,
+      "launcher_config": {
+        "bore_diameter_m": 0.532,
+        "chamber_burn_time_s": 56.6,
+        "chamber_pressure_per_engine_peak_Pa": 10000000.0,
+        "gravity_m_s2": 9.80665,
+        "num_engines": 1,
+        "pre_ignition_align_time_s": 0.1,
+        "swing_arm_eccentric_offset_m": 0.05,
+        "swing_arm_retraction_time_s": 0.6,
+        "t_w_release_threshold": 1.2,
+        "tip_off_time_constant_s": 0.02,
+        "tower_height_m": 30.0,
+        "trigger": {
+          "fallback_time_s": 7.0,
+          "kind": "time",
+          "threshold": 0.01
+        }
+      },
+      "launcher_type": "tower",
+      "mode": "ground",
+      "site": {
+        "alt_m": 100,
+        "country": "US",
+        "lat_deg": 34.57611,
+        "lon_deg": -120.63222,
+        "siteName": "Vandenberg SLC-8 reference origin"
+      }
+    },
+    "regime": "glide",
+    "simulation": {
+      "dt_s": 0.02,
+      "duration_s": 300.0,
+      "history_min_dt_s": 0.2
+    },
+    "status": "pass",
+    "target": {
+      "altitude_m": 2822.7780656870705,
+      "cross_m": 0.0,
+      "range_m": 600.0
+    }
+  },
+  "schema_version": {
+    "major": 2,
+    "minor": 1
+  },
+  "stability": {
+    "aero_coeffs_csv": "stages/stage1/aero_coeffs.csv",
+    "algorithm_version": 3,
+    "classification": "unstable",
+    "cm_alpha_reference_per_rad": -2.569716,
+    "cn_alpha_per_rad": 3.414828,
+    "critical_loading": "dry",
+    "critical_mach": 0.1,
+    "derived": true,
+    "derived_at": "2026-07-31T01:50:10Z",
+    "derived_by": "tools/compute_rocket_stability.py",
+    "derived_from": [
+      "aero.stages/stage1/aero_coeffs.csv (Mach, alpha, CN, CM)",
+      "aero.moment_reference_semantics",
+      "aero.moment_reference_point_m (or runtime wet-CG fallback)",
+      "geometry.diameter_m",
+      "mass.cg_dry_body_m",
+      "mass.cg_full_body_m (when authored)",
+      "mass.cg_propellant_body_m (wet-CG fallback only)"
+    ],
+    "mach_max": 5.0,
+    "mach_min": 0.1,
+    "method": "aero_coefficient_slopes",
+    "moment_reference_point_m": 9.509781,
+    "moment_reference_semantics": "fixed_reference_station",
+    "notes": "CP is derived from the authored CN-alpha and CM-alpha slopes at\nevery Mach using the catalog moment-reference station. The cached\nresult is the worst Mach and wet/dry loading state. No draft\ngeometry heuristic participates. >= 1 cal = stable, [0,1) =\nmarginal, < 0 = unstable.\n",
+    "response_type": "non_minimum_phase",
+    "source": "catalog_aero",
+    "static_margin_calibers": -0.286038,
+    "static_margin_dry_calibers": -0.286038,
+    "static_margin_full_calibers": 0.752517,
+    "x_cg_dry_m_from_nose": 11.94,
+    "x_cg_full_m_from_nose": 9.509781,
+    "x_cp_m_from_nose": 11.27067
+  },
+  "stage_mass_semantics": "component_stack",
+  "stages": [
+    {
+      "mass": {
+        "mass_dry_kg": 3600.0,
+        "mass_propellant_kg": 45400.0
+      },
+      "propellant": "solid",
+      "role": "boost",
+      "separation_mode": "cold",
+      "solid": {
+        "burn_time_s": 56.6,
+        "isp_sea_level_s": 229.0,
+        "isp_vacuum_s": 284.0,
+        "thrust_curve_csv": "stages/stage1/thrust_curve.csv"
+      },
+      "stage_id": "stage1"
+    },
+    {
+      "mass": {
+        "mass_dry_kg": 3200.0,
+        "mass_propellant_kg": 24500.0
+      },
+      "propellant": "solid",
+      "role": "sustain",
+      "separation_mode": "cold",
+      "solid": {
+        "burn_time_s": 61.0,
+        "isp_vacuum_s": 308.0,
+        "thrust_curve_csv": "stages/stage2/thrust_curve.csv"
+      },
+      "stage_id": "stage2"
+    },
+    {
+      "mass": {
+        "mass_dry_kg": 1128.0,
+        "mass_propellant_kg": 7072.0
+      },
+      "propellant": "solid",
+      "role": "sustain",
+      "separation_mode": "cold",
+      "solid": {
+        "burn_time_s": 72.0,
+        "isp_vacuum_s": 300.0,
+        "thrust_curve_csv": "stages/stage3/thrust_curve.csv"
+      },
+      "stage_id": "stage3"
+    },
+    {
+      "mass": {
+        "mass_dry_kg": 300.0,
+        "mass_propellant_kg": 0.0
+      },
+      "propellant": "coast",
+      "role": "coast",
+      "separation_mode": "cold",
+      "stage_id": "glider"
+    }
+  ],
+  "validation": {
+    "reference_cep_m": 5.0,
+    "reference_cep_range_km": 1400.0,
+    "reference_confidence": "open_literature",
+    "reference_source": "DARPA HTV-2 public summary + Northrop Grumman Minotaur IV/V/VI User Guide release 2.5"
+  }
+}

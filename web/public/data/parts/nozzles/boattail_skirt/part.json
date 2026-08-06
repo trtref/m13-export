@@ -1,0 +1,28 @@
+{
+  "detailScale": 0.03,
+  "mountPoints": [
+    {
+      "name": "body",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "exit",
+      "position": [
+        0,
+        0.12,
+        0
+      ]
+    }
+  ],
+  "nativeAxial": 0.12,
+  "nativeRadius": 0.1,
+  "partClass": "pure-scale",
+  "scaleAxes": {
+    "xz": "diameter",
+    "y": "length"
+  }
+}

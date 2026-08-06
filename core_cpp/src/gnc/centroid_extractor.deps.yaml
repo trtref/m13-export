@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Sub-pixel Centroid Extractor (Sezgin & Sankur 2004).
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: centroid_extractor
+display_name: "Sub-pixel Centroid Extractor (Sezgin & Sankur 2004)"
+kind: seeker
+category: design_only
+
+sources:
+  - core_cpp/src/gnc/centroid_extractor.cpp
+
+transitive_deps: []
+
+tuning_artifact: null
+
+applicable_profiles: []
+excluded_from_profiles: [mcu, linux, accelerated]
+required_capabilities: [fp64, exceptions]
+
+tick_time_us_estimate: 0
+
+requirements:
+  - SR-DSN-CENTROID-001
+  - SR-DSN-CENTROID-002
+  - SR-DSN-CENTROID-003
+
+owner: GNC team
+dal: D
+status: design_only
+notes: >
+  Sub-pixel centroid extraction from focal-plane imagery. Otsu thresholding + connected-component analysis.

@@ -1,0 +1,16 @@
+schema_version: 1
+id: fin-actuator-xqpower-can
+category: fin-actuator
+chip_name: XQPOWER CAN servo
+manufacturer: XQPOWER
+mass_g: 75.0
+dimensions_mm: [40.0, 20.0, 40.0]
+interface: CAN
+nominal_rate_hz: 250
+stats:
+  bus: CANopen
+  interface_standard: ISO-11898-2
+  channel_count: 4
+  bitrate_bps: 500000
+  feedback: encoder
+notes: "Driver-backed CAN fin actuator path."

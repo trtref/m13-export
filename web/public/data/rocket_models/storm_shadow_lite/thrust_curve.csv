@@ -1,0 +1,14 @@
+# Hand-authored 2026-05-19 — synthetic 2-phase thrust profile for storm_shadow_lite.
+# Phase 1: Solid booster, 6 s @ 60 kN avg (total impulse approx 360 kN s).
+# Phase 2: Turbomeca Microturbo TRI 60-30 turbojet cruise approximation,
+#          1000 s @ 2.8 kN (net cruise thrust matching public engine data).
+# Mass loss: 60 kg burned in boost (mdot 10.0 kg/s) + 340 kg in cruise
+#          (mdot 0.34 kg/s). Sum = 400 kg total.
+# R10.x ramjet/turbofan engine spec will replace this synthetic blend with a
+# true 2-stage profile when classified aero is not required.
+t_s,thrust_n,mdot_kg_s
+0.0,60000.0,10.0
+6.0,60000.0,10.0
+6.001,2800.0,0.34
+1006.0,2800.0,0.34
+1006.001,0.0,0.0

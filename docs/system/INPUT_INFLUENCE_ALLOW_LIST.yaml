@@ -1,0 +1,105 @@
+# JIHAD — Input Influence Allow-List (Rule #99 companion)
+#
+# Authority: AGENTS.md §1 Rule #99. Fields listed here are EXEMPT from the
+# differential-test requirement because they legitimately have no
+# behavioral influence on the trajectory — they are display-only metadata,
+# design-time estimates, sign-time provenance, or deprecated. Each entry
+# must declare:
+#   id            kebab-case unique id
+#   field         the exempt field path
+#   audience      display_only | design_time | deprecated | sign_time_metadata
+#   rationale     ≥ 30 chars explaining WHY behavioral verification is N/A
+#   permanent     true (forever-display-only) | false (+ remove_by_session)
+#
+# ─────────────────────────────────────────────────────────────────────────
+# Provenance (J-RULE99.REGISTRY-SHIP, 2026-06-29): shipped alongside
+# INPUT_INFLUENCE_REGISTRY.yaml to close the integrity gap where the Rule
+# #99 founding session described this file but never committed it. The 5
+# exemptions are sourced from catalog blocks already classified
+# `display_only` in CATALOG_FIELD_REACH.yaml (Rule #98) — they are the
+# canonical "looks tunable but is metadata" surfaces.
+# ─────────────────────────────────────────────────────────────────────────
+
+schema_version: 1
+entries:
+  - id: vehicle-stage-fin-set-id-design-identity
+    field: VehicleDraft.stages[].fin_set_id
+    audience: design_time
+    rationale: |
+      fin_set_id identifies continuity of one physical control-surface set
+      across configuration snapshots. It drives UI grouping and prevents a
+      duplicate preview mesh, but trajectory physics correctly uses each
+      configuration's fin_location instead; a trajectory differential test
+      for an identity label would therefore be meaningless.
+    permanent: true
+
+  - id: meta-block-display-only
+    field: rocket_properties.meta
+    audience: display_only
+    rationale: |
+      meta (display_name, family, designation, description) is pure
+      operator-facing labelling. It never enters the simulator ctor and has
+      zero effect on the trajectory — verified display_only in
+      CATALOG_FIELD_REACH.yaml::meta-block.
+    permanent: true
+
+  - id: capabilities-block-display-only
+    field: rocket_properties.capabilities
+    audience: display_only
+    rationale: |
+      capabilities is a human-readable summary card (range class, role
+      tags) rendered in the wizard library. Not consumed by any physics
+      path — verified display_only in CATALOG_FIELD_REACH.yaml.
+    permanent: true
+
+  - id: envelope-block-design-time-estimate
+    field: rocket_properties.envelope
+    audience: design_time
+    rationale: |
+      envelope is a design-time reachability estimate (Rule #34
+      approximation) shown as an advisory badge. The runtime trajectory is
+      computed by the 6-DOF, not by this estimate; it carries no behavioral
+      influence on the run output.
+    permanent: true
+
+  - id: seekers-block-display-only
+    field: rocket_properties.seekers
+    audience: display_only
+    rationale: |
+      seekers metadata is a post-run audit / display block describing the
+      seeker family options; the active seeker behavior is driven by the
+      GNC seeker config, not this catalog display block.
+    permanent: true
+
+  - id: datasheet-companion-display-only
+    field: datasheet.yaml
+    audience: sign_time_metadata
+    rationale: |
+      datasheet.yaml is a companion provenance/spec sheet captured for the
+      certification record (sign-time metadata). It documents the artifact
+      but never feeds the simulator — no differential test is meaningful.
+    permanent: true
+  - id: indi-throw-on-singular-g-flat
+    field: control_params.indi_throw_on_singular_g
+    audience: design_time
+    rationale: |
+      INDI singular-G fault toggle. The factory hard-codes the control-effectiveness
+      to a well-conditioned matrix, so the singular branch is unreachable at runtime
+      — toggling produces a bit-identical moment (verified by the guard test
+      test_indi_throw_on_singular_g_flat_unreachable_via_factory, which also fails
+      loud if G ever becomes singular). Numerical-safety config, no operator-
+      reachable behavioral effect.
+    permanent: true
+
+  - id: bang-bang-epsilon-flat
+    field: guidance_params.bang_bang_epsilon
+    audience: design_time
+    rationale: |
+      Bang-bang switching deadband epsilon (|s|<=eps ⇒ thruster OFF on surface
+      s=ydot+lambda*y). The envelope max is 10 but |s| is hundreds during homing, so
+      the deadband never swallows the surface at trajectory scale — physically-
+      correct inert behavior (a small deadband cannot move a large-surface
+      trajectory). Guarded by a documented_flat regression test that flips to alert
+      if a future change makes it bite. Not a silent backdoor: structural physics,
+      not insufficient probing.
+    permanent: true

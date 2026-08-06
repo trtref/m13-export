@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://jihad.local/schemas/physics_lineage.json",
+  "title": "PhysicsLineage",
+  "description": "J-CLONESOURCE-SEMANTIC-SPLIT (2026-06-22) — SSOT for the PhysicsLineage block carried on every VehicleDraft. The plan splits operator-intent (`cloneSource` — clicked the catalog library or product page) from physics-origin (`physicsLineage` — scratch / family-default reset / library-clone). Closes a §54 silent-data-leak where the pre-plan `IdentityFamilyPicker → Reset physics to family defaults` flow wrote `cloneSource: <representativeId>` and 12 downstream consumers misread that as 'operator chose to clone X.' The `tools/check_physics_lineage_parity.py` gate hashes this schema's `properties.kind.enum` list and asserts the matching constants on both sides — `web/src/types/vehicle.ts::PHYSICS_LINEAGE_KINDS` and `py_glue/m13_py/server/vehicles.py::PhysicsLineageKind` Literal — stay aligned. Adding / renaming a kind on one side without mirroring on the other fails CI.",
+  "type": "object",
+  "x-version": 1,
+  "required": ["kind", "representativeId", "recordedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["scratch", "library-clone", "family-default"],
+      "description": "Three honest origins for the draft's physics shape. `scratch` = operator started blank, no inherited physics. `family-default` = Page 1.0 `Reset physics to family defaults` seeded frame/stages/mass from the canonical family representative (the operator did NOT clone the rep). `library-clone` = explicit clone via the library picker or product page; aerodynamics/thermal/seeker/components/pyrotechnics carry the catalog values verbatim."
+    },
+    "representativeId": {
+      "type": ["string", "null"],
+      "maxLength": 128,
+      "description": "Rocket id of the representative. Null when kind='scratch' (no rep). Non-null when kind='family-default' or kind='library-clone'. On the library-clone arm of the cross-validator, `cloneSource` MUST equal this field."
+    },
+    "recordedAt": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "ISO-8601 timestamp written when the lineage first transitioned to its current kind. Used by the signed audit-chain envelope (Workstream D) so a verifier can distinguish a library-clone snapshot from a family-default snapshot even though both serialize the same catalog bytes. Empty string permitted for the scratch shape pre-stamping."
+    }
+  }
+}

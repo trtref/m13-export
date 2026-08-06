@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "experiment_id": "J-FRG-LEGACY-RAJ-BL5T1-ATTITUDE-TABLE-REPLAY",
+  "lane": "portable_legacy_harness_diagnostic",
+  "claim_class": "engineering_observation_only",
+  "oracle_eligible": false,
+  "historical_equivalence_claimed": false,
+  "verdict": "REPLAY_COMPLETE_BUT_NOT_BYTE_IDENTICAL_TO_FROZEN_ORACLE",
+  "scope": [
+    "tetac.dat",
+    "psic.dat",
+    "zm.dat"
+  ],
+  "excluded": [
+    "position.dat",
+    "closed_loop_result",
+    "guidance.dat",
+    "BurnOutVelocity.dat"
+  ],
+  "invocation": {
+    "choice": 3,
+    "launch_index": 5,
+    "target_index": 1,
+    "tuning": 0
+  },
+  "execution": {
+    "source_command": "tools/legacy_trace_harness/synthetic_chain_main.cpp 3 5 1 0",
+    "termination": "The process was intentionally terminated immediately after all three scoped files reached 132 closed rows. Exit 143 is expected; no downstream trajectory or closed-loop result was consumed.",
+    "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "compiler_flags": [
+      "-std=c++17",
+      "-O0",
+      "-g",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer"
+    ],
+    "binary_sha256": "5c31c9348980e278efb7a8ec7dbf677ab6452f00503dea7acde33645c6962147",
+    "sanitizer_findings": []
+  },
+  "source": {
+    "legacy_directory": "‏‏‏‏‏‏simulator_rajeh_v4",
+    "mex_sim_h_sha256": "0b48c6fab7f8dd5ae1df31b029f49d677aa084b1ab7e5ac6a506f06ae4c2c3d9",
+    "harness": "tools/legacy_trace_harness/synthetic_chain_main.cpp",
+    "harness_sha256": "661ca6271d619645fd02ce4ca4739981fe286c3c6df2900d97744c59983f42b2"
+  },
+  "reference_inputs": {
+    "laun.dat": {
+      "source": "data/reference_oracles/raj_v4_bl5t1/raw/laun.dat",
+      "sha256": "39b23c8fdbd8928f87d17acb75006ddf5f38747ce2e5b37c19e139026086114b",
+      "oracle_exact": true
+    },
+    "target3.dat": {
+      "source": "data/reference_oracles/raj_v4_bl5t1/raw/target3.dat",
+      "sha256": "9f18ae36c7a6c24e9bf01867c03a3477d72ab93d23933c0887b3c2faef67dafa",
+      "oracle_exact": true
+    },
+    "atmo.bin": {
+      "source": "legacy:atmo.bin",
+      "sha256": "2b8be4d1a28787b8edd62a2b7e6468e0b2bdd1eb449d2166232f8cc8051cce31"
+    },
+    "launchp.dat": {
+      "role": "borrowed_sibling_legacy",
+      "sha256": "40d461525c00cf982b134131f3a033d047aa1a2416f44c77cae7da12785ac104"
+    },
+    "tr1300.dat": {
+      "role": "borrowed_sibling_renamed",
+      "sha256": "aa47e1876114ea64c6e381edd4b504a5d07aa2e415e521dc9cee72a028de2e9b"
+    },
+    "tr1300w.dat": {
+      "role": "borrowed_sibling_renamed",
+      "sha256": "fd09fd590a2b917ea109260c051509cfb8cbfa1ba3269747c0ec57209e6946ac"
+    }
+  },
+  "temporary_compatibility_patches": [
+    {
+      "patch_id": "trans2_table_label_memory_safety",
+      "source": "TRANS2.CPP",
+      "original_sha256": "62fe02c999c8e953817a76f8ed100e8c6edfcbe29cceeafb1c31d5abee99766e",
+      "patched_sha256": "a454374face2561388dcf28e67796458fc37a99cfa31d42e44ece59e5bd4b47c"
+    },
+    {
+      "patch_id": "aero_reynolds_dimension_memory_safety",
+      "source": "AERO.CPP",
+      "original_sha256": "e61b9ec3809b70ea990b3d1436f12cb9ccca3fde1ec2759e169bad0a284dbaa1",
+      "patched_sha256": "977eaefe1ec43604fb49e27d30a2d484d36043bb691ed68d75900c834a979712"
+    },
+    {
+      "patch_id": "subm_portable_workdir_separator",
+      "source": "SUBM.CPP",
+      "original_sha256": "35eded4a3fa3409d9b345b058f5d95eb7579b923c23dcd79207e9d7907b66949",
+      "patched_sha256": "08c0b101f8bdece8e0f9986182c903d9bce5914525f86eadb15efb280144f62b"
+    }
+  ],
+  "artifacts": {
+    "tetac.dat": {
+      "sha256": "7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c",
+      "size_bytes": 2618,
+      "rows": 132,
+      "time_first_s": 1.09,
+      "time_last_s": 79.69,
+      "first_row": [
+        1.09,
+        -0.456
+      ],
+      "last_row": [
+        79.69,
+        -29.669
+      ],
+      "oracle_sha256": "ebad31987a1d55bb062b8bfffa525257b078e7b2cdb71c8d4a15e1305834c951",
+      "byte_identical_to_oracle": false,
+      "value_rmse_deg": 0.8431932809806477,
+      "value_max_abs_delta_deg": 1.2059999999999995
+    },
+    "psic.dat": {
+      "sha256": "bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31",
+      "size_bytes": 2361,
+      "rows": 132,
+      "time_first_s": 1.09,
+      "time_last_s": 79.69,
+      "first_row": [
+        1.09,
+        0.199
+      ],
+      "last_row": [
+        79.69,
+        0.266
+      ],
+      "oracle_sha256": "2097d4e7e44455edab0bb5092a3f8111cdd120bd46572be0fc8e4f71ed352211",
+      "byte_identical_to_oracle": false,
+      "value_rmse_deg": 0.008078216124713171,
+      "value_max_abs_delta_deg": 0.014999999999999986
+    },
+    "zm.dat": {
+      "sha256": "7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907",
+      "size_bytes": 3743,
+      "rows": 132,
+      "time_first_s": 1.09,
+      "time_last_s": 79.69,
+      "first_row": [
+        1.09,
+        -0.035,
+        -0.073
+      ],
+      "last_row": [
+        79.69,
+        -433.613,
+        -7.103
+      ],
+      "oracle_sha256": "5ece89d57c99974a6b989810db53caa34a1a2b881bdc2fd39bfffa42e7efc901",
+      "byte_identical_to_oracle": false,
+      "position_rmse_m": 12.339752437536864,
+      "position_max_abs_delta_m": 19.035000000000025,
+      "velocity_rmse_m_s": 0.27519849585564987,
+      "velocity_max_abs_delta_m_s": 0.4969999999999999
+    }
+  }
+}

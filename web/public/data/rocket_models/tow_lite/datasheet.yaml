@@ -1,0 +1,32 @@
+# J-R12.1.1 — Product-card marketing copy for tow_lite (BGM-71 TOW).
+# Sources: Raytheon TOW public PR, US Army fact sheet, Janes Land-Based
+# Air Defence. English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Wire-guided heavy anti-tank missile fired from ground-mounted,
+  vehicle-mounted, and helicopter platforms, providing high-probability
+  defeat of main battle tanks and fortified positions at extended range.
+
+mission_capabilities:
+  - "Tube-launched, optically tracked, wire-guided engagement"
+  - "Tandem shaped-charge warhead for explosive reactive armor defeat"
+  - "Daylight, night, and limited-visibility operation"
+  - "Ground tripod, vehicle, and helicopter mounting options"
+  - "Operator-in-the-loop guidance through impact"
+  - "Direct-fire engagement against fixed and moving targets"
+
+potential_targets:
+  - "Main battle tanks"
+  - "Infantry fighting vehicles and armored personnel carriers"
+  - "Bunkers and reinforced field fortifications"
+  - "Buildings and urban strongpoints"
+  - "Low-flying helicopters in self-defense role"
+
+notes: |
+  Lite model — open Raytheon and US Army figures. Wire-guidance is
+  modeled as an operator command channel; warhead is single-charge in
+  the simulator.

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "reference_id": "frg_reconstructed_legacy_v1",
+  "adoption_date": "2026-07-22",
+  "role": "project_adopted_historical_replacement_reference",
+  "comparison_consumer": "modern_fused_reserve_gnc",
+  "historical_oracle": false,
+  "project_historical_reference_status": "adopted_replacement",
+  "project_reference_substitution_decision": "docs/system/FRG_REFERENCE_SUBSTITUTION_DECISION.yaml",
+  "historical_equivalence_claimed": false,
+  "parity_or_milestone_a_eligible": false,
+  "replacement_reference_comparison_eligible": true,
+  "execution": {
+    "kind": "real_execution_of_reconstructed_legacy_chain",
+    "sequence": [3, 4, 5],
+    "isolated_temporary_copy": true,
+    "address_sanitizer_enabled": true,
+    "undefined_behavior_sanitizer_enabled": true,
+    "sanitizer_findings": 0,
+    "exact_result_repeatability": true,
+    "independent_verification_runs": 2
+  },
+  "case_identity": {
+    "launch_index": 5,
+    "target_index": 1,
+    "modeled_range_m": 565000.015901636
+  },
+  "selected_configuration": {
+    "stage": 6,
+    "channel": 2,
+    "gain_order": ["K_w_pitch", "K_i_integ_acc", "K_p_integ_acc"],
+    "gains": [1.3635000000000002, 0.7726500000000001, 0.00001389544238338988],
+    "gain_application": ["gain[0]/q", "gain[1]/q", "gain[2]/q"],
+    "aiming_offset_deg": 0.0,
+    "launch_elevation_offset_deg": 0.0
+  },
+  "reference_result": {
+    "simulated_impact_time_s": 429.577859512,
+    "terminal_position_m": [564261.203026915, -27184.017870562, -0.451525032],
+    "target_position_m": [564263.713232840, -27184.709072055, -0.016520806],
+    "terminal_error_3d_m": 2.639720054542523,
+    "impact_measurement": "linear_interpolation_at_target_altitude_crossing"
+  },
+  "accuracy_disclosure": {
+    "submeter_goal_m": 1.0,
+    "submeter_goal_achieved": false,
+    "adopted_engineering_reference_limit_m": 3.0,
+    "adopted_engineering_reference_limit_achieved": true
+  },
+  "modern_comparison_limits": {
+    "terminal_position_axis_absolute_m": 5.0,
+    "terminal_error_3d_absolute_m": 3.0,
+    "simulated_impact_time_absolute_s": 1.0
+  },
+  "generated_trajectory_artifacts": {
+    "tetac.dat": {"size_bytes": 2618, "sha256": "7821ace03fdb7867cb95d8e539911a0c032086b7853c58b9ae7e16978a61a12c"},
+    "psic.dat": {"size_bytes": 2361, "sha256": "bbe0866c1500e3f06ab42e4586d6140854565ea0032b378bdf8c09128b8a4c31"},
+    "zm.dat": {"size_bytes": 3743, "sha256": "7ec0e95b680f1568029531152e64180132a22e480edd239f5cf38ccd040ee907"},
+    "position.dat": {"size_bytes": 18834, "sha256": "2d6055d7a1de17405fe4a877fbe4ac7eeb4f489547ce8bfb5b3c65638eeca2f3"},
+    "guidance.dat": {"size_bytes": 61, "sha256": "9c41e32d8b951ad22ec13cb0045bb0087a5b3ad7b2d7c48dd93bb2cff735eb27"},
+    "sl1.dat": {"size_bytes": 15, "sha256": "3a232b22346b6d3076c9aab414de49b9e38bd8016833213c1dc0fadb0cb00d0e"},
+    "BurnOutVelocity.dat": {"size_bytes": 37, "sha256": "e323b49bfbc0a296b570860c0c47ac0005e693cfd01a356579147a4e2cb60be3"}
+  },
+  "boundary": {
+    "replaces_missing_historical_reference_for_engineering_comparison": true,
+    "does_not_unblock_phase_0b": false,
+    "phase_0b_replacement_qualification_satisfied": true,
+    "project_progression_unblocked_by_user_substitution": true,
+    "original_g0_provenance_remains_archivally_blocked": true,
+    "reason": "The execution is real, but launch and aerodynamic inputs were reconstructed or borrowed and the missing historical transcript and exact toolchain were not recovered."
+  }
+}

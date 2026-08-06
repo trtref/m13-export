@@ -1,0 +1,9 @@
+# Spice-1000 is an unpowered electro-optical glide bomb (no propulsion).
+# Schema requires a stages[] with a propellant enum; we use the smallest
+# representable solid stage with effectively-zero thrust (10 N tail, 0.05 s)
+# so the v2 discriminator passes while the dynamics behave as a glider.
+t_s,thrust_n,mdot_kg_s
+0.0,0.0,0.0
+0.025,0.0,0.0
+0.05,0.0,0.0
+0.06,0.0,0.0

@@ -1,0 +1,159 @@
+# ============================================================================
+# JIHAD Sensor Library — canonical registry of IMU/baro/mag/GPS chips
+# ============================================================================
+#
+# Every entry is a fully-specified MEMS sensor that a vehicle / GNC config
+# may reference via ``chip_ref: <id>`` from Stage 3.1 (Sensors). The values
+# are the single source of truth for the wizard library mode, the noisy-truth
+# simulator backend, and the embedded driver defaults.
+#
+# Scope: J-R7.9.1 Sensor Suite + Realism Mode (Phase 7 R7.9 Realism). Sister
+# registry to ``actuator_library.yaml`` (Phase 10 Mission Contract).
+#
+# Datasheet provenance: each entry's manufacturer + datasheet revision is
+# noted in ``notes:``. Values are vendor-declared (typical / room temp);
+# re-measure on JIHAD bench before flight-grade use.
+#
+# Units:
+#   - gyro_noise_density_dps_rthz       degrees / second / sqrt(Hz)
+#   - accel_noise_density_ug_rthz       micro-g / sqrt(Hz)
+#   - gyro_bias_stability_dph           degrees / hour (Allan-variance floor)
+#   - accel_bias_stability_mg           milli-g (Allan-variance floor)
+#   - gyro_dynamic_range_dps            degrees / second (full-scale)
+#   - accel_dynamic_range_g             g (full-scale)
+#   - bandwidth_hz                      Hz (-3 dB)
+#   - update_rate_hz                    Hz (max output data rate)
+#   - noise_rms_pa                      Pa (1-sigma)
+#   - noise_rms_nt                      nT (1-sigma)
+#   - bias_drift_pa_per_s               Pa / second
+#   - bias_pa                           Pa (zero-flow offset)
+#   - bias_nt                           nT (hard-iron offset)
+#   - pos_noise_m                       m (1-sigma horizontal/vertical mix)
+#   - vel_noise_mps                     m / second (1-sigma)
+#   - latency_ms                        ms (measurement-to-output)
+#
+# @req SR-SNS-LIBRARY-001 (DAL B)
+# ============================================================================
+
+version: 2
+
+sensors:
+  # ==========================================================================
+  # IMU — gyro + accelerometer (3-axis each)
+  # ==========================================================================
+  imu:
+    # ------------------------------------------------------------------------
+    # Bosch BMI088 — dual-chip (BMG250 gyro + BMA250 accel) on Pixhawk 6X
+    # ------------------------------------------------------------------------
+    - id: bmi088
+      name: "Bosch BMI088"
+      manufacturer: "Bosch Sensortec"
+      kind: imu
+      gyro_noise_density_dps_rthz: 0.014
+      # Bosch's BMI088 flyer publishes 230 ug/sqrt(Hz) at the configured
+      # widest range (+/-24 g).  The lower 160/190 per-axis figures in the
+      # data sheet are conditioned on +/-3 g and must not be mixed with this
+      # range setting.
+      accel_noise_density_ug_rthz: 230.0
+      # Bosch BMI088 flyer: bias stability < 2 degree/hour. This is not the
+      # separate datasheet zero-rate offset (up to +/-1 degree/second).
+      gyro_bias_stability_dph: 2.0
+      accel_bias_stability_mg: 0.1
+      gyro_dynamic_range_dps: 2000.0
+      accel_dynamic_range_g: 24.0
+      bandwidth_hz: 280.0
+      update_rate_hz: 2000.0
+      notes: >
+        Dual-chip IMU (separate gyro + accel dies) used on Pixhawk 6X.
+        Flight-grade reference for JIHAD. Datasheet rev 1.9 (Bosch
+        BST-BMI088-DS000-19) + product flyer BST-BMI088-FL000 for the
+        +/-24 g noise-density and <2 degree/hour gyro-bias-stability values.
+
+    # ------------------------------------------------------------------------
+    # InvenSense ICM-45686 — high-performance MEMS IMU
+    # ------------------------------------------------------------------------
+    - id: icm-45686
+      name: "InvenSense ICM-45686"
+      manufacturer: "TDK InvenSense"
+      kind: imu
+      gyro_noise_density_dps_rthz: 0.0038
+      accel_noise_density_ug_rthz: 70.0
+      gyro_bias_stability_dph: 1.0
+      accel_bias_stability_mg: 0.05
+      gyro_dynamic_range_dps: 4000.0
+      accel_dynamic_range_g: 32.0
+      bandwidth_hz: 800.0
+      update_rate_hz: 6400.0
+      notes: >
+        Lower-noise alternative to BMI088. Used on MicoAir H743 and high-end
+        flight controllers. Datasheet DS-000577 rev 1.5.
+
+  # ==========================================================================
+  # Barometer — static pressure → altitude
+  # ==========================================================================
+  baro:
+    # ------------------------------------------------------------------------
+    # Bosch BMP388 — high-precision barometer (Pixhawk 6X default)
+    # ------------------------------------------------------------------------
+    - id: bmp388
+      name: "Bosch BMP388"
+      manufacturer: "Bosch Sensortec"
+      kind: baro
+      noise_rms_pa: 4.0
+      bias_drift_pa_per_s: 0.01
+      update_rate_hz: 200.0
+      notes: >
+        ~3 cm RMS altitude noise at sea level (≈4 Pa). Standard on Pixhawk 6X.
+        Datasheet rev 1.5 (Bosch BST-BMP388-DS001).
+
+    # ------------------------------------------------------------------------
+    # Infineon DPS310 — low-cost alternative
+    # ------------------------------------------------------------------------
+    - id: dps310
+      name: "Infineon DPS310"
+      manufacturer: "Infineon"
+      kind: baro
+      noise_rms_pa: 6.0
+      bias_drift_pa_per_s: 0.02
+      update_rate_hz: 128.0
+      notes: >
+        ~5 cm RMS altitude noise (≈6 Pa). Common second-source on commercial
+        flight controllers. Datasheet rev 1.2.
+
+  # ==========================================================================
+  # Magnetometer — 3-axis magnetic field
+  # ==========================================================================
+  mag:
+    # ------------------------------------------------------------------------
+    # Bosch BMM150 — geomagnetic sensor (Pixhawk 6X internal)
+    # ------------------------------------------------------------------------
+    - id: bmm150
+      name: "Bosch BMM150"
+      manufacturer: "Bosch Sensortec"
+      kind: mag
+      noise_rms_nt: 50.0
+      bias_nt: 200.0
+      update_rate_hz: 30.0
+      notes: >
+        ~50 nT RMS noise → ~0.5° heading uncertainty at mid-latitudes.
+        Hard-iron calibration mandatory before flight. Datasheet rev 1.1.
+
+  # ==========================================================================
+  # GPS — position + velocity + UTC
+  # ==========================================================================
+  gps:
+    # ------------------------------------------------------------------------
+    # u-blox ZED-F9P — multi-band RTK-ready receiver (JIHAD BOM)
+    # ------------------------------------------------------------------------
+    - id: ublox-zed-f9p
+      name: "u-blox ZED-F9P"
+      manufacturer: "u-blox"
+      kind: gps
+      pos_noise_m: 1.0
+      vel_noise_mps: 0.05
+      update_rate_hz: 10.0
+      latency_ms: 50.0
+      notes: >
+        Standalone (no RTK): ~1.0 m horizontal, ~1.5 m vertical, ~0.05 m/s
+        velocity. Up to 20 Hz update rate with reduced constellations; 10 Hz
+        typical for full multi-band. The official JIHAD GPS (R2 §7.2 BOM).

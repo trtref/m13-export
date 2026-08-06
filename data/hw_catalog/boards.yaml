@@ -1,0 +1,489 @@
+# JIHAD — Hardware Catalog: Boards (v1.2 COTS scope)
+# ─────────────────────────────────────────────────────────────────────
+# This file is the authoritative L2 catalog of boards consumed by:
+#   * Hardware Configurator UI (Sprint 4 — `BoardPicker.vue`)
+#   * Backend `/api/hw/catalog/boards` (Sprint 3 — `hw_catalog_service.py`)
+#
+# Each entry validates against `data/hw_catalog/_schema/board_v1.yaml`
+# (per SR-HW-CAT-001) and pins `schema_version: "1.0.0"` (per
+# SR-HW-CAT-002).
+#
+# Entries here are user-facing summaries. The full L1 hardware spec
+# (memory map, clock tree, pin map, linker.ld, startup.S) lives at
+# `embedded/boards/<id>/board.yaml` and is referenced by
+# `l1_manifest_path` when `status >= software-closed`.
+#
+# Sprint 2a opens this file with the first entry: Pixhawk 6X (the
+# primary flight target per `BOARD_DECISION.md`). Subsequent sprints
+# add: M130/STM32F405 (Sprint 1a), Pixhawk derivatives (Sprint 5),
+# and the 13 COTS boards from `HARDWARE_MASTER_PLAN.md` §5.1.
+#
+# References:
+#   HARDWARE_MASTER_PLAN.md §3a, §5.1, §6.1
+#   docs/system/SRS.yaml          SR-HW-CAT-001, SR-HW-CAT-002
+#   docs/system/BOARD_DECISION.md
+# ─────────────────────────────────────────────────────────────────────
+
+- schema_version: "1.0.0"
+  catalog_id: "px4/fmu-v6x"
+  l1_manifest_path: "embedded/boards/pixhawk-6x/board.yaml"
+
+  vendor:
+    name: "Holybro"
+    type: "cots"
+    website: "https://holybro.com/products/pixhawk-6x"
+
+  product:
+    name: "Pixhawk 6X (FMUv6X)"
+    family: "pixhawk"
+    revision: "A"
+    datasheet_url: "https://docs.holybro.com/autopilot/pixhawk-6x"
+
+  tier: 2                              # Tier-2 PX4 reference, primary flight target
+  dal_target: "B"                      # JIHAD code DAL-B; DAL-A subsystems via add-on shields
+  status: "software-closed"            # R2.2 closed 2026-05-08; HIL pending Sprint 2
+
+  capabilities:
+    - fins
+    - triple_imu
+    - dual_baro
+    - ethernet
+    - dual_power_input
+    - canopen_servos
+    - fdcan
+    - cyphal
+    - mavlink
+    - pwm_dshot
+    - gps_external
+    - onboard_baro
+    - onboard_mag
+    - onboard_imu
+    - hil_ready
+
+  mcu_summary:
+    family: "stm32h7"
+    core: "cortex-m7"
+    sysclk_mhz: 480
+    flash_kb: 2048
+    sram_kb: 1024
+
+  buses_available:
+    - { kind: spi,      name: "SPI1", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,      name: "SPI2", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,      name: "SPI3", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,      name: "SPI5", max_speed_hz: 24000000, slots: 2 }
+    - { kind: spi,      name: "SPI6", max_speed_hz: 24000000, slots: 2 }
+    - { kind: i2c,      name: "I2C1", max_speed_hz: 400000,   slots: 4 }
+    - { kind: i2c,      name: "I2C2", max_speed_hz: 400000,   slots: 4 }
+    - { kind: i2c,      name: "I2C3", max_speed_hz: 400000,   slots: 4 }
+    - { kind: i2c,      name: "I2C4", max_speed_hz: 400000,   slots: 4 }
+    - { kind: uart,     name: "TELEM1", max_speed_hz: 921600 }
+    - { kind: uart,     name: "TELEM2", max_speed_hz: 921600 }
+    - { kind: uart,     name: "TELEM3", max_speed_hz: 921600 }
+    - { kind: uart,     name: "GPS1",   max_speed_hz: 921600 }
+    - { kind: uart,     name: "GPS2",   max_speed_hz: 921600 }
+    - { kind: fdcan,    name: "CAN1", max_speed_hz: 8000000 }
+    - { kind: fdcan,    name: "CAN2", max_speed_hz: 8000000 }
+    - { kind: ethernet, name: "ETH",  max_speed_hz: 100000000 }
+    - { kind: pwm,      name: "MAIN_OUT", slots: 8 }
+    - { kind: pwm,      name: "AUX_OUT",  slots: 8 }
+
+  power:
+    voltage_nominal_v: 16.8
+    voltage_min_v: 4.9
+    voltage_max_v: 5.5
+    psu_budget_w: 15.0                 # Pixhawk 6X 5V rail budget for sensors + accessories
+    brownout_threshold_v: 4.6
+
+  pricing:
+    currency: "USD"
+    moq: 1
+    unit_price: 299.0
+    lead_time_weeks: 2
+
+  supply_chain:
+    ref_path: "docs/system/SUPPLY_CHAIN.md"
+    sources: 2                         # Holybro primary, ARK secondary
+
+  notes: >-
+    Primary flight target per BOARD_DECISION.md v2. DAL-A pyro
+    requires an external COTS module —
+    Pixhawk 6X has no on-board pyro driver.
+
+# ── Pixhawk 6C (FMUv6C) — Tier 3, smaller / cheaper ────────────────
+- schema_version: "1.0.0"
+  catalog_id: "px4/fmu-v6c"
+  vendor:
+    name: "Holybro"
+    type: "cots"
+    website: "https://holybro.com/products/pixhawk-6c"
+  product:
+    name: "Pixhawk 6C (FMUv6C)"
+    family: "pixhawk"
+    revision: "A"
+    datasheet_url: "https://docs.holybro.com/autopilot/pixhawk-6c"
+  tier: 3
+  dal_target: "C"                      # Lacks dual-baro / dual-power → DAL-C ceiling
+  status: "draft"                      # No JIHAD board.yaml yet
+  capabilities:
+    - fins
+    - mavlink
+    - cyphal
+    - pwm_dshot
+    - gps_external
+    - onboard_baro
+    - onboard_mag
+    - onboard_imu
+    - hil_ready
+  mcu_summary:
+    family: "stm32h7"
+    core: "cortex-m7"
+    sysclk_mhz: 480
+    flash_kb: 1024
+    sram_kb: 1024
+  buses_available:
+    - { kind: spi,   name: "SPI1", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,   name: "SPI2", max_speed_hz: 24000000, slots: 1 }
+    - { kind: i2c,   name: "I2C1", max_speed_hz: 400000, slots: 4 }
+    - { kind: i2c,   name: "I2C2", max_speed_hz: 400000, slots: 4 }
+    - { kind: uart,  name: "TELEM1", max_speed_hz: 921600 }
+    - { kind: uart,  name: "TELEM2", max_speed_hz: 921600 }
+    - { kind: uart,  name: "GPS1",   max_speed_hz: 921600 }
+    - { kind: fdcan, name: "CAN1", max_speed_hz: 8000000 }
+    - { kind: fdcan, name: "CAN2", max_speed_hz: 8000000 }
+    - { kind: pwm,   name: "MAIN_OUT", slots: 8 }
+    - { kind: pwm,   name: "AUX_OUT",  slots: 6 }
+  power:
+    voltage_nominal_v: 5.0
+    voltage_min_v: 4.7
+    voltage_max_v: 5.5
+    psu_budget_w: 10.0
+    brownout_threshold_v: 4.5
+  pricing:
+    currency: "USD"
+    moq: 1
+    unit_price: 199.0
+    lead_time_weeks: 2
+  supply_chain:
+    ref_path: "docs/system/SUPPLY_CHAIN.md"
+    sources: 2
+  notes: >-
+    Cost-optimised PX4 reference. Lacks the redundancy of the 6X
+    (single-baro, single-power-input). Suitable for sub-tactical /
+    development missions only.
+
+# ── Pixhawk 6X-RT (FMUv6X-RT) — NXP i.MX RT, Tier 2 ────────────────
+- schema_version: "1.0.0"
+  catalog_id: "px4/fmu-v6x-rt"
+  vendor:
+    name: "Holybro"
+    type: "cots"
+    website: "https://holybro.com/products/pixhawk-6x-rt"
+  product:
+    name: "Pixhawk 6X-RT (FMUv6X-RT)"
+    family: "pixhawk"
+    revision: "A"
+    datasheet_url: "https://docs.holybro.com/autopilot/pixhawk-6x-rt"
+  tier: 2
+  dal_target: "B"
+  status: "draft"
+  capabilities:
+    - fins
+    - triple_imu
+    - dual_baro
+    - ethernet
+    - dual_power_input
+    - canopen_servos
+    - fdcan
+    - cyphal
+    - mavlink
+    - pwm_dshot
+    - gps_external
+    - onboard_baro
+    - onboard_mag
+    - onboard_imu
+    - hil_ready
+  mcu_summary:
+    family: "nxp-mimxrt"                 # NXP i.MX RT1176, dual-core M7+M4
+    core: "cortex-m7"
+    sysclk_mhz: 996                      # M7 core clock
+    flash_kb: 65536                      # 64 MB external QSPI flash
+    sram_kb: 2048                        # 2 MB on-chip SRAM
+  buses_available:
+    - { kind: spi,      name: "SPI1", max_speed_hz: 30000000, slots: 1 }
+    - { kind: spi,      name: "SPI2", max_speed_hz: 30000000, slots: 1 }
+    - { kind: spi,      name: "SPI3", max_speed_hz: 30000000, slots: 1 }
+    - { kind: spi,      name: "SPI5", max_speed_hz: 30000000, slots: 2 }
+    - { kind: spi,      name: "SPI6", max_speed_hz: 30000000, slots: 2 }
+    - { kind: i2c,      name: "I2C1", max_speed_hz: 400000, slots: 4 }
+    - { kind: i2c,      name: "I2C2", max_speed_hz: 400000, slots: 4 }
+    - { kind: i2c,      name: "I2C3", max_speed_hz: 400000, slots: 4 }
+    - { kind: i2c,      name: "I2C4", max_speed_hz: 400000, slots: 4 }
+    - { kind: uart,     name: "TELEM1", max_speed_hz: 921600 }
+    - { kind: uart,     name: "TELEM2", max_speed_hz: 921600 }
+    - { kind: uart,     name: "TELEM3", max_speed_hz: 921600 }
+    - { kind: uart,     name: "GPS1",   max_speed_hz: 921600 }
+    - { kind: uart,     name: "GPS2",   max_speed_hz: 921600 }
+    - { kind: fdcan,    name: "CAN1", max_speed_hz: 8000000 }
+    - { kind: fdcan,    name: "CAN2", max_speed_hz: 8000000 }
+    - { kind: ethernet, name: "ETH",  max_speed_hz: 100000000 }
+    - { kind: pwm,      name: "MAIN_OUT", slots: 8 }
+    - { kind: pwm,      name: "AUX_OUT",  slots: 8 }
+  power:
+    voltage_nominal_v: 16.8
+    voltage_min_v: 4.9
+    voltage_max_v: 5.5
+    psu_budget_w: 15.0
+    brownout_threshold_v: 4.6
+  pricing:
+    currency: "USD"
+    moq: 1
+    unit_price: 379.0
+    lead_time_weeks: 4
+  supply_chain:
+    ref_path: "docs/system/SUPPLY_CHAIN.md"
+    sources: 1                           # Holybro primary; no second source yet
+  notes: >-
+    Pin-compatible with Pixhawk 6X but uses NXP i.MX RT1176 dual-core
+    (M7 + M4) for higher compute and asymmetric workloads. Same sensor
+    set + redundancy. JIHAD does not yet have a board.yaml — Sprint 5
+    L1 manifest work pending.
+
+# ── CUAV X7+ — Tier 3 alternative ─────────────────────────────────
+- schema_version: "1.0.0"
+  catalog_id: "cuav/x7-plus"
+  vendor:
+    name: "CUAV"
+    type: "cots"
+    website: "https://www.cuav.net"
+  product:
+    name: "CUAV X7+ Pro"
+    family: "cuav"
+    revision: "B"
+    datasheet_url: "https://doc.cuav.net/flight-controller/x7"
+  tier: 3
+  dal_target: "C"
+  status: "draft"
+  capabilities:
+    - fins
+    - triple_imu
+    - dual_baro
+    - dual_power_input
+    - canopen_servos
+    - fdcan
+    - cyphal
+    - mavlink
+    - pwm_dshot
+    - gps_external
+    - onboard_baro
+    - onboard_mag
+    - onboard_imu
+    - hil_ready
+  mcu_summary:
+    family: "stm32h7"
+    core: "cortex-m7"
+    sysclk_mhz: 480
+    flash_kb: 2048
+    sram_kb: 1024
+  buses_available:
+    - { kind: spi,   name: "SPI1", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,   name: "SPI2", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,   name: "SPI4", max_speed_hz: 24000000, slots: 2 }
+    - { kind: i2c,   name: "I2C1", max_speed_hz: 400000, slots: 4 }
+    - { kind: i2c,   name: "I2C2", max_speed_hz: 400000, slots: 4 }
+    - { kind: uart,  name: "TELEM1", max_speed_hz: 921600 }
+    - { kind: uart,  name: "TELEM2", max_speed_hz: 921600 }
+    - { kind: uart,  name: "GPS1",   max_speed_hz: 921600 }
+    - { kind: uart,  name: "GPS2",   max_speed_hz: 921600 }
+    - { kind: fdcan, name: "CAN1", max_speed_hz: 8000000 }
+    - { kind: fdcan, name: "CAN2", max_speed_hz: 8000000 }
+    - { kind: pwm,   name: "MAIN_OUT", slots: 14 }
+  power:
+    voltage_nominal_v: 16.8
+    voltage_min_v: 4.7
+    voltage_max_v: 5.7
+    psu_budget_w: 12.0
+    brownout_threshold_v: 4.5
+  pricing:
+    currency: "USD"
+    moq: 1
+    unit_price: 219.0
+    lead_time_weeks: 3
+  supply_chain:
+    ref_path: "docs/system/SUPPLY_CHAIN.md"
+    sources: 1
+  notes: >-
+    Lower-cost Pixhawk-class alternative with 14 PWM outs. JIHAD does
+    not yet have a board.yaml — adoption gated on second-source
+    availability per SUPPLY_CHAIN.md.
+
+# ── ARK Electronics FMU V6X — open-source PCB, Tier 2 ──────────────
+- schema_version: "1.0.0"
+  catalog_id: "ark/fmu-v6x"
+  vendor:
+    name: "ARK Electronics"
+    type: "cots"
+    website: "https://arkelectron.com"
+  product:
+    name: "ARK FMU V6X"
+    family: "pixhawk"
+    revision: "B"
+    datasheet_url: "https://arkelectron.com/product/ark-pixhawk-autopilot-bus-carrier"
+  tier: 2
+  dal_target: "B"
+  status: "draft"
+  capabilities:
+    - fins
+    - triple_imu
+    - dual_baro
+    - ethernet
+    - dual_power_input
+    - canopen_servos
+    - fdcan
+    - cyphal
+    - mavlink
+    - pwm_dshot
+    - gps_external
+    - onboard_baro
+    - onboard_mag
+    - onboard_imu
+    - hil_ready
+  mcu_summary:
+    family: "stm32h7"
+    core: "cortex-m7"
+    sysclk_mhz: 480
+    flash_kb: 2048
+    sram_kb: 1024
+  buses_available:
+    - { kind: spi,      name: "SPI1", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,      name: "SPI2", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,      name: "SPI3", max_speed_hz: 24000000, slots: 1 }
+    - { kind: spi,      name: "SPI5", max_speed_hz: 24000000, slots: 2 }
+    - { kind: spi,      name: "SPI6", max_speed_hz: 24000000, slots: 2 }
+    - { kind: i2c,      name: "I2C1", max_speed_hz: 400000, slots: 4 }
+    - { kind: i2c,      name: "I2C2", max_speed_hz: 400000, slots: 4 }
+    - { kind: i2c,      name: "I2C3", max_speed_hz: 400000, slots: 4 }
+    - { kind: i2c,      name: "I2C4", max_speed_hz: 400000, slots: 4 }
+    - { kind: uart,     name: "TELEM1", max_speed_hz: 921600 }
+    - { kind: uart,     name: "TELEM2", max_speed_hz: 921600 }
+    - { kind: uart,     name: "TELEM3", max_speed_hz: 921600 }
+    - { kind: uart,     name: "GPS1",   max_speed_hz: 921600 }
+    - { kind: uart,     name: "GPS2",   max_speed_hz: 921600 }
+    - { kind: fdcan,    name: "CAN1", max_speed_hz: 8000000 }
+    - { kind: fdcan,    name: "CAN2", max_speed_hz: 8000000 }
+    - { kind: ethernet, name: "ETH",  max_speed_hz: 100000000 }
+    - { kind: pwm,      name: "MAIN_OUT", slots: 8 }
+    - { kind: pwm,      name: "AUX_OUT",  slots: 8 }
+  power:
+    voltage_nominal_v: 16.8
+    voltage_min_v: 4.9
+    voltage_max_v: 5.5
+    psu_budget_w: 15.0
+    brownout_threshold_v: 4.6
+  pricing:
+    currency: "USD"
+    moq: 1
+    unit_price: 349.0
+    lead_time_weeks: 6
+  supply_chain:
+    ref_path: "docs/system/SUPPLY_CHAIN.md"
+    sources: 1                           # ARK direct; PCB files open-sourced as second-source path
+  notes: >-
+    Open-source FMUv6X reference design (ARK publishes Altium files +
+    BOM). Same silicon set as Pixhawk 6X, viable as a second-source
+    path. JIHAD board.yaml work tracked under Sprint 5.
+
+# ── MicoAir H743 — Tier 3, SECONDARY flight target (v1.16 — 2026-05-17) ──
+#
+# Co-equal with Pixhawk 6X under the dual-board policy (BOARD_DECISION.md
+# v3 §1a + §3.5). Single-MCU design (no PX4IO coprocessor) — software
+# watchdog substitutes for the IO failsafe path. STM32H743VIT6 + BMI270 +
+# BMI088 + DPS310 + IST8310 sensor mix exercises codepaths the Pixhawk 6X
+# mix (ICM-45686/ICM-42688P + BMP388/ICP-201xx + BMM150) never touches —
+# widens DAL-B "independence of failure modes" coverage across vendors.
+# SR-BRD-015 + SR-BRD-016 + SR-DRV-BMI270-001 + SR-DRV-DPS310-001.
+- schema_version: "1.0.0"
+  catalog_id: "micoair/h743"
+  l1_manifest_path: "embedded/boards/micoair-h743/board.yaml"
+
+  vendor:
+    name: "MicoAir"
+    type: "cots"
+    website: "https://micoair.com"
+
+  product:
+    name: "MicoAir H743"
+    family: "micoair"
+    revision: "A"
+    datasheet_url: "https://micoair.com/h743/"
+
+  tier: 3                              # Tier-3 derivative, SECONDARY flight target
+  dal_target: "B"                      # Co-equal DAL-B with Pixhawk 6X
+  status: "software-closed"            # v1.16 — manifest + 2 drivers landed 2026-05-17
+
+  capabilities:
+    - fins
+    - dual_imu                         # BMI270 + BMI088 (vs Pixhawk's triple)
+    - canopen_servos
+    - fdcan
+    - cyphal
+    - mavlink
+    - pwm_dshot
+    - gps_external
+    - onboard_baro
+    - onboard_mag
+    - onboard_imu
+    - hil_ready
+
+  mcu_summary:
+    family: "stm32h7"
+    core: "cortex-m7"
+    sysclk_mhz: 480
+    flash_kb: 2048
+    sram_kb: 1024                      # AXI 512 + DTCM 128 + ITCM 64 + AHB 320
+
+  buses_available:
+    # MicoAir H743 silkscreen + PX4 boards/micoair/h743 reference.
+    # Sensor SPI buses are shared between the on-board IMU/baro/mag stack
+    # and external break-outs via the GH4 connectors.
+    - { kind: spi,      name: "SPI1", max_speed_hz: 20000000, slots: 1 }   # BMI088 accel
+    - { kind: spi,      name: "SPI2", max_speed_hz: 20000000, slots: 1 }   # BMI088 gyro
+    - { kind: spi,      name: "SPI4", max_speed_hz: 10000000, slots: 1 }   # BMI270 primary IMU
+    - { kind: i2c,      name: "I2C1", max_speed_hz: 400000,   slots: 4 }   # DPS310 + IST8310
+    - { kind: i2c,      name: "I2C2", max_speed_hz: 400000,   slots: 4 }   # external GH4 break-out
+    - { kind: uart,     name: "USART1", max_speed_hz: 921600 }             # GPS
+    - { kind: uart,     name: "USART2", max_speed_hz: 921600 }             # TELEM1
+    - { kind: uart,     name: "USART3", max_speed_hz: 921600 }             # TELEM2
+    - { kind: uart,     name: "UART4",  max_speed_hz: 921600 }             # DEBUG / spare
+    - { kind: uart,     name: "USART6", max_speed_hz: 921600 }             # RC
+    - { kind: fdcan,    name: "CAN1",  max_speed_hz: 8000000 }
+    - { kind: fdcan,    name: "CAN2",  max_speed_hz: 8000000 }
+    - { kind: usb,      name: "USB_FS" }
+    - { kind: pwm,      name: "MAIN_OUT", slots: 8 }                       # TIM1+TIM4 OC channels
+    # No AUX_OUT, no Ethernet, no dual-power input — single-MCU SWaP trade-offs.
+
+  power:
+    voltage_nominal_v: 5.0             # Single 5 V rail (no dual-redundant power input)
+    voltage_min_v: 4.5
+    voltage_max_v: 5.5
+    psu_budget_w: 8.0                  # Smaller budget than Pixhawk's 15 W (no IO coprocessor)
+    brownout_threshold_v: 4.4
+
+  pricing:
+    currency: "USD"
+    moq: 1
+    unit_price: 199.0                  # Approx. retail — verify against SUPPLY_CHAIN.md when procured
+    lead_time_weeks: 4
+
+  supply_chain:
+    ref_path: "docs/system/SUPPLY_CHAIN.md"
+    sources: 1                         # MicoAir direct; second source TBD
+
+  notes: >-
+    SECONDARY flight target per BOARD_DECISION.md v3 §1a (co-equal with
+    Pixhawk 6X under the dual-board policy). Single-MCU design — software
+    watchdog (SR-DRV-015) substitutes for the PX4IO failsafe path that
+    Pixhawk 6X carries. Sensor mix (BMI270 + BMI088 + DPS310 + IST8310)
+    is deliberately different from Pixhawk 6X to widen DAL-B "independence
+    of failure modes" coverage. Pyro chain decision deferred to J-R2.5.x
+    (HARDWARE_MASTER_PLAN.md v1.16 + PENDING_PLAN.md v7).

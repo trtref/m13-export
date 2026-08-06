@@ -1,0 +1,155 @@
+# CONTROLLER_CONVERGENCE_TOLERANCES.yaml
+# =====================================================================
+# J-CPG Phase 3 — Controller-backend convergence envelopes (Gate 3).
+#
+# Authority: PLANS/LAUNCHER_AND_SYSTEM_GAPS/06_CI_PARITY_GATES.md §Gate 3.
+# Consumer:  tests/parity/test_controller_backend_convergence.py
+# Memory:    [[gnc-optimal-controllers-default-gain-divergence]]
+#
+# WHAT THIS GATE CATCHES (Rule #59 non-vacuity)
+# ---------------------------------------------------------------------
+# A numerically-buggy controller backend (e.g. a gain computation that
+# divides by a near-zero stability margin) would either (a) trip the
+# C++ J-DIVERGE output-plausibility guard (`reliable=False`,
+# `unreliable_reason in {non_finite, max_q, lateral_g}`), or (b) fly a
+# grossly mis-energised trajectory (apogee far off the fleet). Both are
+# caught below. Today this regression would pass every existing test:
+# `test_r33_controller_fleet_matrix.py` only asserts each backend flies
+# *some* non-degenerate trajectory — it never asserts the backends
+# AGREE with each other.
+#
+# WHY apogee, not terminal landing point (Rule #38 honest design note)
+# ---------------------------------------------------------------------
+# Terminal landing position is chaotic w.r.t. small control differences:
+# on the intercept reference the two robust controllers (three-loop,
+# dynamic-inversion) both fly to ground but land 1090 m apart purely
+# from tracking-transient sensitivity — NOT a bug. Apogee is the
+# energy-driven, cross-backend-stable convergence metric (observed
+# fleet spread on the benign reference is only ±3.8% about the median,
+# vs ~60% for landing point). We therefore converge on apogee + the
+# `reliable` divergence flag, and use a robust MEDIAN band rather than
+# the plan's literal C(n,2) pairwise matrix (pairwise is brittle to a
+# single legitimate outlier such as INDI's steeper climb — the plan's
+# own §Capabilities "deep thinking" note warns that the wrong envelope
+# statistic makes the gate brittle or vacuous).
+#
+# EMPIRICAL PROVENANCE
+# ---------------------------------------------------------------------
+# All numbers below were MEASURED on 2026-06-21 via the live FastAPI
+# `/api/runs` path (TestClient), deterministic (Rule #20). Re-derive
+# with the same scenario bodies if the airframe/aero data changes.
+# =====================================================================
+
+metric: apogee_m
+
+# ---------------------------------------------------------------------
+# Benign reference — every plug-able controller must fly this RELIABLY
+# and converge in apogee. This is the core non-vacuous convergence
+# contract: a backend that diverges or mis-energises here fails.
+# ---------------------------------------------------------------------
+benign_reference:
+  description: >
+    Qabthah1 flagship on a gentle velocity-aligned ballistic climb at
+    80 deg launch pitch. No aggressive intercept handoff, so every
+    controller family (classical + design-from-aero optimal + INDI) is
+    inside its authority envelope and flies a stable arc to ground.
+  request:
+    preset: Qabthah1
+    dt: 0.01
+    duration: 200.0
+    history_min_dt: 0.5
+    stop_on_ground_impact: true
+    navigation_backend: truth
+    guidance_backend: ballistic
+    allocation_backend: fins
+    launch_pitch_deg: 80.0
+    launch_heading_deg: 0.0
+  controllers:
+    - pid-cascade
+    - three-loop
+    - lqr
+    - linear-mpc
+    - sliding-mode-control
+    - h-infinity
+    - dynamic-inversion
+  # Each controller must reach the ground (a real ballistic completion),
+  # not fail high in the air on a divergence guard.
+  ground_altitude_max_m: 150.0
+  # Apogee must fall within +/- this fraction of the fleet MEDIAN apogee.
+  # Observed worst deviation = 3.8% (dynamic-inversion). 10% gives a
+  # ~2.6x margin: tight enough to catch a grossly mis-tuned backend,
+  # loose enough to survive legitimate inter-family transient spread.
+  apogee_median_tolerance_pct: 10.0
+  # Reference snapshot (documentation only — NOT asserted bit-exact;
+  # the gate asserts the band + the reliable flag, so re-tuning aero
+  # does not require editing these).
+  measured_apogee_m:
+    pid-cascade: 2446.2
+    three-loop: 2367.7
+    lqr: 2443.4
+    linear-mpc: 2429.9
+    sliding-mode-control: 2450.3
+    h-infinity: 2443.9
+    dynamic-inversion: 2536.8
+  measured_median_apogee_m: 2443.9
+  measured_worst_dev_from_median_pct: 3.8
+
+# ---------------------------------------------------------------------
+# Intercept reference — the hard boost->PN handoff. Documents WHICH
+# backends robustly intercept Qabthah1 and which do not (yet). The
+# `xfail` set is the live, gated record of the
+# [[gnc-optimal-controllers-default-gain-divergence]] phenomenon: the
+# design-from-aero "optimal" family + classical PID either trip the
+# divergence guard or (SMC) fly a partial non-grounding trajectory.
+# xfail is STRICT — when a backend is fixed it xpasses, which fails the
+# gate and forces this file + the test to be updated (the "until the
+# backend matures" ratchet the plan asks for).
+# ---------------------------------------------------------------------
+intercept_reference:
+  description: >
+    Qabthah1 vs a static target 10 km downrange, optimal-PN guidance,
+    75 deg launch pitch — the operator-owned boost->PN handoff that
+    J-GNC-PHASE-DECOUPLE (2026-06-12) exposed as a divergence trap for
+    the design-from-aero optimal controllers.
+  request:
+    preset: Qabthah1
+    dt: 0.01
+    duration: 200.0
+    history_min_dt: 0.5
+    stop_on_ground_impact: true
+    navigation_backend: truth
+    guidance_backend: optimal-pn
+    allocation_backend: fins
+    launch_pitch_deg: 75.0
+    launch_heading_deg: 0.0
+    target_pose:
+      position_ned: [10000.0, 0.0, 0.0]
+      velocity_ned: [0.0, 0.0, 0.0]
+      moving: false
+  ground_altitude_max_m: 150.0
+  # Must complete the intercept reliably (reliable=True + reaches ground).
+  robust:
+    - three-loop
+    - dynamic-inversion
+  # Documented non-intercept on this airframe/handoff. `mode` records
+  # the 2026-06-21 measured failure fingerprint (for triage; the test
+  # only requires that they do NOT complete — xfail strict).
+  xfail:
+    pid-cascade:
+      mode: non_finite
+      note: classical cascade diverges to non-finite state on the PN handoff
+    lqr:
+      mode: lateral_g
+      note: design-from-aero DARE LQR exceeds the 100 g plausibility guard
+    linear-mpc:
+      mode: lateral_g
+      note: box-QP MPC exceeds the 100 g plausibility guard on this handoff
+    h-infinity:
+      mode: max_q
+      note: LQG/LTR H-infinity drives q-bar past 10 MPa on this handoff
+    sliding-mode-control:
+      mode: partial_no_ground
+      note: >
+        reliable (no guard trip) but partial — terminates ~5 s without
+        reaching ground; matches controls_preview.py "SMC partial: not
+        reliable intercept" MOCK_DEBT.

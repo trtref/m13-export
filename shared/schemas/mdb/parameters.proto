@@ -1,0 +1,708 @@
+// ============================================================================
+// GENERATED FILE — DO NOT EDIT BY HAND
+// ----------------------------------------------------------------------------
+// Source       : docs/system/MDB.yaml
+// Source SHA256: a4b89f4046fa18bf7997235fdc601580ed1d0f09923a9bb94c0895f35683e7d3
+// Generator    : tools/mdb_codegen.py
+// Re-generate  : python tools/mdb_codegen.py
+// CI gate      : python tools/mdb_codegen.py --check
+// ============================================================================
+
+syntax = "proto3";
+
+package jihad.mdb;
+
+// One message per parameter: canonical (timestamp_ns, value)
+// shape lets an MCAP channel named after the parameter id use
+// this message type. Foxglove Studio auto-discovers schemas
+// embedded in the MCAP file via these definitions.
+
+// altitude_msl_m
+//   unit  : m
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-500.0, 1000000.0]
+//   Altitude above mean sea level.
+message AltitudeMslM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// angle_of_attack_rad
+//   unit  : rad
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-1.5708, 1.5708]
+//   Aerodynamic angle of attack.
+message AngleOfAttackRad {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// angular_rate_p_rps
+//   unit  : rad/s
+//   dal   : B
+//   rate  : 200 Hz
+//   range : [-50.0, 50.0]
+//   Body roll rate.
+message AngularRatePRps {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// angular_rate_q_rps
+//   unit  : rad/s
+//   dal   : B
+//   rate  : 200 Hz
+//   range : [-50.0, 50.0]
+//   Body pitch rate.
+message AngularRateQRps {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// angular_rate_r_rps
+//   unit  : rad/s
+//   dal   : B
+//   rate  : 200 Hz
+//   range : [-50.0, 50.0]
+//   Body yaw rate.
+message AngularRateRRps {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// apn_gain_n
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [2.1, 10.0]
+//   Augmented PN gain N (with target-acceleration compensation). Lower bound 2.1: N > 2 strictly required (same convergence condition as PN — APN shares the homing-loop characteristic polynomial).
+message ApnGainN {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// baro_altitude_noise_m
+//   unit  : m
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.1, 50.0]
+//   Barometric altitude 1-σ noise.
+message BaroAltitudeNoiseM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// burn_time_s
+//   unit  : s
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.1, 1000.0]
+//   Total powered-flight burn time.
+message BurnTimeS {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// chamber_pressure_pa
+//   unit  : Pa
+//   dal   : A
+//   rate  : 100 Hz
+//   range : [0.0, 50000000.0]
+//   Combustion chamber pressure.
+message ChamberPressurePa {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// dynamic_pressure_pa
+//   unit  : Pa
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [0.0, 5000000.0]
+//   Dynamic pressure (½ρv²).
+message DynamicPressurePa {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// ekf_measurement_noise_scalar
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.01, 100.0]
+//   EKF measurement-noise covariance (R) multiplier.
+message EkfMeasurementNoiseScalar {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// ekf_process_noise_scalar
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.01, 100.0]
+//   EKF process-noise covariance (Q) multiplier.
+message EkfProcessNoiseScalar {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// fin_angle_cmd_rad
+//   unit  : rad
+//   dal   : A
+//   rate  : 200 Hz
+//   range : [-0.5236, 0.5236]
+//   Commanded fin deflection (±30°).
+message FinAngleCmdRad {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// flight_phase
+//   unit  : enum
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [0, 255]
+//   Flight phase enum (0=SAFE_ON_PAD, 1=PREFLIGHT, 2=ARMED, 3=LAUNCH, 4=POWERED_ASCENT, 5=BURNOUT, 6=COAST_ASCENT, 7=NEAR_SPACE_ASCENT, 8=EXOATM_COAST, 9=APOGEE, 10=MIDCOURSE, 11=TERMINAL, 12=IMPACT_PREP, 13=IMPACT, 14=MISSION_COMPLETE, 255=SAFE_MODE).
+message FlightPhase {
+  int64 timestamp_ns = 1;
+  sint32 value = 2;
+}
+
+// gimbal_pitch_cmd_rad
+//   unit  : rad
+//   dal   : A
+//   rate  : 200 Hz
+//   range : [-0.1745, 0.1745]
+//   Commanded TVC pitch gimbal angle (±10°).
+message GimbalPitchCmdRad {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// gimbal_yaw_cmd_rad
+//   unit  : rad
+//   dal   : A
+//   rate  : 200 Hz
+//   range : [-0.1745, 0.1745]
+//   Commanded TVC yaw gimbal angle (±10°).
+message GimbalYawCmdRad {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// gps_position_noise_m
+//   unit  : m
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.1, 100.0]
+//   GPS 1-σ horizontal position noise.
+message GpsPositionNoiseM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// imu_accel_noise_density_mps2_sqrthz
+//   unit  : m/s^2/sqrt(Hz)
+//   dal   : B
+//   rate  : — Hz
+//   range : [1e-06, 1.0]
+//   Accelerometer noise density.
+message ImuAccelNoiseDensityMps2Sqrthz {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// imu_gyro_noise_density_rps_sqrthz
+//   unit  : rad/s/sqrt(Hz)
+//   dal   : B
+//   rate  : — Hz
+//   range : [1e-07, 0.01]
+//   Gyroscope noise density.
+message ImuGyroNoiseDensityRpsSqrthz {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// isp_sea_level_s
+//   unit  : s
+//   dal   : B
+//   rate  : — Hz
+//   range : [50.0, 450.0]
+//   Sea-level specific impulse.
+message IspSeaLevelS {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// isp_vacuum_s
+//   unit  : s
+//   dal   : B
+//   rate  : — Hz
+//   range : [50.0, 500.0]
+//   Vacuum specific impulse.
+message IspVacuumS {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// launch_latitude_deg
+//   unit  : deg
+//   dal   : B
+//   rate  : — Hz
+//   range : [-90.0, 90.0]
+//   Launch site geodetic latitude.
+message LaunchLatitudeDeg {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// launch_longitude_deg
+//   unit  : deg
+//   dal   : B
+//   rate  : — Hz
+//   range : [-180.0, 180.0]
+//   Launch site geodetic longitude.
+message LaunchLongitudeDeg {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// lqr_q_scalar
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.1, 10.0]
+//   LQR state-cost matrix multiplier (Q := q_scalar · Q_baseline).
+message LqrQScalar {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// lqr_r_scalar
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.1, 10.0]
+//   LQR control-cost matrix multiplier (R := r_scalar · R_baseline).
+message LqrRScalar {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// mach_number
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [0.0, 30.0]
+//   Instantaneous Mach number.
+message MachNumber {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// mass_dry_kg
+//   unit  : kg
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.1, 1000000.0]
+//   Dry mass (no propellant, no payload).
+message MassDryKg {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// mass_propellant_kg
+//   unit  : kg
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.0, 1000000.0]
+//   Total propellant mass at launch.
+message MassPropellantKg {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// mass_total_kg
+//   unit  : kg
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [0.1, 2000000.0]
+//   Instantaneous total mass (dry + propellant_remaining).
+message MassTotalKg {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// pid_inner_kp
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.0, 30.0]
+//   PID cascade inner-loop rate proportional gain (rad/(rad/s)).
+message PidInnerKp {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// pid_kd
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.0, 5.0]
+//   PID derivative damping gain.
+message PidKd {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// pid_ki
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.0, 5.0]
+//   PID integrator gain (anti-windup clamped externally).
+message PidKi {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// pid_outer_kp
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.0, 10.0]
+//   PID cascade outer-loop attitude proportional gain (rad/rad).
+message PidOuterKp {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// pn_gain_n
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : — Hz
+//   range : [2.1, 10.0]
+//   Proportional Navigation gain N (3-5 typical for tactical missiles, Zarchan §8). Lower bound 2.1: N > 2 strictly required for loop convergence (Zarchan Ch.6).
+message PnGainN {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// position_down_m
+//   unit  : m
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-200000.0, 200000.0]
+//   Position in NED frame, down component (negative = altitude).
+message PositionDownM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// position_east_m
+//   unit  : m
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-10000000.0, 10000000.0]
+//   Position in NED frame, east component.
+message PositionEastM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// position_north_m
+//   unit  : m
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-10000000.0, 10000000.0]
+//   Position in NED frame, north component.
+message PositionNorthM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// propellant_remaining_kg
+//   unit  : kg
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [0.0, 1000000.0]
+//   Remaining propellant mass.
+message PropellantRemainingKg {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// quaternion_w
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : 200 Hz
+//   range : [-1.0, 1.0]
+//   Body→NED Hamilton quaternion, scalar component.
+message QuaternionW {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// quaternion_x
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : 200 Hz
+//   range : [-1.0, 1.0]
+//   Body→NED Hamilton quaternion, x component.
+message QuaternionX {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// quaternion_y
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : 200 Hz
+//   range : [-1.0, 1.0]
+//   Body→NED Hamilton quaternion, y component.
+message QuaternionY {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// quaternion_z
+//   unit  : dimensionless
+//   dal   : B
+//   rate  : 200 Hz
+//   range : [-1.0, 1.0]
+//   Body→NED Hamilton quaternion, z component.
+message QuaternionZ {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// scheduler.control_rate_hz
+//   unit  : Hz
+//   dal   : B
+//   rate  : — Hz
+//   range : [250, 250]
+//   Control task cadence. Engineering-fixed to the production deadline and nav handoff contract.
+message Scheduler.controlRateHz {
+  int64 timestamp_ns = 1;
+  uint32 value = 2;
+}
+
+// scheduler.guidance_rate_hz
+//   unit  : Hz
+//   dal   : B
+//   rate  : — Hz
+//   range : [10, 200]
+//   Expert guidance-task cadence consumed by the simulator rate scheduler and the board task registrar.
+message Scheduler.guidanceRateHz {
+  int64 timestamp_ns = 1;
+  uint32 value = 2;
+}
+
+// scheduler.health_rate_hz
+//   unit  : Hz
+//   dal   : B
+//   rate  : — Hz
+//   range : [1, 100]
+//   Expert health-monitoring cadence delivered in the signed FlightGncPackage to the board registrar.
+message Scheduler.healthRateHz {
+  int64 timestamp_ns = 1;
+  uint32 value = 2;
+}
+
+// scheduler.nav_rate_hz
+//   unit  : Hz
+//   dal   : B
+//   rate  : — Hz
+//   range : [1000, 1000]
+//   Navigation task cadence. Engineering-fixed to the production IMU/seqlock contract.
+message Scheduler.navRateHz {
+  int64 timestamp_ns = 1;
+  uint32 value = 2;
+}
+
+// scheduler.telemetry_rate_hz
+//   unit  : Hz
+//   dal   : B
+//   rate  : — Hz
+//   range : [1, 200]
+//   Expert flight-telemetry cadence delivered in the signed FlightGncPackage to the board registrar.
+message Scheduler.telemetryRateHz {
+  int64 timestamp_ns = 1;
+  uint32 value = 2;
+}
+
+// sideslip_angle_rad
+//   unit  : rad
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-1.5708, 1.5708]
+//   Sideslip angle (β).
+message SideslipAngleRad {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// speed_mps
+//   unit  : m/s
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [0.0, 15000.0]
+//   Speed magnitude (||v||).
+message SpeedMps {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// target_altitude_m
+//   unit  : m
+//   dal   : B
+//   rate  : — Hz
+//   range : [-500.0, 100000.0]
+//   Target altitude above mean sea level.
+message TargetAltitudeM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// target_latitude_deg
+//   unit  : deg
+//   dal   : B
+//   rate  : — Hz
+//   range : [-90.0, 90.0]
+//   Target geodetic latitude.
+message TargetLatitudeDeg {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// target_longitude_deg
+//   unit  : deg
+//   dal   : B
+//   rate  : — Hz
+//   range : [-180.0, 180.0]
+//   Target geodetic longitude.
+message TargetLongitudeDeg {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// throttle_cmd_pct
+//   unit  : percent
+//   dal   : A
+//   rate  : 200 Hz
+//   range : [0.0, 100.0]
+//   Commanded engine throttle.
+message ThrottleCmdPct {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// thrust_nominal_n
+//   unit  : N
+//   dal   : A
+//   rate  : 200 Hz
+//   range : [0.0, 100000000.0]
+//   Instantaneous engine thrust magnitude.
+message ThrustNominalN {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// thrust_vacuum_n
+//   unit  : N
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.0, 100000000.0]
+//   Vacuum thrust rating (motor design value).
+message ThrustVacuumN {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// vehicle_diameter_m
+//   unit  : m
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.01, 10.0]
+//   Vehicle reference body diameter.
+message VehicleDiameterM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// vehicle_length_m
+//   unit  : m
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.05, 100.0]
+//   Vehicle total length (nose tip to base).
+message VehicleLengthM {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// vehicle_reference_area_m2
+//   unit  : m^2
+//   dal   : B
+//   rate  : — Hz
+//   range : [0.0, 100.0]
+//   Aerodynamic reference area (defaults to π·(D/2)²).
+message VehicleReferenceAreaM2 {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// velocity_down_mps
+//   unit  : m/s
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-10000.0, 10000.0]
+//   Velocity in NED frame, down component.
+message VelocityDownMps {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// velocity_east_mps
+//   unit  : m/s
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-10000.0, 10000.0]
+//   Velocity in NED frame, east component.
+message VelocityEastMps {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// velocity_north_mps
+//   unit  : m/s
+//   dal   : B
+//   rate  : 100 Hz
+//   range : [-10000.0, 10000.0]
+//   Velocity in NED frame, north component.
+message VelocityNorthMps {
+  int64 timestamp_ns = 1;
+  double value = 2;
+}
+
+// Generic metadata view (matches m13_py.mdb.ParameterMeta).
+// Useful when you want to write the metadata once at the
+// start of an MCAP file as an attachment.
+message ParameterMeta {
+  string name = 1;
+  string type = 2;
+  string unit = 3;
+  string dal = 4;
+  string category = 5;
+  double rate_hz = 6;
+  double range_min = 7;
+  double range_max = 8;
+  bool   has_range = 9;
+  string description_en = 10;
+  string description_ar = 11;
+  repeated string srs_refs = 12;
+}
+

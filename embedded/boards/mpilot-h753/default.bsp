@@ -1,0 +1,101 @@
+schema_version: 1
+board_id: mpilot-h753
+
+drivers:
+  imu_primary:       drivers_imu_lins688bf  # SPI3 CS=PI4
+  imu_redundant_0:   drivers_imu_icm45686  # SPI1 CS=PI9
+  imu_redundant_1:   drivers_imu_iim42652  # SPI2 CS=PH5
+  mag:               drivers_mag_bmm150
+  baro:              drivers_baro_bmp388
+  gps_primary:       drivers_gps_navdata160
+  gps_redundant:     drivers_gps_dronecan_fix2
+
+  power_monitor_pm1: drivers_power_ina228
+  power_monitor_pm2: drivers_power_ina228
+  voltage_monitor:   drivers_power_adc_rails_pending
+
+  config_eeprom:     drivers_storage_24lc64_pending
+  config_fram:       drivers_storage_fm25v05
+  flight_log_sd:     drivers_storage_sdmmc2_pending
+  secure_element:    drivers_secure_element_a71ch_pending
+
+  servo_command:     drivers_actuator_ac160_uart
+  servo_feedback:    drivers_actuator_ac160_uart
+  servo:             drivers_servo_pwm_dshot       # USART6 IOPacket -> STM32F103 -> P9 IO_CH1..6, PWM400
+  servo_can:         drivers_servo_xqpower_can      # FDCAN1 -> TJA1051 -> P14/P15/P16, 500 kbps CANopen
+  fuze:              drivers_fuze_l431_fdcan
+  ignition:          drivers_ignition_l431_fdcan_pending
+
+  telemetry:         drivers_uart_telemetry  # UART5 TX @115200, shared owner with GPS RX
+  seeker:            drivers_seeker_serial   # optional UART8 PE0/PE1, P6/GPS2, 115200 8-N-1
+  ethernet:          drivers_eth_lan8742  # fixed onboard PHY: RMII/MDIO, address 0
+  io_coprocessor:    drivers_px4io_pending
+  watchdog:          drivers_watchdog_iwdg
+
+# Devices physically populated on every supported RC06 PCB. These endpoints
+# are board identity, not operator choices. A flight configuration must retain
+# the exact sourced driver/endpoint tuple. hardware_preflight selects this
+# complete immutable onboard set; connector-attached devices remain excluded.
+onboard_drivers:
+  imu_primary:
+    - drivers_imu_lins688bf
+  imu_redundant_0:
+    - drivers_imu_icm45686
+  imu_redundant_1:
+    - drivers_imu_iim42652
+  mag:
+    - drivers_mag_bmm150
+  baro:
+    - drivers_baro_bmp388
+  power_monitor_pm1:
+    - drivers_power_ina228
+  power_monitor_pm2:
+    - drivers_power_ina228
+  config_fram:
+    - drivers_storage_fm25v05
+
+# Connector-attached equipment remains an installation choice. Pending paths
+# stay visible as physical facts but cannot be granted runtime authority.
+installation_drivers:
+  gps_primary:
+    - drivers_gps_navdata160
+    - drivers_gps_ublox
+  gps_redundant:
+    - drivers_gps_dronecan_fix2
+  servo_command:
+    - drivers_actuator_ac160_uart
+  servo_feedback:
+    - drivers_actuator_ac160_uart
+  servo:
+    - drivers_servo_pwm_dshot
+  servo_can:
+    - drivers_servo_xqpower_can
+  fuze:
+    - drivers_fuze_l431_fdcan
+  ignition:
+    - drivers_ignition_l431_fdcan_pending
+  telemetry:
+    - drivers_uart_telemetry
+  seeker:
+    - drivers_seeker_serial
+
+# AC160 command and identifier-routed returns are one physical driver fabric.
+# Authoring only one side would construct a misleading partial actuator path.
+required_peer_endpoints:
+  servo_command:
+    - servo_feedback
+  servo_feedback:
+    - servo_command
+
+# Production instantiation in this BSP currently covers LINS688BF, ICM-45686,
+# IIM-42652, BMM150, BMP388, selectable UART5 NavData160/UBX GPS1, both INA228
+# monitors, FM25V05, AC160, PX4IO/P9 PWM, XQPOWER CANopen, DroneCAN GPS2
+# diagnostics, safe L431 presence monitoring, shared UART5 telemetry, optional
+# UART8 Serial IR seeker, fixed LAN8742 PHY and silicon IWDG: 19 of 25
+# non-absent slots (alternative drivers
+# do not add a role). The L431 ignition actuator remains deliberately pending:
+# its donor protocol has no acknowledgement, continuity input, or independent
+# arm interlock, so transport presence is not actuation authority.
+# `_pending` means that the hardware
+# is evidenced but a JIHAD production driver/wire is not complete. It must
+# never be interpreted as absent or silently replaced by a mock.

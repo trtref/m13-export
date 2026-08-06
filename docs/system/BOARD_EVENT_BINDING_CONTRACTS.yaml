@@ -1,0 +1,172 @@
+schema_version: 1
+registry_type: board_event_binding_contracts
+
+schema:
+  board_event_binding_package: m13.board-event-binding-package.v1
+  source_plan: m13.flight-event-plan.v1
+  retired_execution_package: m13.flight-execution-package.v2
+
+status:
+  phase: phase_5b_release_upload_boot_gate
+  production_transfer: software_release_upload_path_without_physical_hil
+  board_loader: bounded_wire_decoder_boot_gate_and_runtime_consumer
+  statement: >-
+    BoardEventBindingPackage is the first package allowed to resolve logical
+    event intent to board hardware endpoints. It is not FlightExecutionPackage
+    v2 and does not carry vehicle/scenario/GNC law authority.
+
+required_inputs:
+  - reviewed FlightEventPlan
+  - signed FlightGncPackage identity/hash
+  - signed HardwareConfiguration identity/hash
+  - firmware SHA-256
+  - explicit logical capability to hardware endpoint selections
+
+closed_vocabulary:
+  event_types:
+    - separate_stage
+    - ignite_stage
+    - fire_pyro
+    - deploy_device
+  endpoint_roles:
+    - pyro
+    - propulsion-interface
+    - motor
+  continuity_policy:
+    - required
+    - not_required
+  acknowledgement_policy:
+    - required
+    - not_expected
+  refusal_policy:
+    - fail_closed
+    - hold_and_report
+
+event_type_endpoint_role_allowlist:
+  separate_stage:
+    - pyro
+  fire_pyro:
+    - pyro
+  deploy_device:
+    - pyro
+  ignite_stage:
+    - propulsion-interface
+    - motor
+    - pyro
+
+package_shape:
+  required_fields:
+    - schema_version
+    - package_id
+    - flight_event_plan_id
+    - flight_event_plan_hash
+    - flight_gnc_package_id
+    - flight_gnc_package_hash
+    - hardware_configuration_id
+    - hardware_configuration_hash
+    - firmware_sha256
+    - board_component_id
+    - board_profile
+    - event_bindings
+  binding_fields:
+    - event_id
+    - event_type
+    - logical_capability_id
+    - predicates
+    - depends_on
+    - board_endpoint_id
+    - component_instance_id
+    - component_role
+    - transport
+    - driver_id
+    - continuity
+    - acknowledgement
+    - timeout_s
+    - max_attempts
+    - refusal_policy
+  forbidden_fields:
+    - vehicle_id
+    - vehicle_design_sha256
+    - scenario_id
+    - simulation_scenario_id
+    - mission_id
+    - operational_mission_id
+    - launch_site
+    - launch_window
+    - target
+    - waypoints
+    - guidance_law
+    - guidance_program
+    - control_params
+    - phase_state_machine
+    - lifecycle
+    - flight_phase_policy
+    - stage_burnout_times_s
+    - stage_ignition_delays_s
+    - qualified_envelope
+
+compiler_invariants:
+  - every FlightEventPlan event has exactly one binding
+  - no binding references an unknown logical_capability_id
+  - no board endpoint is reused by two events in one package
+  - endpoint role is allowed by event type
+  - every predicate and dependency from FlightEventPlan is retained in the bound event
+  - endpoint, component instance, transport, and driver are copied only from HardwareConfiguration
+  - package hash changes if plan, hardware, GNC hash, firmware hash, or any endpoint selection changes
+  - schema m13.flight-execution-package.v2 is rejected, never translated
+
+runtime_consumer:
+  source:
+    - embedded/runtime/include/jihad/runtime/flight_package_wire_loader.hpp
+    - embedded/runtime/flight_package_wire_loader.cpp
+    - embedded/runtime/include/jihad/runtime/flight_package_semantic_adapter.hpp
+    - embedded/runtime/flight_package_semantic_adapter.cpp
+    - embedded/runtime/include/jihad/runtime/board_event_coordinator.hpp
+    - embedded/runtime/board_event_coordinator.cpp
+    - embedded/runtime/include/jihad/runtime/board_event_l431_hal.hpp
+    - embedded/runtime/board_event_l431_hal.cpp
+  active_scope: bounded JBEB envelope decode plus predicate/dependency/endpoint policy consumer, host-tested HAL dispatch contract, host-tested L431-style FDCAN frame adapter, and mPilot-H753 FDCAN2 transport bridge configuration from decoded driver/transport bindings
+  not_claimed:
+    - HIL evidence
+    - measured physical continuity evidence
+    - measured pyrotechnic/ignition pulse evidence
+    - physical bootloader read-back evidence
+  invariants:
+    - JBEB wire magic, CRC, SHA-256, signature, and authority key are validated before semantic decode
+    - decoded GNC, hardware, and firmware pins must match release-selected authority inputs
+    - predicate producer must match its closed authority domain
+    - no event is dispatched when the package is absent or malformed
+    - event predicates must be true before dispatch
+    - dependencies must refer only to earlier events and must be complete
+    - required endpoint readiness and continuity fail closed
+    - dispatch exits only through IBoardEventHal after endpoint readiness and continuity pass
+    - hardware acknowledgement reported through IBoardEventHal completes a waiting event
+    - L431-style event endpoints require explicit endpoint arming and never invent acknowledgement for command-only ignition protocols
+    - L431-style event frames use the documented 5-byte 0xCC/0xBA/CMD/CRC_LO/CRC_HI payload and schedule a bounded off-frame for pulsed outputs
+    - mPilot-H753 accepts only decoded L431 bindings whose driver_id selects the L431 ignition driver and whose transport selects FDCAN2
+    - required acknowledgement times out fail closed
+    - completed events are one-shot and never re-dispatched
+
+phase_3_gates:
+  - py_glue/m13_py/server/board_event_bindings.py compiles and validates package invariants.
+  - web/src/types/boardEventBinding.ts mirrors the package schema vocabulary.
+  - embedded/runtime/include/jihad/runtime/board_event_binding.hpp mirrors bounded vocabulary only.
+  - tools/check_board_event_binding_contract.py --check validates YAML/Python/TS/C++ parity.
+
+phase_4_gates:
+  - embedded/runtime/tests/test_board_event_coordinator.cpp proves bounded runtime consumption.
+  - tools/check_board_event_binding_contract.py --check validates contract/runtime evidence.
+
+phase_5_gates:
+  - embedded/runtime/tests/test_flight_package_wire_loader.cpp accepts JBEB envelope magic.
+  - embedded/runtime/tests/test_flight_package_semantic_adapter.cpp decodes BoardEventBindingPackage pins, predicates, dependencies, and endpoint IDs.
+  - py_glue/tests/test_firmware_upload_payload_set.py proves release upload writes JGNC and JBEB sections only.
+  - embedded/runtime/tests/test_flight_package_boot_gate.cpp proves JGNC validates before JBEB and missing/malformed JBEB fails closed.
+  - embedded/runtime/tests/test_board_event_coordinator.cpp proves HAL acknowledgement, continuity failure, timeout, dependency, and one-shot behavior.
+  - tools/check_board_event_binding_contract.py --check validates decoder/runtime evidence.
+
+phase_6_gates:
+  - embedded/runtime/tests/test_board_event_l431_hal.cpp proves L431 frame CRC, explicit arming, continuity/ready refusal, transport failure, role/type mismatch, and pulse auto-off.
+  - embedded/boards/mpilot-h753/tests/test_mpilot_board_event_hal.cpp proves mPilot-H753 publishes a fail-closed FDCAN2 L431 bridge, rejects unsupported driver/transport bindings, and sends ON/OFF frames only after endpoint arm plus continuity.
+  - embedded/runtime/tests/test_board_event_coordinator.cpp proves the coordinator services the HAL and remains one-shot/fail-closed.
+  - web/src/views/stage6/__tests__/HardwareConfiguratorView.mpilotBoard.spec.ts proves Hardware/bench surfaces the L431 board-event path as pending HIL evidence without exposing a browser fire/ignite/pulse command.

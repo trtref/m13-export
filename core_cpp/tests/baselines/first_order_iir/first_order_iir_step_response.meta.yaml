@@ -1,0 +1,56 @@
+algorithm: core_cpp/include/jihad/gnc/first_order_iir.hpp
+scenario: first_order_iir_step_response_g50
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: |
+    Chapter 1 (Numerical Techniques), §"Z TRANSFORMS AND DIFFERENCE
+    EQUATIONS", Listing 1.2 + Fig. 1.3 (difference-equation simulation
+    matched to closed-form  y_n = 1 - (1-G)^n  for the fading-memory
+    filter  y_{n+1} = y_n + G*(x_{n+1} - y_n)).
+  url: null
+  page: 9-11
+  figure: "Fig. 1.3, Listing 1.2"
+
+scenario_description: |
+  Reference fading-memory filter step response with G = 0.5, x = unit
+  step, T_s = 0.1 s. Zarchan derives the closed-form
+    y_n = 1 - (1 - G)^n
+  via Z-transform partial-fraction expansion. The CSV holds y_n for
+  n = 1..20, exact under IEEE 754 double-precision arithmetic (powers
+  of 1/2 are bit-exact). Any drift > 1e-12 between this CSV and the
+  filter implementation indicates a regression in either the update
+  formula or the initialisation policy.
+
+  This is the canonical Rule #19 anchor for `FirstOrderIir`. Every
+  consumer in JIHAD that uses a fading-memory filter (currently:
+  PN guidance LOS-rate smoothing, future: range-rate smoothing,
+  generic seeker-input filters) inherits this anchor transitively
+  through the shared header — there is no per-consumer baseline to
+  re-derive.
+
+tolerance:
+  per_sample_y_n:
+    tol: "≤ 1e-12 absolute"
+    justification: |
+      G = 0.5 → state evolves entirely through powers of 1/2 which
+      are bit-exact in IEEE 754 binary64. The 1e-12 floor exists
+      only to absorb final accumulator round-off when the CSV is
+      reparsed from text.
+
+decision_class: parity_anchor
+
+notes: |
+  Zarchan's Listing 1.2 prints y_n with limited decimal precision; the
+  values stored here are the bit-exact double-precision rationals so
+  the JIHAD test reproduces the closed-form to machine epsilon (the
+  textbook value 0.99609375 at n=8 is exactly representable; values
+  beyond n=15 are floored at 53-bit precision).
+
+  Rule #34 / approximation contract: this filter is *not* an
+  approximation — it is the exact discrete first-order IIR. There is
+  no convergence test required (no integrator, no dt-halving): the
+  filter computes the closed-form recursion directly.

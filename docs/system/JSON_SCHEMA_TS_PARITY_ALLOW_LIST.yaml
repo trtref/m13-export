@@ -1,0 +1,36 @@
+# JSON_SCHEMA_TS_PARITY_ALLOW_LIST.yaml — Rule #64 (json_schema_ts boundary)
+#
+# Intentional divergence between the catalog JSON Schema
+#   web/public/data/rocket_models/_schema/universal_spec_v2.json
+# and its TypeScript mirror
+#   web/src/types/rocket.ts :: interface RocketYamlV2
+#
+# Gate: tools/check_json_schema_ts_parity.py
+# Tests: tools/tests/test_check_json_schema_ts_parity.py
+#
+# Each entry whitelists ONE top-level property name on ONE side:
+#   side: schema_only   → property exists in the schema, deliberately absent
+#                         from RocketYamlV2 (e.g. a section no Vue consumer
+#                         reads through the raw-YAML mirror).
+#   side: ts_only       → field exists in RocketYamlV2, deliberately absent
+#                         from the schema (e.g. a TS-only convenience field).
+#
+# Schema (Rule #62 taxonomy):
+#   property:   str   (required)  — the top-level key/field name
+#   side:       enum  (required)  — schema_only | ts_only
+#   rationale:  str   (required)  — why the divergence is intentional
+#   tracker:    str   (optional)  — MOCK_DEBT id / J-plan id if temporary
+#   remove_by_session: str (optional) — Rule #11 closure for temporary entries
+#
+# Founding state (J-R7.RULE64.JSON, 2026-06-29): EMPTY.
+# The founding session FIXED the only known drift (recommended_gnc +
+# recommended_mission added to RocketYamlV2) rather than allow-listing it —
+# the gate ships clean with zero whitelisted divergences.
+
+schema_version: 1
+taxonomy:
+  side:
+    - schema_only
+    - ts_only
+
+entries: []

@@ -1,0 +1,35 @@
+# J-R12.1.1 — Product-card marketing copy for brimstone_lite (Brimstone).
+# Open-literature sources: MBDA Brimstone product page + UK MoD press releases +
+# Wikipedia Brimstone (missile).
+# English-only per the AGENTS.md SSOT convention.
+
+schema_version:
+  major: 1
+  minor: 0
+
+summary: >
+  Dual-mode (mmW radar + semi-active laser) precision-strike missile
+  with fire-and-forget capability against moving and static armoured
+  targets at ranges up to 12 km.
+
+mission_capabilities:
+  - "Fire-and-forget autonomous engagement via mmW radar seeker"
+  - "Semi-active laser mode for positive target identification"
+  - "Dual-mode seeker reduces collateral damage risk"
+  - "Salvo capability with automatic target de-confliction"
+  - "Low-collateral warhead with shaped-charge and blast-frag effects"
+  - "Day/night, all-weather operations"
+  - "Helicopter, fast-jet, and ground-vehicle launch platforms"
+
+potential_targets:
+  - "Main battle tanks (T-72, T-80, T-90 class)"
+  - "Armoured fighting vehicles and APCs"
+  - "Self-propelled artillery and air-defence systems"
+  - "Fast-moving surface vessels (Brimstone Sea Spear variant)"
+  - "Static fortified positions"
+
+notes: |
+  Lite model — outer-mold and mass match the production round, but
+  aero coefficients and thrust profile are synthetic engineering
+  approximations. Marketing copy reflects published MBDA and UK MoD
+  capability claims (open literature only).

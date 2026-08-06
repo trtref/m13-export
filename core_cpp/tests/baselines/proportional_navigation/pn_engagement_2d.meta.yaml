@@ -1,0 +1,50 @@
+algorithm: core_cpp/src/gnc/guidance.cpp
+scenario: pn_engagement_2d
+source:
+  type: textbook
+  citation: |
+    Zarchan, P. (2012). Tactical and Strategic Missile Guidance, 6th ed.
+    AIAA Progress in Astronautics and Aeronautics, Vol. 239.
+    ISBN 978-1-60086-894-8.
+  locator: "Chapter 2: Listing 2.1 (two-dimensional engagement simulation); Fig. 2.3 (heading-error acceleration); Fig. 2.5 + Fig. 2.8 (target-maneuver acceleration); closed-form solutions n_c = V_M·HE·N'/t_F·(1-t/t_F)^(N'-2) and n_c = N'/(N'-2)·[1-(1-t/t_F)^(N'-2)]·n_T"
+  url: null
+
+scenario_description: |
+  Faithful reproduction of Zarchan Ch.2 Listing 2.1: a two-dimensional
+  point-mass missile-target engagement integrated with second-order
+  Runge-Kutta, terminated at the point of closest approach (closing-velocity
+  sign change), with the miss reported as the perpendicular closest-approach
+  distance. The flight PN law (ProportionalNavigationGuidance) supplies the
+  acceleration command; the target maneuver is modeled as a constant-speed
+  coordinated turn (beta_dot = n_T / V_T), Zarchan's physical maneuver model.
+
+  Two canonical cases (N'=4):
+    A — 20-deg heading error, non-maneuvering target: near-zero miss,
+        monotonically DECREASING acceleration, initial command matching the
+        closed form V_M·HE·N'/t_F.
+    B — 3 g target maneuver, zero heading error: near-zero miss, increasing
+        acceleration, peak above 3 g and below the linearized bound
+        N'/(N'-2)·n_T = 6 g (the linear model overestimates — Fig 2.8).
+
+tolerance:
+  miss_distance_ft:
+    tol: "≤ 0.01"
+    justification: "Analytical miss is zero with unlimited available accel; floor for Heun integration + finite closest-approach capture window."
+  time_to_intercept_s:
+    tol: "±0.001 (frozen) ; structurally ≈ range/closing_velocity"
+  peak_accel_g:
+    tol: "±0.3 ft/s² frozen; bounded by 3 g < peak < N'/(N'-2)·n_T for Case B"
+
+notes: |
+  Replaces the earlier hand-written `zarchan_ch2_constant_velocity_target`
+  fixture, whose numbers were internally inconsistent (t_intercept did not
+  match the stated head-on closing geometry; miss listed as both 0 and 0.5;
+  N=3 vs the code default N=4) and which had no test consumer (Rule #19
+  orphan). All values here are produced by the actual engagement run and
+  enforced by core_cpp/tests/test_engagement_2d.cpp.
+
+  Becker (1990) "Closed-form solution of pure proportional navigation"
+  IEEE TAES Vol 26 No 3 is the secondary citation for the analytical
+  miss-distance formula. Optimal PN (Zarchan Ch.4 with target-acceleration
+  estimation) is anchored separately when the optimal_pn_guidance.cpp
+  baseline lands.

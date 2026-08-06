@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0
+# Algorithm dependency manifest — Autopilot base orchestration.
+# Schema: docs/system/SOURCE_CATEGORIES.md §4.
+
+algorithm: control_base
+display_name: "Autopilot base orchestration (quat_error_axis, rate damping)"
+kind: controller
+category: flight_essential
+
+sources:
+  - core_cpp/src/gnc/control.cpp
+
+# J-PIPELINE.E2E.24.1 — control.cpp (always-shipped base) hard-references these
+# optional-category TUs at link time, so they are effectively flight_essential
+# on EVERY binary regardless of the selected autopilot:
+#   * PIDCascadeAutopilot::compute -> PidCascadeScheduler2D::gain_at (the
+#     pid-cascade fallback is never-slice — gnc_factories.NEVER_SLICE_BACKENDS)
+#   * PidCascadeScheduler2D reuses LqrScheduler2D as its bilinear-interp engine
+#   * the runtime flight-task loop always wires Autothrottle (speed-hold)
+# Declaring them here makes the package resolver always emit them, mirroring
+# the full jihad_core_flight source list. (These .cpp had NO manifest before —
+# manifest orphans the resolver could not see.)
+transitive_deps:
+  - path: core_cpp/src/gnc/pid_cascade_scheduler_2d.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/lqr_scheduler_2d.cpp
+    category: flight_essential
+  - path: core_cpp/src/gnc/autothrottle.cpp
+    category: flight_essential
+
+tuning_artifact: null
+
+applicable_profiles: [mcu, linux, accelerated]
+excluded_from_profiles: []
+required_capabilities: [fp64]
+
+tick_time_us_estimate: 2
+
+requirements: []
+
+owner: GNC team
+dal: B
+
+# Rule #18 — controller↔vehicle stability compatibility.
+# bundled base (PID cascade + passthrough) — permissive
+applicable_classifications: [stable, marginal, unstable]
+applicable_response_types: [minimum_phase, non_minimum_phase]
+status: production
+notes: >
+  Base control orchestration shared by all autopilot backends.
+  Ships on every flight binary.

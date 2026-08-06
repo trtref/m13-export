@@ -1,0 +1,215 @@
+# JIHAD — Cross-Tab Coherence Registry (Rule #77)
+#
+# Authority: AGENTS.md §1 Rule #77 (Cross-Tab Coherence Discipline).
+# Founded by J-R7.RULE77.1 (2026-06-04) — D-MIS-7 closure.
+#
+# Each entry describes a SINGLE cross-store dependency in `web/src/`
+# where one wizard reads state another wizard owns. Because Pinia
+# stores are PER-TAB singletons, a mutation in tab B never reaches the
+# reactive cache in tab A unless the publisher explicitly broadcasts
+# via `web/src/lib/cross-tab.ts`.
+#
+# Why a registry
+# --------------
+# The 4 cross-store dependencies that exist today live in 4 different
+# files (Pinia stores + composables). Without a single inventory the
+# next developer adding a 5th dependency (e.g. a future "Stage 4
+# verify reads useGncStore.draft.control.gains") has no way to know
+# they must wire a publisher into the GNC store + a subscriber into
+# the verify layout. The gate `tools/check_cross_tab_coherence.py`
+# reads this file + verifies:
+#
+#   1. Each entry's `publisher.file` actually imports `publishX` from
+#      `@/lib/cross-tab`.
+#   2. Each entry's `subscriber.file` actually calls
+#      `subscribeWizardChanges` AND filters on `msg.store === '<store>'`.
+#   3. Each entry's `kind` is one of the 4 canonical
+#      `WizardChangeKind` literals (`clone-source-changed`, `signed`,
+#      `unsigned`, `draft-replaced`).
+#   4. `status: deferred` ⇒ requires `tracker` (MOCK_DEBT id) +
+#      `remove_by_session`.
+#   5. `status: wired` ⇒ requires `wireup_test` (test file that
+#      exercises the cross-tab path with `_simulateRemoteStorageEvent`).
+#
+# Schema (per entry)
+# ------------------
+#   id                 kebab-case unique identifier
+#   dependency         human description of what one store reads from another
+#   publisher:
+#     store            'vehicle' | 'mission' | 'gnc' | 'burn'
+#     file             web/src/stores/<...>.ts (existence-checked)
+#     publish_call     the convenience helper name (publishVehicleChange / ...)
+#   subscriber:
+#     file             web/src/stores/... OR web/src/views/.../<Layout>.vue
+#     listens_for_kinds  list of the kinds this subscriber reacts to
+#     reaction         brief text of what the subscriber does on receipt
+#   kind               one of the 4 WizardChangeKind values
+#   status             wired | deferred
+#   wireup_test        required when status == wired
+#   tracker            MOCK_DEBT id; required when status == deferred
+#   remove_by_session  J-RX.Y.Z; required when status == deferred
+#   notes              free-form rationale / forward-pointer
+
+schema_version: 1
+
+dependencies:
+  # ─── Founding instance (F77 / D-MIS-7) — J-R7.RULE77.1 ───────────────
+  #
+  # Tab A is in the Stage 2 mission wizard. The mission baseline (used
+  # by `<ModifiedBadge>` + `<PageDiffPanel>`) resolves the rocket's
+  # `recommended_mission` keyed off `useVehicleStore().draft.cloneSource`.
+  # When Tab B's operator flips that field (Stage 1 vehicle wizard),
+  # pre-fix the Tab A baseline stayed pinned to the old rocket — the
+  # operator's diff badges shifted in/out of "modified" silently after
+  # they had committed to the previous baseline.
+  #
+  # The PUBLISH happens in `useVehicleStore.update()` — every
+  # `cloneSource` transition fires `publishVehicleChange('clone-source-
+  # changed', { from, to })`.
+  #
+  # The SUBSCRIBE happens in two places (mirror Rule #23 — one helper,
+  # two callers):
+  #   * `useVehicleStore` itself rehydrates from the server (so the
+  #     local Pinia state matches what Tab B persisted).
+  #   * `MissionWizardLayout` surfaces the toast ("Vehicle changed in
+  #     another tab: Qabthah1 → BrahMos. Mission baseline refreshed.").
+  - id: vehicle-clone-source-to-mission-baseline
+    dependency: |
+      MissionWizardLayout's `useMissionBaseline(cloneSource)` keys off
+      `useVehicleStore().draft.cloneSource`. A cross-tab cloneSource
+      change in Tab B must reach Tab A's baseline AND surface a toast
+      so the operator sees why the diff badges shifted.
+    publisher:
+      store: vehicle
+      file: web/src/stores/useVehicleStore.ts
+      publish_call: publishVehicleChange
+    subscriber:
+      file: web/src/views/stage2/MissionWizardLayout.vue
+      listens_for_kinds: [clone-source-changed]
+      reaction: |
+        Renders a `toasts.warning(...)` naming the from → to transition.
+        The store-level subscriber inside `useVehicleStore` itself
+        rehydrates the Pinia state via `getVehicle()` so the baseline's
+        `watch(cloneSource)` re-resolves with no extra layout work.
+    kind: clone-source-changed
+    status: wired
+    wireup_test: |
+      web/src/views/stage2/__tests__/MissionWizardLayout.cross_tab.spec.ts
+      (covers the toast firing + the store rehydration path together)
+    notes: |
+      Founding instance for Rule #77 (D-MIS-7). The publisher reaches
+      the active Mission baseline consumer in the other tab.
+
+  - id: vehicle-signed-to-gnc-banner
+    dependency: |
+      `useGncStore.upstreamSignedAt = computed(() =>
+      useSimulationScenarioStore().signedAt ?? useVehicleStore().signedAt ?? null)`
+      gates a banner on GNC pages ("the mission/vehicle is signed —
+      GNC edits apply to sandbox runs only"). A cross-tab sign in Tab
+      B's vehicle wizard must flip the banner in Tab A's GNC wizard.
+    publisher:
+      store: vehicle
+      file: web/src/stores/useVehicleStore.ts
+      publish_call: publishVehicleChange
+    subscriber:
+      file: web/src/stores/useVehicleStore.ts
+      listens_for_kinds: [signed, unsigned]
+      reaction: |
+        Rejects events for a different record id, marks the matching
+        identity pending, then GETs that exact VehicleRecord from the
+        server. Only the complete server tuple (id, version, signedAt,
+        signedHash) may update local signing state; the GNC
+        `upstreamSignedAt` computed then re-evaluates from that state.
+    kind: signed
+    status: wired
+    wireup_test: |
+      web/src/stores/__tests__/cross_tab_wireup.spec.ts
+    notes: |
+      Mirrors the mission-signed-to-gnc-banner entry. The two combine
+      via the `upstreamSignedAt` `??` chain. Cross-tab traffic is an
+      invalidation hint, never signing authority.
+
+  - id: mission-signed-to-gnc-banner
+    dependency: |
+      The other half of the upstream-signed banner — when the mission
+      is signed in Tab B, the GNC tab's banner must flip in Tab A.
+    publisher:
+      store: mission
+      file: web/src/stores/useSimulationScenarioStore.ts
+      publish_call: publishMissionChange
+    subscriber:
+      file: web/src/stores/useSimulationScenarioStore.ts
+      listens_for_kinds: [signed, unsigned]
+      reaction: |
+        Rejects events for a different record id and re-fetches the
+        exact SimulationScenarioRecord. The mission store installs signedAt and
+        signedHash only from that authoritative response, after which
+        the GNC `upstreamSignedAt` computed re-evaluates.
+    kind: signed
+    status: wired
+    wireup_test: |
+      web/src/stores/__tests__/cross_tab_wireup.spec.ts
+    notes: |
+      The wireup test exercises the vehicle and mission subscribers
+      independently. Neither path copies the wire hash into state.
+
+  - id: vehicle-signed-to-mission-banner
+    dependency: |
+      The Stage 2 mission layout shows an upstream-signed indicator
+      when the vehicle is signed (operator awareness — the mission
+      can still be authored but the cross-stage pin will refuse on
+      sign). Sibling-tab signs must reach this banner too.
+    publisher:
+      store: vehicle
+      file: web/src/stores/useVehicleStore.ts
+      publish_call: publishVehicleChange
+    subscriber:
+      file: web/src/views/stage2/MissionWizardLayout.vue
+      listens_for_kinds: [signed, unsigned]
+      reaction: |
+        `toasts.warning(...)` on signed / `toasts.info(...)` on
+        unsigned. The store-side subscriber inside `useVehicleStore`
+        updates `signedAt` so any downstream banner re-renders.
+    kind: signed
+    status: wired
+    wireup_test: |
+      web/src/views/stage2/__tests__/MissionWizardLayout.cross_tab.spec.ts
+    notes: |
+      Same channel as the GNC banner — the toast text just names
+      "GNC banner now reflects" so the operator knows where to look.
+
+  - id: gnc-self-coherence
+    dependency: |
+      The GNC store (`useGncStore`) is the leaf of the dependency
+      chain (vehicle → mission → gnc). Unlike the vehicle + mission
+      stores it had NO publisher wired, so a sign / reset / template
+      swap in Tab B never reached Tab A's `signedAt` / `serverState`
+      / `draft` — the operator could sign the GNC draft in one tab and
+      keep editing the (now frozen) draft in another, with the second
+      tab silently overwriting the signed bytes on next PATCH. This
+      entry closes the same self-coherence gap the vehicle + mission
+      stores already had (their own store-side subscriber rehydrates
+      on remote sign / unsign / draft-replace).
+    publisher:
+      store: gnc
+      file: web/src/stores/useGncStore.ts
+      publish_call: publishGncChange
+    subscriber:
+      file: web/src/stores/useGncStore.ts
+      listens_for_kinds: [signed, unsigned, draft-replaced]
+      reaction: |
+        `_rehydrateFromServer()` re-fetches the authoritative draft
+        via `getGncDraft(id)` and re-applies
+        `normalizeGncDraftForStore(rec.draft)` + version / signedAt /
+        signedHash / serverState, so the sibling tab reflects the
+        remote sign / unsign / template-swap instead of clobbering it.
+    kind: signed
+    status: wired
+    wireup_test: |
+      web/src/stores/__tests__/useGncStore.cross_tab.spec.ts
+    notes: |
+      Mirrors the vehicle + mission store-side self-subscriber
+      (Rule #23 — same publish-on-mutation + subscribe-and-rehydrate
+      shape). Publishes on `signDraftServer` (signed),
+      `applyTemplate` (draft-replaced) and `reset` (unsigned when a
+      signed draft is cleared, then draft-replaced).

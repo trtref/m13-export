@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# JIHAD UniversalSpec v2 — Template: Air-to-Air with IR Seeker
+#
+# Modeled loosely on AIM-9X-class short-range AAM:
+#   * IR seeker (LWIR, ±90° gimbal)
+#   * Tail-fin TVC
+#   * Single solid stage
+#   * Air launched from a fighter at ~M0.9, 8 km altitude
+#
+# @req SR-SCHEMA-001 SR-SCHEMA-002 SR-SCHEMA-003 SR-SCHEMA-004 SR-SCHEMA-005 SR-SCHEMA-006
+
+schema_version:
+  major: 2
+  minor: 0
+
+meta:
+  id: "air_to_air_ir_template"
+  display_name: "Air-to-Air, IR Seeker"
+  family: "air_to_air_short_range"
+
+geometry:
+  length_m: 3.0
+  diameter_m: 0.127
+  ref_area_m2: 0.012667687014064222     # π·(0.127/2)²
+  fin_count: 4
+  fin_config_type: "X"
+  fin_location_kind: "tail"
+
+mass:
+  mass_dry_kg: 50.0
+  mass_propellant_kg: 35.0
+  cg_dry_body_m:        [1.50, 0.0, 0.0]
+  cg_propellant_body_m: [1.65, 0.0, 0.0]
+  inertia_dry:  {Ixx: 0.10, Iyy: 35.0, Izz: 35.0}
+  inertia_full: {Ixx: 0.11, Iyy: 40.0, Izz: 40.0}
+
+launch:
+  mode: "air"
+  altitude_m: 8000.0
+  carrier_speed_mps: 270.0   # ≈ M 0.9 at 8 km ISA
+
+stages:
+  - stage_id: "main"
+    propellant: "solid"
+    mass:
+      mass_dry_kg: 50.0
+      mass_propellant_kg: 35.0
+    solid:
+      thrust_curve_csv: "thrust_curve.csv"
+      burn_time_s: 5.0
+      isp_vacuum_s: 250.0
+      nozzle_exit_area_m2: 0.0050
+
+seekers:
+  - kind: "ir"
+    fov_half_angle_deg: 30.0
+    lock_range_m: 18000.0
+    bearing_noise_rad: 0.001
+    mode: "lwir"
+
+provenance:
+  source: "JIHAD R3.1.5 stock template"
+  notes: >
+    Short-range AAM archetype with an IR seeker and tail-fin TVC.
+    Default carrier state matches a transonic fighter cruise
+    (M ≈ 0.9, 8 km). AIM-9X-class metadata; aero coefficients and
+    thrust profile must be supplied per design — this template only
+    wires the structural and seeker-side knobs.
