@@ -1,6 +1,6 @@
 # JIHAD Python dependencies — runtime + test
 # Pinned to versions known compatible with the pybind11 bindings.
-numpy>=1.24
+numpy>=2.5.1
 pybind11>=2.9,<3
 
 # Phase 4 — FastAPI server
