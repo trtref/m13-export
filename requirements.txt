@@ -17,4 +17,4 @@
 ruff>=0.6           # lint gate, P0.8
 pytest-cov>=4       # coverage gate, P0.8
 pyyaml>=6           # used by tools/build_*.py + several tests
-pillow>=9           # offline Sanaa single-source imagery pyramid builder
+pillow>=12.3.0           # offline Sanaa single-source imagery pyramid builder
